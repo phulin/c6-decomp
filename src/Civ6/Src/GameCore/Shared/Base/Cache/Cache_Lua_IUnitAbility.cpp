@@ -41,4 +41,7 @@ int32 IUnitAbility::lGetAbilities(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27af7b0
+void IUnitAbility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

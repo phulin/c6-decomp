@@ -112,8 +112,3 @@ inline int32 IPlayerManager::lGetAliveBarbariansCount(lua_State* L) {
     return BasicLuaMethod(L, &Player::Manager::GetAliveBarbariansCount);
 }
 }
-namespace GameCore::Lua {
-inline Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
-    return &Player::Manager::GetInstance();
-}
-}

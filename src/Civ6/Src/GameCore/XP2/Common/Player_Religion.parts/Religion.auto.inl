@@ -86,22 +86,7 @@ inline void Religion::ChangeFaithRateChange(GameCore::FixedPoint xDelta) {
     SetFaithRateChange(GetFaithRateChange() + xDelta);
 }
 }
-namespace GameCore::Player {
-inline void Religion::CreateRelic(GameCore::PlotCoord kLocation, GameCore::RelicSource eRelicSource) {
-    GameCore::BuildingTypes eBuilding = GameCore::BuildingTypes(-1);
-    int iSlot = -1;
-    GameCore::City::Instance* pkCity = GetNearestRelicSlot(kLocation, eBuilding, iSlot);
-    if (!pkCity) return;
-    const GameCore::GreatWorkTypes eGreatWork =
-        GameCore::Game::Culture::Edit().AddRelic(pkCity, eBuilding, iSlot, eRelicSource);
-    if (eGreatWork == GameCore::GreatWorkTypes(-1)) return;
-    GameCore::Player::UnitID kPlayerID(m_pPlayer->GetID(), uint(-1));
-    const GameCore::GreatWorkListIndex iWork = pkCity->GetBuildings().GetGreatWorkInSlot(eBuilding, iSlot);
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x1a71e9f0u), kPlayerID, pkCity->GetLocation(), static_cast<int>(eBuilding),
-        static_cast<int>(iWork));
-}
-}
+
 namespace GameCore::Player {
 inline bool Religion::GainsFounderBeliefOfMajorityReligion() const {
     return m_bFounderBeliefOfMajorityReligion.get();
@@ -262,11 +247,7 @@ inline GameCore::FixedPoint Religion::GetFaithRateChange() const {
     return m_xFaithRateChange.get();
 }
 }
-namespace GameCore::Player {
-inline bool Religion::CanAffordPlot(uint uiCityID, GameCore::PlotCoord & location) const {
-    return false;
-}
-}
+
 namespace GameCore::Player {
 inline int Religion::GetReligiousPressurePerGreatPersonActivated() {
     return m_iReligiousPressurePerGreatPersonActivated.get();

@@ -105,18 +105,7 @@ inline void Gold::ChangeGoldFromCitizens(int iDelta) {
     m_iGoldFromCitizens += iDelta;
 }
 }
-namespace GameCore::City {
-inline void Gold::SetUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType, bool bNewValue) {
-    if (unitType == GameCore::UnitTypes::NO_UNIT) return;
-    const auto* unit = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
-    const int index = static_cast<int>(unit->GetCollectionIndex());
-    int& count = m_aiUnitFaithPurchaseEnabled[index];
-    int value = count;
-    if (bNewValue) value += 1;
-    else value -= 1;
-    count = value;
-}
-}
+
 namespace GameCore::City {
 #ifdef _MSC_VER
 __declspec(noinline)
@@ -137,8 +126,7 @@ inline const GameCore::City::Instance & Gold::GetCity() const {
     return *m_pCity;
 }
 }
-inline void GameCore::City::Gold::DoFoundCity() {
-}
+
 namespace GameCore::City {
 inline int Gold::GetUnitCostModifier(GameCore::UnitTypes eUnit) const {
     return m_aiUnitCostModifier[int(eUnit)];
@@ -160,14 +148,7 @@ inline int Gold::GetPlotCostTerrainModifier(GameCore::TerrainTypes eTerrain) con
     return m_aiPlotCostTerrainModifier[static_cast<std::uint64_t>(eTerrain)];
 }
 }
-namespace GameCore::City {
-inline AutoVariableString Gold::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("m_iPlotCostModifier=%i", m_iPlotCostModifier);
-    return text;
-}
-}
+
 namespace GameCore::City {
 inline bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
     if (unitType == UnitTypes::NO_UNIT) return false;

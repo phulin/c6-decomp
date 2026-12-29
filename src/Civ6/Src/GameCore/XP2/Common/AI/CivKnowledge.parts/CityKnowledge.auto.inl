@@ -15,11 +15,7 @@ inline bool GameCore::AI::CityKnowledge::IsOriginalCapitalCity() const {
 inline bool GameCore::AI::CityKnowledge::IsCapitalCity() const {
     return m_isCapital;
 }
-namespace GameCore::AI {
-inline void CityKnowledge::IncrementTurn() {
-    m_turnsSinceObservation = int(unsigned(m_turnsSinceObservation) + 1);
-}
-}
+
 namespace GameCore::AI {
 inline int CityKnowledge::GetNumDefensiveDistricts() const {
     return int(m_cityDefenses.size());
@@ -57,8 +53,3 @@ inline int CityKnowledge::GetExpectedYield(GameCore::YieldTypes yieldType) const
 }
 inline const ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CityKnowledge::GetCityGreatWorks() const { return m_greatWorksInCity; }
 inline const GameCore::AI::CityKnowledge::ResourceIndexList<int> & GameCore::AI::CityKnowledge::GetOwnedResources() const { return m_ownedResources; }
-namespace GameCore::AI {
-inline int CityKnowledge::GetNumDistricts() const {
-    return int(std::count(m_cityDistricts.begin(), m_cityDistricts.end(), 1));
-}
-}

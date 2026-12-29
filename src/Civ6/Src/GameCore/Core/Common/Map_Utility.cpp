@@ -61,3 +61,12 @@ void InitializeUtilities() {
 }
 
 } // namespace GameCore::Map
+
+#include "Reconstruction/auto/GameCore/Map/Functions.inl"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a4f700
+void UninitializeUtilities() {}
+
+} // namespace GameCore::Map

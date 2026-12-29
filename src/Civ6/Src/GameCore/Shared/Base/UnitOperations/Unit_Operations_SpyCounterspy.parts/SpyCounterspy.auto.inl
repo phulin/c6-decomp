@@ -37,18 +37,7 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline void SpyCounterspy::Register() {
-    Manager::Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Operations {
-inline SpyCounterspy * SpyCounterspy::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyCounterspy.cpp"),
-        36, 51, 0) SpyCounterspy();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline SpyCounterspy::ClassParameters * SpyCounterspy::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

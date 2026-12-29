@@ -21,23 +21,7 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations {
-inline AirAttack * AirAttack::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_AirAttack.cpp"),
-        27, 51, 0) AirAttack();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes AirAttack::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline AirAttack::AirAttack() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline AirAttack::ClassParameters * AirAttack::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

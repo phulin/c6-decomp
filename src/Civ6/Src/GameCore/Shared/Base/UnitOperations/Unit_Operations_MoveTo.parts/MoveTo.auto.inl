@@ -64,13 +64,7 @@
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline GameCore::Unit::Operations::MoveTo * MoveTo::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveTo.cpp"),
-        27, 51, 0) MoveTo();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline MoveTo::ClassParameters * MoveTo::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);
@@ -79,10 +73,5 @@ inline MoveTo::ClassParameters * MoveTo::EditParameters(SharedParameters::Instan
 namespace GameCore::Unit::Operations {
 inline const MoveTo::ClassParameters * MoveTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
     return static_cast<const ClassParameters *>(pkParameters);
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes MoveTo::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 }

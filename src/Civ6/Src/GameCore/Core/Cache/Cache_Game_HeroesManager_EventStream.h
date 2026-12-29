@@ -81,8 +81,3 @@ inline void Manager::Initialize() {
 }
 #endif
 }
-namespace GameCore::Cache::GameHeroesManager::EventStream {
-inline const char * Manager::GetName() const {
-    return "GameHeroesManager";
-}
-}

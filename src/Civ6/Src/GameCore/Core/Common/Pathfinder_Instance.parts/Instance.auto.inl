@@ -81,22 +81,7 @@ inline void GameCore::Pathfinder::Instance::SetData(const void * data) {
     if (m_bDataChangeInvalidatesCache && m_pData != data) m_bForceReset = true;
     m_pData = data;
 }
-inline void GameCore::Pathfinder::Instance::GetLock() { m_kLock.Enter(); }
-inline void GameCore::Pathfinder::Instance::Push(WorkingNode * node) {
-    WorkingNode ** it = m_kStack.begin();
-    WorkingNode ** end = m_kStack.end();
-    while (it != end) {
-        if (*it == node) return;
-        ++it;
-    }
-    m_kStack.push_back(node);
-}
-inline GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::Pop() {
-    if (m_kStack.empty()) return nullptr;
-    WorkingNode * node = m_kStack.back();
-    m_kStack.pop_back();
-    return node;
-}
+
 inline GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
         GameCore::Pathfinder::AValidDelegate & func, GameCore::Pathfinder::WorkingNode * parent,
         GameCore::Pathfinder::WorkingNode * child, int data, const void * cb) {

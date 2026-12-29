@@ -127,7 +127,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/Targets.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
@@ -147,7 +146,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -217,7 +216,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -274,19 +278,17 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/UrbanDefenses.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/CitiesOwner.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
 
@@ -598,10 +600,6 @@ void CityPlotYieldAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &
     analysis.Plot = nullptr;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20bc4e0
 void MajorMinorPlayersAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.CollectionIndex.IteratorIndex = 0;
@@ -874,10 +872,6 @@ bool AlliancePlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analy
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20bc140
 void AllianceTradeRoutesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.CollectionIndex.FoundItem = false;
@@ -890,10 +884,6 @@ bool AllianceTradeRoutesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & a
     analysis.CollectionIndex.FoundItem = true;
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bc0e0
 void AllianceTrainedUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
@@ -988,10 +978,6 @@ void MajorPlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & 
     analysis.Opponent = static_cast<PlayerTypes>(-1);
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20bc6b0
 void MinorPlayersAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.CollectionIndex.IteratorIndex = 0;
@@ -1016,10 +1002,6 @@ bool MinorPlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis
 void MinorPlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.Opponent = static_cast<GameCore::PlayerTypes>(-1);
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bc770
 void OwnerAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
@@ -1150,5 +1132,26 @@ void UnitNearestCityAnalyzer::ClearCollection(
     GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.City = nullptr;
 }
+
+// Linux XP2 RVA 0x20bc0d0
+void AlliancePlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
+// Linux XP2 RVA 0x20bc130
+void AllianceTrainedUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
+// Linux XP2 RVA 0x20bc180
+void AllianceTradeRoutesAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
+// Linux XP2 RVA 0x20bc4d0
+void CityTrainedUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
+// Linux XP2 RVA 0x20bc7a0
+void OwnerAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {}
+
+// Linux XP2 RVA 0x20bccb0
+void PlayerPlotYieldsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
+// Linux XP2 RVA 0x20bcdd0
+void SinglePlotYieldsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
 
 } // namespace GameCore::AI

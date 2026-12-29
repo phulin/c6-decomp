@@ -62,10 +62,6 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "HasResource");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cdc3d0
 int32 IPlayerResources::lGetResourceAmount(lua_State * L) {
     GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
@@ -81,5 +77,8 @@ int32 IPlayerResources::lHasResource(lua_State * L) {
     lua_pushboolean(L, instance->GetResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), static_cast<GameCore::ResourceOwnershipTypes>(0), true) != 0);
     return 1;
 }
+
+// Linux XP2 RVA 0x2cdc350
+void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

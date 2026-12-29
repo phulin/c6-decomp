@@ -166,29 +166,7 @@ inline uint32 GameCore::Definition::MajorStartingUnit::GetDistrictHash() const {
 inline bool GameCore::Definition::MajorStartingUnit::IsNotStartTile() const {
     return m_NotStartTile;
 }
-namespace GameCore::Definition {
-inline void MajorStartingUnit::SetDistrict(const char * district) {
-    if (district) {
-        m_District = district;
-        m_DistrictHash = GameCore::Utilities::MakeHash(district);
-    } else {
-        m_District.Empty();
-        m_DistrictHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void MajorStartingUnit::SetEra(const char * era) {
-    if (era) m_Era = era;
-    else m_Era.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void MajorStartingUnit::SetUnit(const char * unit) {
-    if (unit) m_Unit = unit;
-    else m_Unit.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void MajorStartingUnit::SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference) { m_DifficultyReference = difficultyReference; }
 }
@@ -206,6 +184,4 @@ inline const GameCore::Definition::Unit * MajorStartingUnit::GetUnitReference() 
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * MajorStartingUnit::GetDifficultyReference() const { return m_DifficultyReference; }
-}
-namespace GameCore::Definition {
 }

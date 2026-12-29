@@ -38,29 +38,7 @@ inline const GameCore::Definition::Civic * Policy::GetPrereqCivicReference() con
 namespace GameCore::Definition {
 inline const char * Policy::GetPolicyType() const { return m_PolicyType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void Policy::SetGovernmentSlotType(const char * governmentSlotType) {
-    if (governmentSlotType) m_GovernmentSlotType = governmentSlotType;
-    else m_GovernmentSlotType.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Policy::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Policy::SetPolicyType(const char * policyType) {
-    if (policyType) {
-        m_PolicyType = policyType;
-        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
-    } else {
-        m_PolicyType.Empty();
-        m_PolicyTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Policy::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
 }
@@ -90,8 +68,6 @@ namespace GameCore::Definition {
 inline const char * Policy::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> Policy::IsRequiresGovernmentUnlock() const {

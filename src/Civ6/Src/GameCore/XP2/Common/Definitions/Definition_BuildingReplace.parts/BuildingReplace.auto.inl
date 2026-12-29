@@ -16,26 +16,7 @@ inline void GameCore::Definition::BuildingReplace::SetCollectionIndex(uint32 ind
 inline uint32 GameCore::Definition::BuildingReplace::GetCivUniqueBuildingTypeHash() const {
     return m_CivUniqueBuildingTypeHash;
 }
-namespace GameCore::Definition {
-inline void BuildingReplace::SetCivUniqueBuildingType(const char * civUniqueBuildingType) {
-    if (civUniqueBuildingType) {
-        m_CivUniqueBuildingType = civUniqueBuildingType;
-        m_CivUniqueBuildingTypeHash = GameCore::Utilities::MakeHash(civUniqueBuildingType);
-    } else {
-        m_CivUniqueBuildingType.Empty();
-        m_CivUniqueBuildingTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BuildingReplace::SetReplacesBuildingType(const char * replacesBuildingType) {
-    if (replacesBuildingType) {
-        m_ReplacesBuildingType = replacesBuildingType;
-    } else {
-        m_ReplacesBuildingType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BuildingReplace::SetBaseBuildingReference(const GameCore::Definition::Building * baseBuildingReference) { m_BaseBuildingReference = baseBuildingReference; }
 }
@@ -47,6 +28,4 @@ inline void BuildingReplace::ResolveProperties(::Database::IDatabaseQuery1 *) no
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Building * BuildingReplace::GetReplacementBuildingReference() const { return m_ReplacementBuildingReference; }
-}
-namespace GameCore::Definition {
 }

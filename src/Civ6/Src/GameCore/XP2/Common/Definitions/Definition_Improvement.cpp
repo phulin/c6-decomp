@@ -14,7 +14,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_InvalidAdjacentFeature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_InvalidAdjacentFeature.parts/Improvement_InvalidAdjacentFeature.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.h"
@@ -543,6 +542,53 @@ void ResolveReferences_ImprovementYieldChanges(::Database::IDatabaseConnection1 
 // Linux XP2 RVA 0x21ffc50
 void ResolveReferences_ImprovementYieldFromAppealReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ImprovementCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     ImprovementYieldFromAppealReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ff0d0
+void Improvement::SetDomain(const char * domain) {
+    if (domain) {
+        m_Domain = domain;
+        m_DomainHash = GameCore::Utilities::MakeHash(domain);
+    } else {
+        m_Domain.Empty();
+        m_DomainHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ff110
+void Improvement::SetIcon(const char * icon) {
+    if (icon) m_Icon = icon;
+    else m_Icon.Empty();
+}
+
+// Linux XP2 RVA 0x21ff1f0
+void Improvement::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21ffb50
+const char * ImprovementCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvements";
+}
+
+// Linux XP2 RVA 0x21ffb60
+const char * ImprovementCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentSeaResource, AdjacentToLand, AirSlots, Appeal, BarbarianCamp, Buildable, "
+           "BuildInLine, BuildOnFrontier, CanBuildOutsideTerritory, Capturable, Coast, DefenseModifier, "
+           "Description, DispersalGold, Domain, EnforceTerrain, Goody, GoodyNotify, GoodyRange, "
+           "GrantFortification, Housing, Icon, ImprovementOnRemove, ImprovementType, MinimumAppeal, "
+           "MovementChange, Name, NoAdjacentSpecialtyDistrict, OnePerCity, OnlyOpenBorders, PlunderAmount, "
+           "PlunderType, PrereqCivic, PrereqTech, ReligiousUnitHealRate, Removable, RemoveOnEntry, "
+           "RequiresAdjacentBonusOrLuxury, RequiresAdjacentLuxury, RequiresRiver, SameAdjacentValid, "
+           "TilesPerGoody, TilesRequired, TraitType, ValidAdjacentTerrainAmount, WeaponSlots, Workable, "
+           "YieldFromAppeal, YieldFromAppealPercent FROM Improvements ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedMountainCivilization.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedMountain.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedMountainCivilization.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -41,6 +40,34 @@ GameCore::Definition::NamedMountainCivilization * NamedMountainCivilizationColle
 // Linux XP2 RVA 0x2203e20
 void ResolveReferences_NamedMountainCivilizationNamedMountainReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedMountainCivilizationCollection & rows, const GameCore::Definition::NamedMountainCollection & targets) {
     NamedMountainCivilizationNamedMountainReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2203d20
+void NamedMountainCivilization::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203d40
+void NamedMountainCivilization::SetNamedMountainType(const char * namedMountainType) {
+    if (namedMountainType) {
+        m_NamedMountainType = namedMountainType;
+    } else {
+        m_NamedMountainType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203e00
+const char * NamedMountainCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedMountainCivilizations";
+}
+
+// Linux XP2 RVA 0x2203e10
+const char * NamedMountainCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedMountainType FROM NamedMountainCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -96,7 +96,12 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/TechTreeAnalysis.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -225,7 +230,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityBuild.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityEvaluationJob.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityPlotReservationInfo.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.parts/CityReligionAnalysis.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/CitySiteEvaluation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Contract.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.auto.inl"
@@ -240,7 +245,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/Research.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/TechAnalyzer.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.parts/GovernorPromotion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/Leader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
@@ -248,7 +253,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -312,7 +317,6 @@ IStream& operator>>(IStream& stream, GameCore::AI::TechTreeAnalysis& value) {
 #include <algorithm>
 
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
@@ -1108,3 +1112,64 @@ IStream& operator>>(IStream& stream, GameCore::AI::Research& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2184070
+AutoVariableString TechTreeAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Goal: %d, Next: %d, Value: %3.1f, Full Value: %3.1f, Turns: %d",
+        m_tech, m_nextTech, m_value.AsFloat(), m_fullValue.AsFloat(), m_turnsToResearch);
+    return text;
+}
+
+// Linux XP2 RVA 0x21843a0
+void TechTreeAnalysis::Reset() {
+    m_turnsToResearch = -1;
+    m_units.clear();
+    m_buildings.clear();
+}
+
+// Linux XP2 RVA 0x21849d0
+TechAnalyzer::TechAnalyzer()
+    : m_analyzers(nullptr), m_isUpdated(false) {}
+
+// Linux XP2 RVA 0x2184a00
+void TechAnalyzer::Initialize(::Types::Vector<GameCore::AI::TechTreeAnalysis, ::Types::LinearAlloc::Default<1, 0> > & analyzers) { m_analyzers = &analyzers; }
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2185920
+bool GameCore::AI::Research::IsInitialized() const {
+    return m_Initialized;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2186af0
+void Research::AnalyzeMilitaryTech() {
+    auto& global = Context::Globals::GetGame()->GetGlobalAi();
+    (void)Definitions::GetTechnologyDefinitions().GetCount();
+    global.SubmitJob(m_treeAnalyzer, "Tech Tree Analysis");
+    global.RunJobs();
+}
+
+// Linux XP2 RVA 0x2186d90
+void Research::SetResearchTarget(GameCore::TechTypes tech) {
+    m_researchTarget = tech;
+}
+
+// Linux XP2 RVA 0x2187040
+bool Research::HasTechBoostFor(GameCore::TechTypes tech) const {
+    return m_pPlayer->GetTechs().HasBoostBeenTriggered(tech);
+}
+
+// Linux XP2 RVA 0x2187100
+void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
+    if (m_favoredTechs.get()[static_cast<int>(tech)] != favored) {
+        m_favoredTechs.edit()[static_cast<int>(tech)] = favored;
+    }
+}
+
+} // namespace GameCore::AI

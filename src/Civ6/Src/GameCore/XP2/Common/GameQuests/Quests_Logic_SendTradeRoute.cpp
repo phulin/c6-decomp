@@ -122,7 +122,7 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -160,5 +160,11 @@ void SendTradeRoute::OnTradeRouteStarted(const Player::CityID & origin, const Pl
             CompleteQuest(q);
     }
 }
+
+// Linux XP2 RVA 0x2c97a60
+void SendTradeRoute::StartQuest_Impl(GameCore::Quests::QuestData &, GameCore::PlayerTypes, GameCore::PlayerTypes) {}
+
+// Linux XP2 RVA 0x2c97a90
+void SendTradeRoute::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic

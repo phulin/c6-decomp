@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_UnitCondition.parts/BarbarianTribe_UnitCondition.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_UnitCondition.parts/BarbarianTribe_UnitConditionCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -32,6 +31,39 @@ GameCore::Definition::BarbarianTribe_UnitCondition * BarbarianTribe_UnitConditio
     row->SetTribeType(query->GetText(3));
     row->SetUnitType(query->GetText(4));
     return row;
+}
+
+// Linux XP2 RVA 0x21ead50
+void BarbarianTribe_UnitCondition::SetTribeType(const char * tribeType) {
+    if (tribeType) {
+        m_TribeType = tribeType;
+        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
+    } else {
+        m_TribeType.Empty();
+        m_TribeTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ead90
+void BarbarianTribe_UnitCondition::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eaed0
+const char * BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_UnitConditions";
+}
+
+// Linux XP2 RVA 0x21eaee0
+const char * BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MaxPerTribe, ReplacesUnitType, TribeType, UnitType FROM BarbarianTribe_UnitConditions "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

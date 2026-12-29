@@ -153,10 +153,9 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -166,7 +165,6 @@
 #include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location1.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.inl"
 
 namespace GameCore::City::Commands {
 
@@ -325,13 +323,17 @@ void Manager::Start(GameCore::City::Instance* city, District::Instance* district
     }
 }
 
-} // namespace GameCore::City::Commands
-
-namespace GameCore::City::Commands {
-
 uint Manager::ms_uiComponentIndex = ~0u;
 
 // Linux XP2 RVA 0x3c03aa0
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::City::Commands
+
+// Linux XP2 RVA 0x281afb0
+void GameCore::City::Commands::Manager::Reset() {
+}
+
+// Linux XP2 RVA 0x281afc0
+void GameCore::City::Commands::Manager::RegisterCommands() {
+}

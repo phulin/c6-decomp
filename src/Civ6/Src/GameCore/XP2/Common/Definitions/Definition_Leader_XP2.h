@@ -90,17 +90,7 @@ inline void GameCore::Definition::Leader_XP2::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::Leader_XP2::GetTypeHash() const {
     return m_LeaderTypeHash;
 }
-namespace GameCore::Definition {
-inline void Leader_XP2::SetLeaderType(const char * leaderType) {
-    if (leaderType) {
-        m_LeaderType = leaderType;
-        m_LeaderTypeHash = GameCore::Utilities::MakeHash(leaderType);
-    } else {
-        m_LeaderType.Empty();
-        m_LeaderTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Leader_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -108,6 +98,4 @@ inline void Leader_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 namespace GameCore::Definition {
 inline const char * Leader_XP2::GetMinorCivBonusType() const { return m_MinorCivBonusType.IsValid() ? m_MinorCivBonusType.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

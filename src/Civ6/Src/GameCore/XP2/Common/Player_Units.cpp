@@ -123,14 +123,19 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.parts/UnitPromotionClass.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.parts/Unit_XP2.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -218,7 +223,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h"
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
@@ -254,7 +258,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -397,7 +401,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.parts/UnitPromotion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.parts/UnitReplace.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/DroughtID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/AtmosphereModel.auto.inl"
@@ -420,7 +423,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/ResultNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
@@ -447,9 +449,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/CombatProposals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/ProposedPromotion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/BasePromotion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/RandomPromotionSelection.auto.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 
 namespace Serialization {
@@ -1990,6 +1989,97 @@ void Units::RemoveFreePass(UnitTypes eUnit) {
     }
     m_aUnitFreePass.edit() = remaining;
     SetCanEverTrain();
+}
+
+// Linux XP2 RVA 0x2ba5830
+bool Units::FindFreePass(UnitTypes eUnit) const {
+    const auto& entries = m_aUnitFreePass.get();
+    for (auto it = entries.begin(); it != entries.end(); ++it) {
+        if (*it == eUnit) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ba5e40
+bool Units::HasEmbarkUnitPass(UnitTypes eUnit) const {
+    for (auto type : m_aUnitEmbarkationPass.get()) {
+        if (type == eUnit) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ba6730
+void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
+                                 bool bClearProposals) {
+    auto found = eastl::find_if(m_PromotionSelections.edit().begin(),
+                                m_PromotionSelections.edit().end(),
+                                [&ePromotion](const RandomPromotionSelection& selection) {
+                                    return selection.m_ePromotion == ePromotion;
+                                });
+    if (found != m_PromotionSelections.edit().end()) ++found->m_iTimesSelected;
+
+    if (bClearProposals) {
+        eastl::vector<ProposedPromotion, eastl::allocator> proposals = m_ProposedPromotions.get();
+        m_ProposedPromotions.edit().clear();
+        auto it = proposals.begin();
+        const auto end = proposals.end();
+        for (; it != end; ++it) {
+            if (it->m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(*it);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2ba6f70
+bool Units::HasBasePromotion(UnitTypes eUnit, UnitPromotionTypes ePromotion) {
+    for (const auto& row : m_BasePromotions.get()) {
+        if (row.m_eUnit == eUnit && row.m_ePromotion == ePromotion) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ba7120
+eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions(UnitTypes eUnit) {
+    eastl::vector<UnitPromotionTypes, eastl::allocator> result;
+    if (eUnit != UnitTypes(-1) &&
+        Definitions::GetUnitDefinitions().GetCount() > static_cast<uint>(eUnit)) {
+        for (const auto promotion : m_BasePromotions.get()) {
+            if (promotion.m_eUnit == eUnit) result.push_back(promotion.m_ePromotion);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2ba7290
+uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
+    kIDs.clear();
+    if (m_kUnits.Size()) {
+        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) kIDs.push_back((*it).GetID());
+    }
+    return kIDs.size();
+}
+
+// Linux XP2 RVA 0x2ba86d0
+AutoVariableString RandomPromotionSelection::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_ePromotion = %i, m_iTimesSelected = %i", m_ePromotion, m_iTimesSelected);
+    return text;
+}
+
+// Linux XP2 RVA 0x2ba8730
+AutoVariableString ProposedPromotion::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_ePromotion = %i, m_iUnitID = %i", m_ePromotion, m_iUnitID);
+    return text;
+}
+
+// Linux XP2 RVA 0x2ba8790
+AutoVariableString BasePromotion::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eUnit = %i, m_ePromotion = %i, m_iCount = %i", m_eUnit, m_ePromotion, m_iCount);
+    return text;
 }
 
 } // namespace GameCore::Player

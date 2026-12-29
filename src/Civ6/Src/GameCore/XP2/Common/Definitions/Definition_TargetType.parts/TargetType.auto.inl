@@ -20,17 +20,7 @@ inline const char * TargetType::GetTargetType() const {
     return m_TargetType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void TargetType::SetTargetType(const char * targetType) {
-    if (targetType) {
-        m_TargetType = targetType;
-        m_TargetTypeHash = GameCore::Utilities::MakeHash(targetType);
-    } else {
-        m_TargetType.Empty();
-        m_TargetTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void TargetType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -40,6 +30,4 @@ namespace GameCore::Definition {
 inline const char * TargetType::GetTypeName() const {
     return m_TargetType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

@@ -154,14 +154,7 @@
 inline bool GameCore::AI::Diplomatic::GetTradeWithHuman() const {
     return m_tradeWithHuman;
 }
-namespace GameCore::AI {
-inline void Diplomatic::OnPlayerIntroduced(const GameCore::Player::Instance *, GameCore::PlayerIntroductionTypes) {}
-}
-namespace GameCore::AI {
-inline void Diplomatic::ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, bool close) {
-    if (action != static_cast<DiplomaticActions>(-1)) m_closedPartnerAction.edit()[int(opponent)][int(action)] = close;
-}
-}
+
 namespace GameCore::AI {
 inline const GameCore::Player::Instance * Diplomatic::GetPlayer() const {
     return m_pPlayer;
@@ -206,11 +199,7 @@ inline GameCore::FixedPoint Diplomatic::GetThreatValue(GameCore::PlayerTypes opp
     return m_playerThreats.get()[int(opponent)];
 }
 }
-namespace GameCore::AI {
-inline bool Diplomatic::GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
-    return action != static_cast<DiplomaticActions>(-1) && m_closedPartnerAction.get().at(int(opponent))[int(action)];
-}
-}
+
 namespace GameCore::AI {
 inline void Diplomatic::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
     m_playerTrusts.edit()[int(opponent)] += value;
@@ -224,32 +213,7 @@ inline GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(Game
            value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
 }
 }
-namespace GameCore::AI {
-inline void Diplomatic::SetExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
-    GameCore::AI::TradeItem item;
-    item.OtherPlayer = otherPlayer;
-    item.ItemType = itemType;
-    item.ItemSubType = itemSubtype;
-    m_excludedItems.edit().push_back(item);
-}
-}
-namespace GameCore::AI {
-inline bool Diplomatic::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const {
-    const auto& items = m_excludedItems.get();
-    const auto excluded = std::find_if(items.begin(), items.end(),
-        // Linux XP2 RVA 0x2069900
-        [otherPlayer, itemType, itemSubtype](const TradeItem& item) {
-            return item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype;
-        });
-    return excluded != items.end();
-}
-}
-namespace GameCore::AI {
-inline void Diplomatic::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
-    InitArchive();
-    m_pPlayer = owner;
-}
-}
+
 inline int GameCore::AI::Diplomatic::GetFavorTradedThisTurn() const { return m_favorTradedThisTurn.get(); }
 namespace GameCore::AI {
 inline bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {

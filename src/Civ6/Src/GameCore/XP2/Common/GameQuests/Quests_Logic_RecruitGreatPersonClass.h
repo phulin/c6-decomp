@@ -69,6 +69,3 @@ inline RecruitGreatPersonClass::~RecruitGreatPersonClass() {
 }
 }
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
-namespace GameCore::Quests::Logic {
-inline void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
-}

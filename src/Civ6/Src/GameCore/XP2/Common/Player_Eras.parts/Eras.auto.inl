@@ -35,15 +35,3 @@ inline GameCore::EraTypes Eras::GetGameEra() const {
     return m_eGameEra.get();
 }
 }
-namespace GameCore::Player {
-inline void Eras::Reset() {
-    m_eEra = EraTypes::NO_ERA;
-}
-}
-namespace GameCore::Player {
-inline bool Eras::HasGoldenAge() const {
-    if (!Context::Globals::GetGame()) return false;
-    if (!(m_pkPlayer != nullptr)) return false;
-    return Game::Eras::Get().HasGoldenAge(m_pkPlayer->GetID());
-}
-}

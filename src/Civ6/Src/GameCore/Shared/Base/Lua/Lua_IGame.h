@@ -116,13 +116,7 @@ protected:
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameHeroesManager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-namespace GameCore::Lua {
-inline int32 IGame::lGetHeroesManager(lua_State* L) {
-    if (!GetInstance(L, 1)) return 0;
-    IGameHeroesManager::Push(L, &Game::HeroesManager::Edit());
-    return 1;
-}
-}
+
 namespace GameCore::Lua {
 inline const char * IGame::GetInstanceName() { return "Game"; }
 }

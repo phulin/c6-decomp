@@ -69,11 +69,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-namespace GameCore::Map::Plot {
-inline const GameCore::Map::Improvement::Instance Instance::GetImprovement() const {
-    return Improvement::Instance(const_cast<Instance*>(this));
-}
-}
+
 namespace GameCore::Map::Plot {
 inline GameCore::Player::ComponentID Instance::GetImprovementID() const {
     return GameCore::Player::ComponentID(GetImprovementOwner(), GetIndex(),
@@ -215,49 +211,19 @@ inline void Plot::Instance::SetFeatureLayoutIndex(int iIndex) {
     m_kVariants.m_uiFeatureLayoutIndex = iIndex;
 }
 }
-namespace GameCore::Map::Plot {
-inline bool Instance::IsForcedWorkedState() const {
-    if (GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT) return false;
-    const auto& properties = GetImprovement().GetProperties();
-    const Data::TypedVariant* pProp = properties.FindVariant(0xd4c291d2u);
-    return pProp && static_cast<int>(*pProp) != 0;
-}
-}
+
 namespace GameCore::Map::Plot {
 inline bool Instance::IsFlatlands() const {
     return !IsWater() && !IsHills() && !IsMountain();
 }
 }
-namespace GameCore::Map::Plot {
-inline const GameCore::Map::Route::Instance Instance::GetRoute() const {
-    return Route::Instance(const_cast<Instance*>(this));
-}
-}
-namespace GameCore::Map::Plot {
-inline GameCore::Map::Route::Instance Instance::EditRoute() {
-    return Route::Instance(this);
-}
-}
+
 namespace GameCore::Map {
 inline GameCore::EraTypes Plot::Instance::GetRouteEra() const {
     return static_cast<GameCore::EraTypes>(m_kVariants.m_eRouteEra);
 }
 }
-namespace GameCore::Map {
-inline void Plot::Instance::ChangeRiverCrossingCount(int iChange) {
-    m_kConstants.m_iRiverCrossingCount += iChange;
-}
-}
-namespace GameCore::Map {
-inline bool Plot::Instance::IsAllowImpassableMovement() const {
-    return false;
-}
-}
-namespace GameCore::Map {
-inline void Plot::Instance::ChangeResourceCount(int iChange) {
-    SetResourceCount(GetResourceCount() + iChange);
-}
-}
+
 namespace GameCore::Map::Plot {
 inline void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
     const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
@@ -315,23 +281,5 @@ inline void Instance::UpdateCliffCrossing(GameCore::DirectionTypes eIndex) {
             else m_kConstants.m_cCliffCrossing &= static_cast<char>(~iCliffMask);
         }
     }
-}
-}
-namespace GameCore::Map::Plot {
-inline bool Instance::IsAdjacentOwnedByOtherPlayer(GameCore::PlayerTypes ePlayer) const {
-    const auto* pkMap = Context::Globals::GetMap();
-    for (int iI = 0; iI < 6; ++iI) {
-        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
-        if (pAdjacentPlot && pAdjacentPlot->GetOwner() != static_cast<PlayerTypes>(-1) &&
-            pAdjacentPlot->GetOwner() != ePlayer) return true;
-    }
-    return false;
-}
-}
-namespace GameCore::Map::Plot {
-inline AutoVariableString Instance::toString() const {
-    AutoVariableString text;
-    return text;
 }
 }

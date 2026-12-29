@@ -226,7 +226,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -483,7 +483,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityPlotEvaluation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityPlotInfo.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityPlotReservationInfo.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.parts/CityReligionAnalysis.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/CitySettleSiteEvaluation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/CitySiteEvaluation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityTradeInfo.auto.inl"
@@ -501,7 +501,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/DiplomaticTransition.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.parts/Espionage.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.parts/EspionageAnalyzer.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.parts/EspionageCityAnalysis.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/ExplorationInfo.auto.inl"
@@ -516,7 +516,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.parts/Move.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/Operation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTarget.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTeam.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/TeamDefinition.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/TeamRequirement.auto.inl"
@@ -538,10 +538,10 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/TechAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/TechTreeAnalysis.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.parts/CityTradeConnection.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/TriggeredTransition.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyInfo.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitProduction.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.parts/VictoryStrategy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/WarKnowledge.auto.inl"
@@ -603,7 +603,10 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorReplace.parts/GovernorReplace.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor_XP2.parts/Governor_XP2.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/Leader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.parts/ScoringLineItem.auto.inl"
@@ -640,14 +643,21 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/ResourceMonopolySummary.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.parts/Occurrence.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.auto.inl"
@@ -657,7 +667,35 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.parts/SecretSociety.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.parts/SecretSocietyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/TechNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/Techs.auto.inl"
@@ -665,28 +703,43 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.parts/TempVectorRecord.auto.inl"
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/InternedString.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Eruption.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/IVolcano.auto.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Ice.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/MergeRegion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.parts/ContinentMarking.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/RegionCell.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/IRiverDataModel.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/RiverDataModel.auto.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/SparseComponentIDGridEntry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.parts/StartPosInfo.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/CoastalLowlandDataHandler.auto.inl"
@@ -719,7 +772,20 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictUnlockTech.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/Districts.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.parts/Espionage.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/FeatureUnlock.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.parts/GreatPeoplePoints.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/GreatWorkObjectTourismModifier.auto.inl"
@@ -784,7 +850,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.parts/ICityInterface.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.parts/IGameInterface.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.parts/IGovernorInterface.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.parts/IPlayerInterface.auto.inl"
@@ -803,12 +869,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Governors& value) {
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.inl"
-
-#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
 
 namespace GameCore::Player {
 
@@ -916,37 +977,20 @@ void Governors::HandleGovernorTitleMessaging() {
 
 } // namespace GameCore::Player
 
-#include "Reconstruction/inc/AutoVariable/Functions.hpp"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorReplace.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
 
 namespace GameCore::Player {
 
@@ -1556,3 +1600,52 @@ Governors::~Governors() = default;
 
 } // namespace GameCore::Player
 #endif
+
+// Linux XP2 RVA 0x2b099e0
+void GameCore::Player::Governors::Uninitialize() {
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b0a7c0
+bool Governors::IsAwareOfSecretSociety(GameCore::SecretSocietyTypes eSecretSociety) const {
+    return GameCore::Game::SecretSocietyManager::Get().IsAware(m_pPlayer->GetID(), eSecretSociety);
+}
+
+// Linux XP2 RVA 0x2b0a800
+GameCore::SecretSocietyTypes Governors::GetSecretSociety() const {
+    return GameCore::Game::SecretSocietyManager::Get().GetSocietyMembership(m_pPlayer->GetID());
+}
+
+// Linux XP2 RVA 0x2b0c910
+bool Governors::IsGovernorEstablished(GameCore::Governor::Instance * governor) {
+    return governor && governor->IsEstablished();
+}
+
+// Linux XP2 RVA 0x2b0c920
+bool Governors::HaveIdleGovernors() const {
+    const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
+    int assigned = 0;
+    bool idle = false;
+    auto envoy = GovernorTypes::NO_GOVERNOR;
+    for (auto it = m_aPlayerGovernors.Begin(); it != m_aPlayerGovernors.End(); ++it) {
+        if (const auto* city = it->GetAssignedCity()) {
+            const auto owner = city->GetOwner();
+            if (owner == m_pPlayer->GetID()) ++assigned;
+        } else if (it->GetNeutralizedTurns() <= 0) {
+            idle = true;
+            if (it->IsGovernCityState()) envoy = it->GetType();
+        }
+    }
+    if (idle && cities > assigned) return true;
+    if (envoy == GovernorTypes::NO_GOVERNOR) return false;
+    for (auto* const& minor : Manager::GetInstance().GetAliveMinors()) {
+        if (!minor->GetInfluence().CanReceiveInfluence() ||
+            !m_pPlayer->GetDiplomacy().HasMet(minor->GetID())) continue;
+        for (const auto& city : minor->GetCities())
+            if (CanAssignGovernor(envoy, city.GetComponentID(), nullptr)) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Player

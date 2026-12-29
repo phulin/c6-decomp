@@ -160,7 +160,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.parts/TriggeredTreeInfo.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
@@ -237,7 +237,7 @@
 #include "CivTech/Libs/Types/Types_HashTable.parts/HashTableForwardIterator.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/ArmyKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.parts/BehaviorTree.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/CityPlanner.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/CitySiteEvaluation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityTradeInfo.auto.inl"
@@ -253,15 +253,15 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/MayhemTracker.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.parts/Military.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/Operation.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTarget.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/PolicyAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/Research.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/ResolutionAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/RockBandAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/TechAnalyzer.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitProduction.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.parts/VictoryStrategy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/CampLocation.auto.inl"
@@ -276,7 +276,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/Leader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.parts/PseudoYield.auto.inl"
@@ -284,7 +289,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -307,7 +312,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
@@ -391,15 +395,29 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.parts/BoostSupportFunctions.auto.inl"
 #include <cstring>
 
 namespace Serialization {
@@ -846,3 +864,34 @@ bool BoostSupportFunctions::HasUnit(const GameCore::Definition::Boost & boost, c
 
 BoostSupportFunctions::BoostSupportFunctions() = default;
 }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fc9820
+AutoVariableString BoostManager::toString() const {
+    AutoVariableString text;
+    text << m_managedBoosts.size();
+    text += " of ";
+    text << m_allowedActiveBoosts;
+    text += " trees managed";
+    return text;
+}
+
+// Linux XP2 RVA 0x1fcab20
+bool BoostSupportFunctions::HasTradeRoute(const GameCore::Definition::Boost &, const GameCore::Player::Instance & player) {
+    return player.GetTrade().CountOutgoingRoutes() < player.GetTrade().GetOutgoingRouteCapacity();
+}
+
+// Linux XP2 RVA 0x1fcae90
+bool BoostSupportFunctions::NoTechFor(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
+    if (!boost.GetBuildingReference()) return true;
+    const auto building = static_cast<BuildingTypes>(boost.GetBuildingReference()->GetCollectionIndex());
+    return !player.GetTechs().HasTechFor(building);
+}
+
+// Linux XP2 RVA 0x1fcafe0
+bool BoostSupportFunctions::NoCampKnowledge(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
+    return !player.GetTargets().GetKnowledgeBase().NumKnownCamps();
+}
+
+} // namespace GameCore::AI

@@ -388,7 +388,9 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorAnalysis.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorPromotionAnalysis.auto.inl"
@@ -396,7 +398,40 @@
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/UniqueUnitClaimData.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+#include "CivTech/Libs/Telemetry/src/Telemetry.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
@@ -424,7 +459,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
@@ -452,13 +491,15 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/StormModel.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
@@ -466,25 +507,54 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.parts/SecretSociety.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.parts/SecretSocietyManager.auto.inl"
+#include "Reconstruction/inc/c6elems.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.inl"
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/InternedString.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Eruption.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/IVolcano.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Ice.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/IRiverDataModel.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/RiverDataModel.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -519,7 +589,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Improvement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/ExpelOptions.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/StormID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
@@ -558,10 +629,6 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bf3fd0
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xe11b4906; }
 
-} // namespace GameCore::Rules::Units
-
-namespace GameCore::Rules::Units {
-
 static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bf3f20
@@ -588,10 +655,6 @@ void Instance::Uninitialize() {
     delete ms_pkInstance;
     ms_pkInstance = nullptr;
 }
-
-} // namespace GameCore::Rules::Units
-
-namespace GameCore::Rules::Units {
 
 // Linux XP2 RVA 0x2bf4100
 static GameCore::UnitTypes GetNextUpgrade(
@@ -1108,4 +1171,14 @@ bool Instance::CanUpgradeUnitWithGoodyHut(const GameCore::Unit::Instance* pkUnit
     return GetUpgradeUnitTypeForGoodyHut(pkUnit) != static_cast<GameCore::UnitTypes>(-1);
 }
 
+// Linux XP2 RVA 0x2bf3fe0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 } // namespace GameCore::Rules::Units
+
+// Linux XP2 RVA 0x2bf4020
+void GameCore::Rules::Units::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2bf4040
+void GameCore::Rules::Units::Instance::InitializePostLoad() {
+}

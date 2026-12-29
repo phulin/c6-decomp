@@ -30,8 +30,7 @@ inline GameCore::FixedPoint RandomEvents::GetEruptionClimateIncreasedChance() co
 namespace GameCore::Game {
 inline GameCore::FixedPoint RandomEvents::GetFireClimateIncreasedChance() const { return m_xFireClimateIncreasedChance; }
 }
-inline void GameCore::Game::RandomEvents::Uninitialize() {
-}
+
 namespace GameCore::Game {
 inline int RandomEvents::DestroyImprovement(int plot) {
     PlayerTypes owner;

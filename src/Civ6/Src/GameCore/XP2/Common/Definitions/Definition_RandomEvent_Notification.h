@@ -112,46 +112,7 @@ inline void GameCore::Definition::RandomEvent_Notification::SetCollectionIndex(u
 inline uint32 GameCore::Definition::RandomEvent_Notification::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void RandomEvent_Notification::SetNotificationType(const char * notificationType) {
-    if (notificationType) {
-        m_NotificationType = notificationType;
-        m_NotificationTypeHash = GameCore::Utilities::MakeHash(notificationType);
-    } else {
-        m_NotificationType.Empty();
-        m_NotificationTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Notification::SetRandomEventType(const char * randomEventType) {
-    if (randomEventType) {
-        m_RandomEventType = randomEventType;
-        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
-    } else {
-        m_RandomEventType.Empty();
-        m_RandomEventTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Notification::SetSummary(const char * summary) {
-    if (summary) {
-        m_Summary = summary;
-    } else {
-        m_Summary.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Notification::SetTitle(const char * title) {
-    if (title) {
-        m_Title = title;
-    } else {
-        m_Title.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomEvent_Notification::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -160,8 +121,6 @@ inline const char * RandomEvent_Notification::GetTitle() const { return m_Title.
 }
 namespace GameCore::Definition {
 inline const char * RandomEvent_Notification::GetSummary() const { return m_Summary.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> RandomEvent_Notification::GetCompilationRadius() const {

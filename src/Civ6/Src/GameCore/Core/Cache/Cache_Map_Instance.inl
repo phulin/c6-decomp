@@ -91,16 +91,7 @@ inline int Instance::GetNaturalWonderCount() const {
     return m_kCounts.m_iNaturalWonderCount;
 }
 }
-namespace GameCore::Cache::Map {
-inline const GameCore::Cache::Game::Instance & Instance::GetParent() const {
-    return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
-}
-}
-namespace GameCore::Cache::Map {
-inline GameCore::Cache::Game::Instance & Instance::EditParent() {
-    return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
-}
-}
+
 namespace GameCore::Cache::Map {
 inline const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotByIndex(int iIndex) const {
     return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
@@ -121,18 +112,7 @@ inline const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(co
     return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetAdjacentPlot(kLocation, eDirection));
 }
 }
-namespace GameCore::Cache::Map {
-inline void Instance::InitPlots() {
-    if (!m_aPlots) {
-        const int count = GetPlotCount();
-        if (!count) return;
-        constexpr const char* source =
-            C6_SRC_CORE_CACHE("Cache_Map_Instance.cpp");
-        m_aPlots = new (Platform::GetMemBlockType(), source, 280, 51, 0)
-            Plot::Instance[count];
-    }
-}
-}
+
 namespace GameCore::Cache::Map {
 inline const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
     return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;

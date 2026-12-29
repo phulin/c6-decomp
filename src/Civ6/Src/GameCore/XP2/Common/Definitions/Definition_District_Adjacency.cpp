@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.parts/District_AdjacencyCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -39,6 +38,40 @@ GameCore::Definition::District_Adjacency * District_AdjacencyCollectionBuilder::
 // Linux XP2 RVA 0x21f5560
 void ResolveReferences_District_AdjacencyYieldChangeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_AdjacencyCollection & rows, const GameCore::Definition::Adjacency_YieldChangeCollection & targets) {
     District_AdjacencyYieldChangeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.parts/District_Adjacency.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f5460
+void District_Adjacency::SetDistrictType(const char * type) {
+    if (type) {
+        m_DistrictType = type;
+    } else {
+        m_DistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5480
+void District_Adjacency::SetYieldChangeId(const char * id) {
+    if (id) {
+        m_YieldChangeId = id;
+    } else {
+        m_YieldChangeId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5540
+const char * District_AdjacencyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_Adjacencies";
+}
+
+// Linux XP2 RVA 0x21f5550
+const char * District_AdjacencyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, YieldChangeId FROM District_Adjacencies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

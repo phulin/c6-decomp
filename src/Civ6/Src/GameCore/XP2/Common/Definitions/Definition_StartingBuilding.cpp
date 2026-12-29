@@ -139,3 +139,36 @@ void ResolveReferences_StartingBuildingEraReference(::Database::IDatabaseConnect
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2218740
+void StartingBuilding::SetBuilding(const char * building) {
+    if (building) {
+        m_Building = building;
+    } else {
+        m_Building.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22187c0
+void StartingBuilding::SetEra(const char * era) {
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218980
+const char * StartingBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBuildings";
+}
+
+// Linux XP2 RVA 0x2218990
+const char * StartingBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, District, Era, MinDifficulty, MinorOnly FROM StartingBuildings ORDER BY "
+           "rowid";
+}
+
+} // namespace GameCore::Definition

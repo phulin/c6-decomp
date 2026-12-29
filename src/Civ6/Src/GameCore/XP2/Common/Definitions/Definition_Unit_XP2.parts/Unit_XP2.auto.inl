@@ -62,17 +62,7 @@ inline bool GameCore::Definition::Unit_XP2::IsCanFormMilitaryFormation() const {
 inline uint32 GameCore::Definition::Unit_XP2::GetResourceMaintenanceTypeHash() const {
     return m_ResourceMaintenanceTypeHash;
 }
-namespace GameCore::Definition {
-inline void Unit_XP2::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
-    } else {
-        m_UnitType.Empty();
-        m_UnitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Unit_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -83,6 +73,4 @@ inline void Unit_XP2::SetResourceReference(const GameCore::Definition::Resource 
 }
 namespace GameCore::Definition {
 inline const char * Unit_XP2::GetResourceMaintenanceType() const { return m_ResourceMaintenanceType.IsValid() ? m_ResourceMaintenanceType.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

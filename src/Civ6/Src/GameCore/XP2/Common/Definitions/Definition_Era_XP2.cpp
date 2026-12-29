@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.parts/Era_XP2.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.parts/Era_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -32,6 +31,28 @@ Era_XP2 * Era_XP2CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * 
         row->SetTradeRouteMinimumEndTurnChange(query->GetInt(5));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21f8110
+void Era_XP2::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f82d0
+const char * Era_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Eras_XP2";
+}
+
+// Linux XP2 RVA 0x21f82e0
+const char * Era_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EraScoreThresholdShift, EraType, GrievanceDecayRate, TensionDecayRate, "
+           "TradeRouteMinimumEndTurnChange FROM Eras_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

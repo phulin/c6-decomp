@@ -102,7 +102,7 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -133,7 +133,6 @@
 #include "Reconstruction/auto/Serialization/Functions.inl"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ExecuteScript.inl"
 
 namespace GameCore::Unit::Commands {
 
@@ -223,6 +222,18 @@ bool ExecuteScript::MakeRequests(const GameCore::PlayerTypes playerId, GameCore:
     request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::EXECUTE_SCRIPT);
     Manager::Get().MakeParameters(request);
     return true;
+}
+
+// Linux XP2 RVA 0x2d80690
+ExecuteScript* ExecuteScript::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_ExecuteScript.cpp"),
+        22, 51, 0) ExecuteScript();
+}
+
+// Linux XP2 RVA 0x2d80810
+ExecuteScript::ExecuteScript() {
+    m_uiCommandTypeHash = Types::EXECUTE_SCRIPT;
 }
 
 } // namespace GameCore::Unit::Commands

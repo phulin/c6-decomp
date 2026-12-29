@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAllianceText.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAlliance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CongressAiChange.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.parts/DiscussionCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -105,6 +104,63 @@ void ResolveReferences_DiscussionAiChangeCollectionReference(::Database::IDataba
 // Linux XP2 RVA 0x21f4850
 void ResolveReferences_DiscussionEmergencyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiscussionCollection & rows, const GameCore::Definition::EmergencyAllianceCollection & targets) {
     DiscussionEmergencyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.parts/Discussion.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f45b0
+void Discussion::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f45d0
+void Discussion::SetDiscussionType(const char * discussionType) {
+    if (discussionType) {
+        m_DiscussionType = discussionType;
+        m_DiscussionTypeHash = GameCore::Utilities::MakeHash(discussionType);
+    } else {
+        m_DiscussionType.Empty();
+        m_DiscussionTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f4690
+void Discussion::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f46b0
+void Discussion::SetProposalType(const char * proposalType) {
+    if (proposalType) {
+        m_ProposalType = proposalType;
+        m_ProposalTypeHash = GameCore::Utilities::MakeHash(proposalType);
+    } else {
+        m_ProposalType.Empty();
+        m_ProposalTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f4820
+const char * DiscussionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Discussions";
+}
+
+// Linux XP2 RVA 0x21f4830
+const char * DiscussionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, DiscussionType, EmergencyType, Name, ProposalType FROM Discussions ORDER "
+           "BY rowid";
 }
 
 } // namespace GameCore::Definition

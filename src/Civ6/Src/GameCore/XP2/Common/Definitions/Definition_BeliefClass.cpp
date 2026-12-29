@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BeliefClass.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BeliefClass.parts/BeliefClassCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -21,6 +20,42 @@ GameCore::Definition::BeliefClass * BeliefClassCollectionBuilder::BuildDefinitio
     row->SetMaxInReligion(query->GetInt(3));
     row->SetName(query->GetText(4));
     return row;
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BeliefClass.parts/BeliefClass.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21eb1b0
+void BeliefClass::SetBeliefClassType(const char * beliefClassType) {
+    if (beliefClassType) {
+        m_BeliefClassType = beliefClassType;
+        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
+    } else {
+        m_BeliefClassType.Empty();
+        m_BeliefClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eb1f0
+void BeliefClass::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21eb2f0
+const char * BeliefClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BeliefClasses";
+}
+
+// Linux XP2 RVA 0x21eb300
+const char * BeliefClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdoptionOrder, BeliefClassType, MaxInReligion, Name FROM BeliefClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

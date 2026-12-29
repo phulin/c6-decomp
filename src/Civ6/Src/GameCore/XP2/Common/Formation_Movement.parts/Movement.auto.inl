@@ -66,65 +66,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-namespace GameCore::Formation {
-inline void Movement::ApplyMovementRules(GameCore::Formation::MovementCost::Values & values) {
-    auto & rules = Rules::Movement::Get();
-    rules.ToPlotCity(values);
-    rules.ToPlotTerrain(values);
-    rules.ToPlotFeature(values);
-    rules.ToPlotImprovement(values);
-    rules.AlongRoute(values);
-    rules.CrossingRiver(values);
-    rules.CrossingPortal(values);
-    rules.Embarking(values);
-    rules.Disembarking(values);
-}
-}
-namespace GameCore::Formation {
-inline void Movement::Uninitialize() {
-    m_kPathFinders.clear();
-}
-}
-namespace GameCore::Formation {
-inline Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1), m_kPathFinders() {}
-}
-namespace GameCore::Formation {
-inline MovementPathFinder * Movement::AcquirePathFinder() {
-    for (;;) {
-        for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end(); ++itr) {
-            auto * pkFinder = itr->get();
-            if (pkFinder->TryLock()) return pkFinder;
-        }
-    }
-}
-}
-namespace GameCore::Formation {
-inline int Movement::PathHeuristic(int fromX, int fromY, int toX, int toY, GameCore::FixedPoint cost) {
-    GameCore::FixedPoint zero(0);
-    int factor = 1000;
-    if (cost < zero) {
-        factor = 1000;
-    } else {
-        const int integerCost = cost.AsInt();
-        if (integerCost < 1001) factor = integerCost;
-    }
-    return m_pkParent->GetPlotDistance(fromX, fromY, toX, toY) * factor;
-}
-}
-namespace GameCore::Formation {
-inline int Movement::BreadthFirstPathHeuristic(int, int, int, int, GameCore::FixedPoint) { return 0; }
-}
-namespace GameCore::Formation {
-inline void Movement::SetMaxPathFinders(uint maxPathFinders) {
-    m_uiMaxPathFinders = maxPathFinders > 1 ? maxPathFinders : 1;
-}
-}
-namespace GameCore::Formation {
-inline void Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
-}
-inline uint GameCore::Formation::Movement::GetMaxPathFinders() const { return m_uiMaxPathFinders; }
-inline bool GameCore::Formation::Movement::ConsumesAllMoves(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *) { return false; }
-inline bool GameCore::Formation::Movement::CostsOnlyOne(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *) { return false; }
+
 namespace GameCore::Formation {
 inline Movement::~Movement() = default;
 }

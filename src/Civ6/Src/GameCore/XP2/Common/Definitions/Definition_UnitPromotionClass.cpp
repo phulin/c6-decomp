@@ -72,3 +72,39 @@ void ResolveReferences_UnitPromotionClassUnitCollection(::Database::IDatabaseCon
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.parts/UnitPromotionClass.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221dc40
+void UnitPromotionClass::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221dc60
+void UnitPromotionClass::SetPromotionClassType(const char * promotionClassType) {
+    if (promotionClassType) {
+        m_PromotionClassType = promotionClassType;
+        m_PromotionClassTypeHash = GameCore::Utilities::MakeHash(promotionClassType);
+    } else {
+        m_PromotionClassType.Empty();
+        m_PromotionClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221dd50
+const char * UnitPromotionClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitPromotionClasses";
+}
+
+// Linux XP2 RVA 0x221dd60
+const char * UnitPromotionClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, PromotionClassType FROM UnitPromotionClasses ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

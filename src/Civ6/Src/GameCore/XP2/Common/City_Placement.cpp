@@ -74,7 +74,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -225,17 +224,21 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -254,7 +257,23 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/Districts.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Definition_Properties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Improvement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/ExpelOptions.auto.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
@@ -467,6 +486,13 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidFoundLocation(Game
         }
     }
     return VALID_LOCATION;
+}
+
+// Linux XP2 RVA 0x28bd7a0
+GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidLocation(GameCore::City::Instance * pkInstance, int iX, int iY) {
+    const GameCore::PlotCoord kPrevLocation = pkInstance->GetLocation();
+    if (kPrevLocation.IsValid()) return INVALID_LOCATION;
+    return IsValidFoundLocation(pkInstance->GetOwner(), iX, iY) ? VALID_LOCATION : INVALID_LOCATION;
 }
 
 } // namespace GameCore::City

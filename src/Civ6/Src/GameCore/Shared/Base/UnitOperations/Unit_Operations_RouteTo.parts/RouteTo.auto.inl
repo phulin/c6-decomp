@@ -16,23 +16,7 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations {
-inline GameCore::Unit::Operations::RouteTo * RouteTo::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RouteTo.cpp"),
-        22, 51, 0) RouteTo();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes RouteTo::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline RouteTo::RouteTo() {
-    m_uiOperationTypeHash = Types::TypeHash::ROUTE_TO;
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline RouteTo::ClassParameters * RouteTo::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

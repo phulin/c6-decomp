@@ -48,7 +48,131 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "CivTech/Libs/Types/Types_Pair.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.inl"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Game_CapabilityTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "EASTL/string.h"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/MapAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/src/GameCore/Interfaces/IAchievements1.hpp"
+#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Reconstruction/inc/GameCore/Rules/Buildings/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorSize.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
@@ -160,131 +284,6 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 
 } // namespace Serialization
 
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "EASTL/string.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/MapAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Game_CapabilityTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/src/GameCore/Interfaces/IAchievements1.hpp"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Reconstruction/inc/GameCore/Rules/Buildings/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorSize.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
@@ -315,7 +314,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -619,7 +618,11 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWork.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.parts/Happiness.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/Leader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.parts/Map.auto.inl"
@@ -636,7 +639,6 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.parts/UnitPromotion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.parts/Victory.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.parts/WMD.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
@@ -652,7 +654,6 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/GreatWork.auto.inl"
@@ -662,20 +663,18 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/ImprovementInitializationParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Eruption.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/IVolcano.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Ice.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -732,7 +731,12 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
@@ -4070,9 +4074,6 @@ void Achievements::OnUnitMoved(Unit::Instance* pUnit, const PlotCoord& before, c
     }
 }
 
-} // namespace GameCore::Context
-
-namespace GameCore::Context {
 Achievements::~Achievements() {}
 }
 
@@ -4080,6 +4081,120 @@ namespace GameCore::Context {
 
 void Achievements::OnUnitTakeDefenseDamage(const Unit::Instance*, PlayerTypes ePlayer, int iDamage) {
     if (CanUnlockAchievements() && iDamage >= 50) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_05");
+}
+
+// Linux XP2 RVA 0x28f17f0
+void Achievements::OnBarbarianTribeRaided(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer) {
+    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
+}
+
+// Linux XP2 RVA 0x28f1800
+void Achievements::OnBarbarianTribeHired(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer, UnitTypes eHiredUnit) {
+    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
+    const auto tribe = Barbarian::Manager::Get().GetClansManager().GetUniqueUnitClaimTribe(eHiredUnit);
+    if (tribe != -1 && tribe == pkTribe->GetTribeIndex()) UnlockAchievement(eByPlayer, "STK5_ACHIEVEMENT_06");
+}
+
+// Linux XP2 RVA 0x28f1870
+void Achievements::OnBarbarianTribeBribed(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer) {
+    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
+}
+
+// Linux XP2 RVA 0x28f1880
+void Achievements::OnBarbarianTribeUnitRansomed(Barbarian::Instance*, Unit::Instance*, PlayerTypes eByPlayer) {
+    int ransoms = 0;
+    for (const auto& tribe : Barbarian::Manager::Get().GetTribes()) {
+        const auto stats = tribe.GetStats(eByPlayer);
+        ransoms += stats.m_iRansomCount;
+        if (ransoms >= 5) break;
+    }
+    if (ransoms >= 5) UnlockAchievement(eByPlayer, "STK5_ACHIEVEMENT_07");
+}
+
+// Linux XP2 RVA 0x28f1930
+void Achievements::OnBarbarianTribeIncited(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer, PlayerTypes) {
+    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
+}
+
+// Linux XP2 RVA 0x28f1ec0
+bool Achievements::CheckIntegrity() {
+    return m_Context && m_Started;
+}
+
+// Linux XP2 RVA 0x28f1ff0
+void Achievements::IncrementStatAchievement(PlayerTypes player, const char* stat, const char* achievement,
+                                            int unlockThreshold, int progressDelta, int delta) {
+    if (Globals::GetLocalPlayer() != player || !CanUnlockAchievements()) return;
+    auto* utility = Globals::GetEngineUtility();
+    if (!utility) return;
+    auto* achievements = utility->GetAchievements();
+    if (achievements) achievements->IncrementStat(stat, achievement, unlockThreshold, progressDelta, delta);
+}
+
+// Linux XP2 RVA 0x28f8970
+void Achievements::OnSpyGreatWorkHeist(PlayerTypes ePlayer, City::Instance*, bool bDetected) {
+    if (!CanUnlockAchievements()) return;
+    if (!bDetected) UnlockAchievement(ePlayer, "NEW_ACHIEVEMENT_4_10");
+}
+
+// Linux XP2 RVA 0x28f89b0
+void Achievements::OnSpyNeutralizeGovernor(PlayerTypes ePlayer, City::Instance*, bool) {
+    if (!CanUnlockAchievements()) return;
+    if (IsRegularGame()) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_26");
+}
+
+// Linux XP2 RVA 0x28f9130
+void Achievements::OnPlayerGaveInfluenceToken(Player::Instance* pPlayer, Player::Instance* pPlayerMinor, int) {
+    if (!CanUnlockAchievements()) return;
+    if (pPlayerMinor->GetInfluence().GetSuzerain() == pPlayer->GetID()) {
+        UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_23");
+    }
+}
+
+// Linux XP2 RVA 0x28fa0f0
+void Achievements::OnUnitFormationChanged(const Unit::Instance* pUnit) {
+    if (!CanUnlockAchievements()) return;
+    const auto* formation = pUnit->GetFormation();
+    if (formation && formation->GetUnitCount() >= 2) UnlockAchievement(pUnit->GetOwner(), "NEW_ACHIEVEMENT_4_13");
+}
+
+// Linux XP2 RVA 0x28faa40
+void Achievements::OnCityLostToDarkAge(const City::Instance* pkCity) {
+    if (!Game::Capabilities::Manager::Get().HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) return;
+    const auto owner = pkCity->GetOwner();
+    if (owner == Globals::GetLocalPlayer() && Game::Eras::Get().HasDarkAge(owner)) {
+        if (m_iPlayerCitiesLostInDarkAge++ >= 3) UnlockAchievement(owner, "STK3_ACHIEVEMENT_05");
+    }
+}
+
+// Linux XP2 RVA 0x28fae80
+void Achievements::OnUnitNamed(Unit::Instance* pkUnit) {
+    if (!CanUnlockAchievements()) return;
+    if (pkUnit->GetOwner() != PlayerTypes::NO_PLAYER) UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_4_19");
+}
+
+// Linux XP2 RVA 0x2900b00
+void Achievements::OnPlayerDarkAgeChanged(PlayerTypes ePlayer, bool) {
+    if (Game::Capabilities::Manager::Get().HasCapability(
+            static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
+        Globals::GetLocalPlayer() == ePlayer) {
+        m_iPlayerCitiesLostInDarkAge = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2901290
+void Achievements::OnCommemorationBegun(CommemorationTypes, PlayerTypes ePlayer) {
+    if (!IsRegularGame() || !CanUnlockAchievements() || ePlayer == PlayerTypes::NO_PLAYER) return;
+    Globals::GetGame();
+    if (Game::Eras::Get().HasHeroicGoldenAge(ePlayer)) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_35");
+}
+
+// Linux XP2 RVA 0x2901af0
+void Achievements::ClansMode_PlayerAllActionsAchievement(Barbarian::Instance* pkTribe, PlayerTypes ePlayer) {
+    const auto stats = pkTribe->GetStats(ePlayer);
+    if (stats.m_iRaidCount > 0 && stats.m_iHireCount > 0 && stats.m_iBribeCount > 0 && stats.m_iInciteCount > 0) {
+        UnlockAchievement(ePlayer, "STK5_ACHIEVEMENT_08");
+    }
 }
 
 } // namespace GameCore::Context

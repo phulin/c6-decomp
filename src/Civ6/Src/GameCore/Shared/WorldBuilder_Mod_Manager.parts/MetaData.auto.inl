@@ -1,11 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
-namespace GameCore::WorldBuilder::Mod {
-inline MetaData::MetaData()
-    : m_uiVersion(1) {
-    Clear();
-}
-}
+
 #include "Reconstruction/inc/Localization/String.hpp"
 inline uint GameCore::WorldBuilder::Mod::MetaData::GetVersion() const {
     return m_uiVersion;

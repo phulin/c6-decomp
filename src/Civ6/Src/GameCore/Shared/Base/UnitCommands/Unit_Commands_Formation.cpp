@@ -131,14 +131,18 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -366,6 +370,40 @@ bool ExitFormation::MakeRequests(Request* request) {
     request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::EXIT_FORMATION);
     request->pkParameters = {};
     return true;
+}
+
+// Linux XP2 RVA 0x2d82930
+EnterFormation* EnterFormation::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Formation.cpp"),
+        25, 51, 0) EnterFormation();
+}
+
+// Linux XP2 RVA 0x2d82970
+GameCore::UnitCommandTypes EnterFormation::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::ENTER_FORMATION);
+}
+
+// Linux XP2 RVA 0x2d82990
+EnterFormation::EnterFormation() {
+    m_uiCommandTypeHash = Types::ENTER_FORMATION;
+}
+
+// Linux XP2 RVA 0x2d831e0
+ExitFormation* ExitFormation::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Formation.cpp"),
+        224, 51, 0) ExitFormation();
+}
+
+// Linux XP2 RVA 0x2d83220
+GameCore::UnitCommandTypes ExitFormation::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::EXIT_FORMATION);
+}
+
+// Linux XP2 RVA 0x2d83240
+ExitFormation::ExitFormation() {
+    m_uiCommandTypeHash = Types::EXIT_FORMATION;
 }
 
 } // namespace GameCore::Unit::Commands

@@ -145,12 +145,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -253,6 +252,28 @@ AutoVariableString ManageCitizen::ClassParameters::toString() const {
     result.sprintf("uiModifiers: %u, eDirective: %u, x: %d, y: %d",
         uiModifiers, eDirective, kLocation0.x, kLocation0.y);
     return result;
+}
+
+// Linux XP2 RVA 0x281a7c0
+GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_ManageCitizen.cpp"),
+        25, 51, 0) ManageCitizen();
+}
+
+// Linux XP2 RVA 0x281a800
+ManageCitizen::ManageCitizen() {
+    m_uiCommandTypeHash = Types::MANAGE;
+}
+
+// Linux XP2 RVA 0x281ab60
+bool ManageCitizen::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
+    const auto* handler = static_cast<const ManageCitizen*>(Manager::Get().GetHandlerFromHash(Types::MANAGE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
+    return true;
 }
 
 } // namespace GameCore::City::Commands

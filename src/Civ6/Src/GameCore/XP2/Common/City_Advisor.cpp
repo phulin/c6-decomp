@@ -173,12 +173,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.parts/Happiness.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -188,7 +193,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Advisor.inl"
 
 namespace GameCore::City {
 
@@ -337,6 +341,59 @@ std::string Advisor::GetPowerAdvice(const GameCore::City::Instance* pkCity) {
     advice.append(Localization::Lookup("LOC_ADVISOR_CITYPANEL_HYDROELECTRIC_DAM").toUTF8());
     advice.append(Localization::Lookup("LOC_ADVISOR_CITYPANEL_RENEWABLE_ENERGY").toUTF8());
     return advice;
+}
+
+// Linux XP2 RVA 0x284ad20
+std::string Advisor::GetHelpfulBuildings(const GameCore::City::Instance* pkCity, bool bHousing, bool bAmenities) {
+    std::string helpful("");
+    int iCount = 0;
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    for (auto it = buildings.begin(); it != buildings.end(); ++it) {
+        if (!pkCity->GetBuildings().HasBuilding(static_cast<BuildingTypes>((*it)->GetCollectionIndex())) &&
+            pkCity->GetBuildQueue().CanConstruct(static_cast<BuildingTypes>((*it)->GetCollectionIndex()), true, PlotCoord(),
+                                                  nullptr, false, false, false, false, false)) {
+            if ((bHousing && (*it)->GetHousing() > 0) || (bAmenities && (*it)->GetEntertainment() > 0)) {
+            if (iCount > 0) {
+                helpful.append(", ");
+            }
+            Localization::String name = Localization::Lookup((*it)->GetName());
+            helpful.append(name.toUTF8());
+            ++iCount;
+            }
+        }
+    }
+    return helpful;
+}
+
+// Linux XP2 RVA 0x284af30
+std::string Advisor::GetHelpfulDistricts(const GameCore::City::Instance* pkCity, bool bHousing, bool bAmenities) {
+    std::string helpful("");
+    int iCount = 0;
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    for (auto it = districts.begin(); it != districts.end(); ++it) {
+        if (!pkCity->GetDistricts().HasDistrict(static_cast<DistrictTypes>((*it)->GetCollectionIndex()), true, false) &&
+            pkCity->GetBuildQueue().CanZone(static_cast<DistrictTypes>((*it)->GetCollectionIndex()), true, PlotCoord(), nullptr)) {
+            if ((bHousing && (*it)->GetHousing() > 0) || (bAmenities && (*it)->GetEntertainment() > 0)) {
+            if (iCount > 0) {
+                helpful.append(", ");
+            }
+            Localization::String name = Localization::Lookup((*it)->GetName());
+            helpful.append(name.toUTF8());
+            ++iCount;
+            }
+        }
+    }
+    return helpful;
+}
+
+// Linux XP2 RVA 0x284b110
+std::string Advisor::GetHelpfulTechs(const GameCore::City::Instance*, bool, bool) {
+    return "";
+}
+
+// Linux XP2 RVA 0x284b150
+std::string Advisor::GetHelpfulCivics(const GameCore::City::Instance*, bool, bool) {
+    return "";
 }
 
 } // namespace GameCore::City

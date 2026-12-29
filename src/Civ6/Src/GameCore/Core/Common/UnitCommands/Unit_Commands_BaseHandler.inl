@@ -34,17 +34,7 @@
 namespace GameCore::Unit::Commands {
 inline BaseHandler::BaseHandler() noexcept = default;
 }
-namespace GameCore::Unit::Commands {
-}
-namespace GameCore::Unit::Commands {
-inline Localization::String BaseHandler::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    Localization::String text;
-    if (const auto * pkDefinition = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash))
-        text = Localization::Lookup(pkDefinition->GetHelp());
-    return text;
-}
-}
+
 namespace GameCore::Unit::Commands {
 inline uint BaseHandler::GetHash() const {
     return m_uiCommandTypeHash;

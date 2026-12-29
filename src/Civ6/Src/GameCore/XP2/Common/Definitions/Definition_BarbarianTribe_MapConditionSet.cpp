@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapConditionSet.parts/BarbarianTribe_MapConditionSetCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -49,6 +48,56 @@ GameCore::Definition::BarbarianTribe_MapConditionSet * BarbarianTribe_MapConditi
 // Linux XP2 RVA 0x21eacc0
 void ResolveReferences_BarbarianTribe_MapConditionSetTribeTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribe_MapConditionSetCollection & rows, const GameCore::Definition::BarbarianTribeCollection & targets) {
     BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapConditionSet.parts/BarbarianTribe_MapConditionSet.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21eab00
+void BarbarianTribe_MapConditionSet::SetMapConditionSetType(const char * mapConditionSetType) {
+    if (mapConditionSetType) {
+        m_MapConditionSetType = mapConditionSetType;
+        m_MapConditionSetTypeHash = GameCore::Utilities::MakeHash(mapConditionSetType);
+    } else {
+        m_MapConditionSetType.Empty();
+        m_MapConditionSetTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eab40
+void BarbarianTribe_MapConditionSet::SetTest(const char * test) {
+    if (test) {
+        m_Test = test;
+        m_TestHash = GameCore::Utilities::MakeHash(test);
+    } else {
+        m_Test.Empty();
+        m_TestHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eab80
+void BarbarianTribe_MapConditionSet::SetTribeType(const char * tribeType) {
+    if (tribeType) {
+        m_TribeType = tribeType;
+        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
+    } else {
+        m_TribeType.Empty();
+        m_TribeTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eaca0
+const char * BarbarianTribe_MapConditionSetCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_MapConditionSets";
+}
+
+// Linux XP2 RVA 0x21eacb0
+const char * BarbarianTribe_MapConditionSetCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MapConditionSetType, Priority, Test, TribeType FROM BarbarianTribe_MapConditionSets "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -17,12 +17,3 @@ inline ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder
     m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 }
-namespace GameCore::Game {
-inline AutoVariableString ParkData::toString() const {
-    AutoVariableString returnVal;
-    returnVal.reserve(0x200);
-    returnVal.sprintf("m_eFounder = %i, m_iTurnFounded = %i, m_szName = %s",
-                      m_eFounder, m_iTurnFounded, m_szName.c_str());
-    return returnVal;
-}
-}

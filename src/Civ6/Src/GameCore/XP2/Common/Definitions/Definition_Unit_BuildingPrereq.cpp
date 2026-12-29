@@ -68,3 +68,37 @@ void ResolveReferences_Unit_BuildingPrereqUnitReference(::Database::IDatabaseCon
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_BuildingPrereq.parts/Unit_BuildingPrereq.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e370
+void Unit_BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
+    if (prereqBuilding) {
+        m_PrereqBuilding = prereqBuilding;
+    } else {
+        m_PrereqBuilding.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221e390
+void Unit_BuildingPrereq::SetUnit(const char * unit) {
+    if (unit) {
+        m_Unit = unit;
+    } else {
+        m_Unit.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221e470
+const char * Unit_BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_BuildingPrereqs";
+}
+
+// Linux XP2 RVA 0x221e480
+const char * Unit_BuildingPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, NumSupported, PrereqBuilding, Unit FROM Unit_BuildingPrereqs ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

@@ -33,10 +33,6 @@ void IPlayerImprovements::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetImprovementPlots");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a4f30
 int32 IPlayerImprovements::lGetImprovementPlots(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -54,5 +50,8 @@ int32 IPlayerImprovements::lGetImprovementPlots(lua_State * L) {
     }
     return 1;
 }
+
+// Linux XP2 RVA 0x27a4ee0
+void IPlayerImprovements::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

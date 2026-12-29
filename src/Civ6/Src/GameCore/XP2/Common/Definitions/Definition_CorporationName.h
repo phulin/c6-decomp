@@ -75,37 +75,7 @@ inline void GameCore::Definition::CorporationName::SetID(int32 iD) {
 inline void GameCore::Definition::CorporationName::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void CorporationName::SetNameType(const char * nameType) {
-    if (nameType) {
-        m_NameType = nameType;
-    } else {
-        m_NameType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void CorporationName::SetTextKey(const char * textKey) {
-    if (textKey) {
-        m_TextKey = textKey;
-    } else {
-        m_TextKey.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void CorporationName::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline const char * CorporationNameCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CorporationNames";
-}
-}
-namespace GameCore::Definition {
-inline const char * CorporationNameCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ID, NameType, TextKey FROM CorporationNames ORDER BY rowid";
-}
+inline void CorporationName::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

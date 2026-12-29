@@ -24,13 +24,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-inline void GameCore::Rules::Improvements::Instance::HandleImprovementVisResets(GameCore::PlayerTypes) {}
-inline void GameCore::Rules::Improvements::Instance::UnitMoved(
-    GameCore::Unit::Instance * pkUnit, GameCore::PlotCoord kPreviousLocation) {
-    const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
-    UnitActivateImprovement(pkUnit, pkPlot);
-    UnitTakeMovementDamage(pkUnit, kPreviousLocation);
-}
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementBuild.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
@@ -138,41 +132,7 @@ inline void GameCore::Rules::Improvements::Instance::UnitMoved(
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-inline void GameCore::Rules::Improvements::Instance::InitializePostLoad() {
-}
+
 namespace GameCore::Rules::Improvements {
 inline uint Instance::GetID() const { return 0xd23c514a; }
-}
-namespace GameCore::Rules::Improvements {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
-}
-inline void GameCore::Rules::Improvements::Instance::Write(::Serialization::OStream &) {}
-inline void GameCore::Rules::Improvements::Instance::HandleImprovementVisUpdates(
-    const GameCore::Map::Plot::Instance * pkPlot, int iIncrementValue) {
-    if (!pkPlot) return;
-    if (pkPlot->GetImprovementType() == GameCore::ImprovementTypes(-1)) return;
-    const GameCore::Definition::ImprovementReference improvementDef =
-        GameCore::Definitions::GetImprovementDefinitions().At(
-            static_cast<uint>(pkPlot->GetImprovementType()));
-    if (!improvementDef) return;
-    const GameCore::Definition::Property * pProp = improvementDef->FindProperty(0x1f3a39fa);
-    if (!pProp) return;
-    if (static_cast<int>(*pProp) <= 0) return;
-    GameCore::Map::Instance * pkMap = GameCore::Context::Globals::EditMap();
-    if (!pkMap) return;
-    GameCore::Map::Plot::Instance * pkPlotNonConst = pkMap->EditPlot(pkPlot->GetLocation());
-    if (!pkPlotNonConst) return;
-    const Data::TypedVariant * pState = pkPlot->GetImprovement().GetProperties().FindVariant(0xd4c291d2);
-    int iOldValue = 0;
-    if (pState) iOldValue = static_cast<int>(*pState);
-    pkPlotNonConst->EditImprovement().EditProperties().SetVariant(
-        0xd4c291d2, iOldValue + iIncrementValue < 0 ? 0 : iOldValue + iIncrementValue);
-    if (iOldValue != 0 && iOldValue + iIncrementValue == 0) {
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x30ae2a3d, 0xb973bf06), pkPlot->GetLocation());
-    }
-    if (iOldValue == 0 && iOldValue + iIncrementValue != 0) {
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x30ae2a3d, 0x6461324a), pkPlot->GetLocation());
-    }
 }

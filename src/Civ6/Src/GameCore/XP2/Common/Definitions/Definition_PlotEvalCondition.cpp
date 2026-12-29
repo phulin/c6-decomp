@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PlotEvalCondition.parts/PlotEvalCondition.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PlotEvalCondition.parts/PlotEvalConditionCollectionBuilder.auto.inl"
 
 // Linux XP2 RVA 0x2113010
 int32 GameCore::Definition::PlotEvalCondition::GetDatabaseRowId() const noexcept {
@@ -45,6 +44,28 @@ GameCore::Definition::PlotEvalCondition * PlotEvalConditionCollectionBuilder::Bu
     row->SetPoorValue(query->GetInt(5));
     row->SetValue(query->GetInt(6));
     return row;
+}
+
+// Linux XP2 RVA 0x22050b0
+void PlotEvalCondition::SetConditionType(const char * conditionType) {
+    if (conditionType) {
+        m_ConditionType = conditionType;
+        m_ConditionTypeHash = GameCore::Utilities::MakeHash(conditionType);
+    } else {
+        m_ConditionType.Empty();
+        m_ConditionTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2205300
+const char * PlotEvalConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PlotEvalConditions";
+}
+
+// Linux XP2 RVA 0x2205310
+const char * PlotEvalConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConditionType, GoodTooltipString, GoodValue, PoorTooltipString, PoorValue, Value FROM "
+           "PlotEvalConditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

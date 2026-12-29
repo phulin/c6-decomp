@@ -67,3 +67,37 @@ void ResolveReferences_StartingCivicEraReference(::Database::IDatabaseConnection
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingCivic.parts/StartingCivic.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22189a0
+void StartingCivic::SetCivic(const char * civic) {
+    if (civic) {
+        m_Civic = civic;
+    } else {
+        m_Civic.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22189c0
+void StartingCivic::SetEra(const char * era) {
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218a80
+const char * StartingCivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingCivics";
+}
+
+// Linux XP2 RVA 0x2218a90
+const char * StartingCivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Civic, Era FROM StartingCivics ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

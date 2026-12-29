@@ -117,7 +117,7 @@ IStream& operator>>(IStream& stream, GameCore::Tutorial::Instance& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"

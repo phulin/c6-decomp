@@ -26,7 +26,10 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
@@ -284,9 +287,6 @@ Manager& Manager::GetInstance() {
     return WorldBuilder::Manager::GetInstance().GetModManager();
 }
 
-} // namespace GameCore::WorldBuilder::Mod
-
-namespace GameCore::WorldBuilder::Mod {
 Manager::Manager() = default;
 }
 
@@ -298,6 +298,32 @@ namespace GameCore::WorldBuilder::Mod {
 
 void Manager::Uninitialize() {
     return;
+}
+
+// Linux XP2 RVA 0x2d67390
+MetaData::MetaData()
+    : m_uiVersion(1) {
+    Clear();
+}
+
+// Linux XP2 RVA 0x2d67940
+bool LocalizationLanguageTable::Add(const char* pszID, const char* pszString) {
+    return m_kStrings.Add(pszID, pszString);
+}
+
+// Linux XP2 RVA 0x2d67c90
+void WorldBuilderSettings::SetID(const char* pszID) {
+    SetString(m_szID, pszID);
+}
+
+// Linux XP2 RVA 0x2d68150
+MetaData& Manager::EditMetaData() {
+    return m_kMetaData;
+}
+
+// Linux XP2 RVA 0x2d68160
+MapSettings& Manager::EditMapSettings() {
+    return m_kMapSettings;
 }
 
 } // namespace GameCore::WorldBuilder::Mod

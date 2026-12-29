@@ -265,70 +265,7 @@ inline void BuildQueue::SetModifierValidFeatureWonders(GameCore::FeatureTypes eF
     m_abFeaturesValidWonders[int(eFeature)] = valid;
 }
 }
-namespace GameCore::City {
-inline bool BuildQueue::PreCreateCanalConnection(const GameCore::Definition::District & districtDefinition,
-    const GameCore::PlotCoord & kLocation, const GameCore::PlotCoord & kCanalLocation) {
-    auto* map = GameCore::Context::Globals::EditMap();
-    auto* pkPlot = map->EditPlot(kLocation);
-    auto* pkCanalPlot = map->EditPlot(kCanalLocation);
-    if (GameCore::Rules::Cities::Get().CanHaveCanal(pkPlot, pkCanalPlot, true) &&
-        GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false)) {
-        auto* resourceMap = GameCore::Context::Globals::EditMap();
-        auto& resourceBuilder = resourceMap->GetResourceBuilder();
-        auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(kLocation);
-        resourceBuilder.SetResourceType(plot,
-            GameCore::ResourceTypes::NO_RESOURCE, 0);
-    }
-    return PreCreateDistrict(districtDefinition, kLocation);
-}
-}
-inline void GameCore::City::BuildQueue::DoTurnDeactivate() {}
-namespace GameCore::City {
-inline GameCore::FixedPoint BuildQueue::GetCurrentBuildProgress() const {
-    FixedPoint progress(0);
-    const auto* node = Front();
-    if (!node) return progress;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: progress = m_axUnitProgress[int(node->GetUnitType())]; break;
-    case OrderTypes::ORDER_CONSTRUCT: progress = m_axBuildingProgress[int(node->GetBuildingType())]; break;
-    case OrderTypes::ORDER_ZONE: progress = m_axDistrictProgress[int(node->GetDistrictType())]; break;
-    case OrderTypes::ORDER_ADVANCE: progress = m_axProjectProgress[int(node->GetProjectType())]; break;
-    default: break;
-    }
-    return progress;
-}
-}
-namespace GameCore::City {
-inline int BuildQueue::GetCurrentBuildProgressRequired() const {
-    Context::Globals::GetPlayer(GetCity().GetOwner());
-    const auto* node = Front();
-    if (!node) return 0;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: {
-        const auto formation = node->GetMilitaryFormationType();
-        return GetUnitProductionCost(node->GetUnitType(), formation);
-    }
-    case OrderTypes::ORDER_CONSTRUCT:
-        return GetBuildingProductionCost(node->GetBuildingType(), FeatureTypes(-1), ResourceTypes(-1));
-    case OrderTypes::ORDER_ZONE:
-        return GetDistrictProductionCost(node->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1));
-    case OrderTypes::ORDER_ADVANCE:
-        return GetProjectProductionCost(node->GetProjectType());
-    default: return 0;
-    }
-}
-}
-namespace GameCore::City {
-inline bool BuildQueue::IsBuildingQueued(GameCore::BuildingTypes eBuilding) const {
-    for (auto it = Begin(); it != End(); ++it)
-        if (it->GetOrderType() == OrderTypes::ORDER_CONSTRUCT && it->GetBuildingType() == eBuilding) return true;
-    return false;
-}
-}
-inline void GameCore::City::BuildQueue::DoFoundCity() {
-}
-inline void GameCore::City::BuildQueue::RestoreVisibility() {
-}
+
 namespace GameCore::City {
 inline bool BuildQueue::IsEmpty() {
     return GetQueue().IsEmpty();
@@ -380,62 +317,19 @@ inline GameCore::FixedPoint BuildQueue::GetDistrictProductionMultiplier(GameCore
     return m_axDistrictProductionMultiplier[int(eDistrict)];
 }
 }
-namespace GameCore::City {
-inline void BuildQueue::SetConstructionPlot(GameCore::BuildingTypes eBuilding, int plotID) {
-    if (static_cast<uint>(eBuilding) < m_aiConstructionPlot.size())
-        m_aiConstructionPlot[int(eBuilding)] = static_cast<short>(plotID);
-}
-}
-namespace GameCore::City {
-inline void BuildQueue::SetZoningPlot(GameCore::DistrictTypes eDistrict, int plotID) {
-    if (static_cast<uint>(eDistrict) < m_aiZoningPlot.size())
-        m_aiZoningPlot[int(eDistrict)] = static_cast<short>(plotID);
-}
-}
+
 namespace GameCore::City {
 inline GameCore::FixedPoint BuildQueue::GetCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit) const {
     return m_axCorpsArmyDiscount[int(eUnit)];
 }
 }
-namespace GameCore::City {
-inline bool BuildQueue::CheckIfBuildFinished(GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
-    const auto* node = Front();
-    if (!node) return false;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: return CheckIfUnitFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_CONSTRUCT: return CheckIfBuildingFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_ZONE: return CheckIfDistrictFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_ADVANCE: return CheckIfProjectFinished(node, kCompletetionStatus);
-    default: break;
-    }
-    return false;
-}
-}
-namespace GameCore::City {
-inline GameCore::FixedPoint BuildQueue::GetUnitProductionMultiplier(GameCore::UnitTypes eUnit) const {
-    const auto base = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetUnitProductionMultiplier(eUnit);
-    return base + m_axUnitProductionMultiplier[int(eUnit)];
-}
-}
+
 namespace GameCore::City {
 inline GameCore::FixedPoint BuildQueue::GetProductionYield(GameCore::City::ProductionKind eProductionKind) const {
     return GetCity().GetYield(m_eYield, eProductionKind);
 }
 }
-namespace GameCore::City {
-inline void BuildQueue::CopyFromOperationNode(GameCore::City::BuildQueueNode & kDestNode, const GameCore::City::Operations::Operation & kSourceNode) {
-    const auto* params = Operations::Build::GetParameters(kSourceNode);
-    kDestNode.eDirective = OrderTypes(kSourceNode.eDirective);
-    kDestNode.eUnitType = params->eUnitType;
-    kDestNode.eBuildingType = params->eBuildingType;
-    kDestNode.eDistrictType = params->eDistrictType;
-    kDestNode.eProjectType = params->eProjectType;
-    kDestNode.eMilitaryFormationType = params->eMilitaryFormationType;
-    kDestNode.uiModifiers = params->uiModifiers;
-    kDestNode.kLocation = params->kLocation;
-}
-}
-inline void GameCore::City::BuildQueue::RestoreVisualState() {}
+
 namespace GameCore::City {
 inline bool BuildQueue::Add(const GameCore::City::Operations::Request & kRequest) {
     return Add(kRequest, kRequest.eInsertMode, kRequest.iQueueDestinationLocation,

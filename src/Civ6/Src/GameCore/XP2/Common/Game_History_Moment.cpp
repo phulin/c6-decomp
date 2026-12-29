@@ -36,7 +36,12 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "CivTech/Libs/Types/Types_Pair.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Moment.parts/Moment.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
@@ -389,14 +394,30 @@ IStream& operator>>(IStream& stream, GameCore::Game::History::Moment& value) {
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.parts/DiplomacyBlackboard.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
@@ -404,7 +425,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::History::Moment& value) {
 #include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
 
 namespace GameCore::Game::History {
 
@@ -808,3 +829,17 @@ template IStream& operator>>(IStream&, String::BasicT<StringAllocator, String::A
 template IStream& operator>>(IStream&, String::BasicT<StringAllocator, String::UTF8>&);
 
 } // namespace Serialization
+
+namespace GameCore::Game::History {
+
+// Linux XP2 RVA 0x29dfd70
+void Moment::SetEraScore(int iEraScore) {
+    m_iEraScore = iEraScore;
+}
+
+} // namespace GameCore::Game::History
+
+// Linux XP2 RVA 0x29dfd80
+void GameCore::Game::History::Moment::SetHasEverBeenCommemorated(bool bEverCommemorated) {
+    this->m_bHasEverBeenCommemorated = bEverCommemorated;
+}

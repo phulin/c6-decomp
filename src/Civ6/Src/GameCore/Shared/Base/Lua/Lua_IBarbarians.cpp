@@ -119,7 +119,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -139,5 +139,8 @@ void IBarbarianTribes::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lStartOperationWithCityTarget, 0, "lStartOperationWithCityTarget", 0);
     lua_setfield(L, t, "StartOperationWithCityTarget");
 }
+
+// Linux XP2 RVA 0x2ca08b0
+void IBarbarianTribes::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerTreasury::GetTypeName() { return "CachePlayerTreasury"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerTreasury::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerTreasury::lGetBuildingMaintenance(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetBuildingMaintenance);

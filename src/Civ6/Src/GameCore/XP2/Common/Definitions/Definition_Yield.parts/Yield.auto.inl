@@ -35,35 +35,7 @@ inline const char * Yield::GetTypeName() const { return m_YieldType.c_str(); }
 namespace GameCore::Definition {
 inline const char * Yield::GetName() const { return m_Name.c_str(); }
 }
-namespace GameCore::Definition {
-inline void Yield::SetIconString(const char * iconString) {
-    if (iconString) {
-        m_IconString = iconString;
-    } else {
-        m_IconString.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Yield::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Yield::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
-    } else {
-        m_YieldType.Empty();
-        m_YieldTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Yield::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());

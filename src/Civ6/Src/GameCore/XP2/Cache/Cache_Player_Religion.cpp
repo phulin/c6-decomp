@@ -63,7 +63,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/ReligionBuildingYieldModifier.auto.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion.inl"
 
 namespace GameCore::Cache::Player {
 
@@ -224,7 +223,7 @@ bool Religion::CanAfford(uint uiCityID, uint eProductionHash, GameCore::Military
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 
 namespace GameCore::Cache::Player {
 

@@ -18,33 +18,10 @@ inline uint32 GameCore::Definition::BarbarianTribe_ExtraUnit::GetTribeTypeHash()
 inline int32 GameCore::Definition::BarbarianTribe_ExtraUnit::GetNumber() const {
     return m_Number;
 }
-namespace GameCore::Definition {
-inline void BarbarianTribe_ExtraUnit::SetTribeType(const char * tribeType) {
-    if (tribeType) {
-        m_TribeType = tribeType;
-        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
-    } else {
-        m_TribeType.Empty();
-        m_TribeTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe_ExtraUnit::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
-    } else {
-        m_UnitType.Empty();
-        m_UnitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BarbarianTribe_ExtraUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
 inline const char * BarbarianTribe_ExtraUnit::GetUnitType() const { return m_UnitType.c_str(); }
-}
-namespace GameCore::Definition {
 }

@@ -60,8 +60,3 @@ protected:
 namespace GameCore::Lua {
 inline const char * IMapStartPositioner::GetInstanceName() { return "StartPositioner"; }
 }
-namespace GameCore::Lua {
-inline Map::StartPositioner* IMapStartPositioner::GetInstance(lua_State*, int) {
-    return &Context::Globals::EditMap()->GetStartPositioner();
-}
-}

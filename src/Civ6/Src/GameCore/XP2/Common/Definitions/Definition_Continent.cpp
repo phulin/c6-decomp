@@ -5,7 +5,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.parts/Continent.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.parts/Continent.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.parts/ContinentCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -27,6 +26,27 @@ GameCore::Definition::Continent * ContinentCollectionBuilder::BuildDefinition(::
         row->SetDescription(query->GetText(2));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21f0ef0
+void Continent::SetContinentType(const char * continentType) {
+    if (continentType) {
+        m_ContinentType = continentType;
+        m_ContinentTypeHash = GameCore::Utilities::MakeHash(continentType);
+    } else {
+        m_ContinentType.Empty();
+        m_ContinentTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f1050
+const char * ContinentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Continents";
+}
+
+// Linux XP2 RVA 0x21f1060
+const char * ContinentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ContinentType, Description FROM Continents ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

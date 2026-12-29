@@ -61,7 +61,6 @@ IStream& operator>>(IStream& stream, GameCore::Map::Landmass::Container& value) 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
 #include "CivTech/Libs/Types/Types_BaseMath.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.parts/Container.auto.inl"
 
 namespace GameCore::Map {
 

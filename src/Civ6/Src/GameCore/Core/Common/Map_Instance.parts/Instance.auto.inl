@@ -22,8 +22,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-inline void GameCore::Map::Instance::Setup() {
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::Area::Builder & Instance::GetAreaBuilder() const { return m_pkValues->m_kAreaBuilder; }
 }
@@ -45,26 +44,13 @@ inline int Instance::GetOwnedPlotCount() const {
     return m_iOwnedPlots.get();
 }
 }
-namespace GameCore::Map {
-inline GameCore::Game::Instance * Instance::GetGame() const {
-    return static_cast<GameCore::Game::Instance*>(m_pkParent);
-}
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::Landmass::Builder & Instance::GetLandmassBuilder() const {
     return m_pkValues->m_kLandmassBuilder;
 }
 }
-namespace GameCore::Map {
-inline const GameCore::Game::Instance & Instance::GetParent() const {
-    return *static_cast<GameCore::Game::Instance*>(m_pkParent);
-}
-}
-namespace GameCore::Map {
-inline GameCore::Game::Instance & Instance::EditParent() {
-    return *static_cast<GameCore::Game::Instance*>(m_pkParent);
-}
-}
+
 namespace GameCore::Map {
 inline GameCore::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
     if (static_cast<uint>(iIndex) >= m_aPlots.get().size()) return nullptr;

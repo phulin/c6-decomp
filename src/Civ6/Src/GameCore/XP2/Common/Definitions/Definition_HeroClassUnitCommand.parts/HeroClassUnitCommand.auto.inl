@@ -18,28 +18,7 @@ inline void GameCore::Definition::HeroClassUnitCommand::SetCollectionIndex(uint3
 inline uint32 GameCore::Definition::HeroClassUnitCommand::GetUnitCommandTypeHash() const {
     return m_UnitCommandTypeHash;
 }
-namespace GameCore::Definition {
-inline void HeroClassUnitCommand::SetHeroClassType(const char * heroClassType) {
-    if (heroClassType) {
-        m_HeroClassType = heroClassType;
-        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
-    } else {
-        m_HeroClassType.Empty();
-        m_HeroClassTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
-    if (unitCommandType) {
-        m_UnitCommandType = unitCommandType;
-        m_UnitCommandTypeHash = GameCore::Utilities::MakeHash(unitCommandType);
-    } else {
-        m_UnitCommandType.Empty();
-        m_UnitCommandTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void HeroClassUnitCommand::SetHeroClassReference(const GameCore::Definition::HeroClass * heroClassReference) { m_HeroClassReference = heroClassReference; }
 }
@@ -51,8 +30,6 @@ inline void HeroClassUnitCommand::ResolveProperties(::Database::IDatabaseQuery1 
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const { return m_HeroClassReference; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> HeroClassUnitCommand::IsPassive() const {

@@ -76,12 +76,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/InstanceComparator.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/PlayerAllowances.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/Capabilities/Functions.hpp"
-#include "Reconstruction/auto/GameCore/Game/Capabilities/Functions.inl"
 
 namespace GameCore::Game::Capabilities {
 
@@ -177,6 +176,33 @@ Manager& Manager::Edit() {
 // Linux XP2 RVA 0x2965910
 const Manager& Get() {
     return Manager::Get();
+}
+
+// Linux XP2 RVA 0x29652d0
+void PlayerAllowances::Set(GameCore::PlayerTypes ePlayer, GameCore::AllowanceTypes eAllowance) {
+    const auto index = static_cast<uint>(ePlayer);
+    if (index < m_aAllowances.size()) m_aAllowances[index] = eAllowance;
+}
+
+// Linux XP2 RVA 0x29652f0
+void PlayerAllowances::ClearTo(uint uiSize, GameCore::AllowanceTypes eAllowance) {
+    m_aAllowances.assign(uiSize, eAllowance);
+}
+
+// Linux XP2 RVA 0x29658e0
+const Manager& Manager::GetInstance() {
+    return Get();
+}
+
+// Linux XP2 RVA 0x29658f0
+bool Manager::HasInstance() {
+    auto* context = Context::Globals::GetContext();
+    return context && context->GetCapabilities();
+}
+
+// Linux XP2 RVA 0x2965930
+bool HasInstance() {
+    return Manager::HasInstance();
 }
 
 } // namespace GameCore::Game::Capabilities

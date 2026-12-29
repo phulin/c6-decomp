@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Moment.parts/Moment.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Moment.parts/MomentCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -219,6 +218,47 @@ void ResolveReferences_MomentMinimumGameEraReference(::Database::IDatabaseConnec
 // Linux XP2 RVA 0x2203020
 void ResolveReferences_MomentObsoleteEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & rows, const GameCore::Definition::EraCollection & targets) {
     MomentObsoleteEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2202920
+void Moment::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2202b40
+void Moment::SetMomentType(const char * momentType) {
+    if (momentType) {
+        m_MomentType = momentType;
+        m_MomentTypeHash = GameCore::Utilities::MakeHash(momentType);
+    } else {
+        m_MomentType.Empty();
+        m_MomentTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2202b80
+void Moment::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2202fd0
+const char * MomentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Moments";
+}
+
+// Linux XP2 RVA 0x2202fe0
+const char * MomentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BackgroundTexture, CommemorationType, Description, EraScore, IconTexture, "
+           "InstanceDescription, InterestLevel, MaximumGameEra, MinimumGameEra, MomentIllustrationType, "
+           "MomentType, Name, ObsoleteEra, RepeatTurnCooldown FROM Moments ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

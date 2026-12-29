@@ -31,7 +31,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityReligion.inl"
 
 namespace GameCore::Exports {

@@ -192,12 +192,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.inl"
@@ -205,7 +210,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.parts/StartPosInfo.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.parts/StartPositioner.auto.inl"
@@ -1038,6 +1042,86 @@ void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
         0x6d134254u, GameCore::Configuration::Player::Key_StartingPosition);
     auto& kRootValues = GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues();
     GameCore::Reporting::ConfigurationEvent::Send(kType, ePlayer, kRootValues);
+}
+
+// Linux XP2 RVA 0x2d0d540
+void StartPositioner::ComputeNumMajorDivisionsNeeded(int iMajorRegionsNeeded) {
+    while (!m_MajorStartRegions.empty() && GetNumDivisionsPlanned(true) < iMajorRegionsNeeded) {
+        // Linux XP2 RVA 0x2d12040
+        eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
+            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
+                   b.GetFertility() / (b.GetNumDivisions() + 1u);
+        });
+        m_MajorStartRegions[0].ChangeNumDivisions(1);
+    }
+}
+
+// Linux XP2 RVA 0x2d0d900
+void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNeeded) {
+    while (!m_MinorStartRegions.empty() && GetNumDivisionsPlanned(false) < iMinorRegionsNeeded) {
+        // Linux XP2 RVA 0x2d12940
+        eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
+            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
+                   b.GetFertility() / (b.GetNumDivisions() + 1u);
+        });
+        m_MinorStartRegions[0].ChangeNumDivisions(1);
+    }
+}
+
+// Linux XP2 RVA 0x2d0e110
+unsigned int StartPositioner::GetTotalMapFertility() const {
+    unsigned total = 0;
+    for (const auto& area : m_ContinentInfo) total += area.m_uiFertility;
+    return total;
+}
+
+// Linux XP2 RVA 0x2d0e160
+unsigned StartPositioner::GetTotalMajorRegionFertility() const {
+    unsigned total = 0;
+    for (const auto& region : m_MajorStartRegions) total += region.GetFertility();
+    return total;
+}
+
+// Linux XP2 RVA 0x2d0e820
+void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Instance & region, bool major) {
+    SubdivideRegion(region, major);
+}
+
+// Linux XP2 RVA 0x2d0ec90
+void StartPositioner::ChopIntoThreeRegions(bool bTaller,
+                                           GameCore::Map::StartRegion::Instance& kFirstRegion,
+                                           GameCore::Map::StartRegion::Instance& kSecondRegion,
+                                           GameCore::Map::StartRegion::Instance& kThirdRegion) {
+    ChopIntoTwoRegions(bTaller, kFirstRegion, kSecondRegion, 33);
+    ChopIntoTwoRegions(bTaller, kSecondRegion, kThirdRegion, 50);
+}
+
+// Linux XP2 RVA 0x2d0f040
+int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Instance* pkPlot,
+                                                 int iMajorIndex) const {
+    int zone = GameCore::Context::Globals::GetParameters()->START_DISTANCE_FERTILITY_EXCLUSION_ZONE();
+    int maximum = 0;
+    const StartPosMap& positions = GetStartPositions();
+    for (const auto& start : positions) {
+        const int startIndex = start.first;
+        const GameCore::Map::IInstance& map = GameCore::Map::GetInstance();
+        const int plotIndex = pkPlot->GetIndex();
+        const int distance = map.GetPlotDistance(startIndex, plotIndex);
+        if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) zone /= 2;
+        int iThisCivPenalty = 0;
+        if (distance == zone + 2) iThisCivPenalty = 25;
+        else if (distance == zone + 1) iThisCivPenalty = 50;
+        else if (distance == zone) iThisCivPenalty = 75;
+        else if (distance < zone) return 100;
+        if (iThisCivPenalty > maximum) maximum = iThisCivPenalty;
+    }
+    return maximum;
+}
+
+// Linux XP2 RVA 0x2d0f5b0
+GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
+    const auto found = m_StartPositions.find(iPlot);
+    return found != m_StartPositions.end() ? found->second.m_eType : StartPosType::NONE;
 }
 
 } // namespace GameCore::Map

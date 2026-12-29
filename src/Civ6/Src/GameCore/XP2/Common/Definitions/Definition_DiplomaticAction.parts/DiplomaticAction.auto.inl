@@ -157,17 +157,7 @@ inline const char * DiplomaticAction::GetDiplomaticActionType() const {
     return m_DiplomaticActionType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void DiplomaticAction::SetDiplomaticActionType(const char * diplomaticActionType) {
-    if (diplomaticActionType) {
-        m_DiplomaticActionType = diplomaticActionType;
-        m_DiplomaticActionTypeHash = GameCore::Utilities::MakeHash(diplomaticActionType);
-    } else {
-        m_DiplomaticActionType.Empty();
-        m_DiplomaticActionTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticAction::SetInitiatorObsoleteCivicReference(const GameCore::Definition::Civic * initiatorObsoleteCivicReference) { m_InitiatorObsoleteCivicReference = initiatorObsoleteCivicReference; }
 }
@@ -217,8 +207,6 @@ inline bool DiplomaticAction::IsRequiresOccupiedFriendlyCity() const { return m_
 }
 namespace GameCore::Definition {
 inline bool DiplomaticAction::IsAgreement() const { return m_Agreement; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const DiplomaticStateReferenceCollection & DiplomaticAction::GetValidStates() const {

@@ -98,26 +98,7 @@ inline uint32 GameCore::Definition::NodeDefinition::GetTypeHash() const {
 inline uint32 GameCore::Definition::NodeDefinition::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void NodeDefinition::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NodeDefinition::SetNodeType(const char * nodeType) {
-    if (nodeType) {
-        m_NodeType = nodeType;
-        m_NodeTypeHash = GameCore::Utilities::MakeHash(nodeType);
-    } else {
-        m_NodeType.Empty();
-        m_NodeTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NodeDefinition::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -132,6 +113,4 @@ namespace GameCore::Definition {
 inline const char * NodeDefinition::GetNodeType() const {
     return m_NodeType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

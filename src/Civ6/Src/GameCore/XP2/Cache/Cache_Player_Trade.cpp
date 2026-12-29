@@ -60,7 +60,12 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/Buffer.inl"
 #include "Reconstruction/src/String/TempT.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 
@@ -123,6 +128,13 @@ void Trade::Fill(const GameCore::Player::Trade* pkTrade, GameCore::PlayerTrade::
     pkBuffer->m_axInternationalYieldMultipliers.resize(uiYields);
     for (uint i = 0; i < uiYields; ++i)
         pkBuffer->m_axInternationalYieldMultipliers[i] = pkTrade->GetInternationalYieldModifier(static_cast<YieldTypes>(i));
+}
+
+// Linux XP2 RVA 0x27eef80
+GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::YieldTypes eYield) const {
+    const auto index = static_cast<unsigned int>(eYield);
+    const auto& modifiers = m_Variants.m_axInternationalYieldMultipliers;
+    return index < modifiers.size() ? modifiers[index] : FixedPointT<8>{1};
 }
 
 } // namespace GameCore::Cache::Player

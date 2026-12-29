@@ -19,12 +19,7 @@
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Telemetry/src/Telemetry.inl"
-namespace GameCore::Analysis {
-inline void Manager::UnsubscribeFromSignals() {
-    if (auto* game = Context::Globals::EditGame())
-        game->GetSignals().OnPlayerTurnStarted.Unsubscribe(m_onPlayerTurnStarted);
-}
-}
+
 namespace GameCore::Analysis {
 inline const GameCore::Analysis::Technology & Manager::GetTechnology() const { return m_Technology; }
 }

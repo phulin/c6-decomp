@@ -11,24 +11,7 @@ inline int32 GameCore::Definition::ExcludedAdjacency::GetDatabaseRowId() const n
 inline void GameCore::Definition::ExcludedAdjacency::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void ExcludedAdjacency::SetTraitType(const char * traitType) {
-    if (traitType) {
-        m_TraitType = traitType;
-    } else {
-        m_TraitType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ExcludedAdjacency::SetYieldChangeId(const char * yieldChangeId) {
-    if (yieldChangeId) {
-        m_YieldChangeId = yieldChangeId;
-    } else {
-        m_YieldChangeId.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ExcludedAdjacency::SetTraitReference(const GameCore::Definition::Trait * traitReference) { m_TraitReference = traitReference; }
 }
@@ -40,6 +23,4 @@ inline const char * ExcludedAdjacency::GetYieldChangeId() const { return m_Yield
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Trait * ExcludedAdjacency::GetTraitReference() const { return m_TraitReference; }
-}
-namespace GameCore::Definition {
 }

@@ -127,7 +127,47 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorMap.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDealList.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDealsArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDealsArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
+#include "Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.inl"
@@ -135,7 +175,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.parts/MakeDeal.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
@@ -143,7 +183,55 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/auto/Platform/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.inl"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/HashToStringMap.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionPtr.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionIDList.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionList.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingActionList.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/StatementCreatorMap.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/ActionCreatorMap.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyAction.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Response.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareWar.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakePeace.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Delegation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Embassy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_OpenBorders.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Denounce.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Defeat.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_RenewAlliance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDelegation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetOpenBorders.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDenounced.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetPromise.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.h"
 #include <cstring>
 
 namespace GameCore::Diplomacy {
@@ -232,37 +320,6 @@ bool Manager::SendAction(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Action:
 }
 
 } // namespace GameCore::Diplomacy
-
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/HashToStringMap.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionPtr.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionIDList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingActionList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/StatementCreatorMap.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/ActionCreatorMap.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/inc/Platform/Functions.hpp"
-#include "CivTech/Libs/String/Common/String_Base.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 
 #include <algorithm>
 #include <iterator>
@@ -713,11 +770,6 @@ Session::MemberTypes::Type Manager::GetSessionMemberType(SessionID id) {
 
 } // namespace GameCore::Diplomacy
 
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyAction.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
-
 namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x2913d30
@@ -1041,33 +1093,6 @@ void Manager::OnGameTurnEnded(uint currentTurn) {
 
 } // namespace GameCore::Diplomacy
 
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Response.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareWar.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakePeace.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Delegation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Embassy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_OpenBorders.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Denounce.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Defeat.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_RenewAlliance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDelegation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetOpenBorders.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDenounced.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetPromise.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.h"
-
 namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x29112c0
@@ -1220,10 +1245,6 @@ bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
     }
 }
 
-} // namespace GameCore::Diplomacy
-
-namespace GameCore::Diplomacy {
-
 // Linux XP2 RVA 0x2912990
 void Manager::Log(PlayerTypes from, PlayerTypes to, const char* text) {
     auto* log = Context::Globals::GetLogging()->GetLogFile(0x29df0af7u);
@@ -1231,10 +1252,6 @@ void Manager::Log(PlayerTypes from, PlayerTypes to, const char* text) {
         log->Message("%d, %d, %d, ?, ?, ?, ?, %s\r\n", Game::GetInstance().GetCurrentGameTurn(), from, to,
                      text ? text : "");
 }
-
-} // namespace GameCore::Diplomacy
-
-namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x2912270
 void Manager::Log(const Statement::Instance* statement, const char* text) {
@@ -1386,3 +1403,26 @@ Localization::String Manager::FindReasonAgendaTextKey(PlayerTypes from, PlayerTy
 
 } // namespace GameCore::Diplomacy
 #endif
+
+namespace GameCore::Diplomacy {
+
+// Linux XP2 RVA 0x2911220
+const char* Manager::GetSafeKeyName(uint uiKey) {
+    const auto* name = GetKeyName(uiKey);
+    return name ? name : "Unknown";
+}
+
+// Linux XP2 RVA 0x2912200
+bool Manager::IsDiplomacyAllowed(DiplomacyAllowedTypes eType) {
+    auto * context = Context::Globals::GetContext();
+    const bool enabled = context->GetCapabilities()->HasCapability(0x6b488f66);
+    if (!enabled) return false;
+    auto * config = Context::Globals::GetConfiguration();
+    if (eType == CURRENT_GAME) {
+        if (config->IsHotseat()) eType = HOTSEAT;
+        else if (config->IsNetworkMultiplayer()) eType = ASYNC_MP;
+    }
+    return (eType & SYNC_MP) == 0;
+}
+
+} // namespace GameCore::Diplomacy

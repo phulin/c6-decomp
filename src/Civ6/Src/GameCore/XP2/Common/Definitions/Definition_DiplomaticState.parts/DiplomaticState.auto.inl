@@ -34,26 +34,7 @@ inline const char * DiplomaticState::GetStateType() const {
     return m_StateType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void DiplomaticState::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticState::SetStateType(const char * stateType) {
-    if (stateType) {
-        m_StateType = stateType;
-        m_StateTypeHash = GameCore::Utilities::MakeHash(stateType);
-    } else {
-        m_StateType.Empty();
-        m_StateTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticState::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -68,8 +49,6 @@ namespace GameCore::Definition {
 inline const char * DiplomaticState::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void DiplomaticState::SetTransitionActionCollection(DiplomaticStateActionReferenceCollection && transitionActionCollection) {

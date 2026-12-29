@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.parts/EmergencyScoreSourceCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -124,6 +123,37 @@ GameCore::Definition::EmergencyScoreSource * EmergencyScoreSourceCollectionBuild
     }
     row->SetIsSpreadReligion(query->GetBool(21));
     return row;
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.parts/EmergencyScoreSource.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f6f00
+void EmergencyScoreSource::SetEmergencyType(const char * emergencyType) {
+    if (emergencyType) {
+        m_EmergencyType = emergencyType;
+        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
+    } else {
+        m_EmergencyType.Empty();
+        m_EmergencyTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f7550
+const char * EmergencyScoreSourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyScoreSources";
+}
+
+// Linux XP2 RVA 0x21f7560
+const char * EmergencyScoreSourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackedEnemyCity, Description, EmergencyType, FromAtWar, FromBadCO2Footprint, "
+           "FromBuilding, FromCO2Footprint, FromDistrict, FromFavor, FromGold, FromGreatPerson, FromProject, "
+           "FromSacrificedUnitStrength, KilledEnemyUnit, MilitaryInEnemyTerritory, ReligionAttackedEnemy, "
+           "ReligiousInEnemyTerritory, ReligiousUnitsInEnemyTerritory, ScoreAmount, ScoreSourceType, "
+           "SpreadReligion FROM EmergencyScoreSources ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

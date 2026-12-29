@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerDiplomacy::GetTypeName() { return "CacheTeamDiplomacy"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::CanDeclareWarOn);

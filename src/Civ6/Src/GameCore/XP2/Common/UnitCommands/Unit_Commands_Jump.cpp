@@ -157,11 +157,10 @@
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.parts/Movement.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -315,6 +314,31 @@ SharedParameters::InstanceRef Jump::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Jump.cpp"),
         235, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d8a990
+Jump* Jump::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Jump.cpp"),
+        37, 51, 0) Jump();
+}
+
+// Linux XP2 RVA 0x2d8a9d0
+GameCore::UnitCommandTypes Jump::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::MOVE_JUMP);
+}
+
+// Linux XP2 RVA 0x2d8a9f0
+Jump::Jump() {
+    m_uiCommandTypeHash = Types::MOVE_JUMP;
+}
+
+// Linux XP2 RVA 0x2d8b090
+bool Jump::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::PRIORITY_TARGET);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
 }
 
 } // namespace GameCore::Unit::Commands

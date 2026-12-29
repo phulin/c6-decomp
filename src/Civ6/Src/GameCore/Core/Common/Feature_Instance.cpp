@@ -39,7 +39,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 

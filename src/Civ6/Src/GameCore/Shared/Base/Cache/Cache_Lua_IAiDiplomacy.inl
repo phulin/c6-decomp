@@ -3,9 +3,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiDiplomacy.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_Diplomatic.h"
-namespace GameCore::Cache::Lua {
-inline void IAiDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline const char * IAiDiplomacy::GetTypeName() { return "CacheAiDiplomacy"; }
 }

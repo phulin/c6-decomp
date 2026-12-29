@@ -60,19 +60,11 @@ void IGameNationalParks::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "EnumerateNationalParks");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27957a0
 int32 IGameNationalParks::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetCount());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27956d0
 int32 IGameNationalParks::lGetNationalParkName(lua_State * L) {
@@ -143,10 +135,6 @@ int32 IGameNationalParks::lIsNationalPark(lua_State * L) {
     lua_pushboolean(L, GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr) && instance->IsNationalPark(plotCoord));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2795ae0
 int32 IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
@@ -221,3 +209,10 @@ int32 IGameNationalParks::lGetAtLocation(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27954e0
+void IGameNationalParks::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

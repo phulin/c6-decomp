@@ -169,7 +169,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -201,7 +201,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_MakeTradeRoute.parts/MakeTradeRoute.auto.inl"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -250,6 +249,23 @@ void MakeTradeRoute::Start(GameCore::Unit::Instance * pkUnit,
             GameCore::Reporting::Event::Type(0x981a9186u, 0x68e80f6cu), pkUnit->GetComponentID());
     }
     kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2dc6930
+MakeTradeRoute * MakeTradeRoute::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_MakeTradeRoute.cpp"),
+        37, 51, 0) MakeTradeRoute();
+}
+
+// Linux XP2 RVA 0x2dc69a0
+UnitOperationTypes MakeTradeRoute::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc69d0
+MakeTradeRoute::MakeTradeRoute() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations::XP2

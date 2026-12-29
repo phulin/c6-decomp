@@ -102,7 +102,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionHealCharges.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
@@ -274,3 +274,22 @@ void Units::Update(const Game::EventStream::GamePauseEntry& entry, bool updateCh
 
 } // namespace GameCore::Cache::Player
 #endif
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f3970
+uint Units::GetUnitIDs(GameCore::Cache::Player::Units::UnitIDArray & kIDs) const {
+    kIDs.clear();
+    if (m_kUnits.Size()) {
+        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
+            kIDs.push_back((*it).GetID());
+    }
+    return kIDs.size();
+}
+
+// Linux XP2 RVA 0x27f3b00
+void Units::Remove(uint uiID) {
+    m_kUnits.Remove(uiID);
+}
+
+} // namespace GameCore::Cache::Player

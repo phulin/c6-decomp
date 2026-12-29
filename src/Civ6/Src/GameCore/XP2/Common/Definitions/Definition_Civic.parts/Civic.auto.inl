@@ -93,17 +93,7 @@ inline const char * Civic::GetCivicType() const {
     return m_CivicType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Civic::SetCivicType(const char * civicType) {
-    if (civicType) {
-        m_CivicType = civicType;
-        m_CivicTypeHash = GameCore::Utilities::MakeHash(civicType);
-    } else {
-        m_CivicType.Empty();
-        m_CivicTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline bool Civic::IsEmbarkAll() const {
     return m_EmbarkAll;
@@ -124,23 +114,13 @@ inline const char * Civic::GetEraType() const {
     return m_EraType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Civic::SetEraType(const char * eraType) {
-    if (eraType) m_EraType = eraType;
-    else m_EraType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Civic::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Civic::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool Civic::IsRepeatable() const {
     return m_Repeatable;

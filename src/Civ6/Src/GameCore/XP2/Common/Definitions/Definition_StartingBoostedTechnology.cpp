@@ -67,3 +67,35 @@ void ResolveReferences_StartingBoostedTechnologyTechnologyReference(::Database::
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2218640
+void StartingBoostedTechnology::SetEra(const char * era) {
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218660
+void StartingBoostedTechnology::SetTechnology(const char * technology) {
+    if (technology) {
+        m_Technology = technology;
+    } else {
+        m_Technology.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218720
+const char * StartingBoostedTechnologyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBoostedTechnologies";
+}
+
+// Linux XP2 RVA 0x2218730
+const char * StartingBoostedTechnologyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Era, Technology FROM StartingBoostedTechnologies ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

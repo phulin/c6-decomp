@@ -231,14 +231,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -455,6 +458,18 @@ bool SpyCounterspy::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
     Rules::Espionage::Get().ResetSpyData(pkUnit);
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2dadb30
+void SpyCounterspy::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2dadb60
+SpyCounterspy * SpyCounterspy::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyCounterspy.cpp"),
+        36, 51, 0) SpyCounterspy();
 }
 
 } // namespace GameCore::Unit::Operations

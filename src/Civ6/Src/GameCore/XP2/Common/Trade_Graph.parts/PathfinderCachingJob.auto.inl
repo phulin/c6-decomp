@@ -3,14 +3,7 @@
 namespace GameCore::Trade {
 inline PathfinderCachingJob::PathfinderCachingJob() : m_pkWorkEntries(nullptr), m_pkWorkInUseEntries(nullptr) {}
 }
-namespace GameCore::Trade {
-}
-namespace GameCore::Trade {
-inline void PathfinderCachingJob::Initialize(PathfinderCachingJob::WorkEntryArray * pkWorkEntries, PathfinderCachingJob::WorkEntryInUseArray * pkInUseEntries) {
-    m_pkWorkEntries = pkWorkEntries;
-    m_pkWorkInUseEntries = pkInUseEntries;
-}
-}
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
 #include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
 namespace GameCore::Trade {

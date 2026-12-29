@@ -192,13 +192,18 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitUpgrade.parts/UnitUpgrade.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -232,7 +237,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_TrainUnitType.inl"
 #include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
 
 namespace GameCore::Quests::Logic {
@@ -382,10 +386,6 @@ void TrainUnitType::OnCivicCulturevated(Player::Instance * pPlayer, CivicTypes e
     }
 }
 
-} // namespace GameCore::Quests::Logic
-
-namespace GameCore::Quests::Logic {
-
 // Linux XP2 RVA 0x2c97cf0
 void TrainUnitType::WriteParameterData(::Serialization::OStream & out, const GameCore::Quests::QuestData & data) {
     const int version = 1;
@@ -418,5 +418,8 @@ void TrainUnitType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, Ga
     }
     kQuestData.m_iPrimaryParameter = selected;
 }
+
+// Linux XP2 RVA 0x2c984a0
+void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic

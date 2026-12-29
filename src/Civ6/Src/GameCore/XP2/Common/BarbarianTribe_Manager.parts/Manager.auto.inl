@@ -31,36 +31,7 @@ inline Instance* Manager::GetTribeByCampLocation(PlotCoord location) {
     return EditTribeByCampLocation(location);
 }
 }
-namespace GameCore::Barbarian {
-inline const Instance * Manager::GetRaidingTribe(PlayerTypes player) const {
-    for (const auto& tribe : m_tribes.get())
-        if (tribe.GetRaidingTarget() == player) return &tribe;
-    return nullptr;
-}
-}
-namespace GameCore::Barbarian {
-inline const Instance * Manager::GetAttackingTribe(PlayerTypes player) const {
-    for (const auto& tribe : m_tribes.get())
-        if (tribe.GetAttackTarget() == player) return &tribe;
-    return nullptr;
-}
-}
-namespace GameCore::Barbarian {
-inline const bool Manager::IsPlotBarbarianCamp(const Map::Plot::Instance * pkPlot) const {
-    return pkPlot && pkPlot->GetImprovementType() == m_campImprovement.get();
-}
-}
-namespace GameCore::Barbarian {
-inline void Manager::OnGameStarted() {
-    InitializeCampEvaluators();
-    if (GetClansManager().IsActive()) EditClansManager().OnGameStarted();
-}
-}
-namespace GameCore::Barbarian {
-inline void Manager::InitializePostLoad() {
-    if (GetClansManager().IsActive()) EditClansManager().InitializePostLoad();
-}
-}
+
 inline const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::GetClansManager() const {
     return m_kClansManager.get();
 }
@@ -158,78 +129,5 @@ inline const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) con
     for (auto& tribe : m_tribes.get())
         if (tribe.GetCampLocation() == kLocation) return &tribe;
     return nullptr;
-}
-}
-namespace GameCore::Barbarian {
-inline void Manager::IncrementTurnsInTerritory(int tribe, bool resetToZero) {
-    auto& turns = m_tribes.edit()[tribe].m_turnsInEnemyTerritory;
-    turns = resetToZero ? 0 : int(unsigned(turns) + 1u);
-}
-}
-namespace GameCore::Barbarian {
-inline void Manager::RemoveTribe(int iTribeIndex) {
-    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return;
-    for (auto& tribe : m_tribes.edit()) {
-        if (tribe.GetTribeIndex() != iTribeIndex) continue;
-        auto* plot = Context::Globals::EditMap()->EditPlot(tribe.m_campLocation);
-        m_managingCampsDirectly = true;
-        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
-            plot, ImprovementTypes(-1), PlayerTypes::NO_PLAYER, DirectionTypes(-1), false);
-        m_numCamps -= 1u;
-        m_managingCampsDirectly = false;
-        tribe.SetAlive(false);
-        break;
-    }
-}
-}
-namespace GameCore::Barbarian {
-inline bool Manager::CanTribeTrainUnitNow(int iTribeIndex, UnitTypes eUnitType) const {
-    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return false;
-    const auto& tribe = m_tribes.get()[iTribeIndex];
-    if (int(eUnitType) == -1) return false;
-    const auto* unit = Definitions::GetUnitDefinitions().At(uint(eUnitType));
-    if (!unit || !m_player->GetUnits().CanEverTrain(eUnitType)) return false;
-    const auto* expansion = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
-    if (expansion && expansion->IsMajorCivOnly()) return false;
-    if (unit->GetPrereqTechReference()) {
-        const auto tech = TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex());
-        if (!m_player->GetTechs().HasTech(tech) && !(GetClansManager().IsActive() && tribe.HasClanTech(tech)))
-            return false;
-    }
-    if (unit->GetPrereqCivicReference()) {
-        if (!m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex())))
-            return false;
-    }
-    return true;
-}
-}
-namespace GameCore::Barbarian {
-inline void Manager::OnImprovementDestroyed(Map::Plot::Instance* plot, PlayerTypes,
-                                     ImprovementTypes improvement, bool) {
-    if (m_managingCampsDirectly.get() || improvement != m_campImprovement.get()) return;
-
-    --m_numCamps;
-    for (auto& tribe : m_tribes.edit()) {
-        if (tribe.m_campLocation == plot->GetLocation()) {
-            tribe.SetAlive(false);
-
-            const auto& unitIDs = Map::GetInstance().GetUnits().GetUnits(plot->GetLocation(), uint(0));
-            for (const auto& unitId : unitIDs) {
-                const auto* const unit = Unit::CManager::GetUnit(unitId);
-                if (unit && unit->GetOwner() != m_player->GetID()) {
-                    tribe.m_rampageTarget = unit->GetOwner();
-                    break;
-                }
-            }
-
-            auto& units = m_player->EditUnits();
-            for (auto& unit : units) {
-                if (unit.GetAIType() == UnitAITypes::UNITAI_DEFENDER &&
-                    unit.GetBarbarianTribeIndex() == tribe.GetTribeIndex())
-                    unit.SetAIType(UnitAITypes::UNITAI_COMBAT);
-            }
-            Context::Globals::GetGame()->GetSignals().OnBarbarianTribeDestroyed.Dispatch(&tribe);
-        }
-    }
 }
 }

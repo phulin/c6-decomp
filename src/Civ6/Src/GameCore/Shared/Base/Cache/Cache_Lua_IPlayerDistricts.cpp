@@ -32,10 +32,6 @@ void IPlayerDistricts::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "FindID");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a3750
 int32 IPlayerDistricts::lFindID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -43,19 +39,11 @@ int32 IPlayerDistricts::lFindID(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a3710
 int32 IPlayerDistricts::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a36e0
 int32 IPlayerDistricts::lMembers(lua_State * L) {
@@ -86,3 +74,10 @@ int32 IPlayerDistricts::lMembersAux(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a3590
+void IPlayerDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

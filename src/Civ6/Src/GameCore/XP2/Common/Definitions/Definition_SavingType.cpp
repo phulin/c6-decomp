@@ -25,3 +25,30 @@ GameCore::Definition::SavingType * SavingTypeCollectionBuilder::BuildDefinition(
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SavingType.parts/SavingType.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216ec0
+void SavingType::SetSavingType(const char * savingType) {
+    if (savingType) {
+        m_SavingType = savingType;
+        m_SavingTypeHash = GameCore::Utilities::MakeHash(savingType);
+    } else {
+        m_SavingType.Empty();
+        m_SavingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2216f80
+const char * SavingTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from SavingTypes";
+}
+
+// Linux XP2 RVA 0x2216f90
+const char * SavingTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, SavingType FROM SavingTypes ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

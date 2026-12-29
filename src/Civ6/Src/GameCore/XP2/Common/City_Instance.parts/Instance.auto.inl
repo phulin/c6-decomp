@@ -448,11 +448,7 @@ inline GameCore::FixedPoint Instance::GetExtraYieldPerPopulation(GameCore::Yield
     return m_aExtraYieldPerPopulation.get()[int(eYield)];
 }
 }
-namespace GameCore::City {
-inline bool Instance::IsStateLocked() const {
-    return Game::GetInstance().IsGameStateLocked();
-}
-}
+
 namespace GameCore::City {
 inline int Instance::GetUnitProductionBonus() const {
     return m_iProductionUnitChanges.get();
@@ -468,19 +464,7 @@ inline int Instance::GetDistrictProductionBonus() const {
     return m_iProductionDistrictChanges.get();
 }
 }
-namespace GameCore::City {
-inline void Instance::UnsubscribeFromSignals() {
-    if (!Context::Globals::GetGame()) return;
-    m_kOnPlayerGaveInfluenceTokenHandle.Unsubscribe();
-    m_kOnGreatPersonActivatedHandle.Unsubscribe();
-    m_kOnBuildingConstructedHandle.Unsubscribe();
-}
-}
-namespace GameCore::City {
-inline GameCore::FixedPoint Instance::GetYieldFromIncomingTradeRoutes(GameCore::YieldTypes eYield) const {
-    return GameCore::Trade::Manager::Get().CalculateYieldFromIncomingRoutes(GetComponentID(), eYield);
-}
-}
+
 namespace GameCore::City {
 inline void Instance::SetTurnCityFounded(int iNewTurn) {
     m_iTurnCityFounded = iNewTurn;
@@ -489,50 +473,5 @@ inline void Instance::SetTurnCityFounded(int iNewTurn) {
 namespace GameCore::City {
 inline GameCore::FixedPoint Instance::GetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield) const {
     return m_aYieldModifiersPerGovernorTitle.get()[int(eYield)];
-}
-}
-namespace GameCore::City {
-inline void Instance::SetYieldModifier(GameCore::YieldTypes eYield, int iValue) {
-    m_aYieldModifiers.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-}
-namespace GameCore::City {
-inline void Instance::SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue) {
-    m_aFollowerYieldModifiers.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-}
-namespace GameCore::City {
-inline void Instance::SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] = xValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-}
-namespace GameCore::City {
-inline void Instance::SetYieldChange(GameCore::YieldTypes eYield, int iValue) {
-    m_aYieldChanges.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-}
-namespace GameCore::City {
-inline GameAttribute Instance::CalculateProductionSpecificYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const {
-    GameAttribute attr(bIncludeSteps, FixedPoint(0), FixedPoint(0));
-    attr.Modifier().SetMinValue(FixedPoint(-100));
-    attr.Base().ReserveSteps(4);
-    attr.Modifier().ReserveSteps(4);
-    AddProductionSpecificYield(attr, eYield, eProductionKind);
-    attr.Base().ShrinkToFit();
-    attr.Modifier().ShrinkToFit();
-    return attr;
-}
-}
-namespace GameCore::City {
-inline void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
-    const bool renamed = m_szName.get().GetLength() && m_szName.get() != szName;
-    CopyAssignment(m_szName, szName);
-    if (renamed) Context::Globals::GetGame()->GetSignals().OnCityRenamed.Dispatch(*this);
-    if (GetLocation().IsValid())
-        Reporting::Event::Send(0xd4820ab3, GetComponentID());
 }
 }

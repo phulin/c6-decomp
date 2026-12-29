@@ -40,26 +40,7 @@ inline int32 GameCore::Definition::Gossip::GetErasUntilObsolete() const {
 inline int32 GameCore::Definition::Gossip::GetLevelRequired() const {
     return m_LevelRequired;
 }
-namespace GameCore::Definition {
-inline void Gossip::SetGossipType(const char * gossipType) {
-    if (gossipType) {
-        m_GossipType = gossipType;
-        m_GossipTypeHash = GameCore::Utilities::MakeHash(gossipType);
-    } else {
-        m_GossipType.Empty();
-        m_GossipTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Gossip::SetMessage(const char * message) {
-    if (message) {
-        m_Message = message;
-    } else {
-        m_Message.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Gossip::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -74,6 +55,4 @@ namespace GameCore::Definition {
 inline const char * Gossip::GetDescription() const {
     return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }

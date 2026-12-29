@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentBonusName.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentBonusName.inl"
 
 namespace GameCore::Definition {
 
@@ -13,6 +12,27 @@ GameCore::Definition::GovernmentBonusName * GovernmentBonusNameCollectionBuilder
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGovernmentBonusType(query->GetText(1));
     return row;
+}
+
+// Linux XP2 RVA 0x21fae50
+void GovernmentBonusName::SetGovernmentBonusType(const char * governmentBonusType) {
+    if (governmentBonusType) {
+        m_GovernmentBonusType = governmentBonusType;
+        m_GovernmentBonusTypeHash = GameCore::Utilities::MakeHash(governmentBonusType);
+    } else {
+        m_GovernmentBonusType.Empty();
+        m_GovernmentBonusTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21faf10
+const char * GovernmentBonusNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernmentBonusNames";
+}
+
+// Linux XP2 RVA 0x21faf20
+const char * GovernmentBonusNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernmentBonusType FROM GovernmentBonusNames ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

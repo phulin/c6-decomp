@@ -98,4 +98,11 @@ bool Greeting::GetNotificationText(Localization::String& kMessage, Localization:
     return false;
 }
 
+// Linux XP2 RVA 0x291a3c0
+Greeting::Greeting(Types::Type eType)
+    : Instance(eType) {}
+
+// Linux XP2 RVA 0x291a590
+Action::Types::Type Greeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+
 } // namespace GameCore::Diplomacy::Statement

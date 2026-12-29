@@ -72,37 +72,7 @@ inline int32 GameCore::Definition::PolicyModifier::GetDatabaseRowId() const noex
 inline void GameCore::Definition::PolicyModifier::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void PolicyModifier::SetModifierId(const char * modifierId) {
-    if (modifierId) {
-        m_ModifierId = modifierId;
-    } else {
-        m_ModifierId.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void PolicyModifier::SetPolicyType(const char * policyType) {
-    if (policyType) {
-        m_PolicyType = policyType;
-    } else {
-        m_PolicyType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void PolicyModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline const char * PolicyModifierCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from PolicyModifiers";
-}
-}
-namespace GameCore::Definition {
-inline const char * PolicyModifierCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ModifierId, PolicyType FROM PolicyModifiers ORDER BY rowid";
-}
+inline void PolicyModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

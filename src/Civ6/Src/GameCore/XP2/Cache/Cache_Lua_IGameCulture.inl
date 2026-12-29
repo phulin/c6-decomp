@@ -5,6 +5,3 @@
 namespace GameCore::Cache::Lua {
 inline const char * IGameCulture::GetTypeName() { return "CacheGameCulture"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IGameCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}

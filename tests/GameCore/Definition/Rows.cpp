@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureAdjacentFeaturesPropertyBuilder.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -47,7 +46,7 @@ int main() {
     Feature adjacent;
     FeatureReferenceCollection neighbors;
     neighbors.push_back(&adjacent);
-    FeatureAdjacentFeaturesPropertyBuilder::AssignProperty(&feature, std::move(neighbors));
+    feature.SetAdjacentFeatures(std::move(neighbors));
     assert(feature.GetAdjacentFeatures().GetCount() == 1);
     assert(feature.GetAdjacentFeatures().At(0) == &adjacent);
 

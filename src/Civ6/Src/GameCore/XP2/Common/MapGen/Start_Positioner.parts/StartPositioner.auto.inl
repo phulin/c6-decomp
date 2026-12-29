@@ -29,30 +29,7 @@ inline const GameCore::Map::StartPositioner::StartPosMap & StartPositioner::GetS
     return m_StartPositions;
 }
 }
-namespace GameCore::Map {
-inline void StartPositioner::ComputeNumMajorDivisionsNeeded(int iMajorRegionsNeeded) {
-    while (!m_MajorStartRegions.empty() && GetNumDivisionsPlanned(true) < iMajorRegionsNeeded) {
-        // Linux XP2 RVA 0x2d12040
-        eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
-                   b.GetFertility() / (b.GetNumDivisions() + 1u);
-        });
-        m_MajorStartRegions[0].ChangeNumDivisions(1);
-    }
-}
-}
-namespace GameCore::Map {
-inline void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNeeded) {
-    while (!m_MinorStartRegions.empty() && GetNumDivisionsPlanned(false) < iMinorRegionsNeeded) {
-        // Linux XP2 RVA 0x2d12940
-        eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
-                   b.GetFertility() / (b.GetNumDivisions() + 1u);
-        });
-        m_MinorStartRegions[0].ChangeNumDivisions(1);
-    }
-}
-}
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
 #include "EASTL/algorithm.h"
@@ -75,62 +52,7 @@ inline void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNee
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
-namespace GameCore::Map {
-inline void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Instance & region, bool major) {
-    SubdivideRegion(region, major);
-}
-}
-namespace GameCore::Map {
-inline unsigned StartPositioner::GetTotalMajorRegionFertility() const {
-    unsigned total = 0;
-    for (const auto& region : m_MajorStartRegions) total += region.GetFertility();
-    return total;
-}
-}
-namespace GameCore::Map {
-inline unsigned int StartPositioner::GetTotalMapFertility() const {
-    unsigned total = 0;
-    for (const auto& area : m_ContinentInfo) total += area.m_uiFertility;
-    return total;
-}
-}
-namespace GameCore::Map {
-inline GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
-    const auto found = m_StartPositions.find(iPlot);
-    return found != m_StartPositions.end() ? found->second.m_eType : StartPosType::NONE;
-}
-}
-namespace GameCore::Map {
-inline int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Instance* pkPlot,
-                                                 int iMajorIndex) const {
-    int zone = GameCore::Context::Globals::GetParameters()->START_DISTANCE_FERTILITY_EXCLUSION_ZONE();
-    int maximum = 0;
-    const StartPosMap& positions = GetStartPositions();
-    for (const auto& start : positions) {
-        const int startIndex = start.first;
-        const GameCore::Map::IInstance& map = GameCore::Map::GetInstance();
-        const int plotIndex = pkPlot->GetIndex();
-        const int distance = map.GetPlotDistance(startIndex, plotIndex);
-        if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) zone /= 2;
-        int iThisCivPenalty = 0;
-        if (distance == zone + 2) iThisCivPenalty = 25;
-        else if (distance == zone + 1) iThisCivPenalty = 50;
-        else if (distance == zone) iThisCivPenalty = 75;
-        else if (distance < zone) return 100;
-        if (iThisCivPenalty > maximum) maximum = iThisCivPenalty;
-    }
-    return maximum;
-}
-}
-namespace GameCore::Map {
-inline void StartPositioner::ChopIntoThreeRegions(bool bTaller,
-                                           GameCore::Map::StartRegion::Instance& kFirstRegion,
-                                           GameCore::Map::StartRegion::Instance& kSecondRegion,
-                                           GameCore::Map::StartRegion::Instance& kThirdRegion) {
-    ChopIntoTwoRegions(bTaller, kFirstRegion, kSecondRegion, 33);
-    ChopIntoTwoRegions(bTaller, kSecondRegion, kThirdRegion, 50);
-}
-}
+
 namespace GameCore::Map {
 inline int StartPositioner::GetStartPositionCount(GameCore::LeaderTypes eLeader) const {
     const GameCore::Map::StartPosInfo info(eLeader);

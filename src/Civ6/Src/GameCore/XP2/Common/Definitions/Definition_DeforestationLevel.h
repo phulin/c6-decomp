@@ -110,35 +110,7 @@ inline int32 GameCore::Definition::DeforestationLevel::GetMaxDeforestationPercen
 inline int32 GameCore::Definition::DeforestationLevel::GetDeforestationPointsPerTurn() const {
     return m_DeforestationPointsPerTurn;
 }
-namespace GameCore::Definition {
-inline void DeforestationLevel::SetDeforestationType(const char * deforestationType) {
-    if (deforestationType) {
-        m_DeforestationType = deforestationType;
-        m_DeforestationTypeHash = GameCore::Utilities::MakeHash(deforestationType);
-    } else {
-        m_DeforestationType.Empty();
-        m_DeforestationTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DeforestationLevel::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DeforestationLevel::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DeforestationLevel::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -153,6 +125,4 @@ namespace GameCore::Definition {
 inline const char * DeforestationLevel::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }

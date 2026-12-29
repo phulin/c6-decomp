@@ -104,7 +104,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetPromise.inl"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -201,5 +200,10 @@ void SetPromise::Register() {
     manager.RegisterKey("PromiseMadeTurn", ::Data::VariantValueType::dvt_Int32, ::Data::VariantModifierType::dvt_NoModifiers);
     manager.RegisterKey("PromiseTurnedDown", ::Data::VariantValueType::dvt_Int32, ::Data::VariantModifierType::dvt_NoModifiers);
 }
+
+// Linux XP2 RVA 0x2910150
+SetPromise::SetPromise(Types::Type eType)
+    : Instance(eType), m_ePromiseType(PromiseTypes::NO_PROMISE),
+      m_iTurnPromiseMade(-1), m_bPromiseTurnedDown(false) {}
 
 } // namespace GameCore::Diplomacy::Action

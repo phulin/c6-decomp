@@ -124,10 +124,6 @@ Stopwatch::TimerValueType Stopwatch::GetTimerDelta(double dFrom) {
     return ms_kTimer.Peek() - dFrom;
 }
 
-} // namespace GameCore
-
-namespace GameCore {
-
 // Linux XP2 RVA 0x2d522f0
 void Stopwatch::Log(const char* szMessage, double dtSeconds) {
     bool disabled = m_bDisable;
@@ -157,13 +153,18 @@ void Stopwatch::Log(const char* szMessage, double dtSeconds) {
                                Reporting::Value(0x130801b7u, m_iData0), Reporting::Value(0x640f3121u, m_iData1));
 }
 
-} // namespace GameCore
-
-namespace GameCore {
-
 // Linux XP2 RVA 0x2d525d0
 void Stopwatch::SetLoggingDepth(int iDepth) {
     ms_iLoggingDepth = iDepth;
 }
+
+// Linux XP2 RVA 0x2d525a0
+double Stopwatch::GetDeltaInSeconds() const { return m_dtseconds; }
+
+// Linux XP2 RVA 0x2d525b0
+void Stopwatch::SetGlobalDisabled(bool bState) { ms_bGlobalDisable = bState; }
+
+// Linux XP2 RVA 0x2d525e0
+bool Stopwatch::GetGlobalDisabled() { return ms_bGlobalDisable; }
 
 } // namespace GameCore

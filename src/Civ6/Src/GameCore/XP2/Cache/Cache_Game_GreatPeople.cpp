@@ -34,10 +34,14 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople.inl"
 
 namespace GameCore::Cache::Game {
 
@@ -108,9 +112,6 @@ void GreatPeople::Update(const TimelineVector& vkPresentTimeline, const Timeline
     m_kValues.m_vkPastTimeline = vkPastTimeline;
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 GreatPeople::GreatPeople() = default;
 }
 
@@ -179,3 +180,16 @@ namespace GameCore::Cache::Game {
 
 } // namespace GameCore::Cache::Game
 #endif
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2757e00
+void GreatPeople::Uninitialize() {}
+
+// Linux XP2 RVA 0x2757e40
+void GreatPeople::Check(const GameCore::Game::GreatPeople* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, C6_CACHE_FULL);
+}
+
+} // namespace GameCore::Cache::Game

@@ -79,16 +79,3 @@ inline void GameCore::Definition::AllianceEffect::SetCollectionIndex(uint32 inde
 namespace GameCore::Definition {
 inline void AllianceEffect::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * AllianceEffectCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from AllianceEffects";
-}
-}
-namespace GameCore::Definition {
-inline const char * AllianceEffectCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AllianceType, LevelRequirement, ModifierID FROM AllianceEffects ORDER BY rowid";
-}
-}

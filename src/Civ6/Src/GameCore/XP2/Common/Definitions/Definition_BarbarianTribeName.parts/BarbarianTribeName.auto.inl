@@ -19,29 +19,7 @@ inline void GameCore::Definition::BarbarianTribeName::SetCollectionIndex(uint32 
 inline uint32 GameCore::Definition::BarbarianTribeName::GetTypeHash() const {
     return m_TribeNameTypeHash;
 }
-namespace GameCore::Definition {
-inline void BarbarianTribeName::SetTribeDisplayName(const char * tribeDisplayName) {
-    if (tribeDisplayName) m_TribeDisplayName = tribeDisplayName;
-    else m_TribeDisplayName.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribeName::SetTribeNameType(const char * tribeNameType) {
-    if (tribeNameType) {
-        m_TribeNameType = tribeNameType;
-        m_TribeNameTypeHash = GameCore::Utilities::MakeHash(tribeNameType);
-    } else {
-        m_TribeNameType.Empty();
-        m_TribeNameTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribeName::SetTribeType(const char * tribeType) {
-    if (tribeType) m_TribeType = tribeType;
-    else m_TribeType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void BarbarianTribeName::SetTribeTypeReference(const GameCore::Definition::BarbarianTribe * tribeTypeReference) { m_TribeTypeReference = tribeTypeReference; }
 }
@@ -67,8 +45,6 @@ namespace GameCore::Definition {
 inline const char * BarbarianTribeName::GetRaidingBehaviorTree() const {
     return m_RaidingBehaviorTree.IsValid() ? m_RaidingBehaviorTree.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> BarbarianTribeName::GetNumMilitary() const {

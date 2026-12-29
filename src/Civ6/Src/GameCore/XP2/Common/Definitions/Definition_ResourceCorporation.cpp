@@ -31,3 +31,41 @@ GameCore::Definition::ResourceCorporation * ResourceCorporationCollectionBuilder
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2215540
+void ResourceCorporation::SetResourceEffect(const char * resourceEffect) {
+    if (resourceEffect) m_ResourceEffect = resourceEffect;
+    else m_ResourceEffect.Clear();
+}
+
+// Linux XP2 RVA 0x22155a0
+void ResourceCorporation::SetResourceEffectTExt(const char * resourceEffectTExt) {
+    if (resourceEffectTExt) m_ResourceEffectTExt = resourceEffectTExt;
+    else m_ResourceEffectTExt.Clear();
+}
+
+// Linux XP2 RVA 0x2215600
+void ResourceCorporation::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2215740
+const char * ResourceCorporationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ResourceCorporations";
+}
+
+// Linux XP2 RVA 0x2215750
+const char * ResourceCorporationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceEffect, ResourceEffectTExt, ResourceType FROM ResourceCorporations ORDER BY "
+           "rowid";
+}
+
+} // namespace GameCore::Definition

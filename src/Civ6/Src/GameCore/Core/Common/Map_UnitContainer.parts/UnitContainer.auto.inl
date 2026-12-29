@@ -25,12 +25,7 @@ inline GameCore::Map::SparseComponentIDGrid * UnitContainer::FindLayer(uint laye
     return nullptr;
 }
 }
-namespace GameCore::Map {
-inline AutoVariableString UnitContainer::toString() const {
-    AutoVariableString text;
-    return text;
-}
-}
+
 namespace GameCore::Map {
 inline int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p) const { return GetUnitCount(p.x, p.y); }
 }

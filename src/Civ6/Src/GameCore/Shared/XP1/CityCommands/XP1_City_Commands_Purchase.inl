@@ -40,18 +40,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands::XP1 {
-inline GameCore::City::Commands::XP1::Purchase * Purchase::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_CITY_COMMANDS("XP1_City_Commands_Purchase.cpp"),
-        38, 51, 0) Purchase();
-}
-}
-namespace GameCore::City::Commands::XP1 {
-inline void Purchase::Register() {
-    Manager::Edit().Register(Create());
-}
-}
+
 namespace GameCore::City::Commands::XP1 {
 inline bool Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request* pkRequest) {
     const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));

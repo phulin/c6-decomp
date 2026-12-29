@@ -24,26 +24,7 @@ inline uint32 GameCore::Definition::RandomAgendaForCivic::GetTypeHash() const {
 inline int32 GameCore::Definition::RandomAgendaForCivic::GetNumAgendas() const {
     return m_NumAgendas;
 }
-namespace GameCore::Definition {
-inline void RandomAgendaForCivic::SetCivicType(const char * civicType) {
-    if (civicType) {
-        m_CivicType = civicType;
-        m_CivicTypeHash = GameCore::Utilities::MakeHash(civicType);
-    } else {
-        m_CivicType.Empty();
-        m_CivicTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomAgendaForCivic::SetVisibilityType(const char * visibilityType) {
-    if (visibilityType) {
-        m_VisibilityType = visibilityType;
-    } else {
-        m_VisibilityType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomAgendaForCivic::SetCivicReference(const GameCore::Definition::Civic * civicReference) { m_CivicReference = civicReference; }
 }
@@ -60,8 +41,6 @@ inline const GameCore::Definition::Civic * RandomAgendaForCivic::GetCivicReferen
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Visibility * RandomAgendaForCivic::GetVisibilityReference() const { return m_VisibilityReference; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const AgendaTagReferenceCollection & RandomAgendaForCivic::GetAgendaTagCollection() const {

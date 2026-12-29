@@ -12,24 +12,7 @@ inline int32 GameCore::Definition::District_Adjacency::GetDatabaseRowId() const 
 inline void GameCore::Definition::District_Adjacency::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void District_Adjacency::SetDistrictType(const char * type) {
-    if (type) {
-        m_DistrictType = type;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District_Adjacency::SetYieldChangeId(const char * id) {
-    if (id) {
-        m_YieldChangeId = id;
-    } else {
-        m_YieldChangeId.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void District_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * change) {
     m_YieldChangeReference = change;
@@ -37,6 +20,4 @@ inline void District_Adjacency::SetYieldChangeReference(const GameCore::Definiti
 }
 namespace GameCore::Definition {
 inline void District_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

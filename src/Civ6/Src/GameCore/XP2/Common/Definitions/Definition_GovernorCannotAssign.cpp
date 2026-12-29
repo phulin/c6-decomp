@@ -20,7 +20,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.parts/GovernorCannotAssign.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.parts/GovernorCannotAssignCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -36,6 +35,27 @@ GameCore::Definition::GovernorCannotAssign * GovernorCannotAssignCollectionBuild
     row->SetIsCannotAssign(query->GetBool(1));
     row->SetGovernorType(query->GetText(2));
     return row;
+}
+
+// Linux XP2 RVA 0x21fb740
+void GovernorCannotAssign::SetGovernorType(const char * governorType) {
+    if (governorType) {
+        m_GovernorType = governorType;
+        m_GovernorTypeHash = GameCore::Utilities::MakeHash(governorType);
+    } else {
+        m_GovernorType.Empty();
+        m_GovernorTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fb820
+const char * GovernorCannotAssignCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorsCannotAssign";
+}
+
+// Linux XP2 RVA 0x21fb830
+const char * GovernorCannotAssignCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CannotAssign, GovernorType FROM GovernorsCannotAssign ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

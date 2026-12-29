@@ -22,17 +22,7 @@ inline void GameCore::Definition::PseudoYield::SetDefaultValue(float defaultValu
 inline void GameCore::Definition::PseudoYield::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void PseudoYield::SetPseudoYieldType(const char * pseudoYieldType) {
-    if (pseudoYieldType) {
-        m_PseudoYieldType = pseudoYieldType;
-        m_PseudoYieldTypeHash = GameCore::Utilities::MakeHash(pseudoYieldType);
-    } else {
-        m_PseudoYieldType.Empty();
-        m_PseudoYieldTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void PseudoYield::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -42,6 +32,4 @@ namespace GameCore::Definition {
 inline const char * PseudoYield::GetTypeName() const {
     return m_PseudoYieldType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

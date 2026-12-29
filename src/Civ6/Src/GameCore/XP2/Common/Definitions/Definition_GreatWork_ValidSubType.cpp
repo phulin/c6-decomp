@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkSlotType.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ValidSubType.parts/GreatWork_ValidSubType.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ValidSubType.parts/GreatWork_ValidSubTypeCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -67,6 +66,38 @@ void ResolveReferences_GreatWork_ValidSubTypeObjectReference(::Database::IDataba
 // Linux XP2 RVA 0x21fe270
 void ResolveReferences_GreatWork_ValidSubTypeSlotReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWork_ValidSubTypeCollection & rows, const GameCore::Definition::GreatWorkSlotTypeCollection & targets) {
     GreatWork_ValidSubTypeSlotReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fe120
+void GreatWork_ValidSubType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fe160
+void GreatWork_ValidSubType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
+    if (greatWorkSlotType) {
+        m_GreatWorkSlotType = greatWorkSlotType;
+        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
+    } else {
+        m_GreatWorkSlotType.Empty();
+        m_GreatWorkSlotTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fe240
+const char * GreatWork_ValidSubTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWork_ValidSubTypes";
+}
+
+// Linux XP2 RVA 0x21fe250
+const char * GreatWork_ValidSubTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkObjectType, GreatWorkSlotType FROM GreatWork_ValidSubTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -7,9 +7,7 @@ inline const char * IUnitReligion::GetTypeName() { return "Unit::Religion"; }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-namespace GameCore::Lua {
-inline void IUnitReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IUnitReligion::lIsConvertsBarbarians(lua_State * L) {
     return BasicLuaMethod(L, &Unit::Religion::IsConvertsBarbarians);

@@ -32,4 +32,7 @@ void IWorldBuilderModManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "RemoveString");
 }
 
+// Linux XP2 RVA 0x2d464a0
+void IWorldBuilderModManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

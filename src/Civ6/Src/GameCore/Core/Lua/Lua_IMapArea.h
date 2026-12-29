@@ -52,9 +52,7 @@ protected:
 } // namespace GameCore::Lua
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-namespace GameCore::Lua {
-inline void IMapArea::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline const char * IMapArea::GetTypeName() { return "Area"; }
 }

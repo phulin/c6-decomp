@@ -223,14 +223,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -261,7 +264,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyRecruitPartisans.parts/SpyRecruitPartisans.auto.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -388,6 +390,45 @@ Localization::String SpyRecruitPartisans::GetOperationConfirmationText(GameCore:
 Localization::String SpyRecruitPartisans::GetOperationDetailText(
     GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     return Localization::String("");
+}
+
+// Linux XP2 RVA 0x2db1c40
+void SpyRecruitPartisans::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2db1c70
+SpyRecruitPartisans * SpyRecruitPartisans::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyRecruitPartisans.cpp",
+        35, 51, 0) SpyRecruitPartisans();
+}
+
+// Linux XP2 RVA 0x2db22f0
+void SpyRecruitPartisans::ResolveOperation(Unit::Instance * pkUnit) {}
+
+// Linux XP2 RVA 0x2db2300
+void SpyRecruitPartisans::PillageAllBuildingsInTile(Unit::Instance * pkUnit) {
+    auto * pkDistrict = City::CManager::EditDistrictAt(pkUnit->GetPlot()->GetLocation());
+    if (!pkDistrict) return;
+
+    auto building = pkDistrict->GetFirstPillagableBuilding();
+    while (building != static_cast<BuildingTypes>(-1)) {
+        pkDistrict->EditCity()->EditBuildings().SetPillaged(building, true, false, PlayerTypes::NO_PLAYER);
+        building = pkDistrict->GetFirstPillagableBuilding();
+    }
+}
+
+// Linux XP2 RVA 0x2db2370
+bool SpyRecruitPartisans::HasDistrictsToRecruit(const City::Instance * pkCity) const {
+    const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
+    if (!pkOperationDefinition) return false;
+    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
+    if (!pkTargetDistrict) return false;
+    const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
+    if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, districtType)) return false;
+    if (pkCity->GetDistricts().AreAnyPillaged(districtType)) return false;
+    return pkCity->GetDistricts().HasDistrict(districtType, true, true);
 }
 
 } // namespace GameCore::Unit::Operations

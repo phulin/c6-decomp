@@ -64,7 +64,12 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
@@ -172,7 +177,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -329,7 +334,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Condition.parts/Resource_Condition.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.parts/Resource_Consumption.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/DroughtID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/AtmosphereModel.auto.inl"
@@ -349,14 +354,14 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.parts/ParkData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/ImprovementInitializationParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.inl"
@@ -383,7 +388,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/StormID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
 #include "Reconstruction/src/FAutoVariableArithmetic.inl"
 #include "Reconstruction/src/AutoVariable/ToString.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Contract.inl"
@@ -394,7 +399,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/CityResource.auto.inl"
 
 namespace Serialization {
 
@@ -1519,7 +1523,6 @@ void Resources::GetResourceStockpileCaps(::Types::Vector<int, ::Types::LinearAll
 }
 
 } // namespace GameCore::Player
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
@@ -1812,3 +1815,104 @@ IStream& operator>>(IStream& stream, GameCore::Player::CityResource& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b6bd00
+AutoVariableString CityResource::toString() const {
+    AutoVariableString text;
+    text += "m_cityID: ";
+    text << m_cityID;
+    text += "m_eResource: ";
+    text << m_eResource;
+    return text;
+}
+
+// Linux XP2 RVA 0x2b6cff0
+int Resources::GetReservedResourceAmount(ResourceTypes eResource) const {
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return 0;
+    const auto& resources = m_aiReservedResources.get();
+    return static_cast<uint>(index) < resources.size() ? resources[index] : 0;
+}
+
+// Linux XP2 RVA 0x2b6d090
+void Resources::ChangeAccumulatedResourcesPerTurn(ResourceTypes eResource, int iDelta) {
+    if (eResource == ResourceTypes(-1)) return;
+    const int index = static_cast<int>(eResource);
+    if (index >= static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) return;
+    m_aAccumulatedResourcePerTurn.edit()[index] += FixedPoint(iDelta);
+}
+
+// Linux XP2 RVA 0x2b6d4b0
+void Resources::GetImportedResourcesPerTurn(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & amounts) const {
+    amounts.clear();
+    amounts.resize(GameCore::Definitions::GetResourceDefinitions().GetCount(), 0);
+    for (const auto * const pkResourceInfo : GameCore::Definitions::GetResourceDefinitions()) {
+        if (pkResourceInfo == nullptr) continue;
+        const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
+        amounts[static_cast<int>(resource)] += GetResourceImportedExtracted(resource);
+    }
+}
+
+// Linux XP2 RVA 0x2b6da50
+void Resources::ChangeExportResourceExtracted(ResourceTypes resource, int amount) {
+    if (resource == ResourceTypes(-1)) return;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    auto& value = m_iExportResourceExtracted.edit()[index];
+    value = static_cast<int>(static_cast<uint>(value) + amount);
+}
+
+// Linux XP2 RVA 0x2b6daa0
+int Resources::GetResourceExportedExtracted(ResourceTypes resource) const {
+    if (resource == ResourceTypes(-1)) return 0;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    return m_iExportResourceExtracted.get()[index];
+}
+
+// Linux XP2 RVA 0x2b6ffc0
+int Resources::IsNoCapResource(ResourceTypes eResource) const {
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return 0;
+    const auto& resources = m_aiNoCapResources.get();
+    return static_cast<uint>(index) < resources.size() ? resources[index] > 0 : 0;
+}
+
+// Linux XP2 RVA 0x2b70200
+bool Resources::IsObsolete(ResourceTypes resource) const {
+    if (resource != ResourceTypes(-1)) {
+        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
+        if (pkResourceInfo != nullptr) {
+            const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
+            if (pkConsumption != nullptr) {
+                const GameCore::Definition::Technology * const pkTechInfo = pkConsumption->GetTechnologyReference();
+                if (pkTechInfo != nullptr) {
+                    const TechTypes eTech = static_cast<TechTypes>(pkTechInfo->GetCollectionIndex());
+                    (void)m_pPlayer->GetTechs().HasTech(eTech);
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2b70450
+int Resources::GetExtraAccumulationModifier(GameCore::ResourceTypes eResource) const {
+    return eResource == ResourceTypes::NO_RESOURCE ? 0 : m_aiExtraAccumulationModifier.get()[static_cast<uint>(eResource)];
+}
+
+// Linux XP2 RVA 0x2b71320
+int Resources::CalculateExcessLuxuries() const {
+    int excess = 0;
+    const auto& resources = Definitions::GetResourceDefinitions();
+    for (auto it = resources.begin(); it != resources.end(); ++it) {
+        const auto type = static_cast<ResourceTypes>((*it)->GetCollectionIndex());
+        if (Definition::Utility::IsResourceLuxury(type) &&
+            Map::Resource::Manager::CanAccessResourceForAmenities(GetPlayer(), type) &&
+            GetAvailableResourceAmount(type, true) >= 2)
+            excess += GetAvailableResourceAmount(type, true) - 1;
+    }
+    return excess < 0 ? 0 : excess;
+}
+
+} // namespace GameCore::Player

@@ -92,10 +92,6 @@ void INotificationInstance::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetIconName");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ccfcc0
 int32 INotificationInstance::lGetLocation(lua_State * L) {
     auto& location = GetInstance(L, 1, true)->GetLocation();
@@ -103,10 +99,6 @@ int32 INotificationInstance::lGetLocation(lua_State * L) {
     lua_pushinteger(L, location.y);
     return 2;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ccfd90
 int32 INotificationInstance::lGetTarget(lua_State * L) {
@@ -131,19 +123,11 @@ int32 INotificationInstance::lGetTypeName(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ccfc70
 int32 INotificationInstance::lGetID(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetID().GetID());
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ccfe70
 int32 INotificationInstance::lActivate(lua_State * L) {
@@ -166,10 +150,6 @@ int32 INotificationInstance::lGetSummary(lua_State * L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetSummary().toUTF8());
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cd00d0
 int32 INotificationInstance::lAutoExpires(lua_State * L) {
@@ -252,3 +232,10 @@ int32 INotificationInstance::lGetValue(lua_State* L) {
 
 } // namespace GameCore::Lua
 #endif
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd00c0
+void INotificationInstance::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Lua

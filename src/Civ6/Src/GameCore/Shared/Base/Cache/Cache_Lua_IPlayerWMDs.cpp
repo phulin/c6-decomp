@@ -35,10 +35,6 @@ void IPlayerWMDs::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "CanDeployWMD");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27aacc0
 int32 IPlayerWMDs::lCanDeployWMD(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -54,5 +50,8 @@ int32 IPlayerWMDs::lGetWeaponCount(lua_State * L) {
     lua_pushinteger(L, instance->GetWeaponCount(static_cast<GameCore::WMDTypes>(lua_tointeger(L, 2))));
     return 1;
 }
+
+// Linux XP2 RVA 0x27aabf0
+void IPlayerWMDs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

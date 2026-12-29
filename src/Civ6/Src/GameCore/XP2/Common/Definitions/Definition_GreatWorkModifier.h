@@ -68,47 +68,7 @@ inline void GameCore::Definition::GreatWorkModifier::SetDatabaseRowId(int32 rowI
 inline void GameCore::Definition::GreatWorkModifier::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void GreatWorkModifier::SetGreatWorkType(const char * greatWorkType) {
-    if (greatWorkType) {
-        m_GreatWorkType = greatWorkType;
-    } else {
-        m_GreatWorkType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWorkModifier::SetModifierID(const char * modifierID) {
-    if (modifierID) {
-        m_ModifierID = modifierID;
-    } else {
-        m_ModifierID.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline GameCore::Definition::GreatWorkModifier * GreatWorkModifierCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    // Linux XP2 RVA 0x2238f20
-    auto* row = new GreatWorkModifier();
-    row->SetDatabaseRowId(query->GetInt(0));
-    row->SetGreatWorkType(query->GetText(1));
-    row->SetModifierID(query->GetText(2));
-    return row;
-}
-}
-namespace GameCore::Definition {
-inline const char * GreatWorkModifierCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GreatWorkModifiers";
-}
-}
-namespace GameCore::Definition {
-inline const char * GreatWorkModifierCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GreatWorkType, ModifierID FROM GreatWorkModifiers ORDER BY rowid";
-}
+inline void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

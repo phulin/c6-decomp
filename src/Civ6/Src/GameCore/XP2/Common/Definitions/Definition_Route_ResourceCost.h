@@ -86,8 +86,6 @@ namespace GameCore::Definition {
 inline void Route_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Route_ResourceCost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -112,18 +110,7 @@ inline void Route_ResourceCost::SetBuildWithUnitCost(int32 buildWithUnitCost) {
     m_BuildWithUnitCost = buildWithUnitCost;
 }
 }
-namespace GameCore::Definition {
-inline void Route_ResourceCost::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Route_ResourceCost::SetRouteType(const char * routeType) {
-    if (routeType) m_RouteType = routeType;
-    else m_RouteType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const Resource * Route_ResourceCost::GetResourceReference() const {
     return m_ResourceReference;

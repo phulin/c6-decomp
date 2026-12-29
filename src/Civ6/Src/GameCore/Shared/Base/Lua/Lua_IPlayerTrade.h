@@ -30,9 +30,7 @@ protected:
 } // namespace GameCore::Lua
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-namespace GameCore::Lua {
-inline void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline const char * IPlayerTrade::GetTypeName() { return "PlayerTrade"; }
 }

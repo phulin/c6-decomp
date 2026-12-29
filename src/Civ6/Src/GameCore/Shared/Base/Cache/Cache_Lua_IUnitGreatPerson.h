@@ -50,9 +50,7 @@ inline const char * IUnitGreatPerson::GetTypeName() { return "CacheUnitGreatPers
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
-namespace GameCore::Cache::Lua {
-inline void IUnitGreatPerson::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IUnitGreatPerson::lIsGreatPerson(lua_State* L) {
     return BasicLuaMethod(L, &Unit::GreatPerson::IsGreatPerson);

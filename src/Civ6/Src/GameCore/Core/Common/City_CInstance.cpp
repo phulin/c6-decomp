@@ -35,7 +35,7 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 
 namespace GameCore::City {
 

@@ -5,6 +5,3 @@
 namespace GameCore::Lua {
 inline const char * IMapTerritory::GetTypeName() { return "Territory"; }
 }
-namespace GameCore::Lua {
-inline void IMapTerritory::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}

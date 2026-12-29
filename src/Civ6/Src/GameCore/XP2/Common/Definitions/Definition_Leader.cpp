@@ -6,7 +6,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/LeaderCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
@@ -173,6 +172,46 @@ void ResolveReferences_LeaderReligionCollection(::Database::IDatabaseConnection1
 // Linux XP2 RVA 0x22016a0
 void ResolveReferences_LeaderTraitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::LeaderCollection & rows, const GameCore::Definition::TraitCollection & targets) {
     LeaderTraitCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/Leader.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22013b0
+void Leader::SetLeaderType(const char * leaderType) {
+    if (leaderType) {
+        m_LeaderType = leaderType;
+        m_LeaderTypeHash = GameCore::Utilities::MakeHash(leaderType);
+    } else {
+        m_LeaderType.Empty();
+        m_LeaderTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22013f0
+void Leader::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2201470
+void Leader::SetSex(const char * sex) {
+    if (sex) m_Sex = sex;
+    else m_Sex.Empty();
+}
+
+// Linux XP2 RVA 0x2201640
+const char * LeaderCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Leaders";
+}
+
+// Linux XP2 RVA 0x2201650
+const char * LeaderCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, InheritFrom, IsBarbarianLeader, LeaderType, Name, OperationList, SameSexPercentage, "
+           "SceneLayers, Sex FROM Leaders ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

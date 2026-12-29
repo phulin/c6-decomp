@@ -22,31 +22,10 @@ inline void GameCore::Definition::Building_YieldChange::SetCollectionIndex(uint3
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Building_YieldChange::GetYieldReference() const { return m_YieldReference; }
 }
-namespace GameCore::Definition {
-inline void Building_YieldChange::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
-    } else {
-        m_BuildingType.Empty();
-        m_BuildingTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building_YieldChange::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-    } else {
-        m_YieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Building_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
 namespace GameCore::Definition {
 inline void Building_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

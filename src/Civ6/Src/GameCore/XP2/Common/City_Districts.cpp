@@ -93,7 +93,12 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -279,18 +284,20 @@ IStream& operator>>(IStream& stream, GameCore::City::Districts& value) {
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.parts/District_XP2.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -303,7 +310,6 @@ IStream& operator>>(IStream& stream, GameCore::City::Districts& value) {
 
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Reconstruction/inc/GameCore/Rules/Movement/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
 #include "Reconstruction/inc/GameCore/Rules/Districts/Functions.hpp"
@@ -311,7 +317,6 @@ IStream& operator>>(IStream& stream, GameCore::City::Districts& value) {
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
@@ -908,6 +913,48 @@ bool Districts::AreAnyPillaged(GameCore::DistrictTypes eDistrictType) const {
             district->GetType() == eDistrictType && district->IsPillaged()) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2884c20
+void Districts::InitializeLists() {
+    Definitions::GetDistrictDefinitions().GetCount();
+}
+
+// Linux XP2 RVA 0x2884c30
+GameCore::Player::Instance & Districts::EditPlayer() {
+    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x2884dd0
+const GameCore::Player::Instance & Districts::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x2884ed0
+GameCore::Player::Districts & Districts::EditOwnerDistricts() {
+    return EditPlayer().EditDistricts();
+}
+
+// Linux XP2 RVA 0x28852e0
+const GameCore::Player::Districts & Districts::GetOwnerDistricts() const {
+    return GetPlayer().GetDistricts();
+}
+
+// Linux XP2 RVA 0x2885490
+AutoVariableString Districts::toString() const {
+    AutoVariableString text("m_kDistricts=");
+    text << m_kDistricts;
+    return text;
+}
+
+// Linux XP2 RVA 0x28869f0
+GameCore::City::Districts::MatchNextFunction Districts::GetMatchContaminated() const {
+    return [this](const District::Instance* district) { return IsContaminated(district); };
+}
+
+// Linux XP2 RVA 0x2886a20
+GameCore::City::Districts::MatchNextFunction Districts::GetMatchOccupiedByEnemy() const {
+    return [this](const District::Instance* district) { return IsOccupiedByEnemy(district); };
 }
 
 } // namespace GameCore::City

@@ -93,26 +93,7 @@ inline void GameCore::Definition::NamedSea::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::NamedSea::GetTypeHash() const {
     return m_NamedSeaTypeHash;
 }
-namespace GameCore::Definition {
-inline void NamedSea::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedSea::SetNamedSeaType(const char * namedSeaType) {
-    if (namedSeaType) {
-        m_NamedSeaType = namedSeaType;
-        m_NamedSeaTypeHash = GameCore::Utilities::MakeHash(namedSeaType);
-    } else {
-        m_NamedSeaType.Empty();
-        m_NamedSeaTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedSea::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -120,8 +101,6 @@ inline void NamedSea::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 namespace GameCore::Definition {
 inline const char * NamedSea::GetName() const { return m_Name.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void NamedSea::SetSeaCivilizations(CivilizationReferenceCollection && seaCivilizations) {

@@ -25,31 +25,3 @@ inline GameCore::DiplomaticVisibilityTypes DiplomaticModifierTracker::Visibility
     return m_visibility;
 }
 }
-namespace GameCore::Player {
-inline void DiplomaticModifierTracker::Activate() {
-    if (m_isActive) return;
-    m_isActive = true;
-    m_accumulationTurnCount = 0;
-    if (m_initialValue > FixedPoint(0))
-        m_currentValue = m_currentValue > m_initialValue ? m_currentValue : m_initialValue;
-    else if (m_initialValue < FixedPoint(0))
-        m_currentValue = m_currentValue < m_initialValue ? m_currentValue : m_initialValue;
-}
-}
-namespace GameCore::Player {
-inline void DiplomaticModifierTracker::Deactivate() {
-    if (!m_isActive) return;
-    m_isActive = false;
-    m_accumulationTurnCount = 0;
-    if (m_cooldownTurns <= 0) m_currentValue = 0;
-}
-}
-namespace GameCore::Player {
-inline AutoVariableString DiplomaticModifierTracker::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("%s %s active, %3.2f current",
-        m_modifierName.c_str(), (m_isActive ? "is" : "not"), m_currentValue.AsFloat());
-    return text;
-}
-}

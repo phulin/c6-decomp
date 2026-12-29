@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.parts/District_XP2.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.parts/District_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -25,6 +24,28 @@ GameCore::Definition::District_XP2 * District_XP2CollectionBuilder::BuildDefinit
     row->SetIsPreventsDrought(query->GetBool(5));
     row->SetIsPreventsFloods(query->GetBool(6));
     return row;
+}
+
+// Linux XP2 RVA 0x21f5be0
+void District_XP2::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
+    } else {
+        m_DistrictType.Empty();
+        m_DistrictTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f5d30
+const char * District_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Districts_XP2";
+}
+
+// Linux XP2 RVA 0x21f5d40
+const char * District_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackRange, Canal, DistrictType, OnePerRiver, PreventsDrought, PreventsFloods FROM "
+           "Districts_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -356,10 +356,42 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
         }
     }
 }
+
+Instance::~Instance() = default;
+
 } // namespace GameCore::Fractal
+
+// Linux XP2 RVA 0x2d32b00
+void GameCore::Fractal::Instance::Destroy() {
+}
 
 namespace GameCore::Fractal {
 
-Instance::~Instance() = default;
+// Linux XP2 RVA 0x2d32b10
+void Instance::Reset() {
+    m_iFracYExp = -1;
+    m_iXs = -1;
+    m_iYs = -1;
+    m_iFlags = 0;
+    m_iFracX = -1;
+    m_iFracY = -1;
+    m_iFracXExp = -1;
+}
+
+// Linux XP2 RVA 0x2d33430
+void Instance::InitializeHinted(int iNewXs, int iNewYs, int iGrain,
+                                GameCore::Random& random, byte* pbyHints,
+                                int iHintsLength, int iFlags, Instance* pRifts,
+                                int iFracXExp, int iFracYExp) {
+    InitializeInternal(iNewXs, iNewYs, iGrain, random, pbyHints, iHintsLength,
+                       iFlags & ~8, pRifts, iFracXExp, iFracYExp);
+}
+
+// Linux XP2 RVA 0x2d33810
+int Instance::YieldX(int iBadX) {
+    if (iBadX < 0) return iBadX + m_iFracX;
+    if (iBadX >= m_iFracX) return iBadX - m_iFracX;
+    return iBadX;
+}
 
 } // namespace GameCore::Fractal

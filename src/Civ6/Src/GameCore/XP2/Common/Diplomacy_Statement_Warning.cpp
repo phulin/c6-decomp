@@ -111,12 +111,16 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/TriggeredTransition.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction_XP2.parts/DiplomaticAction_XP2.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.parts/Congress.auto.inl"
@@ -127,7 +131,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.inl"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -321,5 +324,9 @@ bool Warning::GetNotificationText(Localization::String& kMessage, Localization::
     }
     return GetDefaultNotificationText("DEFAULT", kMessage, kSummary);
 }
+
+// Linux XP2 RVA 0x291c200
+Warning::Warning(Types::Type eType)
+    : Instance(eType) {}
 
 } // namespace GameCore::Diplomacy::Statement

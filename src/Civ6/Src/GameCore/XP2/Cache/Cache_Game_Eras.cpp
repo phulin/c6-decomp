@@ -33,7 +33,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerChoices1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerScores1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerThresholds1.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/Variants1.auto.inl"
@@ -279,10 +279,6 @@ int Eras::GetNextEraCountdown() const {
 GameCore::EraTypes Eras::GetFinalEra() const {
     return m_kValues.m_kVariants.m_eFinalEra;
 }
-
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x274abf0
 bool Eras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
@@ -756,12 +752,70 @@ bool Eras::Values::operator==(const GameCore::Cache::Game::Eras::Values & rhs) c
     return m_kVariants == rhs.m_kVariants;
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 Eras::Eras() = default;
 }
 
 namespace GameCore::Cache::Game {
 Eras::~Eras() = default;
 }
+
+// Linux XP2 RVA 0x274aad0
+void GameCore::Cache::Game::Eras::Uninitialize() {
+}
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x274ab80
+GameCore::EraTypes Eras::GetCurrentEra() const {
+    return m_kValues.m_kVariants.m_eCurrentEra;
+}
+
+// Linux XP2 RVA 0x274af00
+int Eras::GetPlayerCurrentEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
+    const auto& v = m_kValues.m_kVariants;
+    const int index = static_cast<int>(ePlayer);
+    if (index < 0 || index >= static_cast<int>(v.m_akCurrentPlayerScores.size())) return 0;
+    return v.m_akCurrentPlayerScores[index].iEraScorePerCurrentTech;
+}
+
+// Linux XP2 RVA 0x274af40
+int Eras::GetPlayerCurrentEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
+    const auto& v = m_kValues.m_kVariants;
+    const int index = static_cast<int>(ePlayer);
+    if (index < 0 || index >= static_cast<int>(v.m_akCurrentPlayerScores.size())) return 0;
+    return v.m_akCurrentPlayerScores[index].iEraScorePerCurrentCivic;
+}
+
+// Linux XP2 RVA 0x274b380
+int Eras::GetPlayerCurrentEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const {
+    const auto& v = m_kValues.m_kVariants;
+    const int index = static_cast<int>(ePlayer);
+    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
+    return v.m_akCurrentPlayerScores[index].iEraScorePerUnitPromotionEarned;
+}
+
+// Linux XP2 RVA 0x274b490
+int Eras::GetPlayerPreviousEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
+    const auto& v = m_kValues.m_kVariants;
+    const int index = static_cast<int>(ePlayer);
+    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
+    return v.m_akPreviousPlayerScores[index].iEraScorePerCurrentTech;
+}
+
+// Linux XP2 RVA 0x274b4d0
+int Eras::GetPlayerPreviousEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
+    const auto& v = m_kValues.m_kVariants;
+    const int index = static_cast<int>(ePlayer);
+    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
+    return v.m_akPreviousPlayerScores[index].iEraScorePerCurrentCivic;
+}
+
+// Linux XP2 RVA 0x274b910
+int Eras::GetPlayerPreviousEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const {
+    const auto& v = m_kValues.m_kVariants;
+    const int index = static_cast<int>(ePlayer);
+    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
+    return v.m_akPreviousPlayerScores[index].iEraScorePerUnitPromotionEarned;
+}
+
+} // namespace GameCore::Cache::Game

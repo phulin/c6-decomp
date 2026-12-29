@@ -50,19 +50,11 @@ void IUnitExperience::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetVeteranName");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ce4190
 int32 IUnitExperience::lGetVeteranName(lua_State * L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetVeteranName().c_str());
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ce41d0
 int32 IUnitExperience::lSetVeteranName(lua_State * L) {
@@ -74,5 +66,8 @@ int32 IUnitExperience::lSetVeteranName(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2ce4280
+void IUnitExperience::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

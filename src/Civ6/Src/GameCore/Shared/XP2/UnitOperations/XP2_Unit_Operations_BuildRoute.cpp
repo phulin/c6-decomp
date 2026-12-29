@@ -178,7 +178,11 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.parts/Route.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
@@ -197,11 +201,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/SeaLevelModel.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/Storm.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/StormModel.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -233,7 +236,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildRoute.parts/BuildRoute.auto.inl"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -410,6 +412,23 @@ bool BuildRoute::MakeRequest(Request * pkRequest) {
         return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2dc5380
+BuildRoute * BuildRoute::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildRoute.cpp"),
+        36, 51, 0) BuildRoute();
+}
+
+// Linux XP2 RVA 0x2dc53f0
+UnitOperationTypes BuildRoute::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc5420
+BuildRoute::BuildRoute() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations::XP2

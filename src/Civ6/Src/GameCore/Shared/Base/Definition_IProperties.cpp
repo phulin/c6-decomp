@@ -11,7 +11,6 @@
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.auto.inl"
 
 #include <cstring>
@@ -86,9 +85,6 @@ void IProperties::_ResolveProperties(::Database::IDatabaseQuery1* pQuery,
     pQuery->Reset();
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 IProperties::IProperties() : m_pkProperties(nullptr) {}
 }
 namespace GameCore::Definition {
@@ -99,3 +95,17 @@ const GameCore::Definition::Property* IProperties::FindProperty(uint hID) const 
     return m_pkProperties ? m_pkProperties->FindVariant(hID) : nullptr;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2641150
+PropertyManager * PropertyManagerAccessor::Get() {
+    if (!m_pkPropertyManager) {
+        m_pkPropertyManager = new (Platform::GetMemBlockType(),
+            C6_SRC_SHARED_BASE("Definition_IProperties.cpp"),
+            30, 51, 0) PropertyManager();
+    }
+    return m_pkPropertyManager;
+}
+
+} // namespace GameCore::Definition

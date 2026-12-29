@@ -136,3 +136,30 @@ void ResolveReferences_StrategyYieldCollection(::Database::IDatabaseConnection1 
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.parts/Strategy.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2218bc0
+void Strategy::SetStrategyType(const char * strategyType) {
+    if (strategyType) {
+        m_StrategyType = strategyType;
+        m_StrategyTypeHash = GameCore::Utilities::MakeHash(strategyType);
+    } else {
+        m_StrategyType.Empty();
+        m_StrategyTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2218d50
+const char * StrategyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Strategies";
+}
+
+// Linux XP2 RVA 0x2218d60
+const char * StrategyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, NumConditionsNeeded, StrategyType, VictoryType FROM Strategies ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

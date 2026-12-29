@@ -153,49 +153,9 @@ inline bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const 
 }
 }
 inline int GameCore::Player::Stats::GetNumtTilesPillaged() const { return m_iTilesPillaged.get(); }
-namespace GameCore::Player {
-inline int Stats::GetMaxBombardStrengthTrained() const {
-    return m_iMaxBombardStrengthTrained.get();
-}
-}
+
 namespace GameCore::Player {
 inline const GameCore::Player::Instance & Stats::GetPlayer() const {
     return *m_pPlayer;
-}
-}
-namespace GameCore::Player {
-inline void Stats::IncrementNumUnitsConstructed(UnitTypes eUnit) {
-    const auto index = static_cast<uint>(eUnit);
-    if (index >= Definitions::GetUnitDefinitions().GetCount()) return;
-    auto& count = m_aiNumUnitsConstructed.edit()[index];
-    count = static_cast<int>(static_cast<uint>(count) + 1);
-}
-}
-namespace GameCore::Player {
-inline void Stats::IncrementNumProjectsAdvanced(ProjectTypes eProject) {
-    const int index = static_cast<int>(eProject);
-    if (index < 0) return;
-    if (index >= static_cast<int>(m_aiNumProjectsAdvanced.get().size())) return;
-    auto& count = m_aiNumProjectsAdvanced.edit()[static_cast<uint>(index)];
-    count = static_cast<int>(static_cast<uint>(count) + 1);
-}
-}
-namespace GameCore::Player {
-inline int Stats::GetNumFleet() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
-        ++count;
-    }
-    return count;
-}
-}
-namespace GameCore::Player {
-inline void Stats::OnPlayerBuiltWMD(GameCore::Player::Instance* builder, int count) {
-    if (GetPlayer().GetID() == builder->GetID()) return;
-    if (!GetPlayer().GetDiplomacy().HasMet(builder->GetID())) return;
-    m_aKnownWMDCounts.edit()[static_cast<size_t>(builder->GetID())] += count;
 }
 }

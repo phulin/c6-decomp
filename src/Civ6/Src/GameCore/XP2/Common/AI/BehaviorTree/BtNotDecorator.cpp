@@ -93,9 +93,16 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.parts/BehaviorTree.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.parts/Difficulty.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -104,9 +111,7 @@
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.inl"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
@@ -264,7 +269,7 @@ unsigned int HasPlayerAbilityDecorator::ParentUpdate(GameCore::AI::BehaviorTree:
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -600,6 +605,11 @@ const char* TurnLimitDecorator::Log(const NodeData& data, ACTION_STATE, const Be
     output.Format("Child running %d of %d turns", Context::Globals::GetGame()->GetCurrentGameTurn() - myData.NumTurns,
                   myData.TurnLimit.Get() ? *myData.TurnLimit.Get() : -1);
     return output.c_str();
+}
+
+// Linux XP2 RVA 0x26da560
+unsigned int HasPlayerAbilityDecorator::Next(unsigned int, const GameCore::AI::BehaviorTree::DecisionState & decision) {
+    return decision.StartAt;
 }
 
 } // namespace GameCore::AI::BehaviorTree

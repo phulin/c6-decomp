@@ -16,7 +16,6 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/AreaInstance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Scripting_Manager.inl"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPortal.inl"
 
 namespace GameCore::Lua {
@@ -36,20 +35,12 @@ void IMapAreaPortal::PushMethods(lua_State* L, int t) {
     GameCore::Scripting::Manager::GetInstance().IsGameCoreState(L);
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cca980
 int32 IMapAreaPortal::lGetExitCount(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushinteger(L, (instance ? instance->GetExitCount() : 0));
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cca8d0
 int32 IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
@@ -92,5 +83,8 @@ int32 IMapAreaPortal::lHasExitAt(lua_State * L) {
     lua_pushboolean(L, result);
     return 1;
 }
+
+// Linux XP2 RVA 0x2ccaa90
+void IMapAreaPortal::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

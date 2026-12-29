@@ -18,7 +18,19 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
 
 namespace GameCore::Cache::Lua {
@@ -105,6 +117,24 @@ int32 ICityBuildings::lGetBuildingMaintenance(lua_State* L) {
     auto* buildings = GetInstance(L, 1, true);
     lua_pushinteger(L, buildings->GetBuildingMaintenance(static_cast<BuildingTypes>(lua_tointeger(L, 2))));
     return 1;
+}
+
+// Linux XP2 RVA 0x2775b20
+void ICityBuildings::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2775fc0
+int32 ICityBuildings::lGetBuildingNameOverride(lua_State* L) {
+    auto* buildings = GetInstance(L, 1, true);
+    if (buildings) {
+        const auto building = static_cast<BuildingTypes>(lua_tointeger(L, 2));
+        Localization::String name;
+        if (buildings->GetBuildingNameOverride(building, name)) {
+            const char* text = name.toUTF8();
+            lua_pushstring(L, text);
+            return 1;
+        }
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -44,26 +44,7 @@ inline const GameCore::Map::River::PlotIndexPairVector & River::Instance::GetEdg
     return m_aRiverEdgeList;
 }
 }
-namespace GameCore::Map::River {
-inline bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
-    if (m_aFloods.empty()) return false;
-    const int turn = Game::GetInstance().GetCurrentGameTurn();
-    const auto& event = m_aFloods.back();
-    const int end = static_cast<int>(static_cast<uint>(event.m_iTurn) + event.m_iDuration);
-    if (end <= turn) return false;
-    if (pkFloodInfo) *pkFloodInfo = event;
-    return true;
-}
-}
-namespace GameCore::Map::River {
-inline int Instance::ValidatePlotInRiver(int iPlotIndex) const {
-    auto it = m_aPlotIndices.begin();
-    const auto end = m_aPlotIndices.end();
-    for (; it != end; ++it)
-        if (*it == iPlotIndex) return 1;
-    return 0;
-}
-}
+
 namespace GameCore::Map::River {
 inline bool Instance::IsPlotFloodable(int plotIndex) const {
     if (!IsFloodable()) return false;
@@ -83,55 +64,7 @@ inline int River::Instance::GetEdgeCount() const {
     return m_aRiverEdgeList.size();
 }
 }
-namespace GameCore::Map::River {
-inline bool Instance::AddPlot(int iPlotIndex) {
-    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
-    if (it != m_aPlotIndices.end()) return false;
-    m_aPlotIndices.push_back(iPlotIndex);
-    return true;
-}
-}
-namespace GameCore::Map::River {
-inline bool Instance::RemovePlot(int iPlotIndex) {
-    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
-    if (it == m_aPlotIndices.end()) return false;
-    m_aPlotIndices.erase(it);
-    return true;
-}
-}
-namespace GameCore::Map::River {
-inline void Instance::SetFlooded(const Flood& kFlood) {
-    m_aFloods.push_back(kFlood);
-    if (Context::Globals::IsGenerating()) return;
 
-    const auto& map = Map::GetInstance();
-    for (const int plot : m_aFloodplainIndices) {
-        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
-            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
-            Reporting::Value(0x15808e44u, true),
-            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()->GetPlayerVisibility()
-                .GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(plot))),
-            Reporting::Value(0x892b274au, static_cast<int>(kFlood.m_bMitigated)));
-    }
-}
-}
-namespace GameCore::Map::River {
-inline void Instance::DoTurn(int iCurrentTurn) {
-    if (m_aFloods.empty()) return;
-    const auto& flood = m_aFloods.back();
-    if (flood.m_iTurn + flood.m_iDuration != iCurrentTurn) return;
-
-    const auto& map = Map::GetInstance();
-    for (const int plot : m_aFloodplainIndices) {
-        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
-            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
-            Reporting::Value(0x15808e44u, false),
-            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
-                ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
-                .GetRevealedState(plot))));
-    }
-}
-}
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -148,10 +81,5 @@ inline bool Instance::InsertEdge(int iPlotIndex, DirectionTypes eDirection, int 
 namespace GameCore::Map::River {
 inline bool Instance::RemoveEdge(int iPlotIndex, DirectionTypes eDirection) {
     return RemoveEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
-}
-}
-namespace GameCore::Map::River {
-inline bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
-    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
 }
 }

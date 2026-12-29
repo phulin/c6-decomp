@@ -78,40 +78,10 @@ inline int32 GameCore::Definition::DiplomaticTriggers_RequiredState::GetDatabase
 inline void GameCore::Definition::DiplomaticTriggers_RequiredState::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void DiplomaticTriggers_RequiredState::SetRequiredState(const char * requiredState) {
-    if (requiredState) {
-        m_RequiredState = requiredState;
-    } else {
-        m_RequiredState.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticTriggers_RequiredState::SetTriggerType(const char * triggerType) {
-    if (triggerType) {
-        m_TriggerType = triggerType;
-    } else {
-        m_TriggerType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticTriggers_RequiredState::SetStateReference(const GameCore::Definition::DiplomaticState * stateReference) { m_StateReference = stateReference; }
 }
 namespace GameCore::Definition {
 inline void DiplomaticTriggers_RequiredState::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DiplomaticTriggers_RequiredStates";
-}
-}
-namespace GameCore::Definition {
-inline const char * DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, RequiredState, TriggerType FROM DiplomaticTriggers_RequiredStates ORDER BY rowid";
-}
 }

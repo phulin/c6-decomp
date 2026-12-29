@@ -145,10 +145,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -268,6 +266,28 @@ AutoVariableString SwapTileOwner::ClassParameters::toString() const {
     result.sprintf("uiModifiers: %u, eDirective: %u, x: %d, y: %d",
         uiModifiers, eDirective, kLocation0.x, kLocation0.y);
     return result;
+}
+
+// Linux XP2 RVA 0x281ead0
+GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_SwapTileOwner.cpp"),
+        21, 51, 0) SwapTileOwner();
+}
+
+// Linux XP2 RVA 0x281eb10
+SwapTileOwner::SwapTileOwner() {
+    m_uiCommandTypeHash = Types::SWAP_TILE_OWNER;
+}
+
+// Linux XP2 RVA 0x281ef60
+bool SwapTileOwner::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
+    const auto* handler = static_cast<const SwapTileOwner*>(Manager::Get().GetHandlerFromHash(Types::SWAP_TILE_OWNER));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
+    return true;
 }
 
 } // namespace GameCore::City::Commands

@@ -65,8 +65,12 @@ void Instance::FromVariants(const ::Data::TypedVariantMap& map) {
     if (auto* value = map.FindVariant(0xaa26a82au)) m_xAiState.iModifierHash = static_cast<uint>(*value);
 }
 
-} // namespace GameCore::Diplomacy::Action
-
-namespace GameCore::Diplomacy::Action {
 Instance::~Instance() = default;
 }
+
+namespace GameCore::Diplomacy::Action {
+
+// Linux XP2 RVA 0x290e1d0
+void Instance::Process() {}
+
+} // namespace GameCore::Diplomacy::Action

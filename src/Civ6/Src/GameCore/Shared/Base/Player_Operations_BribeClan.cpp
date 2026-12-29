@@ -174,7 +174,9 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/CampLocation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
@@ -201,15 +203,18 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.parts/BarbarianTribe.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -236,6 +241,128 @@ BaseHandler * BribeClan::Create() {
     return new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE("Player_Operations_BribeClan.cpp"),
         201, 51, 0) BribeClan();
+}
+
+// Linux XP2 RVA 0x26a4720
+BribeClan::BribeClan() {
+    m_eOperationType = Types::TypeHash::BRIBE_CLAN;
+}
+
+// Linux XP2 RVA 0x26a4740
+bool BribeClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
+    if (!Barbarian::Manager::Get().GetClansManager().IsActive()) return false;
+
+    int iPlotIndex = m_kParameters.GetVariant(0xd893a64u);
+    const Map::Instance * pkMap = Context::Globals::GetMap();
+    const Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
+    if (!pkPlot) return false;
+
+    auto * pkTribe = Barbarian::Manager::Edit().GetTribeByCampLocation(pkPlot->GetLocation());
+    if (!pkTribe) return false;
+
+    if (pkResults) {
+        const Localization::String text = GetOperationHelpText(*pkTribe);
+        Reporting::AddString(*pkResults, 0xa3540d8du, text);
+    }
+
+    const Definition::BarbarianTribe * const pkTribeInfo =
+        Definitions::GetBarbarianTribeDefinitions().At(
+            static_cast<uint32_t>(pkTribe->GetTribeType()));
+    if (!pkTribeInfo) return false;
+
+    auto & kBarbarianManager = Barbarian::Manager::Edit();
+    int iInterval = Barbarian::Manager::Get().GetClansManager().GetOperationInterval(
+        *pkTribe, m_eOperationType);
+    if (iInterval > 0) {
+        int iLastTurnBribed = pkTribe->GetStats(m_ePlayer).m_iLastTurnBribed;
+        if (iLastTurnBribed >= 0) {
+            int iTurnsSinceLastBribe = Context::Globals::GetGame()->GetCurrentGameTurn()
+                - iLastTurnBribed;
+            if (iTurnsSinceLastBribe < iInterval) {
+                if (pkResults) {
+                    Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_ACTIVE_BRIBE");
+                    text << (iInterval - iTurnsSinceLastBribe);
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+                return bIsExclusionTest;
+            }
+        }
+    }
+
+    int iGoldCost = kBarbarianManager.GetClansManager().GetBribeClanGoldCost(
+        pkTribe->GetTribeIndex(), m_ePlayer);
+    if (iGoldCost < 0) return false;
+    if (iGoldCost == 0) return true;
+
+    const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
+    if (kPlayer.GetTreasury().GetGoldBalance() < FixedPointT<8>(iGoldCost)) {
+        if (pkResults) {
+            Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
+            text << iGoldCost;
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
+        return bIsExclusionTest;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x26a49e0
+void BribeClan::Start() {
+    const int iPlot = m_kParameters.GetVariant(0xd893a64u);
+    const auto * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot);
+    const PlotCoord kLocation = pkPlot->GetLocation();
+    auto & kManager = Barbarian::Manager::Edit();
+    auto * pkTribe = kManager.GetTribeByCampLocation(kLocation);
+    if (!pkTribe) return;
+
+    auto & kPlayer = Context::Globals::EditPlayer(m_ePlayer);
+    const int iCost = kManager.GetClansManager().GetBribeClanGoldCost(pkTribe->GetTribeIndex(), m_ePlayer);
+    kPlayer.EditTreasury().ChangeGoldBalance(FixedPointT<8>(-iCost));
+
+    const int iInterval = kManager.GetClansManager().GetOperationInterval(*pkTribe, m_eOperationType);
+    pkTribe->ChangePlayerBribeTurnsRemaining(m_ePlayer, iInterval);
+    const int iConversionPoints = kManager.GetClansManager().GetOperationConversionPointChange(*pkTribe, m_eOperationType);
+    if (iConversionPoints) pkTribe->ChangeConversionPoints(iConversionPoints);
+    pkTribe->ExpelTribeUnitsFromPlayerTerritory(m_ePlayer);
+
+    const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    pkTribe->EditDynamicProperties().SetVariant(0xe6087ac, iCurrentTurn);
+    pkTribe->EditStats(m_ePlayer).m_iLastTurnBribed = iCurrentTurn;
+    ++pkTribe->EditStats(m_ePlayer).m_iBribeCount;
+
+    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeBribed.Dispatch(pkTribe, m_ePlayer);
+    Reporting::Event::Send(0x15f5c7c2u, kLocation,
+        pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer));
+}
+
+// Linux XP2 RVA 0x26a4bb0
+bool BribeClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
+    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
+    pkRequest->EditParameters() = kParameters;
+    return true;
+}
+
+// Linux XP2 RVA 0x26a4c00
+Localization::String BribeClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+    const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
+    const int iCost = clans.GetBribeClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer);
+    const int iInterval = clans.GetOperationInterval(kTribe, m_eOperationType);
+    const int iPoints = std::abs(clans.GetOperationConversionPointChange(kTribe, m_eOperationType));
+    Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_BRIBE_HELP");
+    text << iCost;
+    text << iInterval;
+    text << iPoints;
+    return text;
+}
+
+// Linux XP2 RVA 0x26a4cc0
+bool BribeClan::Write(::Serialization::OStream & saveTo) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a4cd0
+bool BribeClan::Read(::Serialization::IStream & loadFrom) {
+    return true;
 }
 
 } // namespace GameCore::Player::Operations

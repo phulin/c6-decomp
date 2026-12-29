@@ -11,24 +11,7 @@ inline int32 GameCore::Definition::MutuallyExclusiveBuilding::GetDatabaseRowId()
 inline void GameCore::Definition::MutuallyExclusiveBuilding::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void MutuallyExclusiveBuilding::SetBuilding(const char * building) {
-    if (building) {
-        m_Building = building;
-    } else {
-        m_Building.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding) {
-    if (mutuallyExclusiveBuilding) {
-        m_MutuallyExclusiveBuilding = mutuallyExclusiveBuilding;
-    } else {
-        m_MutuallyExclusiveBuilding.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void MutuallyExclusiveBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
 }
@@ -37,6 +20,4 @@ inline void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildingReference(con
 }
 namespace GameCore::Definition {
 inline void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

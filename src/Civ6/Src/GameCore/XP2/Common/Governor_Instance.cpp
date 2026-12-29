@@ -41,7 +41,12 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "CivTech/Libs/Types/Types_Pair.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.parts/GovernorPromotion.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -100,7 +105,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -181,7 +186,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.parts/Governor.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/GovernorID.auto.inl"
@@ -550,6 +555,24 @@ const int Instance::GetNeutralizedTurns() const {
     if (m_iNeutralizedTurns > 0)
         return m_iNeutralizedTurns;
     return governors.GetNeutralizedIndefinitely() ? 99 : 0;
+}
+
+// Linux XP2 RVA 0x2a36cc0
+void Instance::Uninitialize() {
+    m_EstablishedCities.clear();
+    m_abPromotionsEarned.clear();
+    m_aGrievanceScore.clear();
+}
+
+// Linux XP2 RVA 0x2a37340
+void Instance::ResetTurnsOnSite(const GameCore::Player::CityID cityID) {
+    if (!cityID.IsValid())
+        return;
+    auto it = m_EstablishedCities.find(cityID);
+    const auto end = m_EstablishedCities.end();
+    if (it == end)
+        m_EstablishedCities[cityID] = 0;
+    it->second = 0;
 }
 
 } // namespace GameCore::Governor

@@ -31,4 +31,25 @@ GameCore::Definition::Calendar * CalendarCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
+// Linux XP2 RVA 0x21eebc0
+void Calendar::SetCalendarType(const char * calendarType) {
+    if (calendarType) {
+        m_CalendarType = calendarType;
+        m_CalendarTypeHash = GameCore::Utilities::MakeHash(calendarType);
+    } else {
+        m_CalendarType.Empty();
+        m_CalendarTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eed20
+const char * CalendarCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Calendars";
+}
+
+// Linux XP2 RVA 0x21eed30
+const char * CalendarCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CalendarType, Description FROM Calendars ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

@@ -5,7 +5,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacent_AppealYieldChange.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -50,6 +49,55 @@ GameCore::Definition::Adjacent_AppealYieldChange * Adjacent_AppealYieldChangeCol
 // Linux XP2 RVA 0x21e7f70
 void ResolveReferences_Adjacent_AppealYieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacent_AppealYieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Adjacent_AppealYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7d50
+void Adjacent_AppealYieldChange::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21e7d90
+void Adjacent_AppealYieldChange::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e7db0
+void Adjacent_AppealYieldChange::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e7dd0
+void Adjacent_AppealYieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e7f50
+const char * Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Adjacent_AppealYieldChanges";
+}
+
+// Linux XP2 RVA 0x21e7f60
+const char * Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, Description, DistrictType, MaximumValue, MinimumValue, Unimproved, "
+           "YieldChange, YieldType FROM Adjacent_AppealYieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenYieldChange.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -67,6 +66,36 @@ void ResolveReferences_District_CitizenYieldChangeDistrictReference(::Database::
 // Linux XP2 RVA 0x21f5920
 void ResolveReferences_District_CitizenYieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_CitizenYieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     District_CitizenYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f57d0
+void District_CitizenYieldChange::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f57f0
+void District_CitizenYieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f58f0
+const char * District_CitizenYieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_CitizenYieldChanges";
+}
+
+// Linux XP2 RVA 0x21f5900
+const char * District_CitizenYieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, YieldChange, YieldType FROM District_CitizenYieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

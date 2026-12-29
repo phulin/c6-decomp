@@ -54,25 +54,3 @@ inline Types::TypeHash TeleportToCity::GetOperationHash() {
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations::XP1 {
-inline void TeleportToCity::Register() {
-    Manager::Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Operations::XP1 {
-inline TeleportToCity * TeleportToCity::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_TeleportToCity.cpp",
-        34, 51, 0) TeleportToCity();
-}
-}
-namespace GameCore::Unit::Operations::XP1 {
-inline UnitOperationTypes TeleportToCity::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations::XP1 {
-inline TeleportToCity::TeleportToCity() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}

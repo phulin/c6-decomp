@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedOceanCivilization.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedOcean.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedOceanCivilization.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -41,6 +40,34 @@ GameCore::Definition::NamedOceanCivilization * NamedOceanCivilizationCollectionB
 // Linux XP2 RVA 0x2204070
 void ResolveReferences_NamedOceanCivilizationNamedOceanReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedOceanCivilizationCollection & rows, const GameCore::Definition::NamedOceanCollection & targets) {
     NamedOceanCivilizationNamedOceanReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2203f70
+void NamedOceanCivilization::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203f90
+void NamedOceanCivilization::SetNamedOceanType(const char * namedOceanType) {
+    if (namedOceanType) {
+        m_NamedOceanType = namedOceanType;
+    } else {
+        m_NamedOceanType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2204050
+const char * NamedOceanCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedOceanCivilizations";
+}
+
+// Linux XP2 RVA 0x2204060
+const char * NamedOceanCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedOceanType FROM NamedOceanCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

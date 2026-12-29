@@ -53,17 +53,7 @@ inline int32 GameCore::Definition::BarbarianAttackForce::GetNumSupportUnits() co
 inline bool GameCore::Definition::BarbarianAttackForce::IsRaidingForce() const {
     return m_RaidingForce;
 }
-namespace GameCore::Definition {
-inline void BarbarianAttackForce::SetAttackForceType(const char * attackForceType) {
-    if (attackForceType) {
-        m_AttackForceType = attackForceType;
-        m_AttackForceTypeHash = GameCore::Utilities::MakeHash(attackForceType);
-    } else {
-        m_AttackForceType.Empty();
-        m_AttackForceTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BarbarianAttackForce::SetMaxDifficultyReference(const GameCore::Definition::Difficulty * maxDifficultyReference) { m_MaxDifficultyReference = maxDifficultyReference; }
 }
@@ -100,6 +90,4 @@ inline const GameCore::Definition::Difficulty * BarbarianAttackForce::GetMinDiff
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * BarbarianAttackForce::GetMaxDifficultyReference() const { return m_MaxDifficultyReference; }
-}
-namespace GameCore::Definition {
 }

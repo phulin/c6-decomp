@@ -150,10 +150,9 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -187,7 +186,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_CondemnHeretic.inl"
 
 namespace GameCore::Unit::Commands {
 
@@ -318,6 +316,13 @@ Request CondemnHeretic::MakeRequest() {
     Request request;
     request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::CONDEMN_HERETIC);
     return request;
+}
+
+// Linux XP2 RVA 0x2d7f1b0
+CondemnHeretic* CondemnHeretic::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_CondemnHeretic.cpp"),
+        29, 51, 0) CondemnHeretic();
 }
 
 } // namespace GameCore::Unit::Commands

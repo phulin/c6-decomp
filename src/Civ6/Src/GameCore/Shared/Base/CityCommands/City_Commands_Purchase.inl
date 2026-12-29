@@ -46,18 +46,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands {
-inline GameCore::City::Commands::Purchase * Purchase::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Purchase.cpp"),
-        39, 51, 0) Purchase();
-}
-}
-namespace GameCore::City::Commands {
-inline void Purchase::Register() {
-    Manager::Edit().Register(Create());
-}
-}
+
 namespace GameCore::City::Commands {
 inline Purchase::ClassParameters* Purchase::EditParameters(SharedParameters::Instance* pkParameters) const {
     return static_cast<ClassParameters*>(pkParameters);

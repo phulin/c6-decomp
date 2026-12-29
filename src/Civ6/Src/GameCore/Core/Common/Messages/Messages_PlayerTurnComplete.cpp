@@ -136,7 +136,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -311,13 +311,15 @@ void PlayerTurnComplete::SetFromBufferBody(Serialization::IStream& kStream) {
     Serialization::EnumFromStream(kStream, m_eReason);
 }
 
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages {
-
 // Linux XP2 RVA 0x2d28060
 void PlayerTurnComplete::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "ePlayer=%i, eReason=0x%08x", m_ePlayer, m_eReason);
+}
+
+// Linux XP2 RVA 0x2d27b40
+void PlayerTurnComplete::Init(GameCore::PlayerTypes ePlayer, Reason eReason) {
+    m_ePlayer = ePlayer;
+    m_eReason = eReason;
 }
 
 } // namespace GameCore::Messages

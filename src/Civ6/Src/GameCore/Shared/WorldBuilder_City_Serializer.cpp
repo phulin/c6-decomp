@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h"
 #include "Reconstruction/inc/GameCore/WorldBuilder/City/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h"
@@ -180,12 +180,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -197,10 +196,15 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.auto.inl"
-#include "Reconstruction/auto/GameCore/WorldBuilder/City/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.inl"
 
 namespace Platform {
 int _stricmp(const char*, const char*);
@@ -346,10 +350,6 @@ bool Serializer::GetRemappingList(IDatabasePtr, Player::Remapping::RemapList&) {
     return true;
 }
 
-} // namespace GameCore::WorldBuilder::City
-
-namespace GameCore::WorldBuilder::City {
-
 // Linux XP2 RVA 0x2d5bfa0
 int Serializer::CityIDToSerializedID(const GameCore::Player::CityID & kCityID) {
     if (kCityID.IsValid()) {
@@ -358,6 +358,18 @@ int Serializer::CityIDToSerializedID(const GameCore::Player::CityID & kCityID) {
         return -1;
     }
     return -1;
+}
+
+// Linux XP2 RVA 0x2d5c530
+bool ApplyDistrictAttribute(Database::IDatabaseQuery1* pQuery, GameCore::District::Instance*) {
+    pQuery->GetText(1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d5cad0
+GameCore::City::Instance* Serializer::SerializedIDToCityInstance(int id) {
+    if (id >= 0) return GameCore::City::CManager::EditCityAt(static_cast<uint>(id));
+    return nullptr;
 }
 
 } // namespace GameCore::WorldBuilder::City

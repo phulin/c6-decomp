@@ -112,24 +112,7 @@ inline const char * AiList::GetSystem() const {
     return m_System.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void AiList::SetListType(const char * listType) {
-    if (listType) {
-        m_ListType = listType;
-    } else {
-        m_ListType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void AiList::SetSystem(const char * system) {
-    if (system) {
-        m_System = system;
-    } else {
-        m_System.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void AiList::SetMaxDifficultyReference(const GameCore::Definition::Difficulty * maxDifficultyReference) { m_MaxDifficultyReference = maxDifficultyReference; }
 }
@@ -138,6 +121,4 @@ inline void AiList::SetMinDifficultyReference(const GameCore::Definition::Diffic
 }
 namespace GameCore::Definition {
 inline void AiList::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

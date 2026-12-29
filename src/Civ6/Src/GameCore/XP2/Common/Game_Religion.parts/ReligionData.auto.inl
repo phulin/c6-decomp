@@ -13,19 +13,7 @@ inline int ReligionData::GetNumBeliefs() const {
     return static_cast<int>(m_Beliefs.size());
 }
 }
-namespace GameCore::Game {
-inline int ReligionData::HasBelief(GameCore::BeliefTypes eBelief) const {
-    const auto index = Types::GetIndex(eBelief);
-    for (auto belief : m_Beliefs)
-        if (belief == index) return 1;
-    return 0;
-}
-}
-namespace GameCore::Game {
-inline void ReligionData::SetCustomName(String::Basic szName) {
-    m_szCustomName = szName;
-}
-}
+
 namespace GameCore::Game {
 inline void ReligionData::SetAutoSpreadsToNewCities(bool bNewValue) {
     m_bAutoSpreadsToNewCities = bNewValue;

@@ -59,7 +59,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/GreatWorkBuilding.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
@@ -150,7 +155,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -329,7 +334,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.parts/GreatWork_YieldChange.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_BuildingPrereq.parts/Unit_BuildingPrereq.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/DroughtID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/CivicNode.auto.inl"
@@ -353,13 +358,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/GreatWork.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -382,14 +386,24 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/TourismIntoFavor.auto.inl"
 #include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Definition_Properties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/StormID.auto.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
 #include <EASTL/algorithm.h>
 #include <algorithm>
 #include <cstring>
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 
 #include "Reconstruction/inc/Libraries.hpp"
@@ -409,7 +423,6 @@ using BuildingVisStateArray = eastl::vector<GameCore::Events::BuildingEvent::Bui
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveBuilding.parts/MutuallyExclusiveBuilding.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/DistrictID.auto.inl"
 #include <new>
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/BuildingYieldModifier.auto.inl"
 
 namespace Serialization {
 
@@ -2013,3 +2026,129 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2863320
+AutoVariableString BuildingYieldModifier::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_eBuilding=%i, m_eYield=%i, m_iModifier=%i", m_eBuilding, m_eYield, m_iModifier);
+    return text;
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x2863e60
+void GameCore::City::Buildings::DoFoundCity() {
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2864920
+void Buildings::ReplaceBuilding(GameCore::BuildingTypes eBuildingToReplace,
+                                GameCore::BuildingTypes eNewBuilding) {
+    const auto& kOwner = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (kOwner.GetCities().GetBuildBuilding(eBuildingToReplace) != eNewBuilding) return;
+    if (!HasBuilding(eBuildingToReplace)) return;
+    if (!kOwner.GetCities().CanEverConstruct(eNewBuilding)) return;
+
+    ExtraGreatWorkSlotsArray vReplacedBuildingExtraSlots;
+    for (const auto& it : m_aExtraGreatWorks)
+        if (it.m_eBuilding == eBuildingToReplace) vReplacedBuildingExtraSlots.push_back(it);
+
+    RemoveBuilding(eBuildingToReplace);
+    PlotCoord kBuildingPlot;
+    EditCity().EditBuildQueue().CreateBuilding(eNewBuilding, kBuildingPlot, 100, true, false);
+    if (!vReplacedBuildingExtraSlots.empty()) {
+        for (const auto& it : vReplacedBuildingExtraSlots)
+            ChangeExtraGreatWorkSlots(eNewBuilding, it.m_eSlot, it.m_iAmount);
+    }
+}
+
+// Linux XP2 RVA 0x28653f0
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    m_aYieldModifiers.end();
+    auto it = m_aYieldModifiers.begin();
+    for (; it != m_aYieldModifiers.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865680
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    m_aYieldChanges.end();
+    auto it = m_aYieldChanges.begin();
+    for (; it != m_aYieldChanges.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+        const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
+        if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865c10
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    m_aYieldChangesCityStates.end();
+    auto it = m_aYieldChangesCityStates.begin();
+    for (; it != m_aYieldChangesCityStates.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+        const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
+        if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865ee0
+bool Buildings::CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork,
+                                   GameCore::GreatWorkListIndex iTradedWork) const {
+    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex != iExistingWork) continue;
+            const auto& culture = Game::Culture::Get();
+            const auto eGreatWork = culture.GetGreatWorks()[static_cast<uint>(iTradedWork)].m_eType;
+            if (eGreatWork == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto eSlotType = kSlot.m_eSlotType;
+            const auto* pkGreatWorkInfo = greatWorks.At(static_cast<uint>(eGreatWork));
+            const auto* object = pkGreatWorkInfo->GetGreatWorkObjectReference();
+            if (culture.IsValidObjectForSlot(eSlotType,
+                    static_cast<GreatWorkObjectTypes>(object->GetCollectionIndex()))) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2866ba0
+int Buildings::GetExtraGreatWorkSlotsAnyType(GameCore::BuildingTypes eBuilding) const {
+    unsigned total = 0;
+    for (const auto& row : m_aExtraGreatWorks)
+        if (row.m_eBuilding == eBuilding) total += row.m_iAmount;
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2866bf0
+int Buildings::GetExtraGreatWorkSlots(GameCore::BuildingTypes eBuilding, GameCore::GreatWorkSlotTypes eSlot) const {
+    for (const auto& row : m_aExtraGreatWorks)
+        if (row.m_eBuilding == eBuilding && row.m_eSlot == eSlot) return row.m_iAmount;
+    return 0;
+}
+
+// Linux XP2 RVA 0x28686b0
+void Buildings::SetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String NameLocString) {
+    if (eBuilding == BuildingTypes::NO_BUILDING) return;
+    auto& names = m_aBuildingNameOverrides;
+    for (auto it = names.rbegin(); it != names.rend(); it++) {
+        if ((*it).m_eBuilding != eBuilding) continue;
+        if (NameLocString.IsEmpty()) names.erase(it);
+        else (*it).m_sNameLocString = NameLocString;
+        return;
+    }
+    BuildingName row;
+    row.m_eBuilding = eBuilding;
+    row.m_sNameLocString = NameLocString;
+    names.push_back(row);
+}
+
+} // namespace GameCore::City

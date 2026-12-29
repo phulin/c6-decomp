@@ -58,4 +58,7 @@ void IAiMilitary::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "ScriptForceUpdateTargets");
 }
 
+// Linux XP2 RVA 0x2c9fba0
+void IAiMilitary::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

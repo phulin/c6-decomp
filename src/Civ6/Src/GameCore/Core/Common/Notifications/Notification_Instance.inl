@@ -16,8 +16,7 @@ inline GameCore::Notifications::Types Instance::GetType() const { return m_eType
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Reconstruction/inc/Localization/String.hpp"
-inline void GameCore::Reporting::Notification::Instance::RegisterDefault() {
-}
+
 inline GameCore::Notifications::Severity::Types GameCore::Reporting::Notification::Instance::GetSeverity() const { return m_eSeverity; }
 inline int GameCore::Reporting::Notification::Instance::GetCount() const { return m_iCount; }
 inline bool GameCore::Reporting::Notification::Instance::HasBeenActivated() const { return m_bHasBeenActivated; }
@@ -56,8 +55,7 @@ inline bool Instance::IsTargetValid() const {
     return m_kTarget.IsValid();
 }
 }
-inline void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const GameCore::Reporting::Notification::Instance &) {}
-inline void GameCore::Reporting::Notification::Instance::OnAdd() {}
+
 namespace GameCore::Reporting::Notification {
 inline void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }
 }

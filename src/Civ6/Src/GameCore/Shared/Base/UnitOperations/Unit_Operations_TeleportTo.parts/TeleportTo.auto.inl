@@ -27,23 +27,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline TeleportTo * TeleportTo::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_TeleportTo.cpp"),
-        34, 51, 0) TeleportTo();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes TeleportTo::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline TeleportTo::TeleportTo() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline TeleportTo::ClassParameters * TeleportTo::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

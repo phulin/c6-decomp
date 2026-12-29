@@ -4,7 +4,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
 
@@ -15,10 +15,6 @@ bool Instance::IsKindOf(uint type) const { return type == 0 || type == GetID(); 
 
 // Linux XP2 RVA 0x2bf2370
 bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
-
-} // namespace GameCore::Rules::Techs
-
-namespace GameCore::Rules::Techs {
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -47,4 +43,14 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
+// Linux XP2 RVA 0x2bf2380
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 } // namespace GameCore::Rules::Techs
+
+// Linux XP2 RVA 0x2bf23c0
+void GameCore::Rules::Techs::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2bf23e0
+void GameCore::Rules::Techs::Instance::InitializePostLoad() {
+}

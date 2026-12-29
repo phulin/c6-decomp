@@ -60,11 +60,6 @@ inline Types::TypeHash TeleportToCity::GetOperationHash() {
 
 } // namespace GameCore::Unit::Operations
 
-namespace GameCore::Unit::Operations {
-inline TeleportToCity::TeleportToCity() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
@@ -91,18 +86,7 @@ inline TeleportToCity::TeleportToCity() {
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline TeleportToCity * TeleportToCity::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_TeleportToCity.cpp"),
-        35, 51, 0) TeleportToCity();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes TeleportToCity::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline TeleportToCity::ClassParameters * TeleportToCity::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.parts/RandomAgendaForCivic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.parts/Visibility.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.parts/RandomAgendaForCivicCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -103,6 +102,36 @@ void ResolveReferences_RandomAgendaForCivicCivicReference(::Database::IDatabaseC
 // Linux XP2 RVA 0x2208220
 void ResolveReferences_RandomAgendaForCivicVisibilityReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaForCivicCollection & rows, const GameCore::Definition::VisibilityCollection & targets) {
     RandomAgendaForCivicVisibilityReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22080b0
+void RandomAgendaForCivic::SetCivicType(const char * civicType) {
+    if (civicType) {
+        m_CivicType = civicType;
+        m_CivicTypeHash = GameCore::Utilities::MakeHash(civicType);
+    } else {
+        m_CivicType.Empty();
+        m_CivicTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22080f0
+void RandomAgendaForCivic::SetVisibilityType(const char * visibilityType) {
+    if (visibilityType) {
+        m_VisibilityType = visibilityType;
+    } else {
+        m_VisibilityType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22081e0
+const char * RandomAgendaForCivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendasForCivic";
+}
+
+// Linux XP2 RVA 0x22081f0
+const char * RandomAgendaForCivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivicType, NumAgendas, VisibilityType FROM RandomAgendasForCivic ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

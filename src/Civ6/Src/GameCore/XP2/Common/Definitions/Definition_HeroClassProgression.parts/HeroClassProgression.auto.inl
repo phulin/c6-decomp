@@ -20,35 +20,12 @@ inline uint32 GameCore::Definition::HeroClassProgression::GetHeroClassTypeHash()
 inline uint32 GameCore::Definition::HeroClassProgression::GetEraTypeHash() const {
     return m_EraTypeHash;
 }
-namespace GameCore::Definition {
-inline void HeroClassProgression::SetEraType(const char * eraType) {
-    if (eraType) {
-        m_EraType = eraType;
-        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
-    } else {
-        m_EraType.Empty();
-        m_EraTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void HeroClassProgression::SetHeroClassType(const char * heroClassType) {
-    if (heroClassType) {
-        m_HeroClassType = heroClassType;
-        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
-    } else {
-        m_HeroClassType.Empty();
-        m_HeroClassTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void HeroClassProgression::SetHeroClassReference(const GameCore::Definition::HeroClass * heroClassReference) { m_HeroClassReference = heroClassReference; }
 }
 namespace GameCore::Definition {
 inline void HeroClassProgression::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> HeroClassProgression::GetAbilityCharges() const {

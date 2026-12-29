@@ -23,8 +23,6 @@ inline void Route::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Route::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -49,12 +47,7 @@ inline const char * Route::GetTypeName() const {
     return m_RouteType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Route::SetDescription(const char * description) {
-    if (description) m_Description = description;
-    else m_Description.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline float Route::GetMovementCost() const {
     return m_MovementCost;
@@ -70,12 +63,7 @@ inline const char * Route::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Route::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool Route::IsPlacementRequiresOwnedTile() const {
     return m_PlacementRequiresOwnedTile;
@@ -111,17 +99,7 @@ inline uint32 Route::GetRouteTypeHash() const {
     return m_RouteTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void Route::SetRouteType(const char * routeType) {
-    if (routeType) {
-        m_RouteType = routeType;
-        m_RouteTypeHash = GameCore::Utilities::MakeHash(routeType);
-    } else {
-        m_RouteType.Empty();
-        m_RouteTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline bool Route::IsSupportsBridges() const {
     return m_SupportsBridges;

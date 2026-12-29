@@ -438,3 +438,55 @@ void ResolveReferences_ResourceYieldChangeCollection(::Database::IDatabaseConnec
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2215160
+void Resource::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2215180
+void Resource::SetPeakEra(const char * peakEra) {
+    if (peakEra) m_PeakEra = peakEra;
+    else m_PeakEra.Empty();
+}
+
+// Linux XP2 RVA 0x2215260
+void Resource::SetResourceClassType(const char * resourceClassType) {
+    if (resourceClassType) {
+        m_ResourceClassType = resourceClassType;
+        m_ResourceClassTypeHash = GameCore::Utilities::MakeHash(resourceClassType);
+    } else {
+        m_ResourceClassType.Empty();
+        m_ResourceClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22152a0
+void Resource::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2215520
+const char * ResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resources";
+}
+
+// Linux XP2 RVA 0x2215530
+const char * ResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentToLand, Clumped, Frequency, Happiness, LakeEligible, Name, NoRiver, PeakEra, "
+           "PrereqCivic, PrereqTech, RequiresRiver, ResourceClassType, ResourceType, RevealedEra, SeaFrequency "
+           "FROM Resources ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

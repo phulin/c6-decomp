@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_MODE.parts/GreatWork_MODE.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_MODE.parts/GreatWork_MODECollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -34,6 +33,27 @@ GameCore::Definition::GreatWork_MODE * GreatWork_MODECollectionBuilder::BuildDef
         row->SetRequiredGovernor(query->GetText(2));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21fdf80
+void GreatWork_MODE::SetGreatWorkType(const char * greatWorkType) {
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
+    } else {
+        m_GreatWorkType.Empty();
+        m_GreatWorkTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fe100
+const char * GreatWork_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks_MODE";
+}
+
+// Linux XP2 RVA 0x21fe110
+const char * GreatWork_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, RequiredGovernor FROM GreatWorks_MODE ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

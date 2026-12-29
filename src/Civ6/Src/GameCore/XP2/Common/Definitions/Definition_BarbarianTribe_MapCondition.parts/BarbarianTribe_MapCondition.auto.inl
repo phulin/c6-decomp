@@ -38,39 +38,7 @@ inline uint32 GameCore::Definition::BarbarianTribe_MapCondition::GetFeatureTypeH
 inline uint32 GameCore::Definition::BarbarianTribe_MapCondition::GetResourceTypeHash() const {
     return m_ResourceTypeHash;
 }
-namespace GameCore::Definition {
-inline void BarbarianTribe_MapCondition::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
-    } else {
-        m_FeatureType.Clear();
-        m_FeatureTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe_MapCondition::SetMapConditionSetType(const char * mapConditionSetType) {
-    if (mapConditionSetType) {
-        m_MapConditionSetType = mapConditionSetType;
-        m_MapConditionSetTypeHash = GameCore::Utilities::MakeHash(mapConditionSetType);
-    } else {
-        m_MapConditionSetType.Empty();
-        m_MapConditionSetTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe_MapCondition::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
-    } else {
-        m_ResourceType.Clear();
-        m_ResourceTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BarbarianTribe_MapCondition::SetMapConditionSetTypeReference(const GameCore::Definition::BarbarianTribe_MapConditionSet * mapConditionSetTypeReference) { m_MapConditionSetTypeReference = mapConditionSetTypeReference; }
 }
@@ -91,6 +59,4 @@ namespace GameCore::Definition {
 inline const char * BarbarianTribe_MapCondition::GetResourceType() const {
     return m_ResourceType.IsValid() ? m_ResourceType.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }

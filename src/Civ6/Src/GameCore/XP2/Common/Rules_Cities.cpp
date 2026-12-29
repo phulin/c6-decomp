@@ -89,7 +89,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -294,7 +294,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.parts/District_XP2.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.parts/Feature_XP2.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/DroughtID.auto.inl"
@@ -317,13 +321,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Direction.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.inl"
@@ -340,7 +343,19 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/CultureBombTrigger.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.parts/DiplomacyBlackboard.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/FeatureUnlock.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/GreatWorkObjectTourismModifier.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
@@ -350,7 +365,15 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/TourismIntoFavor.auto.inl"
 #include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Definition_Properties.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/StormID.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
@@ -369,10 +392,6 @@ bool Instance::IsKindOf(uint type) const {
 
 // Linux XP2 RVA 0x2bd4100
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xd65a8912; }
-
-} // namespace GameCore::Rules::Cities
-
-namespace GameCore::Rules::Cities {
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -1096,7 +1115,6 @@ bool Instance::OnPreCreateWonder(GameCore::BuildingTypes eWonderType,
 
 } // namespace GameCore::Rules::Cities
 
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
@@ -1168,6 +1186,26 @@ void SendWonderCompletedByUnmetPlayerNotification(
         kToPlayer.GetID(),
         0x7cacc6ff,
         szMessage, szSummary, kDummyValues);
+}
+
+// Linux XP2 RVA 0x2bd4110
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+} // namespace GameCore::Rules::Cities
+
+// Linux XP2 RVA 0x2bd4190
+void GameCore::Rules::Cities::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2bd4320
+void GameCore::Rules::Cities::Instance::InitializePostLoad() {
+}
+
+namespace GameCore::Rules::Cities {
+
+// Linux XP2 RVA 0x2bd4360
+void Instance::UnsubscribeFromSignals() {
+    m_plotCityOwnershipChanged.Unsubscribe();
+    m_plotSubmergedStateChanged.Unsubscribe();
 }
 
 } // namespace GameCore::Rules::Cities

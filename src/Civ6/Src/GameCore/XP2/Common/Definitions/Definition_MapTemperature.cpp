@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MapTemperature.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MapTemperature.inl"
 
 namespace GameCore::Definition {
 
@@ -31,6 +30,46 @@ MapTemperature * MapTemperatureCollectionBuilder::BuildDefinition(Database::IDat
         row->SetScale(query->GetFloat(5));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x22021f0
+void MapTemperature::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2202210
+void MapTemperature::SetMapTemperatureType(const char * mapTemperatureType) {
+    if (mapTemperatureType) {
+        m_MapTemperatureType = mapTemperatureType;
+        m_MapTemperatureTypeHash = GameCore::Utilities::MakeHash(mapTemperatureType);
+    } else {
+        m_MapTemperatureType.Empty();
+        m_MapTemperatureTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2202250
+void MapTemperature::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2202400
+const char * MapTemperatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MapTemperatures";
+}
+
+// Linux XP2 RVA 0x2202410
+const char * MapTemperatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AverageStartingTemperature, Description, MapTemperatureType, Name, Scale FROM "
+           "MapTemperatures ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

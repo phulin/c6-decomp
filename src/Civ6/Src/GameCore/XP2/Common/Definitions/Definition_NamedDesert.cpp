@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedDesert.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedDesert.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -46,6 +45,36 @@ GameCore::Definition::NamedDesert * NamedDesertCollectionBuilder::BuildDefinitio
 // Linux XP2 RVA 0x2203870
 void ResolveReferences_NamedDesertDesertCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedDesertCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
     NamedDesertDesertCivilizationsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2203740
+void NamedDesert::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203760
+void NamedDesert::SetNamedDesertType(const char * namedDesertType) {
+    if (namedDesertType) {
+        m_NamedDesertType = namedDesertType;
+        m_NamedDesertTypeHash = GameCore::Utilities::MakeHash(namedDesertType);
+    } else {
+        m_NamedDesertType.Empty();
+        m_NamedDesertTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2203850
+const char * NamedDesertCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedDeserts";
+}
+
+// Linux XP2 RVA 0x2203860
+const char * NamedDesertCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedDesertType FROM NamedDeserts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

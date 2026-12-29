@@ -66,7 +66,12 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "CivTech/Libs/Types/Types_Pair.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyInfo.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
@@ -283,8 +288,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/Targets.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitProduction.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
@@ -311,7 +314,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.parts/Unit_XP2.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -331,7 +334,14 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/TourismIntoFavor.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
@@ -416,10 +426,6 @@ IStream& operator>>(IStream& stream, GameCore::AI::UnitEfficiencyInfo& value) {
     return stream;
 }
 
-} // namespace Serialization
-
-namespace Serialization {
-
 // Linux XP2 RVA 0x21bcce0
 OStream& operator<<(OStream& stream, const GameCore::AI::UnitProduction& value) {
     const int version = 1;
@@ -466,7 +472,6 @@ IStream& operator>>(IStream& stream, GameCore::AI::UnitProduction& value) {
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_GameEventHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 
-#include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Member.inl"
@@ -485,7 +490,6 @@ IStream& operator>>(IStream& stream, GameCore::AI::UnitProduction& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Member.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
@@ -1224,3 +1228,43 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes aiType
 
 UnitProduction::~UnitProduction() = default;
 }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21bde50
+GameCore::FixedPoint UnitEfficiencyManager::GetEfficiency(
+    GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const {
+    return m_efficiencies[unsigned(aggressor) * m_numUnitTypes + unsigned(defender)];
+}
+
+// Linux XP2 RVA 0x21bde70
+bool UnitEfficiencyManager::HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const {
+    return m_aiTypes[static_cast<int>(unit)].GetBit(unsigned(aiType)) != 0;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21c0030
+void GameCore::AI::UnitProduction::Init(int numFlavors) {
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21c0040
+bool UnitProduction::OffenseSortAgainst(const GameCore::AI::UnitEfficiencyInfo& a,
+                                         const GameCore::AI::UnitEfficiencyInfo& b,
+                                         GameCore::PlayerTypes enemy) {
+    if (a.CanBuild != b.CanBuild) return a.CanBuild;
+    if (int(enemy) != -1 &&
+        a.EfficiencyAgainstPlayer[std::size_t(int(enemy))] !=
+            b.EfficiencyAgainstPlayer[std::size_t(int(enemy))])
+        return a.EfficiencyAgainstPlayer[std::size_t(int(enemy))] >
+            b.EfficiencyAgainstPlayer[std::size_t(int(enemy))];
+    if (a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies)
+        return a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies;
+    if (a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone)
+        return a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone;
+    return a.MainCombatStrength > b.MainCombatStrength;
+}
+
+} // namespace GameCore::AI

@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Scaling.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Scaling.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Duration.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -52,6 +51,48 @@ GameCore::Definition::GameSpeed_Scaling * GameSpeed_ScalingCollectionBuilder::Bu
 // Linux XP2 RVA 0x21f9fc0
 void ResolveReferences_GameSpeed_ScalingGameSpeedDurationCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeed_ScalingCollection & rows, const GameCore::Definition::GameSpeed_DurationCollection & targets) {
     GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f9e20
+void GameSpeed_Scaling::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
+    if (gameSpeedScalingType) {
+        m_GameSpeedScalingType = gameSpeedScalingType;
+        m_GameSpeedScalingTypeHash = GameCore::Utilities::MakeHash(gameSpeedScalingType);
+    } else {
+        m_GameSpeedScalingType.Empty();
+        m_GameSpeedScalingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f9e60
+void GameSpeed_Scaling::SetGameSpeedType(const char * gameSpeedType) {
+    if (gameSpeedType) {
+        m_GameSpeedType = gameSpeedType;
+    } else {
+        m_GameSpeedType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f9e80
+void GameSpeed_Scaling::SetScalingType(const char * scalingType) {
+    if (scalingType) {
+        m_ScalingType = scalingType;
+        m_ScalingTypeHash = GameCore::Utilities::MakeHash(scalingType);
+    } else {
+        m_ScalingType.Empty();
+        m_ScalingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f9fa0
+const char * GameSpeed_ScalingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeed_Scalings";
+}
+
+// Linux XP2 RVA 0x21f9fb0
+const char * GameSpeed_ScalingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DefaultCostMultiplier, GameSpeedScalingType, GameSpeedType, ScalingType FROM "
+           "GameSpeed_Scalings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

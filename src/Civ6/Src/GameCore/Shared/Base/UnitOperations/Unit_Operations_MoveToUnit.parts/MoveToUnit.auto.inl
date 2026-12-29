@@ -7,23 +7,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations {
-inline MoveToUnit * MoveToUnit::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveToUnit.cpp"),
-        20, 51, 0) MoveToUnit();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes MoveToUnit::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline MoveToUnit::MoveToUnit() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline MoveToUnit::ClassParameters * MoveToUnit::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

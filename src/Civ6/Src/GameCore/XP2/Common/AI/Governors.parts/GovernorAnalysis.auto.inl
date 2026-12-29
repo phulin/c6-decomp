@@ -22,14 +22,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::AI {
-inline void GovernorAnalysis::Initialize(GameCore::GovernorTypes governor, const GameCore::Player::Instance * player) {
-    m_player = player;
-    m_governor = governor;
-    m_cityIds.clear();
-    m_values.clear();
-}
-}
+
 namespace GameCore::AI {
 inline GameCore::FixedPoint GovernorAnalysis::Value() const {
     const auto bestValue = std::max_element(m_values.begin(), m_values.end());
@@ -48,16 +41,4 @@ inline GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cit
 namespace GameCore::AI {
 inline GovernorAnalysis::GovernorAnalysis()
     : m_player(nullptr), m_governor(static_cast<GameCore::GovernorTypes>(-1)) {}
-}
-namespace GameCore::AI {
-inline AutoVariableString GovernorAnalysis::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("Gov Analysis governorType=%d,", m_governor);
-    text += " m_cityIDs=";
-    text << m_cityIds;
-    text += ", m_values=";
-    text << m_values;
-    return text;
-}
 }

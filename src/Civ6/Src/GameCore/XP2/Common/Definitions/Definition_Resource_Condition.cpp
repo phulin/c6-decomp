@@ -48,3 +48,30 @@ void ResolveReferences_Resource_ConditionResourceReference(::Database::IDatabase
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Condition.parts/Resource_Condition.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2215980
+void Resource_Condition::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2215a60
+const char * Resource_ConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Conditions";
+}
+
+// Linux XP2 RVA 0x2215a70
+const char * Resource_ConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceType, UnlocksFromEffect FROM Resource_Conditions ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

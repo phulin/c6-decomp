@@ -22,3 +22,30 @@ GameCore::Definition::UnitOperation_XP2 * UnitOperation_XP2CollectionBuilder::Bu
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation_XP2.parts/UnitOperation_XP2.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221d820
+void UnitOperation_XP2::SetOperationType(const char * operationType) {
+    if (operationType) {
+        m_OperationType = operationType;
+        m_OperationTypeHash = GameCore::Utilities::MakeHash(operationType);
+    } else {
+        m_OperationType.Empty();
+        m_OperationTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221d920
+const char * UnitOperation_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitOperations_XP2";
+}
+
+// Linux XP2 RVA 0x221d930
+const char * UnitOperation_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CO2Production, IsDisabled, OperationType FROM UnitOperations_XP2 ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

@@ -86,3 +86,13 @@ bool UTF8TextReader::Open(const ::Types::IOPath* szFilename) {
 }
 
 } // namespace GameCore
+
+namespace GameCore::Serializer {
+
+// Linux XP2 RVA 0x2d325a0
+bool DatabaseLoader::LoadDatabaseSQL(const ::Types::IOPath* path) {
+    if (!m_TextReader.Open(path)) return false;
+    return m_Connection.ExecuteMultiple(m_TextReader.GetText(), -1);
+}
+
+} // namespace GameCore::Serializer

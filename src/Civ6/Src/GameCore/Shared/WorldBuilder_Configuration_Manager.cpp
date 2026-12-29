@@ -27,7 +27,10 @@
 #include "Reconstruction/src/String/TempT.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 static const char* const configurationManagerSource = "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.cpp";
 

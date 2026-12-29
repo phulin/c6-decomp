@@ -166,13 +166,16 @@
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/UniqueUnitClaimData.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.parts/BarbarianTribe.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -309,14 +312,45 @@ void RaidClan::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
     BaseHandler::Start(pkUnit, kCommand);
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 RaidClan* RaidClan::Create() {
     return new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_RaidClan.cpp"),
         32, 51, 0) RaidClan();
+}
+
+// Linux XP2 RVA 0x2d90480
+void RaidClan::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d90570
+RaidClan::RaidClan() {
+    m_uiCommandTypeHash = Types::TREAT_WITH_CLAN_RAID;
+    m_eBarbCampImprovement = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
+}
+
+// Linux XP2 RVA 0x2d90b00
+Localization::String RaidClan::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
+    if (kLocation.IsValid()) {
+        auto & barbarians = Barbarian::Manager::Edit();
+        if (const Barbarian::Instance * pkTribe = barbarians.GetTribeByCampLocation(kLocation)) {
+            const auto * pkDefinition = Definitions::GetBarbarianTribeDefinitions().At(
+                static_cast<uint>(pkTribe->GetTribeType()));
+            if (pkDefinition) {
+                int iInterval, iPoints;
+                iInterval = pkDefinition->GetProperty(0xbe5fbb29u);
+                iPoints = pkDefinition->GetProperty(0xcce287cbu);
+                const int iGold = barbarians.GetClansManager().GetRaidClanGoldReward(pkTribe->GetTribeIndex(), ePlayer);
+                text << iGold;
+                text << std::abs(iPoints);
+                text << iInterval;
+            }
+        }
+    }
+    return text;
 }
 
 } // namespace GameCore::Unit::Commands

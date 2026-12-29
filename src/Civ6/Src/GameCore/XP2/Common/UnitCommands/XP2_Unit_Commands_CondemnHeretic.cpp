@@ -153,10 +153,9 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -188,7 +187,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/XP2/Common/UnitCommands/XP2_Unit_Commands_CondemnHeretic.inl"
 
 namespace GameCore::Unit::Commands::XP2 {
 
@@ -327,6 +325,18 @@ void CondemnHeretic::Start(GameCore::Unit::Instance* pkUnit,
     }
     pkUnit->FinishMoves();
     BaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d927f0
+CondemnHeretic* CondemnHeretic::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_CondemnHeretic.cpp"),
+        33, 51, 0) CondemnHeretic();
+}
+
+// Linux XP2 RVA 0x2d92860
+CondemnHeretic::CondemnHeretic() {
+    m_uiCommandTypeHash = Types::CONDEMN_HERETIC;
 }
 
 } // namespace GameCore::Unit::Commands::XP2

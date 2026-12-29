@@ -187,7 +187,14 @@ enum class CloudNotificationVariantKeys : uint { MatchID = static_cast<uint>(-12
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
@@ -512,10 +519,6 @@ GameCore::Interfaces::ContextUpdateResult Context::Update(bool bIsRunning) {
     return Interfaces::ContextUpdateResult::NONE;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c7cab0
 GameCore::PlayerTypes Context::GetLocalObserver() const {
     auto* game = m_pkContext->GetGame();
@@ -602,10 +605,6 @@ void Context::SetEngineInterface(GameCore::Interfaces::IEngineUtility1 * pkInter
 bool Context::ValidateDatabase(::Database::IDatabaseConnection1 * db) const {
     return m_pkContext->ValidateDatabase(db);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c7d410
 void Context::CachingEventPlaybackComplete() {
@@ -715,10 +714,6 @@ void Context::UpdateCache(const GameCore::Events::CacheEventData & kEvent) {
     GameCore::Cache::Dispatcher::Receive(kEvent);
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c7d090
 const Data::TypedVariantMap & Context::GetConfiguration() const {
     return m_pkContext->GetConfiguration().GetRootValues();
@@ -794,10 +789,6 @@ void Context::WriteHistoryLog() {
 
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c7c6d0
 Context::Context() : m_pkContext(nullptr) {
 #ifdef _MSC_VER
@@ -837,3 +828,18 @@ void Context::SetProfileParameters(uint, const Interfaces::VariantParameters&) {
 
 } // namespace GameCore::Exports
 #endif
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7e3b0
+bool Context::CanStartPlayerOperation(
+    GameCore::PlayerTypes ePlayer,
+    GameCore::Player::Operations::Types::TypeHash eOperation,
+    const GameCore::Interfaces::VariantParameters& kParameters,
+    const bool bIsExclusionTest,
+    ::Data::TypedVariantMap* pkResults) {
+    return GameCore::Player::Operations::Manager::CanStart(
+        ePlayer, eOperation, kParameters, bIsExclusionTest, pkResults);
+}
+
+} // namespace GameCore::Exports

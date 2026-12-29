@@ -49,10 +49,6 @@ void IGameGreatPeople::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPastTimeline");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x278f380
 int32 IGameGreatPeople::lGetPastTimeline(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -71,10 +67,6 @@ int32 IGameGreatPeople::lGetTimeline(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x278f2b0
 int32 IGameGreatPeople::lCountPeopleReceivedByPlayer(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -86,10 +78,6 @@ int32 IGameGreatPeople::lCountPeopleReceivedByPlayer(lua_State * L) {
 #endif
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x278f220
 int32 IGameGreatPeople::lGetEarnConditionsText(lua_State * L) {
@@ -139,3 +127,10 @@ int32 IGameGreatPeople::lTimelineHelper(lua_State* L, const Game::GreatPeople::T
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278f040
+void IGameGreatPeople::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

@@ -16,26 +16,7 @@ inline uint32 GameCore::Definition::UnitReplace::GetTypeHash() const {
 inline int32 GameCore::Definition::UnitReplace::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
-namespace GameCore::Definition {
-inline void UnitReplace::SetCivUniqueUnitType(const char * civUniqueUnitType) {
-    if (civUniqueUnitType) {
-        m_CivUniqueUnitType = civUniqueUnitType;
-        m_CivUniqueUnitTypeHash = GameCore::Utilities::MakeHash(civUniqueUnitType);
-    } else {
-        m_CivUniqueUnitType.Empty();
-        m_CivUniqueUnitTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitReplace::SetReplacesUnitType(const char * replacesUnitType) {
-    if (replacesUnitType) {
-        m_ReplacesUnitType = replacesUnitType;
-    } else {
-        m_ReplacesUnitType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitReplace::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -52,6 +33,4 @@ inline const GameCore::Definition::Unit * UnitReplace::GetReplacementUnitReferen
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Unit * UnitReplace::GetBaseUnitReference() const { return m_BaseUnitReference; }
-}
-namespace GameCore::Definition {
 }

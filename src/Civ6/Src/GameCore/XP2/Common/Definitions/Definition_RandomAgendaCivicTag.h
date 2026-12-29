@@ -68,37 +68,7 @@ inline void GameCore::Definition::RandomAgendaCivicTag::SetDatabaseRowId(int32 r
 inline void GameCore::Definition::RandomAgendaCivicTag::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void RandomAgendaCivicTag::SetAgendaTag(const char * agendaTag) {
-    if (agendaTag) {
-        m_AgendaTag = agendaTag;
-    } else {
-        m_AgendaTag.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomAgendaCivicTag::SetCivicType(const char * civicType) {
-    if (civicType) {
-        m_CivicType = civicType;
-    } else {
-        m_CivicType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomAgendaCivicTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline const char * RandomAgendaCivicTagCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomAgendaCivicTags";
-}
-}
-namespace GameCore::Definition {
-inline const char * RandomAgendaCivicTagCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaTag, CivicType FROM RandomAgendaCivicTags ORDER BY rowid";
-}
+inline void RandomAgendaCivicTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

@@ -19,7 +19,8 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 
 namespace GameCore::Cache::Lua {
 
@@ -104,5 +105,8 @@ int32 ICityReligion::lGetReligiousPressureSources(lua_State* L) {
     }
     return 1;
 }
+
+// Linux XP2 RVA 0x277efd0
+void ICityReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

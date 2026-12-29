@@ -86,7 +86,7 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -145,10 +145,6 @@ public:
     // XP2 declaration 0x21bc710
     virtual void Execute(const uint32 nThreadID);
 };
-
-} // namespace GameCore::AI::Planning
-
-namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x21b9ce0
 inline void UnitPlanningJob::Intialize(InstanceArray * planners, PlannerInUseVector * availablePlanners) {
@@ -316,8 +312,8 @@ inline UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlan
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/Targets.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
@@ -339,7 +335,12 @@ inline UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlan
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.parts/TargetType.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.parts/Movement.auto.inl"
@@ -349,7 +350,7 @@ inline UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlan
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
@@ -360,7 +361,6 @@ inline UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlan
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.parts/Manager.auto.inl"
 #include "Reconstruction/src/Platform/CompareExchange.hpp"
 
 namespace Serialization {
@@ -481,7 +481,6 @@ PlotsOnly::~PlotsOnly() = default;
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/MemberDamage.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/ResultsFinalDamage.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/ResultsDamage.inl"
@@ -1035,4 +1034,49 @@ void UnitPlanningJob::Execute(const uint32) {
     }
 }
 
+// Linux XP2 RVA 0x21b7820
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("Unit %i:%i, %i plots, %i targets",
+        m_unit->GetType(), m_unit->GetID(), m_availablePlots.size(), m_availableTargets.size());
+    return text;
+}
+
+// Linux XP2 RVA 0x21b7a30
+void Instance::Initialize(GameCore::Unit::Instance * unit, const GameCore::AI::Targets & targets, int numTurns) {
+    m_unit = unit;
+    m_combatRange = unit->GetRange();
+    m_hasKill = false;
+    m_turnsToSearch = numTurns;
+    const int radius = m_unit->GetMaxMoves() * numTurns;
+    m_availablePlots.reserve(1 + 3 * radius * (radius + 1));
+    SetupTargets(targets);
+}
+
+// Linux XP2 RVA 0x21b7c20
+void Instance::Reinitialize(const GameCore::AI::Targets & targets, int) {
+    // XP2 retains the original search horizon and allocation.
+    m_availablePlots.clear();
+    SetupTargets(targets);
+}
+
+// Linux XP2 RVA 0x21b7cc0
+void Instance::Execute() {
+    if (!m_unit || m_unit->IsDelayedDeath() || m_unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) return;
+    UpdateCachedValues();
+    if (m_unit->GetFormation())
+        GameCore::Formation::Movement::BreadthFirstSearch(m_unit->GetFormation(), *this, true, m_turnsToSearch, 0x115);
+}
+
+// Linux XP2 RVA 0x21b88f0
+bool Instance::IsUnit(GameCore::IDType id) const {
+    return m_unit->GetID() == id;
+}
+
 } // namespace GameCore::AI::Planning
+
+// Linux XP2 RVA 0x21b8d50
+bool GameCore::AI::Planning::Manager::IsInitialized() const {
+    return m_Initialized;
+}

@@ -13,7 +13,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationCitizenName.h"
 #include "Reconstruction/src/GameCore/Definition/CivilizationCitizenNames.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CityName.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/CivilizationCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.parts/Religion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.parts/Religion.auto.inl"
@@ -252,6 +251,55 @@ void ResolveReferences_CivilizationStartBiasTerrainCollection(::Database::IDatab
 // Linux XP2 RVA 0x21efc80
 void ResolveReferences_CivilizationTraitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & rows, const GameCore::Definition::TraitCollection & targets) {
     CivilizationTraitCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ef930
+void Civilization::SetAdjective(const char * adjective) {
+    if (adjective) {
+        m_Adjective = adjective;
+    } else {
+        m_Adjective.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ef950
+void Civilization::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21efa50
+void Civilization::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21efa70
+void Civilization::SetStartingCivilizationLevelType(const char * startingCivilizationLevelType) {
+    if (startingCivilizationLevelType) {
+        m_StartingCivilizationLevelType = startingCivilizationLevelType;
+    } else {
+        m_StartingCivilizationLevelType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21efbf0
+const char * CivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Civilizations";
+}
+
+// Linux XP2 RVA 0x21efc00
+const char * CivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Adjective, CivilizationType, Description, Ethnicity, Name, RandomCityNameDepth, "
+           "StartingCivilizationLevelType FROM Civilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -11,14 +11,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
-namespace GameCore::Messages {
-inline void PlayerOperation::Init(
-    GameCore::PlayerTypes ePlayer,
-    const GameCore::Player::Operations::Request& kRequest) {
-    m_ePlayer = ePlayer;
-    m_kRequest = kRequest;
-}
-}
+
 namespace GameCore::Messages {
 inline const char * PlayerOperation::GetInstanceName() { return ms_szIntanceName; }
 }

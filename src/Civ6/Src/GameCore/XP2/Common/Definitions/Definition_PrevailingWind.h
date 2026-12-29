@@ -89,22 +89,12 @@ inline void GameCore::Definition::PrevailingWind::SetWeight(int32 weight) {
 inline void GameCore::Definition::PrevailingWind::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void PrevailingWind::SetDirectionType(const char * directionType) {
-    if (directionType) {
-        m_DirectionType = directionType;
-    } else {
-        m_DirectionType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void PrevailingWind::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
 inline const char * PrevailingWind::GetDirectionType() const { return m_DirectionType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 
 // Linux XP2 RVA 0x2974810

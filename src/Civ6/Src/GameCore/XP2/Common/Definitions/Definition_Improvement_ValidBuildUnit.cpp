@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidBuildUnit.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidBuildUnit.parts/Improvement_ValidBuildUnitCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -44,6 +43,41 @@ GameCore::Definition::Improvement_ValidBuildUnit * Improvement_ValidBuildUnitCol
 // Linux XP2 RVA 0x22008c0
 void ResolveReferences_Improvement_ValidBuildUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidBuildUnitCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     Improvement_ValidBuildUnitUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidBuildUnit.parts/Improvement_ValidBuildUnit.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2200780
+void Improvement_ValidBuildUnit::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22007a0
+void Improvement_ValidBuildUnit::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22008a0
+const char * Improvement_ValidBuildUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidBuildUnits";
+}
+
+// Linux XP2 RVA 0x22008b0
+const char * Improvement_ValidBuildUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConsumesCharge, ImprovementType, UnitType, ValidRepairOnly FROM "
+           "Improvement_ValidBuildUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

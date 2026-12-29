@@ -20,4 +20,34 @@ GameCore::Definition::ProposalBlocker * ProposalBlockerCollectionBuilder::BuildD
     return row;
 }
 
+// Linux XP2 RVA 0x2207540
+void ProposalBlocker::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2207560
+void ProposalBlocker::SetProposalBlockerType(const char * proposalBlockerType) {
+    if (proposalBlockerType) {
+        m_ProposalBlockerType = proposalBlockerType;
+        m_ProposalBlockerTypeHash = GameCore::Utilities::MakeHash(proposalBlockerType);
+    } else {
+        m_ProposalBlockerType.Empty();
+        m_ProposalBlockerTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2207640
+const char * ProposalBlockerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ProposalBlockers";
+}
+
+// Linux XP2 RVA 0x2207650
+const char * ProposalBlockerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, ProposalBlockerType FROM ProposalBlockers ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

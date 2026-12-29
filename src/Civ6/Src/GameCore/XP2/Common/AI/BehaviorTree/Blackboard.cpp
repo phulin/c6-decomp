@@ -20,7 +20,6 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "CivTech/Libs/Types/Types_Pair.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/DataEntry.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
 #include "Reconstruction/auto/Serialization/Functions.inl"
@@ -73,9 +72,8 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/Blackboard.auto.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 
@@ -400,3 +398,41 @@ IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::Blackboard& val
 }
 
 } // namespace Serialization
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26c38a0
+void StringTable::Read(::Serialization::IStream& stream) {
+    uint version;
+    stream >> version;
+    stream >> m_indexTable;
+}
+
+// Linux XP2 RVA 0x26c4270
+AutoVariableString Blackboard::toString() const {
+    AutoVariableString result;
+    result.reserve(0x40);
+    return result;
+}
+
+// Linux XP2 RVA 0x26c43a0
+void StringTable::Clear() { m_indexTable.clear(); }
+
+// Linux XP2 RVA 0x26c4920
+int Blackboard::AddJobs(::Platform::Job* jobs) {
+    JobHolder entry;
+    entry.JobNumber = m_jobIndex++;
+    entry.Turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    entry.Jobs = jobs;
+    m_jobs.push_back(entry);
+    return entry.JobNumber;
+}
+
+// Linux XP2 RVA 0x26c4990
+::Platform::Job * Blackboard::GetJobs(int jobNumber) {
+    for (const auto& entry : m_jobs)
+        if (entry.JobNumber == jobNumber) return entry.Jobs;
+    return nullptr;
+}
+
+} // namespace GameCore::AI::BehaviorTree

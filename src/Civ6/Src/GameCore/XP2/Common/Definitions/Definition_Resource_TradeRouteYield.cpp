@@ -43,4 +43,32 @@ void ResolveReferences_Resource_TradeRouteYieldYieldReference(::Database::IDatab
     Resource_TradeRouteYieldYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
+// Linux XP2 RVA 0x2216500
+void Resource_TradeRouteYield::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2216520
+void Resource_TradeRouteYield::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2216600
+const char * Resource_TradeRouteYieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_TradeRouteYields";
+}
+
+// Linux XP2 RVA 0x2216610
+const char * Resource_TradeRouteYieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceType, YieldChange, YieldType FROM Resource_TradeRouteYields ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

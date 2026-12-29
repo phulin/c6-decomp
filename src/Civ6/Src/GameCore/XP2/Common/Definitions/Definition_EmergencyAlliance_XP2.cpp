@@ -12,7 +12,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.parts/EmergencyScoreSource.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.parts/EmergencyAlliance_XP2CollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -147,6 +146,17 @@ void ResolveReferences_EmergencyAlliance_XP2EmergencyReference(::Database::IData
 // Linux XP2 RVA 0x21f65a0
 void ResolveReferences_EmergencyAlliance_XP2ScoreSources(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAlliance_XP2Collection & rows, const GameCore::Definition::EmergencyScoreSourceCollection & targets) {
     EmergencyAlliance_XP2ScoreSourcesPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f6560
+const char * EmergencyAlliance_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Emergencies_XP2";
+}
+
+// Linux XP2 RVA 0x21f6570
+const char * EmergencyAlliance_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EmergencyType, Hostile, NoCongress, NoTarget, UIBackgroundPrefix, UIType FROM "
+           "Emergencies_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

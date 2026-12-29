@@ -102,7 +102,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.parts/CapturedSpy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -112,7 +112,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.parts/DiplomacyBlackboard.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.parts/MissionHistoryRecord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.inl"
 
 namespace GameCore::Cache::Player {
 

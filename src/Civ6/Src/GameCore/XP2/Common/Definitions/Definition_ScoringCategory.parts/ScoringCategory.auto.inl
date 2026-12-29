@@ -25,26 +25,7 @@ inline uint32 GameCore::Definition::ScoringCategory::GetCollectionIndex() const 
 inline float GameCore::Definition::ScoringCategory::GetMultiplier() const {
     return m_Multiplier;
 }
-namespace GameCore::Definition {
-inline void ScoringCategory::SetCategoryType(const char * categoryType) {
-    if (categoryType) {
-        m_CategoryType = categoryType;
-        m_CategoryTypeHash = GameCore::Utilities::MakeHash(categoryType);
-    } else {
-        m_CategoryType.Empty();
-        m_CategoryTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ScoringCategory::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ScoringCategory::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -52,8 +33,6 @@ inline void ScoringCategory::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 namespace GameCore::Definition {
 inline const char * ScoringCategory::GetCategoryType() const { return m_CategoryType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const ScoringLineItemReferenceCollection & ScoringCategory::GetScoringLineItemCollection() const {

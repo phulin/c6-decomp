@@ -21,7 +21,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.parts/Value.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
 
 namespace GameCore::Reporting {
 

@@ -130,11 +130,10 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -277,6 +276,23 @@ bool AirAttack::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
         return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2d94cf0
+AirAttack * AirAttack::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_AirAttack.cpp"),
+        27, 51, 0) AirAttack();
+}
+
+// Linux XP2 RVA 0x2d94d30
+UnitOperationTypes AirAttack::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d94d60
+AirAttack::AirAttack() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations

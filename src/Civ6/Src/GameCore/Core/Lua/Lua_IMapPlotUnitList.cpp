@@ -33,10 +33,6 @@ void IMapPlotUnitList::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetCount");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cca290
 int32 IMapPlotUnitList::lUnits(lua_State * L) {
     lua_createtable(L, 1, 0);
@@ -44,10 +40,6 @@ int32 IMapPlotUnitList::lUnits(lua_State * L) {
     lua_pushvalue(L, 1);
     return 2;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cca450
 int32 IMapPlotUnitList::lGetCount(lua_State * L) {
@@ -93,3 +85,10 @@ int32 IMapPlotUnitList::lUnitsAux(lua_State* L) {
 
 } // namespace GameCore::Lua
 #endif
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cca480
+void IMapPlotUnitList::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Lua

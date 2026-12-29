@@ -32,7 +32,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.inl"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.parts/ExecuteScript.auto.inl"
 
 namespace GameCore::Player::Operations {
 
@@ -62,10 +61,6 @@ void ExecuteScript::Start() {
     TryScriptCallback("OnStart");
 }
 
-} // namespace GameCore::Player::Operations
-
-namespace GameCore::Player::Operations {
-
 // Linux XP2 RVA 0x2b561d0
 bool ExecuteScript::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
     return true;
@@ -93,6 +88,11 @@ BaseHandler * ExecuteScript::Create() {
     return new (Platform::GetMemBlockType(),
         C6_SRC_CORE_COMMON("Player_Operations_ExecuteScript.cpp"),
         100, 51, 0) ExecuteScript();
+}
+
+// Linux XP2 RVA 0x2b560a0
+ExecuteScript::ExecuteScript() {
+    m_eOperationType = Types::TypeHash::EXECUTE_SCRIPT;
 }
 
 } // namespace GameCore::Player::Operations

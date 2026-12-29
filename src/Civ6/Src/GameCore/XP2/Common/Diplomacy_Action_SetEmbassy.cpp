@@ -101,7 +101,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.auto.inl"
@@ -112,7 +112,6 @@
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.inl"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -183,10 +182,6 @@ void SetEmbassy::Register() {
     Manager::Register(Types::Type::SET_EMBASSY, &SetEmbassy::Create);
 }
 
-} // namespace GameCore::Diplomacy::Action
-
-namespace GameCore::Diplomacy::Action {
-
 // Linux XP2 RVA 0x290f3d0
 void SetEmbassy::ToVariants(::Data::TypedVariantMap & fields) const {
     Instance::ToVariants(fields);
@@ -199,5 +194,9 @@ void SetEmbassy::FromVariants(const ::Data::TypedVariantMap & fields) {
     if (const auto* state = fields.FindVariant(0x0a653b30u))
         m_bState = static_cast<bool>(*state);
 }
+
+// Linux XP2 RVA 0x290f3b0
+SetEmbassy::SetEmbassy(Types::Type eType)
+    : Instance(eType), m_bState(false) {}
 
 } // namespace GameCore::Diplomacy::Action

@@ -88,7 +88,18 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.inl"
@@ -113,7 +124,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -142,10 +153,6 @@ void Governors::Update(const GameCore::Cache::PlayerGovernors::EventStream::Entr
     m_kValues = kEventData.m_kValues;
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27d7e80
 bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *, eastl::allocator> * pGovernorList) const {
     const auto& governors = m_kValues.m_aPlayerGovernors;
@@ -153,9 +160,6 @@ bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::I
     return pGovernorList->size() != 0;
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 Governors::~Governors() = default;
 }
 
@@ -165,10 +169,6 @@ namespace GameCore::Cache::Player {
 bool Governors::HasTitleBeenConsidered() const {
     return GameCore::Player::Governors::Get(m_pkPlayer->GetID()).HasTitleBeenConsidered();
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27d7c90
 const GameCore::Cache::City::Instance * Governors::GetAssignedCity(GameCore::Cache::Governor::Instance * pkGovernor) const {
@@ -193,10 +193,6 @@ int Governors::GetTurnsToEstablish(GameCore::HashID eGovernorHash) const {
 void Governors::SetTitleConsidered(bool bConsidered) {
     GameCore::Player::Governors::Edit(m_pkPlayer->GetID()).SetTitleConsidered(bConsidered);
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27d7a20
 bool Governors::CanAppointGovernor(GameCore::HashID eGovernorHash) const {
@@ -249,10 +245,6 @@ bool Governors::HasGovernor(GameCore::HashID eGovernorHash) const {
     return false;
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27d7c00
 const GameCore::Cache::Governor::Instance * Governors::GetAssignedGovernor(GameCore::Cache::City::Instance * pkCity) const {
     for (GameCore::Cache::Governor::Instance * it2 = const_cast<GameCore::Cache::Governor::Instance *>(m_kValues.m_aPlayerGovernors.begin()); it2 != m_kValues.m_aPlayerGovernors.end(); ++it2) {
@@ -260,10 +252,6 @@ const GameCore::Cache::Governor::Instance * Governors::GetAssignedGovernor(GameC
     }
     return nullptr;
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27d7d20
 bool Governors::CanAssignGovernor(GameCore::HashID eGovernorHash, GameCore::Cache::City::Instance * pkCity, GameCore::Player::Operations::ResultsType * pkResults) const {
@@ -326,7 +314,6 @@ bool Governors::CanPromoteGovernor(HashID hash) const {
 
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.parts/Instance.auto.inl"
 
 namespace GameCore::Cache::Player {
@@ -352,5 +339,8 @@ void Governors::Fill(const GameCore::Player::Governors* pkGovernors, Values& kVa
     kValues.m_bCanPromote = pkGovernors->CanPromote();
     kValues.m_iBaseTurnsToEstablish = pkGovernors->GetBaseTurnsUntilEstablished();
 }
+
+// Linux XP2 RVA 0x27d7880
+void Governors::Check(const GameCore::Player::Governors*, const Values&) {}
 
 } // namespace GameCore::Cache::Player

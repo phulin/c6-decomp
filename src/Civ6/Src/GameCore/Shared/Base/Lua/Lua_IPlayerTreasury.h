@@ -48,9 +48,7 @@ inline const char * IPlayerTreasury::GetTypeName() { return "PlayerTreasury"; }
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
-namespace GameCore::Lua {
-inline void IPlayerTreasury::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerTreasury::lGetGoldBalance(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Player::Treasury::GetGoldBalance);

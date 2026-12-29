@@ -30,7 +30,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/CivicNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/GreatWork.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Civic.inl"
 
 #include <EASTL/algorithm.h>
 #include <EASTL/sort.h>
@@ -118,8 +117,17 @@ void Civic::BuildCivicGraph() {
     }
 }
 
-} // namespace GameCore::Analysis
-
-namespace GameCore::Analysis {
 Civic::Civic() = default;
 }
+
+namespace GameCore::Analysis {
+
+// Linux XP2 RVA 0x21df6e0
+int Civic::ComputeCultureCost(const CivicPath& civicPath) const {
+    const auto& culture = GameCore::Game::Culture::Get();
+    int total = 0;
+    for (auto id : civicPath) total += culture.GetCivicCost(id, true);
+    return total;
+}
+
+} // namespace GameCore::Analysis

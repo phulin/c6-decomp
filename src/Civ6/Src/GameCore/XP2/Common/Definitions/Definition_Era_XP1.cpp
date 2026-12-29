@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP1.parts/Era_XP1.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP1.parts/Era_XP1CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -31,6 +30,28 @@ Era_XP1 * Era_XP1CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * 
     }
     row->SetLiberatedEnvoys(query->GetInt(4));
     return row;
+}
+
+// Linux XP2 RVA 0x21f7f40
+void Era_XP1::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f80f0
+const char * Era_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Eras_XP1";
+}
+
+// Linux XP2 RVA 0x21f8100
+const char * Era_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EraType, GameEraMaximumTurns, GameEraMinimumTurns, LiberatedEnvoys FROM Eras_XP1 ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

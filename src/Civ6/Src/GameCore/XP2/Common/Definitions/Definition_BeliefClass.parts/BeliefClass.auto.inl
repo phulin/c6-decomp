@@ -27,30 +27,9 @@ inline uint32 GameCore::Definition::BeliefClass::GetTypeHash() const {
 inline int32 GameCore::Definition::BeliefClass::GetMaxInReligion() const {
     return m_MaxInReligion;
 }
-namespace GameCore::Definition {
-inline void BeliefClass::SetBeliefClassType(const char * beliefClassType) {
-    if (beliefClassType) {
-        m_BeliefClassType = beliefClassType;
-        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
-    } else {
-        m_BeliefClassType.Empty();
-        m_BeliefClassTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BeliefClass::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BeliefClass::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

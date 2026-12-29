@@ -135,13 +135,7 @@ inline GameCore::PlayerTypes GameCore::AI::Control::Contract::GetPlayer() const 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
 inline void GameCore::AI::Control::Contract::InitializePostLoad() {
 }
-namespace GameCore::AI::Control {
-inline void Contract::InitArchive() {
-    const int32 contractId = (static_cast<unsigned int>(m_contractType) << 16) |
-                             (m_id.get() & 0xffffu);
-    m_syncArchive.SetID(Player::ComponentID(m_player.get(), contractId, Player::ComponentID::AI_CONTRACT).GetBits());
-}
-}
+
 namespace GameCore::AI::Control {
 inline void Contract::FailContract() { m_status = ContractProgress::CP_FAILED; }
 }

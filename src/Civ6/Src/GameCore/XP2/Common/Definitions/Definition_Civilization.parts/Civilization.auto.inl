@@ -26,44 +26,7 @@ inline int32 GameCore::Definition::Civilization::GetRandomCityNameDepth() const 
 namespace GameCore::Definition {
 inline const char * Civilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void Civilization::SetAdjective(const char * adjective) {
-    if (adjective) {
-        m_Adjective = adjective;
-    } else {
-        m_Adjective.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Civilization::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
-    } else {
-        m_CivilizationType.Empty();
-        m_CivilizationTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Civilization::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Civilization::SetStartingCivilizationLevelType(const char * startingCivilizationLevelType) {
-    if (startingCivilizationLevelType) {
-        m_StartingCivilizationLevelType = startingCivilizationLevelType;
-    } else {
-        m_StartingCivilizationLevelType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Civilization::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());

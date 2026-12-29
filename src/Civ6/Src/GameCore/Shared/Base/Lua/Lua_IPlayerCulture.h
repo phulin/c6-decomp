@@ -83,9 +83,7 @@ protected:
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-namespace GameCore::Lua {
-inline void IPlayerCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerCulture::lIsDominantOver(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Player::Culture::IsDominantOver);

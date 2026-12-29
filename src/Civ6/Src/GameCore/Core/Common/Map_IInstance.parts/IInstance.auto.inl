@@ -62,17 +62,7 @@ inline const GameCore::Map::Plot::Instance * IInstance::GetPlotAtHex(int iHexX, 
     return GetPlot(Hexspace::XToPlotX(iHexX, iHexY), iHexY);
 }
 }
-inline void GameCore::Map::IInstance::RegisterComponents() {
-}
-namespace GameCore::Map {
-inline bool IInstance::AreSameArea(const GameCore::PlotCoord & coord1, const GameCore::PlotCoord & coord2) const {
-    const auto * first = GetPlot(coord1);
-    const auto * second = GetPlot(coord2);
-    const auto * firstArea = first->GetArea();
-    const auto * secondArea = second->GetArea();
-    return firstArea->GetID() == secondArea->GetID();
-}
-}
+
 namespace GameCore::Map {
 inline GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
     return EditAdjacentPlot(kLocation.x, kLocation.y, eDirection);

@@ -148,4 +148,7 @@ int32 IGameFalloutManager::lSetFalloutDamageOverride(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cb1640
+void IGameFalloutManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

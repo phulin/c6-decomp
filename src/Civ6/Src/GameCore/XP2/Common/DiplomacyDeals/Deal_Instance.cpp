@@ -37,7 +37,48 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorMap.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDealList.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDealsArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDealsArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
+#include "Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
 #include "Reconstruction/auto/Serialization/Functions.inl"
@@ -103,10 +144,8 @@ IStream& operator>>(IStream& stream, GameCore::Diplomacy::Deal::Instance& value)
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h"
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
@@ -145,7 +184,7 @@ IStream& operator>>(IStream& stream, GameCore::Diplomacy::Deal::Instance& value)
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
@@ -617,5 +656,105 @@ void Instance::FromVariants(const ParameterMap& map) {
 }
 
 uint Instance::GetID() const { return m_id; }
+
+// Linux XP2 RVA 0x2c681e0
+bool Instance::RemoveMutuallyExclusiveItems(const Item::Instance& item) {
+    bool removed = false;
+    auto it = m_Items.begin();
+    while (it != m_Items.end()) {
+        if (it->get() != &item && (*it)->IsMutuallyExclusiveWith(item)) {
+            it = RemoveItem(it);
+            removed = true;
+        } else {
+            ++it;
+        }
+    }
+    return removed;
+}
+
+// Linux XP2 RVA 0x2c682e0
+uint Instance::GetNextItemID() {
+    if (!m_Items.size()) return 1;
+    uint maximum = 1;
+    for (const auto& item : m_Items) {
+        if (item->GetID() > maximum) maximum = item->GetID();
+    }
+    return maximum + 1;
+}
+
+// Linux XP2 RVA 0x2c685c0
+void Instance::AddItems(ItemArray& items) {
+    for (auto& item : items) AddItem(item.release());
+    items.clear();
+}
+
+// Linux XP2 RVA 0x2c68700
+bool Instance::FindAssociatedItems(const Item::Instance& item, ItemPtrArray& associated) {
+    associated.clear();
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        Item::Instance* candidate = it->get();
+        if (candidate && candidate != &item && item.IsAssociatedWith(*candidate))
+            associated.push_back(candidate);
+    }
+    return associated.size() != 0;
+}
+
+// Linux XP2 RVA 0x2c68970
+const Item::Instance* Instance::FindItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
+                                                 uint subtype, uint value) const {
+    for (const auto& item : GetItems()) {
+        if (item->GetType() != static_cast<uint>(type)) continue;
+        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
+            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
+        }
+        if (subtype && item->GetSubType() != subtype) continue;
+        if (static_cast<uint>(item->GetValueType()) != value) continue;
+        return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68b30
+const Item::Instance* Instance::FindEnactedItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
+                                                        uint subtype, uint value) const {
+    for (const auto& item : GetItems()) {
+        if (item->GetType() != static_cast<uint>(type)) continue;
+        if (!item->IsEnacted() || item->IsExpired()) continue;
+        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
+            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
+        }
+        if (subtype && item->GetSubType() != subtype) continue;
+        if (static_cast<uint>(item->GetValueType()) != value) continue;
+        return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68ff0
+const Item::Instance* Instance::GetItemParent(const Item::Instance* pkChildItem) const { return pkChildItem && pkChildItem->IsChild() ? GetItemByID(pkChildItem->GetParentID()) : nullptr; }
+
+// Linux XP2 RVA 0x2c69620
+uint Instance::GetItemIDs(ItemIDArray& ids) const {
+    ids.clear();
+    ids.reserve(m_Items.size());
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) ids.push_back((*it)->GetID());
+    return ids.size();
+}
+
+// Linux XP2 RVA 0x2c69710
+void Instance::SetUnacceptableItem(int index) { if (index >= 0 && index < static_cast<int>(m_Items.size())) m_Items[index]->SetUnacceptable(true); }
+
+// Linux XP2 RVA 0x2c69760
+void Instance::SetUnacceptableItemByID(uint uiID) {
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        if ((*it)->GetID() == uiID) {
+            (*it)->SetUnacceptable(true);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c69e80
+void Instance::SetID(uint uiID) { m_id = uiID; }
 
 } // namespace GameCore::Diplomacy::Deal

@@ -10,9 +10,3 @@ inline const eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine, eastl::al
     return m_storedChokePoints;
 }
 }
-namespace GameCore::Map {
-inline void MapAnalysis::PruneInterior() {
-    m_regions[0].PruneUnitFaces();
-    LogRegions();
-}
-}

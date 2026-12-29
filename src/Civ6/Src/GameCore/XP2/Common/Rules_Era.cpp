@@ -48,9 +48,13 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/CultureBombTrigger.auto.inl"
@@ -62,7 +66,7 @@
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
 
 namespace GameCore::Rules::Era {
 
@@ -74,10 +78,6 @@ bool Instance::IsKindOf(uint type) const {
 
 // Linux XP2 RVA 0x2be6110
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xffb92716; }
-
-} // namespace GameCore::Rules::Era
-
-namespace GameCore::Rules::Era {
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -106,4 +106,14 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
+// Linux XP2 RVA 0x2be6120
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 } // namespace GameCore::Rules::Era
+
+// Linux XP2 RVA 0x2be6160
+void GameCore::Rules::Era::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2be6180
+void GameCore::Rules::Era::Instance::InitializePostLoad() {
+}

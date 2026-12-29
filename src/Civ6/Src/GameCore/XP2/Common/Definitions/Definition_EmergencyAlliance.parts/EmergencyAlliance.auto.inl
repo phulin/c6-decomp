@@ -59,67 +59,7 @@ inline bool GameCore::Definition::EmergencyAlliance::IsOpenBorders() const {
 inline bool GameCore::Definition::EmergencyAlliance::IsShareVis() const {
     return m_ShareVis;
 }
-namespace GameCore::Definition {
-inline void EmergencyAlliance::SetEmergencyText(const char * emergencyText) {
-    if (emergencyText) {
-        m_EmergencyText = emergencyText;
-        m_EmergencyTextHash = GameCore::Utilities::MakeHash(emergencyText);
-    } else {
-        m_EmergencyText.Empty();
-        m_EmergencyTextHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void EmergencyAlliance::SetEmergencyType(const char * emergencyType) {
-    if (emergencyType) {
-        m_EmergencyType = emergencyType;
-        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
-    } else {
-        m_EmergencyType.Empty();
-        m_EmergencyTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void EmergencyAlliance::SetGoalText(const char * goalText) {
-    if (goalText) {
-        m_GoalText = goalText;
-        m_GoalTextHash = GameCore::Utilities::MakeHash(goalText);
-    } else {
-        m_GoalText.Empty();
-        m_GoalTextHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void EmergencyAlliance::SetGoalTrigger(const char * goalTrigger) {
-    if (goalTrigger) {
-        m_GoalTrigger = goalTrigger;
-        m_GoalTriggerHash = GameCore::Utilities::MakeHash(goalTrigger);
-    } else {
-        m_GoalTrigger.Empty();
-        m_GoalTriggerHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void EmergencyAlliance::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void EmergencyAlliance::SetTrigger(const char * trigger) {
-    if (trigger) {
-        m_Trigger = trigger;
-        m_TriggerHash = GameCore::Utilities::MakeHash(trigger);
-    } else {
-        m_Trigger.Empty();
-        m_TriggerHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void EmergencyAlliance::SetEmergencyTextBlock(const GameCore::Definition::EmergencyText * emergencyTextBlock) { m_EmergencyTextBlock = emergencyTextBlock; }
 }
@@ -145,8 +85,6 @@ inline const char * EmergencyAlliance::GetTargetRequirementSet() const { return 
 }
 namespace GameCore::Definition {
 inline const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_MemberRequirementSet.IsValid() ? m_MemberRequirementSet.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void EmergencyAlliance::SetEffects(EmergencyBuffReferenceCollection && effects) {

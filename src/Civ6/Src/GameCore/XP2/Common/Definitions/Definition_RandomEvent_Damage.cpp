@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.parts/RandomEvent_DamageCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -61,6 +60,45 @@ RandomEvent_Damage * RandomEvent_DamageCollectionBuilder::BuildDefinition(Databa
 // Linux XP2 RVA 0x2208fa0
 void ResolveReferences_RandomEvent_DamageRandomEventReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEvent_DamageCollection & rows, const GameCore::Definition::RandomEventCollection & targets) {
     RandomEvent_DamageRandomEventReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.parts/RandomEvent_Damage.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2208ca0
+void RandomEvent_Damage::SetDamageType(const char * damageType) {
+    if (damageType) {
+        m_DamageType = damageType;
+        m_DamageTypeHash = GameCore::Utilities::MakeHash(damageType);
+    } else {
+        m_DamageType.Empty();
+        m_DamageTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2208ce0
+void RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2208f80
+const char * RandomEvent_DamageCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Damages";
+}
+
+// Linux XP2 RVA 0x2208f90
+const char * RandomEvent_DamageCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CoastalLowlandPercentage, DamageType, ExtraRangePercentage, FalloutDuration, MaxHP, "
+           "MaxTurn, MinHP, MinTurn, Percentage, RandomEventType FROM RandomEvent_Damages ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

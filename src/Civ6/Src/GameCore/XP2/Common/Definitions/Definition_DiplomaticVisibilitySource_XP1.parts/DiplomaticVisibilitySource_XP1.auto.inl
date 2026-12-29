@@ -17,17 +17,7 @@ inline int32 GameCore::Definition::DiplomaticVisibilitySource_XP1::GetDatabaseRo
 inline void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void DiplomaticVisibilitySource_XP1::SetVisibilitySourceType(const char * visibilitySourceType) {
-    if (visibilitySourceType) {
-        m_VisibilitySourceType = visibilitySourceType;
-        m_VisibilitySourceTypeHash = GameCore::Utilities::MakeHash(visibilitySourceType);
-    } else {
-        m_VisibilitySourceType.Empty();
-        m_VisibilitySourceTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticVisibilitySource_XP1::SetTradePostTraitReference(const GameCore::Definition::Trait * tradePostTraitReference) { m_TradePostTraitReference = tradePostTraitReference; }
 }
@@ -35,6 +25,4 @@ namespace GameCore::Definition {
 inline void DiplomaticVisibilitySource_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

@@ -42,23 +42,13 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-inline void GameCore::Map::Territory::Builder::Reset() {
-}
-namespace GameCore::Map::Territory {
-inline Builder::Builder(GameCore::Map::IInstance * owner)
-    : IInstance(owner), m_pkTerritoryFinder(nullptr) {}
-}
+
 namespace GameCore::Map::Territory {
 inline Builder::~Builder() {
     delete m_pkTerritoryFinder;
 }
 }
-namespace GameCore::Map::Territory {
-inline void Builder::Recalculate() {
-    Container::Edit(EditParent()).Reset();
-    Calculate();
-}
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::Territory::Builder & Territory::Builder::Get() {
     return *static_cast<const Territory::Builder*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));

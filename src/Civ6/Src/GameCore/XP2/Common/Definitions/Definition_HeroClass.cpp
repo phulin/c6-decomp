@@ -7,7 +7,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClassCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -117,6 +116,62 @@ void ResolveReferences_HeroClassDiscoveryMinEraReference(::Database::IDatabaseCo
 // Linux XP2 RVA 0x21fec00
 void ResolveReferences_HeroClassUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     HeroClassUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fe800
+void HeroClass::SetCreationProjectType(const char * creationProjectType) {
+    if (creationProjectType) {
+        m_CreationProjectType = creationProjectType;
+        m_CreationProjectTypeHash = GameCore::Utilities::MakeHash(creationProjectType);
+    } else {
+        m_CreationProjectType.Empty();
+        m_CreationProjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fe840
+void HeroClass::SetDescription(const char * description) {
+    if (description) m_Description = description;
+    else m_Description.Empty();
+}
+
+// Linux XP2 RVA 0x21fe960
+void HeroClass::SetHeroClassType(const char * heroClassType) {
+    if (heroClassType) {
+        m_HeroClassType = heroClassType;
+        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
+    } else {
+        m_HeroClassType.Empty();
+        m_HeroClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fe9a0
+void HeroClass::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21fe9c0
+void HeroClass::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21febd0
+const char * HeroClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from HeroClasses";
+}
+
+// Linux XP2 RVA 0x21febe0
+const char * HeroClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ArtifactGreatWorkType, CreationProjectType, Description, DiscoveryMinEraType, "
+           "EpicGreatWorkType, HeroClassType, Name, UnitType FROM HeroClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

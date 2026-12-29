@@ -9,9 +9,7 @@ inline bool Chokepoint::Contains(const GameCore::PlotCoord & test) const {
     return false;
 }
 }
-namespace GameCore::Map::Region {
-inline void Chokepoint::Reset() { Uninitialize(); }
-}
+
 namespace GameCore::Map {
 inline GameCore::IDType Region::Chokepoint::GetID() const {
     return m_id;

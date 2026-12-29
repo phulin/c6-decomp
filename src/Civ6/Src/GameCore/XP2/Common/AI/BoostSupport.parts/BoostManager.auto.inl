@@ -51,13 +51,3 @@ inline const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::T
     return techBoosts.GetCount() != 0 ? techBoosts.At(0) : nullptr;
 }
 }
-namespace GameCore::AI {
-inline AutoVariableString BoostManager::toString() const {
-    AutoVariableString text;
-    text << m_managedBoosts.size();
-    text += " of ";
-    text << m_allowedActiveBoosts;
-    text += " trees managed";
-    return text;
-}
-}

@@ -813,3 +813,46 @@ void ResolveReferences_UnitYieldReference(::Database::IDatabaseConnection1 * db,
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221afb0
+void Unit::SetCostProgressionModel(const char * costProgressionModel) {
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221b2a0
+void Unit::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x221c180
+const char * UnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Units";
+}
+
+// Linux XP2 RVA 0x221c190
+const char * UnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdvisorType, AirSlots, AllowBarbarians, AntiAirCombat, BaseMoves, BaseSightRange, "
+           "Bombard, BuildCharges, CanCapture, CanEarnExperience, CanRetreatWhenCaptured, CanTargetAir, "
+           "CanTrain, Combat, Cost, CostProgressionModel, CostProgressionParam1, Description, DisasterCharges, "
+           "Domain, EnabledByReligion, EvangelizeBelief, ExtractsArtifacts, Flavor, FormationClass, FoundCity, "
+           "FoundReligion, IgnoreMoves, ImmediatelyName, InitialLevel, LaunchInquisition, LeaderType, "
+           "Maintenance, MakeTradeRoute, MandatoryObsoleteCivic, MandatoryObsoleteTech, MustPurchase, Name, "
+           "NumRandomChoices, ObsoleteCivic, ObsoleteTech, ParkCharges, PopulationCost, PrereqCivic, "
+           "PrereqDistrict, PrereqPopulation, PrereqTech, PromotionClass, PseudoYieldType, PurchaseYield, Range,"
+           " RangedCombat, ReligionEvictPercent, ReligiousHealCharges, ReligiousStrength, RequiresInquisition, "
+           "SpreadCharges, Spy, Stackable, StrategicResource, TeamVisibility, TrackReligion, TraitType, "
+           "UnitType, UseMaxMeleeTrainedStrength, WMDCapable, ZoneOfControl FROM Units ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

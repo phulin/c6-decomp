@@ -27,12 +27,3 @@ inline void ActionEvalVector::Uninitialize() {
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-namespace GameCore::AI {
-inline AutoVariableString ActionEvalVector::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("Updated=%i, Actions=", m_isUpdated);
-    text << m_actions;
-    return text;
-}
-}

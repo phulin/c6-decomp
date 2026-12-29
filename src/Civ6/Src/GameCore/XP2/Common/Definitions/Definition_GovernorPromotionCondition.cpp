@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.parts/GovernorPromotionCondition.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.parts/GovernorPromotionConditionCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -54,6 +53,34 @@ GameCore::Definition::GovernorPromotionCondition * GovernorPromotionConditionCol
 // Linux XP2 RVA 0x21fbcc0
 void ResolveReferences_GovernorPromotionConditionEarliestGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionConditionCollection & rows, const GameCore::Definition::EraCollection & targets) {
     GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fbb20
+void GovernorPromotionCondition::SetEarliestGameEra(const char * earliestGameEra) {
+    if (earliestGameEra) m_EarliestGameEra = earliestGameEra;
+    else m_EarliestGameEra.Clear();
+}
+
+// Linux XP2 RVA 0x21fbb80
+void GovernorPromotionCondition::SetGovernorPromotionType(const char * governorPromotionType) {
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
+    } else {
+        m_GovernorPromotionType.Empty();
+        m_GovernorPromotionTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fbca0
+const char * GovernorPromotionConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotionConditions";
+}
+
+// Linux XP2 RVA 0x21fbcb0
+const char * GovernorPromotionConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EarliestGameEra, GovernorPromotionType, HiddenWithoutPrereqs FROM "
+           "GovernorPromotionConditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

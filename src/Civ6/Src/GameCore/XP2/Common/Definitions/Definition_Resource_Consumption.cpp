@@ -101,3 +101,31 @@ void ResolveReferences_Resource_ConsumptionTechnologyReference(::Database::IData
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.parts/Resource_Consumption.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2215ae0
+void Resource_Consumption::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2215c90
+const char * Resource_ConsumptionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Consumption";
+}
+
+// Linux XP2 RVA 0x2215ca0
+const char * Resource_ConsumptionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Accumulate, BaseExtractionRate, CO2perkWh, ImprovedExtractionRate, ObsoleteTech, "
+           "PowerProvided, ResourceType, StockpileCap FROM Resource_Consumption ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

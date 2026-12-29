@@ -29,24 +29,7 @@ inline void GameCore::Definition::AiBuildSpecialization::SetPriorityOffset(int32
 inline void GameCore::Definition::AiBuildSpecialization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void AiBuildSpecialization::SetPrioritizationYield(const char * prioritizationYield) {
-    if (prioritizationYield) {
-        m_PrioritizationYield = prioritizationYield;
-    } else {
-        m_PrioritizationYield.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void AiBuildSpecialization::SetSpecializationType(const char * specializationType) {
-    if (specializationType) {
-        m_SpecializationType = specializationType;
-    } else {
-        m_SpecializationType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void AiBuildSpecialization::SetPriorityReference(const GameCore::Definition::Yield * priorityReference) { m_PriorityReference = priorityReference; }
 }
@@ -55,6 +38,4 @@ inline void AiBuildSpecialization::SetYieldReference(const GameCore::Definition:
 }
 namespace GameCore::Definition {
 inline void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

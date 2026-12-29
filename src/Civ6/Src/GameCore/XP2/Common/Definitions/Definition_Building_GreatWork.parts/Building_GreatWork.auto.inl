@@ -42,30 +42,9 @@ inline int32 GameCore::Definition::Building_GreatWork::GetDatabaseRowId() const 
 inline void GameCore::Definition::Building_GreatWork::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Building_GreatWork::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-    } else {
-        m_BuildingType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building_GreatWork::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    if (greatWorkSlotType) {
-        m_GreatWorkSlotType = greatWorkSlotType;
-        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
-    } else {
-        m_GreatWorkSlotType.Empty();
-        m_GreatWorkSlotTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const GreatWorkObjectTypeReferenceCollection & Building_GreatWork::GetValidObjectTypes() const {

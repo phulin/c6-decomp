@@ -23,18 +23,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands {
-inline GameCore::City::Commands::SetFocus * SetFocus::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_CityFocus.cpp"),
-        17, 51, 0) SetFocus();
-}
-}
-namespace GameCore::City::Commands {
-inline SetFocus::SetFocus() {
-    m_uiCommandTypeHash = Types::SET_FOCUS;
-}
-}
+
 namespace GameCore::City::Commands {
 inline SetFocus::ClassParameters* SetFocus::EditParameters(SharedParameters::Instance* pkParameters) const {
     return static_cast<ClassParameters*>(pkParameters);

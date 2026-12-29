@@ -96,11 +96,7 @@ inline const GameCore::Game::Climate::CO2ByUsageTypeList & ClimateData::GetCO2By
     return m_aCO2ByUsageType.get();
 }
 }
-namespace GameCore::Game::Climate {
-inline bool ClimateData::HaveActiveDrought() const {
-    return m_aActiveDroughts.size() != 0;
-}
-}
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/OneOffID.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
@@ -129,40 +125,7 @@ inline bool ClimateData::IsOneOffRevealed(const GameCore::Game::Climate::OneOff 
     return false;
 }
 }
-namespace GameCore::Game::Climate {
-inline const GameCore::Game::Climate::Drought * ClimateData::GetDroughtByIndex(int iDroughtIndex) const {
-    if (iDroughtIndex < 0 || iDroughtIndex >= static_cast<int>(m_aDroughts.get().size())) return nullptr;
-    return &m_aDroughts.get()[iDroughtIndex];
-}
-}
-namespace GameCore::Game::Climate {
-inline GameCore::DroughtID ClimateData::GetFirstActiveDrought() const {
-    return HaveActiveDrought() ? m_aActiveDroughts[0] : DroughtID();
-}
-}
-namespace GameCore::Game::Climate {
-inline GameCore::DroughtID ClimateData::GetNextActiveDrought(const GameCore::DroughtID kID) const {
-    for (auto it = m_aActiveDroughts.begin(); it != m_aActiveDroughts.end(); ++it) {
-        if (*it == kID) {
-            if (++it != m_aActiveDroughts.end()) return *it;
-            break;
-        }
-    }
-    return DroughtID();
-}
-}
-namespace GameCore::Game::Climate {
-inline bool ClimateData::IsDroughtActive(const GameCore::DroughtID kID) const {
-    const auto* drought = GetDroughtByID(kID);
-    return drought && drought->IsActive();
-}
-}
-namespace GameCore::Game::Climate {
-inline const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByIndex(int iOneOffIndex) const {
-    if (iOneOffIndex < 0 || iOneOffIndex >= static_cast<int>(m_aOneOffs.get().size())) return nullptr;
-    return &m_aOneOffs.get()[iOneOffIndex];
-}
-}
+
 namespace GameCore::Game::Climate {
 inline bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
     if (!IsDroughtActive(kID)) return false;

@@ -11,19 +11,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-namespace GameCore::Game::Capabilities {
-}
-namespace GameCore::Game::Capabilities {
-inline bool Manager::HasInstance() {
-    auto* context = Context::Globals::GetContext();
-    return context && context->GetCapabilities();
-}
-}
-namespace GameCore::Game::Capabilities {
-inline const Manager& Manager::GetInstance() {
-    return Get();
-}
-}
+
 namespace GameCore::Game::Capabilities {
 inline AllowanceTypes Manager::GetAllowance(PlayerTypes player, const char* name) const {
     return name ? GetAllowance(player, Utilities::MakeHash(name)) : AllowanceTypes::None;

@@ -129,4 +129,11 @@ bool Defeat::GetNotificationText(Localization::String& kMessage, Localization::S
     return GetDefaultNotificationText("DEFEAT", kMessage, kSummary);
 }
 
+// Linux XP2 RVA 0x2919280
+Defeat::Defeat(Types::Type eType)
+    : Instance(eType) {}
+
+// Linux XP2 RVA 0x2919350
+Action::Types::Type Defeat::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+
 } // namespace GameCore::Diplomacy::Statement

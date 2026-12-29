@@ -9,12 +9,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-inline void GameCore::Rules::Appeal::Instance::InitializePostLoad() {
-}
-inline void GameCore::Rules::Appeal::Instance::Write(::Serialization::OStream &) {}
-namespace GameCore::Rules::Appeal {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
-}
+
 namespace GameCore::Rules::Appeal {
 inline uint Instance::GetID() const { return 0x997e7b28; }
 }

@@ -335,7 +335,19 @@ int32 IUnitManager::lGetUnit(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Cache::Lua {
 

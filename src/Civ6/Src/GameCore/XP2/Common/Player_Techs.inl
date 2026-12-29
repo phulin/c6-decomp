@@ -93,18 +93,7 @@ inline void Techs::ChangeScienceRateChange(GameCore::FixedPoint xDelta) {
     SetScienceRateChange(GetScienceRateChange() + xDelta);
 }
 }
-namespace GameCore::Player {
-inline void Techs::OnBuildingConstructed(GameCore::City::Instance* city, GameCore::BuildingTypes building,
-                                 int, bool originalConstruction) {
-    if (city->GetOwner() != GetPlayer().GetID() || originalConstruction != true) return;
-    if (GetFreeTechBoostWonderEra() <= 0) return;
-    const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(building));
-    if (!definition || !definition->IsIsWonder() || !definition->IsIsWonder()) return;
-    const auto era = GameCore::Rules::Era::Get().GetEraOfPrereqs(building);
-    if (era == GameCore::EraTypes::NO_ERA) return;
-    GrantRandomBoostsByEra(GetFreeTechBoostWonderEra(), era, era);
-}
-}
+
 namespace GameCore::Player {
 inline const GameCore::Player::Instance & Techs::GetPlayer() const {
     return *m_pPlayer;
@@ -130,12 +119,7 @@ inline int Techs::GetFreeTechBoostWonderEra() const {
     return m_iFreeTechBoostWonderEra.get();
 }
 }
-namespace GameCore::Player {
-inline void Techs::NotifyIfTechChange() const {
-    GameCore::Reporting::Notification::Send(
-        GetPlayer().GetID(), 0x592df4c8u);
-}
-}
+
 namespace GameCore::Player {
 inline int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
     return GetTurnsLeft(eTech, GetScienceYield());

@@ -37,3 +37,17 @@ GameCore::Definition::StartEra_XP2 * StartEra_XP2CollectionBuilder::BuildDefinit
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2218520
+const char * StartEra_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartEras_XP2";
+}
+
+// Linux XP2 RVA 0x2218530
+const char * StartEra_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiploVP, EraType FROM StartEras_XP2 ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

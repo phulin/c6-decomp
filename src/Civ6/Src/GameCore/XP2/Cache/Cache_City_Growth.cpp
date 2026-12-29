@@ -133,7 +133,19 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.inl"
@@ -159,9 +171,14 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -371,10 +388,6 @@ int Growth::GetGrowthThreshold() const {
     return m_kValues.m_kVariants.m_iGrowthThreshold;
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 // Linux XP2 RVA 0x2719af0
 void Growth::Initialize(const GameCore::City::Growth * pkCityGrowth, bool bInitailizeChildObjects) {
     Fill(pkCityGrowth, m_kValues);
@@ -431,28 +444,22 @@ GameCore::FixedPoint Growth::GetFood() const {
     return m_kValues.m_kVariants.m_xFood;
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 int Growth::GetAmenitiesFromCityStates() const {
     return m_kValues.m_kVariants.m_iAmenitiesFromCityStates;
 }
-
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
 
 int Growth::GetAmenitiesFromGreatPeople() const {
     return m_kValues.m_kVariants.m_iAmenitiesFromGreatPeople;
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 int Growth::GetAmenitiesFromReligion() const {
     return m_kValues.m_kVariants.m_iAmenitiesFromReligion;
+}
+
+// Linux XP2 RVA 0x2719ea0
+void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues) {
+    Values scratch;
+    Fill(pkCityGrowth, scratch);
 }
 
 } // namespace GameCore::Cache::City

@@ -82,12 +82,7 @@ inline bool GameCore::AI::Operation::Operation::IsEmergencyOperation() const { r
 inline const GameCore::AI::Operation::OperationDef & GameCore::AI::Operation::Operation::GetOpDef() const { return m_opDefinition.get(); }
 inline int GameCore::AI::Operation::Operation::GetCombatStrength() const { return m_opStrength.get(); }
 inline int GameCore::AI::Operation::Operation::GetTargetStrength() const { return m_targetStrength.get(); }
-namespace GameCore::AI::Operation {
-inline void Operation::InitArchive() {
-    const Player::ComponentID key{m_player ? m_player->GetID() : PlayerTypes::NO_PLAYER, m_controlId.get(), Player::ComponentID::AI_OPERATION};
-    m_syncArchive.SetID(key.GetBits());
-}
-}
+
 namespace GameCore::AI::Operation {
 inline void Operation::ForceReadiness() {
     m_forceReady = true;

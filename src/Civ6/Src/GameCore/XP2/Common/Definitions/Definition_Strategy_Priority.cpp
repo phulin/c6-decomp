@@ -15,3 +15,35 @@ GameCore::Definition::Strategy_Priority * Strategy_PriorityCollectionBuilder::Bu
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219060
+void Strategy_Priority::SetListType(const char * listType) {
+    if (listType) {
+        m_ListType = listType;
+    } else {
+        m_ListType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2219080
+void Strategy_Priority::SetStrategyType(const char * strategyType) {
+    if (strategyType) {
+        m_StrategyType = strategyType;
+    } else {
+        m_StrategyType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2219140
+const char * Strategy_PriorityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Strategy_Priorities";
+}
+
+// Linux XP2 RVA 0x2219150
+const char * Strategy_PriorityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ListType, StrategyType FROM Strategy_Priorities ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

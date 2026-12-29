@@ -261,12 +261,11 @@ enum class DiplomacyConfigurationKeys : uint { GAME_ALLIES_SHARE_VISIBILITY = 12
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
@@ -304,7 +303,7 @@ enum class DiplomacyConfigurationKeys : uint { GAME_ALLIES_SHARE_VISIBILITY = 12
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Diplomacy_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Diplomacy_Shared.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
 
 namespace GameCore::Rules::Diplomacy {
@@ -317,10 +316,6 @@ bool Instance::IsKindOf(uint type) const {
 
 // Linux XP2 RVA 0x2be26a0
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xfc731e25; }
-
-} // namespace GameCore::Rules::Diplomacy
-
-namespace GameCore::Rules::Diplomacy {
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -348,10 +343,6 @@ void Instance::Uninitialize() {
     delete ms_pkInstance;
     ms_pkInstance = nullptr;
 }
-
-} // namespace GameCore::Rules::Diplomacy
-
-namespace GameCore::Rules::Diplomacy {
 
 // Linux XP2 RVA 0x2be2750
 bool Instance::AlliesShareVisibility() {
@@ -429,4 +420,14 @@ int Instance::GetWorldCongressTurnsBetweenSpecialSessions() {
     return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_HALF);
 }
 
+// Linux XP2 RVA 0x2be26b0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 } // namespace GameCore::Rules::Diplomacy
+
+// Linux XP2 RVA 0x2be26f0
+void GameCore::Rules::Diplomacy::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2be2710
+void GameCore::Rules::Diplomacy::Instance::InitializePostLoad() {
+}

@@ -15,24 +15,7 @@ inline void GameCore::Definition::Improvement_ValidAdjacentResource::SetCollecti
 inline uint32 GameCore::Definition::Improvement_ValidAdjacentResource::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void Improvement_ValidAdjacentResource::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_ValidAdjacentResource::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-    } else {
-        m_ResourceType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_ValidAdjacentResource::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 }
@@ -41,6 +24,4 @@ inline void Improvement_ValidAdjacentResource::SetResourceReference(const GameCo
 }
 namespace GameCore::Definition {
 inline void Improvement_ValidAdjacentResource::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

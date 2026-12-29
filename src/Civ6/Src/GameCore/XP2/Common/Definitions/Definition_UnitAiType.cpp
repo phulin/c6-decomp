@@ -31,3 +31,30 @@ UnitAiType * UnitAiTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQue
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiType.parts/UnitAiType.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221c640
+void UnitAiType::SetAiType(const char * aiType) {
+    if (aiType) {
+        m_AiType = aiType;
+        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
+    } else {
+        m_AiType.Empty();
+        m_AiTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221c7d0
+const char * UnitAiTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAiTypes";
+}
+
+// Linux XP2 RVA 0x221c7e0
+const char * UnitAiTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiType, Priority, TypeValue FROM UnitAiTypes ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

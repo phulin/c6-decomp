@@ -113,7 +113,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/DistrictID.auto.inl"
@@ -309,6 +309,60 @@ void Results::Write(::Data::TypedVariantMap& kTo) {
     m_kCombatMembers[MEMBER_ANTI_AIR].Write(*antiAir);
     kTo.SetVariant(0x1d6a8599, antiAir);
     kTo.SetVariant(0x19d2b3f6, 0);
+}
+
+// Linux XP2 RVA 0x28e27b0
+void Member::Clear() {
+    m_ID.Reset();
+    m_iCombatStrength = m_iStrengthModifier = 0;
+    m_bfFlags = 0;
+    m_iDamageFrom = m_iDamageTo = m_iFinalDamageTo = 0;
+    m_iDefenseDamageTo = m_iFinalDefenseDamageTo = 0;
+    m_iMaxHitPoints = m_iMaxDefenseHitPoints = 0;
+    m_eCombatSubType = CombatSubTypes::NO_COMBAT_SUB_TYPE;
+    m_eEra = EraTypes::NO_ERA;
+    m_kLocation.SetInvalid();
+    m_iExperienceChange = 0;
+}
+
+// Linux XP2 RVA 0x28e3120
+void Results::Clear() {
+    m_kTargetLocation.SetInvalid();
+    m_kAltSourceLocation.SetInvalid();
+    m_eCombatType = CombatTypes::NO_COMBAT;
+    m_eDefenseType = DefenseTypes::NO_DEFENSE;
+    m_bAttackerAdvances = m_bDefenderRetaliates = false;
+    m_bDefenderCaptured = m_bLocationPillaged = false;
+    m_eWMDType = WMDTypes::NO_WMD;
+    m_bVisualize = m_bAttackedAdvancedVis = false;
+    m_iWMDStrikeRange = 0;
+    m_eWMDStatus = WMD_NONE;
+    for (int i = 0; i < MEMBER_COUNT; ++i) {
+        m_pUnits[i] = nullptr;
+        m_pDistricts[i] = nullptr;
+        m_kCombatMembers[i].Clear();
+    }
+    m_iDamageMemberCount = 0;
+}
+
+// Linux XP2 RVA 0x28e3290
+void Results::SetDamageMemberCount(int iDamageMemberCount) {
+    m_iDamageMemberCount = iDamageMemberCount > MAX_DAMAGE_MEMBER_COUNT
+        ? MAX_DAMAGE_MEMBER_COUNT : iDamageMemberCount;
+}
+
+// Linux XP2 RVA 0x28e39c0
+const char* Results::GetMemberTypeName(CombatMemberTypes eMemberType) const {
+    const auto* member = GetCombatMember(eMemberType);
+    if (!member || !member->IsValid()) return "Unknown";
+    if (member->IsUnit()) {
+        if (const auto* unit = Unit::CManager::GetUnit(member->GetUnitID()))
+            return Types::GetName(unit->GetType());
+    } else if (member->IsDistrict()) {
+        if (const auto* district = City::CManager::GetDistrict(member->GetDistrictID()))
+            return Types::GetName(district->GetType());
+    }
+    return "Unknown";
 }
 
 } // namespace GameCore::Combat

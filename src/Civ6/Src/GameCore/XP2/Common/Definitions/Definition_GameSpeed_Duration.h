@@ -90,17 +90,7 @@ inline int32 GameCore::Definition::GameSpeed_Duration::GetNumberOfTurnsOnStandar
 inline int32 GameCore::Definition::GameSpeed_Duration::GetNumberOfTurnsScaled() const {
     return m_NumberOfTurnsScaled;
 }
-namespace GameCore::Definition {
-inline void GameSpeed_Duration::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
-    if (gameSpeedScalingType) {
-        m_GameSpeedScalingType = gameSpeedScalingType;
-    } else {
-        m_GameSpeedScalingType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GameSpeed_Duration::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

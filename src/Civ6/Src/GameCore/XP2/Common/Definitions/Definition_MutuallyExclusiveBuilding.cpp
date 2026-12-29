@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveBuilding.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveBuilding.parts/MutuallyExclusiveBuildingCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -64,6 +63,40 @@ void ResolveReferences_MutuallyExclusiveBuildingBuildingReference(::Database::ID
 // Linux XP2 RVA 0x2203610
 void ResolveReferences_MutuallyExclusiveBuildingMutuallyExclusiveBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MutuallyExclusiveBuildingCollection & rows, const GameCore::Definition::BuildingCollection & targets) {
     MutuallyExclusiveBuildingMutuallyExclusiveBuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveBuilding.parts/MutuallyExclusiveBuilding.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2203500
+void MutuallyExclusiveBuilding::SetBuilding(const char * building) {
+    if (building) {
+        m_Building = building;
+    } else {
+        m_Building.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203520
+void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding) {
+    if (mutuallyExclusiveBuilding) {
+        m_MutuallyExclusiveBuilding = mutuallyExclusiveBuilding;
+    } else {
+        m_MutuallyExclusiveBuilding.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22035e0
+const char * MutuallyExclusiveBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MutuallyExclusiveBuildings";
+}
+
+// Linux XP2 RVA 0x22035f0
+const char * MutuallyExclusiveBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, MutuallyExclusiveBuilding FROM MutuallyExclusiveBuildings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

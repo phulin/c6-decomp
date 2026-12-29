@@ -5,7 +5,6 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Tree.inl"
 
 namespace GameCore::Player {
 
@@ -13,9 +12,6 @@ namespace GameCore::Player {
 TreeManagement::TreeManagement()
     : m_maxDepth(0), m_currentDepth(0) {}
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 TreeManagement::~TreeManagement() = default;
 }
 
@@ -36,3 +32,19 @@ IStream& operator>>(IStream& stream, GameCore::Player::TreeManagement& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ba0ad0
+void TreeManagement::CompleteItem(int item) {
+    m_currentDepth = std::max(m_treeDepth[item], m_currentDepth);
+}
+
+// Linux XP2 RVA 0x2ba0af0
+int TreeManagement::GetPercentThroughTree() const {
+    if (!m_maxDepth) return 0;
+    const int scaled = static_cast<int>(static_cast<unsigned int>(m_currentDepth) * 100u);
+    return scaled / m_maxDepth;
+}
+
+} // namespace GameCore::Player

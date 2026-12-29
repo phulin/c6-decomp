@@ -12,7 +12,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividualCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWorkHash.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWorkIndex.inl"
@@ -433,6 +432,65 @@ void ResolveReferences_GreatPersonIndividualGreatPersonClassReference(::Database
 // Linux XP2 RVA 0x21fd430
 void ResolveReferences_GreatPersonIndividualGreatWorkCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & rows, const GameCore::Definition::GreatWorkCollection & targets) {
     GreatPersonIndividualGreatWorkCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividual.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fcbb0
+void GreatPersonIndividual::SetEraType(const char * eraType) {
+    if (eraType) m_EraType = eraType;
+    else m_EraType.Empty();
+}
+
+// Linux XP2 RVA 0x21fcbd0
+void GreatPersonIndividual::SetGender(const char * gender) {
+    if (gender) {
+        m_Gender = gender;
+        m_GenderHash = GameCore::Utilities::MakeHash(gender);
+    } else {
+        m_Gender.Empty();
+        m_GenderHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fcc10
+void GreatPersonIndividual::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) m_GreatPersonClassType = greatPersonClassType;
+    else m_GreatPersonClassType.Empty();
+}
+
+// Linux XP2 RVA 0x21fcc70
+void GreatPersonIndividual::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21fd3b0
+const char * GreatPersonIndividualCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatPersonIndividuals";
+}
+
+// Linux XP2 RVA 0x21fd3c0
+const char * GreatPersonIndividualCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionCharges, ActionEffectTextOverride, ActionEffectTileHighlighting, "
+           "ActionNameTextOverride, ActionRequiresAdjacentBarbarianUnit, ActionRequiresAdjacentMountain, "
+           "ActionRequiresAdjacentOwnedTile, ActionRequiresCityGreatWorkObjectType, "
+           "ActionRequiresCityStateTerritory, ActionRequiresCompletedDistrictType, "
+           "ActionRequiresEnemyMilitaryUnitWithinXTiles, ActionRequiresEnemyTerritory, ActionRequiresGoldCost, "
+           "ActionRequiresIncompleteSpaceRaceProject, ActionRequiresIncompleteWonder, "
+           "ActionRequiresLandMilitaryUnitWithinXTiles, ActionRequiresMilitaryUnitDomain, "
+           "ActionRequiresMissingBuildingType, ActionRequiresNearbyUnitWithTagA, "
+           "ActionRequiresNearbyUnitWithTagB, ActionRequiresNoMilitaryUnit, ActionRequiresNonHostileTerritory, "
+           "ActionRequiresOnOrAdjacentFeatureType, ActionRequiresOnOrAdjacentNaturalWonder, "
+           "ActionRequiresOwnedTile, ActionRequiresPlayerRelicSlot, ActionRequiresSuzerainTerritory, "
+           "ActionRequiresUnitCanGainExperience, ActionRequiresUnitMilitaryFormation, ActionRequiresUnownedTile,"
+           " ActionRequiresVisibleLuxury, AreaHighlightRadius, BirthEffectTextOverride, BirthNameTextOverride, "
+           "EraType, Gender, GreatPersonClassType, GreatPersonIndividualType, Name FROM GreatPersonIndividuals "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.inl"
 
 // Linux XP2 RVA 0x2d2e8c0
 bool GameCore::Definition::Notification::IsVisibleInUI() const {
@@ -111,6 +110,29 @@ GameCore::Definition::Notification * NotificationCollectionBuilder::BuildDefinit
     }
     row->SetIsVisibleInUI(query->GetBool(13));
     return row;
+}
+
+// Linux XP2 RVA 0x2204a10
+void Notification::SetNotificationType(const char * notificationType) {
+    if (notificationType) {
+        m_NotificationType = notificationType;
+        m_NotificationTypeHash = GameCore::Utilities::MakeHash(notificationType);
+    } else {
+        m_NotificationType.Empty();
+        m_NotificationTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2204e60
+const char * NotificationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Notifications";
+}
+
+// Linux XP2 RVA 0x2204e70
+const char * NotificationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AutoActivate, AutoNotify, ExpiresEndOfNextTurn, ExpiresEndOfTurn, GroupType, Icon, "
+           "Message, NotificationType, SeverityType, ShowIconSinglePlayer, SubType, Summary, VisibleInUI FROM "
+           "Notifications ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

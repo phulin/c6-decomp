@@ -113,10 +113,9 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -140,7 +139,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RepairRoute.parts/RepairRoute.auto.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -163,6 +161,23 @@ void RepairRoute::Start(Unit::Instance * pkUnit, const Node & kNode, StartData &
         kCallerData.bAction = true;
     }
     kCallerData.bDelete = true;
+}
+
+// Linux XP2 RVA 0x2daa890
+RepairRoute * RepairRoute::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RepairRoute.cpp"),
+        24, 51, 0) RepairRoute();
+}
+
+// Linux XP2 RVA 0x2daa8d0
+UnitOperationTypes RepairRoute::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2daa900
+RepairRoute::RepairRoute() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations

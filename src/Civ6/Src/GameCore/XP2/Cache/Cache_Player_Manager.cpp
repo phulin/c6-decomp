@@ -83,10 +83,6 @@ void Manager::Uninitialize() {
     m_bIsInitialized = false;
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27e3cd0
 void Manager::InitializeLists() {
     UpdateLists();
@@ -109,10 +105,6 @@ bool Manager::IsMajor(GameCore::PlayerTypes ePlayer) const {
     if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsMajor();
     return false;
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e4120
 void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerInitializationEntry & kEventData, bool bUpdateChildObjects) {
@@ -142,10 +134,6 @@ void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEn
     UpdateLists();
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27e3e30
 void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
     m_eLocalPlayer = pkManager->GetLocalPlayer();
@@ -156,10 +144,6 @@ void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateCh
     }
     UpdateLists();
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e39b0
 void Manager::Initialize(const GameCore::Player::Manager * pkManager, bool bInitializeChildObjects) {
@@ -216,6 +200,21 @@ void Manager::UpdateLists() {
             m_aWasEverAliveMajorCivIDs.push_back(ePlayer);
         }
     }
+}
+
+// Linux XP2 RVA 0x27e3d80
+void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache::Player::Instance * pkInstance) {
+    if (ePlayer == PlayerTypes::NO_PLAYER || !pkInstance) return;
+    const int iIndex = m_aIDToIndex[static_cast<unsigned int>(ePlayer)];
+    if (iIndex >= 0) {
+        m_aIndexToPlayer[iIndex] = nullptr;
+        m_aAllocatedPlayers[iIndex].reset();
+    } else {
+        delete pkInstance;
+    }
+    m_aIDToPlayer[static_cast<int>(ePlayer)] = nullptr;
+    m_aIDToIndex[static_cast<unsigned int>(ePlayer)] = -1;
+    m_aIDToID[static_cast<unsigned int>(ePlayer)] = PlayerTypes::NO_PLAYER;
 }
 
 } // namespace GameCore::Cache::Player

@@ -8,7 +8,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.parts/BarbarianTribeNameCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -125,6 +124,47 @@ void ResolveReferences_BarbarianTribeNameAttackCollection(::Database::IDatabaseC
 // Linux XP2 RVA 0x21ea620
 void ResolveReferences_BarbarianTribeNameTribeTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribeNameCollection & rows, const GameCore::Definition::BarbarianTribeCollection & targets) {
     BarbarianTribeNameTribeTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.parts/BarbarianTribeName.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ea230
+void BarbarianTribeName::SetTribeDisplayName(const char * tribeDisplayName) {
+    if (tribeDisplayName) m_TribeDisplayName = tribeDisplayName;
+    else m_TribeDisplayName.Empty();
+}
+
+// Linux XP2 RVA 0x21ea250
+void BarbarianTribeName::SetTribeNameType(const char * tribeNameType) {
+    if (tribeNameType) {
+        m_TribeNameType = tribeNameType;
+        m_TribeNameTypeHash = GameCore::Utilities::MakeHash(tribeNameType);
+    } else {
+        m_TribeNameType.Empty();
+        m_TribeNameTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ea290
+void BarbarianTribeName::SetTribeType(const char * tribeType) {
+    if (tribeType) m_TribeType = tribeType;
+    else m_TribeType.Empty();
+}
+
+// Linux XP2 RVA 0x21ea5f0
+const char * BarbarianTribeNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribeNames";
+}
+
+// Linux XP2 RVA 0x21ea600
+const char * BarbarianTribeNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, NumMilitary, NumScouts, PercentRangedUnits, RaidingBehaviorTree, RaidingBoldness, "
+           "ScoutingBehaviorTree, TribeDisplayName, TribeNameType, TribeType, TurnsToWarriorSpawn FROM "
+           "BarbarianTribeNames ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

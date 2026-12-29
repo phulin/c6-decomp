@@ -143,7 +143,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -172,7 +172,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Upgrade.parts/Upgrade.auto.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -255,6 +254,28 @@ void Upgrade::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
 
     kCallerData.bDelete = true;
     kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2db8de0
+Upgrade * Upgrade::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Upgrade.cpp"),
+        35, 51, 0) Upgrade();
+}
+
+// Linux XP2 RVA 0x2db8e20
+UnitOperationTypes Upgrade::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2db8e50
+Upgrade::Upgrade() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2db9360
+Request Upgrade::MakeRequest() {
+    return Request(GetOperationType());
 }
 
 } // namespace GameCore::Unit::Operations

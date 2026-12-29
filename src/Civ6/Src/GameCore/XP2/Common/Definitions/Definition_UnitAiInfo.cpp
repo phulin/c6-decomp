@@ -44,3 +44,37 @@ void ResolveReferences_UnitAiInfoUnitAiTypeReference(::Database::IDatabaseConnec
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221c520
+void UnitAiInfo::SetAiType(const char * aiType) {
+    if (aiType) {
+        m_AiType = aiType;
+        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
+    } else {
+        m_AiType.Empty();
+        m_AiTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221c560
+void UnitAiInfo::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221c620
+const char * UnitAiInfoCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAiInfos";
+}
+
+// Linux XP2 RVA 0x221c630
+const char * UnitAiInfoCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiType, UnitType FROM UnitAiInfos ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

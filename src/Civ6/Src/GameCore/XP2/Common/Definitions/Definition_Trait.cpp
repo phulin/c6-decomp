@@ -80,3 +80,30 @@ void ResolveReferences_TraitModifierCollection(::Database::IDatabaseConnection1 
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.parts/Trait.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221a200
+void Trait::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+        m_TraitTypeHash = GameCore::Utilities::MakeHash(traitType);
+    } else {
+        m_TraitType.Empty();
+        m_TraitTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a360
+const char * TraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Traits";
+}
+
+// Linux XP2 RVA 0x221a370
+const char * TraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, InternalOnly, Name, TraitType FROM Traits ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

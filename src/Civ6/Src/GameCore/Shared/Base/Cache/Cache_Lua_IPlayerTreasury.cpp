@@ -57,15 +57,14 @@ void IPlayerTreasury::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "CanAfford");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a9580
 int32 IPlayerTreasury::lCanAfford(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushboolean(L, instance->CanAfford(lua_tointeger(L, 2), GameCore::Cache::Lua::Utility::GetTypeHash(L, 3), static_cast<GameCore::MilitaryFormationTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : 0))));
     return 1;
 }
+
+// Linux XP2 RVA 0x27a9370
+void IPlayerTreasury::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

@@ -44,42 +44,7 @@ inline int32 GameCore::Definition::SecretSociety::GetDiscoverAtCityStateBaseChan
 inline int32 GameCore::Definition::SecretSociety::GetDiscoverAtGoodyHutBaseChance() const {
     return m_DiscoverAtGoodyHutBaseChance;
 }
-namespace GameCore::Definition {
-inline void SecretSociety::SetDescription(const char * description) {
-    if (description) m_Description = description;
-    else m_Description.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void SecretSociety::SetDiscoveryText(const char * discoveryText) {
-    if (discoveryText) m_DiscoveryText = discoveryText;
-    else m_DiscoveryText.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void SecretSociety::SetIconString(const char * iconString) {
-    if (iconString) m_IconString = iconString;
-    else m_IconString.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void SecretSociety::SetMembershipText(const char * membershipText) {
-    if (membershipText) m_MembershipText = membershipText;
-    else m_MembershipText.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void SecretSociety::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void SecretSociety::SetSmallIcon(const char * smallIcon) {
-    if (smallIcon) m_SmallIcon = smallIcon;
-    else m_SmallIcon.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void SecretSociety::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -100,6 +65,4 @@ inline const char * SecretSociety::GetName() const {
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() const { return m_GovernorReference; }
-}
-namespace GameCore::Definition {
 }

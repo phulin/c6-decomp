@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidFeature.parts/Improvement_ValidFeature.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidFeature.parts/Improvement_ValidFeatureCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -113,6 +112,35 @@ void ResolveReferences_Improvement_ValidFeaturePrereqCivicReference(::Database::
 // Linux XP2 RVA 0x2200b30
 void ResolveReferences_Improvement_ValidFeaturePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidFeatureCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
     Improvement_ValidFeaturePrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22008d0
+void Improvement_ValidFeature::SetFeatureType(const char * featureType) {
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22008f0
+void Improvement_ValidFeature::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2200af0
+const char * Improvement_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidFeatures";
+}
+
+// Linux XP2 RVA 0x2200b00
+const char * Improvement_ValidFeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, ImprovementType, PrereqCivic, PrereqTech FROM Improvement_ValidFeatures "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

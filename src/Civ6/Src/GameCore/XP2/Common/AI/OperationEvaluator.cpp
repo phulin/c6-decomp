@@ -77,7 +77,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -186,10 +186,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.parts/Military.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/Operation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTarget.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/Targets.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitProduction.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.parts/VictoryStrategy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
@@ -217,14 +216,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.parts/RandomEvents.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Eruption.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/IVolcano.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Ice.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -282,10 +280,6 @@ OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player
 void OperationEvaluator::ShutdownGame() {
     ms_kVariantManager.Clear();
 }
-
-} // namespace GameCore::AI::Operation
-
-namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x216ff40
 void OperationEvaluator::Execute(uint32 threadId) {
@@ -602,10 +596,6 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
     return location.IsValid() || m_operation->TargetType == GameCore::AI::TARGET_SCRIPT_SUPPLIED;
 }
 
-} // namespace GameCore::AI::Operation
-
-namespace GameCore::AI::Operation {
-
 // Linux XP2 RVA 0x216fee0
 void OperationEvaluator::Initialize(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy) {
     m_operation = &op;
@@ -633,3 +623,18 @@ GameCore::PlayerTypes OperationEvaluator::GetEnemy() const {
 namespace GameCore::AI::Operation {
 OperationEvaluator::~OperationEvaluator() = default;
 }
+
+// Linux XP2 RVA 0x216fde0
+void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
+}
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x216fec0
+void OperationEvaluator::Reset() {
+    m_operation = nullptr;
+    m_enemy = nullptr;
+    m_operationBackupId = UINT32_MAX;
+}
+
+} // namespace GameCore::AI::Operation

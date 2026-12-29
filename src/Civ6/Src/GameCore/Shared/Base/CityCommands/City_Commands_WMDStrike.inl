@@ -39,18 +39,7 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::City::Commands {
-inline GameCore::City::Commands::WMDStrike * WMDStrike::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_WMDStrike.cpp"),
-        35, 51, 0) WMDStrike();
-}
-}
-namespace GameCore::City::Commands {
-inline WMDStrike::WMDStrike() {
-    m_uiCommandTypeHash = Types::WMD_STRIKE;
-}
-}
+
 namespace GameCore::City::Commands {
 inline WMDStrike::ClassParameters* WMDStrike::EditParameters(SharedParameters::Instance* pkParameters) const {
     return static_cast<ClassParameters*>(pkParameters);

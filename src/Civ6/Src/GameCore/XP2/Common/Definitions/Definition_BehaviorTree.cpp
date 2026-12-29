@@ -5,7 +5,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BehaviorTree.parts/BehaviorTree.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BehaviorTree.parts/BehaviorTreeCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TriggeredBehaviorTree.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TriggeredBehaviorTree.parts/TriggeredBehaviorTree.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
@@ -46,6 +45,27 @@ GameCore::Definition::BehaviorTree * BehaviorTreeCollectionBuilder::BuildDefinit
 // Linux XP2 RVA 0x21eafd0
 void ResolveReferences_BehaviorTreeTriggerCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::BehaviorTreeCollection & rows, const GameCore::Definition::TriggeredBehaviorTreeCollection & targets) {
     BehaviorTreeTriggerCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21eaef0
+void BehaviorTree::SetTreeName(const char * treeName) {
+    if (treeName) {
+        m_TreeName = treeName;
+        m_TreeNameHash = GameCore::Utilities::MakeHash(treeName);
+    } else {
+        m_TreeName.Empty();
+        m_TreeNameHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eafb0
+const char * BehaviorTreeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BehaviorTrees";
+}
+
+// Linux XP2 RVA 0x21eafc0
+const char * BehaviorTreeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TreeName FROM BehaviorTrees ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

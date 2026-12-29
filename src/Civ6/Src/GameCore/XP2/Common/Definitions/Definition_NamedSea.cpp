@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedSea.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedSea.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -51,6 +50,36 @@ GameCore::Definition::NamedSea * NamedSeaCollectionBuilder::BuildDefinition(::Da
 // Linux XP2 RVA 0x2204400
 void ResolveReferences_NamedSeaSeaCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedSeaCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
     NamedSeaSeaCivilizationsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22042d0
+void NamedSea::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22042f0
+void NamedSea::SetNamedSeaType(const char * namedSeaType) {
+    if (namedSeaType) {
+        m_NamedSeaType = namedSeaType;
+        m_NamedSeaTypeHash = GameCore::Utilities::MakeHash(namedSeaType);
+    } else {
+        m_NamedSeaType.Empty();
+        m_NamedSeaTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22043e0
+const char * NamedSeaCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedSeas";
+}
+
+// Linux XP2 RVA 0x22043f0
+const char * NamedSeaCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedSeaType FROM NamedSeas ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -226,7 +226,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
@@ -235,13 +238,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.parts/ArchaeologicalRecord.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/Instance.auto.inl"
@@ -265,7 +267,37 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Request.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyZombify.parts/SpyZombify.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "Reconstruction/inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_UnitOperations.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
@@ -283,10 +315,6 @@ MoveTo::MoveTo()
 {
     m_uiOperationTypeHash = GetOperationHash();
 }
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da4310
 void MoveTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData &) {
@@ -495,6 +523,18 @@ SharedParameters::InstanceRef MoveTo::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveTo.cpp"),
         374, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2da4270
+GameCore::Unit::Operations::MoveTo * MoveTo::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveTo.cpp"),
+        27, 51, 0) MoveTo();
+}
+
+// Linux XP2 RVA 0x2da42b0
+UnitOperationTypes MoveTo::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
 } // namespace GameCore::Unit::Operations

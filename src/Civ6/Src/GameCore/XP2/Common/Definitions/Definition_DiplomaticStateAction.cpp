@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateAction.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateAction.parts/DiplomaticStateActionCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -82,6 +81,17 @@ void ResolveReferences_DiplomaticStateActionDiplomaticActionReference(::Database
 // Linux XP2 RVA 0x21f37a0
 void ResolveReferences_DiplomaticStateActionTransitionStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateActionCollection & rows, const GameCore::Definition::DiplomaticStateCollection & targets) {
     DiplomaticStateActionTransitionStateReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f3770
+const char * DiplomaticStateActionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStateActions";
+}
+
+// Linux XP2 RVA 0x21f3780
+const char * DiplomaticStateActionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiAllowed, Cost, DiplomaticActionType, StateType, TeamOnly, TransitionToState, Worth "
+           "FROM DiplomaticStateActions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

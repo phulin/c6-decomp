@@ -44,4 +44,23 @@ void * UnitGreatPerson::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
+// Linux XP2 RVA 0x2c94120
+UnitGreatPerson::UnitGreatPerson(GameCore::Unit::GreatPerson * pkGreatPerson)
+    : m_pkGreatPerson(pkGreatPerson), m_uiRefCount(1) {}
+
+// Linux XP2 RVA 0x2c94160
+void * UnitGreatPerson::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IUnitGreatPerson1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IUnitGreatPerson1*>(this);
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c941c0
+void UnitGreatPerson::Destroy() {
+    DecrementReference();
+}
+
 } // namespace GameCore::Exports

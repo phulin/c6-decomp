@@ -31,18 +31,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands {
-inline GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_ManageCitizen.cpp"),
-        25, 51, 0) ManageCitizen();
-}
-}
-namespace GameCore::City::Commands {
-inline ManageCitizen::ManageCitizen() {
-    m_uiCommandTypeHash = Types::MANAGE;
-}
-}
+
 namespace GameCore::City::Commands {
 inline ManageCitizen::ClassParameters* ManageCitizen::EditParameters(SharedParameters::Instance* pkParameters) const {
     return static_cast<ClassParameters*>(pkParameters);
@@ -51,15 +40,5 @@ inline ManageCitizen::ClassParameters* ManageCitizen::EditParameters(SharedParam
 namespace GameCore::City::Commands {
 inline const ManageCitizen::ClassParameters* ManageCitizen::GetParameters(const SharedParameters::Instance* pkParameters) const {
     return static_cast<const ClassParameters*>(pkParameters);
-}
-}
-namespace GameCore::City::Commands {
-inline bool ManageCitizen::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
-    const auto* handler = static_cast<const ManageCitizen*>(Manager::Get().GetHandlerFromHash(Types::MANAGE));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
-    return true;
 }
 }

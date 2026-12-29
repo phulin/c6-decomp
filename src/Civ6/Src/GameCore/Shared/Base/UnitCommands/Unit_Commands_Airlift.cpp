@@ -261,7 +261,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
@@ -269,11 +272,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -490,6 +492,31 @@ void Airlift::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
     pkUnit->EditFormation()->FinishMoves();
     BaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d7d310
+Airlift* Airlift::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Airlift.cpp"),
+        38, 51, 0) Airlift();
+}
+
+// Linux XP2 RVA 0x2d7d350
+GameCore::UnitCommandTypes Airlift::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::AIRLIFT);
+}
+
+// Linux XP2 RVA 0x2d7d370
+Airlift::Airlift() {
+    m_uiCommandTypeHash = Types::AIRLIFT;
+}
+
+// Linux XP2 RVA 0x2d7de10
+bool Airlift::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::AIRLIFT);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
 }
 
 } // namespace GameCore::Unit::Commands

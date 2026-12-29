@@ -74,30 +74,7 @@ inline int32 GameCore::Definition::Adjacency_YieldChange::GetTilesRequired() con
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Adjacency_YieldChange::GetYieldTypeReference() const { return m_YieldTypeReference; }
 }
-namespace GameCore::Definition {
-inline void Adjacency_YieldChange::SetAdjacentResourceClass(const char * adjacentResourceClass) {
-    if (adjacentResourceClass) m_AdjacentResourceClass = adjacentResourceClass;
-    else m_AdjacentResourceClass.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Adjacency_YieldChange::SetDescription(const char * description) {
-    if (description) m_Description = description;
-    else m_Description.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Adjacency_YieldChange::SetID(const char * iD) {
-    if (iD) m_ID = iD;
-    else m_ID.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Adjacency_YieldChange::SetYieldType(const char * yieldType) {
-    if (yieldType) m_YieldType = yieldType;
-    else m_YieldType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Adjacency_YieldChange::SetDistrictReference(const GameCore::Definition::District * districtReference) {
     m_DistrictReference = districtReference;
@@ -159,6 +136,4 @@ inline const GameCore::Definition::Technology * Adjacency_YieldChange::GetObsole
 }
 namespace GameCore::Definition {
 inline const char * Adjacency_YieldChange::GetID() const { return m_ID.c_str(); }
-}
-namespace GameCore::Definition {
 }

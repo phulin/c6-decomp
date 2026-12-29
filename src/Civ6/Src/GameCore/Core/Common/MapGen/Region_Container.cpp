@@ -135,10 +135,10 @@ IStream& operator>>(IStream& stream, GameCore::Map::Region::Container& value) {
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.parts/RegionSplitter.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/Instance.auto.inl"
@@ -274,3 +274,38 @@ template Serialization::IStream& Serialization::operator>><GameCore::PlotCoord, 
 template Serialization::OStream& Serialization::operator<< <unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >(Serialization::OStream&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> > const&);
 // Linux XP2 RVA 0x2d03020
 template Serialization::IStream& Serialization::operator>><unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >(Serialization::IStream&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >&);
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d09910
+void Region::Container::Initialize() {
+    m_regions.Reserve(16);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d09a50
+int Container::GetCountOfSize(int iPlotCount, bool bSkipCheckpoints) const {
+    int count = 0;
+    for (auto region : m_regions)
+        if (region.GetPlotCount() >= iPlotCount) ++count;
+    return count;
+}
+
+} // namespace GameCore::Map::Region
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d09b60
+void Region::Container::Remove(int id) {
+    m_regions.Remove(id);
+}
+
+// Linux XP2 RVA 0x2d09bc0
+void Region::Container::RemoveChokepoint(int id) {
+    m_chokepoints.Remove(id);
+}
+
+} // namespace GameCore::Map

@@ -56,18 +56,10 @@ void ICityDistricts::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetDistrictPillaged");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ca49e0
 int32 ICityDistricts::lGetDistrict(lua_State * L) {
     return lGetDistrictByType(L);
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca4ad0
 int32 ICityDistricts::lGetDistrictByID(lua_State * L) {
@@ -82,10 +74,6 @@ int32 ICityDistricts::lGetDistrictByIndex(lua_State * L) {
     GameCore::Lua::IDistrict::Push(L, instance->EditDistrictByIndex(lua_tointeger(L, 2)));
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca4b20
 int32 ICityDistricts::lGetDistrictAtLocation(lua_State * L) {
@@ -152,5 +140,8 @@ int32 ICityDistricts::lSetDistrictPillaged(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2ca4c90
+void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

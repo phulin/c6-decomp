@@ -24,21 +24,9 @@ inline void GameCore::Definition::Project_XP1::SetCollectionIndex(uint32 index) 
 inline bool GameCore::Definition::Project_XP1::IsUnlocksFromEffect() const {
     return m_UnlocksFromEffect;
 }
-namespace GameCore::Definition {
-inline void Project_XP1::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
-    } else {
-        m_ProjectType.Empty();
-        m_ProjectTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Project_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

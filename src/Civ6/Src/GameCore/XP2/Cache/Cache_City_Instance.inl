@@ -190,18 +190,7 @@ inline char * Instance::GetName() const {
     return const_cast<char*>(m_kValues.m_kVariants.m_szName.c_str());
 }
 }
-namespace GameCore::Cache::City {
-inline const GameCore::City::Instance::BuildingYields * Instance::GetBuildingYields(uint uiBuildingType) const {
-    if (const GameCore::Definition::Building * pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(uiBuildingType)) {
-        const auto eBuilding = static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
-        for (const auto& yields : m_kValues.m_aCityBuildingYields) {
-            if (yields.m_eBuildingType == eBuilding) return &yields;
-            if (yields.m_eBuildingType > eBuilding) return nullptr;
-        }
-    }
-    return nullptr;
-}
-}
+
 namespace GameCore::Cache::City {
 inline GameCore::Cache::City::CulturalIdentity & Instance::EditCulturalIdentity() {
     return m_kCulturalIdentity;

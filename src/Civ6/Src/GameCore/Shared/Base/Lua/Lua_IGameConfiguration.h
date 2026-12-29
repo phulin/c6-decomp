@@ -59,20 +59,3 @@ protected:
 namespace GameCore::Lua {
 inline const char * IGameConfiguration::GetInstanceName() { return "GameConfiguration"; }
 }
-namespace GameCore::Lua {
-inline int32 IGameConfiguration::lIsHotseat(lua_State* L) {
-    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsHotseat());
-    return 1;
-}
-}
-namespace GameCore::Lua {
-inline int32 IGameConfiguration::lIsLAN(lua_State* L) {
-    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsLAN());
-    return 1;
-}
-}
-namespace GameCore::Lua {
-inline Configuration::Game::Instance* IGameConfiguration::GetInstance(lua_State*, int) {
-    return const_cast<Configuration::Game::Instance*>(&Context::Globals::GetContext()->GetConfiguration());
-}
-}

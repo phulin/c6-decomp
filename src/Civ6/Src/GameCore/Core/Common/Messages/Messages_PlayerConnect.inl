@@ -43,14 +43,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
-namespace GameCore::Messages {
-inline void PlayerConnectionChange::TriggerAIUpdate() const {
-    if (GameCore::Game::Processor::IsNewTurn()) {
-        return;
-    }
-    GameCore::Game::GetInstance().Update();
-}
-}
+
 namespace GameCore::Messages {
 inline const char * PlayerConnectionChange::GetInstanceName() { return ms_szIntanceName; }
 }

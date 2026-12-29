@@ -82,7 +82,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.parts/DiplomacyBlackboard.auto.inl"
@@ -195,7 +195,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.parts/Instance.auto.inl"
@@ -670,10 +670,6 @@ void DiplomacyBlackboard::Set<bool>(uint32 id, uint32 tag, int index, bool & val
     m_boolArrays[secondId][static_cast<size_t>(index)] = newValue;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 // Linux XP2 RVA 0x2adb730
 void DiplomacyBlackboard::Uninitialize() {
     m_diplomaticModifiers.clear();
@@ -850,3 +846,35 @@ template Serialization::IStream& Serialization::operator>><GameCore::Emergency::
 template Serialization::OStream& Serialization::operator<< <unsigned short>(Serialization::OStream&, eastl::vector<unsigned short, eastl::allocator> const&);
 // Linux XP2 RVA 0x2a42b40
 template Serialization::IStream& Serialization::operator>><unsigned short>(Serialization::IStream&, eastl::vector<unsigned short, eastl::allocator>&);
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2adae60
+AutoVariableString DiplomaticModifierTracker::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("%s %s active, %3.2f current",
+        m_modifierName.c_str(), (m_isActive ? "is" : "not"), m_currentValue.AsFloat());
+    return text;
+}
+
+// Linux XP2 RVA 0x2adb2f0
+void DiplomaticModifierTracker::Activate() {
+    if (m_isActive) return;
+    m_isActive = true;
+    m_accumulationTurnCount = 0;
+    if (m_initialValue > FixedPoint(0))
+        m_currentValue = m_currentValue > m_initialValue ? m_currentValue : m_initialValue;
+    else if (m_initialValue < FixedPoint(0))
+        m_currentValue = m_currentValue < m_initialValue ? m_currentValue : m_initialValue;
+}
+
+// Linux XP2 RVA 0x2adb390
+void DiplomaticModifierTracker::Deactivate() {
+    if (!m_isActive) return;
+    m_isActive = false;
+    m_accumulationTurnCount = 0;
+    if (m_cooldownTurns <= 0) m_currentValue = 0;
+}
+
+} // namespace GameCore::Player

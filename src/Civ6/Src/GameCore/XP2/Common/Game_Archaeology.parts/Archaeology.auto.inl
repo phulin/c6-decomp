@@ -55,28 +55,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
-inline void GameCore::Game::Archaeology::DoTurn() {
-}
+
 namespace GameCore::Game {
 inline int Archaeology::GetPlayerCount(GameCore::PlayerTypes ePlayer) {
     return m_aPlayerCounts[static_cast<uint>(ePlayer)];
-}
-}
-namespace GameCore::Game {
-inline bool Archaeology::CreateCustomAntiquitySite(GameCore::Game::ArtifactType eArtifactType,
-                                            GameCore::PlayerTypes eActingPlayer,
-                                            const GameCore::PlotCoord & kLocation) {
-    if (eArtifactType == GameCore::Game::ArtifactType::NO_TYPE ||
-        eActingPlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
-    GameCore::Map::Instance * map = Context::Globals::EditMap();
-    GameCore::Map::Plot::Instance * plot = map->EditPlot(kLocation);
-    if (!plot) return false;
-    const GameCore::ResourceTypes resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(
-        GameCore::Utilities::MakeHash(plot->IsWater() ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE")));
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
-    const GameCore::EraTypes era = Context::Globals::GetPlayer(eActingPlayer).GetEras().GetEra();
-    WriteRecord(eArtifactType, kLocation, eActingPlayer, era);
-    map->GetResourceBuilder().SetResourceType(plot, resource, 1);
-    return true;
 }
 }

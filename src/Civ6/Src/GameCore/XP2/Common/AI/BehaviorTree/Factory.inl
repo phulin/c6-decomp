@@ -23,16 +23,7 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-namespace GameCore::AI::BehaviorTree {
-inline Factory & Factory::Edit() {
-    return *static_cast<Factory *>(
-        GameCore::Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::AI::BehaviorTree {
-inline Factory::Factory() : m_protoypeBehaviorTrees(nullptr) {
-}
-}
+
 namespace GameCore::AI::BehaviorTree {
 inline Factory::~Factory() = default;
 }

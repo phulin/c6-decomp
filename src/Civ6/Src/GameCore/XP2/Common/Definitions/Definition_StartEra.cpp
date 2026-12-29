@@ -51,14 +51,128 @@
 #include "Civ6/Src/GameCore/Shared/GameSummary_Repository.parts/GameSummaryRepository.inl"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
 #include "CivTech/Libs/Types/Types_List.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorAnalysis.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorPromotionAnalysis.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/Homeland.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.parts/UnitPromotion.inl"
+#include "Reconstruction/inc/c6elems.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorSize.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceCoordinates.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceComponentID.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitSettlement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitEvangelize.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BuildCharges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategicRegions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandUnit.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetListAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetsIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Reconstruction/src/GameCore/InvalidID.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/BombardParameters.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/FormationAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PlunderTradeRoute.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
+#include "Civ6/Src/GameCore/Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveHeresy.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RestRepair.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate2.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.parts/MoveList.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.parts/TacticalAiControlCallbacks.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/CampLocation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.auto.inl"
@@ -67,7 +181,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.inl"
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/InternedString.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Scripting_Manager.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -130,6 +243,38 @@ StartEra * StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 
 // Linux XP2 RVA 0x2211b30
 void ResolveReferences_StartEraEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartEraCollection & rows, const GameCore::Definition::EraCollection & targets) {
     StartEraEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.parts/StartEra.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22180c0
+void StartEra::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22183c0
+const char * StartEraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartEras";
+}
+
+// Linux XP2 RVA 0x22183d0
+const char * StartEraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictProductionRate, EraType, Faith, FirstTurnCivicChange, Gold, GrowthRate, "
+           "IgnoreGoodyHutTurn, ObsoleteReligion, ProductionRate, StartingAmenitiesCapital, "
+           "StartingAmenitiesOtherCities, StartingHousingCapital, StartingHousingOtherCities, "
+           "StartingMeleeStrengthMajor, StartingMeleeStrengthMinor, StartingPopulationCapital, "
+           "StartingPopulationOtherCities, StartingRangedStrengthMajor, StartingRangedStrengthMinor, Tiles, Year"
+           " FROM StartEras ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

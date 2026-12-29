@@ -103,4 +103,7 @@ int32 ICityGold::lIsUnitFaithPurchaseEnabled(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x277ac50
+void ICityGold::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

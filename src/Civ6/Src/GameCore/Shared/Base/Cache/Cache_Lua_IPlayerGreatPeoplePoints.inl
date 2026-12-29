@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerGreatPeoplePoints::GetTypeName() { return "CachePlayerGreatPeoplePoints"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerGreatPeoplePoints::lGetPointsPerTurn(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::GreatPeoplePoints::GetPointsPerTurn);

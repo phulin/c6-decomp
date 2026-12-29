@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor_XP2.parts/Governor_XP2.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor_XP2.parts/Governor_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -20,6 +19,27 @@ GameCore::Definition::Governor_XP2 * Governor_XP2CollectionBuilder::BuildDefinit
     row->SetIsAssignToMajor(query->GetBool(1));
     row->SetGovernorType(query->GetText(2));
     return row;
+}
+
+// Linux XP2 RVA 0x21fc100
+void Governor_XP2::SetGovernorType(const char * governorType) {
+    if (governorType) {
+        m_GovernorType = governorType;
+        m_GovernorTypeHash = GameCore::Utilities::MakeHash(governorType);
+    } else {
+        m_GovernorType.Empty();
+        m_GovernorTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fc1e0
+const char * Governor_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Governors_XP2";
+}
+
+// Linux XP2 RVA 0x21fc1f0
+const char * Governor_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AssignToMajor, GovernorType FROM Governors_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

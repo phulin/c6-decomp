@@ -42,17 +42,7 @@ inline const char * Project_XP2::GetCreateBuilding() const {
     return m_CreateBuilding.IsValid() ? m_CreateBuilding.Get().c_str() : nullptr;
 }
 }
-namespace GameCore::Definition {
-inline void Project_XP2::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
-    } else {
-        m_ProjectType.Empty();
-        m_ProjectTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Project_XP2::SetCreateBuildingReference(const GameCore::Definition::Building * createBuildingReference) { m_CreateBuildingReference = createBuildingReference; }
 }
@@ -66,8 +56,6 @@ inline void Project_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) 
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Project_XP2::GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> Project_XP2::IsFullyPoweredWhileActive() const {

@@ -22,9 +22,7 @@ inline void Instance::SetAiState(const AI::AiStateInformation& info) { m_xAiStat
 namespace GameCore::Diplomacy::Action {
 inline bool Instance::ShowUI() const { return (m_uiOptionFlags & 1u) == 0; }
 }
-namespace GameCore::Diplomacy::Action {
-inline void Instance::Process() {}
-}
+
 namespace GameCore::Diplomacy::Action {
 inline Instance::Instance()
     : m_eType(Types::Type::NO_DIPLOMACY_ACTION_TYPE), m_eSubType(~0u),

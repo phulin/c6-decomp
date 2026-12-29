@@ -33,23 +33,7 @@
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline void SpyTravelNewCity::Register() {
-    Manager::Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Operations {
-inline SpyTravelNewCity * SpyTravelNewCity::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyTravelNewCity.cpp"),
-        36, 51, 0) SpyTravelNewCity();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes SpyTravelNewCity::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline SpyTravelNewCity::ClassParameters * SpyTravelNewCity::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

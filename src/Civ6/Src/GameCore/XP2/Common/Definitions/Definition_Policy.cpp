@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PolicyModifier.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/PolicyCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -158,6 +157,46 @@ void ResolveReferences_PolicyPrereqTechReference(::Database::IDatabaseConnection
 // Linux XP2 RVA 0x2205720
 void ResolveReferences_PolicySlotReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::PolicyCollection & rows, const GameCore::Definition::GovernmentSlotCollection & targets) {
     PolicySlotReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2205380
+void Policy::SetGovernmentSlotType(const char * governmentSlotType) {
+    if (governmentSlotType) m_GovernmentSlotType = governmentSlotType;
+    else m_GovernmentSlotType.Empty();
+}
+
+// Linux XP2 RVA 0x22053a0
+void Policy::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x22053c0
+void Policy::SetPolicyType(const char * policyType) {
+    if (policyType) {
+        m_PolicyType = policyType;
+        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
+    } else {
+        m_PolicyType.Empty();
+        m_PolicyTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22056d0
+const char * PolicyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policies";
+}
+
+// Linux XP2 RVA 0x22056e0
+const char * PolicyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, ExplicitUnlock, GovernmentSlotType, Name, PolicyType, PrereqCivic, "
+           "PrereqTech, RequiresGovernmentUnlock FROM Policies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -105,10 +105,6 @@ int32 ICityBuildQueue::lCreateDistrict(lua_State* L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ca3bd0
 int32 ICityBuildQueue::lCheckActiveProduction(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -128,10 +124,6 @@ int32 ICityBuildQueue::lFinishProgress(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca3b50
 int32 ICityBuildQueue::lAddProgress(lua_State * L) {
@@ -174,10 +166,6 @@ int32 ICityBuildQueue::lRemoveBuilding(lua_State * L) {
     instance->RemoveBuilding(static_cast<GameCore::BuildingTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)));
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca3410
 int32 ICityBuildQueue::lGetTurnsLeft(lua_State * L) {
@@ -316,3 +304,10 @@ int32 ICityBuildQueue::lCurrentlyBuilding(lua_State* L) {
 
 } // namespace GameCore::Lua
 #endif
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca3c00
+void ICityBuildQueue::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Lua

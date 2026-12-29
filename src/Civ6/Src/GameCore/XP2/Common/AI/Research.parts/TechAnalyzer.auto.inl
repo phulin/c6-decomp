@@ -9,10 +9,3 @@ inline void GameCore::AI::TechAnalyzer::SetUpdated() {
 inline void GameCore::AI::TechAnalyzer::ResetTurn() {
     this->m_isUpdated = false;
 }
-namespace GameCore::AI {
-inline TechAnalyzer::TechAnalyzer()
-    : m_analyzers(nullptr), m_isUpdated(false) {}
-}
-namespace GameCore::AI {
-inline void TechAnalyzer::Initialize(::Types::Vector<GameCore::AI::TechTreeAnalysis, ::Types::LinearAlloc::Default<1, 0> > & analyzers) { m_analyzers = &analyzers; }
-}

@@ -18,17 +18,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 inline int GameCore::AI::Targets::GetReleaseTurn() const { return m_releaseTurn.get(); }
 inline const ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Targets::GetOperationStartPoints() const { return m_operationStartPoints.get(); }
-namespace GameCore::AI {
-inline void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
-    if (pkPlayer) m_knowledgeBase.edit().IntroducePlayer(pkPlayer->GetID());
-}
-}
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
-inline bool GameCore::AI::Targets::IsInitialized() const {
-    return m_Initialized;
-}
-inline void GameCore::AI::Targets::InitializePostLoad() {
-}
+
 namespace GameCore::AI {
 inline const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
     return Definitions::GetTargetTypeDefinitions().At(unsigned(type))->GetTargetType();

@@ -5,9 +5,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
-namespace GameCore::Lua {
-inline void IDeal::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IDeal::lSetUnacceptableItem(lua_State* L) {
     return BasicLuaMethod(L, &Diplomacy::Deal::Instance::SetUnacceptableItem);

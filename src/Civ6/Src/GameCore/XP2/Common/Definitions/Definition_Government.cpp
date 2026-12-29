@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/GovernmentCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_SlotCount.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingGovernment.h"
 #include "Reconstruction/inc/Libraries.hpp"
@@ -162,6 +161,65 @@ void ResolveReferences_GovernmentPrereqCivicReference(::Database::IDatabaseConne
 // Linux XP2 RVA 0x21fae40
 void ResolveReferences_GovernmentStartingGovernmentCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernmentCollection & rows, const GameCore::Definition::StartingGovernmentCollection & targets) {
     GovernmentStartingGovernmentCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fa980
+void Government::SetAccumulatedBonusDesc(const char * accumulatedBonusDesc) {
+    if (accumulatedBonusDesc) m_AccumulatedBonusDesc = accumulatedBonusDesc;
+    else m_AccumulatedBonusDesc.Empty();
+}
+
+// Linux XP2 RVA 0x21fa9a0
+void Government::SetAccumulatedBonusShortDesc(const char * accumulatedBonusShortDesc) {
+    if (accumulatedBonusShortDesc) m_AccumulatedBonusShortDesc = accumulatedBonusShortDesc;
+    else m_AccumulatedBonusShortDesc.Empty();
+}
+
+// Linux XP2 RVA 0x21fa9c0
+void Government::SetBonusType(const char * bonusType) {
+    if (bonusType) m_BonusType = bonusType;
+    else m_BonusType.Empty();
+}
+
+// Linux XP2 RVA 0x21fa9e0
+void Government::SetGovernmentType(const char * governmentType) {
+    if (governmentType) {
+        m_GovernmentType = governmentType;
+        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
+    } else {
+        m_GovernmentType.Empty();
+        m_GovernmentTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21faa20
+void Government::SetInherentBonusDesc(const char * inherentBonusDesc) {
+    if (inherentBonusDesc) m_InherentBonusDesc = inherentBonusDesc;
+    else m_InherentBonusDesc.Empty();
+}
+
+// Linux XP2 RVA 0x21faa40
+void Government::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21fadf0
+const char * GovernmentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Governments";
+}
+
+// Linux XP2 RVA 0x21fae00
+const char * GovernmentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AccumulatedBonusDesc, AccumulatedBonusShortDesc, BonusType, GovernmentType, "
+           "InfluencePointsPerTurn, InfluencePointsThreshold, InfluenceTokensPerThreshold, InherentBonusDesc, "
+           "Name, OtherGovernmentIntolerance, PolicyToUnlock, PrereqCivic, Tier FROM Governments ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

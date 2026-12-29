@@ -18,11 +18,3 @@ inline GameCore::FixedPoint PolicyAnalysis::Value() const {
 }
 }
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-namespace GameCore::AI {
-inline AutoVariableString PolicyAnalysis::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("Policy %d, %3.1f value", m_policy, m_value.AsFloat());
-    return text;
-}
-}

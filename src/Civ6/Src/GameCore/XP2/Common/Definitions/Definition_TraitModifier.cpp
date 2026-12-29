@@ -21,3 +21,39 @@ GameCore::Definition::TraitModifier * TraitModifierCollectionBuilder::BuildDefin
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TraitModifier.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221a380
+void TraitModifier::SetModifierId(const char * modifierId) {
+    if (modifierId) {
+        m_ModifierId = modifierId;
+        m_ModifierIdHash = GameCore::Utilities::MakeHash(modifierId);
+    } else {
+        m_ModifierId.Empty();
+        m_ModifierIdHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a3c0
+void TraitModifier::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221a480
+const char * TraitModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TraitModifiers";
+}
+
+// Linux XP2 RVA 0x221a490
+const char * TraitModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, TraitType FROM TraitModifiers ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

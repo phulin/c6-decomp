@@ -23,23 +23,7 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Commands {
-inline EnterFormation* EnterFormation::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Formation.cpp"),
-        25, 51, 0) EnterFormation();
-}
-}
-namespace GameCore::Unit::Commands {
-inline EnterFormation::EnterFormation() {
-    m_uiCommandTypeHash = Types::ENTER_FORMATION;
-}
-}
-namespace GameCore::Unit::Commands {
-inline GameCore::UnitCommandTypes EnterFormation::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::ENTER_FORMATION);
-}
-}
+
 namespace GameCore::Unit::Commands {
 inline EnterFormation::ClassParameters* EnterFormation::EditParameters(SharedParameters::InstanceRef pkParameters) {
     return static_cast<ClassParameters*>(pkParameters.get());
@@ -54,20 +38,3 @@ inline const EnterFormation::ClassParameters* EnterFormation::GetParameters(cons
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-namespace GameCore::Unit::Commands {
-inline ExitFormation* ExitFormation::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Formation.cpp"),
-        224, 51, 0) ExitFormation();
-}
-}
-namespace GameCore::Unit::Commands {
-inline ExitFormation::ExitFormation() {
-    m_uiCommandTypeHash = Types::EXIT_FORMATION;
-}
-}
-namespace GameCore::Unit::Commands {
-inline GameCore::UnitCommandTypes ExitFormation::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::EXIT_FORMATION);
-}
-}

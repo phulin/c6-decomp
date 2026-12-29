@@ -181,7 +181,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.auto.inl"
@@ -217,8 +216,7 @@
 #include "Civ6/Src/GameCore/Shared/Random.inl"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate2.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
-#include "Reconstruction/auto/GameCore/Diplomacy/Deal/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 
 #ifdef _MSC_VER
 // WorkingDeal owns two unique_ptrs. EASTL's default allocator always compares
@@ -852,6 +850,47 @@ Manager::ILogFile* Manager::GetLogFile() {
     auto* pkLogFile = Context::Globals::GetLogging()->GetLogFile(0x76893986u);
     if (!pkLogFile || !pkLogFile->IsEnabled()) pkLogFile = nullptr;
     return pkLogFile;
+}
+
+// Linux XP2 RVA 0x2c740f0
+bool Manager::PlayersHaveDeal(PlayerTypes ePlayer, PlayerTypes otherPlayer) {
+    const DealArray& deals = GetPlayerDeals(ePlayer);
+    for (const Instance* kPlayerDeal : deals) {
+        if (kPlayerDeal->GetOtherPlayer(ePlayer) == otherPlayer) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c74460
+void Manager::ClearWorkingDeal(Direction eDirection, PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer) { if (auto* deal = GetWorkingDeal(eDirection, eThisPlayer, eOtherPlayer)) deal->ClearItems(); }
+
+// Linux XP2 RVA 0x2c745b0
+void Manager::RemoveDeal(Instance* pkDeal) {
+    _INTERNAL::RemoveDeal(pkDeal);
+}
+
+// Linux XP2 RVA 0x2c75550
+ProposalAction Manager::CreateDiplomacySession(ProposalAction eAction, const Instance& kDeal,
+                                               PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    Statement::MakeDeal* pkStatement = Statement::MakeDeal::Create(eFromPlayer, eToPlayer, kDeal, eAction, ProposalAction::NONE);
+    if (!Diplomacy::Manager::RequestSession(pkStatement))
+        Reporting::Event::Send(0x34ef1bb7, static_cast<int>(eFromPlayer),
+                              static_cast<int>(eToPlayer), static_cast<int>(eAction));
+    return ProposalAction::PENDING;
+}
+
+// Linux XP2 RVA 0x2c75a60
+void Test() {
+    const auto localPlayer = Game::GetInstance().GetLocalPlayer();
+    const auto otherPlayer = static_cast<PlayerTypes>(1);
+    auto* deal = Manager::GetWorkingDeal(Direction::OUTGOING, localPlayer, otherPlayer);
+    if (!deal) return;
+
+    deal->ClearItems();
+    auto* item = deal->AddItem(Item::Types::GOLD);
+    if (item) item->SetAmount(100);
+    Manager::SendWorkingDeal(ProposalAction::PROPOSED, localPlayer, otherPlayer,
+                             ProposalAction::NONE, nullptr);
 }
 
 } // namespace GameCore::Diplomacy::Deal

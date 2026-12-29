@@ -158,13 +158,16 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -174,7 +177,16 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Unit0.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
@@ -380,6 +392,23 @@ void FormArmy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
         pkUnit->FinishMoves();
     }
     BaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d80d20
+FormArmy* FormArmy::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_FormArmy.cpp"),
+        33, 51, 0) FormArmy();
+}
+
+// Linux XP2 RVA 0x2d80d60
+GameCore::UnitCommandTypes FormArmy::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::FORM_ARMY);
+}
+
+// Linux XP2 RVA 0x2d80d80
+FormArmy::FormArmy() {
+    m_uiCommandTypeHash = Types::FORM_ARMY;
 }
 
 } // namespace GameCore::Unit::Commands

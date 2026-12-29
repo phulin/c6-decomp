@@ -7,7 +7,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.parts/GoodyHut.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.parts/GoodyHut.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.parts/GoodyHutCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.parts/GoodyHutSubType.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.parts/GoodyHutSubType.auto.inl"
@@ -75,6 +74,36 @@ void ResolveReferences_GoodyHutImprovementReference(::Database::IDatabaseConnect
 // Linux XP2 RVA 0x21fa250
 void ResolveReferences_GoodyHutSubTypeGoodyHutCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GoodyHutCollection & rows, const GameCore::Definition::GoodyHutSubTypeCollection & targets) {
     GoodyHutSubTypeGoodyHutCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fa0e0
+void GoodyHut::SetGoodyHutType(const char * goodyHutType) {
+    if (goodyHutType) {
+        m_GoodyHutType = goodyHutType;
+        m_GoodyHutTypeHash = GameCore::Utilities::MakeHash(goodyHutType);
+    } else {
+        m_GoodyHutType.Empty();
+        m_GoodyHutTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fa120
+void GoodyHut::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fa220
+const char * GoodyHutCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GoodyHuts";
+}
+
+// Linux XP2 RVA 0x21fa230
+const char * GoodyHutCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GoodyHutType, ImprovementType, ShowMoment, Weight FROM GoodyHuts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

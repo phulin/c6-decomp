@@ -80,24 +80,7 @@ inline int32 GameCore::Definition::NamedLakeCivilization::GetDatabaseRowId() con
 inline void GameCore::Definition::NamedLakeCivilization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void NamedLakeCivilization::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-    } else {
-        m_CivilizationType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedLakeCivilization::SetNamedLakeType(const char * namedLakeType) {
-    if (namedLakeType) {
-        m_NamedLakeType = namedLakeType;
-    } else {
-        m_NamedLakeType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedLakeCivilization::SetNamedLakeReference(const GameCore::Definition::NamedLake * namedLakeReference) { m_NamedLakeReference = namedLakeReference; }
 }
@@ -106,8 +89,6 @@ inline void NamedLakeCivilization::ResolveProperties(::Database::IDatabaseQuery1
 }
 namespace GameCore::Definition {
 inline const char * NamedLakeCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 
 namespace GameCore::Definition {

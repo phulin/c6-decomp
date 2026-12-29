@@ -183,16 +183,21 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.parts/Building_XP2.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP2.parts/Project_XP2.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -875,3 +880,51 @@ IStream& operator>>(IStream& stream, GameCore::City::TemporaryPowerSource& value
 }
 
 } // namespace Serialization
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28be540
+void Power::InitializeLists() {
+    m_vFreePowerSources.clear();
+    m_vFreePowerSources.reserve(5);
+    m_vTemporaryPowerSources.clear();
+    m_vRequiredPowerSources.clear();
+    m_vGeneratedPowerSources.clear();
+}
+
+// Linux XP2 RVA 0x28bec90
+GameCore::FixedPoint Power::GetFreePower() const {
+    const int iModifier = GetModifiedFreePower();
+    const GameCore::FixedPoint & xFreePower = m_xFreePower;
+    if (iModifier > 0) {
+        GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
+        return xFreePower.ScaleByPercentage(xPercentage, nullptr);
+    }
+    return xFreePower;
+}
+
+// Linux XP2 RVA 0x28bed00
+GameCore::FixedPoint Power::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
+    if (GetModifiedFreePower() > 0) {
+        const GameCore::City::FreePowerSource * pkFound = eastl::find_if(
+            m_vFreePowerSources.begin(), m_vFreePowerSources.end(),
+            [kLocation](GameCore::City::FreePowerSource kSource) {
+                return kSource.m_kLocation == kLocation;
+            });
+        if (pkFound != nullptr && pkFound != m_vFreePowerSources.end()) {
+            const GameCore::FixedPoint xFreePower = pkFound->m_xAmount;
+            GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
+            return xFreePower.ScaleByPercentage(xPercentage, nullptr);
+        }
+        return GameCore::FixedPoint(0);
+    }
+    return GameCore::FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28bf870
+void Power::ResetRequiredPower() {
+    m_xRequiredPowerTotal = 0;
+    m_vRequiredPowerSources.clear();
+}
+
+} // namespace GameCore::City

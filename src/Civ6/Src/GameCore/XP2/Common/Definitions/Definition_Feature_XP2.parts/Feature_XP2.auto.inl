@@ -37,21 +37,9 @@ inline void GameCore::Definition::Feature_XP2::SetCollectionIndex(uint32 index) 
 inline bool GameCore::Definition::Feature_XP2::IsVolcano() const {
     return m_Volcano;
 }
-namespace GameCore::Definition {
-inline void Feature_XP2::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
-    } else {
-        m_FeatureType.Empty();
-        m_FeatureTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Feature_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

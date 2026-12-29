@@ -34,23 +34,9 @@ inline const GameCore::Cache::Player::Instance * Units::GetParent() const {
     return m_pkParent;
 }
 }
-namespace GameCore::Cache::Player {
-inline void Units::Remove(uint uiID) {
-    m_kUnits.Remove(uiID);
-}
-}
+
 namespace GameCore::Cache::Player {
 inline const GameCore::Cache::Player::Units::UnitList & Units::GetList() const {
     return m_kUnits;
-}
-}
-namespace GameCore::Cache::Player {
-inline uint Units::GetUnitIDs(GameCore::Cache::Player::Units::UnitIDArray & kIDs) const {
-    kIDs.clear();
-    if (m_kUnits.Size()) {
-        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
-            kIDs.push_back((*it).GetID());
-    }
-    return kIDs.size();
 }
 }

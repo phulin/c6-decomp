@@ -24,7 +24,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.inl"
-#include "Reconstruction/auto/GameCore/Reporting/ConfigurationEvent/Functions.inl"
 
 namespace GameCore::Reporting::ConfigurationEvent {
 
@@ -60,5 +59,8 @@ int Send(Type kEvent, PlayerTypes ePlayer, ConfigurationValues& kConfig) {
     }
     return -1;
 }
+
+// Linux XP2 RVA 0x2d48f90
+bool IsSuspended() { return false; }
 
 } // namespace GameCore::Reporting::ConfigurationEvent

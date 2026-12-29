@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostHandler.parts/BoostHandler.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostHandler.parts/BoostHandlerCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -124,6 +123,26 @@ GameCore::Definition::BoostHandler * BoostHandlerCollectionBuilder::BuildDefinit
 // Linux XP2 RVA 0x21ec560
 void ResolveReferences_BoostHandlerBoostTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostHandlerCollection & rows, const GameCore::Definition::BoostNameCollection & targets) {
     BoostHandlerBoostTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec210
+void BoostHandler::SetTechBoostType(const char * techBoostType) {
+    if (techBoostType) {
+        m_TechBoostType = techBoostType;
+    } else {
+        m_TechBoostType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ec540
+const char * BoostHandlerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BoostHandlers";
+}
+
+// Linux XP2 RVA 0x21ec550
+const char * BoostHandlerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BehaviorTree, HandlerId, LuaScript, OperationName, TechBoostType, UniquenessTag, "
+           "WinnowFunction FROM BoostHandlers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

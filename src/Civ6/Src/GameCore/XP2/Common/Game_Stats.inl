@@ -26,13 +26,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 inline int GameCore::Game::Stats::GetNumUnitsKilled() const { return m_NumUnitsKilled.get(); }
-namespace GameCore::Game {
-inline void Stats::IncrementNumUnitsConstructed(UnitTypes unit) {
-    const auto count = Definitions::GetUnitDefinitions().GetCount();
-    const auto index = static_cast<uint>(unit);
-    if (count > index) ++m_aiNumUnitsConstructed.edit()[index];
-}
-}
+
 namespace GameCore::Game {
 inline int Stats::GetNumBuildingsBuilt(GameCore::BuildingTypes building) const {
     return m_wondersBuilt.get()[static_cast<int>(building)];
@@ -43,8 +37,7 @@ inline int Stats::GetNumUnitsConstructed(GameCore::UnitTypes eUnit) const {
     return m_aiNumUnitsConstructed.get()[static_cast<uint>(eUnit)];
 }
 }
-inline void GameCore::Game::Stats::DoTurn() {
-}
+
 namespace GameCore::Game {
 inline GameCore::Game::Instance & Stats::EditParent() {
     return *static_cast<Game::Instance*>(m_pkParent);
@@ -57,9 +50,4 @@ inline int GameCore::Game::Stats::GetSmallestEmergencyAllianceSize() const { ret
 inline int GameCore::Game::Stats::GetLargestEmergencyAllianceSize() const { return m_LargestEmergencyAllianceSize.get(); }
 inline float GameCore::Game::Stats::GetAverageEmergencyAllianceSize() const {
     return m_AverageEmergencyAllianceSize.get();
-}
-namespace GameCore::Game {
-inline void Stats::UnitConstructed(const Unit::Instance* unit) {
-    if (unit) IncrementNumUnitsConstructed(unit->GetType());
-}
 }

@@ -32,9 +32,3 @@ public:
 
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/String/Buffer.inl"
-namespace GameCore::Serializer {
-inline bool DatabaseLoader::LoadDatabaseSQL(const ::Types::IOPath* path) {
-    if (!m_TextReader.Open(path)) return false;
-    return m_Connection.ExecuteMultiple(m_TextReader.GetText(), -1);
-}
-}

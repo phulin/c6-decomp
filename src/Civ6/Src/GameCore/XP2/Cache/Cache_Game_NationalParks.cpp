@@ -47,7 +47,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.parts/ParkData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/NationalParkID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.inl"
 
 namespace GameCore::Cache::Game {
 
@@ -90,9 +89,6 @@ void NationalParks::Fill(const GameCore::Game::ParkData* pkPark, ParkData& kValu
     kValues.m_kID = pkPark->GetID();
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 NationalParks::NationalParks() = default;
 }
 
@@ -107,10 +103,6 @@ uint NationalParks::GetCount() const {
     return m_kValues.m_kParks.size();
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x2764520
 const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::GetAtLocation(GameCore::PlotCoord kLocation) const {
     return FindPark(kLocation);
@@ -120,10 +112,6 @@ const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::GetAtLocat
 bool NationalParks::IsNationalPark(GameCore::PlotCoord kLocation) const {
     return FindPark(kLocation);
 }
-
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2764390
 const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::FindPark(GameCore::PlotCoord kLocation) const {
@@ -142,10 +130,6 @@ const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::FindPark(G
     return nullptr;
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x2764550
 const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::FindParkID(GameCore::NationalParkID kID) const {
     if (kID.IsValid()) {
@@ -158,10 +142,6 @@ const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::FindParkID
     }
     return nullptr;
 }
-
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x27644f0
 const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::GetAtIndex(uint uiIndex) const {
@@ -181,3 +161,10 @@ eastl::vector<int, eastl::allocator> NationalParks::GetPossibleParks(PlayerTypes
 
 } // namespace GameCore::Cache::Game
 #endif
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2764290
+void NationalParks::Uninitialize() {}
+
+} // namespace GameCore::Cache::Game

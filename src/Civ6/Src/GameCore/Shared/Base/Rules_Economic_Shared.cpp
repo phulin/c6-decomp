@@ -154,17 +154,21 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Economic_Shared.inl"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
@@ -179,6 +183,42 @@ GameCore::FixedPoint Instance::GetYieldOffsetFromFaith(GameCore::YieldTypes eYie
         kCity.CalculateYield(GameCore::YIELD_FAITH, false).Value() * xModifier /
         GameCore::FixedPoint(100);
     return offset;
+}
+
+// Linux XP2 RVA 0x26ad940
+uint Instance::GetUnitCostGroup(UnitTypes type) {
+    const auto* row = Definitions::GetUnitDefinitions().At(static_cast<uint>(type));
+    const auto* property = row->FindProperty(0x49a686f6); // COST_PROGRESSION_GROUP
+    if (!property) return 0;
+    const std::string name(static_cast<const char*>(*property));
+    return Utilities::MakeHash(name.c_str());
+}
+
+// Linux XP2 RVA 0x26ad9e0
+uint Instance::GetBuildingCostGroup(BuildingTypes type) {
+    const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<uint>(type));
+    const auto* property = row->FindProperty(0x49a686f6); // COST_PROGRESSION_GROUP
+    if (!property) return 0;
+    const std::string name(static_cast<const char*>(*property));
+    return Utilities::MakeHash(name.c_str());
+}
+
+// Linux XP2 RVA 0x26ada80
+uint Instance::GetDistrictCostGroup(DistrictTypes type) {
+    const auto* row = Definitions::GetDistrictDefinitions().At(static_cast<uint>(type));
+    const auto* property = row->FindProperty(0x49a686f6); // COST_PROGRESSION_GROUP
+    if (!property) return 0;
+    const std::string name(static_cast<const char*>(*property));
+    return Utilities::MakeHash(name.c_str());
+}
+
+// Linux XP2 RVA 0x26adb20
+uint Instance::GetProjectCostGroup(ProjectTypes type) {
+    const auto* row = Definitions::GetProjectDefinitions().At(static_cast<uint>(type));
+    const auto* property = row->FindProperty(0x49a686f6); // COST_PROGRESSION_GROUP
+    if (!property) return 0;
+    const std::string name(static_cast<const char*>(*property));
+    return Utilities::MakeHash(name.c_str());
 }
 
 } // namespace GameCore::Rules::Economic::Shared

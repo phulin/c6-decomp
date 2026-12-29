@@ -112,11 +112,16 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.parts/Building_XP2.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -131,10 +136,6 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x28c8f30
 void TurnManager::Initialize(GameCore::City::Instance * city) { m_pCity = city; }
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Linux XP2 RVA 0x28c8f50
 void TurnManager::DoTurnActivate() {
     if (!m_pCity) return;
@@ -146,6 +147,23 @@ void TurnManager::DoTurnActivate() {
     m_pCity->EditCombat().Restore();
     m_pCity->SetProjectProduction(false);
     m_pCity->EditPower().DoTurnActivate();
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c8f40
+void GameCore::City::TurnManager::DoFoundCity() {
+}
+
+// Linux XP2 RVA 0x28c8fe0
+void GameCore::City::TurnManager::DoTurn() {
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c8ff0
+void TurnManager::DoTurnDeactivate() {
+    if (m_pCity) m_pCity->EditBuildQueue().DoTurnDeactivate();
 }
 
 } // namespace GameCore::City

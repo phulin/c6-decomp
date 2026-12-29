@@ -60,18 +60,7 @@ inline const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAli
 inline const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs.players; }
 inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs.players; }
 inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs.players; }
-namespace GameCore::Player {
-inline Instance* Manager::GetScratchPlayer(bool bInitialize) {
-    Instance* player = m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
-    if (!player || bInitialize) {
-        InitializationParameters params;
-        params.m_ePlayer = PlayerTypes::SCRATCH_PLAYER;
-        params.m_bIsScratch = true;
-        player = InitializePlayer(params);
-    }
-    return m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
-}
-}
+
 namespace GameCore::Player {
 inline void Manager::ReleaseScratchPlayer() {
     if (m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)])
@@ -103,11 +92,7 @@ inline bool Manager::IsValid(PlayerTypes ePlayer) const {
     return IsValidRange(ePlayer) && m_aIDToIndex[static_cast<int>(ePlayer)] != -1;
 }
 }
-namespace GameCore::Player {
-inline bool Manager::IsFreeCities(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsFreeCities();
-}
-}
+
 namespace GameCore::Player {
 inline int Manager::GetAliveMajorsCount() const {
     return static_cast<int>(m_aAliveMajorCivs.players.size());
@@ -136,22 +121,5 @@ inline int Manager::GetWasEverAliveMinorsCount() const {
 namespace GameCore::Player {
 inline int Manager::GetAliveBarbariansCount() const {
     return static_cast<int>(m_aAliveBarbarianCivs.players.size());
-}
-}
-namespace GameCore::Player {
-inline const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
-    if (IsValid(ePlayer)) {
-        const auto& config = Context::Globals::GetContext()->GetConfiguration();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-            static_cast<uint>(config.GetPlayerConfiguration(static_cast<uint>(ePlayer)).GetCivilizationTypeID()));
-        if (civilization) return civilization->GetTypeName();
-    }
-    return "Unknown Civ";
-}
-}
-inline void GameCore::Player::Manager::CreateComponents() {}
-namespace GameCore::Player {
-inline List & Manager::EditTeamPlayers(TeamTypes eTeam) {
-    return m_aTeamPlayersMap[eTeam];
 }
 }

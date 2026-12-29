@@ -8,7 +8,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.parts/GreatWorkObjectType.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.parts/Building_GreatWorkCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -70,6 +69,45 @@ GameCore::Definition::Building_GreatWork * Building_GreatWorkCollectionBuilder::
 // Linux XP2 RVA 0x21ee0f0
 void ResolveReferences_Building_GreatWorkValidObjectTypes(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_GreatWorkCollection & rows, const GameCore::Definition::GreatWorkObjectTypeCollection & targets) {
     Building_GreatWorkValidObjectTypesPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.parts/Building_GreatWork.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ede30
+void Building_GreatWork::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ede50
+void Building_GreatWork::SetGreatWorkSlotType(const char * greatWorkSlotType) {
+    if (greatWorkSlotType) {
+        m_GreatWorkSlotType = greatWorkSlotType;
+        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
+    } else {
+        m_GreatWorkSlotType.Empty();
+        m_GreatWorkSlotTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ee0d0
+const char * Building_GreatWorkCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_GreatWorks";
+}
+
+// Linux XP2 RVA 0x21ee0e0
+const char * Building_GreatWorkCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, GreatWorkSlotType, NonUniquePersonTourism, NonUniquePersonYield, "
+           "NumSlots, ThemingBonusDescription, ThemingSameEras, ThemingSameObjectType, ThemingTourismMultiplier,"
+           " ThemingUniqueCivs, ThemingUniquePerson, ThemingYieldMultiplier FROM Building_GreatWorks ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

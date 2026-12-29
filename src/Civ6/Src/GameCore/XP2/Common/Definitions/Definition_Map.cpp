@@ -7,7 +7,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.parts/Map.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map_GreatPersonClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.parts/MapCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -74,6 +73,39 @@ GameCore::Definition::Map * MapCollectionBuilder::BuildDefinition(::Database::ID
 // Linux XP2 RVA 0x22021e0
 void ResolveReferences_MapGreatPersonClassesReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MapCollection & rows, const GameCore::Definition::Map_GreatPersonClassCollection & targets) {
     MapGreatPersonClassesReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2201eb0
+void Map::SetMapSizeType(const char * mapSizeType) {
+    if (mapSizeType) {
+        m_MapSizeType = mapSizeType;
+        m_MapSizeTypeHash = GameCore::Utilities::MakeHash(mapSizeType);
+    } else {
+        m_MapSizeType.Empty();
+        m_MapSizeTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2201ef0
+void Map::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22021c0
+const char * MapCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Maps";
+}
+
+// Linux XP2 RVA 0x22021d0
+const char * MapCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Continents, DefaultPlayers, Description, EstimatedNumCities, FeatureGrainChange, "
+           "FogTilesPerBarbarianCamp, GridHeight, GridWidth, MapSizeType, Name, NumCitiesPolicyCostMod, "
+           "NumCitiesTechCostMod, NumCitiesUnhealthPercent, NumNaturalWonders, PlateValue, ResearchPercent, "
+           "TargetNumCities, TerrainGrainChange, UnitNameModifier FROM Maps ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

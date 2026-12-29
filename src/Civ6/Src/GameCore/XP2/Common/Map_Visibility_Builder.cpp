@@ -67,16 +67,15 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Map_Visibility_Builder.inl"
 
 namespace GameCore::Map::Player::Visibility {
 
@@ -87,6 +86,15 @@ void Builder::SetRevealed(PlayerTypes ePlayer, int iPlot, bool bRevealed) {
     auto& visibility = manager.EditVisibility(ePlayer);
     visibility.SetGroupRevealed(EXPLICIT, iPlot, bRevealed);
     visibility.SetGroupRevealed(COMBINED, iPlot, bRevealed);
+}
+
+// Linux XP2 RVA 0x2a4fe30
+int Builder::ChangeVisibilityCount(PlayerTypes ePlayer, int iPlot, int iDelta) {
+    auto& manager = Map::EditInstance().GetPlayerVisibility();
+    if (!manager.IsValid(ePlayer)) return 0;
+    auto& visibility = manager.EditVisibility(ePlayer);
+    visibility.ChangeGroupVisibilityCount(EXPLICIT, iPlot, iDelta);
+    return visibility.ChangeGroupVisibilityCount(COMBINED, iPlot, iDelta);
 }
 
 } // namespace GameCore::Map::Player::Visibility

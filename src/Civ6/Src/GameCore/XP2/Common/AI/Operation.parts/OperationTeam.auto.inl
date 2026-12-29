@@ -20,22 +20,7 @@ inline bool GameCore::AI::Operation::OperationTeam::MeetsMinimumRequirements() c
 inline bool GameCore::AI::Operation::OperationTeam::HasEnemiesInArea() const {
     return m_hasEnemiesNear;
 }
-namespace GameCore::AI::Operation {
-inline void OperationTeam::Initialize(GameCore::Player::Instance * player, const GameCore::AI::Operation::TeamDefinition & def) {
-    m_player = player;
-    m_teamDef = &def;
-}
-}
-namespace GameCore::AI::Operation {
-inline GameCore::UnitTypes OperationTeam::GetNeededUnit() const {
-    return m_neededUnit;
-}
-}
-namespace GameCore::AI::Operation {
-inline bool OperationTeam::IsFullStrengfth(const GameCore::Player::Instance *, bool) const {
-    return m_isFullStrength;
-}
-}
+
 namespace GameCore::AI::Operation {
 inline void OperationTeam::AddEndangeredUnit(GameCore::IDType unitId) {
     m_endangeredMembers.push_back(unitId);
@@ -71,11 +56,7 @@ inline bool OperationTeam::HasUnitListLocation(uint list) const {
     return list < m_memberStorageLocation.size();
 }
 }
-namespace GameCore::AI::Operation {
-inline bool OperationTeam::HasUnit(const GameCore::Unit::Instance * unit) const {
-    return std::find(m_teamMembers.begin(), m_teamMembers.end(), unit->GetID()) != m_teamMembers.end();
-}
-}
+
 namespace GameCore::AI::Operation {
 inline OperationTeam::iterator OperationTeam::begin() {
     return m_teamMembers.begin();
@@ -86,28 +67,7 @@ inline OperationTeam::iterator OperationTeam::end() {
     return m_teamMembers.end();
 }
 }
-namespace GameCore::AI::Operation {
-inline void OperationTeam::RemoveUnit(GameCore::IDType unitId) {
-    m_teamMembers.erase(std::remove(m_teamMembers.begin(), m_teamMembers.end(), unitId), m_teamMembers.end());
-}
-}
-namespace GameCore::AI::Operation {
-inline bool OperationTeam::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const {
-    for (const FormationPairs & formation : m_formationPairs) {
-        if (formation.FirstUnit == unit) {
-            partner = formation.SecondUnit;
-            location = formation.Location;
-            return true;
-        }
-        if (formation.SecondUnit == unit) {
-            partner = formation.FirstUnit;
-            location = formation.Location;
-            return true;
-        }
-    }
-    return false;
-}
-}
+
 namespace GameCore::AI::Operation {
 inline const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const {
     return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];

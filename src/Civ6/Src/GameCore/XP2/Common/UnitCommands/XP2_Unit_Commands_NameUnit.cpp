@@ -135,11 +135,15 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -162,7 +166,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/XP2/Common/UnitCommands/XP2_Unit_Commands_NameUnit.inl"
 
 #include <cstring>
 
@@ -201,6 +204,18 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
 
     return experience.GetLevel() > GameCore::Context::Globals::GetParameters()
                                    ->UNIT_EXPERIENCE_LEVEL_FOR_CUSTOM_NAME();
+}
+
+// Linux XP2 RVA 0x2d937f0
+GameCore::Unit::Commands::XP2::NameUnit * NameUnit::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_NameUnit.cpp"),
+        28, 51, 0) NameUnit();
+}
+
+// Linux XP2 RVA 0x2d93860
+NameUnit::NameUnit() {
+    m_uiCommandTypeHash = Types::NAME_UNIT;
 }
 
 } // namespace GameCore::Unit::Commands::XP2

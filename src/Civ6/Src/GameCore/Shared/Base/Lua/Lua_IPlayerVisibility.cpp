@@ -227,4 +227,7 @@ int32 IPlayerVisibility::lGetNumRevealedHexes(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cdeed0
+void IPlayerVisibility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

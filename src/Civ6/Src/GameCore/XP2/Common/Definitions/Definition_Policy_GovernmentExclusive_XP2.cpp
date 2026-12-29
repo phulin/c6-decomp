@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_GovernmentExclusive_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_GovernmentExclusive_XP2.parts/Policy_GovernmentExclusive_XP2.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_GovernmentExclusive_XP2.parts/Policy_GovernmentExclusive_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -35,6 +34,16 @@ GameCore::Definition::Policy_GovernmentExclusive_XP2 * Policy_GovernmentExclusiv
         row->SetPolicyType(query->GetText(2));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x22059d0
+const char * Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policy_GovernmentExclusives_XP2";
+}
+
+// Linux XP2 RVA 0x22059e0
+const char * Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernmentType, PolicyType FROM Policy_GovernmentExclusives_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

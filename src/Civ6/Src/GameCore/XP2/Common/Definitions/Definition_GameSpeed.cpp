@@ -17,7 +17,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.parts/TypeInfoArgument.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Scaling.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.parts/GameSpeedCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -105,6 +104,28 @@ void ResolveReferences_GameSpeedGameSpeedScalingCollection(::Database::IDatabase
 // Linux XP2 RVA 0x21f9d10
 void ResolveReferences_GameSpeedGameSpeedTurnCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeedCollection & rows, const GameCore::Definition::GameSpeed_TurnCollection & targets) {
     GameSpeedGameSpeedTurnCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f9ab0
+void GameSpeed::SetGameSpeedType(const char * gameSpeedType) {
+    if (gameSpeedType) {
+        m_GameSpeedType = gameSpeedType;
+        m_GameSpeedTypeHash = GameCore::Utilities::MakeHash(gameSpeedType);
+    } else {
+        m_GameSpeedType.Empty();
+        m_GameSpeedTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f9ce0
+const char * GameSpeedCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeeds";
+}
+
+// Linux XP2 RVA 0x21f9cf0
+const char * GameSpeedCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivicUnlockMaxCost, CivicUnlockMinCost, CivicUnlockPerTurnDrop, CostMultiplier, "
+           "Description, GameSpeedType, Name FROM GameSpeeds ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

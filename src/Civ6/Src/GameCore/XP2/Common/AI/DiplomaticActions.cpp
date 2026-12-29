@@ -55,7 +55,12 @@ public:
 #include "CivTech/Libs/Types/Types_Pair.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/DiplomaticActionHandler.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
@@ -157,12 +162,12 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/StateVector.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/TriggeredTransition.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitProduction.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.parts/VictoryStrategy.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
@@ -542,7 +547,7 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -624,7 +629,6 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/Targets.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/TechAnalyzer.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
@@ -653,7 +657,7 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
@@ -709,8 +713,6 @@ inline GameCore::FixedPoint DemandTributeEvaluator::EvaluateDeal(
     return 0;
 }
 }
-
-#include "Reconstruction/auto/GameCore/AI/DiploActions/Functions.inl"
 
 namespace GameCore::AI {
 inline void DiplomaticDelegationEvaluator::PrepareAction(
@@ -985,10 +987,6 @@ public:
     // XP2 declaration 0x20924b0
     static GameCore::FixedPoint EvaluateDeal(const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, int & dealData, uint & secondData, GameCore::AI::DealDirection direction);
 };
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20925f0
 inline GameCore::FixedPoint SurpriseWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *, GameCore::WarTypes) {
@@ -1308,26 +1306,92 @@ inline void ThirdPartyWarEvaluator::TakeAction(
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.parts/Agreements.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorMap.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDealList.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDealsArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDealsArray.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
+#include "Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.parts/SecretSociety.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.parts/SecretSocietyManager.auto.inl"
+#include "Reconstruction/inc/c6elems.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.parts/City.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/ResourcesAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityBuild.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityEvaluationJob.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
@@ -1335,7 +1399,6 @@ inline void ThirdPartyWarEvaluator::TakeAction(
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/ReligionBuildingYieldModifier.auto.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 namespace Serialization {
 
@@ -2326,10 +2389,6 @@ bool ResearchAgreementEvaluator::IsReady(
     const GameCore::Player::Instance &, bool) {
     return false;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 extern DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
 extern DiplomaticActions INDEX_DIPLOACTION_DEMAND_TRIBUTE;
@@ -3592,10 +3651,6 @@ bool KeepPromiseDontConvertEvaluator::IsReady(
         owner.GetID(), PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES, &turnPromiseMade, nullptr, nullptr);
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x208c190
 bool KeepPromiseDontDigArtifactsEvaluator::IsReady(
     const GameCore::Player::Instance & owner,
@@ -3605,10 +3660,6 @@ bool KeepPromiseDontDigArtifactsEvaluator::IsReady(
         owner.GetID(), PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS, &turnPromiseMade, nullptr, nullptr);
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x208c290
 bool KeepPromiseDontSettleTooNearEvaluator::IsReady(
     const GameCore::Player::Instance & owner,
@@ -3617,10 +3668,6 @@ bool KeepPromiseDontSettleTooNearEvaluator::IsReady(
     return !other.GetDiplomacy().IsPromiseMade(
         owner.GetID(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, &turnPromiseMade, nullptr, nullptr);
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x208bf90
 bool KeepPromiseDontSpyEvaluator::IsReady(
@@ -3746,7 +3793,6 @@ GameCore::FixedPoint ThirdPartyWarEvaluator::EvaluateDeal(
 
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceData.inl"
@@ -3908,4 +3954,85 @@ GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner,
     return peaceValue;
 }
 
+// Linux XP2 RVA 0x2084460
+AutoVariableString ActionEvalVector::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Updated=%i, Actions=", m_isUpdated);
+    text << m_actions;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+namespace GameCore::AI::DiploActions {
+
+// Linux XP2 RVA 0x20849e0
+GameCore::FixedPoint GetThreatValue(const GameCore::Player::Instance &,
+                                   const GameCore::Player::Instance & b,
+                                   const GameCore::AI::Diplomatic * diplo,
+                                   GameCore::AI::DiplomaticActions action,
+                                   GameCore::AI::DiploActions::ActionScaling scaling,
+                                   bool isPositive) {
+    auto actionFavorability = diplo->GetActionDesirability(action);
+    if (actionFavorability == DiplomaticPreference::NEUTRAL)
+        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
+    if ((actionFavorability == DiplomaticPreference::FAVORED && !isPositive) ||
+        (actionFavorability == DiplomaticPreference::DISFAVORED && isPositive))
+        return FixedPoint{0};
+
+    FixedPoint threat = diplo->GetThreatValue(static_cast<PlayerTypes>(b.GetID()));
+    if (threat == FixedPoint{0}) return FixedPoint{0};
+
+    const int ranking = diplo->GetThreatRanking(static_cast<PlayerTypes>(b.GetID()));
+    const int numMajorsTotal = diplo->GetNumMajorsMet();
+    int cutoff = 1;
+    FixedPoint maxThreatValue{0};
+    FixedPoint threatValue{0};
+    switch (scaling) {
+    case ActionScaling::MINOR:
+        cutoff = static_cast<int>(std::ceil(numMajorsTotal * 0.25f));
+        maxThreatValue = 10;
+        break;
+    case ActionScaling::MODERATE:
+        cutoff = static_cast<int>(std::ceil(numMajorsTotal * 0.5f));
+        maxThreatValue = 20;
+        break;
+    case ActionScaling::MAJOR:
+        cutoff = numMajorsTotal;
+        maxThreatValue = 40;
+        break;
+    }
+    if (cutoff >= ranking)
+        threatValue = maxThreatValue * FixedPoint{cutoff + 1 - ranking} / FixedPoint{cutoff};
+    if (!isPositive) threatValue *= FixedPoint{-1};
+    return threatValue;
+}
+
+// Linux XP2 RVA 0x2084be0
+GameCore::FixedPoint GetTrustValue(const GameCore::Player::Instance &,
+                                  const GameCore::Player::Instance & b,
+                                  const GameCore::AI::Diplomatic * diplo,
+                                  GameCore::AI::DiplomaticActions action,
+                                  GameCore::AI::DiploActions::ActionScaling scaling,
+                                  bool isPositive) {
+    FixedPoint baseTrust = diplo->GetTrustValue(static_cast<PlayerTypes>(b.GetID()));
+    auto actionFavorability = diplo->GetActionDesirability(action);
+    if (actionFavorability == DiplomaticPreference::NEUTRAL)
+        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
+    if ((baseTrust > FixedPoint{0}) == isPositive) {
+        if (actionFavorability == DiplomaticPreference::DISFAVORED) return FixedPoint{0};
+    } else if (actionFavorability == DiplomaticPreference::FAVORED) {
+        return FixedPoint{0};
+    }
+
+    FixedPoint scaleValue{
+        scaling == ActionScaling::MINOR ? 10 : scaling == ActionScaling::MODERATE ? 20 : 40};
+    auto trustValue = baseTrust * FixedPoint{0.02f} * scaleValue;
+    trustValue = std::max(trustValue, -scaleValue);
+    trustValue = std::min(trustValue, scaleValue);
+    if (!isPositive) trustValue *= FixedPoint{-1};
+    return trustValue;
+}
+
+} // namespace GameCore::AI::DiploActions

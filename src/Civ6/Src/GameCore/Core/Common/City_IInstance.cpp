@@ -159,11 +159,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -203,4 +202,22 @@ const GameCore::Map::Plot::Instance * IInstance::GetPlot() const {
 
 namespace GameCore::City {
 IInstance::~IInstance() = default;
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x288ce90
+bool IInstance::IsHuman() const {
+    return Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
+}
+
+// Linux XP2 RVA 0x288ceb0
+bool IInstance::IsAI() const {
+    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x288cf10
+void GameCore::City::IInstance::InitializePostLoad() {
 }

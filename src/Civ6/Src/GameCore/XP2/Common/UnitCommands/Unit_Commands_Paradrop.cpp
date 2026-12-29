@@ -212,7 +212,11 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
@@ -221,11 +225,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.parts/Movement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -433,6 +436,23 @@ bool Paradrop::MakeRequests(const GameCore::PlotCoord& kLocation, Request* reque
     Manager::Get().MakeParameters(request);
     EditParameters(request->pkParameters)->SetAsLocation(kLocation);
     return true;
+}
+
+// Linux XP2 RVA 0x2d8d070
+Paradrop* Paradrop::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Paradrop.cpp"),
+        41, 51, 0) Paradrop();
+}
+
+// Linux XP2 RVA 0x2d8d0b0
+GameCore::UnitCommandTypes Paradrop::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::PARADROP);
+}
+
+// Linux XP2 RVA 0x2d8d0d0
+Paradrop::Paradrop() {
+    m_uiCommandTypeHash = Types::PARADROP;
 }
 
 } // namespace GameCore::Unit::Commands

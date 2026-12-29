@@ -18,7 +18,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.parts/RandomEvent_Yield.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.parts/RandomEvent_Yield.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEventCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -265,6 +264,49 @@ void ResolveReferences_RandomEventTerrainCollection(::Database::IDatabaseConnect
 // Linux XP2 RVA 0x2208c90
 void ResolveReferences_RandomEventYieldCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_YieldCollection & targets) {
     RandomEventYieldCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2208520
+void RandomEvent::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2208770
+void RandomEvent::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2208800
+void RandomEvent::SetRandomEventType(const char * randomEventType) {
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2208c20
+const char * RandomEventCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvents";
+}
+
+// Linux XP2 RVA 0x2208c30
+const char * RandomEventCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AvoidTerritory, ChanceIncreasePerDegree, ClimateChangePoints, Description, Duration, "
+           "EffectOperatorType, EffectString, FertilityRemovalChance, Global, HaltsFloodFertility, "
+           "HaltsStormFertility, Hexes, IceLoss, IconLarge, IconSmall, LongDescription, MinTurnAtRisk, "
+           "MitigatedYieldReduction, Movement, Name, NaturalWonder, RandomEventType, Severity, Spacing, "
+           "TargetCities, UnitTriggered FROM RandomEvents ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

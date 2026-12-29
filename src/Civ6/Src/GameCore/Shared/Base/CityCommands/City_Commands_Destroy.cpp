@@ -176,7 +176,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -348,6 +348,18 @@ AutoVariableString Destroy::ClassParameters::toString() const {
     result.sprintf("uiModifiers: %u, eDirective: %u",
         uiModifiers, eDirective);
     return result;
+}
+
+// Linux XP2 RVA 0x2819af0
+void Destroy::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2819b20
+GameCore::City::Commands::Destroy * Destroy::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Destroy.cpp"),
+        25, 51, 0) Destroy();
 }
 
 } // namespace GameCore::City::Commands

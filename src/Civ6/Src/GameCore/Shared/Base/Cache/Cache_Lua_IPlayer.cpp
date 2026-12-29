@@ -133,20 +133,12 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetProperties");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x279acb0
 int32 IPlayer::lGetScore(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
     lua_pushinteger(L, (playerInstance ? playerInstance->GetScore() : 0));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x279ad30
 int32 IPlayer::lGetEra(lua_State * L) {
@@ -162,20 +154,12 @@ int32 IPlayer::lGetTeam(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x279b520
 GameCore::PlayerTypes IPlayer::GetPlayerID(lua_State * L, int iIndex) {
     if (GameCore::Lua::CheckScopedInstanceType(L, iIndex, GetTypeName())) return GetInstance(L, iIndex, true)->m_id;
     if (lua_isnumber(L, iIndex) != 0) return static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iIndex));
     return static_cast<GameCore::PlayerTypes>(-1);
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x279b450
 const GameCore::Cache::Player::Instance * IPlayer::GetPlayerInstance(lua_State * L) {
@@ -297,10 +281,6 @@ int32 IPlayer::lWasEverAlive(lua_State * L) {
     lua_pushboolean(L, playerInstance ? playerInstance->WasEverAlive() : false);
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x279b0f0
 int32 IPlayer::lGetCities(lua_State * L) {
@@ -490,10 +470,6 @@ int32 IPlayer::lGetWMDs(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x279ac40
 int32 IPlayer::lGetComponentID(lua_State * L) {
     ::Lua::Details::Push(L, GetPlayerInstance(L)->GetComponentID());
@@ -572,3 +548,10 @@ GameCore::Lua::PlayerReference& IPlayer::GetPlayerReference(PlayerTypes player) 
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279b3f0
+void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

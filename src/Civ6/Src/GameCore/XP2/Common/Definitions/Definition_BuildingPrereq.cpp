@@ -65,4 +65,32 @@ void ResolveReferences_BuildingPrereqPrereqBuildingReference(::Database::IDataba
     BuildingPrereqPrereqBuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
+// Linux XP2 RVA 0x21ed800
+void BuildingPrereq::SetBuilding(const char * building) {
+    if (building) {
+        m_Building = building;
+    } else {
+        m_Building.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ed820
+void BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
+    if (prereqBuilding) {
+        m_PrereqBuilding = prereqBuilding;
+    } else {
+        m_PrereqBuilding.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ed8e0
+const char * BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BuildingPrereqs";
+}
+
+// Linux XP2 RVA 0x21ed8f0
+const char * BuildingPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, PrereqBuilding FROM BuildingPrereqs ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

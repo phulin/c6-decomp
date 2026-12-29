@@ -5,7 +5,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.parts/AgendaTag.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.parts/AgendaTagCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -51,6 +50,27 @@ GameCore::Definition::AgendaTag * AgendaTagCollectionBuilder::BuildDefinition(::
 // Linux XP2 RVA 0x21e8400
 void ResolveReferences_AgendaTagRandomAgendaCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::AgendaTagCollection & rows, const GameCore::Definition::AgendaCollection & targets) {
     AgendaTagRandomAgendaCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e8320
+void AgendaTag::SetAgendaTagType(const char * agendaTagType) {
+    if (agendaTagType) {
+        m_AgendaTagType = agendaTagType;
+        m_AgendaTagTypeHash = GameCore::Utilities::MakeHash(agendaTagType);
+    } else {
+        m_AgendaTagType.Empty();
+        m_AgendaTagTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21e83e0
+const char * AgendaTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AgendaTags";
+}
+
+// Linux XP2 RVA 0x21e83f0
+const char * AgendaTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTagType FROM AgendaTags ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -90,7 +90,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -216,13 +216,17 @@ void GameUpdate::SetFromBufferBody(Serialization::IStream& kStream) {
     kStream >> m_bInitialTurnProcessing;
 }
 
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages {
-
 // Linux XP2 RVA 0x2d23730
 void GameUpdate::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "From=%i, Passes=%d, InitialTurnProcessing=%i", m_eFrom, m_uiPasses, m_bInitialTurnProcessing);
+}
+
+// Linux XP2 RVA 0x2d23450
+void GameUpdate::Init(GameCore::PlayerTypes eFrom,
+                      bool bInitialTurnProcessing, uint uiPasses) {
+    m_eFrom = eFrom;
+    m_uiPasses = uiPasses > 1 ? uiPasses : 1;
+    m_bInitialTurnProcessing = bInitialTurnProcessing;
 }
 
 } // namespace GameCore::Messages

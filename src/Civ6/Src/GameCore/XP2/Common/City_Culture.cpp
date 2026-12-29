@@ -268,26 +268,34 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.parts/CivilizationLevel.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_MODE.parts/Improvement_MODE.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.parts/Improvement_Tourism.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.parts/ParkData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -332,7 +340,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
@@ -345,8 +353,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.parts/ImprovementTourismPrerequisites.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
@@ -354,7 +360,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
@@ -369,7 +374,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Initializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -388,7 +392,6 @@
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include <cmath>
 #include <cstdint>
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
@@ -1211,3 +1214,45 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
 namespace GameCore::City {
 Culture::~Culture() = default;
 }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x287fea0
+const GameCore::Player::Instance & Culture::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x287fee0
+GameCore::Player::Instance & Culture::EditPlayer() {
+    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x2881060
+int Culture::GetTourismFromGreenEnergy() const {
+    int iReturn = 0;
+    if (GetTourismFromGreenEnergyModifier() > 0) {
+        const int iPower = GetCity().GetPower().GetFreePower().AsInt();
+        if (iPower > 0) iReturn = GetTourismFromGreenEnergyModifier() * iPower / 100;
+    }
+    return iReturn;
+}
+
+// Linux XP2 RVA 0x2882430
+AutoVariableString Culture::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_xCulture=%i, m_iPlotsAcquired=%i, m_iPlotsAcquiredFromCulture=%i, m_iBorderExpansionModifier=%i, m_iNextPlot=%i",
+        m_xCulture.AsInt(), m_iPlotsAcquired, m_iPlotsAcquiredFromCulture,
+        m_iBorderExpansionModifier, m_iNextBuyablePlot);
+    return text;
+}
+
+// Linux XP2 RVA 0x28825a0
+int Culture::GetTourismFromFeatureOnPlot(const Map::Plot::Instance* pPlot) const {
+    int iReturnValue = 0;
+    int iTourismPerFeature = GetTourismPerFeature();
+    if (iTourismPerFeature > 0 && pPlot->GetFeatureType() != FeatureTypes(-1)) iReturnValue = iTourismPerFeature;
+    return iReturnValue;
+}
+
+} // namespace GameCore::City

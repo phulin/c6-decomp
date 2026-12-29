@@ -41,15 +41,7 @@ inline TargetList::TargetList(GameCore::AI::TargetList && rhs) {
     *this = std::move(rhs);
 }
 }
-namespace GameCore::AI {
-inline AutoVariableString TargetList::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("%d targets: ", m_targets.size());
-    text << m_targets;
-    return text;
-}
-}
+
 namespace GameCore::AI {
 inline GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList & rhs) {
     m_targets.operator=(rhs.m_targets);

@@ -25,23 +25,7 @@
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline AutomateExplore * AutomateExplore::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_AutomateExplore.cpp"),
-        31, 51, 0) AutomateExplore();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes AutomateExplore::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline AutomateExplore::AutomateExplore() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline AutomateExplore::ClassParameters * AutomateExplore::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

@@ -1,19 +1,7 @@
 #pragma once
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/Repository.inl"
-namespace GameCore::GameSummary {
-inline GameCore::GameSummary::Object * Repository::FindObject(int objectId) {
-    const auto object = std::find_if(m_Objects.begin(), m_Objects.end(),
-        [&objectId](const Object & value) { return value.Id == objectId; });
-    return object == m_Objects.end() ? nullptr : &*object;
-}
-}
-namespace GameCore::GameSummary {
-inline bool Repository::GetDataSetValue(int lookupId, int x, int & y) {
-    auto* set = GetDataSet(lookupId);
-    return set && set->GetValue(x, y);
-}
-}
+
 namespace GameCore::GameSummary {
 inline bool Repository::SetDataSetValue(int lookupId, int x, int y) {
     auto* set = GetDataSet(lookupId);

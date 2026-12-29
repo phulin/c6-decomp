@@ -45,25 +45,7 @@ inline const GameCore::Game::TechList & TechNode::GetPrereqs() const {
     return m_vPrereqs;
 }
 }
-namespace GameCore::Game {
-inline void TechNode::AddPrereq(GameCore::TechTypes ePrereq) {
-    const auto found = eastl::find_if(m_vPrereqs.begin(), m_vPrereqs.end(),
-        // Linux XP2 RVA 0x2a2d730
-        [ePrereq](GameCore::TechTypes value) { return value == ePrereq; });
-    if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
-}
-}
-namespace GameCore::Game {
-inline AutoVariableString TechNode::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eType = %i, m_bActive = %i, m_xCost = %d",
-        m_eType, m_bActive, m_xCost.AsFloat());
-    text += ", m_vPrereqs = ";
-    AutoVariable::toStringVec(text, m_vPrereqs);
-    return text;
-}
-}
+
 namespace GameCore::Game {
 inline TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xCost(-1) {}
 }

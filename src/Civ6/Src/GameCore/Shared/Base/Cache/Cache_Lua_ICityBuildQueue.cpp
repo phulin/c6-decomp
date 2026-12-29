@@ -48,8 +48,8 @@
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.inl"
+#include "CivTech/Libs/Lua/Lua_Types.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 
 namespace Lua::Details { void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map); }
 
@@ -406,5 +406,8 @@ int32 ICityBuildQueue::lGetAt(lua_State* L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2773f20
+void ICityBuildQueue::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

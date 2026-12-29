@@ -48,10 +48,3 @@ inline void Military::AllowUnitConstruction(bool allow) {
     m_allowUnitConstruction = allow;
 }
 }
-namespace GameCore::AI {
-inline bool Military::NeedsMoreMilitary() const {
-    if (!m_player) return false;
-    const int own = m_regionalCombatStrength.get();
-    return own + 20 < m_regionalEnemyStrength.get() || own + 60 < m_regionalOtherStrength.get();
-}
-}

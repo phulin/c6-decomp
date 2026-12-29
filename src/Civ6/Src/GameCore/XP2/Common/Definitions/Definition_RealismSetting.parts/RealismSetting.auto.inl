@@ -33,26 +33,7 @@ inline uint32 GameCore::Definition::RealismSetting::GetRealismSettingTypeHash() 
 inline int32 GameCore::Definition::RealismSetting::GetPercentVolcanoesActive() const {
     return m_PercentVolcanoesActive;
 }
-namespace GameCore::Definition {
-inline void RealismSetting::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RealismSetting::SetRealismSettingType(const char * realismSettingType) {
-    if (realismSettingType) {
-        m_RealismSettingType = realismSettingType;
-        m_RealismSettingTypeHash = GameCore::Utilities::MakeHash(realismSettingType);
-    } else {
-        m_RealismSettingType.Empty();
-        m_RealismSettingTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RealismSetting::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -65,6 +46,4 @@ namespace GameCore::Definition {
 inline const char * RealismSetting::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }

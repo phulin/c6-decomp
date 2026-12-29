@@ -4,7 +4,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic_XP2.parts/Civic_XP2.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic_XP2.parts/Civic_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -22,6 +21,27 @@ GameCore::Definition::Civic_XP2 * Civic_XP2CollectionBuilder::BuildDefinition(::
     row->SetIsHiddenUntilPrereqComplete(query->GetBool(2));
     row->SetIsRandomPrereqs(query->GetBool(3));
     return row;
+}
+
+// Linux XP2 RVA 0x21ef810
+void Civic_XP2::SetCivicType(const char * value) {
+    if (value) {
+        m_CivicType = value;
+        m_CivicTypeHash = GameCore::Utilities::MakeHash(value);
+    } else {
+        m_CivicType.Empty();
+        m_CivicTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ef910
+const char * Civic_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Civics_XP2";
+}
+
+// Linux XP2 RVA 0x21ef920
+const char * Civic_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivicType, HiddenUntilPrereqComplete, RandomPrereqs FROM Civics_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

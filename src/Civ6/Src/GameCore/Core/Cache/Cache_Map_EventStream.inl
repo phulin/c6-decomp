@@ -18,9 +18,3 @@ inline PlotPropertiesEntry::PlotPropertiesEntry(PlotPropertiesEntry&& rhs)
     rhs.m_pkProperties = nullptr;
 }
 }
-namespace GameCore::Cache::Map::EventStream {
-inline void PlotPropertiesEntry::Clear() {
-    delete m_pkProperties;
-    m_pkProperties = nullptr;
-}
-}

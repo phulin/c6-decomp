@@ -199,12 +199,7 @@ inline const char * Resource::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Resource::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool Resource::IsNoRiver() const {
     return m_NoRiver;
@@ -220,12 +215,7 @@ inline const char * Resource::GetPeakEra() const {
     return m_PeakEra.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Resource::SetPeakEra(const char * peakEra) {
-    if (peakEra) m_PeakEra = peakEra;
-    else m_PeakEra.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Resource::GetPrereqCivic() const {
     return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr;
@@ -251,33 +241,13 @@ inline const char * Resource::GetResourceClassType() const {
     return m_ResourceClassType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Resource::SetResourceClassType(const char * resourceClassType) {
-    if (resourceClassType) {
-        m_ResourceClassType = resourceClassType;
-        m_ResourceClassTypeHash = GameCore::Utilities::MakeHash(resourceClassType);
-    } else {
-        m_ResourceClassType.Empty();
-        m_ResourceClassTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Resource::GetResourceType() const {
     return m_ResourceType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Resource::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
-    } else {
-        m_ResourceType.Empty();
-        m_ResourceTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Resource::SetRevealedEra(int32 revealedEra) {
     m_RevealedEra = revealedEra;

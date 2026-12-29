@@ -155,3 +155,10 @@ void Formations::Destroy(Formation::Instance* formation) {
 
 Formations::~Formations() = default;
 }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b04df0
+void Formations::Reset() { m_kFormations.Clear(); }
+
+} // namespace GameCore::Player

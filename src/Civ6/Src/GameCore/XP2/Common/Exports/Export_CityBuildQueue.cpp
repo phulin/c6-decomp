@@ -54,7 +54,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityBuildQueue.inl"
 
 namespace GameCore::Exports {

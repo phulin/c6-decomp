@@ -174,7 +174,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -317,6 +317,13 @@ void Destroy::Start(GameCore::City::Instance* pkCity,
     default:
         return;
     }
+}
+
+// Linux XP2 RVA 0x281ff30
+GameCore::City::Commands::XP1::Destroy * Destroy::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_XP1_CITY_COMMANDS("XP1_City_Commands_Destroy.cpp"),
+        27, 51, 0) Destroy();
 }
 
 } // namespace GameCore::City::Commands::XP1

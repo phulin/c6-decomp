@@ -33,23 +33,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations {
-inline void MakeTradeRoute::Register() {
-    Manager::Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Operations {
-inline MakeTradeRoute * MakeTradeRoute::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MakeTradeRoute.cpp"),
-        32, 51, 0) MakeTradeRoute();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes MakeTradeRoute::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline MakeTradeRoute::ClassParameters * MakeTradeRoute::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

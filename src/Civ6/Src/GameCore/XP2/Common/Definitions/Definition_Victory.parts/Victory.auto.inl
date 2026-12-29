@@ -32,35 +32,7 @@ inline int32 GameCore::Definition::Victory::GetDatabaseRowId() const noexcept {
 inline bool GameCore::Definition::Victory::IsEnabledByDefault() const {
     return m_EnabledByDefault;
 }
-namespace GameCore::Definition {
-inline void Victory::SetBlurb(const char * blurb) {
-    if (blurb) m_Blurb = blurb;
-    else m_Blurb.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Victory::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Victory::SetRequirementSetId(const char * requirementSetId) {
-    if (requirementSetId) m_RequirementSetId = requirementSetId;
-    else m_RequirementSetId.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Victory::SetVictoryType(const char * victoryType) {
-    if (victoryType) {
-        m_VictoryType = victoryType;
-        m_VictoryTypeHash = GameCore::Utilities::MakeHash(victoryType);
-    } else {
-        m_VictoryType.Empty();
-        m_VictoryTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Victory::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -81,8 +53,6 @@ inline const char * Victory::GetName() const {
 }
 namespace GameCore::Definition {
 inline const char * Victory::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void Victory::SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn) {

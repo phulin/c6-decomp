@@ -238,16 +238,20 @@ IStream& operator>>(IStream& stream, GameCore::Unit::Archaeology& value) {
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -356,3 +360,18 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
 namespace GameCore::Unit {
 Archaeology::Archaeology() = default;
 }
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c12520
+AutoVariableString Archaeology::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_kHomeCityID: %i m_eHomeBuilding: %i m_iArtifactIndex: %i m_iGreatWorkIndex: %i m_bCanExtractSeaArtifacts: %i: m_bChoosingArtifact: %i",
+        m_kVariants.m_kHomeCityID, m_kVariants.m_eHomeBuilding, m_kVariants.m_iArtifactIndex,
+        m_kVariants.m_iGreatWorkIndex, m_kVariants.m_bCanExtractSeaArtifacts,
+        m_kVariants.m_bChoosingArtifact);
+    return text;
+}
+
+} // namespace GameCore::Unit

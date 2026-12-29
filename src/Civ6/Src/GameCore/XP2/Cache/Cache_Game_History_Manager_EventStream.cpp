@@ -92,7 +92,7 @@ using RebuildEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<Ga
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData1.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"

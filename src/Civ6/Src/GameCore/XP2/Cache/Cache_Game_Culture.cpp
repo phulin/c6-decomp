@@ -15,7 +15,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/CivicNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/GreatWork.auto.inl"
 
@@ -48,9 +47,6 @@ void Culture::Update(const GameCore::Game::Culture* pkGame, bool, bool bSyncChec
     Fill(pkGame, m_kValues, C6_CACHE_FULL);
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 Culture::Culture() = default;
 }
 
@@ -70,13 +66,18 @@ bool Culture::HasCivic(GameCore::CivicTypes eCivic) const {
     return GameCore::Game::Culture::Get().HasCivic(eCivic);
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x27465d0
 uint Culture::GetNumCivics() const {
     return GameCore::Game::Culture::Get().GetNumCivics();
+}
+
+// Linux XP2 RVA 0x2746510
+void Culture::Uninitialize() {}
+
+// Linux XP2 RVA 0x2746550
+void Culture::Check(const GameCore::Game::Culture* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, C6_CACHE_FULL);
 }
 
 } // namespace GameCore::Cache::Game

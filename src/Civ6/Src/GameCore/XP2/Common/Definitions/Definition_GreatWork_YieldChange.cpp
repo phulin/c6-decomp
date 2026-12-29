@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.parts/GreatWork_YieldChangeCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -41,6 +40,40 @@ GameCore::Definition::GreatWork_YieldChange * GreatWork_YieldChangeCollectionBui
 // Linux XP2 RVA 0x21fe3a0
 void ResolveReferences_GreatWork_YieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWork_YieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     GreatWork_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.parts/GreatWork_YieldChange.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fe280
+void GreatWork_YieldChange::SetGreatWorkType(const char * greatWorkType) {
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+    } else {
+        m_GreatWorkType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fe2a0
+void GreatWork_YieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fe380
+const char * GreatWork_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWork_YieldChanges";
+}
+
+// Linux XP2 RVA 0x21fe390
+const char * GreatWork_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, YieldChange, YieldType FROM GreatWork_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -38,10 +38,6 @@ void IWorldBuilderUnitManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "RemoveAll");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2d480f0
 int32 IWorldBuilderUnitManager::lRemoveAll(lua_State * L) {
     GetInstance(L, 1, true);
@@ -51,10 +47,6 @@ int32 IWorldBuilderUnitManager::lRemoveAll(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2d47e70
 int32 IWorldBuilderUnitManager::lCreate(lua_State * L) {
@@ -91,5 +83,8 @@ int32 IWorldBuilderUnitManager::lRemove(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2d48140
+void IWorldBuilderUnitManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

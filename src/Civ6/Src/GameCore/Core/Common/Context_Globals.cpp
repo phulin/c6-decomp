@@ -180,26 +180,104 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InitializationParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.inl"
+#include "Reconstruction/src/GameCore/Definition/AgendaAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+#include "Reconstruction/inc/GameCore/Configuration/Game/Resolver/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+#include "Reconstruction/inc/GameCore/Configuration/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaInEra.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Calendar.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Reconstruction/src/GameCore/Interfaces/IErrorResults1.hpp"
+#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
+#include "Reconstruction/src/GameCore/Lua/Utility/Events.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/XP2/UnitTests/UnitTest_Game.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
+#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "Reconstruction/inc/MSVC2012.hpp"
+#include "CivTech/Libs/String/Common/String_Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Base.h"
+#include "CivTech/Libs/Telemetry/src/Telemetry.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
@@ -210,9 +288,7 @@ GameCore::Player::Manager & GameCore::Context::Globals::GetPlayerManager() {
     return ms_pkCurrentGame->GetPlayerManager();
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 
 namespace GameCore::Context {
@@ -281,10 +357,6 @@ GameCore::Player::Instance& Globals::EditPlayer(PlayerTypes ePlayer) {
 const GameCore::Map::Player::Visibility::Instance& Globals::GetPlayerVisibility(PlayerTypes ePlayer) {
     return GetMap()->GetPlayerVisibility(ePlayer);
 }
-
-} // namespace GameCore::Context
-
-namespace GameCore::Context {
 
 // Linux XP2 RVA 0x290b8b0
 GameCore::Map::Instance * Globals::EditMap() {
@@ -379,10 +451,6 @@ bool Globals::IsShuttingDown() {
     return true;
 }
 
-} // namespace GameCore::Context
-
-namespace GameCore::Context {
-
 const Game::GlobalParameters* Globals::ms_pkParameters = nullptr;
 Configuration::Game::Instance* Globals::ms_pkConfiguration = nullptr;
 Interfaces::IScriptSystem1* Globals::ms_pkScriptSystem = nullptr;
@@ -390,10 +458,18 @@ Interfaces::ILoggingManager1* Globals::ms_pkLoggingManager = nullptr;
 
 } // namespace GameCore::Context
 
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-
 namespace GameCore::Context {
 
 Interfaces::IEngineUtility1* Globals::ms_pkEngineUtility = nullptr;
+
+// Linux XP2 RVA 0x290b8e0
+::Database::IDatabaseConnection1 * Globals::GetConfigurationDatabase() {
+    return GetContext()->GetConfigurationDatabase();
+}
+
+// Linux XP2 RVA 0x290b990
+bool Globals::IsPlayerAlive(PlayerTypes ePlayer) {
+    return ms_pkCurrentGame->GetPlayer(ePlayer).IsAlive();
+}
 
 } // namespace GameCore::Context

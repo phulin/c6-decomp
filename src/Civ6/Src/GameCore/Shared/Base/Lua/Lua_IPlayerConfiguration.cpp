@@ -43,7 +43,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.auto.inl"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 
 namespace GameCore::Lua {
 
@@ -116,5 +116,8 @@ int IPlayerConfiguration::pRegister(lua_State* L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2cd6e50
+void IPlayerConfiguration::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

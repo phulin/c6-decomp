@@ -51,10 +51,6 @@ void IPlayerUnits::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetProcessingState");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a9ba0
 int32 IPlayerUnits::lFindID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -74,19 +70,11 @@ int32 IPlayerUnits::lGetNextExtractingArchaeologist(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a9b60
 int32 IPlayerUnits::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a9c50
 int32 IPlayerUnits::lGetProcessingState(lua_State * L) {
@@ -112,10 +100,6 @@ int32 IPlayerUnits::lGetProcessingState(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a9b30
 int32 IPlayerUnits::lMembers(lua_State * L) {
@@ -146,3 +130,10 @@ int32 IPlayerUnits::lMembersAux(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a9950
+void IPlayerUnits::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

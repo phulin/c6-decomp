@@ -254,11 +254,7 @@ inline GameCore::PlayerTypes Instance::GetBarbarianTargetPlayer() const {
     return m_kVariants.m_eBarbarianTargetPlayer;
 }
 }
-namespace GameCore::Cache::Unit {
-inline GameCore::HeroClassTypes Instance::GetHeroClassType() const {
-    return m_kVariants.m_eHeroClass;
-}
-}
+
 namespace GameCore::Cache::Unit {
 inline int Instance::GetX() const {
     return m_kVariants.m_kLocation.x;

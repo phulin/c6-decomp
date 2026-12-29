@@ -20,7 +20,7 @@
 #include "CivTech/Libs/Types/Types_BaseMath.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/TempT.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 
 namespace GameCore::Cache::Map {

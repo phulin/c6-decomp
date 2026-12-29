@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BuildingReplace.parts/BuildingReplaceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -65,6 +64,42 @@ void ResolveReferences_BuildingReplaceBaseBuildingReference(::Database::IDatabas
 // Linux XP2 RVA 0x21eda50
 void ResolveReferences_BuildingReplaceReplacementBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BuildingReplaceCollection & rows, const GameCore::Definition::BuildingCollection & targets) {
     BuildingReplaceReplacementBuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BuildingReplace.parts/BuildingReplace.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ed920
+void BuildingReplace::SetCivUniqueBuildingType(const char * civUniqueBuildingType) {
+    if (civUniqueBuildingType) {
+        m_CivUniqueBuildingType = civUniqueBuildingType;
+        m_CivUniqueBuildingTypeHash = GameCore::Utilities::MakeHash(civUniqueBuildingType);
+    } else {
+        m_CivUniqueBuildingType.Empty();
+        m_CivUniqueBuildingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ed960
+void BuildingReplace::SetReplacesBuildingType(const char * replacesBuildingType) {
+    if (replacesBuildingType) {
+        m_ReplacesBuildingType = replacesBuildingType;
+    } else {
+        m_ReplacesBuildingType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21eda20
+const char * BuildingReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BuildingReplaces";
+}
+
+// Linux XP2 RVA 0x21eda30
+const char * BuildingReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivUniqueBuildingType, ReplacesBuildingType FROM BuildingReplaces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

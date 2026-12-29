@@ -33,13 +33,7 @@
 namespace GameCore::Map {
 inline Terrain::CoastalLowlandDataHandler::CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive) : CoastalLowlandDataModel(pkParent, kParentArchive) {}
 }
-namespace GameCore::Map::Terrain {
-inline CoastalLowland * CoastalLowlandDataHandler::EditCoastalLowLand(int iPlotIndex) {
-    for (auto& plot : m_aCoastalLowlands.edit())
-        if (plot.m_iPlotIndex == iPlotIndex) return &plot;
-    return nullptr;
-}
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & Terrain::CoastalLowlandDataHandler::GetParent() const {
     return *static_cast<HandlerParentType*>(m_pkParent);

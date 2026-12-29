@@ -65,4 +65,32 @@ void ResolveReferences_ExclusiveAgendaAgendaTwoReference(::Database::IDatabaseCo
     ExclusiveAgendaAgendaTwoReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
+// Linux XP2 RVA 0x21f8620
+void ExclusiveAgenda::SetAgendaOne(const char * agendaOne) {
+    if (agendaOne) {
+        m_AgendaOne = agendaOne;
+    } else {
+        m_AgendaOne.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f8640
+void ExclusiveAgenda::SetAgendaTwo(const char * agendaTwo) {
+    if (agendaTwo) {
+        m_AgendaTwo = agendaTwo;
+    } else {
+        m_AgendaTwo.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f8700
+const char * ExclusiveAgendaCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExclusiveAgendas";
+}
+
+// Linux XP2 RVA 0x21f8710
+const char * ExclusiveAgendaCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaOne, AgendaTwo FROM ExclusiveAgendas ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

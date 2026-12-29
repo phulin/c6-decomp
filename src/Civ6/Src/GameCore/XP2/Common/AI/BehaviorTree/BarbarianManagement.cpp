@@ -176,10 +176,15 @@ inline BarbarianRecruiter::BarbarianRecruiter(
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.parts/BarbarianAttackForce.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.parts/BarbarianTribe.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.parts/BarbarianTribeName.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -238,13 +243,14 @@ inline BarbarianRecruiter::BarbarianRecruiter(
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/ArmyKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.parts/BehaviorTree.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityTradeInfo.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/Operation.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTarget.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
@@ -311,7 +317,6 @@ inline BarbarianRecruiter::BarbarianRecruiter(
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorOr.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -572,6 +577,11 @@ const char* BarbarianSpawnRateNode::Log(const NodeData& data, ACTION_STATE, cons
     const int tribe = myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1;
     output.Format("Tribe %d spawn rate %d", tribe, rate);
     return output.c_str();
+}
+
+// Linux XP2 RVA 0x26b23b0
+ACTION_STATE NotifyOwnerNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree &) {
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree

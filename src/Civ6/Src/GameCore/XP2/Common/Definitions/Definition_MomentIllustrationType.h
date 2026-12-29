@@ -75,32 +75,9 @@ inline void GameCore::Definition::MomentIllustrationType::SetCollectionIndex(uin
 inline uint32 GameCore::Definition::MomentIllustrationType::GetTypeHash() const {
     return m_MomentIllustrationTypeHash;
 }
-namespace GameCore::Definition {
-inline void MomentIllustrationType::SetMomentIllustrationType(const char * momentIllustrationType) {
-    if (momentIllustrationType) {
-        m_MomentIllustrationType = momentIllustrationType;
-        m_MomentIllustrationTypeHash = GameCore::Utilities::MakeHash(momentIllustrationType);
-    } else {
-        m_MomentIllustrationType.Empty();
-        m_MomentIllustrationTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void MomentIllustrationType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
-}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * MomentIllustrationTypeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from MomentIllustrationTypes";
-}
-}
-namespace GameCore::Definition {
-inline const char * MomentIllustrationTypeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, MomentIllustrationType FROM MomentIllustrationTypes ORDER BY rowid";
 }
 }

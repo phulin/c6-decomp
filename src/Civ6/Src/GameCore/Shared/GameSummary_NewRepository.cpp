@@ -477,4 +477,17 @@ bool InternedString::matches(const char * szOther) const {
     return !m_szString;
 }
 
+// Linux XP2 RVA 0x2d35cf0
+GameCore::GameSummary::Object * Repository::FindObject(int objectId) {
+    const auto object = std::find_if(m_Objects.begin(), m_Objects.end(),
+        [&objectId](const Object & value) { return value.Id == objectId; });
+    return object == m_Objects.end() ? nullptr : &*object;
+}
+
+// Linux XP2 RVA 0x2d36740
+bool Repository::GetDataSetValue(int lookupId, int x, int & y) {
+    auto* set = GetDataSet(lookupId);
+    return set && set->GetValue(x, y);
+}
+
 } // namespace GameCore::GameSummary

@@ -72,31 +72,7 @@ inline Jump::ClassParameters* Jump::EditParameters(SharedParameters::InstanceRef
     return static_cast<ClassParameters*>(pkParameters.get());
 }
 }
-namespace GameCore::Unit::Commands {
-inline Jump* Jump::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Jump.cpp"),
-        37, 51, 0) Jump();
-}
-}
-namespace GameCore::Unit::Commands {
-inline Jump::Jump() {
-    m_uiCommandTypeHash = Types::MOVE_JUMP;
-}
-}
-namespace GameCore::Unit::Commands {
-inline GameCore::UnitCommandTypes Jump::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::MOVE_JUMP);
-}
-}
-namespace GameCore::Unit::Commands {
-inline bool Jump::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
-    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::PRIORITY_TARGET);
-    Manager::Get().MakeParameters(request);
-    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
-    return true;
-}
-}
+
 namespace GameCore::Unit::Commands {
 inline const Jump::ClassParameters* Jump::GetParameters(const SharedParameters::InstanceRef pkParameters) {
     return static_cast<const ClassParameters*>(pkParameters.get());

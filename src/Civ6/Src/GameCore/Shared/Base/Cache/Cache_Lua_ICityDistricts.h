@@ -54,9 +54,7 @@ inline const char * ICityDistricts::GetTypeName() { return "CacheCityDistricts";
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
-namespace GameCore::Cache::Lua {
-inline void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 ICityDistricts::lHasDistrict(lua_State* L) {
     return BasicLuaMethod(L, &City::Districts::HasDistrict);

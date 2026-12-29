@@ -22,17 +22,7 @@ inline uint32 GameCore::Definition::CommemorationType::GetTypeHash() const {
 namespace GameCore::Definition {
 inline const char * CommemorationType::GetCommemorationType() const { return m_CommemorationType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void CommemorationType::SetCommemorationType(const char * commemorationType) {
-    if (commemorationType) {
-        m_CommemorationType = commemorationType;
-        m_CommemorationTypeHash = GameCore::Utilities::MakeHash(commemorationType);
-    } else {
-        m_CommemorationType.Empty();
-        m_CommemorationTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void CommemorationType::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
 }
@@ -48,8 +38,6 @@ namespace GameCore::Definition {
 inline const char * CommemorationType::GetTypeName() const {
     return m_CommemorationType.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void CommemorationType::SetCommemorationCollection(CommemorationModifiersReferenceCollection && commemorationCollection) {

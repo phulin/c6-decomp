@@ -76,48 +76,14 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline void BuildImprovement::Register() {
-    Manager::Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Operations {
-inline BuildImprovement * BuildImprovement::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp",
-        53, 51, 0) BuildImprovement();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes BuildImprovement::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline BuildImprovement::BuildImprovement() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline ImprovementTypes BuildImprovement::GetRequestImprovementType(const Request & kOperationRequest) {
     const auto *parameters = static_cast<const ClassParameters *>(kOperationRequest.pkParameters.get());
     return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
 }
 }
-namespace GameCore::Unit::Operations {
-inline void BuildImprovement::SetAsRequestImprovementType(Request * pkOperationRequest, ImprovementTypes improvement) const {
-    if (!pkOperationRequest) return;
-    if (!pkOperationRequest->pkParameters) pkOperationRequest->pkParameters = MakeParameters();
-    EditParameters(pkOperationRequest->pkParameters.get())->eImprovementType = improvement;
-}
-}
-namespace GameCore::Unit::Operations {
-inline SharedParameters::InstanceRef BuildImprovement::MakeParameters() const {
-    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp",
-        686, 51, 0) ClassParameters());
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline BuildImprovement::ClassParameters * BuildImprovement::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

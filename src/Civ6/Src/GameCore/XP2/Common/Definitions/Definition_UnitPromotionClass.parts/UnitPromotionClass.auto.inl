@@ -23,26 +23,7 @@ inline uint32 GameCore::Definition::UnitPromotionClass::GetPromotionClassTypeHas
 namespace GameCore::Definition {
 inline const char * UnitPromotionClass::GetTypeName() const { return m_PromotionClassType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void UnitPromotionClass::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitPromotionClass::SetPromotionClassType(const char * promotionClassType) {
-    if (promotionClassType) {
-        m_PromotionClassType = promotionClassType;
-        m_PromotionClassTypeHash = GameCore::Utilities::MakeHash(promotionClassType);
-    } else {
-        m_PromotionClassType.Empty();
-        m_PromotionClassTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitPromotionClass::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -55,8 +36,6 @@ inline const char * UnitPromotionClass::GetName() const {
 }
 namespace GameCore::Definition {
 inline const char * UnitPromotionClass::GetPromotionClassType() const { return m_PromotionClassType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void UnitPromotionClass::SetPromotionCollection(UnitPromotionReferenceCollection && promotionCollection) {

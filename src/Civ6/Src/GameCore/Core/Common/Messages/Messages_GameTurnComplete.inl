@@ -39,4 +39,3 @@ inline BaseMessage* GameTurnComplete::CreateMessage() {
                 28, 51, 0) GameTurnComplete();
 }
 }
-inline void GameCore::Messages::GameTurnComplete::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }

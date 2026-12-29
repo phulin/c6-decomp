@@ -87,7 +87,21 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.inl"
@@ -112,7 +126,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -146,10 +160,6 @@ int Culture::GetTourism() const {
     return m_kValues.m_kVariants.m_iTourism;
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 // Linux XP2 RVA 0x27153d0
 void Culture::Initialize(const GameCore::City::Culture * pkCityCulture, bool bInitailizeChildObjects) {
     Fill(pkCityCulture, m_kValues);
@@ -180,6 +190,12 @@ void Culture::Fill(const GameCore::City::Culture * pkCityCulture, GameCore::Cach
     v.m_iNextPlotCultureCost = pkCityCulture->GetCultureCostNextPlot();
     v.m_iTourism = pkCityCulture->GetTourism();
     v.m_iNextPlotToAcquire = pkCityCulture->GetNextPlot();
+}
+
+// Linux XP2 RVA 0x2715490
+void Culture::Check(const GameCore::City::Culture * pkCityCulture, const GameCore::Cache::City::Culture::Values & kValues) {
+    Values scratch;
+    Fill(pkCityCulture, scratch);
 }
 
 } // namespace GameCore::Cache::City

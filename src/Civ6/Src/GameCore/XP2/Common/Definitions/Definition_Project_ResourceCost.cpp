@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_ResourceCost.parts/Project_ResourceCost.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_ResourceCost.parts/Project_ResourceCostCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -67,6 +66,35 @@ void ResolveReferences_Project_ResourceCostProjectReference(::Database::IDatabas
 // Linux XP2 RVA 0x2206ef0
 void ResolveReferences_Project_ResourceCostResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_ResourceCostCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
     Project_ResourceCostResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2206dc0
+void Project_ResourceCost::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2206de0
+void Project_ResourceCost::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2206ec0
+const char * Project_ResourceCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_ResourceCosts";
+}
+
+// Linux XP2 RVA 0x2206ed0
+const char * Project_ResourceCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ProjectType, ResourceType, StartProductionCost FROM Project_ResourceCosts ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

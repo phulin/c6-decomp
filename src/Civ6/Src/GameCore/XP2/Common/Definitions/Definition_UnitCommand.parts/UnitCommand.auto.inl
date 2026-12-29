@@ -36,35 +36,7 @@ inline bool GameCore::Definition::UnitCommand::IsHoldCycling() const {
 inline int32 GameCore::Definition::UnitCommand::GetMaxEra() const {
     return m_MaxEra;
 }
-namespace GameCore::Definition {
-inline void UnitCommand::SetCommandType(const char * commandType) {
-    if (commandType) {
-        m_CommandType = commandType;
-        m_CommandTypeHash = GameCore::Utilities::MakeHash(commandType);
-    } else {
-        m_CommandType.Empty();
-        m_CommandTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitCommand::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitCommand::SetIcon(const char * icon) {
-    if (icon) {
-        m_Icon = icon;
-    } else {
-        m_Icon.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitCommand::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -94,6 +66,4 @@ inline const GameCore::Definition::Technology * UnitCommand::GetPrereqTechRefere
 }
 namespace GameCore::Definition {
 inline const char * UnitCommand::GetHelp() const { return m_Help.IsValid() ? m_Help.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

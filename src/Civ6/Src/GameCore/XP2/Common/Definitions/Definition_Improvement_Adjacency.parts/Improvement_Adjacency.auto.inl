@@ -12,24 +12,7 @@ inline int32 GameCore::Definition::Improvement_Adjacency::GetDatabaseRowId() con
 inline void GameCore::Definition::Improvement_Adjacency::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Improvement_Adjacency::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_Adjacency::SetYieldChangeId(const char * yieldChangeId) {
-    if (yieldChangeId) {
-        m_YieldChangeId = yieldChangeId;
-    } else {
-        m_YieldChangeId.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * yieldChangeReference) { m_YieldChangeReference = yieldChangeReference; }
 }
@@ -38,6 +21,4 @@ inline void Improvement_Adjacency::ResolveProperties(::Database::IDatabaseQuery1
 }
 namespace GameCore::Definition {
 inline const char * Improvement_Adjacency::GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
-}
-namespace GameCore::Definition {
 }

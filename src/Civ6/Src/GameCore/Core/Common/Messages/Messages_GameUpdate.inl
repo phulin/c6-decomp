@@ -29,14 +29,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-namespace GameCore::Messages {
-inline void GameUpdate::Init(GameCore::PlayerTypes eFrom,
-                      bool bInitialTurnProcessing, uint uiPasses) {
-    m_eFrom = eFrom;
-    m_uiPasses = uiPasses > 1 ? uiPasses : 1;
-    m_bInitialTurnProcessing = bInitialTurnProcessing;
-}
-}
+
 namespace GameCore::Messages {
 inline const char * GameUpdate::GetInstanceName() { return ms_szIntanceName; }
 }

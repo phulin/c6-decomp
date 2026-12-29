@@ -141,21 +141,9 @@ inline int32 GameCore::Definition::Map_XP2::GetSeaPlotCountToLabel() const {
 inline int32 GameCore::Definition::Map_XP2::GetOceanPlotCountToLabel() const {
     return m_OceanPlotCountToLabel;
 }
-namespace GameCore::Definition {
-inline void Map_XP2::SetMapSizeType(const char * mapSizeType) {
-    if (mapSizeType) {
-        m_MapSizeType = mapSizeType;
-        m_MapSizeTypeHash = GameCore::Utilities::MakeHash(mapSizeType);
-    } else {
-        m_MapSizeType.Empty();
-        m_MapSizeTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Map_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

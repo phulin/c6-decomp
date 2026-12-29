@@ -1,7 +1,6 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PrevailingWind.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PrevailingWind.inl"
 
 namespace GameCore::Definition {
 
@@ -15,6 +14,26 @@ GameCore::Definition::PrevailingWind * PrevailingWindCollectionBuilder::BuildDef
     row->SetMinimumLatitude(query->GetInt(3));
     row->SetWeight(query->GetInt(4));
     return row;
+}
+
+// Linux XP2 RVA 0x2205c70
+void PrevailingWind::SetDirectionType(const char * directionType) {
+    if (directionType) {
+        m_DirectionType = directionType;
+    } else {
+        m_DirectionType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2205d60
+const char * PrevailingWindCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PrevailingWinds";
+}
+
+// Linux XP2 RVA 0x2205d70
+const char * PrevailingWindCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DirectionType, MaximumLatitude, MinimumLatitude, Weight FROM PrevailingWinds ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

@@ -57,7 +57,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -184,7 +184,12 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWork.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.parts/GreatWorkObjectType.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/DroughtID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/AtmosphereModel.auto.inl"
@@ -200,23 +205,41 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/SeaLevelModel.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/Storm.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/StormModel.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.inl"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/StormID.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
@@ -261,21 +284,74 @@ const bool Instance::IsGreatWorkReligious(GameCore::GreatWorkTypes type) {
            static_cast<uint>(GameCore::GREATWORKOBJECT_RELIC);
 }
 
-} // namespace GameCore::Rules::Cities::Shared
-
-namespace GameCore::Rules::Cities::Shared {
-
 Instance::Instance() = default;
-
-} // namespace GameCore::Rules::Cities::Shared
-
-namespace GameCore::Rules::Cities::Shared {
 
 void Instance::TransferCityProperties(const ::Data::TypedVariantMap properties,
                                       GameCore::City::Instance * city) const {
     constexpr uint key = 0x64a77ab9;
     if (const auto * value = properties.FindVariant(key))
         city->EditDynamicProperties().SetVariant(key, *value);
+}
+
+// Linux XP2 RVA 0x26ac3c0
+void Instance::OnCityBuildingOverrideAdded(GameCore::City::Instance & city,
+                                           GameCore::BuildingTypes oldBuilding,
+                                           GameCore::BuildingTypes newBuilding) const {
+    const auto & manager = GameCore::Game::HeroesManager::Get();
+    if (manager.IsActive()) manager.OnCityBuildingOverrideAdded(city, oldBuilding, newBuilding);
+}
+
+} // namespace GameCore::Rules::Cities::Shared
+
+// Linux XP2 RVA 0x26ac410
+void GameCore::Rules::Cities::Shared::Instance::OnCityBuildingOverrideRemoved(GameCore::City::Instance &, GameCore::BuildingTypes, GameCore::BuildingTypes) const {}
+
+namespace GameCore::Rules::Cities::Shared {
+
+// Linux XP2 RVA 0x26ac420
+void Instance::RelocateBuildingGreatWorks(
+    GameCore::City::Instance & city,
+    const eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> & works) const {
+    if (works.size() == 0) return;
+    const auto & buildings = city.GetBuildings();
+    auto work = works.begin();
+    const auto worksEnd = works.end();
+    if (work == worksEnd) return;
+    do {
+        const auto index = *work;
+        if (buildings.CanAddGreatWork(index, nullptr)) {
+            city.EditBuildings().AddGreatWork(index);
+        } else {
+            auto & cities = GameCore::Context::Globals::EditPlayer(city.GetOwner()).EditCities();
+            auto target = cities.begin();
+            const auto citiesEnd = cities.end();
+            for (; target != citiesEnd; ++target) {
+                auto & targetCity = *target;
+                if (targetCity.GetID() == city.GetID()) continue;
+                if (targetCity.GetBuildings().CanAddGreatWork(index, nullptr))
+                    targetCity.EditBuildings().AddGreatWork(index);
+            }
+        }
+        ++work;
+    } while (work != worksEnd);
+}
+
+// Linux XP2 RVA 0x26ac590
+const GameCore::City::Instance * Instance::GetNearestPlayerCity(
+    GameCore::PlayerTypes playerType, GameCore::PlotCoord location, int maxDistance) {
+    int bestDistance = maxDistance + 1;
+    const GameCore::City::Instance * nearest = nullptr;
+    const auto * player = GameCore::Player::Manager::Get().GetValidPlayer(playerType);
+    if (!player) return nullptr;
+    const auto & map = GameCore::Map::Get();
+    const auto & cities = player->GetCities();
+    for (auto city = cities.Begin(); city != cities.End(); ++city) {
+        const int distance = map.GetPlotDistance(city->GetLocation(), location);
+        if (distance >= bestDistance) continue;
+        nearest = GameCore::City::CManager::GetCity(city->GetComponentID());
+        bestDistance = distance;
+    }
+    return nearest;
 }
 
 } // namespace GameCore::Rules::Cities::Shared

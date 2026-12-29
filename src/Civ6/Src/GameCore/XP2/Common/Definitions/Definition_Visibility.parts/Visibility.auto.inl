@@ -21,30 +21,9 @@ inline uint32 GameCore::Definition::Visibility::GetTypeHash() const {
 inline uint32 GameCore::Definition::Visibility::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void Visibility::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Visibility::SetVisibilityType(const char * visibilityType) {
-    if (visibilityType) {
-        m_VisibilityType = visibilityType;
-        m_VisibilityTypeHash = GameCore::Utilities::MakeHash(visibilityType);
-    } else {
-        m_VisibilityType.Empty();
-        m_VisibilityTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Visibility::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

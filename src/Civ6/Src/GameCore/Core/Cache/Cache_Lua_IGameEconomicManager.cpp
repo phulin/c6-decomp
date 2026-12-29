@@ -19,7 +19,7 @@
 #include "Reconstruction/src/String/Buffer.inl"
 #include "Reconstruction/src/String/TempT.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/ResourceMonopolySummary.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Lua_IGameEconomicManager.inl"
@@ -164,3 +164,40 @@ int32 IGameEconomicManager::lHasCorporationOf(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278bcb0
+void IGameEconomicManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x278bcc0
+void IGameEconomicManager::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetMapResources, 0, "lGetMapResources", 0);
+    lua_setfield(L, t, "GetMapResources");
+    hks_pushnamedcclosure(L, lGetNumControlledResources, 0, "lGetNumControlledResources", 0);
+    lua_setfield(L, t, "GetNumControlledResources");
+    hks_pushnamedcclosure(L, lGetPlayerIndustries, 0, "lGetPlayerIndustries", 0);
+    lua_setfield(L, t, "GetPlayerIndustries");
+    hks_pushnamedcclosure(L, lGetPlayerCorporations, 0, "lGetPlayerCorporations", 0);
+    lua_setfield(L, t, "GetPlayerCorporations");
+    hks_pushnamedcclosure(L, lGetResourceMonopolyPlayer, 0, "lGetResourceMonopolyPlayer", 0);
+    lua_setfield(L, t, "GetResourceMonopolyPlayer");
+    hks_pushnamedcclosure(L, lIsResourceMonopoly, 0, "lIsResourceMonopoly", 0);
+    lua_setfield(L, t, "IsResourceMonopoly");
+    hks_pushnamedcclosure(L, lCanHaveIndustry, 0, "lCanHaveIndustry", 0);
+    lua_setfield(L, t, "CanHaveIndustry");
+    hks_pushnamedcclosure(L, lCanHaveCorporation, 0, "lCanHaveCorporation", 0);
+    lua_setfield(L, t, "CanHaveCorporation");
+    hks_pushnamedcclosure(L, lHasIndustry, 0, "lHasIndustry", 0);
+    lua_setfield(L, t, "HasIndustry");
+    hks_pushnamedcclosure(L, lHasCorporation, 0, "lHasCorporation", 0);
+    lua_setfield(L, t, "HasCorporation");
+    hks_pushnamedcclosure(L, lHasIndustryOf, 0, "lHasIndustryOf", 0);
+    lua_setfield(L, t, "HasIndustryOf");
+    hks_pushnamedcclosure(L, lHasCorporationOf, 0, "lHasCorporationOf", 0);
+    lua_setfield(L, t, "HasCorporationOf");
+    hks_pushnamedcclosure(L, lGetCorporationName, 0, "lGetCorporationName", 0);
+    lua_setfield(L, t, "GetCorporationName");
+}
+
+} // namespace GameCore::Cache::Lua

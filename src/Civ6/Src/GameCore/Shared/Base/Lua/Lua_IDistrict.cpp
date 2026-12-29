@@ -102,7 +102,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDistrict.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"

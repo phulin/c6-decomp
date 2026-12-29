@@ -38,7 +38,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
@@ -108,7 +108,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/NotificationID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_CommandUnits.inl"
 
 namespace GameCore::Reporting::Notification {
 
@@ -174,5 +173,8 @@ Player::Processor::UnitCounts CommandUnits::GetUnitCounts() const {
     }
     return counts;
 }
+
+// Linux XP2 RVA 0x2d2a9c0
+CommandUnits::CommandUnits() : Instance(Notifications::Types::NOTIFICATION_COMMAND_UNITS) {}
 
 } // namespace GameCore::Reporting::Notification

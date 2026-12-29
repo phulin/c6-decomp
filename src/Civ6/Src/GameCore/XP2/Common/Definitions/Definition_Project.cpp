@@ -33,7 +33,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ProjectPrereq.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_GreatPersonPoint.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_YieldConversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_YieldConversion.parts/Project_YieldConversion.auto.inl"
@@ -397,6 +396,65 @@ void ResolveReferences_ProjectVisualBuildingReference(::Database::IDatabaseConne
 // Linux XP2 RVA 0x22066f0
 void ResolveReferences_ProjectYieldConversionsCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & rows, const GameCore::Definition::Project_YieldConversionCollection & targets) {
     ProjectYieldConversionsCollectionReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2205de0
+void Project::SetCostProgressionModel(const char * costProgressionModel) {
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2205e80
+void Project::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x22060c0
+void Project::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
+    } else {
+        m_ProjectType.Empty();
+        m_ProjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2206100
+void Project::SetRequiredBuilding(const char * requiredBuilding) {
+    if (requiredBuilding) m_RequiredBuilding = ::String::Basic(requiredBuilding);
+    else m_RequiredBuilding.Clear();
+}
+
+// Linux XP2 RVA 0x2206170
+void Project::SetShortName(const char * shortName) {
+    if (shortName) m_ShortName = shortName;
+    else m_ShortName.Empty();
+}
+
+// Linux XP2 RVA 0x2206640
+const char * ProjectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects";
+}
+
+// Linux XP2 RVA 0x2206650
+const char * ProjectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdvisorType, AmenitiesWhileActive, Cost, CostProgressionModel, CostProgressionParam1, "
+           "Description, MaxPlayerInstances, Name, OuterDefenseRepair, PopupText, PrereqCivic, PrereqDistrict, "
+           "PrereqResource, PrereqTech, ProjectType, RequiredBuilding, ShortName, SpaceRace, UnlocksFromEffect, "
+           "VisualBuildingType, WMD FROM Projects ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -34,7 +34,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.inl"
 
 namespace GameCore::Cache::ObjectPairing {
 
@@ -64,10 +63,6 @@ const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent
     return kEmpty;
 }
 
-} // namespace GameCore::Cache::ObjectPairing
-
-namespace GameCore::Cache::ObjectPairing {
-
 // Linux XP2 RVA 0x27c4710
 void Manager::Update(const GameCore::Cache::ObjectPairing::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
     if (kEventData.eType != 0x67872549) {
@@ -84,10 +79,6 @@ void Manager::Update(const GameCore::Cache::ObjectPairing::EventStream::Entry & 
     }
     if (kEventData.m_kParent.IsValid()) RemoveChild(kEventData.m_kParent, kEventData.m_kChild);
 }
-
-} // namespace GameCore::Cache::ObjectPairing
-
-namespace GameCore::Cache::ObjectPairing {
 
 // Linux XP2 RVA 0x27c46c0
 void Manager::Update(const GameCore::ObjectPairing::Manager * pkPairingManager, bool bUpdateChildObjects, bool bSyncCheck) {
@@ -137,3 +128,10 @@ const GameCore::Player::ComponentID& Manager::GetParent(const GameCore::Player::
 
 } // namespace GameCore::Cache::ObjectPairing
 #endif
+
+namespace GameCore::Cache::ObjectPairing {
+
+// Linux XP2 RVA 0x27c4700
+void Manager::Uninitialize() {}
+
+} // namespace GameCore::Cache::ObjectPairing

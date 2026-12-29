@@ -95,13 +95,3 @@ inline const GameCore::City::Instance & Combat::GetCity() const {
 inline int GameCore::City::Combat::GetHitPointsModifier() const {
     return m_iHitPointsModifier;
 }
-namespace GameCore::City {
-inline AutoVariableString Combat::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("m_iOuterDefenseStrengthModifier=%i, m_iInnerDefenseStrengthModifier=%i, m_iRangedStrikeStrengthModifier=%i, m_bSiegeProtection=%i",
-        m_iOuterDefenseStrengthModifier, m_iInnerDefenseStrengthModifier,
-        m_iRangedStrikeStrengthModifier, m_bSiegeProtection);
-    return text;
-}
-}

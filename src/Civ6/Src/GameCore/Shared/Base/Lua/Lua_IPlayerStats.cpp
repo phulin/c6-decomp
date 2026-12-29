@@ -105,4 +105,7 @@ int32 IPlayerStats::lGetNumDistrictsFollowingReligion(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cdc610
+void IPlayerStats::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

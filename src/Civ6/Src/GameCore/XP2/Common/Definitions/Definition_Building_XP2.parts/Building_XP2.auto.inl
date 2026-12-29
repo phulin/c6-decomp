@@ -32,8 +32,6 @@ inline void Building_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Building_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -73,17 +71,7 @@ inline void Building_XP2::SetIsBridge(bool bridge) {
     m_Bridge = bridge;
 }
 }
-namespace GameCore::Definition {
-inline void Building_XP2::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
-    } else {
-        m_BuildingType.Empty();
-        m_BuildingTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline bool Building_XP2::IsCanalWonder() const {
     return m_CanalWonder;

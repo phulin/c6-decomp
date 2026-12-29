@@ -71,7 +71,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
@@ -83,13 +87,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.parts/District_Adjacency.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.parts/Improvement_Adjacency.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.parts/Improvement_Adjacency.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-#include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.inl"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.parts/Adjacency_YieldChangeCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
@@ -415,6 +416,43 @@ void ResolveReferences_Adjacency_YieldChangeTerrainReference(::Database::IDataba
 // Linux XP2 RVA 0x21e7d40
 void ResolveReferences_Adjacency_YieldChangeYieldTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Adjacency_YieldChangeYieldTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7670
+void Adjacency_YieldChange::SetAdjacentResourceClass(const char * adjacentResourceClass) {
+    if (adjacentResourceClass) m_AdjacentResourceClass = adjacentResourceClass;
+    else m_AdjacentResourceClass.Empty();
+}
+
+// Linux XP2 RVA 0x21e76f0
+void Adjacency_YieldChange::SetDescription(const char * description) {
+    if (description) m_Description = description;
+    else m_Description.Empty();
+}
+
+// Linux XP2 RVA 0x21e7710
+void Adjacency_YieldChange::SetID(const char * iD) {
+    if (iD) m_ID = iD;
+    else m_ID.Empty();
+}
+
+// Linux XP2 RVA 0x21e78e0
+void Adjacency_YieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) m_YieldType = yieldType;
+    else m_YieldType.Empty();
+}
+
+// Linux XP2 RVA 0x21e7ca0
+const char * Adjacency_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Adjacency_YieldChanges";
+}
+
+// Linux XP2 RVA 0x21e7cb0
+const char * Adjacency_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentDistrict, AdjacentFeature, AdjacentImprovement, AdjacentNaturalWonder, "
+           "AdjacentResource, AdjacentResourceClass, AdjacentRiver, AdjacentSeaResource, AdjacentTerrain, "
+           "AdjacentWonder, Description, ID, ObsoleteCivic, ObsoleteTech, OtherDistrictAdjacent, PrereqCivic, "
+           "PrereqTech, Self, TilesRequired, YieldChange, YieldType FROM Adjacency_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

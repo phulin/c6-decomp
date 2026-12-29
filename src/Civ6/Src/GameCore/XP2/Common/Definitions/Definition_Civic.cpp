@@ -41,7 +41,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
@@ -386,6 +385,46 @@ void ResolveReferences_CivicStartingCivicCollection(::Database::IDatabaseConnect
 // Linux XP2 RVA 0x21ef5f0
 void ResolveReferences_CivicUnitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     CivicUnitCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ef1a0
+void Civic::SetCivicType(const char * civicType) {
+    if (civicType) {
+        m_CivicType = civicType;
+        m_CivicTypeHash = GameCore::Utilities::MakeHash(civicType);
+    } else {
+        m_CivicType.Empty();
+        m_CivicTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ef2a0
+void Civic::SetEraType(const char * eraType) {
+    if (eraType) m_EraType = eraType;
+    else m_EraType.Empty();
+}
+
+// Linux XP2 RVA 0x21ef2c0
+void Civic::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21ef520
+const char * CivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Civics";
+}
+
+// Linux XP2 RVA 0x21ef530
+const char * CivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdvisorType, BarbarianFree, CivicType, Cost, Description, EmbarkAll, EmbarkUnitType, "
+           "EraType, Name, Repeatable, UITreeRow FROM Civics ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

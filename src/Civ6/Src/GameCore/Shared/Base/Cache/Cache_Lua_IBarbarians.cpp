@@ -48,10 +48,6 @@ void IBarbarians::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsClanExcludeUnitType");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x276f310
 int32 IBarbarians::lGetTribeCampLocation(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -120,10 +116,6 @@ int32 IBarbarians::lGetTribeRansomUnit(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x276f5f0
 int32 IBarbarians::lGetTribeBribeTurnsRemaining(lua_State * L) {
     return BasicLuaMethod<int, int, GameCore::PlayerTypes>(L, &GameCore::Cache::Barbarian::Manager::GetTribeBribeTurnsRemaining);
@@ -178,5 +170,8 @@ int32 IBarbarians::lGetTribeType(lua_State * L) {
 int32 IBarbarians::lIsClanExcludeUnitType(lua_State * L) {
     return BasicLuaMethod<bool, GameCore::UnitTypes>(L, &GameCore::Cache::Barbarian::Manager::IsClanExcludeUnitType);
 }
+
+// Linux XP2 RVA 0x276f050
+void IBarbarians::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

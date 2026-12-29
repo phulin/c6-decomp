@@ -34,23 +34,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Commands {
-inline FormCorps* FormCorps::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_FormCorps.cpp"),
-        33, 51, 0) FormCorps();
-}
-}
-namespace GameCore::Unit::Commands {
-inline FormCorps::FormCorps() {
-    m_uiCommandTypeHash = Types::FORM_CORPS;
-}
-}
-namespace GameCore::Unit::Commands {
-inline GameCore::UnitCommandTypes FormCorps::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);
-}
-}
+
 namespace GameCore::Unit::Commands {
 inline FormCorps::ClassParameters* FormCorps::EditParameters(SharedParameters::InstanceRef pkParameters) {
     return static_cast<ClassParameters*>(pkParameters.get());

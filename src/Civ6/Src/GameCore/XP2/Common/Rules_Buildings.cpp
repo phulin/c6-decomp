@@ -4,11 +4,11 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Buildings_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Buildings_Shared.h"
 
 namespace GameCore::Rules::Buildings {
 
@@ -21,10 +21,6 @@ bool Instance::IsKindOf(uint type) const {
 
 // Linux XP2 RVA 0x2bd3f70
 bool Instance::IsFinalKindOf(uint type) const { return type == 0x216c57b7; }
-
-} // namespace GameCore::Rules::Buildings
-
-namespace GameCore::Rules::Buildings {
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -52,4 +48,14 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
+// Linux XP2 RVA 0x2bd3f80
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 } // namespace GameCore::Rules::Buildings
+
+// Linux XP2 RVA 0x2bd3fc0
+void GameCore::Rules::Buildings::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2bd3fe0
+void GameCore::Rules::Buildings::Instance::InitializePostLoad() {
+}

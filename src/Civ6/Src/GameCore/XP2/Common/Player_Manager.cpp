@@ -188,7 +188,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Manager& value) {
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -306,18 +306,20 @@ IStream& operator>>(IStream& stream, GameCore::Player::Manager& value) {
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/Civilization.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
@@ -959,4 +961,40 @@ bool Manager::SetLocalPlayerToObserver() {
     return true;
 }
 
+// Linux XP2 RVA 0x2b51f30
+List & Manager::EditTeamPlayers(TeamTypes eTeam) {
+    return m_aTeamPlayersMap[eTeam];
+}
+
+// Linux XP2 RVA 0x2b52800
+bool Manager::IsFreeCities(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsFreeCities();
+}
+
+// Linux XP2 RVA 0x2b529e0
+Instance* Manager::GetScratchPlayer(bool bInitialize) {
+    Instance* player = m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
+    if (!player || bInitialize) {
+        InitializationParameters params;
+        params.m_ePlayer = PlayerTypes::SCRATCH_PLAYER;
+        params.m_bIsScratch = true;
+        player = InitializePlayer(params);
+    }
+    return m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
+}
+
+// Linux XP2 RVA 0x2b52e00
+const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
+    if (IsValid(ePlayer)) {
+        const auto& config = Context::Globals::GetContext()->GetConfiguration();
+        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+            static_cast<uint>(config.GetPlayerConfiguration(static_cast<uint>(ePlayer)).GetCivilizationTypeID()));
+        if (civilization) return civilization->GetTypeName();
+    }
+    return "Unknown Civ";
+}
+
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2b53250
+void GameCore::Player::Manager::CreateComponents() {}

@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.parts/RandomAgenda_XP2.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.parts/RandomAgenda_XP2CollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -77,6 +76,36 @@ void ResolveReferences_RandomAgenda_XP2AgendaReference(::Database::IDatabaseConn
 // Linux XP2 RVA 0x2208510
 void ResolveReferences_RandomAgenda_XP2RandomAgendaCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgenda_XP2Collection & rows, const GameCore::Definition::RandomAgendaCollection & targets) {
     RandomAgenda_XP2RandomAgendaCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22083b0
+void RandomAgenda_XP2::SetAgendaTag(const char * agendaTag) {
+    if (agendaTag) {
+        m_AgendaTag = agendaTag;
+    } else {
+        m_AgendaTag.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22083d0
+void RandomAgenda_XP2::SetAgendaType(const char * agendaType) {
+    if (agendaType) {
+        m_AgendaType = agendaType;
+        m_AgendaTypeHash = GameCore::Utilities::MakeHash(agendaType);
+    } else {
+        m_AgendaType.Empty();
+        m_AgendaTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22084e0
+const char * RandomAgenda_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendas_XP2";
+}
+
+// Linux XP2 RVA 0x22084f0
+const char * RandomAgenda_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTag, AgendaType, RequiresReligion FROM RandomAgendas_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

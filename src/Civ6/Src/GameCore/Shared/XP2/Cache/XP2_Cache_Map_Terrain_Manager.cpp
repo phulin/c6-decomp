@@ -120,7 +120,20 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.inl"
@@ -148,11 +161,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/CoastalLowlandDataHandler.auto.inl"
@@ -286,3 +298,20 @@ bool Manager::FillCacheFromSource(int iPlotIndex, GameCore::Map::Reflection::Coa
 } // namespace GameCore::Cache::Map::Terrain
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::Cache::Map::Terrain {
+
+// Linux XP2 RVA 0x2817210
+CoastalLowlandDataHandler::CoastalLowlandDataHandler(ParentType* pkParent) : CoastalLowlandDataModel(pkParent) {}
+
+// Linux XP2 RVA 0x28174b0
+Manager::Manager(ParentType* pkParent)
+    : GameCore::Cache::Map::Component::IInstance(pkParent), m_kCoastalLowlandData(pkParent) {}
+
+// Linux XP2 RVA 0x2817520
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2817530
+void Manager::Reset() {}
+
+} // namespace GameCore::Cache::Map::Terrain

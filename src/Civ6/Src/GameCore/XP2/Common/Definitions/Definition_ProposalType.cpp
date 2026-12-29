@@ -49,4 +49,33 @@ ProposalType * ProposalTypeCollectionBuilder::BuildDefinition(Database::IDatabas
     return row;
 }
 
+// Linux XP2 RVA 0x2207660
+void ProposalType::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2207680
+void ProposalType::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22078a0
+const char * ProposalTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ProposalTypes";
+}
+
+// Linux XP2 RVA 0x22078b0
+const char * ProposalTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BigVersion, Description, Icon, Name, ProposalType, Sort FROM ProposalTypes ORDER BY "
+           "rowid";
+}
+
 } // namespace GameCore::Definition

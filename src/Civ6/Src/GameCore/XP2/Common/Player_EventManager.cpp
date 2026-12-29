@@ -158,13 +158,99 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.parts/RandomAgendaForCivic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.parts/Visibility.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InitializationParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Reconstruction/src/GameCore/Definition/AgendaAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/GameValues.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.parts/Instance.inl"
+#include "Reconstruction/inc/GameCore/Configuration/Game/Resolver/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+#include "Reconstruction/inc/GameCore/Configuration/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaInEra.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Calendar.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Reconstruction/src/GameCore/Interfaces/IErrorResults1.hpp"
+#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
+#include "Reconstruction/src/GameCore/Lua/Utility/Events.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/VisibilityUpdates.inl"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/XP2/UnitTests/UnitTest_Game.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
+#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "Reconstruction/inc/MSVC2012.hpp"
+#include "Reconstruction/src/MSVC2012.inl"
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Base.h"
+#include "CivTech/Libs/Telemetry/src/Telemetry.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -180,7 +266,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictUnlockCivic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictUnlockTech.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/Districts.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/FeatureUnlock.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.parts/GreatPeoplePoints.auto.inl"
@@ -481,8 +566,22 @@ void EventManager::Uninitialize() {
     m_greatPersonCreatedHandle.Unsubscribe();
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 EventManager::~EventManager() {}
 }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b00550
+void EventManager::Reset() {}
+
+// Linux XP2 RVA 0x2b01b20
+void EventManager::OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes ePreviousOwner, GameCore::ImprovementTypes improvement, bool wasPillaged) {
+    m_pPlayer->EditResources().OnImprovementDestroyed(plot, ePreviousOwner, improvement, wasPillaged);
+}
+
+// Linux XP2 RVA 0x2b01bf0
+void EventManager::OnTradeRouteStarted(GameCore::Player::CityID origin, GameCore::Player::CityID destination) {
+    m_pPlayer->EditInfluence().OnTradeRouteStarted(origin, destination);
+}
+
+} // namespace GameCore::Player

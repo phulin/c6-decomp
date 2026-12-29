@@ -178,3 +178,49 @@ void ResolveReferences_ResolutionEffects(::Database::IDatabaseConnection1 * db, 
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/Resolution.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2214c30
+void Resolution::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2214c50
+void Resolution::SetResolutionType(const char * resolutionType) {
+    if (resolutionType) {
+        m_ResolutionType = resolutionType;
+        m_ResolutionTypeHash = GameCore::Utilities::MakeHash(resolutionType);
+    } else {
+        m_ResolutionType.Empty();
+        m_ResolutionTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2214c90
+void Resolution::SetTargetKind(const char * targetKind) {
+    if (targetKind) {
+        m_TargetKind = targetKind;
+        m_TargetKindHash = GameCore::Utilities::MakeHash(targetKind);
+    } else {
+        m_TargetKind.Empty();
+        m_TargetKindHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2215000
+const char * ResolutionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resolutions";
+}
+
+// Linux XP2 RVA 0x2215010
+const char * ResolutionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AILuaTargetChooser, AITargetChooser, EarliestEra, Effect1Description, "
+           "Effect2Description, InjectionOnly, LatestEra, Name, ResolutionType, TargetKind, ValidationLua FROM "
+           "Resolutions ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

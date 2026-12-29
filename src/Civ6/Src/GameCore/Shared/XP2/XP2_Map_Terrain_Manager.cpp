@@ -110,18 +110,22 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.parts/Building_XP2.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICity.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildings.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/CoastalLowlandDataModel.auto.inl"
@@ -269,10 +273,6 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::CoastalLowland& val
     return stream;
 }
 
-} // namespace Serialization
-
-namespace Serialization {
-
 static const int Desert_CurrentVersion = 6;
 
 // Linux XP2 RVA 0x2ded7c0
@@ -299,10 +299,6 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::Desert& value) {
     return stream;
 }
 
-} // namespace Serialization
-
-namespace Serialization {
-
 static const int MountainRange_CurrentVersion = 6;
 
 // Linux XP2 RVA 0x2ded890
@@ -328,10 +324,6 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::MountainRange& valu
     stream >> value.m_szCustomName;
     return stream;
 }
-
-} // namespace Serialization
-
-namespace Serialization {
 
 static const int NamedTerritory_CurrentVersion = 1;
 
@@ -388,7 +380,6 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::NamedTerritory& val
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
@@ -503,14 +494,38 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::NamedTerritory& val
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/StormModel.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Eruption.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/IVolcano.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/IRiverDataModel.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/RiverDataModel.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/StormID.auto.inl"
@@ -1707,8 +1722,6 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
 
 } // namespace GameCore::Map::Terrain
 
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-
 // Linux XP2 RVA 0x2df1490
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::CoastalLowland & readFrom) {
     saveTo += readFrom.toString();
@@ -1732,3 +1745,38 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2dee610
+CoastalLowland * CoastalLowlandDataHandler::EditCoastalLowLand(int iPlotIndex) {
+    for (auto& plot : m_aCoastalLowlands.edit())
+        if (plot.m_iPlotIndex == iPlotIndex) return &plot;
+    return nullptr;
+}
+
+} // namespace GameCore::Map::Terrain
+
+// Linux XP2 RVA 0x2df0110
+void GameCore::Map::Terrain::Manager::Uninitialize() {
+}
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2df1220
+bool Manager::IsDesertInGame(NamedDesertTypes eDesert) const {
+    auto current = m_aDeserts.get().begin();
+    for (; current != m_aDeserts.get().end(); ++current)
+        if (current->m_eDesert == eDesert) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2df1380
+bool Manager::IsMountainInGame(NamedMountainTypes eMountain) const {
+    auto current = m_aMountainRanges.get().begin();
+    for (; current != m_aMountainRanges.get().end(); ++current)
+        if (current->m_eMountainRange == eMountain) return true;
+    return false;
+}
+
+} // namespace GameCore::Map::Terrain

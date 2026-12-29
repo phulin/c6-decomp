@@ -30,8 +30,16 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurrenceStringList.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.parts/Occurrence.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.auto.inl"
@@ -115,7 +123,8 @@ GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipS
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurrenceStringList.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+#include "EASTL/list.h"
 namespace GameCore::Cache::Game::Gossip {
 
 TurnVisibilityRef Manager::GetVisibilityForTurn(int turn, PlayerTypes viewer, PlayerTypes viewed) const {
@@ -179,3 +188,11 @@ PlayerTypes OccurrenceStringList::GetViewingPlayer() const { return m_eViewingPl
 
 } // namespace GameCore::Cache::Game::Gossip
 #endif
+
+namespace GameCore::Cache::Game::Gossip {
+
+// Linux XP2 RVA 0x2755fc0
+OccurrenceStringList::OccurrenceStringList()
+    : m_eViewingPlayer(static_cast<PlayerTypes>(-1)), m_eViewedPlayer(static_cast<PlayerTypes>(-1)) {}
+
+} // namespace GameCore::Cache::Game::Gossip

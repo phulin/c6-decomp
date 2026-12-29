@@ -5,7 +5,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.parts/GovernorPromotionCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.h"
 #include "Reconstruction/inc/Libraries.hpp"
@@ -76,6 +75,52 @@ void ResolveReferences_GovernorPromotionGovernorCollection(::Database::IDatabase
 // Linux XP2 RVA 0x21fbb10
 void ResolveReferences_GovernorPromotionPrereqGovernorPromotions(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionCollection & rows, const GameCore::Definition::GovernorPromotionCollection & targets) {
     GovernorPromotionPrereqGovernorPromotionsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.parts/GovernorPromotion.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fb940
+void GovernorPromotion::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fb960
+void GovernorPromotion::SetGovernorPromotionType(const char * governorPromotionType) {
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
+    } else {
+        m_GovernorPromotionType.Empty();
+        m_GovernorPromotionTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fb9a0
+void GovernorPromotion::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fbae0
+const char * GovernorPromotionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotions";
+}
+
+// Linux XP2 RVA 0x21fbaf0
+const char * GovernorPromotionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BaseAbility, Column, Description, GovernorPromotionType, Level, Name FROM "
+           "GovernorPromotions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

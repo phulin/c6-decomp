@@ -23,3 +23,31 @@ GameCore::Definition::Technology_XP2 * Technology_XP2CollectionBuilder::BuildDef
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology_XP2.parts/Technology_XP2.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219ac0
+void Technology_XP2::SetTechnologyType(const char * value) {
+    if (value) {
+        m_TechnologyType = value;
+        m_TechnologyTypeHash = GameCore::Utilities::MakeHash(value);
+    } else {
+        m_TechnologyType.Empty();
+        m_TechnologyTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2219bc0
+const char * Technology_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Technologies_XP2";
+}
+
+// Linux XP2 RVA 0x2219bd0
+const char * Technology_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, HiddenUntilPrereqComplete, RandomPrereqs, TechnologyType FROM Technologies_XP2 ORDER "
+           "BY rowid";
+}
+
+} // namespace GameCore::Definition

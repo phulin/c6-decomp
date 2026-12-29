@@ -57,4 +57,7 @@ void IPlayerInfluence::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetLevyTurnLimit");
 }
 
+// Linux XP2 RVA 0x27a5180
+void IPlayerInfluence::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

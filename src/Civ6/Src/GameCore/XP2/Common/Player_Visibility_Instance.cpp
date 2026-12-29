@@ -194,17 +194,21 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -817,3 +821,29 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
     saveTo << readFrom.uCount;
     return saveTo;
 }
+
+namespace GameCore::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x2bbb740
+Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
+    return eGroup == EXPLICIT ? m_aExplicitLayers.edit() : m_aCombinedLayers.edit();
+}
+
+// Linux XP2 RVA 0x2bbb890
+bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
+    const auto* layer = GetLayerIndex(eGroup, uiLayerIndex);
+    return layer && layer->GetCount(uiPlotIndex) > 0;
+}
+
+// Linux XP2 RVA 0x2bbb8c0
+uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
+    uint count = 0;
+    for (int i = 0; i < 6; ++i) {
+        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
+                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
+        if (coord.IsValid() && IsRevealed(coord)) ++count;
+    }
+    return count;
+}
+
+} // namespace GameCore::Map::Player::Visibility

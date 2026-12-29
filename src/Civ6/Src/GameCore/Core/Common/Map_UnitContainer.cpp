@@ -196,10 +196,6 @@ void SparseComponentIDGrid::Clear(int x, int y) {
     }
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2a4df10
 SparseComponentIDGrid::SparseComponentIDGrid(
     uint uiWidth, uint uiHeight, ComponentIDFixedVectorAllocator* pkAllocator) {
@@ -217,10 +213,6 @@ SparseComponentIDGrid::SparseComponentIDGrid(
     }
     m_pkAllocator = pkAllocator;
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4db70
 void SparseComponentIDGrid::Write(Serialization::OStream& stream) const {
@@ -306,11 +298,10 @@ void SparseComponentIDGrid::Read(Serialization::IStream& stream) {
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/UnitContainer.auto.inl"
 
@@ -558,3 +549,13 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a4ebe0
+AutoVariableString UnitContainer::toString() const {
+    AutoVariableString text;
+    return text;
+}
+
+} // namespace GameCore::Map

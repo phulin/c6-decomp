@@ -6,8 +6,6 @@
 #include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Resolution::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -37,34 +35,7 @@ inline const char * Resolution::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Resolution::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Resolution::SetResolutionType(const char * resolutionType) {
-    if (resolutionType) {
-        m_ResolutionType = resolutionType;
-        m_ResolutionTypeHash = GameCore::Utilities::MakeHash(resolutionType);
-    } else {
-        m_ResolutionType.Empty();
-        m_ResolutionTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Resolution::SetTargetKind(const char * targetKind) {
-    if (targetKind) {
-        m_TargetKind = targetKind;
-        m_TargetKindHash = GameCore::Utilities::MakeHash(targetKind);
-    } else {
-        m_TargetKind.Empty();
-        m_TargetKindHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Resolution::SetAiChangeCollectionReference(CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
     m_AiChangeCollectionReference = std::move(aiChangeCollectionReference);

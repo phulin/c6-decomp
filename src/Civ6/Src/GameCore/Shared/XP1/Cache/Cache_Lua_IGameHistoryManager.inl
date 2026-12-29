@@ -2,9 +2,7 @@
 
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGameHistoryManager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-namespace GameCore::Cache::Lua {
-inline void IGameHistoryManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline const char * IGameHistoryManager::GetTypeName() { return "CacheGameHistoryManager"; }
 }

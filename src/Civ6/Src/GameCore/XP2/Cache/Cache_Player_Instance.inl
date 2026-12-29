@@ -32,11 +32,7 @@ inline bool Instance::IsHuman() const {
     return m_kVariant.m_bIsHuman;
 }
 }
-namespace GameCore::Cache::Player {
-inline bool Instance::IsInitialized() const {
-    return static_cast<int>(m_kConstant.m_id) >= 0;
-}
-}
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ScoringAccess.inl"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
@@ -111,19 +107,7 @@ inline const ::Data::TypedVariantMap & Instance::GetProperties() const {
     return m_kProperties;
 }
 }
-namespace GameCore::Cache::Player {
-inline Instance::Instance(GameCore::PlayerTypes id)
-    : m_pkValues(nullptr) {
-    m_pkValues = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_Instance.cpp"),
-        113, 51, 0) GameCore::Cache::Player::InstanceValues(this);
-    m_kVariant.m_bIsAlive = false;
-    m_kVariant.m_bIsHuman = false;
-    m_kConstant.m_bWasEverAlive = false;
-    m_kConstant.m_team = static_cast<GameCore::TeamTypes>(-1);
-    m_kConstant.m_id = id;
-}
-}
+
 namespace GameCore::Cache::Player {
 inline bool Instance::IsFreeCities() const {
     return m_kVariant.m_bIsFreeCities;

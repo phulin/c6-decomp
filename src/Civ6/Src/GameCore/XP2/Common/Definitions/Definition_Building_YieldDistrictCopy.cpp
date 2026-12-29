@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldDistrictCopy.parts/Building_YieldDistrictCopyCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -89,6 +88,50 @@ void ResolveReferences_Building_YieldDistrictCopyNewYieldTypeReference(::Databas
 // Linux XP2 RVA 0x21eea50
 void ResolveReferences_Building_YieldDistrictCopyOldYieldTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_YieldDistrictCopyCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Building_YieldDistrictCopyOldYieldTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldDistrictCopy.parts/Building_YieldDistrictCopy.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ee8f0
+void Building_YieldDistrictCopy::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ee910
+void Building_YieldDistrictCopy::SetNewYieldType(const char * newYieldType) {
+    if (newYieldType) {
+        m_NewYieldType = newYieldType;
+    } else {
+        m_NewYieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ee930
+void Building_YieldDistrictCopy::SetOldYieldType(const char * oldYieldType) {
+    if (oldYieldType) {
+        m_OldYieldType = oldYieldType;
+    } else {
+        m_OldYieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21eea10
+const char * Building_YieldDistrictCopyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_YieldDistrictCopies";
+}
+
+// Linux XP2 RVA 0x21eea20
+const char * Building_YieldDistrictCopyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, NewYieldType, OldYieldType FROM Building_YieldDistrictCopies ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

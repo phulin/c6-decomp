@@ -120,24 +120,7 @@ inline void GameCore::Definition::StartingBuilding::SetCollectionIndex(uint32 in
 inline bool GameCore::Definition::StartingBuilding::IsMinorOnly() const {
     return m_MinorOnly;
 }
-namespace GameCore::Definition {
-inline void StartingBuilding::SetBuilding(const char * building) {
-    if (building) {
-        m_Building = building;
-    } else {
-        m_Building.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void StartingBuilding::SetEra(const char * era) {
-    if (era) {
-        m_Era = era;
-    } else {
-        m_Era.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void StartingBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -161,6 +144,4 @@ inline const GameCore::Definition::District * StartingBuilding::GetDistrictRefer
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * StartingBuilding::GetDifficultyReference() const { return m_DifficultyReference; }
-}
-namespace GameCore::Definition {
 }

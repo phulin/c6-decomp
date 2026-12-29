@@ -61,7 +61,7 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
@@ -71,7 +71,6 @@
 #include "Reconstruction/auto/Serialization/Functions.inl"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
-#include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.inl"
 
 namespace GameCore::ObjectPairing {
 
@@ -300,3 +299,11 @@ Manager& Manager::GetInstance() {
 namespace GameCore::ObjectPairing {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::ObjectPairing {
+
+// Linux XP2 RVA 0x2696790
+void Manager::DoTurn() {
+}
+
+} // namespace GameCore::ObjectPairing

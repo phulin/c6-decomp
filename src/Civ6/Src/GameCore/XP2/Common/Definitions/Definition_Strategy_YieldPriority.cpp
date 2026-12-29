@@ -100,3 +100,18 @@ void ResolveReferences_Strategy_YieldPriorityYieldReference(::Database::IDatabas
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22193c0
+const char * Strategy_YieldPriorityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Strategy_YieldPriorities";
+}
+
+// Linux XP2 RVA 0x22193d0
+const char * Strategy_YieldPriorityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PercentageDelta, PseudoYieldType, StrategyType, YieldType FROM "
+           "Strategy_YieldPriorities ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

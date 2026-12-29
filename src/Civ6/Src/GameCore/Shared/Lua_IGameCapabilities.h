@@ -33,8 +33,3 @@ protected:
 namespace GameCore::Lua {
 inline const char * IGameCapabilities::GetInstanceName() { return "GameCapabilities"; }
 }
-namespace GameCore::Lua {
-inline Game::Capabilities::Manager* IGameCapabilities::GetInstance(lua_State*, int) {
-    return const_cast<Game::Capabilities::Manager*>(&Game::Capabilities::Get());
-}
-}

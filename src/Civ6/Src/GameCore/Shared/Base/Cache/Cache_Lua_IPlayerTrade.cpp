@@ -35,13 +35,12 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetInternationalYieldModifier");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a9130
 int32 IPlayerTrade::lGetInternationalYieldModifier(lua_State * L) {
     return BasicLuaMethod<FixedPointT<8u>, GameCore::YieldTypes>(L, &GameCore::Cache::Player::Trade::GetInternationalYieldModifier);
 }
+
+// Linux XP2 RVA 0x27a8fd0
+void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

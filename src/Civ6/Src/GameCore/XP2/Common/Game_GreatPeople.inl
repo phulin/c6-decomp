@@ -1,13 +1,7 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
-namespace GameCore::Game {
-inline void GreatPeople::UnsubscribeFromSignals() {
-    m_onGreatPersonPointsChanged.Unsubscribe();
-    m_onGameEraChanged.Unsubscribe();
-    m_onPlayerChangeEra.Unsubscribe();
-}
-}
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 namespace GameCore::Game {
 inline GreatPeople::TimelineEntry * GreatPeople::EditAvailablePerson(GameCore::GreatPersonIndividualTypes eIndividual) {

@@ -25,15 +25,3 @@ inline const Data::TypedVariantMap & IInstance::GetDynamicProperties() const {
 inline GameCore::PlayerTypes GameCore::City::IInstance::GetOriginalOwner() const { return m_eOriginalOwner.get(); }
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-inline void GameCore::City::IInstance::InitializePostLoad() {
-}
-namespace GameCore::City {
-inline bool IInstance::IsHuman() const {
-    return Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
-}
-}
-namespace GameCore::City {
-inline bool IInstance::IsAI() const {
-    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
-}
-}

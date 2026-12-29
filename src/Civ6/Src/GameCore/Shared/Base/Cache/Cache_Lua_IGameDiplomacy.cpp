@@ -30,10 +30,6 @@ void IGameDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetDenounceTimeLimit");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x278bb10
 int32 IGameDiplomacy::lGetDenounceTimeLimit(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetDenounceTimeLimit());
@@ -45,5 +41,8 @@ int32 IGameDiplomacy::lGetMinPeaceDuration(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetMinPeaceDuration());
     return 1;
 }
+
+// Linux XP2 RVA 0x278ba60
+void IGameDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

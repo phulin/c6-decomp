@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedGreatPersonClass.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedGreatPersonClass.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -41,6 +40,34 @@ GameCore::Definition::ExcludedGreatPersonClass * ExcludedGreatPersonClassCollect
 // Linux XP2 RVA 0x21f8610
 void ResolveReferences_ExcludedGreatPersonClassTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ExcludedGreatPersonClassCollection & rows, const GameCore::Definition::TraitCollection & targets) {
     ExcludedGreatPersonClassTraitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f8510
+void ExcludedGreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f8530
+void ExcludedGreatPersonClass::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f85f0
+const char * ExcludedGreatPersonClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedGreatPersonClasses";
+}
+
+// Linux XP2 RVA 0x21f8600
+const char * ExcludedGreatPersonClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, TraitType FROM ExcludedGreatPersonClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

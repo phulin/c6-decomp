@@ -155,15 +155,18 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -178,7 +181,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_ResourceInspire.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
@@ -313,17 +315,9 @@ void HeroResourceInspire::Start(GameCore::Unit::Instance* pkUnit, const Command&
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 void HeroResourceInspire::Register() {
     Manager{}.Edit().Register(Create());
 }
-
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
 
 Localization::String HeroResourceInspire::GetCommandHelpText(
     GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
@@ -333,6 +327,41 @@ Localization::String HeroResourceInspire::GetCommandHelpText(
     text << iScience;
     text << iCulture;
     return text;
+}
+
+// Linux XP2 RVA 0x2d88b40
+HeroResourceInspire* HeroResourceInspire::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_ResourceInspire.cpp"),
+        34, 51, 0) HeroResourceInspire();
+}
+
+// Linux XP2 RVA 0x2d88bb0
+HeroResourceInspire::HeroResourceInspire() {
+    m_uiCommandTypeHash = Types::RESOURCE_INSPIRE;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iRewardScience = static_cast<int>(command->GetProperty(0xb831a0ccu));
+        m_iRewardCulture = static_cast<int>(command->GetProperty(0x698f0d8fu));
+    }
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d88c40
+bool HeroResourceInspire::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                   bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return false;
+
+    return PlotHasValidTarget(pkUnit, *plot, pkResults) || bIsExclusionTest;
 }
 
 } // namespace GameCore::Unit::Commands

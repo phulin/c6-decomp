@@ -147,12 +147,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -294,6 +293,25 @@ SharedParameters::InstanceRef PriorityTarget::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_PriorityTarget.cpp"),
         185, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d8ea90
+PriorityTarget* PriorityTarget::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_PriorityTarget.cpp"),
+        31, 51, 0) PriorityTarget();
+}
+
+// Linux XP2 RVA 0x2d8ead0
+PriorityTarget::PriorityTarget() {
+    m_uiCommandTypeHash = Types::PRIORITY_TARGET;
+}
+
+// Linux XP2 RVA 0x2d8f0d0
+Request PriorityTarget::MakeRequest() {
+    Request request;
+    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::PRIORITY_TARGET);
+    return request;
 }
 
 } // namespace GameCore::Unit::Commands

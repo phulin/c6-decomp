@@ -99,11 +99,7 @@ inline GameCore::AI::EspionageManager & GlobalAi::GetEspionageManager() {
     return m_espionageManager;
 }
 }
-namespace GameCore::AI {
-inline void GlobalAi::InitArchive() {
-    m_syncArchive.SetID(Player::ComponentID{static_cast<PlayerTypes>(-1), 0, Player::ComponentID::AI_GLOBALAI}.GetBits());
-}
-}
+
 namespace GameCore::AI {
 inline const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & GlobalAi::GetGovernorModifierAnalyzers() const {
     return m_governorModifiers;
@@ -285,15 +281,3 @@ inline bool GlobalAi::IsProcessingAi() const {
 }
 }
 inline GameCore::AI::Lists::Handler<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > & GameCore::AI::GlobalAi::GetCityEventHandler() { return m_cityTriggersQuery; }
-namespace GameCore::AI {
-inline void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
-    if (!pkPlayer) return;
-    m_espionageManager.OnPlayerIntroduced(pkPlayer->GetID());
-    m_religiousManager.OnPlayerIntroduced(pkPlayer->GetID());
-}
-}
-inline void GameCore::AI::GlobalAi::InitializePostLoad() {
-}
-inline bool GameCore::AI::GlobalAi::AreJobsRunning() const {
-    return m_bJobsRunning;
-}

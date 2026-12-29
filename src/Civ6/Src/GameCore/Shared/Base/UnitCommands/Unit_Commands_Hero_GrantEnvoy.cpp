@@ -148,14 +148,17 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -171,7 +174,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantEnvoy.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
@@ -231,10 +233,6 @@ void HeroGrantEnvoy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 HeroBaseHandler::TargetResult HeroGrantEnvoy::AnalyzePlotTarget(const GameCore::Unit::Instance* unit,
                                                                const Map::Plot::Instance& plot) {
     if (plot.IsCity()) {
@@ -248,16 +246,78 @@ HeroBaseHandler::TargetResult HeroGrantEnvoy::AnalyzePlotTarget(const GameCore::
     return NO_TARGET;
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 Localization::String HeroGrantEnvoy::GetCommandHelpText(
     GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     const int iFaith = GetCurrentScaledValue(ePlayer, m_iSuzerainFaith, true);
     Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
     text << iFaith;
     return text;
+}
+
+// Linux XP2 RVA 0x2d86560
+void HeroGrantEnvoy::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d865e0
+HeroGrantEnvoy* HeroGrantEnvoy::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_GrantEnvoy.cpp"),
+        35, 51, 0) HeroGrantEnvoy();
+}
+
+// Linux XP2 RVA 0x2d86650
+HeroGrantEnvoy::HeroGrantEnvoy() : m_iSuzerainFaith(1) {
+    m_uiCommandTypeHash = Types::GRANT_ENVOY;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iSuzerainFaith = static_cast<int>(command->GetProperty(0xd96c32eu));
+    }
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d866d0
+bool HeroGrantEnvoy::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                              bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    eastl::vector<Localization::String> errors;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    bool canStart = false;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* plot = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
+        if (!plot) continue;
+
+        const auto result = AnalyzePlotTarget(pkUnit, *plot);
+        if (result == VALID_CITY || result == VALID_IMPROVEMENT) {
+            canStart = true;
+            break;
+        }
+        if (result == INVALID_CITY_AT_WAR) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_CITY_AT_WAR");
+            errors.push_back(error);
+        }
+    }
+
+    if (!canStart && pkResults) {
+        if (errors.size()) {
+            auto error = errors.begin();
+            const auto end = errors.end();
+            for (; error != end; ++error) {
+                Localization::String text(*error);
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+        } else {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+        }
+    }
+    return canStart || bIsExclusionTest;
 }
 
 } // namespace GameCore::Unit::Commands

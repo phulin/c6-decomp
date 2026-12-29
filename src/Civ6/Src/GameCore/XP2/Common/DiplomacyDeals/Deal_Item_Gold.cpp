@@ -104,7 +104,11 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.inl"
@@ -310,10 +314,6 @@ const char* Gold::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
     return pszBuffer;
 }
 
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace GameCore::Diplomacy::Deal::Item {
-
 // Linux XP2 RVA 0x3c0052c
 uint Gold::ms_uiTypeHash = 0x05eb0df7;
 
@@ -337,5 +337,9 @@ Instance& Gold::operator=(const Instance& rhs) {
 
 // Linux XP2 RVA 0x2c70c70
 bool Gold::IsEquivalent(const Instance& kItem) const { { if (Instance::IsEquivalent(kItem)) return m_iAmount == static_cast<const Gold&>(kItem).m_iAmount; return false; } }
+
+// Linux XP2 RVA 0x2c704a0
+Gold::Gold()
+    : m_iAmount(0) {}
 
 } // namespace GameCore::Diplomacy::Deal::Item

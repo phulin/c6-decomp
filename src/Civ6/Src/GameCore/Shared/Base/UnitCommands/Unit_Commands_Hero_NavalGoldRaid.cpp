@@ -214,15 +214,18 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -372,17 +375,9 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& k
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 void HeroNavalGoldRaid::Register() {
     Manager{}.Edit().Register(Create());
 }
-
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
 
 SharedParameters::InstanceRef HeroNavalGoldRaid::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
@@ -390,16 +385,62 @@ SharedParameters::InstanceRef HeroNavalGoldRaid::MakeParameters() const {
         210, 51, 0) ClassParameters());
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 Localization::String HeroNavalGoldRaid::GetCommandHelpText(
     GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     const int iGold = GetCurrentScaledValue(ePlayer, m_iBaseRaidGold, true);
     Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
     text << iGold;
     return text;
+}
+
+// Linux XP2 RVA 0x2d87f80
+HeroNavalGoldRaid* HeroNavalGoldRaid::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_NavalGoldRaid.cpp"),
+        38, 51, 0) HeroNavalGoldRaid();
+}
+
+// Linux XP2 RVA 0x2d87ff0
+HeroNavalGoldRaid::HeroNavalGoldRaid() {
+    m_uiCommandTypeHash = Types::NAVAL_GOLD_RAID;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iBaseRaidGold = static_cast<int>(command->GetProperty(0xef58e16au));
+    }
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d88310
+bool HeroNavalGoldRaid::PlotHasValidTarget(const GameCore::Unit::Instance* pkUnit,
+                                            const GameCore::Map::Plot::Instance& kPlot) {
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto& kPlayerVis = kPlayer.GetVisibility();
+    if (!kPlayerVis.IsVisible(kPlot.GetLocation())) return false;
+
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    if (!pkMap) return false;
+    const auto& kMapUnits = pkMap->GetUnits();
+    const auto uiLayerID = pkUnit->GetLocationLayer();
+    const auto& kPlotUnits = kMapUnits.GetUnits(kPlot.GetLocation(), uiLayerID);
+    for (const auto& kTargetUnitID : kPlotUnits) {
+        const auto& kDiplomacy = kPlayer.GetDiplomacy();
+        if (!kDiplomacy.IsAtWarWith(kTargetUnitID.GetOwner())) continue;
+
+        const auto* pkTargetUnit = GameCore::Unit::CManager::GetUnit(kTargetUnitID);
+        if (!pkTargetUnit) continue;
+        if (!pkTargetUnit->IsCombat()) continue;
+        if (pkTargetUnit->GetDomain() == static_cast<GameCore::DomainTypes>(0)) return true;
+    }
+
+    const auto ePlotImprovement = kPlot.GetImprovementType();
+    if (ePlotImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
+        const auto eBarbarianCampHash = static_cast<GameCore::ImprovementTypes>(
+            GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP"));
+        const auto eBarbarianImprovementType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
+            GameCore::HashID(static_cast<int>(eBarbarianCampHash)));
+        if (ePlotImprovement == eBarbarianImprovementType) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Unit::Commands

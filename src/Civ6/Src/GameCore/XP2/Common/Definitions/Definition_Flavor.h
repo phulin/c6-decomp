@@ -75,32 +75,9 @@ inline void GameCore::Definition::Flavor::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::Flavor::GetTypeHash() const {
     return m_FlavorTypeHash;
 }
-namespace GameCore::Definition {
-inline void Flavor::SetFlavorType(const char * flavorType) {
-    if (flavorType) {
-        m_FlavorType = flavorType;
-        m_FlavorTypeHash = GameCore::Utilities::MakeHash(flavorType);
-    } else {
-        m_FlavorType.Empty();
-        m_FlavorTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Flavor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
-}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * FlavorCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Flavors";
-}
-}
-namespace GameCore::Definition {
-inline const char * FlavorCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, FlavorType FROM Flavors ORDER BY rowid";
 }
 }

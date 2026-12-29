@@ -19,17 +19,7 @@ inline uint32 GameCore::Definition::BehaviorTree::GetCollectionIndex() const {
 inline uint32 GameCore::Definition::BehaviorTree::GetTreeNameHash() const {
     return m_TreeNameHash;
 }
-namespace GameCore::Definition {
-inline void BehaviorTree::SetTreeName(const char * treeName) {
-    if (treeName) {
-        m_TreeName = treeName;
-        m_TreeNameHash = GameCore::Utilities::MakeHash(treeName);
-    } else {
-        m_TreeName.Empty();
-        m_TreeNameHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BehaviorTree::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -37,8 +27,6 @@ namespace GameCore::Definition {
 inline const char * BehaviorTree::GetTreeName() const {
     return m_TreeName.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void BehaviorTree::SetTriggerCollection(TriggeredBehaviorTreeReferenceCollection && triggerCollection) {

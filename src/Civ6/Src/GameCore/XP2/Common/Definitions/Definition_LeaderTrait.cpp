@@ -14,4 +14,32 @@ GameCore::Definition::LeaderTrait * LeaderTraitCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x22016b0
+void LeaderTrait::SetLeaderType(const char * leaderType) {
+    if (leaderType) {
+        m_LeaderType = leaderType;
+    } else {
+        m_LeaderType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22016d0
+void LeaderTrait::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2201790
+const char * LeaderTraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from LeaderTraits";
+}
+
+// Linux XP2 RVA 0x22017a0
+const char * LeaderTraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, LeaderType, TraitType FROM LeaderTraits ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

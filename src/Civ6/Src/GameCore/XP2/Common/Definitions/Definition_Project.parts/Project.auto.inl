@@ -84,17 +84,7 @@ inline void Project::SetAmenitiesWhileActive(const GameCore::Optional<int> & ame
     m_AmenitiesWhileActive = amenitiesWhileActive;
 }
 }
-namespace GameCore::Definition {
-inline void Project::SetCostProgressionModel(const char * costProgressionModel) {
-    if (costProgressionModel) {
-        m_CostProgressionModel = costProgressionModel;
-        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
-    } else {
-        m_CostProgressionModel.Empty();
-        m_CostProgressionModelHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline GameCore::Optional<int> Project::GetMaxPlayerInstances() const {
     return m_MaxPlayerInstances;
@@ -110,12 +100,7 @@ inline const char * Project::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Project::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool Project::IsOuterDefenseRepair() const {
     return m_OuterDefenseRepair;
@@ -131,34 +116,13 @@ inline const char * Project::GetProjectType() const {
     return m_ProjectType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Project::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
-    } else {
-        m_ProjectType.Empty();
-        m_ProjectTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Project::SetRequiredBuilding(const char * requiredBuilding) {
-    if (requiredBuilding) m_RequiredBuilding = ::String::Basic(requiredBuilding);
-    else m_RequiredBuilding.Clear();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Project::GetShortName() const {
     return m_ShortName.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Project::SetShortName(const char * shortName) {
-    if (shortName) m_ShortName = shortName;
-    else m_ShortName.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Project::SetIsSpaceRace(bool spaceRace) {
     m_SpaceRace = spaceRace;

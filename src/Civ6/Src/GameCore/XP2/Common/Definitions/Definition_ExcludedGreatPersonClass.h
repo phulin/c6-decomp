@@ -79,24 +79,7 @@ inline int32 GameCore::Definition::ExcludedGreatPersonClass::GetDatabaseRowId() 
 inline void GameCore::Definition::ExcludedGreatPersonClass::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void ExcludedGreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) {
-        m_GreatPersonClassType = greatPersonClassType;
-    } else {
-        m_GreatPersonClassType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ExcludedGreatPersonClass::SetTraitType(const char * traitType) {
-    if (traitType) {
-        m_TraitType = traitType;
-    } else {
-        m_TraitType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ExcludedGreatPersonClass::SetTraitReference(const GameCore::Definition::Trait * traitReference) { m_TraitReference = traitReference; }
 }
@@ -105,6 +88,4 @@ inline void ExcludedGreatPersonClass::ResolveProperties(::Database::IDatabaseQue
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Trait * ExcludedGreatPersonClass::GetTraitReference() const { return m_TraitReference; }
-}
-namespace GameCore::Definition {
 }

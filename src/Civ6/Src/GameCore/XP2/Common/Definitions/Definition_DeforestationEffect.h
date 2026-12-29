@@ -109,17 +109,7 @@ inline float GameCore::Definition::DeforestationEffect::GetMaxAverageDeforestati
 inline int32 GameCore::Definition::DeforestationEffect::GetCO2PercentModifier() const {
     return m_CO2PercentModifier;
 }
-namespace GameCore::Definition {
-inline void DeforestationEffect::SetDeforestationEffectType(const char * deforestationEffectType) {
-    if (deforestationEffectType) {
-        m_DeforestationEffectType = deforestationEffectType;
-        m_DeforestationEffectTypeHash = GameCore::Utilities::MakeHash(deforestationEffectType);
-    } else {
-        m_DeforestationEffectType.Empty();
-        m_DeforestationEffectTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DeforestationEffect::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -134,6 +124,4 @@ namespace GameCore::Definition {
 inline const char * DeforestationEffect::GetName() const {
     return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }

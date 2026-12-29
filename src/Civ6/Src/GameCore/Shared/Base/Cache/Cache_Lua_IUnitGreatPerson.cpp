@@ -134,4 +134,7 @@ int32 IUnitGreatPerson::lGetUnit(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27b0ab0
+void IUnitGreatPerson::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

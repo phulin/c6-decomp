@@ -87,3 +87,51 @@ void ResolveReferences_TriggeredBehaviorTreeTreeReference(::Database::IDatabaseC
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TriggeredBehaviorTree.parts/TriggeredBehaviorTree.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221a4a0
+void TriggeredBehaviorTree::SetAIEvent(const char * aIEvent) {
+    if (aIEvent) {
+        m_AIEvent = aIEvent;
+        m_AIEventHash = GameCore::Utilities::MakeHash(aIEvent);
+    } else {
+        m_AIEvent.Empty();
+        m_AIEventHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a540
+void TriggeredBehaviorTree::SetTreeName(const char * treeName) {
+    if (treeName) {
+        m_TreeName = treeName;
+    } else {
+        m_TreeName.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221a560
+void TriggeredBehaviorTree::SetTriggerType(const char * triggerType) {
+    if (triggerType) {
+        m_TriggerType = triggerType;
+        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
+    } else {
+        m_TriggerType.Empty();
+        m_TriggerTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a6c0
+const char * TriggeredBehaviorTreeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TriggeredBehaviorTrees";
+}
+
+// Linux XP2 RVA 0x221a6d0
+const char * TriggeredBehaviorTreeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AIEvent, OperationName, Priority, TreeName, TriggerType FROM TriggeredBehaviorTrees "
+           "ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

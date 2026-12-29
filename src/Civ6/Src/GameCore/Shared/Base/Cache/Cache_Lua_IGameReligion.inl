@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IGameReligion::GetTypeName() { return "CacheGameReligion"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IGameReligion::lGetMinimumFaithNextPantheon(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::GetMinimumFaithNextPantheon);

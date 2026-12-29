@@ -230,4 +230,16 @@ void PlayerNotifications::RestoreVisualState() {
         if (!(*it)->IsDismissed()) Reporting::Event::Send(0xf26f3acfu, (*it)->GetID());
 }
 
+// Linux XP2 RVA 0x2d30920
+bool PlayerNotifications::CanUserDismiss(uint uiID) {
+    auto* entry = Find(uiID);
+    return entry && entry->CanUserDismiss();
+}
+
+// Linux XP2 RVA 0x2d30c40
+void PlayerNotifications::ExpireAllSupersededBy(const Instance& kAddedEntry) {
+    for (auto* entry : m_lstNotifications)
+        if (entry != &kAddedEntry) entry->ExpireIfSupersededBy(kAddedEntry);
+}
+
 } // namespace GameCore::Reporting::Notification

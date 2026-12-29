@@ -65,9 +65,7 @@ inline const char * IPlayerConfiguration::GetTypeName() { return "PlayerConfigur
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-namespace GameCore::Lua {
-inline void IPlayerConfiguration::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerConfiguration::lGetCivilizationTypeName(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetCivilizationTypeName);

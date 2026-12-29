@@ -169,13 +169,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.parts/Movement.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -309,6 +308,24 @@ bool TwoLayer::GeneratePath(const GameCore::Formation::Instance* pkFormation,
         return result;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2a541a0
+const GameCore::Map::Plot::Instance* TwoLayer::GetPathEndTurnPlot() const {
+    const WorkingNode* node = m_pBest;
+    if (!node) return nullptr;
+    if (node->m_pParent && node->m_iData2 != 1) {
+        for (;;) {
+            const WorkingNode* parent = node->m_pParent;
+            if (!parent) return nullptr;
+            if (parent->m_iData2 == 1) {
+                return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(
+                    node->m_pParent->m_iX, node->m_pParent->m_iY);
+            }
+            node = parent;
+        }
+    }
+    return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(node->m_iX, node->m_iY);
 }
 
 } // namespace GameCore::Pathfinder

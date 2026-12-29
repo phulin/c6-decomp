@@ -53,9 +53,3 @@ inline const GameCore::Cache::City::Power::GeneratedPowerSourceList & Power::Get
     return m_kValues.m_vGeneratedPowerSources;
 }
 }
-namespace GameCore::Cache::City {
-inline void Power::Check(const GameCore::City::Power * pkPower, const GameCore::Cache::City::Power::Values & kValues) {
-    Values scratch;
-    Fill(pkPower, scratch);
-}
-}

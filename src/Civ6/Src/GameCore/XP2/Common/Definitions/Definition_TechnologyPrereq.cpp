@@ -65,3 +65,37 @@ void ResolveReferences_TechnologyPrereqTechnologyReference(::Database::IDatabase
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.parts/TechnologyPrereq.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22198e0
+void TechnologyPrereq::SetPrereqTech(const char * value) {
+    if (value) {
+        m_PrereqTech = value;
+    } else {
+        m_PrereqTech.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2219900
+void TechnologyPrereq::SetTechnology(const char * value) {
+    if (value) {
+        m_Technology = value;
+    } else {
+        m_Technology.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22199c0
+const char * TechnologyPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TechnologyPrereqs";
+}
+
+// Linux XP2 RVA 0x22199d0
+const char * TechnologyPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PrereqTech, Technology FROM TechnologyPrereqs ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

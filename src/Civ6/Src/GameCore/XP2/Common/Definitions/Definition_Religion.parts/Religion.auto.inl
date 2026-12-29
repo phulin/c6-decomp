@@ -25,35 +25,7 @@ inline void GameCore::Definition::Religion::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::Religion::GetReligionTypeHash() const {
     return m_ReligionTypeHash;
 }
-namespace GameCore::Definition {
-inline void Religion::SetColor(const char * color) {
-    if (color) m_Color = color;
-    else m_Color.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Religion::SetIconString(const char * iconString) {
-    if (iconString) m_IconString = iconString;
-    else m_IconString.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Religion::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Religion::SetReligionType(const char * religionType) {
-    if (religionType) {
-        m_ReligionType = religionType;
-        m_ReligionTypeHash = GameCore::Utilities::MakeHash(religionType);
-    } else {
-        m_ReligionType.Empty();
-        m_ReligionTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Religion::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -67,6 +39,4 @@ inline const char * Religion::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
 inline const char * Religion::GetReligionType() const { return m_ReligionType.c_str(); }
-}
-namespace GameCore::Definition {
 }

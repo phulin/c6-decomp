@@ -6,7 +6,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.parts/NamedVolcano.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.parts/NamedVolcano.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.parts/NamedVolcanoCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -48,6 +47,36 @@ GameCore::Definition::NamedVolcano * NamedVolcanoCollectionBuilder::BuildDefinit
 // Linux XP2 RVA 0x2204650
 void ResolveReferences_NamedVolcanoVolcanoCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedVolcanoCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
     NamedVolcanoVolcanoCivilizationsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2204520
+void NamedVolcano::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2204540
+void NamedVolcano::SetNamedVolcanoType(const char * namedVolcanoType) {
+    if (namedVolcanoType) {
+        m_NamedVolcanoType = namedVolcanoType;
+        m_NamedVolcanoTypeHash = GameCore::Utilities::MakeHash(namedVolcanoType);
+    } else {
+        m_NamedVolcanoType.Empty();
+        m_NamedVolcanoTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2204630
+const char * NamedVolcanoCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedVolcanoes";
+}
+
+// Linux XP2 RVA 0x2204640
+const char * NamedVolcanoCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedVolcanoType FROM NamedVolcanoes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

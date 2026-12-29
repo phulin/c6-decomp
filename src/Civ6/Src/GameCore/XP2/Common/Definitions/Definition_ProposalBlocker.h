@@ -79,41 +79,9 @@ inline void GameCore::Definition::ProposalBlocker::SetCollectionIndex(uint32 ind
 inline uint32 GameCore::Definition::ProposalBlocker::GetTypeHash() const {
     return m_ProposalBlockerTypeHash;
 }
-namespace GameCore::Definition {
-inline void ProposalBlocker::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ProposalBlocker::SetProposalBlockerType(const char * proposalBlockerType) {
-    if (proposalBlockerType) {
-        m_ProposalBlockerType = proposalBlockerType;
-        m_ProposalBlockerTypeHash = GameCore::Utilities::MakeHash(proposalBlockerType);
-    } else {
-        m_ProposalBlockerType.Empty();
-        m_ProposalBlockerTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ProposalBlocker::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
-}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * ProposalBlockerCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ProposalBlockers";
-}
-}
-namespace GameCore::Definition {
-inline const char * ProposalBlockerCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, ProposalBlockerType FROM ProposalBlockers ORDER BY rowid";
 }
 }

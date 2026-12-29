@@ -5,7 +5,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTrigger.parts/DiplomaticTrigger.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTrigger.parts/DiplomaticTriggerCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -51,6 +50,27 @@ GameCore::Definition::DiplomaticTrigger * DiplomaticTriggerCollectionBuilder::Bu
 // Linux XP2 RVA 0x21f3ce0
 void ResolveReferences_DiplomaticTriggerRequiredStateCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticTriggerCollection & rows, const GameCore::Definition::DiplomaticStateCollection & targets) {
     DiplomaticTriggerRequiredStateCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f3c00
+void DiplomaticTrigger::SetTriggerType(const char * triggerType) {
+    if (triggerType) {
+        m_TriggerType = triggerType;
+        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
+    } else {
+        m_TriggerType.Empty();
+        m_TriggerTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f3cc0
+const char * DiplomaticTriggerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticTriggers";
+}
+
+// Linux XP2 RVA 0x21f3cd0
+const char * DiplomaticTriggerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TriggerType FROM DiplomaticTriggers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

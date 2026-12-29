@@ -85,39 +85,14 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations::XP2 {
-inline BuildImprovement * BuildImprovement::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovement.cpp"),
-        56, 51, 0) BuildImprovement();
-}
-}
-namespace GameCore::Unit::Operations::XP2 {
-inline UnitOperationTypes BuildImprovement::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations::XP2 {
-inline BuildImprovement::BuildImprovement() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations::XP2 {
 inline ImprovementTypes BuildImprovement::GetRequestImprovementType(const Request & kOperationRequest) {
     const auto *parameters = static_cast<const ClassParameters *>(kOperationRequest.pkParameters.get());
     return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
 }
 }
-namespace GameCore::Unit::Operations::XP2 {
-inline bool BuildImprovement::MakeRequest(ImprovementTypes improvement, Request * pkRequest) {
-    const auto *handler = static_cast<const BuildImprovement *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetAsRequestImprovementType(pkRequest, improvement);
-    return true;
-}
-}
+
 namespace GameCore::Unit::Operations::XP2 {
 inline BuildImprovement::ClassParameters * BuildImprovement::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

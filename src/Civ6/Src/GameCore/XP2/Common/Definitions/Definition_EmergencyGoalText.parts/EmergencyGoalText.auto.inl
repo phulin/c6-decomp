@@ -16,17 +16,7 @@ inline void GameCore::Definition::EmergencyGoalText::SetCollectionIndex(uint32 i
 inline uint32 GameCore::Definition::EmergencyGoalText::GetTypeHash() const {
     return m_GoalTypeHash;
 }
-namespace GameCore::Definition {
-inline void EmergencyGoalText::SetGoalType(const char * goalType) {
-    if (goalType) {
-        m_GoalType = goalType;
-        m_GoalTypeHash = GameCore::Utilities::MakeHash(goalType);
-    } else {
-        m_GoalType.Empty();
-        m_GoalTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void EmergencyGoalText::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -61,6 +51,4 @@ namespace GameCore::Definition {
 inline const char * EmergencyGoalText::GetTargetListGoal() const {
     return m_TargetListGoal.IsValid() ? m_TargetListGoal.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }

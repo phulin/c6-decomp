@@ -11,20 +11,7 @@ inline Member::Member()
       m_iMaxDefenseHitPoints(0), m_iExperienceChange(0),
       m_eCombatSubType(CombatSubTypes::NO_COMBAT_SUB_TYPE), m_eEra(EraTypes::NO_ERA) {}
 }
-namespace GameCore::Combat {
-inline void Member::Clear() {
-    m_ID.Reset();
-    m_iCombatStrength = m_iStrengthModifier = 0;
-    m_bfFlags = 0;
-    m_iDamageFrom = m_iDamageTo = m_iFinalDamageTo = 0;
-    m_iDefenseDamageTo = m_iFinalDefenseDamageTo = 0;
-    m_iMaxHitPoints = m_iMaxDefenseHitPoints = 0;
-    m_eCombatSubType = CombatSubTypes::NO_COMBAT_SUB_TYPE;
-    m_eEra = EraTypes::NO_ERA;
-    m_kLocation.SetInvalid();
-    m_iExperienceChange = 0;
-}
-}
+
 namespace GameCore::Combat {
 inline bool Member::IsValid() const { return m_ID.IsValid(); }
 }

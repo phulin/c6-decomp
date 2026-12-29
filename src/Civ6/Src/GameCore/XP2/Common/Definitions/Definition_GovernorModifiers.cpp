@@ -14,4 +14,32 @@ GameCore::Definition::GovernorModifiers * GovernorModifiersCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21fb840
+void GovernorModifiers::SetGovernorType(const char * governorType) {
+    if (governorType) {
+        m_GovernorType = governorType;
+    } else {
+        m_GovernorType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fb860
+void GovernorModifiers::SetModifierId(const char * modifierId) {
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fb920
+const char * GovernorModifiersCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorModifiers";
+}
+
+// Linux XP2 RVA 0x21fb930
+const char * GovernorModifiersCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernorType, ModifierId FROM GovernorModifiers ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

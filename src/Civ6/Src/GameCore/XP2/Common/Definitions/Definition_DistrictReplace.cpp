@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplaceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -70,6 +69,42 @@ void ResolveReferences_DistrictReplaceBaseDistrictReference(::Database::IDatabas
 // Linux XP2 RVA 0x21f5450
 void ResolveReferences_DistrictReplaceReplacementDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DistrictReplaceCollection & rows, const GameCore::Definition::DistrictCollection & targets) {
     DistrictReplaceReplacementDistrictReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplace.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f5320
+void DistrictReplace::SetCivUniqueDistrictType(const char * civUniqueDistrictType) {
+    if (civUniqueDistrictType) {
+        m_CivUniqueDistrictType = civUniqueDistrictType;
+        m_CivUniqueDistrictTypeHash = GameCore::Utilities::MakeHash(civUniqueDistrictType);
+    } else {
+        m_CivUniqueDistrictType.Empty();
+        m_CivUniqueDistrictTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f5360
+void DistrictReplace::SetReplacesDistrictType(const char * replacesDistrictType) {
+    if (replacesDistrictType) {
+        m_ReplacesDistrictType = replacesDistrictType;
+    } else {
+        m_ReplacesDistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5420
+const char * DistrictReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DistrictReplaces";
+}
+
+// Linux XP2 RVA 0x21f5430
+const char * DistrictReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivUniqueDistrictType, ReplacesDistrictType FROM DistrictReplaces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

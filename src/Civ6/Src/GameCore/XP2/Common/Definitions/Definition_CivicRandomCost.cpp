@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.parts/CivicRandomCostCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -40,6 +39,31 @@ GameCore::Definition::CivicRandomCost * CivicRandomCostCollectionBuilder::BuildD
 // Linux XP2 RVA 0x21ef800
 void ResolveReferences_CivicRandomCostCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicRandomCostCollection & rows, const GameCore::Definition::CivicCollection & targets) {
     CivicRandomCostCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.parts/CivicRandomCost.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ef720
+void CivicRandomCost::SetCivicType(const char * value) {
+    if (value) {
+        m_CivicType = value;
+    } else {
+        m_CivicType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ef7e0
+const char * CivicRandomCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CivicRandomCosts";
+}
+
+// Linux XP2 RVA 0x21ef7f0
+const char * CivicRandomCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivicType, Cost FROM CivicRandomCosts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

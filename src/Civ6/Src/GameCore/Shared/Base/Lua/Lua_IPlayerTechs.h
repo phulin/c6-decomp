@@ -64,9 +64,7 @@ inline const char * IPlayerTechs::GetTypeName() { return "PlayerTechs"; }
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-namespace GameCore::Lua {
-inline void IPlayerTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerTechs::lGetResearchCost(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Player::Techs::GetResearchCost);

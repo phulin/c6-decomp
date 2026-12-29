@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.parts/RandomEvent_YieldCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -25,6 +24,56 @@ RandomEvent_Yield * RandomEvent_YieldCollectionBuilder::BuildDefinition(Database
     }
     row->SetYieldType(query->GetText(7));
     return row;
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.parts/RandomEvent_Yield.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2209c80
+void RandomEvent_Yield::SetFeatureType(const char * featureType) {
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Empty();
+        m_FeatureTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2209cc0
+void RandomEvent_Yield::SetRandomEventType(const char * randomEventType) {
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2209d00
+void RandomEvent_Yield::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2209ed0
+const char * RandomEvent_YieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Yields";
+}
+
+// Linux XP2 RVA 0x2209ee0
+const char * RandomEvent_YieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Amount, FeatureType, Percentage, RandomEventType, ReplaceFeature, Turn, YieldType FROM"
+           " RandomEvent_Yields ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

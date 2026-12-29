@@ -10,13 +10,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.h"
-namespace GameCore::City {
-inline GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidLocation(GameCore::City::Instance * pkInstance, int iX, int iY) {
-    const GameCore::PlotCoord kPrevLocation = pkInstance->GetLocation();
-    if (kPrevLocation.IsValid()) return INVALID_LOCATION;
-    return IsValidFoundLocation(pkInstance->GetOwner(), iX, iY) ? VALID_LOCATION : INVALID_LOCATION;
-}
-}
+
 namespace GameCore::City {
 inline GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Instance * pkInstance, const GameCore::PlotCoord & kWhere, bool bCopyingCity) {
     return Set(pkInstance, kWhere.x, kWhere.y, bCopyingCity);

@@ -108,4 +108,7 @@ int32 ICityGrowth::lGetCity(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x277b0d0
+void ICityGrowth::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -32,4 +32,9 @@ int32 IGameCapabilities::lHasCapability(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2d3e7e0
+Game::Capabilities::Manager* IGameCapabilities::GetInstance(lua_State*, int) {
+    return const_cast<Game::Capabilities::Manager*>(&Game::Capabilities::Get());
+}
+
 } // namespace GameCore::Lua

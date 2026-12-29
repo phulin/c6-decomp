@@ -78,3 +78,29 @@ void ResolveReferences_Route_ResourceCostRouteReference(::Database::IDatabaseCon
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216ae0
+void Route_ResourceCost::SetResourceType(const char * resourceType) {
+    if (resourceType) m_ResourceType = resourceType;
+    else m_ResourceType.Empty();
+}
+
+// Linux XP2 RVA 0x2216b00
+void Route_ResourceCost::SetRouteType(const char * routeType) {
+    if (routeType) m_RouteType = routeType;
+    else m_RouteType.Empty();
+}
+
+// Linux XP2 RVA 0x2216be0
+const char * Route_ResourceCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Route_ResourceCosts";
+}
+
+// Linux XP2 RVA 0x2216bf0
+const char * Route_ResourceCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildWithUnitCost, ResourceType, RouteType FROM Route_ResourceCosts ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

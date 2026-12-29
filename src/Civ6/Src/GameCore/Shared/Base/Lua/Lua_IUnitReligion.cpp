@@ -113,4 +113,7 @@ int32 IUnitReligion::lSetReligionType(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2ce5f50
+void IUnitReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

@@ -51,10 +51,6 @@ void IWorldCongress::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPreviousVotesOnResolution");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27b9ec0
 int32 IWorldCongress::lGetTurnsUntilSpecialSessionAllowed(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -74,10 +70,6 @@ int32 IWorldCongress::lIsInSession(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27b6fa0
 int32 IWorldCongress::lGetMeetingStatus(lua_State * L) {
@@ -134,10 +126,6 @@ int32 IWorldCongress::lGetPreviousVotesOnResolution(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27b6e20
 int32 IWorldCongress::lGetVotesandFavorCost(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -155,10 +143,6 @@ int32 IWorldCongress::lGetVotesandFavorCost(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27b6260
 int32 IWorldCongress::lGetResolutions(lua_State * L) {
@@ -211,5 +195,8 @@ int32 IWorldCongress::lGetResolutions(lua_State * L) {
     table.Push();
     return 1;
 }
+
+// Linux XP2 RVA 0x27ba6a0
+void IWorldCongress::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

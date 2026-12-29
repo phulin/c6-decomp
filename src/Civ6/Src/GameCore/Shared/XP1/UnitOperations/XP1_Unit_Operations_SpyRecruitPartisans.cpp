@@ -255,16 +255,19 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -300,7 +303,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyRecruitPartisans.parts/SpyRecruitPartisans.auto.inl"
 
 namespace GameCore::Unit::Operations::XP1 {
 
@@ -529,6 +531,36 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
     auto &playerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
     playerEspionage.AddSpyMission(nameIndex, eOperation, pkCity->GetOwner(), iPlotIndex,
         pkCity->GetID(), eResult, level, -1);
+}
+
+// Linux XP2 RVA 0x2dbfa10
+SpyRecruitPartisans * SpyRecruitPartisans::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyRecruitPartisans.cpp"),
+        35, 51, 0) SpyRecruitPartisans();
+}
+
+// Linux XP2 RVA 0x2dbfa80
+UnitOperationTypes SpyRecruitPartisans::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbfab0
+SpyRecruitPartisans::SpyRecruitPartisans() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dc0830
+void SpyRecruitPartisans::PillageAllBuildingsInTile(Unit::Instance *pkUnit) {
+    auto *district = City::CManager::EditDistrictAt(pkUnit->GetPlot()->GetLocation());
+    if (!district) return;
+
+    auto building = district->GetFirstPillagableBuilding();
+    while (building != static_cast<BuildingTypes>(-1)) {
+        district->EditCity()->EditBuildings().SetPillaged(
+            building, true, false, PlayerTypes::NO_PLAYER);
+        building = district->GetFirstPillagableBuilding();
+    }
 }
 
 } // namespace GameCore::Unit::Operations::XP1

@@ -28,20 +28,10 @@ inline const char * BoostHandler::GetBehaviorTree() const {
     return m_BehaviorTree.IsValid() ? m_BehaviorTree.Get().c_str() : nullptr;
 }
 }
-namespace GameCore::Definition {
-inline void BoostHandler::SetTechBoostType(const char * techBoostType) {
-    if (techBoostType) {
-        m_TechBoostType = techBoostType;
-    } else {
-        m_TechBoostType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BoostHandler::SetBoostTypeReference(const GameCore::Definition::BoostName * boostTypeReference) { m_BoostTypeReference = boostTypeReference; }
 }
 namespace GameCore::Definition {
 inline void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

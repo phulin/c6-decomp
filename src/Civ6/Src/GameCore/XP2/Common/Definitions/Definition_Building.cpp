@@ -19,7 +19,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_CitizenYieldChange.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatPersonPoint.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatPersonPoint.parts/Building_GreatPersonPoint.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.h"
@@ -851,6 +850,53 @@ void ResolveReferences_BuildingYieldDistrictCopyReference(::Database::IDatabaseC
 // Linux XP2 RVA 0x21ed6e0
 void ResolveReferences_BuildingYieldsPerEra(::Database::IDatabaseConnection1 * db, GameCore::Definition::BuildingCollection & rows, const GameCore::Definition::Building_YieldPerEraCollection & targets) {
     BuildingYieldsPerEraPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ec840
+void Building::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ec9d0
+void Building::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21ec9f0
+void Building::SetObsoleteEra(const char * obsoleteEra) {
+    if (obsoleteEra) m_ObsoleteEra = obsoleteEra;
+    else m_ObsoleteEra.Empty();
+}
+
+// Linux XP2 RVA 0x21ed540
+const char * BuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Buildings";
+}
+
+// Linux XP2 RVA 0x21ed550
+const char * BuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentCapital, AdjacentDistrict, AdjacentImprovement, AdjacentResource, "
+           "AdjacentToMountain, AdvisorType, AllowsHolyCity, BuildingType, Capital, CitizenSlots, "
+           "CityAdjacentTerrain, Coast, Cost, DefenseModifier, Description, EnabledByReligion, Entertainment, "
+           "GovernmentTierRequirement, GrantFortification, Housing, InternalOnly, IsWonder, Maintenance, "
+           "MaxPlayerInstances, MaxWorldInstances, MustBeAdjacentLand, MustBeLake, MustNotBeLake, MustPurchase, "
+           "Name, ObsoleteEra, OuterDefenseHitPoints, OuterDefenseStrength, PrereqCivic, PrereqDistrict, "
+           "PrereqTech, PurchaseYield, Quote, QuoteAudio, RegionalRange, RequiresAdjacentRiver, "
+           "RequiresPlacement, RequiresReligion, RequiresRiver, TraitType, UnlocksGovernmentPolicy FROM "
+           "Buildings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

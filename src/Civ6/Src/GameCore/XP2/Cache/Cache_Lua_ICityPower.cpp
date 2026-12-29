@@ -65,10 +65,6 @@ void ICityPower::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPlotsCoveredByRegionalPower");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x277d930
 int32 ICityPower::lGetRequiredPowerSources(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -266,3 +262,10 @@ int32 ICityPower::lGetPlotsCoveredByRegionalPower(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x277e6b0
+void ICityPower::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

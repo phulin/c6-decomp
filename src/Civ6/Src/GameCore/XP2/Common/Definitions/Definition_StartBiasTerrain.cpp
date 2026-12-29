@@ -68,4 +68,34 @@ void ResolveReferences_StartBiasTerrainTerrainReference(::Database::IDatabaseCon
     StartBiasTerrainTerrainReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
+// Linux XP2 RVA 0x2217f80
+void StartBiasTerrain::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2217fc0
+void StartBiasTerrain::SetTerrainType(const char * terrainType) {
+    if (terrainType) {
+        m_TerrainType = terrainType;
+    } else {
+        m_TerrainType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22180a0
+const char * StartBiasTerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartBiasTerrains";
+}
+
+// Linux XP2 RVA 0x22180b0
+const char * StartBiasTerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, TerrainType, Tier FROM StartBiasTerrains ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

@@ -13,17 +13,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-namespace GameCore::Exports {
-inline bool Context::CanStartPlayerOperation(
-    GameCore::PlayerTypes ePlayer,
-    GameCore::Player::Operations::Types::TypeHash eOperation,
-    const GameCore::Interfaces::VariantParameters& kParameters,
-    const bool bIsExclusionTest,
-    ::Data::TypedVariantMap* pkResults) {
-    return GameCore::Player::Operations::Manager::CanStart(
-        ePlayer, eOperation, kParameters, bIsExclusionTest, pkResults);
-}
-}
+
 namespace GameCore::Exports {
 inline void Context::Destroy() {
 

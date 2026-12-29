@@ -14,9 +14,3 @@ inline int Culture::GetNextPlot() const {
 }
 }
 #endif
-namespace GameCore::Cache::City {
-inline void Culture::Check(const GameCore::City::Culture * pkCityCulture, const GameCore::Cache::City::Culture::Values & kValues) {
-    Values scratch;
-    Fill(pkCityCulture, scratch);
-}
-}

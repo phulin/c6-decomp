@@ -73,35 +73,7 @@ inline bool GameCore::Definition::GoodyHutSubType::IsRequiresUnit() const {
 inline uint32 GameCore::Definition::GoodyHutSubType::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void GoodyHutSubType::SetGoodyHut(const char * goodyHut) {
-    if (goodyHut) {
-        m_GoodyHut = goodyHut;
-    } else {
-        m_GoodyHut.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GoodyHutSubType::SetModifierID(const char * modifierID) {
-    if (modifierID) {
-        m_ModifierID = modifierID;
-    } else {
-        m_ModifierID.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GoodyHutSubType::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
-    if (subTypeGoodyHut) {
-        m_SubTypeGoodyHut = subTypeGoodyHut;
-        m_SubTypeGoodyHutHash = GameCore::Utilities::MakeHash(subTypeGoodyHut);
-    } else {
-        m_SubTypeGoodyHut.Empty();
-        m_SubTypeGoodyHutHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GoodyHutSubType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -117,6 +89,4 @@ namespace GameCore::Definition {
 inline const char * GoodyHutSubType::GetDescription() const {
     return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }

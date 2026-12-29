@@ -49,4 +49,7 @@ void IAiReligious::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetFavoredReligion");
 }
 
+// Linux XP2 RVA 0x2ca0350
+void IAiReligious::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

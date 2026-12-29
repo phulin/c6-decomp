@@ -21,7 +21,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenGreatPersonPoint.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenGreatPersonPoint.parts/District_CitizenGreatPersonPoint.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenYieldChange.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedDistrict.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.parts/District_GreatPersonPointValue.inl"
@@ -604,6 +603,67 @@ void ResolveReferences_DistrictTraitReference(::Database::IDatabaseConnection1 *
 // Linux XP2 RVA 0x21f5310
 void ResolveReferences_DistrictValidTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::DistrictCollection & rows, const GameCore::Definition::TerrainCollection & targets) {
     DistrictValidTerrainsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f48d0
+void District::SetCostProgressionModel(const char * costProgressionModel) {
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f4980
+void District::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
+    } else {
+        m_DistrictType.Empty();
+        m_DistrictTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f49c0
+void District::SetMilitaryDomain(const char * militaryDomain) {
+    if (militaryDomain) {
+        m_MilitaryDomain = militaryDomain;
+        m_MilitaryDomainHash = GameCore::Utilities::MakeHash(militaryDomain);
+    } else {
+        m_MilitaryDomain.Empty();
+        m_MilitaryDomainHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f4a00
+void District::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21f51d0
+const char * DistrictCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Districts";
+}
+
+// Linux XP2 RVA 0x21f51e0
+const char * DistrictCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentToLand, AdvisorType, AirSlots, AllowsHolyCity, Appeal, Aqueduct, CanAttack, "
+           "CaptureRemovesBuildings, CaptureRemovesCityDefenses, CaptureRemovesDistrict, CitizenSlots, "
+           "CityCenter, CityStrengthModifier, Coast, Cost, CostProgressionModel, CostProgressionParam1, "
+           "Description, DistrictType, Entertainment, FreeEmbark, HitPoints, Housing, InternalOnly, Maintenance,"
+           " MaxPerPlayer, MilitaryDomain, Name, NoAdjacentCity, OnePerCity, PlunderAmount, PlunderType, "
+           "PrereqCivic, PrereqTech, RequiresPlacement, RequiresPopulation, TradeEmbark, TraitType, TravelTime, "
+           "ZOC FROM Districts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -43,10 +43,6 @@ void IAiDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetDealItemDesirabilityString");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x276e330
 int32 IAiDiplomacy::lGetDealItemDesirability(lua_State * L) {
     return 0;
@@ -56,5 +52,8 @@ int32 IAiDiplomacy::lGetDealItemDesirability(lua_State * L) {
 int32 IAiDiplomacy::lGetDealItemDesirabilityString(lua_State * L) {
     return 0;
 }
+
+// Linux XP2 RVA 0x276e040
+void IAiDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

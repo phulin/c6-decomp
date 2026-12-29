@@ -75,10 +75,6 @@ void IPlayerTechs::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsTechRevealed");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a86b0
 int32 IPlayerTechs::lGetTurnsLeft(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft());
@@ -93,20 +89,12 @@ int32 IPlayerTechs::lResearchQueue(lua_State * L) {
     return 2;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a86e0
 int32 IPlayerTechs::lGetTurnsToResearch(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushinteger(L, instance->GetTurnsLeft(static_cast<GameCore::TechTypes>(lua_tointeger(L, 2))));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a88b0
 int32 IPlayerTechs::lGetResearchQueue(lua_State * L) {
@@ -125,18 +113,10 @@ int32 IPlayerTechs::lGetResearchQueue(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a8a10
 int32 IPlayerTechs::lIsTechRevealed(lua_State * L) {
     return BasicLuaMethod<bool, GameCore::TechTypes>(L, &GameCore::Cache::Player::Techs::IsTechRevealed);
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a85b0
 int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
@@ -191,3 +171,10 @@ int32 IPlayerTechs::lGetResearchPath(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a8250
+void IPlayerTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

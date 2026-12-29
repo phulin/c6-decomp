@@ -12,7 +12,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWorkCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -209,6 +208,54 @@ void ResolveReferences_GreatWorkGreatWorkObjectReference(::Database::IDatabaseCo
 // Linux XP2 RVA 0x21fd950
 void ResolveReferences_GreatWorkYieldChanges(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkCollection & rows, const GameCore::Definition::GreatWork_YieldChangeCollection & targets) {
     GreatWorkYieldChangesPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWork.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fd560
+void GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fd5a0
+void GreatWork::SetGreatWorkType(const char * greatWorkType) {
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
+    } else {
+        m_GreatWorkType.Empty();
+        m_GreatWorkTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fd640
+void GreatWork::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fd8f0
+const char * GreatWorkCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks";
+}
+
+// Linux XP2 RVA 0x21fd900
+const char * GreatWorkCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Audio, EraType, GreatPersonIndividualType, GreatWorkObjectType, GreatWorkType, Image, "
+           "Name, Quote, Tourism FROM GreatWorks ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

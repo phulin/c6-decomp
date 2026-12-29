@@ -23,24 +23,7 @@ inline const GameCore::Definition::Project * ProjectPrereq::GetPrereqProjectRefe
 namespace GameCore::Definition {
 inline const GameCore::Definition::Project * ProjectPrereq::GetProjectReference() const { return m_ProjectReference; }
 }
-namespace GameCore::Definition {
-inline void ProjectPrereq::SetPrereqProjectType(const char * prereqProjectType) {
-    if (prereqProjectType) {
-        m_PrereqProjectType = prereqProjectType;
-    } else {
-        m_PrereqProjectType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ProjectPrereq::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-    } else {
-        m_ProjectType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ProjectPrereq::SetPrereqProjectReference(const GameCore::Definition::Project * prereqProjectReference) { m_PrereqProjectReference = prereqProjectReference; }
 }
@@ -49,6 +32,4 @@ inline void ProjectPrereq::SetProjectReference(const GameCore::Definition::Proje
 }
 namespace GameCore::Definition {
 inline void ProjectPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

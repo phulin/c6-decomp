@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/LeaderTraits.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.parts/AgendaPreferredLeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/Leader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.parts/AgendaPreferredLeaderCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -70,6 +69,34 @@ void ResolveReferences_AgendaPreferredLeaderLeaderReference(::Database::IDatabas
 // Linux XP2 RVA 0x21e8310
 void ResolveReferences_AgendaPreferredLeaderRandomAgendaReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AgendaPreferredLeaderCollection & rows, const GameCore::Definition::RandomAgendaCollection & targets) {
     AgendaPreferredLeaderRandomAgendaReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e81e0
+void AgendaPreferredLeader::SetAgendaType(const char * agendaType) {
+    if (agendaType) {
+        m_AgendaType = agendaType;
+    } else {
+        m_AgendaType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e8200
+void AgendaPreferredLeader::SetLeaderType(const char * leaderType) {
+    if (leaderType) {
+        m_LeaderType = leaderType;
+    } else {
+        m_LeaderType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e82e0
+const char * AgendaPreferredLeaderCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AgendaPreferredLeaders";
+}
+
+// Linux XP2 RVA 0x21e82f0
+const char * AgendaPreferredLeaderCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, LeaderType, PercentageChance FROM AgendaPreferredLeaders ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

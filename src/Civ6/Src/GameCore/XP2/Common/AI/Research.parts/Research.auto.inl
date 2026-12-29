@@ -22,31 +22,3 @@ inline const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::T
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-inline bool GameCore::AI::Research::IsInitialized() const {
-    return m_Initialized;
-}
-namespace GameCore::AI {
-inline void Research::AnalyzeMilitaryTech() {
-    auto& global = Context::Globals::GetGame()->GetGlobalAi();
-    (void)Definitions::GetTechnologyDefinitions().GetCount();
-    global.SubmitJob(m_treeAnalyzer, "Tech Tree Analysis");
-    global.RunJobs();
-}
-}
-namespace GameCore::AI {
-inline void Research::SetResearchTarget(GameCore::TechTypes tech) {
-    m_researchTarget = tech;
-}
-}
-namespace GameCore::AI {
-inline void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
-    if (m_favoredTechs.get()[static_cast<int>(tech)] != favored) {
-        m_favoredTechs.edit()[static_cast<int>(tech)] = favored;
-    }
-}
-}
-namespace GameCore::AI {
-inline bool Research::HasTechBoostFor(GameCore::TechTypes tech) const {
-    return m_pPlayer->GetTechs().HasBoostBeenTriggered(tech);
-}
-}

@@ -46,18 +46,7 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations {
-inline Pillage * Pillage::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Pillage.cpp"),
-        45, 51, 0) Pillage();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes Pillage::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline ImprovementTypes Pillage::GetRequestImprovementType(const SharedParameters::InstanceRef pkOperationRequest) {
     const auto *parameters = static_cast<const ClassParameters *>(pkOperationRequest.get());

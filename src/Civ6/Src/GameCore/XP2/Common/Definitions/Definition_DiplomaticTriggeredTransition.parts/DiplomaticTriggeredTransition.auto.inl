@@ -30,42 +30,7 @@ inline const GameCore::Definition::CivilizationLevel * DiplomaticTriggeredTransi
 namespace GameCore::Definition {
 inline const GameCore::Definition::CivilizationLevel * DiplomaticTriggeredTransition::GetOpponentCivLevelReference() const { return m_OpponentCivLevelReference; }
 }
-namespace GameCore::Definition {
-inline void DiplomaticTriggeredTransition::SetCivilizationLevel(const char * civilizationLevel) {
-    if (civilizationLevel) {
-        m_CivilizationLevel = civilizationLevel;
-    } else {
-        m_CivilizationLevel.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticTriggeredTransition::SetOpponentCivilizationLevel(const char * opponentCivilizationLevel) {
-    if (opponentCivilizationLevel) {
-        m_OpponentCivilizationLevel = opponentCivilizationLevel;
-    } else {
-        m_OpponentCivilizationLevel.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticTriggeredTransition::SetTransitionState(const char * transitionState) {
-    if (transitionState) {
-        m_TransitionState = transitionState;
-    } else {
-        m_TransitionState.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticTriggeredTransition::SetTriggerType(const char * triggerType) {
-    if (triggerType) {
-        m_TriggerType = triggerType;
-    } else {
-        m_TriggerType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticTriggeredTransition::SetCivLevelReference(const GameCore::Definition::CivilizationLevel * civLevelReference) { m_CivLevelReference = civLevelReference; }
 }
@@ -80,6 +45,4 @@ inline void DiplomaticTriggeredTransition::SetTriggerReference(const GameCore::D
 }
 namespace GameCore::Definition {
 inline void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

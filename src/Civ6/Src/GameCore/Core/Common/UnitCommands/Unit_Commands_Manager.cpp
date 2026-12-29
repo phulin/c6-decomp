@@ -128,11 +128,15 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -159,7 +163,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.inl"
 
 namespace GameCore::Unit::Commands {
 
@@ -347,13 +350,24 @@ bool Manager::HoldCycling(const GameCore::Unit::Instance* pkUnit) {
     return false;
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 uint Manager::ms_uiComponentIndex = ~0u;
 
 // Linux XP2 RVA 0x3c07d14
 uint Manager::ms_uiComponentID;
 
+// Linux XP2 RVA 0x2d8b480
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.cpp",
+        30, 51, 0) Manager();
+}
+
 } // namespace GameCore::Unit::Commands
+
+// Linux XP2 RVA 0x2d8b5d0
+void GameCore::Unit::Commands::Manager::Reset() {
+}
+
+// Linux XP2 RVA 0x2d8b5e0
+void GameCore::Unit::Commands::Manager::RegisterCommands() {
+}

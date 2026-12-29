@@ -44,3 +44,37 @@ void ResolveReferences_Resource_YieldChangeYieldReference(::Database::IDatabaseC
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_YieldChange.parts/Resource_YieldChange.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216720
+void Resource_YieldChange::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2216740
+void Resource_YieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2216820
+const char * Resource_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_YieldChanges";
+}
+
+// Linux XP2 RVA 0x2216830
+const char * Resource_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceType, YieldChange, YieldType FROM Resource_YieldChanges ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

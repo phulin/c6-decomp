@@ -249,13 +249,12 @@ void PlayerTurnUnready::SetFromBufferBody(Serialization::IStream& kStream) {
     Serialization::EnumFromStream(kStream, m_ePlayer);
 }
 
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages {
-
 // Linux XP2 RVA 0x2d28490
 void PlayerTurnUnready::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "ePlayer=%i", m_ePlayer);
 }
 
 } // namespace GameCore::Messages
+
+// Linux XP2 RVA 0x2d281b0
+void GameCore::Messages::PlayerTurnUnready::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }

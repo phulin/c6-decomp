@@ -47,9 +47,7 @@ protected:
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
-namespace GameCore::Lua {
-inline void IAiMilitary::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline const char * IAiMilitary::GetTypeName() { return "AiMilitary"; }
 }

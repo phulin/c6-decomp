@@ -80,24 +80,7 @@ inline int32 GameCore::Definition::NamedMountainCivilization::GetDatabaseRowId()
 inline void GameCore::Definition::NamedMountainCivilization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void NamedMountainCivilization::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-    } else {
-        m_CivilizationType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedMountainCivilization::SetNamedMountainType(const char * namedMountainType) {
-    if (namedMountainType) {
-        m_NamedMountainType = namedMountainType;
-    } else {
-        m_NamedMountainType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedMountainCivilization::SetNamedMountainReference(const GameCore::Definition::NamedMountain * namedMountainReference) { m_NamedMountainReference = namedMountainReference; }
 }
@@ -106,8 +89,6 @@ inline void NamedMountainCivilization::ResolveProperties(::Database::IDatabaseQu
 }
 namespace GameCore::Definition {
 inline const char * NamedMountainCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 
 namespace GameCore::Definition {

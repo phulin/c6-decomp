@@ -15,24 +15,7 @@ inline int32 GameCore::Definition::Improvement_ValidResource::GetDatabaseRowId()
 inline void GameCore::Definition::Improvement_ValidResource::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Improvement_ValidResource::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_ValidResource::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-    } else {
-        m_ResourceType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_ValidResource::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 }
@@ -41,6 +24,4 @@ inline void Improvement_ValidResource::SetResourceReference(const GameCore::Defi
 }
 namespace GameCore::Definition {
 inline void Improvement_ValidResource::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

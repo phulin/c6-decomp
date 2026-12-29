@@ -1,11 +1,6 @@
 #pragma once
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-namespace GameCore::Utilities {
-inline int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
-    if (iDivisor == 0) return ClampToInt(iNum);
-    return ClampToInt(static_cast<int64>(iNum) * 100 / iDivisor);
-}
-}
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
@@ -26,25 +21,7 @@ inline uint MakeHash(const wchar_t * pszString) {
     return GetLazyHasher().CalcString(reinterpret_cast<const uint32_t *>(pszString), UINT32_MAX);
 }
 }
-namespace GameCore::Utilities {
-inline int ClampToInt(int64 iNum) {
-    if (iNum > INT_MAX) return INT_MAX;
-    if (iNum < -INT_MAX) return -INT_MAX;
-    return static_cast<int>(iNum);
-}
-}
-namespace GameCore::Utilities {
-inline uint GetChecksumSeed() { return UINT32_MAX; }
-}
-namespace GameCore::Utilities {
-inline int ClampToPositveInt(int64 iNum) {
-    if (iNum <= std::numeric_limits<int>::max()) {
-        if (iNum <= 0) return 0;
-        return static_cast<int>(iNum);
-    }
-    return std::numeric_limits<int>::max();
-}
-}
+
 namespace GameCore::Utilities {
 inline const Data::TypedVariant * FindVariant(const Data::TypedVariantKeyedContainer & kParameters,
                                        uint uiParamType, uint uiParamTypeAlias) {

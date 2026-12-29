@@ -103,45 +103,14 @@ inline void GameCore::Definition::ProposalType::SetCollectionIndex(uint32 index)
 inline uint32 GameCore::Definition::ProposalType::GetTypeHash() const {
     return m_ProposalTypeHash;
 }
-namespace GameCore::Definition {
-inline void ProposalType::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ProposalType::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ProposalType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline void ProposalType::SetIcon(const GameCore::Optional<int> & icon) {
     m_Icon = icon;
-}
-}
-
-namespace GameCore::Definition {
-inline const char * ProposalTypeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ProposalTypes";
-}
-}
-namespace GameCore::Definition {
-inline const char * ProposalTypeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BigVersion, Description, Icon, Name, ProposalType, Sort FROM ProposalTypes ORDER BY "
-           "rowid";
 }
 }

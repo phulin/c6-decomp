@@ -9,15 +9,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-inline void GameCore::City::TurnManager::DoFoundCity() {
-}
-inline void GameCore::City::TurnManager::DoTurn() {
-}
-namespace GameCore::City {
-inline void TurnManager::DoTurnDeactivate() {
-    if (m_pCity) m_pCity->EditBuildQueue().DoTurnDeactivate();
-}
-}
+
 namespace GameCore::City {
 inline TurnManager::TurnManager() = default;
 }

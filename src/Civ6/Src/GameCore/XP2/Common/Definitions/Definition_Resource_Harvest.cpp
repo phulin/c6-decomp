@@ -81,3 +81,39 @@ void ResolveReferences_Resource_HarvestYieldReference(::Database::IDatabaseConne
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Harvest.parts/Resource_Harvest.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2215e20
+void Resource_Harvest::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2215e40
+void Resource_Harvest::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2215f80
+const char * Resource_HarvestCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Harvests";
+}
+
+// Linux XP2 RVA 0x2215f90
+const char * Resource_HarvestCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Amount, PrereqTech, ResourceType, YieldType FROM Resource_Harvests ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

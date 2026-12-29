@@ -166,24 +166,7 @@ inline const char * DiplomaticStateTransition::GetOnTransitionAction() const {
     return m_OnTransitionAction.IsValid() ? m_OnTransitionAction.Get().c_str() : nullptr;
 }
 }
-namespace GameCore::Definition {
-inline void DiplomaticStateTransition::SetBaseState(const char * baseState) {
-    if (baseState) {
-        m_BaseState = baseState;
-    } else {
-        m_BaseState.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticStateTransition::SetTransitionState(const char * transitionState) {
-    if (transitionState) {
-        m_TransitionState = transitionState;
-    } else {
-        m_TransitionState.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticStateTransition::SetBaseStateReference(const GameCore::Definition::DiplomaticState * baseStateReference) { m_BaseStateReference = baseStateReference; }
 }
@@ -192,8 +175,6 @@ inline void DiplomaticStateTransition::SetTransitionStateReference(const GameCor
 }
 namespace GameCore::Definition {
 inline void DiplomaticStateTransition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> DiplomaticStateTransition::GetAllowTransitionMax() const {

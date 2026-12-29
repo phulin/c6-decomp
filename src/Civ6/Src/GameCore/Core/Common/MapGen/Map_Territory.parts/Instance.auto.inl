@@ -37,47 +37,9 @@ inline int GameCore::Map::Territory::Instance::GetTotalNaturalWonders() const {
 inline int GameCore::Map::Territory::Instance::GetTotalFeatures() const {
     return m_iFeatureCount;
 }
-namespace GameCore::Map::Territory {
-inline void Instance::Uninitialize() { Reset(); }
-}
-namespace GameCore::Map::Territory {
-inline int Instance::GetMaxLatitude() const {
-    int top, bottom;
-    GetTopAndBottomLatitudes(&top, &bottom);
-    return top <= bottom ? bottom : top;
-}
-}
-namespace GameCore::Map::Territory {
-inline int Instance::GetMinLatitude() const {
-    int top, bottom;
-    GetTopAndBottomLatitudes(&top, &bottom);
-    return std::min(bottom, top);
-}
-}
+
 namespace GameCore::Map {
 inline const GameCore::PlotCoord & Territory::Instance::GetCentroid() const {
     return m_kCentroid;
-}
-}
-namespace GameCore::Map::Territory {
-inline void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const {
-    const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
-    const int iGridHeight = map.GetGridHeight();
-    const bool bVertical = !map.IsWrapX() && map.IsWrapY();
-    const int iTopEdge = bVertical ? m_Boundaries.m_iEastEdge : m_Boundaries.m_iNorthEdge;
-    const int iBottomEdge = bVertical ? m_Boundaries.m_iWestEdge : m_Boundaries.m_iSouthEdge;
-    int iTopPercent = iTopEdge * 100;
-    int iBottomPercent = iBottomEdge * 100;
-    iTopPercent /= iGridHeight;
-    iBottomPercent /= iGridHeight;
-    const int iTopMapLatitude = map.GetTopLatitude();
-    const int iBottomMapLatitude = map.GetBottomLatitude();
-    const int iLatitudeRange = iTopMapLatitude - iBottomMapLatitude;
-    const int iTopValue = iBottomMapLatitude + iTopPercent * iLatitudeRange / 100;
-    const int iBottomValue = iBottomMapLatitude + iBottomPercent * iLatitudeRange / 100;
-    const int iTopAbsLatitude = iTopValue < 0 ? -iTopValue : iTopValue;
-    const int iBottomAbsLatitude = iBottomValue < 0 ? -iBottomValue : iBottomValue;
-    if (piTopLatitude) *piTopLatitude = iTopAbsLatitude;
-    if (piBottomLatitude) *piBottomLatitude = iBottomAbsLatitude;
 }
 }

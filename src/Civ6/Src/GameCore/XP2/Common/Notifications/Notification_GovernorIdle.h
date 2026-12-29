@@ -38,8 +38,3 @@ protected:
 namespace GameCore::Reporting::Notification {
 inline GovernorIdleNotification::GovernorIdleNotification() : Instance(Notifications::Types::NOTIFICATION_GOVERNOR_IDLE) {}
 }
-namespace GameCore::Reporting::Notification {
-inline bool GovernorIdleNotification::IsValidForPhase() const {
-    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
-}
-}

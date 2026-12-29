@@ -17,28 +17,7 @@ inline uint32 GameCore::Definition::UnitRetreat_XP1::GetBuildingTypeHash() const
 inline uint32 GameCore::Definition::UnitRetreat_XP1::GetImprovementTypeHash() const {
     return m_ImprovementTypeHash;
 }
-namespace GameCore::Definition {
-inline void UnitRetreat_XP1::SetUnitRetreatType(const char * unitRetreatType) {
-    if (unitRetreatType) {
-        m_UnitRetreatType = unitRetreatType;
-        m_UnitRetreatTypeHash = GameCore::Utilities::MakeHash(unitRetreatType);
-    } else {
-        m_UnitRetreatType.Empty();
-        m_UnitRetreatTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitRetreat_XP1::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
-    } else {
-        m_UnitType.Empty();
-        m_UnitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitRetreat_XP1::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -47,6 +26,4 @@ inline const char * UnitRetreat_XP1::GetBuildingType() const { return m_Building
 }
 namespace GameCore::Definition {
 inline const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType.IsValid() ? m_ImprovementType.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

@@ -124,11 +124,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -234,10 +233,6 @@ GameCore::Map::Plot::Instance * CityHexspace::EditPlotFromCenterLocation(GameCor
             : GameCore::PlotCoord(iWrappedPlotX, iWrappedPlotY)));
 }
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Offsets of each city plot from the center, ordered by ring.
 int CityHexspace::m_aiCityPlotX[61] = {
     0,
@@ -267,5 +262,48 @@ int CityHexspace::m_aaiXYCityPlot[9][9] = {
     {46, 25, 24, 23, 22, 40, -1, -1, -1},
     {45, 44, 43, 42, 41, -1, -1, -1, -1},
 };
+
+// Linux XP2 RVA 0x28c94b0
+const GameCore::Map::Plot::Instance * CityHexspace::FindClosestCityPlot(const GameCore::City::Instance & kCity,
+    GameCore::PlotCoord kToLocation) {
+    if (!kToLocation.IsValid()) return nullptr;
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    const GameCore::PlayerTypes ePlayer = kCity.GetOwner();
+    const int iNumPlotsAroundCity = GetNumPlots();
+    const GameCore::Map::Plot::Instance * pkClosestPlot = nullptr;
+    int iClosestDistance = 0x7fffffff;
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const GameCore::Map::Plot::Instance * pPlot = GetPlotFromCityIndex(&kCity, iI);
+        if (pPlot && pPlot->GetOwner() == ePlayer) {
+            const int iDist = kMap.GetPlotDistance(kToLocation, pPlot->GetLocation());
+            if (iDist < iClosestDistance) {
+                iClosestDistance = iDist;
+                pkClosestPlot = pPlot;
+            }
+        }
+    }
+    return pkClosestPlot;
+}
+
+// Linux XP2 RVA 0x28c9590
+GameCore::Map::Plot::Instance * CityHexspace::EditClosestCityPlot(const GameCore::City::Instance & kCity,
+    GameCore::PlotCoord kToLocation) {
+    if (!kToLocation.IsValid()) return nullptr;
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    const int iNumPlotsAroundCity = GetNumPlots();
+    GameCore::Map::Plot::Instance * pkClosestPlot = nullptr;
+    int iClosestDistance = 0x7fffffff;
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        GameCore::Map::Plot::Instance * pPlot = EditPlotFromCityIndex(&kCity, iI);
+        if (pPlot) {
+            const int iDist = kMap.GetPlotDistance(kToLocation, pPlot->GetLocation());
+            if (iDist < iClosestDistance) {
+                iClosestDistance = iDist;
+                pkClosestPlot = pPlot;
+            }
+        }
+    }
+    return pkClosestPlot;
+}
 
 } // namespace GameCore::City

@@ -123,23 +123,13 @@ inline const char * Technology::GetEraType() const {
     return m_EraType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Technology::SetEraType(const char * eraType) {
-    if (eraType) m_EraType = eraType;
-    else m_EraType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Technology::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Technology::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool Technology::IsRepeatable() const {
     return m_Repeatable;
@@ -155,17 +145,7 @@ inline const char * Technology::GetTechnologyType() const {
     return m_TechnologyType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Technology::SetTechnologyType(const char * technologyType) {
-    if (technologyType) {
-        m_TechnologyType = technologyType;
-        m_TechnologyTypeHash = GameCore::Utilities::MakeHash(technologyType);
-    } else {
-        m_TechnologyType.Empty();
-        m_TechnologyTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Technology::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
     m_UITreeRow = uITreeRow;

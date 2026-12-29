@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.parts/Improvement_ValidResourceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -66,6 +65,41 @@ void ResolveReferences_Improvement_ValidResourceImprovementReference(::Database:
 // Linux XP2 RVA 0x2200c70
 void ResolveReferences_Improvement_ValidResourceResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidResourceCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
     Improvement_ValidResourceResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.parts/Improvement_ValidResource.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2200b40
+void Improvement_ValidResource::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2200b60
+void Improvement_ValidResource::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2200c40
+const char * Improvement_ValidResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidResources";
+}
+
+// Linux XP2 RVA 0x2200c50
+const char * Improvement_ValidResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, MustRemoveFeature, ResourceType FROM Improvement_ValidResources ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

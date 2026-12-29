@@ -156,10 +156,14 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -240,12 +244,11 @@ void ExpelOptions::Clear() {
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
-#include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
@@ -323,7 +326,7 @@ void ExpelOptions::Clear() {
 #include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Placement_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Placement_Shared.h"
 
 namespace GameCore::Rules::Placement {
 
@@ -736,5 +739,8 @@ void Instance::ExpelFromCity(const GameCore::Player::CityID kCityID,
     kExpelOptions.SetFailureAction(ExpelOptions::KILL_ON_FAILURE);
     ExpelFromCity(&kExpelOptions);
 }
+
+// Linux XP2 RVA 0x2bef120
+Instance::Instance() : m_uiLastReadVersion(0) {}
 
 } // namespace GameCore::Rules::Placement

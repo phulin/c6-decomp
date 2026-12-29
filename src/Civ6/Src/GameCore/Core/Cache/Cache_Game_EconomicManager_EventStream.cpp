@@ -149,3 +149,12 @@ void Manager::OnCorporationNameChanged(uint event, const Events::EventData1* dat
 
 } // namespace GameCore::Cache::Game::Economic::EventStream
 #endif
+
+namespace GameCore::Cache::Game::Economic::EventStream {
+
+// Linux XP2 RVA 0x2748920
+const char * Manager::GetName() const {
+    return "EconomicManager";
+}
+
+} // namespace GameCore::Cache::Game::Economic::EventStream

@@ -15,24 +15,7 @@ inline int32 GameCore::Definition::District_GreatPersonPoint::GetDatabaseRowId()
 inline void GameCore::Definition::District_GreatPersonPoint::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void District_GreatPersonPoint::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) {
-        m_GreatPersonClassType = greatPersonClassType;
-    } else {
-        m_GreatPersonClassType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void District_GreatPersonPoint::SetDistrictReference(const GameCore::Definition::District * districtReference) { m_DistrictReference = districtReference; }
 }
@@ -44,6 +27,4 @@ inline void District_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQu
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::District * District_GreatPersonPoint::GetDistrictReference() const { return m_DistrictReference; }
-}
-namespace GameCore::Definition {
 }

@@ -39,23 +39,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Commands {
-inline Paradrop* Paradrop::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Paradrop.cpp"),
-        41, 51, 0) Paradrop();
-}
-}
-namespace GameCore::Unit::Commands {
-inline Paradrop::Paradrop() {
-    m_uiCommandTypeHash = Types::PARADROP;
-}
-}
-namespace GameCore::Unit::Commands {
-inline GameCore::UnitCommandTypes Paradrop::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::PARADROP);
-}
-}
+
 namespace GameCore::Unit::Commands {
 inline Paradrop::ClassParameters* Paradrop::EditParameters(SharedParameters::InstanceRef pkParameters) {
     return static_cast<ClassParameters*>(pkParameters.get());

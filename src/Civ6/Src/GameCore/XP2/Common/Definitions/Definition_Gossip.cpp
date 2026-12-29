@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.parts/Gossip.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.parts/GossipCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -47,6 +46,37 @@ GameCore::Definition::Gossip * GossipCollectionBuilder::BuildDefinition(::Databa
     row->SetMessage(query->GetText(7));
     row->SetVisibilityLevel(query->GetInt(8));
     return row;
+}
+
+// Linux XP2 RVA 0x21fa6e0
+void Gossip::SetGossipType(const char * gossipType) {
+    if (gossipType) {
+        m_GossipType = gossipType;
+        m_GossipTypeHash = GameCore::Utilities::MakeHash(gossipType);
+    } else {
+        m_GossipType.Empty();
+        m_GossipTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fa7a0
+void Gossip::SetMessage(const char * message) {
+    if (message) {
+        m_Message = message;
+    } else {
+        m_Message.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fa960
+const char * GossipCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Gossips";
+}
+
+// Linux XP2 RVA 0x21fa970
+const char * GossipCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, ErasUntilObsolete, Filter, GossipType, GroupType, LevelRequired, Message,"
+           " VisibilityLevel FROM Gossips ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

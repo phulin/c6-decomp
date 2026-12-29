@@ -74,28 +74,7 @@ inline void GameCore::Definition::BarbarianTribeForce::SetDatabaseRowId(int32 ro
 inline void GameCore::Definition::BarbarianTribeForce::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void BarbarianTribeForce::SetAttackForceType(const char * attackForceType) {
-    if (attackForceType) {
-        m_AttackForceType = attackForceType;
-    } else {
-        m_AttackForceType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribeForce::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline const char * BarbarianTribeForceCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from BarbarianTribeForces";
-}
-}
-namespace GameCore::Definition {
-inline const char * BarbarianTribeForceCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AttackForceType, SpecificTribeType, TribeType FROM BarbarianTribeForces ORDER BY rowid";
-}
+inline void BarbarianTribeForce::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

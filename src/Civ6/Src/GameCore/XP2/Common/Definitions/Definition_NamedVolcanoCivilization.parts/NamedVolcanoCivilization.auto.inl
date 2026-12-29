@@ -11,24 +11,7 @@ inline int32 GameCore::Definition::NamedVolcanoCivilization::GetDatabaseRowId() 
 inline void GameCore::Definition::NamedVolcanoCivilization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void NamedVolcanoCivilization::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-    } else {
-        m_CivilizationType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedVolcanoCivilization::SetNamedVolcanoType(const char * namedVolcanoType) {
-    if (namedVolcanoType) {
-        m_NamedVolcanoType = namedVolcanoType;
-    } else {
-        m_NamedVolcanoType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedVolcanoCivilization::SetNamedVolcanoReference(const GameCore::Definition::NamedVolcano * namedVolcanoReference) { m_NamedVolcanoReference = namedVolcanoReference; }
 }
@@ -37,6 +20,4 @@ inline void NamedVolcanoCivilization::ResolveProperties(::Database::IDatabaseQue
 }
 namespace GameCore::Definition {
 inline const char * NamedVolcanoCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-}
-namespace GameCore::Definition {
 }

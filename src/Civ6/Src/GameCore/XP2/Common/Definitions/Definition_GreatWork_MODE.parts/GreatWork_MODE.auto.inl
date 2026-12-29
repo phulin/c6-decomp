@@ -16,21 +16,9 @@ inline uint32 GameCore::Definition::GreatWork_MODE::GetTypeHash() const {
 inline uint32 GameCore::Definition::GreatWork_MODE::GetRequiredGovernorHash() const {
     return m_RequiredGovernorHash;
 }
-namespace GameCore::Definition {
-inline void GreatWork_MODE::SetGreatWorkType(const char * greatWorkType) {
-    if (greatWorkType) {
-        m_GreatWorkType = greatWorkType;
-        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
-    } else {
-        m_GreatWorkType.Empty();
-        m_GreatWorkTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatWork_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

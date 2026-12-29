@@ -5,6 +5,3 @@
 namespace GameCore::Lua {
 inline const char * IWorldBuilderMapManager::GetTypeName() { return "WorldBuilderMapManager"; }
 }
-namespace GameCore::Lua {
-inline void IWorldBuilderMapManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}

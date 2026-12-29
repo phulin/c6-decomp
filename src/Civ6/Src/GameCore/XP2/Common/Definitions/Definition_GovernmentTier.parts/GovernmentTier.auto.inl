@@ -28,23 +28,11 @@ inline int32 GameCore::Definition::GovernmentTier::GetSorting() const {
 inline uint32 GameCore::Definition::GovernmentTier::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void GovernmentTier::SetTierType(const char * tierType) {
-    if (tierType) {
-        m_TierType = tierType;
-        m_TierTypeHash = GameCore::Utilities::MakeHash(tierType);
-    } else {
-        m_TierType.Empty();
-        m_TierTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GovernmentTier::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const GovernmentReferenceCollection & GovernmentTier::GetGovernmentsOfTier() const {

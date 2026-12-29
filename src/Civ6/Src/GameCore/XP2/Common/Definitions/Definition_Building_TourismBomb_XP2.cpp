@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_TourismBomb_XP2.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -47,6 +46,27 @@ GameCore::Definition::Building_TourismBomb_XP2 * Building_TourismBomb_XP2Collect
 // Linux XP2 RVA 0x21ee360
 void ResolveReferences_Building_TourismBomb_XP2BuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_TourismBomb_XP2Collection & rows, const GameCore::Definition::BuildingCollection & targets) {
     Building_TourismBomb_XP2BuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ee260
+void Building_TourismBomb_XP2::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ee340
+const char * Building_TourismBomb_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_TourismBombs_XP2";
+}
+
+// Linux XP2 RVA 0x21ee350
+const char * Building_TourismBomb_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, TourismBombValue FROM Building_TourismBombs_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

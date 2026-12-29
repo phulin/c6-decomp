@@ -18,24 +18,7 @@ inline void GameCore::Definition::District_CitizenGreatPersonPoint::SetCollectio
 inline int32 GameCore::Definition::District_CitizenGreatPersonPoint::GetPointsPerTurn() const {
     return m_PointsPerTurn;
 }
-namespace GameCore::Definition {
-inline void District_CitizenGreatPersonPoint::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District_CitizenGreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) {
-        m_GreatPersonClassType = greatPersonClassType;
-    } else {
-        m_GreatPersonClassType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void District_CitizenGreatPersonPoint::SetDistrictReference(const GameCore::Definition::District * districtReference) { m_DistrictReference = districtReference; }
 }
@@ -50,6 +33,4 @@ inline const GameCore::Definition::District * District_CitizenGreatPersonPoint::
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * District_CitizenGreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
-}
-namespace GameCore::Definition {
 }

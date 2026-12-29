@@ -16,8 +16,6 @@ inline void Government::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Government::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -47,24 +45,7 @@ inline const char * Government::GetTypeName() const {
     return m_GovernmentType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Government::SetAccumulatedBonusDesc(const char * accumulatedBonusDesc) {
-    if (accumulatedBonusDesc) m_AccumulatedBonusDesc = accumulatedBonusDesc;
-    else m_AccumulatedBonusDesc.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Government::SetAccumulatedBonusShortDesc(const char * accumulatedBonusShortDesc) {
-    if (accumulatedBonusShortDesc) m_AccumulatedBonusShortDesc = accumulatedBonusShortDesc;
-    else m_AccumulatedBonusShortDesc.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Government::SetBonusType(const char * bonusType) {
-    if (bonusType) m_BonusType = bonusType;
-    else m_BonusType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Government::GetGovernmentType() const {
     return m_GovernmentType.c_str();
@@ -75,17 +56,7 @@ inline uint32 Government::GetGovernmentTypeHash() const {
     return m_GovernmentTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void Government::SetGovernmentType(const char * governmentType) {
-    if (governmentType) {
-        m_GovernmentType = governmentType;
-        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
-    } else {
-        m_GovernmentType.Empty();
-        m_GovernmentTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline int32 Government::GetInfluencePointsPerTurn() const {
     return m_InfluencePointsPerTurn;
@@ -116,23 +87,13 @@ inline void Government::SetInfluenceTokensPerThreshold(int32 influenceTokensPerT
     m_InfluenceTokensPerThreshold = influenceTokensPerThreshold;
 }
 }
-namespace GameCore::Definition {
-inline void Government::SetInherentBonusDesc(const char * inherentBonusDesc) {
-    if (inherentBonusDesc) m_InherentBonusDesc = inherentBonusDesc;
-    else m_InherentBonusDesc.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Government::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Government::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline int32 Government::GetOtherGovernmentIntolerance() const {
     return m_OtherGovernmentIntolerance;

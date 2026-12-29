@@ -116,41 +116,7 @@ inline uint32 GameCore::Definition::Quest::GetTypeHash() const {
 inline uint32 GameCore::Definition::Quest::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void Quest::SetDescription(const char * description) {
-    if (description) m_Description = description;
-    else m_Description.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Quest::SetIconString(const char * iconString) {
-    if (iconString) m_IconString = iconString;
-    else m_IconString.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Quest::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Quest::SetQuestType(const char * questType) {
-    if (questType) {
-        m_QuestType = questType;
-        m_QuestTypeHash = GameCore::Utilities::MakeHash(questType);
-    } else {
-        m_QuestType.Empty();
-        m_QuestTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Quest::SetReward(const char * reward) {
-    if (reward) m_Reward = reward;
-    else m_Reward.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Quest::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -182,6 +148,4 @@ namespace GameCore::Definition {
 inline const char * Quest::GetInstanceDescription() const {
     return m_InstanceDescription.IsValid() ? m_InstanceDescription.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }

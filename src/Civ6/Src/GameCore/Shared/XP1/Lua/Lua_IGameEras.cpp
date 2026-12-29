@@ -53,10 +53,6 @@ void IGameEras::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "ChangePlayerEraScore");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cbd170
 int32 IGameEras::lChangePlayerEraScore(lua_State * L) {
     const auto value = luaL_checkinteger(L, 2);
@@ -67,5 +63,8 @@ int32 IGameEras::lChangePlayerEraScore(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2cbd0f0
+void IGameEras::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

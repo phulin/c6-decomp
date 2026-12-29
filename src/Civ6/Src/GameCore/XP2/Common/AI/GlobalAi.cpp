@@ -78,7 +78,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CityEvent.parts/CityEvent.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/Civilization.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.parts/PseudoYield.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SavingType.parts/SavingType.auto.inl"
@@ -321,7 +326,7 @@ extern template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&)
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/MayhemTracker.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
@@ -350,11 +355,10 @@ extern template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&)
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -689,9 +693,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/AI/BehaviorTree/Functions.hpp"
 #include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Reconstruction/inc/GameCore/AI/Lists/Functions.hpp"
@@ -783,7 +785,8 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/FixedBuffer.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ActionEvalVector.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/CityPlanner.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CivicAnalysis.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CivicAnalyzer.auto.inl"
@@ -832,7 +835,21 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TriggeredBehaviorTree.parts/TriggeredBehaviorTree.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.inl"
@@ -2227,3 +2244,61 @@ IStream& operator>>(IStream& stream, GameCore::AI::GlobalAi& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20f4660
+AutoVariableString MayhemTracker::toString() const {
+    AutoVariableString text;
+    text.reserve(0x10);
+    text.sprintf("Mayhem: %d", m_currentMayhem);
+    return text;
+}
+
+// Linux XP2 RVA 0x20f46c0
+MayhemTracker::MayhemTracker()
+    : m_currentMayhem(0.0f) {}
+
+// Linux XP2 RVA 0x20f46e0
+void MayhemTracker::Reset(GameCore::AI::GlobalAi &) {
+    m_currentMayhem = 0.0f;
+    Context::Globals::GetLogging()->SetLogFileName(
+        AI_MAYHEM_TRACKER, L"AI_MayhemTracker.csv", 0,
+        "Game Turn, Event, Attacker, Unit, Defender, Unit, Mayhem, Current Total");
+    auto* logging = Context::Globals::GetLogging();
+    logging->SetTypeEnabled(AI_MAYHEM_TRACKER, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+}
+
+// Linux XP2 RVA 0x20f53c0
+void MayhemTracker::LogPeace(const Player::Instance* team1, const Player::Instance* team2) {
+    const float mayhem = Context::Globals::GetParameters()->MAYHEM_PEACE();
+    if (team1->IsBarbarian() || team2->IsBarbarian()) return;
+    m_currentMayhem += mayhem;
+
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     "Make peace", team1->GetID(), "", team2->GetID(), "", mayhem, m_currentMayhem);
+}
+
+// Linux XP2 RVA 0x20f8560
+void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
+    if (!pkPlayer) return;
+    m_espionageManager.OnPlayerIntroduced(pkPlayer->GetID());
+    m_religiousManager.OnPlayerIntroduced(pkPlayer->GetID());
+}
+
+// Linux XP2 RVA 0x20f99d0
+void GlobalAi::InitArchive() {
+    m_syncArchive.SetID(Player::ComponentID{static_cast<PlayerTypes>(-1), 0, Player::ComponentID::AI_GLOBALAI}.GetBits());
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x20fafb0
+void GameCore::AI::GlobalAi::InitializePostLoad() {
+}
+
+// Linux XP2 RVA 0x20fb0c0
+bool GameCore::AI::GlobalAi::AreJobsRunning() const {
+    return m_bJobsRunning;
+}

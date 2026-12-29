@@ -18,9 +18,3 @@ inline int Growth::GetTurnsUntilStarvation() const {
 }
 }
 #endif
-namespace GameCore::Cache::City {
-inline void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues) {
-    Values scratch;
-    Fill(pkCityGrowth, scratch);
-}
-}

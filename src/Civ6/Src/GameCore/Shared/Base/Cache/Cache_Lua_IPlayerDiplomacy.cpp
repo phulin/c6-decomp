@@ -130,10 +130,6 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsPromiseMade");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a26c0
 int32 IPlayerDiplomacy::lComputeDOWWarmongerPoints(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -152,10 +148,6 @@ int32 IPlayerDiplomacy::lGetMission(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a2c50
 void IPlayerDiplomacy::PushMissionToLua(lua_State * L, GameCore::PlayerTypes ePlayer, const GameCore::Player::MissionHistoryRecord * pkRecord) {
@@ -263,10 +255,6 @@ int32 IPlayerDiplomacy::lIsPromiseMade(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a2380
 int32 IPlayerDiplomacy::lGetPlayersMet(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -348,3 +336,10 @@ int32 IPlayerDiplomacy::lIsDiplomaticActionValid(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a1ca0
+void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

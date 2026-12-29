@@ -265,7 +265,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_UnitMovement.parts/Feature_UnitMovement.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
@@ -310,7 +314,7 @@ inline GameCore::FixedPoint GameCore::Formation::UnitPathCacheData::GetLastMovem
 }
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.inl"
@@ -318,7 +322,6 @@ inline GameCore::FixedPoint GameCore::Formation::UnitPathCacheData::GetLastMovem
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
@@ -1618,3 +1621,111 @@ void Values::ChangeToPlotExitCost(GameCore::FixedPoint xValue) {
 }
 
 } // namespace GameCore::Formation::MovementCost
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x2945100
+MovementPathFinder * Movement::AcquirePathFinder() {
+    for (;;) {
+        for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end(); ++itr) {
+            auto * pkFinder = itr->get();
+            if (pkFinder->TryLock()) return pkFinder;
+        }
+    }
+}
+
+} // namespace GameCore::Formation
+
+namespace GameCore::Formation::MovementCost {
+
+// Linux XP2 RVA 0x2945de0
+GameCore::FixedPoint Values::GetFinalCost() const {
+    GameCore::FixedPoint xCost(xRegularCost);
+    if (xCost > xSoftMaximumCost) xCost = xSoftMaximumCost;
+    if (xCost < xHardMinimumCost) xCost = xHardMinimumCost;
+    if (!(xCost > GameCore::FixedPoint(0))) xCost = 1;
+    return xCost;
+}
+
+// Linux XP2 RVA 0x2945e80
+void Values::UpdateHardMinimumCost(GameCore::FixedPoint xMinimumToApply) {
+    if (xMinimumToApply > xHardMinimumCost) xHardMinimumCost = xMinimumToApply;
+}
+
+// Linux XP2 RVA 0x2945ef0
+GameCore::FixedPoint Values::GetToPlotExitCost() const {
+    return xToPlotExitMoves;
+}
+
+} // namespace GameCore::Formation::MovementCost
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x2945f10
+Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1), m_kPathFinders() {}
+
+// Linux XP2 RVA 0x2947500
+void Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
+
+// Linux XP2 RVA 0x2947610
+void Movement::SetMaxPathFinders(uint maxPathFinders) {
+    m_uiMaxPathFinders = maxPathFinders > 1 ? maxPathFinders : 1;
+}
+
+// Linux XP2 RVA 0x2947620
+void Movement::Uninitialize() {
+    m_kPathFinders.clear();
+}
+
+} // namespace GameCore::Formation
+
+// Linux XP2 RVA 0x2947670
+uint GameCore::Formation::Movement::GetMaxPathFinders() const { return m_uiMaxPathFinders; }
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x2948fc0
+int Movement::PathHeuristic(int fromX, int fromY, int toX, int toY, GameCore::FixedPoint cost) {
+    GameCore::FixedPoint zero(0);
+    int factor = 1000;
+    if (cost < zero) {
+        factor = 1000;
+    } else {
+        const int integerCost = cost.AsInt();
+        if (integerCost < 1001) factor = integerCost;
+    }
+    return m_pkParent->GetPlotDistance(fromX, fromY, toX, toY) * factor;
+}
+
+} // namespace GameCore::Formation
+
+// Linux XP2 RVA 0x2949050
+bool GameCore::Formation::Movement::ConsumesAllMoves(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *) { return false; }
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x2949730
+int Movement::BreadthFirstPathHeuristic(int, int, int, int, GameCore::FixedPoint) { return 0; }
+
+} // namespace GameCore::Formation
+
+// Linux XP2 RVA 0x2949840
+bool GameCore::Formation::Movement::CostsOnlyOne(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *) { return false; }
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x2949850
+void Movement::ApplyMovementRules(GameCore::Formation::MovementCost::Values & values) {
+    auto & rules = Rules::Movement::Get();
+    rules.ToPlotCity(values);
+    rules.ToPlotTerrain(values);
+    rules.ToPlotFeature(values);
+    rules.ToPlotImprovement(values);
+    rules.AlongRoute(values);
+    rules.CrossingRiver(values);
+    rules.CrossingPortal(values);
+    rules.Embarking(values);
+    rules.Disembarking(values);
+}
+
+} // namespace GameCore::Formation

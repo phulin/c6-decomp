@@ -7,7 +7,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassUnitCommand.parts/HeroClassUnitCommand.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassUnitCommand.parts/HeroClassUnitCommandCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -74,6 +73,38 @@ void ResolveReferences_HeroClassUnitCommandHeroClassReference(::Database::IDatab
 // Linux XP2 RVA 0x21ff050
 void ResolveReferences_HeroClassUnitCommandUnitCommandReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassUnitCommandCollection & rows, const GameCore::Definition::UnitCommandCollection & targets) {
     HeroClassUnitCommandUnitCommandReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fee90
+void HeroClassUnitCommand::SetHeroClassType(const char * heroClassType) {
+    if (heroClassType) {
+        m_HeroClassType = heroClassType;
+        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
+    } else {
+        m_HeroClassType.Empty();
+        m_HeroClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21feed0
+void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
+    if (unitCommandType) {
+        m_UnitCommandType = unitCommandType;
+        m_UnitCommandTypeHash = GameCore::Utilities::MakeHash(unitCommandType);
+    } else {
+        m_UnitCommandType.Empty();
+        m_UnitCommandTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21ff020
+const char * HeroClassUnitCommandCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from HeroClassUnitCommands";
+}
+
+// Linux XP2 RVA 0x21ff030
+const char * HeroClassUnitCommandCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, HeroClassType, Passive, UnitCommandType FROM HeroClassUnitCommands ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

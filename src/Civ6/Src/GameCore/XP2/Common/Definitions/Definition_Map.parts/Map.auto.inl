@@ -80,26 +80,7 @@ inline int32 GameCore::Definition::Map::GetGridHeight() const {
 inline int32 GameCore::Definition::Map::GetContinents() const {
     return m_Continents;
 }
-namespace GameCore::Definition {
-inline void Map::SetMapSizeType(const char * mapSizeType) {
-    if (mapSizeType) {
-        m_MapSizeType = mapSizeType;
-        m_MapSizeTypeHash = GameCore::Utilities::MakeHash(mapSizeType);
-    } else {
-        m_MapSizeType.Empty();
-        m_MapSizeTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Map::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Map::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -119,8 +100,6 @@ namespace GameCore::Definition {
 inline const char * Map::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const Map_GreatPersonClassReferenceCollection & Map::GetGreatPersonClassesReference() const {

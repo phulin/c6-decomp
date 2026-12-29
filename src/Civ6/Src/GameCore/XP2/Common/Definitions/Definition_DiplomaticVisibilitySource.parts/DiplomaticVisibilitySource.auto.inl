@@ -53,44 +53,7 @@ inline bool GameCore::Definition::DiplomaticVisibilitySource::IsAlly() const {
 inline int32 GameCore::Definition::DiplomaticVisibilitySource::GetLevelRequired() const {
     return m_LevelRequired;
 }
-namespace GameCore::Definition {
-inline void DiplomaticVisibilitySource::SetActionDescription(const char * actionDescription) {
-    if (actionDescription) {
-        m_ActionDescription = actionDescription;
-    } else {
-        m_ActionDescription.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticVisibilitySource::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticVisibilitySource::SetGossipString(const char * gossipString) {
-    if (gossipString) {
-        m_GossipString = gossipString;
-    } else {
-        m_GossipString.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticVisibilitySource::SetVisibilitySourceType(const char * visibilitySourceType) {
-    if (visibilitySourceType) {
-        m_VisibilitySourceType = visibilitySourceType;
-        m_VisibilitySourceTypeHash = GameCore::Utilities::MakeHash(visibilitySourceType);
-    } else {
-        m_VisibilitySourceType.Empty();
-        m_VisibilitySourceTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticVisibilitySource::SetGreatPersonIndividualReference(const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference) { m_GreatPersonIndividualReference = greatPersonIndividualReference; }
 }
@@ -118,6 +81,4 @@ inline const char * DiplomaticVisibilitySource::GetGossipString() const {
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonIndividual * DiplomaticVisibilitySource::GetGreatPersonIndividualReference() const { return m_GreatPersonIndividualReference; }
-}
-namespace GameCore::Definition {
 }

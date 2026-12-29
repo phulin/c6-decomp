@@ -68,114 +68,11 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Rules::Combat {
-inline FixedPoint Instance::GetMiscellaneousAttackBonus(
-    const Unit::Instance* pkUnit, PlayerTypes, ::GameCore::Combat::Results* pkResults) {
-    FixedPoint xReturnValue(0);
-    const int iPerLuxuryAttackModifier =
-        pkUnit->GetCombatModifiers().GetPerLuxuryAttackModifier();
-    if (iPerLuxuryAttackModifier > 0) {
-        const int iOwnedLuxuryCount = Context::Globals::GetPlayer(pkUnit->GetOwner())
-            .GetResources().GetNumOwnedLuxuries();
-        xReturnValue = pkUnit->GetCombatModifiers().GetPerLuxuryAttackModifier() *
-            iOwnedLuxuryCount;
-        if (pkResults) {
-            Localization::String szString = Localization::Lookup(
-                "LOC_COMBAT_PREVIEW_LUXURY_ATTACK_BONUS_DESC");
-            szString << xReturnValue.AsInt();
-            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                                      ::GameCore::Combat::Member::ASSIST, szString);
-        }
-    }
-    return xReturnValue;
-}
-}
-namespace GameCore::Rules::Combat {
-inline FixedPoint Instance::GetDiplomaticCombatBonus(
-    const Unit::Instance* pkCombatUnit,
-    CombatTypes eCombatType,
-    bool bAttacker,
-    ::GameCore::Combat::Results* pkResults) {
-    FixedPoint xReturnValue(0);
-    if (pkCombatUnit) {
-        const PlayerTypes eOwner = pkCombatUnit->GetOwner();
-        if (eOwner != PlayerTypes::NO_PLAYER) {
-            Player::Instance& kPlayer = Context::Globals::EditPlayer(eOwner);
-            Player::Diplomacy& kDiplomacy = kPlayer.EditDiplomacy();
-            xReturnValue = kDiplomacy.GetCurrentDiplomaticCombatModifier(
-                eCombatType == CombatTypes::COMBAT_RELIGIOUS);
-            if (xReturnValue != FixedPoint(0) && pkResults) {
-                Localization::String szString = Localization::Lookup(
-                    "LOC_COMBAT_PREVIEW_ESPIONAGE_BONUS");
-                szString << xReturnValue.AsInt();
-                if (bAttacker) {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                        ::GameCore::Combat::Member::MODIFIER, szString);
-                } else {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                        ::GameCore::Combat::Member::MODIFIER, szString);
-                }
-            }
-        }
-    }
-    return xReturnValue;
-}
-}
-namespace GameCore::Rules::Combat {
-inline FixedPoint Instance::GetGovernorAgainstDistrictCombatBonus(
-    const Unit::Instance* pkCombatant, CombatTypes, ::GameCore::Combat::Results* pkResults) {
-    if (pkCombatant->GetReligion().GetReligiousStrength() > 0) return FixedPoint(0);
-    if (!pkCombatant) return FixedPoint(0);
-    if (pkCombatant->GetCombatModifiers().GetCombatBonusAgainstDistrict() <= 0) {
-        return FixedPoint(0);
-    }
-    int iCombat = pkCombatant->GetCombatModifiers().GetCombatBonusAgainstDistrict();
-    Localization::String szString = Localization::Lookup(
-        "LOC_COMBAT_PREVIEW_CITY_GOVERNOR_ATTACK_DISTRICT_COMBAT_BONUS");
-    szString << iCombat;
-    if (pkResults) {
-        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                                  ::GameCore::Combat::Member::MODIFIER, szString);
-    }
-    return FixedPoint(iCombat);
-}
-}
-namespace GameCore::Rules::Combat {
-inline void Instance::Write(::Serialization::OStream &) {}
-}
-inline void GameCore::Rules::Combat::Instance::InitializePostLoad() {}
-namespace GameCore::Rules::Combat {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
-}
+
 namespace GameCore::Rules::Combat {
 inline uint Instance::GetID() const { return 0x8256dbe1; }
 }
-namespace GameCore::Rules::Combat {
-inline FixedPoint Instance::GetDistrictStrengthReductionForDamage(
-    int iPercentDamaged, int iStrengthReductionModifier, ::GameCore::Combat::Results* pkResults) {
-    return GetStrengthReductionForDamage(
-        iPercentDamaged, iStrengthReductionModifier,
-        Context::Globals::GetParameters()->COMBAT_WOUNDED_DISTRICT_DAMAGE_MULTIPLIER(), pkResults);
-}
-}
-namespace GameCore::Rules::Combat {
-inline FixedPoint Instance::GetPopulationDefenseBoost(int iPopulation) {
-    FixedPoint xReturnValue(0);
-    int iPopulationPerStrengthBoost =
-        Context::Globals::GetParameters()->COMBAT_POPULATION_PER_STRENGTH();
-    if (iPopulationPerStrengthBoost != 0) {
-        xReturnValue = iPopulation;
-        xReturnValue = ::ceilf(
-            (xReturnValue / FixedPoint(iPopulationPerStrengthBoost)).AsFloat());
-    }
-    return xReturnValue;
-}
-}
-namespace GameCore::Rules::Combat {
-inline bool Instance::CanWMDStrikePlayer(PlayerTypes eAttackingPlayer, PlayerTypes eDefendingPlayer) {
-    return CanAttackPlayer(eAttackingPlayer, eDefendingPlayer, CombatTypes::NO_COMBAT);
-}
-}
+
 namespace GameCore::Rules::Combat {
 inline int Instance::CalculateAdditionalPlunder(const Unit::Instance* pkAttacker,
                                          DistrictTypes eDistrict,

@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerInfluence::GetTypeName() { return "CachePlayerInfluence"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerInfluence::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerInfluence::lCanGiveInfluence(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::CanGiveInfluence);

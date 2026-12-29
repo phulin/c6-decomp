@@ -139,14 +139,19 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Reconstruction/auto/GameCore/Cache/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -218,3 +223,26 @@ uint IInstance::GetLocationLayer() const {
 namespace GameCore::Unit {
 IInstance::~IInstance() = default;
 }
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c1c6e0
+void IInstance::InitializeDefinition(UnitTypes eUnitType) {
+    const auto definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eUnitType));
+    uint collectionIndex;
+    if (definition) {
+        m_kDefinitionRef = definition;
+        collectionIndex = definition->GetCollectionIndex();
+    } else {
+        m_kDefinitionRef = nullptr;
+        collectionIndex = uint(-1);
+    }
+    m_eTypeIndex.edit() = static_cast<UnitTypes>(collectionIndex);
+}
+
+// Linux XP2 RVA 0x2c1c760
+bool IInstance::IsAI() const {
+    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
+}
+
+} // namespace GameCore::Unit

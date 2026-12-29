@@ -14,20 +14,10 @@ inline void GameCore::Definition::TechnologyRandomCost::SetCollectionIndex(uint3
 inline int32 GameCore::Definition::TechnologyRandomCost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
-namespace GameCore::Definition {
-inline void TechnologyRandomCost::SetTechnologyType(const char * value) {
-    if (value) {
-        m_TechnologyType = value;
-    } else {
-        m_TechnologyType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void TechnologyRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
 inline void TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
-}
-namespace GameCore::Definition {
 }

@@ -31,23 +31,7 @@
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations::XP2 {
-inline TourismBomb * TourismBomb::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_TourismBomb.cpp"),
-        45, 51, 0) TourismBomb();
-}
-}
-namespace GameCore::Unit::Operations::XP2 {
-inline UnitOperationTypes TourismBomb::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations::XP2 {
-inline TourismBomb::TourismBomb() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations::XP2 {
 inline TourismBomb::ClassParameters * TourismBomb::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

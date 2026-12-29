@@ -5,8 +5,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-inline void GameCore::Unit::Manager::Uninitialize() {
-}
+
 namespace GameCore::Unit {
 inline Manager::Manager() = default;
 }

@@ -134,14 +134,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/NotificationID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.inl"
 
 namespace GameCore::Reporting::Notification {
 
@@ -178,5 +177,8 @@ bool ForeignCityBecameFreeCity::IsExpired() const {
     if (city->GetLocation() != GetLocation()) return true;
     return false;
 }
+
+// Linux XP2 RVA 0x2d2cb20
+ForeignCityBecameFreeCity::ForeignCityBecameFreeCity() : Instance(Notifications::Types::NOTIFICATION_FOREIGN_CITY_BECAME_FREE_CITY) {}
 
 } // namespace GameCore::Reporting::Notification

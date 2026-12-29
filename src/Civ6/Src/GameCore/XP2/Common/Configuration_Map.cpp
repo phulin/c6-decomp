@@ -232,4 +232,11 @@ Instance& EditInstance() {
     return Context::Globals::EditConfiguration()->EditMapConfiguration();
 }
 
+// Linux XP2 RVA 0x28ea2d0
+void Instance::Reset() {
+    if (!m_pkVariants) return;
+    m_pkVariants->Clear(nullptr);
+    BindEntries();
+}
+
 } // namespace GameCore::Configuration::Map

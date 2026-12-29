@@ -267,4 +267,11 @@ Instance& Favor::operator=(const Instance& rhs) {
 // Linux XP2 RVA 0x2c70320
 bool Favor::IsEquivalent(const Instance& kItem) const { { if (Instance::IsEquivalent(kItem)) return m_iAmount == static_cast<const Favor&>(kItem).m_iAmount; return false; } }
 
+// Linux XP2 RVA 0x2c6feb0
+Favor::Favor()
+    : m_iAmount(0) {}
+
+// Linux XP2 RVA 0x2c6fee0
+void Favor::DoTurn(uint dealId) {}
+
 } // namespace GameCore::Diplomacy::Deal::Item

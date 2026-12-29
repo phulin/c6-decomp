@@ -11,9 +11,7 @@ inline int32 ICityGrowth::lGetHousingFromGreatWorks(lua_State* L) {
     return BasicLuaMethod(L, &City::Growth::GetHousingFromGreatWorks);
 }
 }
-namespace GameCore::Cache::Lua {
-inline void ICityGrowth::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 ICityGrowth::lGetTurnsUntilGrowth(lua_State* L) {
     return BasicLuaMethod(L, &City::Growth::GetTurnsUntilGrowth);

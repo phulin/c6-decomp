@@ -25,3 +25,49 @@ GameCore::Definition::Unit_RockbandResult_XP2 * Unit_RockbandResult_XP2Collectio
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RockbandResult_XP2.parts/Unit_RockbandResult_XP2.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e730
+void Unit_RockbandResult_XP2::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221e750
+void Unit_RockbandResult_XP2::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221e770
+void Unit_RockbandResult_XP2::SetResultType(const char * resultType) {
+    if (resultType) {
+        m_ResultType = resultType;
+        m_ResultTypeHash = GameCore::Utilities::MakeHash(resultType);
+    } else {
+        m_ResultType.Empty();
+        m_ResultTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221e940
+const char * Unit_RockbandResult_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_RockbandResults_XP2";
+}
+
+// Linux XP2 RVA 0x221e950
+const char * Unit_RockbandResult_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AlbumSales, BaseProbability, Description, Dies, ExtraPromotion, GainsLevel, Name, "
+           "PerformanceStars, ResultType, TourismBomb FROM Unit_RockbandResults_XP2 ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

@@ -18,23 +18,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations {
-inline DesignatePark * DesignatePark::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_DesignatePark.cpp"),
-        36, 51, 0) DesignatePark();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes DesignatePark::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline DesignatePark::DesignatePark() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline DesignatePark::ClassParameters * DesignatePark::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

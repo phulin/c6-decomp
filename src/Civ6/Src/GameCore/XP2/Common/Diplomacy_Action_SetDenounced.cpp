@@ -93,7 +93,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDenounced.inl"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -165,10 +164,6 @@ void SetDenounced::Register() {
     Manager::Register(Types::Type::DENOUNCE, &SetDenounced::Create);
 }
 
-} // namespace GameCore::Diplomacy::Action
-
-namespace GameCore::Diplomacy::Action {
-
 // Linux XP2 RVA 0x290f010
 void SetDenounced::ToVariants(::Data::TypedVariantMap & fields) const {
     Instance::ToVariants(fields);
@@ -181,5 +176,9 @@ void SetDenounced::FromVariants(const ::Data::TypedVariantMap & fields) {
     if (const auto* state = fields.FindVariant(0x0a653b30u))
         m_bState = static_cast<bool>(*state);
 }
+
+// Linux XP2 RVA 0x290eff0
+SetDenounced::SetDenounced(Types::Type eType)
+    : Instance(eType), m_bState(false) {}
 
 } // namespace GameCore::Diplomacy::Action

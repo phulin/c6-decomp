@@ -6,9 +6,7 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-namespace GameCore::Cache::Lua {
-inline void IBarbarians::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline const char * IBarbarians::GetTypeName() { return "CacheBarbarians"; }
 }

@@ -11,13 +11,3 @@ inline const GameCore::WorldBuilder::Mod::MetaData & Manager::GetMetaData() cons
     return m_kMetaData;
 }
 }
-namespace GameCore::WorldBuilder::Mod {
-inline MetaData& Manager::EditMetaData() {
-    return m_kMetaData;
-}
-}
-namespace GameCore::WorldBuilder::Mod {
-inline MapSettings& Manager::EditMapSettings() {
-    return m_kMapSettings;
-}
-}

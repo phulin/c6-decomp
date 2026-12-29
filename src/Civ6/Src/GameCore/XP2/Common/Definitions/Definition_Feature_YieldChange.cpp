@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_YieldChange.parts/Feature_YieldChangeCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -43,6 +42,44 @@ GameCore::Definition::Feature_YieldChange * Feature_YieldChangeCollectionBuilder
 // Linux XP2 RVA 0x21f9960
 void ResolveReferences_Feature_YieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Feature_YieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Feature_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_YieldChange.parts/Feature_YieldChange.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f9800
+void Feature_YieldChange::SetFeatureType(const char * featureType) {
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Empty();
+        m_FeatureTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f9840
+void Feature_YieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f9940
+const char * Feature_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_YieldChanges";
+}
+
+// Linux XP2 RVA 0x21f9950
+const char * Feature_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, YieldChange, YieldType FROM Feature_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

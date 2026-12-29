@@ -33,10 +33,6 @@ void IGameFalloutManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetFalloutDamageOverride");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27868d0
 int32 IGameFalloutManager::lGetFalloutPreventsWork(lua_State * L) {
     int result;
@@ -78,5 +74,8 @@ int32 IGameFalloutManager::lHasFallout(lua_State * L) {
     lua_pushboolean(L, result);
     return 1;
 }
+
+// Linux XP2 RVA 0x2786730
+void IGameFalloutManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

@@ -127,17 +127,20 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -147,7 +150,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CreateRandomResource.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
@@ -271,6 +273,36 @@ void HeroCreateRandomResource::Start(GameCore::Unit::Instance* pkUnit, const Com
             pkUnit->GetX(), pkUnit->GetY());
         HeroBaseHandler::Start(pkUnit, kCommand);
     }
+}
+
+// Linux XP2 RVA 0x2d84b60
+void HeroCreateRandomResource::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d84be0
+HeroCreateRandomResource* HeroCreateRandomResource::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_CreateRandomResource.cpp"),
+        34, 51, 0) HeroCreateRandomResource();
+}
+
+// Linux XP2 RVA 0x2d84c50
+HeroCreateRandomResource::HeroCreateRandomResource() {
+    m_uiCommandTypeHash = Types::CREATE_RANDOM_RESOURCE;
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d84f00
+bool HeroCreateRandomResource::ResourceIsValidAtTarget(const Definition::Resource* resource,
+                                                      const Map::Plot::Instance* plot) {
+    if (!resource) return false;
+    if (resource->GetResourceClassTypeHash() != 0xa3fcd07bu &&
+        resource->GetResourceClassTypeHash() != 0xa9f06a65u) return false;
+    if (resource->GetFrequency() <= 0 && resource->GetSeaFrequency() <= 0) return false;
+    const auto* map = Context::Globals::GetMap();
+    return map && map->GetResourceBuilder().CanHaveResource(
+        plot, static_cast<ResourceTypes>(resource->GetCollectionIndex()), false);
 }
 
 } // namespace GameCore::Unit::Commands

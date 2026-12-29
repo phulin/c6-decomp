@@ -54,50 +54,9 @@
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-namespace GameCore::Player {
-inline bool Heroes::IsHeroDiscovered(GameCore::HeroClassTypes eHeroClass) const {
-    const GameCore::HeroClassTypes index = Types::GetIndex(eHeroClass);
-    return index != static_cast<GameCore::HeroClassTypes>(-1) &&
-        m_abHeroesDiscovered.get()[static_cast<unsigned int>(index)];
-}
-}
-namespace GameCore::Player {
-inline GameCore::HeroClassTypes Heroes::GetNextHeroClassDiscovery() const {
-    if (!IsAllowedToUse()) return static_cast<GameCore::HeroClassTypes>(-1);
-    const auto& order = m_aeHeroDiscoveryOrder.get();
-    if (order.size() == 0) return static_cast<GameCore::HeroClassTypes>(-1);
-    GameCore::HeroClassTypes eNextHero = static_cast<GameCore::HeroClassTypes>(-1);
-    for (const auto& entry : order) {
-        eNextHero = entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)
-            ? entry.m_eHeroClass : eNextHero;
-        if (entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)) break;
-    }
-    return eNextHero;
-}
-}
+
 namespace GameCore::Player {
 inline GameCore::Player::HeroDiscoveryWeightArray Heroes::GetDiscoveryOrder() const {
     return m_aeHeroDiscoveryOrder.get();
-}
-}
-inline void GameCore::Player::Heroes::DoTurn() {}
-namespace GameCore::Player {
-inline bool Heroes::CanDiscoverHeroes() const {
-    return IsAllowedToUse() && m_aeHeroDiscoveryOrder.get().size() != 0;
-}
-}
-namespace GameCore::Player {
-inline void Heroes::OnPlayerInitialized(GameCore::Player::Instance * pkPlayer) {
-    if (pkPlayer && pkPlayer == m_pkParent && IsAllowedToUse() &&
-        m_aeHeroDiscoveryOrder.get().size() == 0)
-        RebuildHeroDiscoveryOrder();
-}
-}
-namespace GameCore::Player {
-inline void Heroes::UnsubscribeFromSignals() {
-    m_kOnPlayerInitialized.Unsubscribe();
-    m_kOnPlayerPropertyChanged.Unsubscribe();
-    m_kOnCityPropertyChanged.Unsubscribe();
-    m_kOnBuildingConstructed.Unsubscribe();
 }
 }

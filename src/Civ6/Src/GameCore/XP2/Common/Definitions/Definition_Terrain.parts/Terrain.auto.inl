@@ -225,12 +225,7 @@ inline const char * Terrain::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Terrain::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool Terrain::IsShallowWater() const {
     return m_ShallowWater;
@@ -271,17 +266,7 @@ inline uint32 Terrain::GetTerrainTypeHash() const {
     return m_TerrainTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void Terrain::SetTerrainType(const char * terrainType) {
-    if (terrainType) {
-        m_TerrainType = terrainType;
-        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
-    } else {
-        m_TerrainType.Empty();
-        m_TerrainTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline bool Terrain::IsWater() const {
     return m_Water;

@@ -68,3 +68,35 @@ void ResolveReferences_StartingGovernmentGovernmentReference(::Database::IDataba
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2218aa0
+void StartingGovernment::SetEra(const char * era) {
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218ac0
+void StartingGovernment::SetGovernment(const char * government) {
+    if (government) {
+        m_Government = government;
+    } else {
+        m_Government.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218ba0
+const char * StartingGovernmentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingGovernments";
+}
+
+// Linux XP2 RVA 0x2218bb0
+const char * StartingGovernmentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Change, Era, Government FROM StartingGovernments ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

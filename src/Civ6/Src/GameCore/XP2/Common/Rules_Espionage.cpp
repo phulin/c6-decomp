@@ -87,7 +87,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -295,18 +295,21 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -363,7 +366,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Espionage_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Espionage_Shared.h"
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 
 namespace GameCore::Rules::Espionage {
 
@@ -377,10 +383,6 @@ bool Instance::IsKindOf(uint type) const {
 bool Instance::IsFinalKindOf(uint type) const {
     return type == 0x34668093;
 }
-
-} // namespace GameCore::Rules::Espionage
-
-namespace GameCore::Rules::Espionage {
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -1174,13 +1176,19 @@ bool Instance::DoesPlayerHaveMissionUnderwayAt(PlayerTypes playerType, UnitOpera
     return false;
 }
 
-} // namespace GameCore::Rules::Espionage
-
-namespace GameCore::Rules::Espionage {
-
 void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
     if (city && ally != PlayerTypes::NO_PLAYER)
         DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
 }
 
+// Linux XP2 RVA 0x2be62b0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2be62f0
+void Instance::Write(::Serialization::OStream &) {}
+
 } // namespace GameCore::Rules::Espionage
+
+// Linux XP2 RVA 0x2be6310
+void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
+}

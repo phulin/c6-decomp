@@ -234,17 +234,7 @@ inline const char * Feature::GetFeatureType() const {
     return m_FeatureType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Feature::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
-    } else {
-        m_FeatureType.Empty();
-        m_FeatureTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline bool Feature::IsFollowRulesInWB() const {
     return m_FollowRulesInWB;
@@ -330,12 +320,7 @@ inline const char * Feature::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Feature::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Feature::SetIsNaturalWonder(bool naturalWonder) {
     m_NaturalWonder = naturalWonder;

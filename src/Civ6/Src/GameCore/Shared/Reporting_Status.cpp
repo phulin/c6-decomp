@@ -25,7 +25,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
-#include "Reconstruction/auto/GameCore/Reporting/Status/Functions.inl"
 
 namespace GameCore::Reporting::Status {
 
@@ -62,6 +61,11 @@ void Send(StatusTypes type, uint parentEventId, PlayerTypes player, GossipTypes 
     status.SetVariant(0x0b7da8dau, static_cast<unsigned int>(type));
     status.SetVariant(0xa1e5a149u, static_cast<int>(subtype));
     Context::Globals::GetEngineUtility()->SendStatus(parentEventId, player, status);
+}
+
+// Linux XP2 RVA 0x2d4c320
+bool IsSuspended() {
+    return Context::Globals::IsUnserializing();
 }
 
 } // namespace GameCore::Reporting::Status

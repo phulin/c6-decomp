@@ -97,4 +97,7 @@ int32 ICityReligion::lRemovePressureOneReligion(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2ca6320
+void ICityReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

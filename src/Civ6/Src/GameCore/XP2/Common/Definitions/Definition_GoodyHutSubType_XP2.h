@@ -97,21 +97,9 @@ inline bool GameCore::Definition::GoodyHutSubType_XP2::IsCityState() const {
 inline bool GameCore::Definition::GoodyHutSubType_XP2::IsStrategicResources() const {
     return m_StrategicResources;
 }
-namespace GameCore::Definition {
-inline void GoodyHutSubType_XP2::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
-    if (subTypeGoodyHut) {
-        m_SubTypeGoodyHut = subTypeGoodyHut;
-        m_SubTypeGoodyHutHash = GameCore::Utilities::MakeHash(subTypeGoodyHut);
-    } else {
-        m_SubTypeGoodyHut.Empty();
-        m_SubTypeGoodyHutHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GoodyHutSubType_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

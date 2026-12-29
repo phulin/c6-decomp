@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_InvalidAdjacentFeature.parts/Improvement_InvalidAdjacentFeatureCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -65,6 +64,40 @@ void ResolveReferences_Improvement_InvalidAdjacentFeatureFeatureReference(::Data
 // Linux XP2 RVA 0x2200140
 void ResolveReferences_Improvement_InvalidAdjacentFeatureImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_InvalidAdjacentFeatureCollection & rows, const GameCore::Definition::ImprovementCollection & targets) {
     Improvement_InvalidAdjacentFeatureImprovementReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_InvalidAdjacentFeature.parts/Improvement_InvalidAdjacentFeature.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2200030
+void Improvement_InvalidAdjacentFeature::SetFeatureType(const char * featureType) {
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2200050
+void Improvement_InvalidAdjacentFeature::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2200110
+const char * Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_InvalidAdjacentFeatures";
+}
+
+// Linux XP2 RVA 0x2200120
+const char * Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, ImprovementType FROM Improvement_InvalidAdjacentFeatures ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

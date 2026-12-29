@@ -22,21 +22,9 @@ inline uint32 GameCore::Definition::Technology_XP2::GetTypeHash() const {
 inline bool GameCore::Definition::Technology_XP2::IsHiddenUntilPrereqComplete() const {
     return m_HiddenUntilPrereqComplete;
 }
-namespace GameCore::Definition {
-inline void Technology_XP2::SetTechnologyType(const char * value) {
-    if (value) {
-        m_TechnologyType = value;
-        m_TechnologyTypeHash = GameCore::Utilities::MakeHash(value);
-    } else {
-        m_TechnologyType.Empty();
-        m_TechnologyTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Technology_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

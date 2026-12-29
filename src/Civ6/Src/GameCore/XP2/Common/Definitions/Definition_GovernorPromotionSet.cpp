@@ -14,4 +14,32 @@ GameCore::Definition::GovernorPromotionSet * GovernorPromotionSetCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x21fbee0
+void GovernorPromotionSet::SetGovernorPromotion(const char * governorPromotion) {
+    if (governorPromotion) {
+        m_GovernorPromotion = governorPromotion;
+    } else {
+        m_GovernorPromotion.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fbf00
+void GovernorPromotionSet::SetGovernorType(const char * governorType) {
+    if (governorType) {
+        m_GovernorType = governorType;
+    } else {
+        m_GovernorType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fbfc0
+const char * GovernorPromotionSetCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotionSets";
+}
+
+// Linux XP2 RVA 0x21fbfd0
+const char * GovernorPromotionSetCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernorPromotion, GovernorType FROM GovernorPromotionSets ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

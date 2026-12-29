@@ -128,10 +128,6 @@ const int * Manager::GetPlayerToIndex() const {
     return GameCore::Cache::Player::Manager::GetInstance().GetPlayerToIndex();
 }
 
-} // namespace GameCore::Cache::Map::Player::Visibility
-
-namespace GameCore::Cache::Map::Player::Visibility {
-
 // Linux XP2 RVA 0x27f5ab0
 void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
     if (!m_bIsInitialized) return;
@@ -140,10 +136,6 @@ void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
     if (index >= 0 && m_aAllocatedPlayerVisibility[index])
         m_aAllocatedPlayerVisibility[index]->Destroy();
 }
-
-} // namespace GameCore::Cache::Map::Player::Visibility
-
-namespace GameCore::Cache::Map::Player::Visibility {
 
 // Linux XP2 RVA 0x27f5710
 void Manager::Initialize(const GameCore::Map::Player::Visibility::Manager& manager, bool initializeChildren) {
@@ -191,10 +183,6 @@ void Manager::InitializePlayer(PlayerTypes player, bool initializeChildren) {
     visibility->Initialize(&live.GetVisibilityByIndex(index), initializeChildren);
 }
 
-} // namespace GameCore::Cache::Map::Player::Visibility
-
-namespace GameCore::Cache::Map::Player::Visibility {
-
 // Linux XP2 RVA 0x27f5c70
 bool Manager::IsVisibleToAnyHuman(int iPlotIndex) const {
     for (auto& instance : GameCore::Cache::Player::Manager::GetInstance().GetAlive()) {
@@ -211,16 +199,18 @@ bool Manager::IsVisibleToAnyPlayer(int iPlotIndex) const {
     return false;
 }
 
-} // namespace GameCore::Cache::Map::Player::Visibility
-
-namespace GameCore::Cache::Map::Player::Visibility {
-
 // Linux XP2 RVA 0x27f5d80
 bool Manager::IsVisibleToNonOwner(const GameCore::Cache::Unit::Instance * pkUnit) const {
     for (auto& instance : GameCore::Cache::Player::Manager::GetInstance().GetAliveIDs()) {
         if (instance != pkUnit->GetOwner() && GetVisibility(instance).IsVisible(pkUnit)) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x27f56a0
+void Manager::Destroy() {
+    m_aAllocatedPlayerVisibility.clear();
+    m_bIsInitialized = false;
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility

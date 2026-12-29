@@ -32,4 +32,32 @@ GameCore::Definition::ScenarioSpecificCommand * ScenarioSpecificCommandCollectio
     return row;
 }
 
+// Linux XP2 RVA 0x2216fa0
+void ScenarioSpecificCommand::SetCommandName(const char * commandName) {
+    if (commandName) {
+        m_CommandName = commandName;
+    } else {
+        m_CommandName.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2217040
+void ScenarioSpecificCommand::SetTraitName(const char * traitName) {
+    if (traitName) {
+        m_TraitName = traitName;
+    } else {
+        m_TraitName.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2217140
+const char * ScenarioSpecificCommandCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ScenarioSpecificCommand";
+}
+
+// Linux XP2 RVA 0x2217150
+const char * ScenarioSpecificCommandCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CommandName, TargetHeuristic, TraitName FROM ScenarioSpecificCommand ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

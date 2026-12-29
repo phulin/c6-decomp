@@ -30,24 +30,7 @@ inline float GameCore::Definition::District_TradeRouteYield::GetYieldChangeAsDom
 inline float GameCore::Definition::District_TradeRouteYield::GetYieldChangeAsInternationalDestination() const {
     return m_YieldChangeAsInternationalDestination;
 }
-namespace GameCore::Definition {
-inline void District_TradeRouteYield::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District_TradeRouteYield::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-    } else {
-        m_YieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void District_TradeRouteYield::SetDistrictReference(const GameCore::Definition::District * districtReference) { m_DistrictReference = districtReference; }
 }
@@ -62,6 +45,4 @@ inline const GameCore::Definition::Yield * District_TradeRouteYield::GetYieldRef
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::District * District_TradeRouteYield::GetDistrictReference() const { return m_DistrictReference; }
-}
-namespace GameCore::Definition {
 }

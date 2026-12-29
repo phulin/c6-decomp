@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -42,6 +41,25 @@ GameCore::Definition::GameSpeed_Turn * GameSpeed_TurnCollectionBuilder::BuildDef
 // Linux XP2 RVA 0x21fa0d0
 void ResolveReferences_GameSpeed_TurnGameSpeedReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeed_TurnCollection & rows, const GameCore::Definition::GameSpeedCollection & targets) {
     GameSpeed_TurnGameSpeedReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f9fd0
+void GameSpeed_Turn::SetGameSpeedType(const char * gameSpeedType) {
+    if (gameSpeedType) {
+        m_GameSpeedType = gameSpeedType;
+    } else {
+        m_GameSpeedType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fa0b0
+const char * GameSpeed_TurnCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeed_Turns";
+}
+
+// Linux XP2 RVA 0x21fa0c0
+const char * GameSpeed_TurnCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GameSpeedType, MonthIncrement, TurnsPerIncrement FROM GameSpeed_Turns ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

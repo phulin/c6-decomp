@@ -82,8 +82,3 @@ inline void Manager::Initialize() {
 }
 #endif
 }
-namespace GameCore::Cache::Game::Economic::EventStream {
-inline const char * Manager::GetName() const {
-    return "EconomicManager";
-}
-}

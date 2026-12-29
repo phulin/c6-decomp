@@ -78,26 +78,7 @@ inline const char * UnitAbilityModifier::GetModifierId() const {
     return m_ModifierId.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void UnitAbilityModifier::SetModifierId(const char * modifierId) {
-    if (modifierId) {
-        m_ModifierId = modifierId;
-    } else {
-        m_ModifierId.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitAbilityModifier::SetUnitAbilityType(const char * unitAbilityType) {
-    if (unitAbilityType) {
-        m_UnitAbilityType = unitAbilityType;
-    } else {
-        m_UnitAbilityType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitAbilityModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

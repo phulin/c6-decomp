@@ -9,8 +9,8 @@
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameTechs.inl"
 
 namespace GameCore::Cache::Lua {
@@ -20,10 +20,6 @@ void IGameTechs::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetActiveTechNodes, 0, "lGetActiveTechNodes", 0);
     lua_setfield(L, t, "GetActiveTechNodes");
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27969a0
 int32 IGameTechs::lGetActiveTechNodes(lua_State * L) {
@@ -37,5 +33,8 @@ int32 IGameTechs::lGetActiveTechNodes(lua_State * L) {
     create.Push();
     return 1;
 }
+
+// Linux XP2 RVA 0x2796af0
+void IGameTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

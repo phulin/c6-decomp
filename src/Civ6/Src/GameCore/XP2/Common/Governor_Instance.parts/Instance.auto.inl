@@ -167,21 +167,3 @@ inline const int Instance::GetIdentityPerTitle() const {
     return m_iIdentityPerTitle;
 }
 }
-namespace GameCore::Governor {
-inline void Instance::Uninitialize() {
-    m_EstablishedCities.clear();
-    m_abPromotionsEarned.clear();
-    m_aGrievanceScore.clear();
-}
-}
-namespace GameCore::Governor {
-inline void Instance::ResetTurnsOnSite(const GameCore::Player::CityID cityID) {
-    if (!cityID.IsValid())
-        return;
-    auto it = m_EstablishedCities.find(cityID);
-    const auto end = m_EstablishedCities.end();
-    if (it == end)
-        m_EstablishedCities[cityID] = 0;
-    it->second = 0;
-}
-}

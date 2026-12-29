@@ -56,17 +56,6 @@ inline void Archaeology::SetHomeBuilding(BuildingTypes eNewValue) {
 namespace GameCore::Unit {
 inline Archaeology& Archaeology::operator=(Archaeology && rhs) = default;
 }
-namespace GameCore::Unit {
-inline AutoVariableString Archaeology::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_kHomeCityID: %i m_eHomeBuilding: %i m_iArtifactIndex: %i m_iGreatWorkIndex: %i m_bCanExtractSeaArtifacts: %i: m_bChoosingArtifact: %i",
-        m_kVariants.m_kHomeCityID, m_kVariants.m_eHomeBuilding, m_kVariants.m_iArtifactIndex,
-        m_kVariants.m_iGreatWorkIndex, m_kVariants.m_bCanExtractSeaArtifacts,
-        m_kVariants.m_bChoosingArtifact);
-    return text;
-}
-}
 
 namespace GameCore::Unit {
 

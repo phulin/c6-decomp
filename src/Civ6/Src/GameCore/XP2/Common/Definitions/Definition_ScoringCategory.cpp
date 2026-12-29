@@ -53,3 +53,39 @@ void ResolveReferences_ScoringCategoryScoringLineItemCollection(::Database::IDat
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringCategory.parts/ScoringCategory.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2217160
+void ScoringCategory::SetCategoryType(const char * categoryType) {
+    if (categoryType) {
+        m_CategoryType = categoryType;
+        m_CategoryTypeHash = GameCore::Utilities::MakeHash(categoryType);
+    } else {
+        m_CategoryType.Empty();
+        m_CategoryTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22171a0
+void ScoringCategory::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2217280
+const char * ScoringCategoryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ScoringCategories";
+}
+
+// Linux XP2 RVA 0x2217290
+const char * ScoringCategoryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CategoryType, Multiplier, Name FROM ScoringCategories ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

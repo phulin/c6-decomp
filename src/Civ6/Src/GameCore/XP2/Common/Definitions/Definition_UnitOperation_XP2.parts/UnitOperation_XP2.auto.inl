@@ -24,21 +24,9 @@ inline uint32 GameCore::Definition::UnitOperation_XP2::GetOperationTypeHash() co
 inline bool GameCore::Definition::UnitOperation_XP2::IsIsDisabled() const {
     return m_IsDisabled;
 }
-namespace GameCore::Definition {
-inline void UnitOperation_XP2::SetOperationType(const char * operationType) {
-    if (operationType) {
-        m_OperationType = operationType;
-        m_OperationTypeHash = GameCore::Utilities::MakeHash(operationType);
-    } else {
-        m_OperationType.Empty();
-        m_OperationTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitOperation_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

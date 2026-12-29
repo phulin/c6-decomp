@@ -140,7 +140,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -306,13 +306,17 @@ void PlayerConnectionChange::SetFromBufferBody(
     kStream >> m_bkicked;
 }
 
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages {
-
 // Linux XP2 RVA 0x2d26b60
 void PlayerConnectionChange::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "ePlayer=%i, m_bConnecting=%i, m_bkicked=%i", m_ePlayer, m_bConnecting, m_bkicked);
+}
+
+// Linux XP2 RVA 0x2d26ac0
+void PlayerConnectionChange::TriggerAIUpdate() const {
+    if (GameCore::Game::Processor::IsNewTurn()) {
+        return;
+    }
+    GameCore::Game::GetInstance().Update();
 }
 
 } // namespace GameCore::Messages

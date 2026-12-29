@@ -11,37 +11,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-namespace GameCore::GameSummary {
-inline void Instance::OnCityBuilt(GameCore::City::Instance * city) {
-    const uint turn = m_pkParent->GetCurrentGameTurn();
-    if (m_pkParent && city && turn == city->GetTurnCityFounded())
-        m_OldRepository.AddValueToDataSet(m_TotalCitiesBuiltDataSet, uint(city->GetOwner()), turn, 1);
-}
-}
-namespace GameCore::GameSummary {
-inline void Instance::OnCityLiberated(GameCore::PlayerTypes liberator, const GameCore::City::Instance * city) {
-    if (m_pkParent && city)
-        m_OldRepository.AddValueToDataSet(m_TotalCitiesLostDataSet, uint(city->GetOwner()), m_pkParent->GetCurrentGameTurn(), -1);
-}
-}
-namespace GameCore::GameSummary {
-inline void Instance::OnGreatPersonCreated(GameCore::Unit::Instance * greatPerson, GameCore::GreatPersonIndividualTypes individualType) {
-    if (m_pkParent && greatPerson)
-        m_OldRepository.AddValueToDataSet(m_GreatPeopleEarnedDataSet, uint(greatPerson->GetOwner()), m_pkParent->GetCurrentGameTurn(), 1);
-}
-}
-namespace GameCore::GameSummary {
-inline void Instance::OnGovernorAppointed(const GameCore::Governor::Instance * governor) {
-    if (m_pkParent && governor)
-        m_OldRepository.AddValueToDataSet(m_TotalGovernorsDataSet, uint(governor->GetOwner()), m_pkParent->GetCurrentGameTurn(), 1);
-}
-}
-namespace GameCore::GameSummary {
-inline void Instance::OnGovernorPromoted(const GameCore::Governor::Instance * governor, GameCore::GovernorPromotionTypes ePromotion) {
-    if (m_pkParent && governor)
-        m_OldRepository.AddValueToDataSet(m_TotalGovernorTitlesDataSet, uint(governor->GetOwner()), m_pkParent->GetCurrentGameTurn(), 1);
-}
-}
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/Repository.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Shared/GameSummary_Repository.parts/GameSummaryRepository.inl"
@@ -50,29 +20,7 @@ inline GameCore::GameSummary::Repository & Instance::EditRepository() {
     return m_Repository;
 }
 }
-namespace GameCore::GameSummary {
-inline void Instance::Listen(GameCore::Message::Handle handle) {
-    m_SignalHandles.push_back(std::move(handle));
-}
-}
-namespace GameCore::GameSummary {
-inline void Instance::OnCityRazed(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance * city) {
-    if (m_pkParent && city)
-        m_OldRepository.AddValueToDataSet(m_TotalCitiesDestroyedDataSet, uint(previousOwner), m_pkParent->GetCurrentGameTurn(), 1);
-}
-}
-namespace GameCore::GameSummary {
-inline void Instance::OnReligionFounded(GameCore::PlayerTypes player, GameCore::ReligionTypes religionType) {
-    if (m_pkParent)
-        m_OldRepository.AddValueToDataSet(m_TotalReligionsFoundedDataSet, uint(player), m_pkParent->GetCurrentGameTurn(), 1);
-}
-}
-namespace GameCore::GameSummary {
-inline void Instance::OnPantheonFounded(GameCore::PlayerTypes player, GameCore::BeliefTypes belief) {
-    if (m_pkParent)
-        m_OldRepository.AddValueToDataSet(m_TotalPantheonsFoundedDataSet, uint(player), m_pkParent->GetCurrentGameTurn(), 1);
-}
-}
+
 namespace GameCore::GameSummary {
 inline GameCore::GameSummary::DataSetType Instance::GetDataSetCulture() const {
     return m_CultureDataSet;

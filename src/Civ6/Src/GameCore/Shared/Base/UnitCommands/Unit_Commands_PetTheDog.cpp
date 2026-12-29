@@ -165,15 +165,19 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -184,7 +188,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.parts/Command.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PetTheDog.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.parts/Request.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
@@ -273,12 +276,41 @@ bool PetTheDog::CanStart(const GameCore::Unit::Instance* pkUnit,
     return true;
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 void PetTheDog::Register() {
     Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d8df10
+GameCore::Unit::Commands::PetTheDog * PetTheDog::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_PetTheDog.cpp"),
+        24, 51, 0) PetTheDog();
+}
+
+// Linux XP2 RVA 0x2d8df50
+PetTheDog::PetTheDog() {
+    m_uiCommandTypeHash = Types::PET_THE_DOG;
+    m_eValidUnit = UnitTypes::NO_UNIT;
+    m_bCheckedForCat = false;
+    m_bCatEnabled = false;
+}
+
+// Linux XP2 RVA 0x2d8e190
+void PetTheDog::Start(GameCore::Unit::Instance* pkUnit,
+                      const GameCore::Unit::Commands::Command& kCommand) {
+    GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        GameCore::Reporting::Event::Send(0xb6b48d9cu,
+                                         pkUnit->GetX(), pkUnit->GetY());
+    }
+    if (GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x981a9186u, 0xe8cb814eu),
+            GameCore::Reporting::Value(0xf0548bb7u, pkUnit->GetComponentID()),
+            GameCore::Reporting::Value(0x6e3a8f43u,
+                GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())));
+    }
+    BaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands

@@ -14,12 +14,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-namespace GameCore::Cache::Map::Player::Visibility {
-inline void Manager::Destroy() {
-    m_aAllocatedPlayerVisibility.clear();
-    m_bIsInitialized = false;
-}
-}
+
 namespace GameCore::Cache::Map::Player::Visibility {
 inline bool Manager::IsValid(int iX, int iY) const {
     return unsigned(iX) < m_uiGridWidth && unsigned(iY) < m_uiGridHeight;

@@ -280,3 +280,15 @@ bool Utility::IsResourceArtifact(const ResourceTypes resource) {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f19a0
+bool Utility::IsResourceLeyline(const ResourceTypes resource) {
+    static const auto ARTIFACT_LEYLINE = Utilities::MakeHash("RESOURCECLASS_LEY_LINE");
+    if (resource == ResourceTypes::NO_RESOURCE) return false;
+    const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
+    return Utilities::MakeHash(row->GetResourceClassType()) == ARTIFACT_LEYLINE;
+}
+
+} // namespace GameCore::Definition

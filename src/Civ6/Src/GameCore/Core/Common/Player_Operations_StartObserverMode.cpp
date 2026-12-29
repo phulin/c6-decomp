@@ -108,12 +108,12 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -132,7 +132,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/TourismIntoFavor.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/Treasury.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_StartObserverMode.parts/StartObserverMode.auto.inl"
 
 namespace GameCore::Player::Operations {
 
@@ -142,10 +141,6 @@ GameCore::Player::Operations::BaseHandler * StartObserverMode::Create() {
                 C6_SRC_CORE_COMMON("Player_Operations_StartObserverMode.cpp"),
                 80, 51, 0) StartObserverMode();
 }
-
-} // namespace GameCore::Player::Operations
-
-namespace GameCore::Player::Operations {
 
 // Linux XP2 RVA 0x2b5a470
 bool StartObserverMode::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
@@ -180,6 +175,11 @@ bool StartObserverMode::Write(::Serialization::OStream & saveTo) const {
 // Linux XP2 RVA 0x2b5a580
 bool StartObserverMode::Read(::Serialization::IStream & loadFrom) {
     return true;
+}
+
+// Linux XP2 RVA 0x2b5a450
+StartObserverMode::StartObserverMode() {
+    m_eOperationType = Types::TypeHash::START_OBSERVER_MODE;
 }
 
 } // namespace GameCore::Player::Operations

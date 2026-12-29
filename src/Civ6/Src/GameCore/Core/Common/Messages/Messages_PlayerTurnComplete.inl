@@ -32,12 +32,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
-namespace GameCore::Messages {
-inline void PlayerTurnComplete::Init(GameCore::PlayerTypes ePlayer, Reason eReason) {
-    m_ePlayer = ePlayer;
-    m_eReason = eReason;
-}
-}
+
 namespace GameCore::Messages {
 inline const char * PlayerTurnComplete::GetInstanceName() { return ms_szIntanceName; }
 }

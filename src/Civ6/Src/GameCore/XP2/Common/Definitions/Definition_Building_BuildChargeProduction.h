@@ -81,24 +81,7 @@ inline void GameCore::Definition::Building_BuildChargeProduction::SetCollectionI
 inline int32 GameCore::Definition::Building_BuildChargeProduction::GetPercentProductionPerCharge() const {
     return m_PercentProductionPerCharge;
 }
-namespace GameCore::Definition {
-inline void Building_BuildChargeProduction::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-    } else {
-        m_BuildingType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building_BuildChargeProduction::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-    } else {
-        m_UnitType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Building_BuildChargeProduction::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -107,6 +90,4 @@ inline const char * Building_BuildChargeProduction::GetBuildingType() const { re
 }
 namespace GameCore::Definition {
 inline const char * Building_BuildChargeProduction::GetUnitType() const { return m_UnitType.c_str(); }
-}
-namespace GameCore::Definition {
 }

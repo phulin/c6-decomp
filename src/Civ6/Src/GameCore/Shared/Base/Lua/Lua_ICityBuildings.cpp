@@ -58,10 +58,6 @@ void ICityBuildings::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetBuildingNameOverride");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ca3f90
 int32 ICityBuildings::lGetCity(lua_State * L) {
     GameCore::Lua::ICity::Push(L, &GetInstance(L, 1, true)->EditCity());
@@ -83,10 +79,6 @@ int32 ICityBuildings::lSetBuildingLocation(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ca4030
 int32 ICityBuildings::lGetBuildingNameOverride(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -101,5 +93,8 @@ int32 ICityBuildings::lGetBuildingNameOverride(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2ca40e0
+void ICityBuildings::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

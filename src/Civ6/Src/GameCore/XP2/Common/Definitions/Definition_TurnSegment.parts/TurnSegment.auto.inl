@@ -47,8 +47,6 @@ inline const char * TurnSegment::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 TurnSegment::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -148,17 +146,7 @@ inline uint32 TurnSegment::GetTurnSegmentTypeHash() const {
     return m_TurnSegmentTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void TurnSegment::SetTurnSegmentType(const char * turnSegmentType) {
-    if (turnSegmentType) {
-        m_TurnSegmentType = turnSegmentType;
-        m_TurnSegmentTypeHash = GameCore::Utilities::MakeHash(turnSegmentType);
-    } else {
-        m_TurnSegmentType.Empty();
-        m_TurnSegmentTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void TurnSegment::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());

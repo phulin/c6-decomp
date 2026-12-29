@@ -100,3 +100,44 @@ void ResolveReferences_RouteValidBuildUnits(::Database::IDatabaseConnection1 * d
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.parts/Route.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216840
+void Route::SetDescription(const char * description) {
+    if (description) m_Description = description;
+    else m_Description.Empty();
+}
+
+// Linux XP2 RVA 0x2216860
+void Route::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x22168e0
+void Route::SetRouteType(const char * routeType) {
+    if (routeType) {
+        m_RouteType = routeType;
+        m_RouteTypeHash = GameCore::Utilities::MakeHash(routeType);
+    } else {
+        m_RouteType.Empty();
+        m_RouteTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2216ac0
+const char * RouteCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Routes";
+}
+
+// Linux XP2 RVA 0x2216ad0
+const char * RouteCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, MovementCost, Name, PlacementRequiresOwnedTile, "
+           "PlacementRequiresRoutePresent, PlacementValue, PrereqEra, RouteType, SupportsBridges FROM Routes "
+           "ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

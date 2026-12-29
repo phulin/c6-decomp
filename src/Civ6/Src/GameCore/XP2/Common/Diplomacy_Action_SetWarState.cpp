@@ -111,7 +111,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.inl"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -293,5 +292,9 @@ void SetWarState::Register() {
     auto& manager = GetVariantManager();
     manager.RegisterKey("WarState", ::Data::VariantValueType::dvt_Int32, ::Data::VariantModifierType::dvt_NoModifiers);
 }
+
+// Linux XP2 RVA 0x29105a0
+SetWarState::SetWarState(Types::Type eType)
+    : Instance(eType), m_eWarType(WarTypes::NO_WAR), m_bIsJointWar(false) {}
 
 } // namespace GameCore::Diplomacy::Action

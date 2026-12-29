@@ -21,23 +21,11 @@ inline void GameCore::Definition::Feature_UnitMovement::SetCollectionIndex(uint3
 inline uint32 GameCore::Definition::Feature_UnitMovement::GetTypeHash() const {
     return m_FeatureTypeHash;
 }
-namespace GameCore::Definition {
-inline void Feature_UnitMovement::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
-    } else {
-        m_FeatureType.Empty();
-        m_FeatureTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Feature_UnitMovement::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline bool Feature_UnitMovement::IsAllowDestination() const {

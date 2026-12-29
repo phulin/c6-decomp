@@ -100,10 +100,6 @@ void IPlayerGovernors::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsAwareOfSecretSociety");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a3e90
 int32 IPlayerGovernors::lHasGovernor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -111,10 +107,6 @@ int32 IPlayerGovernors::lHasGovernor(lua_State * L) {
     lua_pushboolean(L, result);
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a4360
 int32 IPlayerGovernors::lCanEarnPromotion(lua_State * L) {
@@ -139,10 +131,6 @@ int32 IPlayerGovernors::lIsGovernorEstablished(lua_State * L) {
     lua_pushboolean(L, instance ? instance->IsEstablished() : false);
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a41a0
 int32 IPlayerGovernors::lCanAssignGovernor(lua_State * L) {
@@ -198,10 +186,6 @@ int32 IPlayerGovernors::lGetGovernor(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a3dd0
 int32 IPlayerGovernors::lCanAppointGovernor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -226,10 +210,6 @@ int32 IPlayerGovernors::lCanPromoteGovernor(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a44a0
 int32 IPlayerGovernors::lGetSecretSociety(lua_State * L) {
     return BasicLuaMethod<GameCore::HashID>(L, &GameCore::Cache::Player::Governors::GetSecretSociety);
@@ -239,10 +219,6 @@ int32 IPlayerGovernors::lGetSecretSociety(lua_State * L) {
 int32 IPlayerGovernors::lIsAwareOfSecretSociety(lua_State * L) {
     return BasicLuaMethod<bool, GameCore::HashID>(L, &GameCore::Cache::Player::Governors::IsAwareOfSecretSociety);
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a4060
 int32 IPlayerGovernors::lGetGovernorList(lua_State * L) {
@@ -257,5 +233,8 @@ int32 IPlayerGovernors::lGetGovernorList(lua_State * L) {
     }
     return 2;
 }
+
+// Linux XP2 RVA 0x27a3a10
+void IPlayerGovernors::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

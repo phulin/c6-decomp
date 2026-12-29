@@ -19,15 +19,7 @@ inline int32 GameCore::Definition::Unit_RebellionTag::GetRebellionLevel() const 
 inline int32 GameCore::Definition::Unit_RebellionTag::GetNumCreated() const {
     return m_NumCreated;
 }
-namespace GameCore::Definition {
-inline void Unit_RebellionTag::SetTag(const char * tag) {
-    if (tag) {
-        m_Tag = tag;
-    } else {
-        m_Tag.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Unit_RebellionTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -36,6 +28,4 @@ inline const char * Unit_RebellionTag::GetTag() const { return m_Tag.c_str(); }
 }
 namespace GameCore::Definition {
 inline const char * Unit_RebellionTag::GetForbiddenTag() const { return m_ForbiddenTag.IsValid() ? m_ForbiddenTag.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

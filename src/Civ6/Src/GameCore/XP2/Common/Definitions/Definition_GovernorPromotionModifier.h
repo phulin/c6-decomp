@@ -89,24 +89,7 @@ inline int32 GameCore::Definition::GovernorPromotionModifier::GetDatabaseRowId()
 inline void GameCore::Definition::GovernorPromotionModifier::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void GovernorPromotionModifier::SetGovernorPromotionType(const char * governorPromotionType) {
-    if (governorPromotionType) {
-        m_GovernorPromotionType = governorPromotionType;
-    } else {
-        m_GovernorPromotionType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GovernorPromotionModifier::SetModifierId(const char * modifierId) {
-    if (modifierId) {
-        m_ModifierId = modifierId;
-    } else {
-        m_ModifierId.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GovernorPromotionModifier::SetGovernorPromotionReference(const GameCore::Definition::GovernorPromotion * governorPromotionReference) { m_GovernorPromotionReference = governorPromotionReference; }
 }
@@ -115,6 +98,4 @@ inline void GovernorPromotionModifier::ResolveProperties(::Database::IDatabaseQu
 }
 namespace GameCore::Definition {
 inline const char * GovernorPromotionModifier::GetModifierId() const { return m_ModifierId.c_str(); }
-}
-namespace GameCore::Definition {
 }

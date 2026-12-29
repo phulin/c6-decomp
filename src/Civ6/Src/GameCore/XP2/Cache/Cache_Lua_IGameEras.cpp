@@ -98,10 +98,6 @@ void IGameEras::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetFinalEra");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x278d230
 int32 IGameEras::lGetPlayerActiveCommemorations(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -412,3 +408,10 @@ int32 IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278dae0
+void IGameEras::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

@@ -95,17 +95,9 @@ Instance* GovernorIdleNotification::Create(Notifications::Types eType, PlayerTyp
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
-
 void GovernorIdleNotification::Register() {
     Manager::Edit().Register(Notifications::Types::NOTIFICATION_GOVERNOR_IDLE, &Create);
 }
-
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
 
 void GovernorIdleNotification::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
@@ -116,10 +108,6 @@ void GovernorIdleNotification::Initialize(Notifications::Types eType, PlayerType
     m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_GOVERNOR_IDLE;
 }
 
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
-
 bool GovernorIdleNotification::IsExpired() const {
     const auto& player = GetPlayer();
     if (player.IsHuman()) {
@@ -129,6 +117,11 @@ bool GovernorIdleNotification::IsExpired() const {
         }
     }
     return true;
+}
+
+// Linux XP2 RVA 0x2d2d0f0
+bool GovernorIdleNotification::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
 } // namespace GameCore::Reporting::Notification

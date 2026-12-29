@@ -20,26 +20,7 @@ inline void GameCore::Definition::RandomAgenda_XP2::SetCollectionIndex(uint32 in
 inline uint32 GameCore::Definition::RandomAgenda_XP2::GetTypeHash() const {
     return m_AgendaTypeHash;
 }
-namespace GameCore::Definition {
-inline void RandomAgenda_XP2::SetAgendaTag(const char * agendaTag) {
-    if (agendaTag) {
-        m_AgendaTag = agendaTag;
-    } else {
-        m_AgendaTag.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomAgenda_XP2::SetAgendaType(const char * agendaType) {
-    if (agendaType) {
-        m_AgendaType = agendaType;
-        m_AgendaTypeHash = GameCore::Utilities::MakeHash(agendaType);
-    } else {
-        m_AgendaType.Empty();
-        m_AgendaTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomAgenda_XP2::SetAgendaReference(const GameCore::Definition::Agenda * agendaReference) { m_AgendaReference = agendaReference; }
 }
@@ -47,8 +28,6 @@ namespace GameCore::Definition {
 inline void RandomAgenda_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void RandomAgenda_XP2::SetRandomAgendaCollection(RandomAgendaReferenceCollection && randomAgendaCollection) {

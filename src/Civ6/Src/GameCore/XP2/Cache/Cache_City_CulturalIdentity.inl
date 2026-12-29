@@ -2,12 +2,7 @@
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-namespace GameCore::Cache::City {
-inline void CulturalIdentity::Check(const GameCore::City::CulturalIdentity * pkCulturalIdentity, const GameCore::Cache::City::CulturalIdentity::Values & kValues) {
-    Values scratch;
-    Fill(pkCulturalIdentity, scratch);
-}
-}
+
 namespace GameCore::Cache::City {
 inline const GameCore::IdentityConversionOutcome CulturalIdentity::GetConversionOutcome() const {
     return m_kValues.m_eConversionOutcome;
@@ -121,10 +116,5 @@ inline GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromFreeCities()
 namespace GameCore::Cache::City {
 inline GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromCityStates() const {
     return m_kValues.m_xIdentityPerTurnFromCityStates;
-}
-}
-namespace GameCore::Cache::City {
-inline const GameCore::Cache::City::CulturalIdentity::GreatWorkIdentityPressureList & CulturalIdentity::GetGreatWorkIdentityPressures() const {
-    return m_kValues.m_aGreatWorkIdentityPressures;
 }
 }

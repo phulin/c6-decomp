@@ -17,24 +17,7 @@ inline void GameCore::Definition::Feature_AdjacentYield::SetCollectionIndex(uint
 inline int32 GameCore::Definition::Feature_AdjacentYield::GetYieldChange() const {
     return m_YieldChange;
 }
-namespace GameCore::Definition {
-inline void Feature_AdjacentYield::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-    } else {
-        m_FeatureType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Feature_AdjacentYield::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-    } else {
-        m_YieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Feature_AdjacentYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
@@ -43,6 +26,4 @@ inline void Feature_AdjacentYield::ResolveProperties(::Database::IDatabaseQuery1
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Feature_AdjacentYield::GetYieldReference() const { return m_YieldReference; }
-}
-namespace GameCore::Definition {
 }

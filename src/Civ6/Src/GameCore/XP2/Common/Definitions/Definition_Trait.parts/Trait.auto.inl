@@ -23,17 +23,7 @@ inline uint32 GameCore::Definition::Trait::GetTypeHash() const {
 inline uint32 GameCore::Definition::Trait::GetTraitTypeHash() const {
     return m_TraitTypeHash;
 }
-namespace GameCore::Definition {
-inline void Trait::SetTraitType(const char * traitType) {
-    if (traitType) {
-        m_TraitType = traitType;
-        m_TraitTypeHash = GameCore::Utilities::MakeHash(traitType);
-    } else {
-        m_TraitType.Empty();
-        m_TraitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Trait::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -46,8 +36,6 @@ inline const char * Trait::GetTraitType() const {
 }
 namespace GameCore::Definition {
 inline const char * Trait::GetName() const { return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void Trait::SetModifierCollection(TraitModifierReferenceCollection && modifierCollection) {

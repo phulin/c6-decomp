@@ -129,10 +129,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/MayhemTracker.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
@@ -255,6 +255,51 @@ Religious& ReligiousManager::AddReligiousAi(PlayerTypes player) {
         return *m_aPlayerReligious.back();
     }
     return *m_aPlayerReligious[0];
+}
+
+// Linux XP2 RVA 0x2182fa0
+void ReligiousManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
+    if (ePlayer != static_cast<PlayerTypes>(-1)) AddReligiousAi(ePlayer);
+}
+
+// Linux XP2 RVA 0x2183120
+void ReligiousManager::RemoveReligiousAi(PlayerTypes player) {
+    if (!GameCore::Player::Manager::GetInstance().IsValid(player)) return;
+
+    auto itr = m_aPlayerReligious.begin();
+    while (itr != m_aPlayerReligious.end()) {
+        if ((*itr)->GetOwner() == player) {
+            (*itr)->Uninitialize();
+            m_aPlayerReligious.erase(itr);
+            return;
+        }
+        ++itr;
+    }
+}
+
+// Linux XP2 RVA 0x2183190
+FAutoArchive* ReligiousManager::CreateMajorCivReligious(
+    FAutoArchiveHeader& archiveHeader, Serialization::IStream& archiveData) {
+    GameCore::Player::ComponentID diplomacyId(archiveHeader.GetID());
+    GameCore::Player::Instance& kPlayer =
+        GameCore::Context::Globals::GetPlayer(diplomacyId.GetPlayer());
+    GameCore::AI::ReligiousManager& ReligiousManager =
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetReligiousManager();
+    GameCore::AI::Religious& religionAi = ReligiousManager.AddReligiousAi(kPlayer.GetID());
+    religionAi.GetAutoArchive().load(archiveData);
+    religionAi.PostAutoArchiveCreate(&kPlayer);
+    return &religionAi.GetAutoArchive();
+}
+
+// Linux XP2 RVA 0x2183220
+bool ReligiousManager::DestroyMajorCivReligious(FAutoArchiveHeader& destroyArchive) {
+    GameCore::Player::ComponentID diplomacyId(destroyArchive.GetID());
+    GameCore::Player::Instance& kPlayer =
+        GameCore::Context::Globals::GetPlayer(diplomacyId.GetPlayer());
+    GameCore::AI::ReligiousManager& ReligiousManager =
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetReligiousManager();
+    ReligiousManager.RemoveReligiousAi(kPlayer.GetID());
+    return true;
 }
 
 } // namespace GameCore::AI

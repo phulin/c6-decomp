@@ -92,7 +92,12 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -297,7 +302,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Influence& value) {
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -447,17 +452,16 @@ IStream& operator>>(IStream& stream, GameCore::Player::Influence& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.parts/Resource_Consumption.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
@@ -1715,6 +1719,66 @@ void Influence::OnTradeRouteStarted(GameCore::Player::CityID origin,
     if (owner.GetInfluence().GetTokensOnTradeRouteStarted() < 0) return;
     for (int i = 0; i < owner.GetInfluence().GetTokensOnTradeRouteStarted(); ++i)
         owner.EditInfluence().GiveFreeTokenToPlayer(recipient.GetID());
+}
+
+// Linux XP2 RVA 0x2b20c20
+void Influence::ManageIndividualLevies() {
+    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToReturn;
+    for (const auto & unit : GetPlayer().GetUnits().GetList()) {
+        if (unit.IsLevied() && !unit.IsDelayedDeath() && unit.GetOriginalOwner() != unit.GetOwner()) {
+            const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
+            const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
+            if (pLevyTurn && pLevyDuration &&
+                static_cast<int>(*pLevyTurn) + static_cast<int>(*pLevyDuration) <=
+                    Context::Globals::GetGame()->GetCurrentGameTurn())
+                unitsToReturn.push_back(unit.GetComponentID());
+        }
+    }
+    for (GameCore::Player::UnitID id : unitsToReturn) {
+        if (auto * unit = Unit::CManager::EditUnit(id)) {
+            if (Context::Globals::IsPlayerAlive(unit->GetOriginalOwner()))
+                Unit::Manager::Edit().ChangeOwner(unit, unit->GetOriginalOwner(), false, true, nullptr);
+            else
+                Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
+        }
+    }
+    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b218b0
+void Influence::SetTokensOnTradeRouteStarted(int value) {
+    if (CanGiveInfluence()) {
+        if (value < 0) value = 0;
+        m_iTokensOnTradeRouteStarted = value;
+    }
+}
+
+// Linux XP2 RVA 0x2b243a0
+void Influence::SetPointsThreshold(int value) {
+    if (value < 0) value = 0;
+    m_iPointsThreshold = value;
+    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b24400
+void Influence::SetTokensPerThreshold(int value) {
+    if (value < 0) value = 0;
+    m_iTokensPerThreshold = value;
+    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b24ed0
+void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
+    auto * sender = Manager::GetInstance().EditValidPlayer(fromPlayer);
+    if (!sender) return;
+    sender->EditDiplomacy().MakePeaceWith(GetPlayer().GetID(), true);
+    int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
+    const int mostTokensReceived = GetMostTokensReceived();
+    const int tokensRequired = minimumTokensRequired > mostTokensReceived
+        ? minimumTokensRequired : mostTokensReceived + 1;
+    if (!CanReceiveInfluence() ||
+        !Context::Globals::GetPlayer(fromPlayer).GetInfluence().CanGiveTokensToAnyPlayer()) return;
+    SetTokensReceived(fromPlayer, tokensRequired);
 }
 
 } // namespace GameCore::Player

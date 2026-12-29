@@ -38,16 +38,3 @@ inline const Instance* Hero::GetUnit() const {
     return m_pUnit.get();
 }
 }
-namespace GameCore::Unit {
-inline GameCore::Definition::HeroClassReference Hero::GetClassDefinition() const {
-    return GameCore::Definitions::GetHeroClassDefinitions().At(static_cast<uint32_t>(GetClass()));
-}
-}
-namespace GameCore::Unit {
-inline AutoVariableString Hero::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eClass: %i", m_eClass);
-    return text;
-}
-}

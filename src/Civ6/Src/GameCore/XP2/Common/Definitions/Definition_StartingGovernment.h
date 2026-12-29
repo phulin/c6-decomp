@@ -96,24 +96,7 @@ inline void GameCore::Definition::StartingGovernment::SetCollectionIndex(uint32 
 inline bool GameCore::Definition::StartingGovernment::IsChange() const {
     return m_Change;
 }
-namespace GameCore::Definition {
-inline void StartingGovernment::SetEra(const char * era) {
-    if (era) {
-        m_Era = era;
-    } else {
-        m_Era.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void StartingGovernment::SetGovernment(const char * government) {
-    if (government) {
-        m_Government = government;
-    } else {
-        m_Government.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void StartingGovernment::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -125,6 +108,4 @@ inline void StartingGovernment::SetGovernmentReference(const GameCore::Definitio
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Government * StartingGovernment::GetGovernmentReference() const { return m_GovernmentReference; }
-}
-namespace GameCore::Definition {
 }

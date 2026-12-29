@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -40,6 +39,34 @@ GameCore::Definition::GovernorPromotionModifier * GovernorPromotionModifierColle
 // Linux XP2 RVA 0x21fbdd0
 void ResolveReferences_GovernorPromotionModifierGovernorPromotionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionModifierCollection & rows, const GameCore::Definition::GovernorPromotionCollection & targets) {
     GovernorPromotionModifierGovernorPromotionReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fbcd0
+void GovernorPromotionModifier::SetGovernorPromotionType(const char * governorPromotionType) {
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+    } else {
+        m_GovernorPromotionType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fbcf0
+void GovernorPromotionModifier::SetModifierId(const char * modifierId) {
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fbdb0
+const char * GovernorPromotionModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotionModifiers";
+}
+
+// Linux XP2 RVA 0x21fbdc0
+const char * GovernorPromotionModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernorPromotionType, ModifierId FROM GovernorPromotionModifiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

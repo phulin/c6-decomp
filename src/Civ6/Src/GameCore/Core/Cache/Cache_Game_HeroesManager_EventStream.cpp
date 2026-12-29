@@ -83,7 +83,7 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData1.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -186,3 +186,12 @@ void Manager::OnPlayerCanConstructChanged(uint event, const Events::EventData1* 
 
 } // namespace GameCore::Cache::GameHeroesManager::EventStream
 #endif
+
+namespace GameCore::Cache::GameHeroesManager::EventStream {
+
+// Linux XP2 RVA 0x275c3d0
+const char * Manager::GetName() const {
+    return "GameHeroesManager";
+}
+
+} // namespace GameCore::Cache::GameHeroesManager::EventStream

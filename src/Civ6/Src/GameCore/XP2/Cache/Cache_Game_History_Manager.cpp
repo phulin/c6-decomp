@@ -44,7 +44,6 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.inl"
 
 namespace GameCore::Cache::Game::History {
 
@@ -115,9 +114,6 @@ void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Moment& kValu
     if (const uint uiCount = vMoments.size()) CopyMoment(kValues, vMoments[uiCount - 1]);
 }
 
-} // namespace GameCore::Cache::Game::History
-
-namespace GameCore::Cache::Game::History {
 Manager::Manager() = default;
 }
 
@@ -131,10 +127,6 @@ namespace GameCore::Cache::Game::History {
 int Manager::GetMomentCount() const {
     return m_kValues.m_vkMoments.size();
 }
-
-} // namespace GameCore::Cache::Game::History
-
-namespace GameCore::Cache::Game::History {
 
 // Linux XP2 RVA 0x275ded0
 const GameCore::Cache::Game::History::Manager::Moment * Manager::GetMoment(int iID) const {
@@ -164,15 +156,14 @@ const GameCore::Cache::Game::History::Manager::Moment * Manager::GetMoment(int i
     return nullptr;
 }
 
-} // namespace GameCore::Cache::Game::History
-
-namespace GameCore::Cache::Game::History {
-
 // Linux XP2 RVA 0x275deb0
 GameCore::MomentTypes Manager::GetMomentType(int iID) const {
     const auto* moment = GetMoment(iID);
     if (moment) return moment->m_eTypeHash;
     return static_cast<GameCore::MomentTypes>(-1);
 }
+
+// Linux XP2 RVA 0x275de00
+void Manager::Uninitialize() {}
 
 } // namespace GameCore::Cache::Game::History

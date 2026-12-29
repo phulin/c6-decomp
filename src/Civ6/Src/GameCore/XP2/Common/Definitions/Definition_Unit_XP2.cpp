@@ -74,3 +74,32 @@ void ResolveReferences_Unit_XP2ResourceReference(::Database::IDatabaseConnection
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.parts/Unit_XP2.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e9e0
+void Unit_XP2::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221ebf0
+const char * Unit_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Units_XP2";
+}
+
+// Linux XP2 RVA 0x221ec00
+const char * Unit_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CanCauseDisasters, CanEarnExperience, CanFormMilitaryFormation, CanSacrificeUnits, "
+           "MajorCivOnly, ResourceCost, ResourceMaintenanceAmount, ResourceMaintenanceType, TourismBomb, "
+           "TourismBombPossible, UnitType FROM Units_XP2 ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

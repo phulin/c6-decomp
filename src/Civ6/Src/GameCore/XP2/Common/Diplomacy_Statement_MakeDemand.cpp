@@ -12,7 +12,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.parts/MakeDeal.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.inl"
 
 namespace GameCore::Diplomacy::Statement {
 

@@ -26,28 +26,7 @@ inline const GameCore::Definition::GreatWorkSlotType * GreatWork_ValidSubType::G
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatWorkObjectType * GreatWork_ValidSubType::GetObjectReference() const { return m_ObjectReference; }
 }
-namespace GameCore::Definition {
-inline void GreatWork_ValidSubType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    if (greatWorkObjectType) {
-        m_GreatWorkObjectType = greatWorkObjectType;
-        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
-    } else {
-        m_GreatWorkObjectType.Empty();
-        m_GreatWorkObjectTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWork_ValidSubType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    if (greatWorkSlotType) {
-        m_GreatWorkSlotType = greatWorkSlotType;
-        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
-    } else {
-        m_GreatWorkSlotType.Empty();
-        m_GreatWorkSlotTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatWork_ValidSubType::SetObjectReference(const GameCore::Definition::GreatWorkObjectType * objectReference) { m_ObjectReference = objectReference; }
 }
@@ -56,6 +35,4 @@ inline void GreatWork_ValidSubType::SetSlotReference(const GameCore::Definition:
 }
 namespace GameCore::Definition {
 inline void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

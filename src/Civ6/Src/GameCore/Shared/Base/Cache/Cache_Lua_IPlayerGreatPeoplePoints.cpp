@@ -33,4 +33,7 @@ void IPlayerGreatPeoplePoints::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPointsPerTurn");
 }
 
+// Linux XP2 RVA 0x27a4c30
+void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -5,7 +5,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ImprovementType.parts/GreatWork_ImprovementType.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ImprovementType.parts/GreatWork_ImprovementTypeCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -41,6 +40,39 @@ GameCore::Definition::GreatWork_ImprovementType * GreatWork_ImprovementTypeColle
         row->SetResourceType(query->GetText(3));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21fdd20
+void GreatWork_ImprovementType::SetGreatWorkType(const char * greatWorkType) {
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
+    } else {
+        m_GreatWorkType.Empty();
+        m_GreatWorkTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fdd60
+void GreatWork_ImprovementType::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Clear();
+        m_ImprovementTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fdf60
+const char * GreatWork_ImprovementTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks_ImprovementType";
+}
+
+// Linux XP2 RVA 0x21fdf70
+const char * GreatWork_ImprovementTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, ImprovementType, ResourceType FROM GreatWorks_ImprovementType ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

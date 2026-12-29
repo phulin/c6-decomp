@@ -44,52 +44,7 @@ inline bool GameCore::Definition::GreatPersonClass::IsGenerateDuplicateIndividua
 namespace GameCore::Definition {
 inline const char * GreatPersonClass::GetTypeName() const { return m_GreatPersonClassType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void GreatPersonClass::SetActionIcon(const char * actionIcon) {
-    if (actionIcon) m_ActionIcon = actionIcon;
-    else m_ActionIcon.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonClass::SetDistrictType(const char * districtType) {
-    if (districtType) m_DistrictType = districtType;
-    else m_DistrictType.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) {
-        m_GreatPersonClassType = greatPersonClassType;
-        m_GreatPersonClassTypeHash = GameCore::Utilities::MakeHash(greatPersonClassType);
-    } else {
-        m_GreatPersonClassType.Empty();
-        m_GreatPersonClassTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonClass::SetIconString(const char * iconString) {
-    if (iconString) m_IconString = iconString;
-    else m_IconString.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonClass::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonClass::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
-    } else {
-        m_UnitType.Empty();
-        m_UnitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatPersonClass::SetDistrictReference(const GameCore::Definition::District * districtReference) { m_DistrictReference = districtReference; }
 }
@@ -114,8 +69,6 @@ namespace GameCore::Definition {
 inline const char * GreatPersonClass::GetIconString() const {
     return m_IconString.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> GreatPersonClass::GetMaxPlayerInstances() const {

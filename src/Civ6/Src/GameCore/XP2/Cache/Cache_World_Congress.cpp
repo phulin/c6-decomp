@@ -142,18 +142,26 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/ResolutionAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/RockBandAnalyzer.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurrenceStringList.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+#include "EASTL/list.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.parts/Policy.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/Resolution.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/ResourceMonopolySummary.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
@@ -162,7 +170,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerChoices1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerScores1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerThresholds1.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/NationalParkID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -455,6 +463,42 @@ void Manager::GetResolutionFavored(GameCore::ResolutionTypes eRes, ::Types::Vect
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x280b650
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(GameCore::Cache::Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x280b780
+Manager::Manager() {}
+
+// Linux XP2 RVA 0x280b820
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x280b830
+void Manager::Reset() {}
+
+// Linux XP2 RVA 0x280b840
+void Manager::InitializeCache(bool) {}
+
+// Linux XP2 RVA 0x280b850
+void Manager::Fill(Values&, bool) {}
+
+// Linux XP2 RVA 0x280b870
+void Manager::Check(const Values&) {
+    Values scratch;
+}
+
+// Linux XP2 RVA 0x280b890
+const Manager::Values& Manager::GetCacheValues() const { return m_kValues; }
+
+// Linux XP2 RVA 0x280ba50
+::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0>> Manager::GetPossibleResolutionTargets(
+    GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const {
+    ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0>> targets;
+    GameCore::Congress::Manager::Get().GetPossibleResolutionTargets(ePlayer, eRes, targets);
+    return targets;
 }
 
 } // namespace GameCore::Cache::Congress

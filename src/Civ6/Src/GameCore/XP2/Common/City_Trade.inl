@@ -21,16 +21,3 @@
 namespace GameCore::City {
 inline const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
 }
-inline int GameCore::City::Trade::GetNumForeignRoutesPassingThrough() const {
-    return m_iNumForeignRoutesPassingThrough;
-}
-namespace GameCore::City {
-inline AutoVariableString Trade::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_iNumForeignRoutesPassingThrough = %d, m_vbTradingPosts = ",
-        m_iNumForeignRoutesPassingThrough);
-    AutoVariable::toStringVec(text, m_vbConstructedTradingPosts);
-    return text;
-}
-}

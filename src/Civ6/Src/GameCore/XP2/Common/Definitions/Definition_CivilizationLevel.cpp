@@ -5,7 +5,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.parts/CivilizationLevel.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.parts/CivilizationLevelCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStartState.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -55,6 +54,30 @@ GameCore::Definition::CivilizationLevel * CivilizationLevelCollectionBuilder::Bu
 // Linux XP2 RVA 0x21f0120
 void ResolveReferences_CivilizationLevelDiplomaticStartCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationLevelCollection & rows, const GameCore::Definition::DiplomaticStartStateCollection & targets) {
     CivilizationLevelDiplomaticStartCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21eff10
+void CivilizationLevel::SetCivilizationLevelType(const char * civilizationLevelType) {
+    if (civilizationLevelType) {
+        m_CivilizationLevelType = civilizationLevelType;
+        m_CivilizationLevelTypeHash = GameCore::Utilities::MakeHash(civilizationLevelType);
+    } else {
+        m_CivilizationLevelType.Empty();
+        m_CivilizationLevelTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f0100
+const char * CivilizationLevelCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CivilizationLevels";
+}
+
+// Linux XP2 RVA 0x21f0110
+const char * CivilizationLevelCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CanAnnexTilesWithCulture, CanAnnexTilesWithGold, CanAnnexTilesWithReceivedInfluence, "
+           "CanBuildWonders, CanEarnGreatPeople, CanFoundCities, CanGiveInfluence, CanReceiveInfluence, "
+           "CivilizationLevelType, IgnoresUnitStrategicResourceRequirements, StartingTilesForCity FROM "
+           "CivilizationLevels ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -150,14 +150,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -598,4 +601,27 @@ void PoolType::Clear() {
     clear();
 }
 
+// Linux XP2 RVA 0x2d2d640
+Notifications::Severity::Types GetSeverityTypeFromHash(uint hash) {
+    using Severity = Notifications::Severity::Types;
+    switch (hash) {
+    case 0xfbd0c5d4: return Severity::LOW;
+    case 0x28f649bb: return Severity::MEDIUM;
+    case 0x386ff61e: return Severity::HIGH;
+    case 0xba9f3062: return Severity::VERY_HIGH;
+    case 0x6e897878: return Severity::CRITICAL;
+    default: return hash < 5 ? Severity(hash) : Severity::NO_SEVERITY;
+    }
+}
+
 } // namespace GameCore::Reporting::Notification
+
+// Linux XP2 RVA 0x2d2e4b0
+void GameCore::Reporting::Notification::Instance::OnAdd() {}
+
+// Linux XP2 RVA 0x2d2e4c0
+void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const GameCore::Reporting::Notification::Instance &) {}
+
+// Linux XP2 RVA 0x2d2e650
+void GameCore::Reporting::Notification::Instance::RegisterDefault() {
+}

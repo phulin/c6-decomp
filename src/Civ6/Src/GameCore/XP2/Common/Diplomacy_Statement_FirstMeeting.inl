@@ -11,13 +11,7 @@ inline void FirstMeeting::SetHospitalityCityLocation(PlotCoord coord) { m_Hospit
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-namespace GameCore::Diplomacy::Statement {
-inline Action::Types::Type FirstMeeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
-}
-namespace GameCore::Diplomacy::Statement {
-inline FirstMeeting::FirstMeeting(Types::Type eType)
-    : Instance(eType) {}
-}
+
 namespace GameCore::Diplomacy::Statement {
 inline PlotCoord FirstMeeting::GetHospitalityCityLocation() const { return m_HospitalityCityCoord; }
 }

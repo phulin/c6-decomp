@@ -90,11 +90,7 @@ protected:
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-namespace GameCore::Lua {
-inline WorldBuilder::Manager* IWorldBuilderManager::GetInstance(lua_State*, int) {
-    return &WorldBuilder::Manager::GetInstance();
-}
-}
+
 namespace GameCore::Lua {
 inline const char * IWorldBuilderManager::GetInstanceName() { return "WorldBuilder"; }
 }
@@ -114,11 +110,6 @@ inline int32 IWorldBuilderManager::lSetMod(lua_State * L) {
 }
 }
 
-namespace GameCore::Lua {
-inline WorldBuilder::Manager* IWorldBuilderManager_Inactive::GetInstance(lua_State*, int) {
-    return &WorldBuilder::Manager::GetInstance();
-}
-}
 namespace GameCore::Lua {
 inline const char * IWorldBuilderManager_Inactive::GetInstanceName() { return "WorldBuilder"; }
 }

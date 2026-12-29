@@ -59,25 +59,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Map::Improvement {
-inline GameCore::FixedPoint Yields::GetPlayerBonusYieldFromModifiers(GameCore::ImprovementTypes improvement, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes yield) const {
-    GameCore::FixedPoint total(0);
-    auto * game = Context::Globals::GetGame();
-    if (game) {
-        auto * effects = game->GetGameEffects();
-        if (effects) {
-            auto & plotYields = effects->GetPlotYields();
-            const auto cityID = plot->GetCityAttributes().GetOwningCity();
-            const auto * city = GameCore::City::CManager::GetCity(cityID);
-            const unsigned int handle = plotYields.AddPlotYields(plot, city, improvement);
-            const auto * data = plotYields.GetPlotYields(handle);
-            total += GameCore::FixedPoint(data->GetPlotYield(yield));
-            plotYields.RemovePlotYields(handle);
-        }
-    }
-    return total;
-}
-}
+
 namespace GameCore::Map::Improvement {
 inline int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, int x, int y) const {
     const auto * map = Context::Globals::GetMap();

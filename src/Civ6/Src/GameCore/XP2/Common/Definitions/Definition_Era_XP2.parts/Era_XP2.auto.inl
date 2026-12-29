@@ -19,23 +19,11 @@ inline void GameCore::Definition::Era_XP2::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::Era_XP2::GetTypeHash() const {
     return m_EraTypeHash;
 }
-namespace GameCore::Definition {
-inline void Era_XP2::SetEraType(const char * eraType) {
-    if (eraType) {
-        m_EraType = eraType;
-        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
-    } else {
-        m_EraType.Empty();
-        m_EraTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Era_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> Era_XP2::GetEraScoreThresholdShift() const {

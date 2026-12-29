@@ -54,23 +54,7 @@ inline const char * Era::GetEraType() const {
     return m_EraType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Era::SetEraType(const char * eraType) {
-    if (eraType) {
-        m_EraType = eraType;
-        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
-    } else {
-        m_EraType.Empty();
-        m_EraTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Era::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Era::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());

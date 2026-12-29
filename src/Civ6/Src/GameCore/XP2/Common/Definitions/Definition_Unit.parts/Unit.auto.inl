@@ -253,23 +253,7 @@ inline const GameCore::Definition::District * Unit::GetPrereqDistrictReference()
 namespace GameCore::Definition {
 inline const char * Unit::GetName() const { return m_Name.c_str(); }
 }
-namespace GameCore::Definition {
-inline void Unit::SetCostProgressionModel(const char * costProgressionModel) {
-    if (costProgressionModel) {
-        m_CostProgressionModel = costProgressionModel;
-        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
-    } else {
-        m_CostProgressionModel.Empty();
-        m_CostProgressionModelHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Unit::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Unit::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());

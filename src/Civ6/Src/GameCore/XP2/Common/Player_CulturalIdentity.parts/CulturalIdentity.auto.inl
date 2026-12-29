@@ -128,23 +128,3 @@ inline const GameCore::Player::Instance & CulturalIdentity::GetPlayer() const {
     return *m_pkPlayer;
 }
 }
-namespace GameCore::Player {
-inline GameCore::FixedPoint CulturalIdentity::GetCivWideLoyaltyPerCivilian() const {
-    GameCore::FixedPoint result(Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_BASE());
-    if (m_pkPlayer != nullptr) {
-        if (m_pkPlayer->GetCities().GetCapitalCity()) {
-            result += m_pkPlayer->GetCities().GetCapitalCity()->GetCulturalIdentity().GetExtraIdentityPerTurnPerCitizen();
-        }
-        const int excessScore = m_pkPlayer->GetDynamicProperties().GetVariant(0xdee04aeeu);
-        if (excessScore <= 10) {
-            result += GameCore::FixedPoint(
-                Context::Globals::GetParameters()->LOYALTY_FROM_EXCESS_SCORE_MULTIPLIER() * excessScore);
-        } else {
-            result += GameCore::FixedPoint(
-                Context::Globals::GetParameters()->LOYALTY_FROM_EXCESS_SCORE_MULTIPLIER()
-                * (std::sqrt(excessScore - 9.75f) + 9.5f));
-        }
-    }
-    return result;
-}
-}

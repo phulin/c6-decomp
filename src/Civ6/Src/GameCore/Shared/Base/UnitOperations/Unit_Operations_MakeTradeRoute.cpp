@@ -200,15 +200,19 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -249,7 +253,6 @@
 bool GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted() const {
     return false;
 }
-#include "Reconstruction/src/Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -473,6 +476,23 @@ AutoVariableString MakeTradeRoute::ClassParameters::toString() const {
     result.sprintf("resource type: %d (%s), start: %d, %d, end: %d, %d, uiModifiers: %u", static_cast<int>(eResource),
                    GameCore::Types::GetName(eResource), kLocation0.x, kLocation0.y, kLocation1.x, kLocation1.y, uiModifiers);
     return result;
+}
+
+// Linux XP2 RVA 0x2da0420
+void MakeTradeRoute::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2da0450
+MakeTradeRoute * MakeTradeRoute::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MakeTradeRoute.cpp"),
+        32, 51, 0) MakeTradeRoute();
+}
+
+// Linux XP2 RVA 0x2da0490
+UnitOperationTypes MakeTradeRoute::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
 } // namespace GameCore::Unit::Operations

@@ -18,26 +18,7 @@ inline int32 GameCore::Definition::Difficulty::GetDatabaseRowId() const noexcept
 inline void GameCore::Definition::Difficulty::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Difficulty::SetDifficultyType(const char * difficultyType) {
-    if (difficultyType) {
-        m_DifficultyType = difficultyType;
-        m_DifficultyTypeHash = GameCore::Utilities::MakeHash(difficultyType);
-    } else {
-        m_DifficultyType.Empty();
-        m_DifficultyTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Difficulty::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Difficulty::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -55,6 +36,4 @@ namespace GameCore::Definition {
 inline const char * Difficulty::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }

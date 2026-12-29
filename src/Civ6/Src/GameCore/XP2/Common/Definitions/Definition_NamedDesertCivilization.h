@@ -80,24 +80,7 @@ inline int32 GameCore::Definition::NamedDesertCivilization::GetDatabaseRowId() c
 inline void GameCore::Definition::NamedDesertCivilization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void NamedDesertCivilization::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-    } else {
-        m_CivilizationType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedDesertCivilization::SetNamedDesertType(const char * namedDesertType) {
-    if (namedDesertType) {
-        m_NamedDesertType = namedDesertType;
-    } else {
-        m_NamedDesertType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedDesertCivilization::SetNamedDesertReference(const GameCore::Definition::NamedDesert * namedDesertReference) { m_NamedDesertReference = namedDesertReference; }
 }
@@ -106,8 +89,6 @@ inline void NamedDesertCivilization::ResolveProperties(::Database::IDatabaseQuer
 }
 namespace GameCore::Definition {
 inline const char * NamedDesertCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 
 namespace GameCore::Definition {

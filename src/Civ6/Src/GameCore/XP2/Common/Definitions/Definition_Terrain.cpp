@@ -280,3 +280,38 @@ void ResolveReferences_TerrainValidResources(::Database::IDatabaseConnection1 * 
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219be0
+void Terrain::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2219c00
+void Terrain::SetTerrainType(const char * terrainType) {
+    if (terrainType) {
+        m_TerrainType = terrainType;
+        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
+    } else {
+        m_TerrainType.Empty();
+        m_TerrainTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2219e70
+const char * TerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Terrains";
+}
+
+// Linux XP2 RVA 0x2219e80
+const char * TerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AntiquityPriority, Appeal, DefenseModifier, Hills, Impassable, InfluenceCost, "
+           "Mountain, MovementCost, Name, ShallowWater, SightModifier, SightThroughModifier, TerrainType, Water "
+           "FROM Terrains ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

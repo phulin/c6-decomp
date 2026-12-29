@@ -35,17 +35,7 @@ inline const char * Strategy::GetStrategyType() const {
     return m_StrategyType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Strategy::SetStrategyType(const char * strategyType) {
-    if (strategyType) {
-        m_StrategyType = strategyType;
-        m_StrategyTypeHash = GameCore::Utilities::MakeHash(strategyType);
-    } else {
-        m_StrategyType.Empty();
-        m_StrategyTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Strategy::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -53,8 +43,6 @@ inline void Strategy::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 namespace GameCore::Definition {
 inline void Strategy::SetVictoryReference(const GameCore::Definition::Victory * victoryReference) { m_VictoryReference = victoryReference; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const StrategyConditionReferenceCollection & Strategy::GetConditionCollection() const {

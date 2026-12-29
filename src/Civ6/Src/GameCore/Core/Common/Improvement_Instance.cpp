@@ -40,11 +40,12 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 
-#include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.parts/Manager.auto.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 
 namespace GameCore::Map::Improvement {
 
@@ -97,6 +98,29 @@ void Improvement::Instance::SetDirection(GameCore::DirectionTypes eDirection, bo
 // Linux XP2 RVA 0x2a3e7d0
 const GameCore::Map::Improvement::Instance::PropertyMap & Improvement::Instance::GetProperties() const {
     return m_pkOwner->GetDynamicProperties(GameCore::Map::Properties::Improvement);
+}
+
+// Linux XP2 RVA 0x2a3e8c0
+GameCore::Map::Improvement::Instance::PropertyMap & Improvement::Instance::EditProperties() {
+    return m_pkOwner->EditDynamicProperties(GameCore::Map::Properties::Improvement);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Improvement {
+
+// Linux XP2 RVA 0x2a3e8e0
+void Manager::Initialize() {
+    GetPropertyValueManager()->RegisterKey("Improvement");
+}
+
+} // namespace GameCore::Map::Improvement
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a3e900
+Data::TypedVariantManager * Improvement::Manager::GetPropertyValueManager() {
+    return Map::GetInstance().GetPropertyValueManager();
 }
 
 } // namespace GameCore::Map

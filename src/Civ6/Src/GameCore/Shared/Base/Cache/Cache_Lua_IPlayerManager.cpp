@@ -52,10 +52,6 @@ void IPlayerManager::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a62e0
 int32 IPlayerManager::lGetAliveBarbarianIDs(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
@@ -139,10 +135,6 @@ int32 IPlayerManager::lGetWasEverAliveMajorIDs(lua_State * L) {
     }
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a5ba0
 int32 IPlayerManager::lGetAlive(lua_State * L) {
@@ -298,6 +290,11 @@ int32 IPlayerManager::lGetWasEverAliveMajors(lua_State * L) {
     }
 #endif
     return 1;
+}
+
+// Linux XP2 RVA 0x27a59b0
+Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
+    return &Player::Manager::GetInstance();
 }
 
 } // namespace GameCore::Cache::Lua

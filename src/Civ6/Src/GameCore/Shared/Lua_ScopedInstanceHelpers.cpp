@@ -1,5 +1,5 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Reconstruction/auto/GameCore/Lua/Functions.inl"
+#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -122,3 +122,15 @@ template void ScopedVirtualInstance<Cache::Lua::IGameHeroesManager, Cache::Game:
 
 } // namespace GameCore::Lua
 #endif
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d48270
+void PushScopedInstanceTypeName(lua_State* L, int index) {
+    if (lua_type(L, index) == detail::table)
+        lua_getfield(L, index, "TypeName");
+    else
+        lua_pushnil(L);
+}
+
+} // namespace GameCore::Lua

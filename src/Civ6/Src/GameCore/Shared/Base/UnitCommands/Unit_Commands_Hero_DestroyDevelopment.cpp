@@ -189,11 +189,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -209,7 +208,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_DestroyDevelopment.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
@@ -285,10 +283,6 @@ bool HeroDestroyDevelopment::CanStart(const GameCore::Unit::Instance* pkUnit,
     return canStart || bIsExclusionTest;
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 void HeroDestroyDevelopment::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
 
@@ -317,6 +311,24 @@ void HeroDestroyDevelopment::Start(GameCore::Unit::Instance* pkUnit, const Comma
         0x4d091d3d, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d85800
+void HeroDestroyDevelopment::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d85880
+HeroDestroyDevelopment* HeroDestroyDevelopment::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_DestroyDevelopment.cpp"),
+        36, 51, 0) HeroDestroyDevelopment();
+}
+
+// Linux XP2 RVA 0x2d858f0
+HeroDestroyDevelopment::HeroDestroyDevelopment() {
+    m_uiCommandTypeHash = Types::DESTROY_DEVELOPMENT;
+    Initialize();
 }
 
 } // namespace GameCore::Unit::Commands

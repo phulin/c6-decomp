@@ -83,24 +83,7 @@ inline void GameCore::Definition::UnitPromotionPrereq::SetCollectionIndex(uint32
 inline int32 GameCore::Definition::UnitPromotionPrereq::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
-namespace GameCore::Definition {
-inline void UnitPromotionPrereq::SetPrereqUnitPromotion(const char * prereqUnitPromotion) {
-    if (prereqUnitPromotion) {
-        m_PrereqUnitPromotion = prereqUnitPromotion;
-    } else {
-        m_PrereqUnitPromotion.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitPromotionPrereq::SetUnitPromotion(const char * unitPromotion) {
-    if (unitPromotion) {
-        m_UnitPromotion = unitPromotion;
-    } else {
-        m_UnitPromotion.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitPromotionPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -109,6 +92,4 @@ inline void UnitPromotionPrereq::SetPrereqUnitPromotionReference(const GameCore:
 }
 namespace GameCore::Definition {
 inline void UnitPromotionPrereq::SetUnitPromotionReference(const GameCore::Definition::UnitPromotion * unitPromotionReference) { m_UnitPromotionReference = unitPromotionReference; }
-}
-namespace GameCore::Definition {
 }

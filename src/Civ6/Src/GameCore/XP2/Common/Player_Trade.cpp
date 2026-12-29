@@ -116,7 +116,12 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
@@ -155,7 +160,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -305,10 +310,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
@@ -1380,6 +1385,58 @@ ReligionTypes Trade::GetYieldPerFollowerReligion() const {
     if (religion.GetReligionInMajorityOfCities() != ReligionTypes::NO_RELIGION)
         return religion.GetReligionInMajorityOfCities();
     return ReligionTypes::NO_RELIGION;
+}
+
+// Linux XP2 RVA 0x2b95ea0
+void Trade::ChangeExtraRouteRange(int iChange) {
+    if (!iChange) return;
+    m_iExtraRouteRange += iChange;
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b95f60
+void Trade::ChangeExtraLandRangeRefuel(int iChange) {
+    if (!iChange) return;
+    m_iExtraLandRangeRefuel += iChange;
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b965b0
+void Trade::ChangeFlatYieldBonusForCulturalDominance(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCulturalDominance.get().size())
+        m_axFlatYieldBonusForCulturalDominance.edit()[index] = m_axFlatYieldBonusForCulturalDominance.get()[index] + xChange;
+}
+
+// Linux XP2 RVA 0x2b96b40
+void Trade::ChangeFlatYieldBonusToOthers(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusToOthers.get().size())
+        m_axFlatYieldBonusToOthers.edit()[index] = m_axFlatYieldBonusToOthers.get()[index] + xChange;
+}
+
+// Linux XP2 RVA 0x2b971d0
+FixedPoint Trade::GetYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner) const {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eTradingPartner);
+    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatYieldBonusPerPlayer.get()[row][index];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2b97250
+void Trade::ChangeYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eTradingPartner);
+    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
+        m_axFlatYieldBonusPerPlayer.edit()[row][index] += xChange;
+}
+
+// Linux XP2 RVA 0x2b97520
+void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eImprovement);
+    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
+        m_axFlatInternationalYieldPerImprovementAtOrigin.edit()[row][index] += xChange;
 }
 
 } // namespace GameCore::Player

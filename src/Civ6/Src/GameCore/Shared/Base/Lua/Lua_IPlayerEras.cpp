@@ -49,10 +49,6 @@ void IPlayerEras::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetStartingEra");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cd9bb0
 int32 IPlayerEras::lSetEra(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -66,5 +62,8 @@ int32 IPlayerEras::lSetStartingEra(lua_State * L) {
     instance->SetStartingEra(static_cast<GameCore::EraTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)));
     return 0;
 }
+
+// Linux XP2 RVA 0x2cd9c30
+void IPlayerEras::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateTransition.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -119,6 +118,36 @@ void ResolveReferences_DiplomaticStateTransitionBaseStateReference(::Database::I
 // Linux XP2 RVA 0x21f3bf0
 void ResolveReferences_DiplomaticStateTransitionTransitionStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateTransitionCollection & rows, const GameCore::Definition::DiplomaticStateCollection & targets) {
     DiplomaticStateTransitionTransitionStateReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f3830
+void DiplomaticStateTransition::SetBaseState(const char * baseState) {
+    if (baseState) {
+        m_BaseState = baseState;
+    } else {
+        m_BaseState.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f38d0
+void DiplomaticStateTransition::SetTransitionState(const char * transitionState) {
+    if (transitionState) {
+        m_TransitionState = transitionState;
+    } else {
+        m_TransitionState.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f3bc0
+const char * DiplomaticStateTransitionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStateTransitions";
+}
+
+// Linux XP2 RVA 0x21f3bd0
+const char * DiplomaticStateTransitionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowTransitionCheck, AllowTransitionMax, AllowTransitionMin, BaseState, "
+           "OnTransitionAction, RequireTransitionMax, RequireTransitionMin, ThrottleTurns, TransitionState FROM "
+           "DiplomaticStateTransitions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

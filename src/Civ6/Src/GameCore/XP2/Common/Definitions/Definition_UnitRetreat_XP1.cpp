@@ -48,3 +48,42 @@ GameCore::Definition::UnitRetreat_XP1 * UnitRetreat_XP1CollectionBuilder::BuildD
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitRetreat_XP1.parts/UnitRetreat_XP1.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e090
+void UnitRetreat_XP1::SetUnitRetreatType(const char * unitRetreatType) {
+    if (unitRetreatType) {
+        m_UnitRetreatType = unitRetreatType;
+        m_UnitRetreatTypeHash = GameCore::Utilities::MakeHash(unitRetreatType);
+    } else {
+        m_UnitRetreatType.Empty();
+        m_UnitRetreatTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221e0d0
+void UnitRetreat_XP1::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221e230
+const char * UnitRetreat_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitRetreats_XP1";
+}
+
+// Linux XP2 RVA 0x221e240
+const char * UnitRetreat_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, ImprovementType, UnitRetreatType, UnitType FROM UnitRetreats_XP1 ORDER "
+           "BY rowid";
+}
+
+} // namespace GameCore::Definition

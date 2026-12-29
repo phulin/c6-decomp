@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.parts/Improvement_BonusYieldChangeCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -138,6 +137,41 @@ void ResolveReferences_Improvement_BonusYieldChangePrereqTechReference(::Databas
 // Linux XP2 RVA 0x2200020
 void ResolveReferences_Improvement_BonusYieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_BonusYieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Improvement_BonusYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.parts/Improvement_BonusYieldChange.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ffd70
+void Improvement_BonusYieldChange::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ffe50
+void Improvement_BonusYieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fffd0
+const char * Improvement_BonusYieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_BonusYieldChanges";
+}
+
+// Linux XP2 RVA 0x21fffe0
+const char * Improvement_BonusYieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BonusYieldChange, Id, ImprovementType, PrereqCivic, PrereqTech, YieldType FROM "
+           "Improvement_BonusYieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

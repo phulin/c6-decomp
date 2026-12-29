@@ -110,7 +110,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.parts/Alliance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
@@ -123,7 +127,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.inl"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -226,10 +229,6 @@ void RenewAlliance::Register() {
     Manager::Register(Types::Type::RENEW_ALLIANCE, &RenewAlliance::Create);
 }
 
-} // namespace GameCore::Diplomacy::Action
-
-namespace GameCore::Diplomacy::Action {
-
 // Linux XP2 RVA 0x290e470
 void RenewAlliance::ToVariants(::Data::TypedVariantMap & fields) const {
     Instance::ToVariants(fields);
@@ -242,5 +241,9 @@ void RenewAlliance::FromVariants(const ::Data::TypedVariantMap & fields) {
     if (const auto* state = fields.FindVariant(0x0a653b30u))
         m_bState = static_cast<bool>(*state);
 }
+
+// Linux XP2 RVA 0x290e450
+RenewAlliance::RenewAlliance(Types::Type eType)
+    : Instance(eType), m_bState(false) {}
 
 } // namespace GameCore::Diplomacy::Action

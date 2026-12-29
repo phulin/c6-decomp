@@ -11,26 +11,13 @@ namespace GameCore::Definition {
 inline void Resource_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline const char * Resource_ValidFeature::GetFeatureType() const {
     return m_FeatureType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Resource_ValidFeature::SetFeatureType(const char * featureType) {
-    if (featureType) m_FeatureType = featureType;
-    else m_FeatureType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Resource_ValidFeature::GetResourceType() const {
     return m_ResourceType.c_str();
-}
-}
-namespace GameCore::Definition {
-inline void Resource_ValidFeature::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Empty();
 }
 }

@@ -72,7 +72,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IMapConfiguration.inl"
 
 namespace GameCore::Lua {
 
@@ -105,6 +104,11 @@ int32 IMapConfiguration::lGetValue(lua_State* L) {
         return 1;
     }
     return 0;
+}
+
+// Linux XP2 RVA 0x2cc5b50
+const Configuration::Map::Instance* IMapConfiguration::GetInstance(lua_State*, int) {
+    return &Context::Globals::GetContext()->GetConfiguration().GetMapConfiguration();
 }
 
 } // namespace GameCore::Lua

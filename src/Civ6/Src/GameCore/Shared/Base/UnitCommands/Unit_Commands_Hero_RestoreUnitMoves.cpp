@@ -126,13 +126,16 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -186,14 +189,116 @@ bool HeroRestoreUnitMoves::PlotHasValidTarget(const GameCore::Unit::Instance* pk
     return false;
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 SharedParameters::InstanceRef HeroRestoreUnitMoves::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_RestoreUnitMoves.cpp"),
         166, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d893e0
+void HeroRestoreUnitMoves::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d89460
+HeroRestoreUnitMoves* HeroRestoreUnitMoves::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_RestoreUnitMoves.cpp"),
+        35, 51, 0) HeroRestoreUnitMoves();
+}
+
+// Linux XP2 RVA 0x2d894d0
+HeroRestoreUnitMoves::HeroRestoreUnitMoves() : m_iRange(1) {
+    m_uiCommandTypeHash = Types::RESTORE_UNIT_MOVES;
+    m_iChargesRequired = 0;
+    m_bEndsTurn = false;
+    m_bOneUsePerTurn = true;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iRange = static_cast<int>(command->GetProperty(0x9b2c6706u));
+    }
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d89560
+bool HeroRestoreUnitMoves::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                    bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    bool bValidTarget = false;
+    GameCore::PlotCoord kSourceLocation(pkUnit->GetLocation());
+    if (!kSourceLocation.IsValid()) return false;
+    const auto* pkMap = Context::Globals::GetMap();
+    if (!pkMap) return false;
+    pkMap->GetUnits();
+
+    GameCore::PlotCoord kTargetLocation;
+    if (kRequest.pkParameters) {
+        kTargetLocation = GetParameters(kRequest.pkParameters)->AsLocation();
+    }
+
+    if (!kTargetLocation.IsValid()) {
+        eastl::vector<unsigned int> aTargetPlots;
+        aTargetPlots.reserve(32);
+
+        auto iterateLocalPlotsFcn = [pkUnit, &aTargetPlots](const GameCore::Map::Plot::Instance* plot) {
+            if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+                aTargetPlots.push_back(plot->GetIndex());
+            }
+        };
+        pkMap->IterateNeighbors(kSourceLocation, m_iRange, iterateLocalPlotsFcn);
+
+        if (aTargetPlots.size() > 0) {
+            if (pkResults) {
+                pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+            }
+            return true;
+        }
+    } else {
+        bValidTarget = true;
+        const auto* pTargetPlot = pkMap->GetPlot(kTargetLocation);
+        if (!pTargetPlot || !PlotHasValidTarget(pkUnit, *pTargetPlot)) {
+            bValidTarget = false;
+        }
+        if (pkMap->GetPlotDistance(pkUnit->GetLocation(), kTargetLocation) > m_iRange) {
+            bValidTarget = false;
+        }
+    }
+
+    if (!bValidTarget && pkResults) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+        Reporting::AddString(*pkResults, 0x87150719u, error);
+    }
+    return bValidTarget || bIsExclusionTest;
+}
+
+// Linux XP2 RVA 0x2d89910
+void HeroRestoreUnitMoves::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const auto owner = pkUnit->GetOwner();
+    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
+    if (!location.IsValid()) return;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto& units = map->GetUnits().GetUnits(location);
+    for (const auto& unitID : units) {
+        if (unitID.GetOwner() != owner) continue;
+
+        auto* unit = GameCore::Unit::CManager::EditUnit(unitID);
+        if (!unit) continue;
+
+        GameCore::Unit::Manager::Edit().RestoreAttacksRemaining(unit);
+        GameCore::Unit::Manager::Edit().RestoreMovement(unit->EditFormation());
+        Reporting::Event::Send(0x1a542b65u, unit->GetLocation(),
+                               unit->GetX(), unit->GetY());
+    }
+
+    Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
+                           pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands

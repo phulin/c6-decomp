@@ -55,17 +55,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-namespace GameCore::Game {
-inline void Techs::ClearTechs() {
-    m_vTechNodes.edit().clear();
-    m_vActiveTechs.edit().clear();
-}
-}
-namespace GameCore::Game {
-inline void Techs::InitializePostLoad() {
-    if (m_vActiveTechs.get().empty() || m_vTechNodes.get().empty()) BuildTechs();
-}
-}
+
 namespace GameCore::Game {
 #ifdef _MSC_VER
 __declspec(noinline)
@@ -84,11 +74,7 @@ inline TechList::const_iterator Techs::end() const {
     return m_vActiveTechs.get().end();
 }
 }
-namespace GameCore::Game {
-inline void Techs::InitializeNewGame() {
-    BuildTechs();
-}
-}
+
 namespace GameCore::Game {
 inline const TechList& Techs::GetActiveTechs() const {
     return m_vActiveTechs.get();

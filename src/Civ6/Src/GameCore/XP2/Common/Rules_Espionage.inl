@@ -13,14 +13,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-inline void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
-}
-namespace GameCore::Rules::Espionage {
-inline void Instance::Write(::Serialization::OStream &) {}
-}
+
 namespace GameCore::Rules::Espionage {
 inline uint Instance::GetID() const { return 0x34668093; }
-}
-namespace GameCore::Rules::Espionage {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
 }

@@ -30,14 +30,7 @@ inline GameCore::FixedPoint CivKnowledge::GetYieldError(GameCore::YieldTypes yie
     return m_yieldError[int(yield)];
 }
 }
-namespace GameCore::AI {
-inline void CivKnowledge::IntroducePlayer(GameCore::PlayerTypes player) {
-    if (player == static_cast<GameCore::PlayerTypes>(-1)) return;
-    auto & army = m_playerArmies[int(player)];
-    army.Initialize();
-    army.Reset();
-}
-}
+
 namespace GameCore::AI {
 inline int CivKnowledge::GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const {
     return m_totalHostileArmiesOfType[int(eUnitType)];
@@ -98,31 +91,7 @@ inline const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() co
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-namespace GameCore::AI {
-inline bool CivKnowledge::GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location,
-                                 uint range, ArmyInfo & info, uint turnsSinceSeen) const {
-    info.clear();
-    const uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
-    ::Types::Vector<GameCore::AI::UnitInfo, ::Types::LinearAlloc::Default<1, 0> > unitInfo;
-    for (uint i = 0; i < numUnitTypes; ++i) {
-        const int num = m_playerArmies[int(player)].UnitsAt(i, location, range, unitInfo, UINT32_MAX);
-        for (GameCore::AI::UnitInfo unit : unitInfo) {
-            if (unit.TurnsSinceObservation > turnsSinceSeen) continue;
-            info.push_back(ArmyUnitInfo(GameCore::UnitTypes(int(i)), unit.Location));
-        }
-    }
-    return info.size() != 0;
-}
-}
-namespace GameCore::AI {
-inline void CivKnowledge::UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player) {
-    if (!unit || player == static_cast<GameCore::PlayerTypes>(-1)) return;
-    if (unit->GetOwner() == m_owner)
-        m_warKnowledge[int(player)].EnemyKilledMyUnit(unit);
-    else
-        m_warKnowledge[int(unit->GetOwner())].KilledEnemyUnit(unit);
-}
-}
+
 namespace GameCore::AI {
 inline const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
     return m_knownCities[i];

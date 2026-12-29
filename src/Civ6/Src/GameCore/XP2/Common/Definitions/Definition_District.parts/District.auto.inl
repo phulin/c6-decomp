@@ -161,45 +161,7 @@ inline const char * District::GetTypeName() const { return m_DistrictType.c_str(
 namespace GameCore::Definition {
 inline const char * District::GetMilitaryDomain() const { return m_MilitaryDomain.c_str(); }
 }
-namespace GameCore::Definition {
-inline void District::SetCostProgressionModel(const char * costProgressionModel) {
-    if (costProgressionModel) {
-        m_CostProgressionModel = costProgressionModel;
-        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
-    } else {
-        m_CostProgressionModel.Empty();
-        m_CostProgressionModelHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
-    } else {
-        m_DistrictType.Empty();
-        m_DistrictTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District::SetMilitaryDomain(const char * militaryDomain) {
-    if (militaryDomain) {
-        m_MilitaryDomain = militaryDomain;
-        m_MilitaryDomainHash = GameCore::Utilities::MakeHash(militaryDomain);
-    } else {
-        m_MilitaryDomain.Empty();
-        m_MilitaryDomainHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void District::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
 }

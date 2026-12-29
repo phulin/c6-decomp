@@ -28,33 +28,10 @@ inline uint32 GameCore::Definition::Feature_YieldChange::GetYieldTypeHash() cons
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Feature_YieldChange::GetYieldReference() const { return m_YieldReference; }
 }
-namespace GameCore::Definition {
-inline void Feature_YieldChange::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
-    } else {
-        m_FeatureType.Empty();
-        m_FeatureTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Feature_YieldChange::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
-    } else {
-        m_YieldType.Empty();
-        m_YieldTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Feature_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
 namespace GameCore::Definition {
 inline void Feature_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

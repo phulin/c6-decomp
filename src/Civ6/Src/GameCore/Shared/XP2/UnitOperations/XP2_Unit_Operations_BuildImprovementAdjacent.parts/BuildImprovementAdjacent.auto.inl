@@ -70,23 +70,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations::XP2 {
-inline BuildImprovementAdjacent * BuildImprovementAdjacent::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovementAdjacent.cpp"),
-        49, 51, 0) BuildImprovementAdjacent();
-}
-}
-namespace GameCore::Unit::Operations::XP2 {
-inline UnitOperationTypes BuildImprovementAdjacent::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations::XP2 {
-inline BuildImprovementAdjacent::BuildImprovementAdjacent() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations::XP2 {
 inline BuildImprovementAdjacent::ClassParameters * BuildImprovementAdjacent::EditParameters(
     SharedParameters::Instance * pkParameters) const {

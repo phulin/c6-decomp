@@ -73,3 +73,31 @@ void ResolveReferences_UnitAbilityUnitAbilityModifierCollection(::Database::IDat
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221c260
+void UnitAbility::SetUnitAbilityType(const char * unitAbilityType) {
+    if (unitAbilityType) {
+        m_UnitAbilityType = unitAbilityType;
+        m_UnitAbilityTypeHash = GameCore::Utilities::MakeHash(unitAbilityType);
+    } else {
+        m_UnitAbilityType.Empty();
+        m_UnitAbilityTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221c400
+const char * UnitAbilityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAbilities";
+}
+
+// Linux XP2 RVA 0x221c410
+const char * UnitAbilityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, Inactive, Name, Permanent, ShowFloatTextWhenEarned, UnitAbilityType FROM "
+           "UnitAbilities ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

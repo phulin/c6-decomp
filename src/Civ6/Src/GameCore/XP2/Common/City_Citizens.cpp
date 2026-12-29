@@ -27,7 +27,12 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "CivTech/Libs/Types/Types_Pair.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
@@ -268,13 +273,13 @@ IStream& operator>>(IStream& stream, GameCore::City::Citizens& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -309,17 +314,10 @@ struct SimpleScoring {
     void Initialize(const GameCore::Map::Plot::Instance * plot, const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0> > & favoredYields, const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0> > & disfavoredYields);
 };
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Linux XP2 RVA 0x28710a0
 inline SimpleScoring::SimpleScoring()
     : Plot(nullptr), NumFood(0), NumDesiredYields(0), NumOtherYields(0) {}
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
 inline GameCore::City::SimpleScoring SimpleScoring::operator+(
     const GameCore::City::SimpleScoring& rhs) const {
     SimpleScoring newScore;
@@ -362,7 +360,6 @@ inline bool SimpleScoring::operator>(const GameCore::City::SimpleScoring& rhs) c
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
@@ -722,3 +719,27 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
 namespace GameCore::City {
 Citizens::~Citizens() = default;
 }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x286ec00
+void Citizens::AssignCitizenToWorkPlot(const GameCore::Map::Plot::Instance* pPlot,
+    bool bUseUnassignedPool, bool sendEvents) {
+    const int index = CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot);
+    if (index < 0 || index >= static_cast<int>(CityHexspace::GetNumPlots())) return;
+    if (bUseUnassignedPool && m_aiWorkingPlot[index] >= static_cast<int>(GetPlotWorkerCapacity(pPlot))) return;
+    const int previousWorkers = GetPlotIndexWorkers(index);
+    ++m_aiWorkingPlot[index];
+    if (index != 0) {
+        ++m_iNumCitizensWorkingPlots;
+        if (bUseUnassignedPool) --m_iNumUnassignedCitizens;
+    }
+    if (sendEvents) SendPlotIndexWorkerChange(index, previousWorkers);
+}
+
+// Linux XP2 RVA 0x286f4d0
+bool Citizens::IsPlotForceWorked(const GameCore::Map::Plot::Instance * pPlot) const {
+    return GetPlotForcedWorkers(pPlot) > 0;
+}
+
+} // namespace GameCore::City

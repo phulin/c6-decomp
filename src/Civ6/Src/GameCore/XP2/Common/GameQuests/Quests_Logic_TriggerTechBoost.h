@@ -73,6 +73,3 @@ inline TriggerTechBoost::~TriggerTechBoost() {
 }
 }
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
-namespace GameCore::Quests::Logic {
-inline void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
-}

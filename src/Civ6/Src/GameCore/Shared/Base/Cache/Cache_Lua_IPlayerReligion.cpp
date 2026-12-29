@@ -70,10 +70,6 @@ void IPlayerReligion::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "CanAfford");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a69a0
 int32 IPlayerReligion::lCanAfford(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -81,14 +77,13 @@ int32 IPlayerReligion::lCanAfford(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a6960
 int32 IPlayerReligion::lGetHolyCityID(lua_State * L) {
     ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetHolyCityID());
     return 1;
 }
+
+// Linux XP2 RVA 0x27a6730
+void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

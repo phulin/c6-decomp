@@ -19,18 +19,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-inline GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::ValidateRange(
-    const GameCore::Unit::Instance*, int, bool) {
-    return VALID_LOCATION;
-}
-inline bool GameCore::Unit::Placement::CanShareLocation(
-    const GameCore::Unit::Instance* first, const GameCore::Unit::Instance* second) {
-    return false;
-}
-inline GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Validate(
-    const GameCore::Unit::Instance*, bool) {
-    return VALID_LOCATION;
-}
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"

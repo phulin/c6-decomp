@@ -160,4 +160,21 @@ int32 IGameConfiguration::lGetStartEra(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cb7530
+Configuration::Game::Instance* IGameConfiguration::GetInstance(lua_State*, int) {
+    return const_cast<Configuration::Game::Instance*>(&Context::Globals::GetContext()->GetConfiguration());
+}
+
+// Linux XP2 RVA 0x2cb7830
+int32 IGameConfiguration::lIsHotseat(lua_State* L) {
+    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsHotseat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb7860
+int32 IGameConfiguration::lIsLAN(lua_State* L) {
+    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsLAN());
+    return 1;
+}
+
 } // namespace GameCore::Lua

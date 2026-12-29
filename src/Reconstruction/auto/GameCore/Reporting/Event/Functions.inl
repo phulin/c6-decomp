@@ -12,11 +12,7 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.parts/Value.inl"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "EASTL/vector.h"
-namespace GameCore::Reporting::Event {
-inline bool IsSuspended() {
-    return Context::Globals::IsUnserializing();
-}
-}
+
 namespace GameCore::Reporting::Event {
 inline int Send(Type kEvent, const Player::ComponentID& kID1, const Player::ComponentID& kID2, int iData1, int iData2, int iData3) {
     if (!IsEnabled() || IsSuspended()) return -1;

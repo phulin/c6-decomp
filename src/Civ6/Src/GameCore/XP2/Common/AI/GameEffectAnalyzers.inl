@@ -3,18 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-namespace GameCore::AI {
-inline bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const {
-    const auto* data = static_cast<const DistrictGppData*>(baseData);
-    if (!data) return false;
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        ValueManager::NormalizePseudoYields(FixedPoint{float(data->m_amount) * 0.5f},
-            data->m_gppYieldType, analysis.Player, static_cast<PlayerTypes>(-1)),
-        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
-    return true;
-}
-}
 
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
@@ -41,38 +29,6 @@ inline GameEffectAnalysis::AnalysisData* AdjustGreatPersonPatronageEffect::Initi
     return data;
 }
 }
-namespace GameCore::AI {
-inline bool AdjustGreatPersonPatronageEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-
-    const PatronageData* const data = static_cast<const PatronageData*>(baseData);
-    YieldTypes yieldType = data->yieldType;
-    if (yieldType == static_cast<YieldTypes>(-1)) yieldType = analysis.Yield;
-    if (yieldType == static_cast<YieldTypes>(-1)) return false;
-
-    const Definition::DefinitionCollectionWithTypeIndex<Definition::GreatPersonClass>& greatPeople =
-        Definitions::GetGreatPersonClassDefinitions();
-    const Game::GreatPeople& timeline = Game::GreatPeople::Get();
-    FixedPoint bestCostPerson{-1};
-    for (Definition::GreatPersonClass* const& greatPersonClass : greatPeople) {
-        const GreatPersonClassTypes gpClass =
-            static_cast<GreatPersonClassTypes>(greatPersonClass->GetCollectionIndex());
-        const GreatPersonIndividualTypes gpIndividual = timeline.GetAvailablePersonByClass(gpClass);
-        if (gpIndividual == static_cast<GreatPersonIndividualTypes>(-1)) continue;
-
-        const FixedPoint patronCost{timeline.GetPatronizeCost(
-            analysis.Player->GetID(), gpIndividual, yieldType)};
-        bestCostPerson = bestCostPerson < patronCost ? patronCost : bestCostPerson;
-    }
-
-    const FixedPoint bonus = bestCostPerson.ScaleByPercentage(
-        FixedPoint{data->m_amount}, nullptr);
-    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
-        bonus * FixedPoint{0.5f}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
-    return true;
-}
-}
 
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
@@ -88,31 +44,6 @@ inline GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerValidBuildin
         6616, 0x33, 0) ValidBuildingData;
     data->m_building = BuildingTypes(int(building));
     return data;
-}
-}
-namespace GameCore::AI {
-inline bool AdjustPlayerValidBuildingEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const {
-    const auto* data = static_cast<const ValidBuildingData*>(baseData);
-    if (!data) return false;
-
-    FixedPointT<8> maxBuildingValue{0};
-    if (analysis.Player) {
-        const auto& cities = analysis.Player->GetCities();
-        auto city = cities.begin();
-        const auto end = cities.end();
-        while (city != end) {
-            const auto& currentCity = *city;
-            const FixedPointT<8> value = ValueManager::Value(
-                data->m_building, FixedPointT<8>{analysis.DiscountRate}, analysis.StartTurn,
-                analysis.TimeHorizon, *analysis.Player, currentCity, currentCity.GetLocation(), changes);
-            maxBuildingValue = maxBuildingValue < value ? value : maxBuildingValue;
-            ++city;
-        }
-    }
-
-    analysis.ExpectedBonusValue += int(float(maxBuildingValue.AsInt()) * 1.5f);
-    return true;
 }
 }
 
@@ -140,24 +71,6 @@ inline GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerYieldPerGrea
     return data;
 }
 }
-namespace GameCore::AI {
-inline bool AdjustPlayerYieldPerGreatPersonEffect::Analyze(
-    GameModifierAnalysis & analysis, const AnalysisData * baseData, AiMapChanges &) const {
-    const auto * data = static_cast<const YieldChangeData *>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return true;
-    if (analysis.Yield != static_cast<YieldTypes>(-1) && analysis.Yield != data->m_yield) return true;
-    const int count = analysis.Player->GetResources().GetResourceAmount(
-        data->m_resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    const int amount = int(unsigned(count) * unsigned(data->m_amount));
-    const auto stream = ValueManager::NormalizeYields(FixedPoint{amount}, data->m_yield, nullptr);
-    const auto value =
-        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
-        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
-    return true;
-}
-}
 
 namespace GameCore::AI {
 inline GameEffectAnalysis::AnalysisData* AdjustCitySpyYieldEffect::InitializeData(
@@ -172,17 +85,6 @@ inline GameEffectAnalysis::AnalysisData* AdjustCitySpyYieldEffect::InitializeDat
     data->m_percentage = float(amount) * 0.01f;
     data->m_yield = YieldTypes(processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX));
     return data;
-}
-}
-namespace GameCore::AI {
-inline bool AdjustCitySpyYieldEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.Player) return true;
-    const auto& data = *static_cast<const SpyYieldData*>(baseData);
-    const auto value = ValueManager::NormalizeYields(data.m_percentage * FixedPoint{100}, data.m_yield, analysis.Player);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
-    return true;
 }
 }
 
@@ -222,15 +124,6 @@ inline GameEffectAnalysis::AnalysisData* GrantHeroEffect::InitializeData(
     return data;
 }
 }
-namespace GameCore::AI {
-inline bool GrantHeroEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
-    AiMapChanges&) const {
-    if (!baseData) return false;
-    analysis.ExpectedBonusValue += 1000;
-    return true;
-}
-}
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
@@ -248,18 +141,6 @@ inline GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFreeResourceVisibil
         6919, 0x33, 0) FreeResourceVisbilityData;
     data->m_resource = ResourceTypes(resource);
     return data;
-}
-}
-namespace GameCore::AI {
-inline bool GrantFreeResourceVisibilityEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
-    AiMapChanges&) const {
-    if (!baseData || !analysis.Player) return false;
-    const auto* const data = static_cast<const FreeResourceVisbilityData*>(baseData);
-    if (!analysis.Player->GetResources().IsResourceVisible(data->m_resource)) {
-        analysis.ExpectedBonusValue += 150;
-    }
-    return true;
 }
 }
 

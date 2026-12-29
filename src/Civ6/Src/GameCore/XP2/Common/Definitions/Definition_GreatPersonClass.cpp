@@ -12,7 +12,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedGreatPersonClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClassCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -143,6 +142,70 @@ void ResolveReferences_GreatPersonClassPseudoYieldReference(::Database::IDatabas
 // Linux XP2 RVA 0x21fc5c0
 void ResolveReferences_GreatPersonClassUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonClassCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     GreatPersonClassUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fc200
+void GreatPersonClass::SetActionIcon(const char * actionIcon) {
+    if (actionIcon) m_ActionIcon = actionIcon;
+    else m_ActionIcon.Empty();
+}
+
+// Linux XP2 RVA 0x21fc220
+void GreatPersonClass::SetDistrictType(const char * districtType) {
+    if (districtType) m_DistrictType = districtType;
+    else m_DistrictType.Empty();
+}
+
+// Linux XP2 RVA 0x21fc240
+void GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+        m_GreatPersonClassTypeHash = GameCore::Utilities::MakeHash(greatPersonClassType);
+    } else {
+        m_GreatPersonClassType.Empty();
+        m_GreatPersonClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fc280
+void GreatPersonClass::SetIconString(const char * iconString) {
+    if (iconString) m_IconString = iconString;
+    else m_IconString.Empty();
+}
+
+// Linux XP2 RVA 0x21fc2a0
+void GreatPersonClass::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21fc320
+void GreatPersonClass::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fc570
+const char * GreatPersonClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatPersonClasses";
+}
+
+// Linux XP2 RVA 0x21fc580
+const char * GreatPersonClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionIcon, AvailableInTimeline, DistrictType, GenerateDuplicateIndividuals, "
+           "GreatPersonClassType, IconString, MaxPlayerInstances, Name, PseudoYieldType, UnitType FROM "
+           "GreatPersonClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

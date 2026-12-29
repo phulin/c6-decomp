@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedAdjacency.parts/ExcludedAdjacency.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedAdjacency.parts/ExcludedAdjacencyCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -42,6 +41,34 @@ GameCore::Definition::ExcludedAdjacency * ExcludedAdjacencyCollectionBuilder::Bu
 // Linux XP2 RVA 0x21f83f0
 void ResolveReferences_ExcludedAdjacencyTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ExcludedAdjacencyCollection & rows, const GameCore::Definition::TraitCollection & targets) {
     ExcludedAdjacencyTraitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f82f0
+void ExcludedAdjacency::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f8310
+void ExcludedAdjacency::SetYieldChangeId(const char * yieldChangeId) {
+    if (yieldChangeId) {
+        m_YieldChangeId = yieldChangeId;
+    } else {
+        m_YieldChangeId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f83d0
+const char * ExcludedAdjacencyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedAdjacencies";
+}
+
+// Linux XP2 RVA 0x21f83e0
+const char * ExcludedAdjacencyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TraitType, YieldChangeId FROM ExcludedAdjacencies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

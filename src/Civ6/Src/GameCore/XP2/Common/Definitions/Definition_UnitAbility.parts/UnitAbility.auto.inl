@@ -33,17 +33,7 @@ inline bool GameCore::Definition::UnitAbility::IsInactive() const {
 namespace GameCore::Definition {
 inline const char * UnitAbility::GetTypeName() const { return m_UnitAbilityType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void UnitAbility::SetUnitAbilityType(const char * unitAbilityType) {
-    if (unitAbilityType) {
-        m_UnitAbilityType = unitAbilityType;
-        m_UnitAbilityTypeHash = GameCore::Utilities::MakeHash(unitAbilityType);
-    } else {
-        m_UnitAbilityType.Empty();
-        m_UnitAbilityTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitAbility::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -56,8 +46,6 @@ namespace GameCore::Definition {
 inline const char * UnitAbility::GetName() const {
     return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void UnitAbility::SetUnitAbilityModifierCollection(UnitAbilityModifierReferenceCollection && unitAbilityModifierCollection) {

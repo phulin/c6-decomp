@@ -22,11 +22,3 @@ inline void StateVector::Uninitialize() {
 #include "Reconstruction/src/AutoVariable/ToString.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-namespace GameCore::AI {
-inline AutoVariableString StateVector::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text << m_states;
-    return text;
-}
-}

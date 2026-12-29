@@ -44,28 +44,7 @@ inline int32 GameCore::Definition::RandomEvent_Damage::GetMaxHP() const {
 inline int32 GameCore::Definition::RandomEvent_Damage::GetFalloutDuration() const {
     return m_FalloutDuration;
 }
-namespace GameCore::Definition {
-inline void RandomEvent_Damage::SetDamageType(const char * damageType) {
-    if (damageType) {
-        m_DamageType = damageType;
-        m_DamageTypeHash = GameCore::Utilities::MakeHash(damageType);
-    } else {
-        m_DamageType.Empty();
-        m_DamageTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
-    if (randomEventType) {
-        m_RandomEventType = randomEventType;
-        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
-    } else {
-        m_RandomEventType.Empty();
-        m_RandomEventTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomEvent_Damage::SetRandomEventReference(const GameCore::Definition::RandomEvent * randomEventReference) { m_RandomEventReference = randomEventReference; }
 }
@@ -74,8 +53,6 @@ inline void RandomEvent_Damage::ResolveProperties(::Database::IDatabaseQuery1 *)
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::RandomEvent * RandomEvent_Damage::GetRandomEventReference() const { return m_RandomEventReference; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void RandomEvent_Damage::SetCoastalLowlandPercentage(const GameCore::Optional<int> & coastalLowlandPercentage) {

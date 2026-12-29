@@ -183,20 +183,7 @@ inline void Instance::SetPillaged(bool bPillaged) {
     m_bPillaged = bPillaged;
 }
 }
-namespace GameCore::District {
-inline int Instance::GetAirUnitCount() const {
-    const auto & kChildren = ObjectPairing::Manager::GetInstance().GetChildren(GetComponentID());
-    int iUnitCount = 0;
-    for (auto it = kChildren.begin(); it != kChildren.end(); ++it) {
-        if (it->GetType() != Player::ComponentID::UNIT) continue;
-        const auto & pkPlayer = Context::Globals::GetPlayer(GetOwner());
-        const auto & pkPlayerUnits = pkPlayer.GetUnits();
-        Unit::Instance * pkUnit = pkPlayerUnits.Find(it->GetID());
-        if (pkUnit && pkUnit->GetDomain() == DomainTypes::DOMAIN_AIR) ++iUnitCount;
-    }
-    return iUnitCount;
-}
-}
+
 namespace GameCore::District {
 inline void Instance::SetLocation(int iX, int iY) {
     m_kLocation.edit().x = iX;
@@ -223,48 +210,15 @@ inline int Instance::GetAdjacencyYieldModifier(GameCore::YieldTypes eYield) cons
     return m_aYieldAdjacencyModifiers.get()[int(eYield)];
 }
 }
-namespace GameCore::District {
-inline void Instance::SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue) {
-    const int index = static_cast<int>(eClass);
-    if (index < 0 || index >= static_cast<int>(m_aGreatPersonPointChanges.get().size())) return;
-    m_aGreatPersonPointChanges.edit()[index] = xValue;
-}
-}
+
 namespace GameCore::District {
 inline bool Instance::HasWalls() const {
     return GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) < GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
 }
 }
-namespace GameCore::District {
-inline bool Instance::IsBarbarian() const {
-    return Context::Globals::GetPlayer(GetOwner()).IsBarbarian();
-}
-}
-namespace GameCore::District {
-inline void Instance::AddAppealYieldChange(GameCore::YieldTypes eYield, int iRequiredAppeal, int iYieldChange) {
-    const AppealYieldChange row{eYield, iRequiredAppeal, iYieldChange};
-    m_aAppealYieldChanges.edit().push_back(row);
-}
-}
-namespace GameCore::District {
-inline void Instance::SetCityID(GameCore::IDType idCity) {
-    m_iCityID = idCity;
-}
-}
+
 namespace GameCore::District {
 inline void Instance::SetLastTurnDamaged(int iTurn) {
     m_iLastTurnDamaged = iTurn;
-}
-}
-namespace GameCore::District {
-inline void Instance::RemoveAppealYieldChange(GameCore::YieldTypes eYield, int iRequiredAppeal, int iYieldChange) {
-    auto it = eastl::find_if(m_aAppealYieldChanges.edit().begin(), m_aAppealYieldChanges.edit().end(),
-        [eYield, iRequiredAppeal, iYieldChange](const AppealYieldChange& row) {
-            return row.m_eYield == eYield && row.m_iRequiredAppeal == iRequiredAppeal &&
-                row.m_iYieldChange == iYieldChange;
-        });
-    if (it != m_aAppealYieldChanges.edit().end())
-        if (it != m_aAppealYieldChanges.edit().end())
-            m_aAppealYieldChanges.edit().erase(it);
 }
 }

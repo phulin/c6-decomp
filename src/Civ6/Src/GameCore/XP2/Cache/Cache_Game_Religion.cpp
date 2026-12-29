@@ -39,7 +39,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion.inl"
 
 namespace GameCore::Cache::Game {
 
@@ -78,9 +77,6 @@ void Religion::Check(const GameCore::Game::Religion* pkGame, const Values&) {
 // Linux XP2 RVA 0x2766e80
 void Religion::Update(const ReligionList& kReligions) { m_kValues.m_Religions = kReligions; }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 Religion::Religion() = default;
 }
 
@@ -125,10 +121,6 @@ bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::Rel
     return GameCore::Game::Religion::Get().IsTooManyForReligion(eBelief, eReligion);
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x2766ea0
 Localization::String Religion::GetName(GameCore::ReligionTypes eReligion) const {
     if (eReligion != static_cast<GameCore::ReligionTypes>(-1)) {
@@ -171,5 +163,8 @@ bool Religion::IsInSomeReligion(GameCore::BeliefTypes eBelief) const {
     }
     return false;
 }
+
+// Linux XP2 RVA 0x2766df0
+void Religion::Uninitialize() {}
 
 } // namespace GameCore::Cache::Game

@@ -207,7 +207,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
@@ -217,13 +221,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.parts/Movement.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -238,7 +241,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
 #include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
@@ -866,18 +873,10 @@ const EraTypes Manager::GetEra(Definition::UnitReference pUnitInfo) const {
     return result;
 }
 
-} // namespace GameCore::Unit
-
-namespace GameCore::Unit {
-
 uint Manager::ms_uiComponentIndex = ~0u;
 
 // Linux XP2 RVA 0x3c016f8
 uint Manager::ms_uiComponentID;
-
-} // namespace GameCore::Unit
-
-namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x26aec30
 const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
@@ -895,4 +894,13 @@ const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x26aec20
+void MovementNode::Copy(const Pathfinder::ResultNode& kSrc) {
+    Pathfinder::ResultNode::operator=(kSrc);
+}
+
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x26aee70
+void GameCore::Unit::Manager::Uninitialize() {
+}

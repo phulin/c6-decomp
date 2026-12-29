@@ -18,21 +18,9 @@ inline void GameCore::Definition::Unit_MODE::SetActionCharges(int32 actionCharge
 inline void GameCore::Definition::Unit_MODE::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Unit_MODE::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
-    } else {
-        m_UnitType.Empty();
-        m_UnitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Unit_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

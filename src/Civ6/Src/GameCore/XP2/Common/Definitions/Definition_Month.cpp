@@ -26,4 +26,34 @@ GameCore::Definition::Month * MonthCollectionBuilder::BuildDefinition(::Database
     return row;
 }
 
+// Linux XP2 RVA 0x22033e0
+void Month::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203400
+void Month::SetMonthType(const char * monthType) {
+    if (monthType) {
+        m_MonthType = monthType;
+        m_MonthTypeHash = GameCore::Utilities::MakeHash(monthType);
+    } else {
+        m_MonthType.Empty();
+        m_MonthTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22034e0
+const char * MonthCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Months";
+}
+
+// Linux XP2 RVA 0x22034f0
+const char * MonthCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, MonthType FROM Months ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

@@ -47,7 +47,16 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionCondemnFavor.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.parts/ManagerAccess.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/Manager.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.parts/RandomEvents.auto.inl"
@@ -139,6 +148,56 @@ void ResolveReferences_TurnPhaseActiveSegment(::Database::IDatabaseConnection1 *
 // Linux XP2 RVA 0x2211e20
 void ResolveReferences_TurnPhaseInactiveSegment(::Database::IDatabaseConnection1 * db, GameCore::Definition::TurnPhaseCollection & rows, const GameCore::Definition::TurnSegmentCollection & targets) {
     TurnPhaseInactiveSegmentPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.parts/TurnPhase.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221a6e0
+void TurnPhase::SetActiveSegmentType(const char * activeSegmentType) {
+    if (activeSegmentType) {
+        m_ActiveSegmentType = activeSegmentType;
+        m_ActiveSegmentTypeHash = GameCore::Utilities::MakeHash(activeSegmentType);
+    } else {
+        m_ActiveSegmentType.Empty();
+        m_ActiveSegmentTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a7a0
+void TurnPhase::SetTurnMode(const char * turnMode) {
+    if (turnMode) {
+        m_TurnMode = turnMode;
+        m_TurnModeHash = GameCore::Utilities::MakeHash(turnMode);
+    } else {
+        m_TurnMode.Empty();
+        m_TurnModeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a7e0
+void TurnPhase::SetTurnPhaseType(const char * turnPhaseType) {
+    if (turnPhaseType) {
+        m_TurnPhaseType = turnPhaseType;
+        m_TurnPhaseTypeHash = GameCore::Utilities::MakeHash(turnPhaseType);
+    } else {
+        m_TurnPhaseType.Empty();
+        m_TurnPhaseTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a9b0
+const char * TurnPhaseCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TurnPhases";
+}
+
+// Linux XP2 RVA 0x221a9c0
+const char * TurnPhaseCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActiveSegmentType, ID, InactiveSegmentType, PhaseOrder, TurnMode, TurnPhaseType FROM "
+           "TurnPhases ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

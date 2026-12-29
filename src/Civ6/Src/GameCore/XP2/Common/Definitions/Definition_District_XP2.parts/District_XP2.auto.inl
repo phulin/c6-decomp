@@ -40,21 +40,9 @@ inline uint32 GameCore::Definition::District_XP2::GetDistrictTypeHash() const {
 inline int32 GameCore::Definition::District_XP2::GetAttackRange() const {
     return m_AttackRange;
 }
-namespace GameCore::Definition {
-inline void District_XP2::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
-    } else {
-        m_DistrictType.Empty();
-        m_DistrictTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void District_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

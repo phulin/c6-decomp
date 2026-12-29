@@ -29,7 +29,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs.inl"
 
 namespace GameCore::Cache::Player {
 

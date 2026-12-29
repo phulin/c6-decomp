@@ -82,30 +82,7 @@ inline void GameCore::Definition::RandomEvent_Terrain::SetCollectionIndex(uint32
 inline uint32 GameCore::Definition::RandomEvent_Terrain::GetTerrainTypeHash() const {
     return m_TerrainTypeHash;
 }
-namespace GameCore::Definition {
-inline void RandomEvent_Terrain::SetRandomEventType(const char * randomEventType) {
-    if (randomEventType) {
-        m_RandomEventType = randomEventType;
-        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
-    } else {
-        m_RandomEventType.Empty();
-        m_RandomEventTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Terrain::SetTerrainType(const char * terrainType) {
-    if (terrainType) {
-        m_TerrainType = terrainType;
-        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
-    } else {
-        m_TerrainType.Empty();
-        m_TerrainTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomEvent_Terrain::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

@@ -56,8 +56,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.inl"
 #include "Reconstruction/auto/GameEffects/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.parts/IModifierFactory.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.inl"
 #include "Reconstruction/auto/GameEffects/Logging/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.inl"

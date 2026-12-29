@@ -184,17 +184,7 @@ inline bool GameCore::Definition::Notification::IsShowIconSinglePlayer() const {
 inline bool GameCore::Definition::Notification::IsAutoNotify() const {
     return m_AutoNotify;
 }
-namespace GameCore::Definition {
-inline void Notification::SetNotificationType(const char * notificationType) {
-    if (notificationType) {
-        m_NotificationType = notificationType;
-        m_NotificationTypeHash = GameCore::Utilities::MakeHash(notificationType);
-    } else {
-        m_NotificationType.Empty();
-        m_NotificationTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Notification::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -216,6 +206,4 @@ inline const char * Notification::GetMessageA() const { return m_Message.IsValid
 }
 namespace GameCore::Definition {
 inline const char * Notification::GetSummary() const { return m_Summary.IsValid() ? m_Summary.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

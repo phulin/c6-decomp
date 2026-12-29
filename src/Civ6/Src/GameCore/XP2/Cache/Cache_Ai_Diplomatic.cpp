@@ -60,7 +60,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_Diplomatic.inl"
 
 namespace GameCore::Cache::AI {
 

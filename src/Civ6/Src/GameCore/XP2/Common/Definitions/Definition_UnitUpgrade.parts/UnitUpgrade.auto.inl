@@ -16,26 +16,7 @@ inline int32 GameCore::Definition::UnitUpgrade::GetDatabaseRowId() const noexcep
 namespace GameCore::Definition {
 inline const GameCore::Definition::Unit * UnitUpgrade::GetUnitReference() const { return m_UnitReference; }
 }
-namespace GameCore::Definition {
-inline void UnitUpgrade::SetUnit(const char * unit) {
-    if (unit) {
-        m_Unit = unit;
-        m_UnitHash = GameCore::Utilities::MakeHash(unit);
-    } else {
-        m_Unit.Empty();
-        m_UnitHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitUpgrade::SetUpgradeUnit(const char * upgradeUnit) {
-    if (upgradeUnit) {
-        m_UpgradeUnit = upgradeUnit;
-    } else {
-        m_UpgradeUnit.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitUpgrade::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -47,6 +28,4 @@ inline void UnitUpgrade::SetUpgradeUnitReference(const GameCore::Definition::Uni
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Unit * UnitUpgrade::GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
-}
-namespace GameCore::Definition {
 }

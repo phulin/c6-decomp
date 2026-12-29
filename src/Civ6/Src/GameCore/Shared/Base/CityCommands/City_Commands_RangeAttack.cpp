@@ -160,11 +160,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -340,6 +339,18 @@ AutoVariableString RangeAttack::ClassParameters::toString() const {
     result.sprintf("uiModifiers: %u, x: %d, y: %d",
         uiModifiers, kLocation0.x, kLocation0.y);
     return result;
+}
+
+// Linux XP2 RVA 0x281ddd0
+GameCore::City::Commands::RangeAttack * RangeAttack::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_RangeAttack.cpp"),
+        25, 51, 0) RangeAttack();
+}
+
+// Linux XP2 RVA 0x281de10
+RangeAttack::RangeAttack() noexcept {
+    m_uiCommandTypeHash = Types::RANGE_ATTACK;
 }
 
 } // namespace GameCore::City::Commands

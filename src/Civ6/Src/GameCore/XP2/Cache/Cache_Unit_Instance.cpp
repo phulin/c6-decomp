@@ -110,7 +110,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -346,6 +346,11 @@ void Instance::Update(const GameCore::Unit::Instance* pkUnit, bool bUpdateChildO
         m_kAbility.Update(pkUnit, true, bSyncCheck);
         m_kProperties.Copy(pkUnit->GetDynamicProperties(), nullptr, false);
     }
+}
+
+// Linux XP2 RVA 0x28058d0
+GameCore::HeroClassTypes Instance::GetHeroClassType() const {
+    return m_kVariants.m_eHeroClass;
 }
 
 } // namespace GameCore::Cache::Unit

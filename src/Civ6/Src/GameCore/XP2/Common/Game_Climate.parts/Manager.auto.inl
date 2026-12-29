@@ -68,24 +68,9 @@ inline int Manager::GetCO2FootprintModifier() const {
     return m_kValues.GetCO2FootprintModifier();
 }
 }
-namespace GameCore::Game::Climate {
-inline void Manager::PostUnserialize() {
-    InitializeLists();
-}
-}
+
 #include "Reconstruction/inc/Localization/String.hpp"
-inline void GameCore::Game::Climate::Manager::Uninitialize() {
-}
-namespace GameCore::Game::Climate {
-inline void Manager::InitializeLists() {
-    m_kValues.EditValues().InitializeLists();
-}
-}
-namespace GameCore::Game::Climate {
-inline ::String::Basic Manager::GetOneOffName(int iPlotIndex) {
-    return GetDroughtName(iPlotIndex);
-}
-}
+
 namespace GameCore::Game::Climate {
 inline bool Manager::HaltStormFertility() const {
     return m_kValues.HaltStormFertility();

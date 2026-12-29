@@ -17,29 +17,10 @@ inline void GameCore::Definition::ResolutionEffect::SetCollectionIndex(uint32 in
 inline int32 GameCore::Definition::ResolutionEffect::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
-namespace GameCore::Definition {
-inline void ResolutionEffect::SetModifierId(const char * modifierId) {
-    if (modifierId) {
-        m_ModifierId = modifierId;
-    } else {
-        m_ModifierId.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ResolutionEffect::SetResolutionType(const char * resolutionType) {
-    if (resolutionType) {
-        m_ResolutionType = resolutionType;
-    } else {
-        m_ResolutionType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ResolutionEffect::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
 inline const char * ResolutionEffect::GetModifierId() const { return m_ModifierId.c_str(); }
-}
-namespace GameCore::Definition {
 }

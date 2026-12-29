@@ -37,37 +37,7 @@ inline const char * TriggeredBehaviorTree::GetOperationName() const {
     return m_OperationName.IsValid() ? m_OperationName.Get().c_str() : nullptr;
 }
 }
-namespace GameCore::Definition {
-inline void TriggeredBehaviorTree::SetAIEvent(const char * aIEvent) {
-    if (aIEvent) {
-        m_AIEvent = aIEvent;
-        m_AIEventHash = GameCore::Utilities::MakeHash(aIEvent);
-    } else {
-        m_AIEvent.Empty();
-        m_AIEventHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void TriggeredBehaviorTree::SetTreeName(const char * treeName) {
-    if (treeName) {
-        m_TreeName = treeName;
-    } else {
-        m_TreeName.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void TriggeredBehaviorTree::SetTriggerType(const char * triggerType) {
-    if (triggerType) {
-        m_TriggerType = triggerType;
-        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
-    } else {
-        m_TriggerType.Empty();
-        m_TriggerTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void TriggeredBehaviorTree::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -78,6 +48,4 @@ inline void TriggeredBehaviorTree::SetEventReference(const GameCore::Definition:
 }
 namespace GameCore::Definition {
 inline void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference) { m_TreeReference = treeReference; }
-}
-namespace GameCore::Definition {
 }

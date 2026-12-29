@@ -68,37 +68,7 @@ inline void GameCore::Definition::RandomAgendaEraTag::SetDatabaseRowId(int32 row
 inline void GameCore::Definition::RandomAgendaEraTag::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void RandomAgendaEraTag::SetAgendaTag(const char * agendaTag) {
-    if (agendaTag) {
-        m_AgendaTag = agendaTag;
-    } else {
-        m_AgendaTag.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomAgendaEraTag::SetEraType(const char * eraType) {
-    if (eraType) {
-        m_EraType = eraType;
-    } else {
-        m_EraType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomAgendaEraTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline const char * RandomAgendaEraTagCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomAgendaEraTags";
-}
-}
-namespace GameCore::Definition {
-inline const char * RandomAgendaEraTagCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaTag, EraType FROM RandomAgendaEraTags ORDER BY rowid";
-}
+inline void RandomAgendaEraTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

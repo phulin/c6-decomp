@@ -76,17 +76,7 @@ inline bool GameCore::Definition::CivilizationLevel::IsCanFoundCities() const {
 inline bool GameCore::Definition::CivilizationLevel::IsIgnoresUnitStrategicResourceRequirements() const {
     return m_IgnoresUnitStrategicResourceRequirements;
 }
-namespace GameCore::Definition {
-inline void CivilizationLevel::SetCivilizationLevelType(const char * civilizationLevelType) {
-    if (civilizationLevelType) {
-        m_CivilizationLevelType = civilizationLevelType;
-        m_CivilizationLevelTypeHash = GameCore::Utilities::MakeHash(civilizationLevelType);
-    } else {
-        m_CivilizationLevelType.Empty();
-        m_CivilizationLevelTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void CivilizationLevel::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -102,8 +92,6 @@ inline bool CivilizationLevel::IsCanAnnexTilesWithCulture() const { return m_Can
 }
 namespace GameCore::Definition {
 inline bool CivilizationLevel::IsCanReceiveInfluence() const { return m_CanReceiveInfluence; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const DiplomaticStartStateReferenceCollection & CivilizationLevel::GetDiplomaticStartCollection() const {

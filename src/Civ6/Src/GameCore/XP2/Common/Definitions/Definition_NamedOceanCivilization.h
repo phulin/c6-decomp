@@ -80,24 +80,7 @@ inline int32 GameCore::Definition::NamedOceanCivilization::GetDatabaseRowId() co
 inline void GameCore::Definition::NamedOceanCivilization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void NamedOceanCivilization::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-    } else {
-        m_CivilizationType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedOceanCivilization::SetNamedOceanType(const char * namedOceanType) {
-    if (namedOceanType) {
-        m_NamedOceanType = namedOceanType;
-    } else {
-        m_NamedOceanType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedOceanCivilization::SetNamedOceanReference(const GameCore::Definition::NamedOcean * namedOceanReference) { m_NamedOceanReference = namedOceanReference; }
 }
@@ -106,8 +89,6 @@ inline void NamedOceanCivilization::ResolveProperties(::Database::IDatabaseQuery
 }
 namespace GameCore::Definition {
 inline const char * NamedOceanCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 
 namespace GameCore::Definition {

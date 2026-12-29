@@ -72,13 +72,3 @@ inline void StartRegion::Instance::ChangeNumDivisions(int iDelta) {
     m_iNumDivisions += iDelta;
 }
 }
-namespace GameCore::Map::StartRegion {
-inline void Instance::Initialize(int iID, bool bWater) {
-    m_iID = iID;
-    m_iLandmassID = iID;
-    m_iNumPlots = 0;
-    m_eContinentType = static_cast<ContinentTypes>(-1);
-    m_uiFertility = m_iNumDivisions = 0;
-    m_bUsed = m_bChoppedNorth = m_bChoppedSouth = m_bChoppedEast = m_bChoppedWest = false;
-}
-}

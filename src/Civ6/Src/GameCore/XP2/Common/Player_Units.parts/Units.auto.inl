@@ -17,23 +17,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h"
-namespace GameCore::Player {
-inline bool Units::FindFreePass(UnitTypes eUnit) const {
-    const auto& entries = m_aUnitFreePass.get();
-    for (auto it = entries.begin(); it != entries.end(); ++it) {
-        if (*it == eUnit) return true;
-    }
-    return false;
-}
-}
-namespace GameCore::Player {
-inline bool Units::HasEmbarkUnitPass(UnitTypes eUnit) const {
-    for (auto type : m_aUnitEmbarkationPass.get()) {
-        if (type == eUnit) return true;
-    }
-    return false;
-}
-}
+
 namespace GameCore::Player {
 inline RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::begin() {
     return m_kUnits.begin();
@@ -223,15 +207,7 @@ inline bool Units::IsBuildDisabled(UnitTypes eUnit) const {
     return index >= 0 ? m_bUnitBuildDisabled.get()[index] : false;
 }
 }
-namespace GameCore::Player {
-inline uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
-    kIDs.clear();
-    if (m_kUnits.Size()) {
-        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) kIDs.push_back((*it).GetID());
-    }
-    return kIDs.size();
-}
-}
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
@@ -332,14 +308,7 @@ inline void Units::ChangeProductionModifier(UnitTypes eUnit, int iDelta) {
     m_axUnitProductionMultiplier.edit()[static_cast<int>(eUnit)] += FixedPoint(iDelta * 0.01f);
 }
 }
-namespace GameCore::Player {
-inline bool Units::HasBasePromotion(UnitTypes eUnit, UnitPromotionTypes ePromotion) {
-    for (const auto& row : m_BasePromotions.get()) {
-        if (row.m_eUnit == eUnit && row.m_ePromotion == ePromotion) return true;
-    }
-    return false;
-}
-}
+
 namespace GameCore::Player {
 inline Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
                               const Unit::Placement::Parameters& placement) {
@@ -354,38 +323,5 @@ namespace GameCore::Player {
 inline void Units::ChangeFreePass(UnitTypes eBuildUnit) {
     m_aUnitFreePass.edit().push_back(eBuildUnit);
     SetCanEverTrain();
-}
-}
-namespace GameCore::Player {
-inline void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
-                                 bool bClearProposals) {
-    auto found = eastl::find_if(m_PromotionSelections.edit().begin(),
-                                m_PromotionSelections.edit().end(),
-                                [&ePromotion](const RandomPromotionSelection& selection) {
-                                    return selection.m_ePromotion == ePromotion;
-                                });
-    if (found != m_PromotionSelections.edit().end()) ++found->m_iTimesSelected;
-
-    if (bClearProposals) {
-        eastl::vector<ProposedPromotion, eastl::allocator> proposals = m_ProposedPromotions.get();
-        m_ProposedPromotions.edit().clear();
-        auto it = proposals.begin();
-        const auto end = proposals.end();
-        for (; it != end; ++it) {
-            if (it->m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(*it);
-        }
-    }
-}
-}
-namespace GameCore::Player {
-inline eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions(UnitTypes eUnit) {
-    eastl::vector<UnitPromotionTypes, eastl::allocator> result;
-    if (eUnit != UnitTypes(-1) &&
-        Definitions::GetUnitDefinitions().GetCount() > static_cast<uint>(eUnit)) {
-        for (const auto promotion : m_BasePromotions.get()) {
-            if (promotion.m_eUnit == eUnit) result.push_back(promotion.m_ePromotion);
-        }
-    }
-    return result;
 }
 }

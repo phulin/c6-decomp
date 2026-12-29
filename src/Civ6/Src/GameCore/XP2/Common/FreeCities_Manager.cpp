@@ -236,12 +236,12 @@ IStream& operator>>(IStream& stream, GameCore::FreeCities::Manager& value) {
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -263,7 +263,6 @@ IStream& operator>>(IStream& stream, GameCore::FreeCities::Manager& value) {
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
@@ -475,3 +474,17 @@ const GameCore::FreeCities::Instance* Manager::GetFreeCityAt(const GameCore::Plo
 } // namespace GameCore::FreeCities
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::FreeCities {
+
+// Linux XP2 RVA 0x294e100
+void Manager::UninitializeSignals() {
+    m_cityTransferredHandle.Unsubscribe();
+    m_improvementPillagedHandle.Unsubscribe();
+    m_buildingPillagedHandle.Unsubscribe();
+    m_districtPillagedHandle.Unsubscribe();
+    m_combatOccurredHandle.Unsubscribe();
+    m_cityLocationHandle.Unsubscribe();
+}
+
+} // namespace GameCore::FreeCities

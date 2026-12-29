@@ -74,14 +74,13 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Reconstruction/auto/GameCore/Cache/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Eruption.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/IVolcano.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Ice.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -217,5 +216,17 @@ bool Manager::IsAffectedByEruption(int iPlotIndex, RandomEventSeverityTypes* pSe
 FixedPoint Manager::GetVolcanicPeriod(int plotIndex, int minSeverity) const {
     return GameCore::Map::Feature::Manager::Get().GetVolcanicPeriod(plotIndex, minSeverity);
 }
+
+// Linux XP2 RVA 0x2814b40
+Manager::Manager(ParentType* pkParent) : GameCore::Cache::Map::Component::IInstance(pkParent) {}
+
+// Linux XP2 RVA 0x2814b90
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2814ba0
+void Manager::Reset() {}
+
+// Linux XP2 RVA 0x2814bc0
+void Manager::UpdateCache(bool, bool) {}
 
 } // namespace GameCore::Cache::Map::Feature

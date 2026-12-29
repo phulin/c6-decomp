@@ -15,10 +15,3 @@ inline int Trade::GetOutgoingRouteCapacity() const {
 }
 }
 #endif
-namespace GameCore::Cache::Player {
-inline GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::YieldTypes eYield) const {
-    const auto index = static_cast<unsigned int>(eYield);
-    const auto& modifiers = m_Variants.m_axInternationalYieldMultipliers;
-    return index < modifiers.size() ? modifiers[index] : FixedPointT<8>{1};
-}
-}

@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.parts/CivicPrereqCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -63,6 +62,40 @@ void ResolveReferences_CivicPrereqCivicReference(::Database::IDatabaseConnection
 // Linux XP2 RVA 0x21ef710
 void ResolveReferences_CivicPrereqPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicPrereqCollection & rows, const GameCore::Definition::CivicCollection & targets) {
     CivicPrereqPrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.parts/CivicPrereq.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ef600
+void CivicPrereq::SetCivic(const char * value) {
+    if (value) {
+        m_Civic = value;
+    } else {
+        m_Civic.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ef620
+void CivicPrereq::SetPrereqCivic(const char * value) {
+    if (value) {
+        m_PrereqCivic = value;
+    } else {
+        m_PrereqCivic.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ef6e0
+const char * CivicPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CivicPrereqs";
+}
+
+// Linux XP2 RVA 0x21ef6f0
+const char * CivicPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Civic, PrereqCivic FROM CivicPrereqs ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

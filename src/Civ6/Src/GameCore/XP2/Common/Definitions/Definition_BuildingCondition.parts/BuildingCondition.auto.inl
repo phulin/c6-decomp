@@ -19,17 +19,7 @@ inline void GameCore::Definition::BuildingCondition::SetCollectionIndex(uint32 i
 inline uint32 GameCore::Definition::BuildingCondition::GetTypeHash() const {
     return m_BuildingTypeHash;
 }
-namespace GameCore::Definition {
-inline void BuildingCondition::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
-    } else {
-        m_BuildingType.Empty();
-        m_BuildingTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BuildingCondition::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
 }
@@ -37,6 +27,4 @@ namespace GameCore::Definition {
 inline void BuildingCondition::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

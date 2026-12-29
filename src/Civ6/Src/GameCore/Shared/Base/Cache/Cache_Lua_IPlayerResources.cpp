@@ -58,10 +58,6 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetResourcesExtractedByCity");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a70d0
 int32 IPlayerResources::lGetExportedResourceAmount(lua_State * L) {
     const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
@@ -91,10 +87,6 @@ int32 IPlayerResources::lHasResource(lua_State * L) {
     lua_pushboolean(L, result);
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a72d0
 int32 IPlayerResources::lGetCityResourceAllocations(lua_State * L) {
@@ -192,5 +184,8 @@ int32 IPlayerResources::lIsResourceExtractableAt(lua_State * L) {
     lua_pushboolean(L, instance2->IsResourceExtractableAt((const GameCore::Cache::Map::Plot::Instance *)(instance)));
     return 1;
 }
+
+// Linux XP2 RVA 0x27a6e60
+void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

@@ -184,10 +184,6 @@ int32 IPlayerDiplomacy::lSetHasMet(lua_State* L) {
     return 1; // XP2 leaves the existing stack top as the result.
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cd8d80
 int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -195,13 +191,12 @@ int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cd90c0
 int32 IPlayerDiplomacy::lNeverMakePeaceWith(lua_State * L) {
     return BasicLuaMethod<GameCore::PlayerTypes>(L, &GameCore::Player::Diplomacy::NeverMakePeaceWith);
 }
+
+// Linux XP2 RVA 0x2cd88e0
+void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

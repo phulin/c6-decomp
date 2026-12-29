@@ -197,15 +197,19 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -219,7 +223,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.parts/Command.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantRandomTechBoost.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.parts/Request.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
@@ -291,10 +294,6 @@ bool HeroGrantRandomTechBoost::CanStart(const GameCore::Unit::Instance* pkUnit, 
     return bValidTarget || bIsExclusionTest;
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 void HeroGrantRandomTechBoost::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
     GameCore::PlotCoord location(pkUnit->GetLocation());
@@ -329,6 +328,55 @@ void HeroGrantRandomTechBoost::Start(GameCore::Unit::Instance* pkUnit, const Com
     auto& techs = player.EditTechs();
     techs.GrantRandomBoostsByEra(count, era, nextEra);
     HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d86ce0
+void HeroGrantRandomTechBoost::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d86d60
+HeroGrantRandomTechBoost* HeroGrantRandomTechBoost::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_GrantRandomTechBoost.cpp"),
+        36, 51, 0) HeroGrantRandomTechBoost();
+}
+
+// Linux XP2 RVA 0x2d86dd0
+HeroGrantRandomTechBoost::HeroGrantRandomTechBoost() {
+    m_uiCommandTypeHash = Types::RANDOM_TECH_BOOST;
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d870e0
+HeroBaseHandler::TargetResult HeroGrantRandomTechBoost::AnalyzePlotTarget(
+    const GameCore::Unit::Instance* pkUnit, const GameCore::Map::Plot::Instance& kPlot) {
+    if (kPlot.IsCity()) {
+        const auto plotOwner = kPlot.GetOwner();
+        if (plotOwner != pkUnit->GetOwner()) {
+            const auto owningCity = kPlot.GetCityAttributes().GetOwningCity();
+            const auto* city = City::CManager::GetCity(owningCity);
+            const auto& used = city->GetDynamicProperties().GetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH);
+            return used ? HeroBaseHandler::INVALID_CITY_COMMAND_USED : HeroBaseHandler::VALID_CITY;
+        }
+    }
+
+    const auto improvementType = kPlot.GetImprovementType();
+    if (improvementType == static_cast<GameCore::ImprovementTypes>(-1)) return HeroBaseHandler::NO_TARGET;
+    const auto campHash = Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
+    const auto campType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
+        GameCore::HashID(static_cast<int>(campHash)));
+    if (improvementType != campType) return HeroBaseHandler::NO_TARGET;
+
+    const auto& used = kPlot.GetDynamicProperties().GetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH);
+    return used ? HeroBaseHandler::INVALID_IMPROVEMENT_COMMAND_USED : HeroBaseHandler::VALID_IMPROVEMENT;
+}
+
+// Linux XP2 RVA 0x2d873b0
+Request HeroGrantRandomTechBoost::MakeRequest() {
+    Request request;
+    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::RANDOM_TECH_BOOST);
+    return request;
 }
 
 } // namespace GameCore::Unit::Commands

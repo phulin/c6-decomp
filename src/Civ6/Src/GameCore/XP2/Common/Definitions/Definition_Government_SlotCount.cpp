@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_SlotCount.parts/Government_SlotCountCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -67,6 +66,42 @@ void ResolveReferences_Government_SlotCountGovernmentReference(::Database::IData
 // Linux XP2 RVA 0x21fb2d0
 void ResolveReferences_Government_SlotCountSlotReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Government_SlotCountCollection & rows, const GameCore::Definition::GovernmentSlotCollection & targets) {
     Government_SlotCountSlotReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_SlotCount.parts/Government_SlotCount.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fb180
+void Government_SlotCount::SetGovernmentSlotType(const char * governmentSlotType) {
+    if (governmentSlotType) {
+        m_GovernmentSlotType = governmentSlotType;
+    } else {
+        m_GovernmentSlotType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fb1a0
+void Government_SlotCount::SetGovernmentType(const char * governmentType) {
+    if (governmentType) {
+        m_GovernmentType = governmentType;
+        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
+    } else {
+        m_GovernmentType.Empty();
+        m_GovernmentTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fb2a0
+const char * Government_SlotCountCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Government_SlotCounts";
+}
+
+// Linux XP2 RVA 0x21fb2b0
+const char * Government_SlotCountCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernmentSlotType, GovernmentType, NumSlots FROM Government_SlotCounts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

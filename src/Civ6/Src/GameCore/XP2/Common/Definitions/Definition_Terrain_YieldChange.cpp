@@ -45,3 +45,41 @@ void ResolveReferences_Terrain_YieldChangeYieldReference(::Database::IDatabaseCo
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain_YieldChange.parts/Terrain_YieldChange.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219fe0
+void Terrain_YieldChange::SetTerrainType(const char * terrainType) {
+    if (terrainType) {
+        m_TerrainType = terrainType;
+        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
+    } else {
+        m_TerrainType.Empty();
+        m_TerrainTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a020
+void Terrain_YieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221a120
+const char * Terrain_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Terrain_YieldChanges";
+}
+
+// Linux XP2 RVA 0x221a130
+const char * Terrain_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TerrainType, YieldChange, YieldType FROM Terrain_YieldChanges ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

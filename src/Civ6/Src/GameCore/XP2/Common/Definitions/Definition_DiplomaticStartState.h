@@ -100,33 +100,7 @@ inline const GameCore::Definition::CivilizationLevel * DiplomaticStartState::Get
 namespace GameCore::Definition {
 inline const GameCore::Definition::DiplomaticState * DiplomaticStartState::GetDiplomaticStateReference() const { return m_DiplomaticStateReference; }
 }
-namespace GameCore::Definition {
-inline void DiplomaticStartState::SetDiplomaticStateType(const char * diplomaticStateType) {
-    if (diplomaticStateType) {
-        m_DiplomaticStateType = diplomaticStateType;
-    } else {
-        m_DiplomaticStateType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticStartState::SetOpponentCivLevel(const char * opponentCivLevel) {
-    if (opponentCivLevel) {
-        m_OpponentCivLevel = opponentCivLevel;
-    } else {
-        m_OpponentCivLevel.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DiplomaticStartState::SetPlayerCivLevel(const char * playerCivLevel) {
-    if (playerCivLevel) {
-        m_PlayerCivLevel = playerCivLevel;
-    } else {
-        m_PlayerCivLevel.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticStartState::SetDiplomaticStateReference(const GameCore::Definition::DiplomaticState * diplomaticStateReference) { m_DiplomaticStateReference = diplomaticStateReference; }
 }
@@ -138,6 +112,4 @@ inline void DiplomaticStartState::SetPlayerCivLevelReference(const GameCore::Def
 }
 namespace GameCore::Definition {
 inline void DiplomaticStartState::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

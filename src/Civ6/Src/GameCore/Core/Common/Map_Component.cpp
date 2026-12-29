@@ -25,11 +25,10 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/TempT.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Component.inl"
 
 namespace GameCore::Map::Component {
 
@@ -53,4 +52,12 @@ bool GameCore::Map::Component::IInstance::InitializeVisualState(VisualStateSeque
 
 namespace GameCore::Map::Component {
 IInstance::~IInstance() = default;
+}
+
+// Linux XP2 RVA 0x2a426a0
+void GameCore::Map::Component::IInstance::DoTurn() {
+}
+
+// Linux XP2 RVA 0x2a426b0
+void GameCore::Map::Component::IInstance::Update() {
 }

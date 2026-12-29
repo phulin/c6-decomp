@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTrigger.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTriggeredTransition.parts/DiplomaticTriggeredTransition.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTriggeredTransition.parts/DiplomaticTriggeredTransitionCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -115,6 +114,53 @@ void ResolveReferences_DiplomaticTriggeredTransitionTransitionStateReference(::D
 // Linux XP2 RVA 0x21f3ea0
 void ResolveReferences_DiplomaticTriggeredTransitionTriggerReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticTriggeredTransitionCollection & rows, const GameCore::Definition::DiplomaticTriggerCollection & targets) {
     DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f3cf0
+void DiplomaticTriggeredTransition::SetCivilizationLevel(const char * civilizationLevel) {
+    if (civilizationLevel) {
+        m_CivilizationLevel = civilizationLevel;
+    } else {
+        m_CivilizationLevel.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f3d10
+void DiplomaticTriggeredTransition::SetOpponentCivilizationLevel(const char * opponentCivilizationLevel) {
+    if (opponentCivilizationLevel) {
+        m_OpponentCivilizationLevel = opponentCivilizationLevel;
+    } else {
+        m_OpponentCivilizationLevel.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f3d30
+void DiplomaticTriggeredTransition::SetTransitionState(const char * transitionState) {
+    if (transitionState) {
+        m_TransitionState = transitionState;
+    } else {
+        m_TransitionState.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f3d50
+void DiplomaticTriggeredTransition::SetTriggerType(const char * triggerType) {
+    if (triggerType) {
+        m_TriggerType = triggerType;
+    } else {
+        m_TriggerType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f3e50
+const char * DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticTriggeredTransitions";
+}
+
+// Linux XP2 RVA 0x21f3e60
+const char * DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationLevel, OpponentCivilizationLevel, TransitionState, TriggerType FROM "
+           "DiplomaticTriggeredTransitions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

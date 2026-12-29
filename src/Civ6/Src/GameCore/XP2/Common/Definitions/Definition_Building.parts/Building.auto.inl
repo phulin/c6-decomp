@@ -147,29 +147,7 @@ inline const char * Building::GetTypeName() const { return m_BuildingType.c_str(
 namespace GameCore::Definition {
 inline const char * Building::GetName() const { return m_Name.c_str(); }
 }
-namespace GameCore::Definition {
-inline void Building::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
-    } else {
-        m_BuildingType.Empty();
-        m_BuildingTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Building::SetObsoleteEra(const char * obsoleteEra) {
-    if (obsoleteEra) m_ObsoleteEra = obsoleteEra;
-    else m_ObsoleteEra.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Building::SetAdjacentDistrictReference(const GameCore::Definition::District * adjacentDistrictReference) { m_AdjacentDistrictReference = adjacentDistrictReference; }
 }

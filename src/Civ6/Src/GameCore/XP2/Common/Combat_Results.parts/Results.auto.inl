@@ -132,26 +132,7 @@ inline void Results::SetEra(CombatMemberTypes memberType, EraTypes kEra) { m_kCo
 #include "Reconstruction/src/Platform/Memory.hpp"
 inline void GameCore::Combat::Results::SetDefenderCaptured(bool value) { this->m_bDefenderCaptured = value; }
 inline void GameCore::Combat::Results::SetWMDStrikeRange(int value) { this->m_iWMDStrikeRange = value; }
-namespace GameCore::Combat {
-inline void Results::Clear() {
-    m_kTargetLocation.SetInvalid();
-    m_kAltSourceLocation.SetInvalid();
-    m_eCombatType = CombatTypes::NO_COMBAT;
-    m_eDefenseType = DefenseTypes::NO_DEFENSE;
-    m_bAttackerAdvances = m_bDefenderRetaliates = false;
-    m_bDefenderCaptured = m_bLocationPillaged = false;
-    m_eWMDType = WMDTypes::NO_WMD;
-    m_bVisualize = m_bAttackedAdvancedVis = false;
-    m_iWMDStrikeRange = 0;
-    m_eWMDStatus = WMD_NONE;
-    for (int i = 0; i < MEMBER_COUNT; ++i) {
-        m_pUnits[i] = nullptr;
-        m_pDistricts[i] = nullptr;
-        m_kCombatMembers[i].Clear();
-    }
-    m_iDamageMemberCount = 0;
-}
-}
+
 namespace GameCore::Combat {
 inline Results& Results::operator=(const Results& rhs) {
     m_kTargetLocation = rhs.m_kTargetLocation;
@@ -178,12 +159,7 @@ inline Results& Results::operator=(const Results& rhs) {
     return *this;
 }
 }
-namespace GameCore::Combat {
-inline void Results::SetDamageMemberCount(int iDamageMemberCount) {
-    m_iDamageMemberCount = iDamageMemberCount > MAX_DAMAGE_MEMBER_COUNT
-        ? MAX_DAMAGE_MEMBER_COUNT : iDamageMemberCount;
-}
-}
+
 namespace GameCore::Combat {
 inline void Results::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kTargetLocation = *pkLocation; }
 }
@@ -192,20 +168,7 @@ inline void Results::SetAltSourceLocation(const PlotCoord* pkLocation) {
     if (pkLocation) m_kAltSourceLocation = *pkLocation;
 }
 }
-namespace GameCore::Combat {
-inline const char* Results::GetMemberTypeName(CombatMemberTypes eMemberType) const {
-    const auto* member = GetCombatMember(eMemberType);
-    if (!member || !member->IsValid()) return "Unknown";
-    if (member->IsUnit()) {
-        if (const auto* unit = Unit::CManager::GetUnit(member->GetUnitID()))
-            return Types::GetName(unit->GetType());
-    } else if (member->IsDistrict()) {
-        if (const auto* district = City::CManager::GetDistrict(member->GetDistrictID()))
-            return Types::GetName(district->GetType());
-    }
-    return "Unknown";
-}
-}
+
 namespace GameCore::Combat {
 inline const char* Results::GetDefenseName(DefenseTypes eType) {
     switch (eType) {

@@ -36,19 +36,11 @@ void IUnitRockBand::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetAreaHighlightPlots");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27b4500
 int32 IUnitRockBand::lGetUnit(lua_State * L) {
     GameCore::Cache::Lua::IUnit::Push(L, GetInstance(L, 1, true)->GetUnit());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27b4530
 int32 IUnitRockBand::lGetActivationHighlightPlots(lua_State * L) {
@@ -66,10 +58,6 @@ int32 IUnitRockBand::lGetActivationHighlightPlots(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27b4620
 int32 IUnitRockBand::lGetAreaHighlightPlots(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -84,5 +72,8 @@ int32 IUnitRockBand::lGetAreaHighlightPlots(lua_State * L) {
     }
     return 1;
 }
+
+// Linux XP2 RVA 0x27b4710
+void IUnitRockBand::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

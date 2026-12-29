@@ -96,15 +96,3 @@ inline void GameCore::Definition::Resource_Distribution::SetCollectionIndex(uint
 namespace GameCore::Definition {
 inline void Resource_Distribution::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
-
-namespace GameCore::Definition {
-inline const char * Resource_DistributionCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Resource_Distribution";
-}
-}
-namespace GameCore::Definition {
-inline const char * Resource_DistributionCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Average, Continents, PercentAdjusted, Plentiful, Scarce FROM Resource_Distribution "
-           "ORDER BY rowid";
-}
-}

@@ -72,46 +72,7 @@ inline void GameCore::Definition::CivilizationLeader::SetDatabaseRowId(int32 row
 inline void GameCore::Definition::CivilizationLeader::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void CivilizationLeader::SetCapitalName(const char * capitalName) {
-    if (capitalName) {
-        m_CapitalName = capitalName;
-    } else {
-        m_CapitalName.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void CivilizationLeader::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-    } else {
-        m_CivilizationType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void CivilizationLeader::SetLeaderType(const char * leaderType) {
-    if (leaderType) {
-        m_LeaderType = leaderType;
-    } else {
-        m_LeaderType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void CivilizationLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline const char * CivilizationLeaderCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CivilizationLeaders";
-}
-}
-namespace GameCore::Definition {
-inline const char * CivilizationLeaderCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CapitalName, CivilizationType, LeaderType FROM CivilizationLeaders ORDER BY rowid";
-}
+inline void CivilizationLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

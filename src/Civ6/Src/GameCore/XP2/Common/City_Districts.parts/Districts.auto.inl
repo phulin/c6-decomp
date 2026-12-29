@@ -40,11 +40,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-namespace GameCore::City {
-inline void Districts::InitializeLists() {
-    Definitions::GetDistrictDefinitions().GetCount();
-}
-}
+
 namespace GameCore::City {
 inline uint Districts::size() const {
     return m_kDistricts.size();
@@ -60,11 +56,7 @@ inline void Districts::ChangeExtraDistricts(int iDelta) {
     m_iExtraDistricts += iDelta;
 }
 }
-namespace GameCore::City {
-inline GameCore::Player::Instance & Districts::EditPlayer() {
-    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
-}
-}
+
 namespace GameCore::City {
 inline const GameCore::City::Instance & Districts::GetCity() const {
     return *m_pCity;
@@ -83,38 +75,7 @@ inline Districts& Districts::operator=(Districts&& other) {
     return *this;
 }
 }
-namespace GameCore::City {
-inline const GameCore::Player::Instance & Districts::GetPlayer() const {
-    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
-}
-}
-namespace GameCore::City {
-inline const GameCore::Player::Districts & Districts::GetOwnerDistricts() const {
-    return GetPlayer().GetDistricts();
-}
-}
-namespace GameCore::City {
-inline GameCore::Player::Districts & Districts::EditOwnerDistricts() {
-    return EditPlayer().EditDistricts();
-}
-}
-namespace GameCore::City {
-inline GameCore::City::Districts::MatchNextFunction Districts::GetMatchContaminated() const {
-    return [this](const District::Instance* district) { return IsContaminated(district); };
-}
-}
-namespace GameCore::City {
-inline GameCore::City::Districts::MatchNextFunction Districts::GetMatchOccupiedByEnemy() const {
-    return [this](const District::Instance* district) { return IsOccupiedByEnemy(district); };
-}
-}
-namespace GameCore::City {
-inline AutoVariableString Districts::toString() const {
-    AutoVariableString text("m_kDistricts=");
-    text << m_kDistricts;
-    return text;
-}
-}
+
 namespace GameCore::City {
 inline GameCore::District::Instance * Districts::Create(int iX, int iY, GameCore::DistrictTypes eDistrictType, bool bComplete, bool bOriginalCompletion) {
     return Create(PlotCoord(iX, iY), eDistrictType, bComplete, bOriginalCompletion);

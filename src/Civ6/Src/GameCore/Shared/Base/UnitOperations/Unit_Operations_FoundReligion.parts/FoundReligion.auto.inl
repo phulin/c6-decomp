@@ -42,23 +42,7 @@
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Unit::Operations {
-inline FoundReligion * FoundReligion::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_FoundReligion.cpp"),
-        44, 51, 0) FoundReligion();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes FoundReligion::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline FoundReligion::FoundReligion() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline City::Instance * FoundReligion::GetEligibleHolyCity(const Unit::Instance * pkUnit,
                                                     const Map::Plot::Instance * pkPlot) {

@@ -188,15 +188,18 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
@@ -320,6 +323,68 @@ void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData
         player.EditUnits().DelayedDestroy(pkUnit);
     }
     kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2d968a0
+void BuildDistrict::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d968d0
+BuildDistrict * BuildDistrict::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
+        42, 51, 0) BuildDistrict();
+}
+
+// Linux XP2 RVA 0x2d96910
+UnitOperationTypes BuildDistrict::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d96a50
+BuildDistrict::BuildDistrict() {
+    m_uiOperationTypeHash = Types::TypeHash::INVALID;
+}
+
+// Linux XP2 RVA 0x2d96a70
+bool BuildDistrict::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
+    const Map::Plot::Instance * pkPlot, bool, ResultsType *) const {
+    if (pkUnit->GetBuildCharges() <= 0) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (!pkUnit->CanMove()) return false;
+
+    const auto * district = Definitions::GetDistrictDefinitions().At(
+        static_cast<uint>(GetParameters(kRequest.pkParameters.get())->eDistrictType));
+    if (!district) return false;
+
+    const auto * prereqTech = district->GetPrereqTechReference();
+    if (prereqTech) {
+        const auto owner = pkUnit->GetOwner();
+        auto & player = Context::Globals::GetPlayer(owner);
+        const auto tech = static_cast<TechTypes>(prereqTech->GetCollectionIndex());
+        if (!player.GetTechs().HasTech(tech)) return false;
+    }
+
+    const auto * prereqCivic = district->GetPrereqCivicReference();
+    if (prereqCivic) {
+        const auto owner = pkUnit->GetOwner();
+        auto & player = Context::Globals::GetPlayer(owner);
+        const auto civic = static_cast<CivicTypes>(prereqCivic->GetCollectionIndex());
+        if (!player.GetCulture().HasCivic(civic)) return false;
+    }
+
+    const auto & builder = Context::Globals::GetMap()->GetImprovementBuilder();
+    const auto type = static_cast<DistrictTypes>(district->GetCollectionIndex());
+    const auto owner = pkUnit->GetOwner();
+    return builder.CanHaveDistrict(pkPlot, type, owner, false, false, false, false, nullptr);
+}
+
+// Linux XP2 RVA 0x2d96ef0
+SharedParameters::InstanceRef BuildDistrict::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
+        258, 51, 0) ClassParameters());
 }
 
 } // namespace GameCore::Unit::Operations

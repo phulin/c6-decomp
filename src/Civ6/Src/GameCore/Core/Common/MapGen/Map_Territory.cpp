@@ -104,13 +104,18 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Instance.auto.inl"
@@ -328,3 +333,46 @@ namespace Serialization {
 }
 
 } // namespace Serialization
+
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d04280
+void Instance::Uninitialize() { Reset(); }
+
+// Linux XP2 RVA 0x2d04410
+void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const {
+    const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
+    const int iGridHeight = map.GetGridHeight();
+    const bool bVertical = !map.IsWrapX() && map.IsWrapY();
+    const int iTopEdge = bVertical ? m_Boundaries.m_iEastEdge : m_Boundaries.m_iNorthEdge;
+    const int iBottomEdge = bVertical ? m_Boundaries.m_iWestEdge : m_Boundaries.m_iSouthEdge;
+    int iTopPercent = iTopEdge * 100;
+    int iBottomPercent = iBottomEdge * 100;
+    iTopPercent /= iGridHeight;
+    iBottomPercent /= iGridHeight;
+    const int iTopMapLatitude = map.GetTopLatitude();
+    const int iBottomMapLatitude = map.GetBottomLatitude();
+    const int iLatitudeRange = iTopMapLatitude - iBottomMapLatitude;
+    const int iTopValue = iBottomMapLatitude + iTopPercent * iLatitudeRange / 100;
+    const int iBottomValue = iBottomMapLatitude + iBottomPercent * iLatitudeRange / 100;
+    const int iTopAbsLatitude = iTopValue < 0 ? -iTopValue : iTopValue;
+    const int iBottomAbsLatitude = iBottomValue < 0 ? -iBottomValue : iBottomValue;
+    if (piTopLatitude) *piTopLatitude = iTopAbsLatitude;
+    if (piBottomLatitude) *piBottomLatitude = iBottomAbsLatitude;
+}
+
+// Linux XP2 RVA 0x2d044f0
+int Instance::GetMaxLatitude() const {
+    int top, bottom;
+    GetTopAndBottomLatitudes(&top, &bottom);
+    return top <= bottom ? bottom : top;
+}
+
+// Linux XP2 RVA 0x2d04510
+int Instance::GetMinLatitude() const {
+    int top, bottom;
+    GetTopAndBottomLatitudes(&top, &bottom);
+    return std::min(bottom, top);
+}
+
+} // namespace GameCore::Map::Territory

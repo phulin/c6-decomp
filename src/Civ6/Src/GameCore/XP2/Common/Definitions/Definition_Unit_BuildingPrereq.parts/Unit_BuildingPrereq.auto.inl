@@ -18,24 +18,7 @@ inline int32 GameCore::Definition::Unit_BuildingPrereq::GetDatabaseRowId() const
 inline int32 GameCore::Definition::Unit_BuildingPrereq::GetNumSupported() const {
     return m_NumSupported;
 }
-namespace GameCore::Definition {
-inline void Unit_BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
-    if (prereqBuilding) {
-        m_PrereqBuilding = prereqBuilding;
-    } else {
-        m_PrereqBuilding.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Unit_BuildingPrereq::SetUnit(const char * unit) {
-    if (unit) {
-        m_Unit = unit;
-    } else {
-        m_Unit.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Unit_BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -47,6 +30,4 @@ inline void Unit_BuildingPrereq::SetUnitReference(const GameCore::Definition::Un
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Unit_BuildingPrereq::GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
-}
-namespace GameCore::Definition {
 }

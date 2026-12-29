@@ -19,26 +19,7 @@ inline uint32 GameCore::Definition::Happiness::GetTypeHash() const {
 inline uint32 GameCore::Definition::Happiness::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void Happiness::SetHappinessType(const char * happinessType) {
-    if (happinessType) {
-        m_HappinessType = happinessType;
-        m_HappinessTypeHash = GameCore::Utilities::MakeHash(happinessType);
-    } else {
-        m_HappinessType.Empty();
-        m_HappinessTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Happiness::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Happiness::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -56,8 +37,6 @@ namespace GameCore::Definition {
 inline const char * Happiness::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<float> Happiness::GetGrowthModifier() const {

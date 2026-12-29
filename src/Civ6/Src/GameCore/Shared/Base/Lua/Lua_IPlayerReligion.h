@@ -50,9 +50,7 @@ inline const char * IPlayerReligion::GetTypeName() { return "PlayerReligion"; }
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-namespace GameCore::Lua {
-inline void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerReligion::lHasLaunchedInquisition(lua_State * L) {
     return BasicLuaMethod(L, &Player::Religion::HasLaunchedInquisition);

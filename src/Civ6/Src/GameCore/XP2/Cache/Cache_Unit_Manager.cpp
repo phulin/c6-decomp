@@ -137,12 +137,11 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
@@ -296,18 +295,10 @@ void Manager::RequestCommandImmediate(const GameCore::Player::ComponentID& kUnit
     }
 }
 
-} // namespace GameCore::Cache::Unit
-
-namespace GameCore::Cache::Unit {
-
 // Linux XP2 RVA 0x28068c0
 const char * Manager::GetTypeName(GameCore::UnitTypes eType) {
     return GameCore::Types::GetName(eType);
 }
-
-} // namespace GameCore::Cache::Unit
-
-namespace GameCore::Cache::Unit {
 
 // Linux XP2 RVA 0x2807920
 int Manager::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
@@ -365,10 +356,6 @@ const GameCore::Cache::Unit::Instance * Manager::GetUnit(const GameCore::Player:
     }
     return nullptr;
 }
-
-} // namespace GameCore::Cache::Unit
-
-namespace GameCore::Cache::Unit {
 
 // Linux XP2 RVA 0x2807700
 int Manager::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
@@ -686,6 +673,11 @@ const GameCore::Cache::Unit::MovementNode * MovementNodeArray::GetTurnDest(int i
         }
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2805f10
+void MovementNode::Copy(const GameCore::Pathfinder::ResultNode & source) {
+    GameCore::Pathfinder::ResultNode::operator=(source);
 }
 
 } // namespace GameCore::Cache::Unit

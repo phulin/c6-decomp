@@ -16,26 +16,7 @@ inline void GameCore::Definition::NamedVolcano::SetCollectionIndex(uint32 index)
 inline uint32 GameCore::Definition::NamedVolcano::GetTypeHash() const {
     return m_NamedVolcanoTypeHash;
 }
-namespace GameCore::Definition {
-inline void NamedVolcano::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedVolcano::SetNamedVolcanoType(const char * namedVolcanoType) {
-    if (namedVolcanoType) {
-        m_NamedVolcanoType = namedVolcanoType;
-        m_NamedVolcanoTypeHash = GameCore::Utilities::MakeHash(namedVolcanoType);
-    } else {
-        m_NamedVolcanoType.Empty();
-        m_NamedVolcanoTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedVolcano::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -48,8 +29,6 @@ inline const char * NamedVolcano::GetTypeName() const {
 }
 namespace GameCore::Definition {
 inline const char * NamedVolcano::GetName() const { return m_Name.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void NamedVolcano::SetVolcanoCivilizations(CivilizationReferenceCollection && volcanoCivilizations) {

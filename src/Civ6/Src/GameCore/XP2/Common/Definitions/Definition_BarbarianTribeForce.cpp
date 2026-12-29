@@ -36,4 +36,23 @@ GameCore::Definition::BarbarianTribeForce * BarbarianTribeForceCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x21e9f70
+void BarbarianTribeForce::SetAttackForceType(const char * attackForceType) {
+    if (attackForceType) {
+        m_AttackForceType = attackForceType;
+    } else {
+        m_AttackForceType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ea150
+const char * BarbarianTribeForceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribeForces";
+}
+
+// Linux XP2 RVA 0x21ea160
+const char * BarbarianTribeForceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackForceType, SpecificTribeType, TribeType FROM BarbarianTribeForces ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

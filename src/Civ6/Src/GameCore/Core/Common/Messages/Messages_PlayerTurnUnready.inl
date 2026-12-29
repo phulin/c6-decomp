@@ -40,4 +40,3 @@ inline BaseMessage* PlayerTurnUnready::CreateMessage() {
                 28, 51, 0) PlayerTurnUnready();
 }
 }
-inline void GameCore::Messages::PlayerTurnUnready::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }

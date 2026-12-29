@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * ITradeManager::GetTypeName() { return "CacheTradeManager"; }
 }
-namespace GameCore::Cache::Lua {
-inline void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 ITradeManager::lCalculateDestinationReligiousPressureFromPotentialRoute(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute);

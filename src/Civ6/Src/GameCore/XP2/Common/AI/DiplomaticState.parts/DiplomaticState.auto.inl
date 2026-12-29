@@ -33,6 +33,3 @@ inline const GameCore::AI::ActionList & DiplomaticState::GetResponseActions() co
 }
 }
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-namespace GameCore::AI {
-inline void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic *) {}
-}

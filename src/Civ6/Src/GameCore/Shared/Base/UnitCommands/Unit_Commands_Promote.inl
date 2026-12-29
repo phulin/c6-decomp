@@ -38,23 +38,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Commands {
-inline GameCore::Unit::Commands::Promote * Promote::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Promote.cpp"),
-        24, 51, 0) Promote();
-}
-}
-namespace GameCore::Unit::Commands {
-inline Promote::Promote() {
-    m_uiCommandTypeHash = Types::PROMOTE;
-}
-}
-namespace GameCore::Unit::Commands {
-inline GameCore::UnitCommandTypes Promote::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::PROMOTE);
-}
-}
+
 namespace GameCore::Unit::Commands {
 inline Promote::ClassParameters* Promote::EditParameters(SharedParameters::InstanceRef pkParameters) {
     return static_cast<ClassParameters*>(pkParameters.get());

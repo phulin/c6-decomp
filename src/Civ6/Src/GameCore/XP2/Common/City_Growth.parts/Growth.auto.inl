@@ -150,24 +150,10 @@ inline GameCore::City::Instance & Growth::EditCity() {
     return *m_pCity;
 }
 }
-inline void GameCore::City::Growth::DoFoundCity() {
-}
-namespace GameCore::City {
-inline FeatureAppealModifierArray::iterator Growth::FindUpdateFeatureAppealModifier(GameCore::FeatureTypes eFeature) {
-    auto it = m_aFeatureAppealModifiers.end();
-    it = m_aFeatureAppealModifiers.begin();
-    while (it != m_aFeatureAppealModifiers.end() && it->m_eFeature != eFeature) ++it;
-    return it;
-}
-}
+
 inline int GameCore::City::Growth::GetAmenitiesFromReligionAmenitiesFollowers() const { return m_iAmenitiesFromReligionFollowers; }
 inline int GameCore::City::Growth::GetAmenitiesFromReligionMinimumFollowers() const { return m_iAmenitiesFromReligionMinimumFollowers; }
-namespace GameCore::City {
-inline void Growth::BroadcastPopulationChange() {
-    GameCore::Reporting::Event::Send(
-        0x10419f1fu, GetCity().GetComponentID(), GetCity().GetPopulation());
-}
-}
+
 namespace GameCore::City {
 inline bool Growth::GetNoFreshWaterHousing() const {
     return m_iNoFreshWaterHousing > 0;
@@ -176,16 +162,5 @@ inline bool Growth::GetNoFreshWaterHousing() const {
 namespace GameCore::City {
 inline bool Growth::GetAddAmenityPerAdjacentLuxury() const {
     return m_iAddAmenityPerAdjacentLuxury > 0;
-}
-}
-namespace GameCore::City {
-inline AutoVariableString Growth::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("m_xFood=%i, m_iOtherGrowthModifier=%i",
-        m_xFood.AsInt(), (m_xOtherGrowthModifier * 100).AsInt());
-    text += ", m_aFeatureAppealModifiers=";
-    text << m_aFeatureAppealModifiers;
-    return text;
 }
 }

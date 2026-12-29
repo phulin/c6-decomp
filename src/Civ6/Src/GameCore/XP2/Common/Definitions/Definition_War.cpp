@@ -38,3 +38,28 @@ GameCore::Definition::War * WarCollectionBuilder::BuildDefinition(::Database::ID
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221f670
+void War::SetWarType(const char * warType) {
+    if (warType) {
+        m_WarType = warType;
+        m_WarTypeHash = GameCore::Utilities::MakeHash(warType);
+    } else {
+        m_WarType.Empty();
+        m_WarTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221f7b0
+const char * WarCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Wars";
+}
+
+// Linux XP2 RVA 0x221f7c0
+const char * WarCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, Name, WarType FROM Wars ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

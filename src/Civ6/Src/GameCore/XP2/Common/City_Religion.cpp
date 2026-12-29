@@ -88,7 +88,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
@@ -233,7 +233,12 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP2.parts/Project_XP2.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
@@ -241,7 +246,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -911,3 +916,53 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
 namespace GameCore::City {
 Religion::~Religion() = default;
 }
+
+// Linux XP2 RVA 0x28c2cb0
+void GameCore::City::Religion::Uninitialize() {
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c2cc0
+const GameCore::Player::Instance & Religion::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x28c2d00
+GameCore::Player::Instance & Religion::EditPlayer() {
+    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c2d40
+void GameCore::City::Religion::DoFoundCity() {
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c42b0
+void Religion::SetInitiated(GameCore::ReligionTypes eReligion, bool bNewValue) {
+    auto it = eastl::find_if(m_ReligionStatus.begin(), m_ReligionStatus.end(), [&eReligion](const GameCore::City::ReligionInCity & religion) {
+        return religion.m_eReligion == eReligion;
+    });
+    if (it != m_ReligionStatus.end())
+        it->m_bInitiationBonusPaid = bNewValue;
+}
+
+// Linux XP2 RVA 0x28c4dc0
+AutoVariableString Religion::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_eMajorityReligion=%i", m_eMajorityReligion);
+    return text;
+}
+
+// Linux XP2 RVA 0x28c4e10
+void Religion::SetMajorityReligion(GameCore::ReligionTypes eNewReligion) {
+    if (m_eMajorityReligion != ReligionTypes::NO_RELIGION)
+        m_ePreviousRealReligion = m_eMajorityReligion;
+    m_eMajorityReligion = eNewReligion;
+}
+
+} // namespace GameCore::City

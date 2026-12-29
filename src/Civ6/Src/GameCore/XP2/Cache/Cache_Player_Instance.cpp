@@ -151,19 +151,20 @@ InstanceValues::InstanceValues(GameCore::Cache::Player::Instance * parent)
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_Diplomatic.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_InfluenceMap.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 
 namespace GameCore::Cache::Player {
 
@@ -397,10 +398,6 @@ void Instance::Update(const GameCore::Cache::Player::EventStream::PlayerEntry & 
     m_kProperties.Copy(kEventData.m_kProperties, nullptr, false);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27e2fe0
 int Instance::GetCategoryScore(int eCategory) const {
     auto* at = GameCore::Definitions::GetScoringCategoryDefinitions().At(eCategory);
@@ -473,27 +470,18 @@ std::string Instance::GetFavorPerTurnToolTip() const {
 #endif
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ActionEvalVector.inl"
@@ -509,7 +497,7 @@ std::string Instance::GetFavorPerTurnToolTip() const {
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/RegionEvaluator.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/Research.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/StateVector.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/UrbanDefenses.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/CitiesOwner.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
@@ -666,14 +654,28 @@ void Instance::Update(const GameCore::Player::Instance* pkPlayer, bool bUpdateCh
     EditGovernors().Update(&GameCore::Player::Governors::Get(pkPlayer), true, bSyncCheck);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27e2f40
 bool Instance::IsBarbarian() const {
     if (!GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return false;
     return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).IsBarbarian();
+}
+
+// Linux XP2 RVA 0x27e2300
+Instance::Instance(GameCore::PlayerTypes id)
+    : m_pkValues(nullptr) {
+    m_pkValues = new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_CACHE("Cache_Player_Instance.cpp"),
+        113, 51, 0) GameCore::Cache::Player::InstanceValues(this);
+    m_kVariant.m_bIsAlive = false;
+    m_kVariant.m_bIsHuman = false;
+    m_kConstant.m_bWasEverAlive = false;
+    m_kConstant.m_team = static_cast<GameCore::TeamTypes>(-1);
+    m_kConstant.m_id = id;
+}
+
+// Linux XP2 RVA 0x27e2b40
+bool Instance::IsInitialized() const {
+    return static_cast<int>(m_kConstant.m_id) >= 0;
 }
 
 } // namespace GameCore::Cache::Player

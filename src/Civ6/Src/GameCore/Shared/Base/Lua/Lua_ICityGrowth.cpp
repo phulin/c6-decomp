@@ -54,4 +54,7 @@ void ICityGrowth::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetHappiness");
 }
 
+// Linux XP2 RVA 0x2ca5500
+void ICityGrowth::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

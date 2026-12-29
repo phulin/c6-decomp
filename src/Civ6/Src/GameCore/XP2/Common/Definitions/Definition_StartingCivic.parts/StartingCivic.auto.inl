@@ -12,24 +12,7 @@ inline int32 GameCore::Definition::StartingCivic::GetDatabaseRowId() const noexc
 inline void GameCore::Definition::StartingCivic::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void StartingCivic::SetCivic(const char * civic) {
-    if (civic) {
-        m_Civic = civic;
-    } else {
-        m_Civic.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void StartingCivic::SetEra(const char * era) {
-    if (era) {
-        m_Era = era;
-    } else {
-        m_Era.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void StartingCivic::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -41,6 +24,4 @@ inline void StartingCivic::SetEraReference(const GameCore::Definition::Era * era
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Civic * StartingCivic::GetCivicReference() const { return m_CivicReference; }
-}
-namespace GameCore::Definition {
 }

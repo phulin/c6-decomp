@@ -15,28 +15,7 @@ inline uint32 GameCore::Definition::CivilizationTrait::GetTraitTypeHash() const 
 inline uint32 GameCore::Definition::CivilizationTrait::GetCivilizationTypeHash() const {
     return m_CivilizationTypeHash;
 }
-namespace GameCore::Definition {
-inline void CivilizationTrait::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
-    } else {
-        m_CivilizationType.Empty();
-        m_CivilizationTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void CivilizationTrait::SetTraitType(const char * traitType) {
-    if (traitType) {
-        m_TraitType = traitType;
-        m_TraitTypeHash = GameCore::Utilities::MakeHash(traitType);
-    } else {
-        m_TraitType.Empty();
-        m_TraitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void CivilizationTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -49,6 +28,4 @@ namespace GameCore::Definition {
 inline const char * CivilizationTrait::GetCivilizationType() const {
     return m_CivilizationType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

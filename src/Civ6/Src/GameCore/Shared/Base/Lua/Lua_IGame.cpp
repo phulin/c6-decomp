@@ -138,7 +138,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameHeroesManager.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -531,10 +531,6 @@ int32 IGame::lGetProperties(lua_State* L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cb3bf0
 int32 IGame::lUnlockAchievement(lua_State * L) {
     const auto value = luaL_checkinteger(L, 1);
@@ -557,6 +553,13 @@ int32 IGame::lUnlockAchievement(lua_State * L) {
 // Linux XP2 RVA 0x2cb35c0
 int32 IGame::lWriteHistoryLog(lua_State * L) {
     return 0;
+}
+
+// Linux XP2 RVA 0x2cb2c50
+int32 IGame::lGetHeroesManager(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IGameHeroesManager::Push(L, &Game::HeroesManager::Edit());
+    return 1;
 }
 
 } // namespace GameCore::Lua

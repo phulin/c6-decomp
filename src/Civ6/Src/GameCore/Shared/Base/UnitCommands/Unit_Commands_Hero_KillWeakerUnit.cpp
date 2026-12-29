@@ -158,14 +158,17 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
@@ -208,14 +211,166 @@ void HeroKillWeakerUnit::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 SharedParameters::InstanceRef HeroKillWeakerUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_KillWeakerUnit.cpp"),
         196, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d874a0
+HeroKillWeakerUnit* HeroKillWeakerUnit::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_KillWeakerUnit.cpp"),
+        37, 51, 0) HeroKillWeakerUnit();
+}
+
+// Linux XP2 RVA 0x2d87510
+HeroKillWeakerUnit::HeroKillWeakerUnit() : m_iRange(1) {
+    m_uiCommandTypeHash = Types::KILL_WEAKER_UNIT;
+    m_bEndsTurn = false;
+    m_bOneUsePerTurn = true;
+    m_iMovesCost = 1;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iRange = static_cast<int>(command->GetProperty(0x9b2c6706u));
+    }
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d875a0
+bool HeroKillWeakerUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
+                                  const Command& kRequest, bool bIsExclusionTest,
+                                  ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    bool bValidTarget = false;
+    GameCore::PlotCoord kSourceLocation(pkUnit->GetLocation());
+    if (!kSourceLocation.IsValid()) return false;
+    const auto* pkMap = Context::Globals::GetMap();
+    if (!pkMap) return false;
+    pkMap->GetUnits();
+
+    GameCore::PlotCoord kTargetLocation;
+    if (kRequest.pkParameters) {
+        kTargetLocation = GetParameters(kRequest.pkParameters)->AsLocation();
+    }
+
+    if (!kTargetLocation.IsValid()) {
+        eastl::vector<unsigned int> aTargetPlots;
+        aTargetPlots.reserve(32);
+
+        auto iterateLocalPlotsFcn = [pkUnit, &aTargetPlots](const GameCore::Map::Plot::Instance* plot) {
+            if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+                aTargetPlots.push_back(plot->GetIndex());
+            }
+        };
+        pkMap->IterateNeighbors(kSourceLocation, m_iRange, iterateLocalPlotsFcn);
+
+        if (aTargetPlots.size() > 0) {
+            if (pkResults) {
+                pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+            }
+            return true;
+        }
+    } else {
+        bValidTarget = true;
+        const auto* pTargetPlot = pkMap->GetPlot(kTargetLocation);
+        if (!pTargetPlot || !PlotHasValidTarget(pkUnit, *pTargetPlot)) {
+            bValidTarget = false;
+        }
+        if (pkMap->GetPlotDistance(pkUnit->GetLocation(), kTargetLocation) > m_iRange) {
+            bValidTarget = false;
+        }
+    }
+
+    if (!bValidTarget && pkResults) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+        Reporting::AddString(*pkResults, 0x87150719u, error);
+    }
+    return bValidTarget || bIsExclusionTest;
+}
+
+// Linux XP2 RVA 0x2d87850
+bool HeroKillWeakerUnit::PlotHasValidTarget(
+    const GameCore::Unit::Instance* pkUnit, const GameCore::Map::Plot::Instance& kPlot) {
+    if (!kPlot.GetUnitCount()) return false;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto& visibility = player.GetVisibility();
+    {
+        const GameCore::PlotCoord location(kPlot.GetLocation());
+        if (!visibility.IsVisible(location)) return false;
+    }
+
+    const auto combat = pkUnit->GetCombat(true);
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto& units = map->GetUnits();
+    const auto layer = pkUnit->GetLocationLayer();
+    const auto& occupants = units.GetUnits(kPlot.GetLocation(), layer);
+    auto unit = occupants.begin();
+    const auto end = occupants.end();
+    for (; unit != end; ++unit) {
+        const auto& diplomacy = player.GetDiplomacy();
+        if (!diplomacy.IsAtWarWith(unit->GetOwner())) continue;
+
+        const auto& targetPlayer = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+        const auto* target = targetPlayer.GetUnits().Find(unit->GetID());
+        if (!target) continue;
+        if (!target->IsCombat()) continue;
+        if (target->GetCombat(true) < combat) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d879e0
+void HeroKillWeakerUnit::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const auto owner = pkUnit->GetOwner();
+    const auto combat = pkUnit->GetCombat(true);
+    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto& occupants = map->GetUnits().GetUnits(location);
+    GameCore::Player::ComponentID selected;
+    auto unit = occupants.begin();
+    const auto end = occupants.end();
+    for (; unit != end; ++unit) {
+        if (unit->GetOwner() == owner) continue;
+
+        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+        if (!target) continue;
+        if (!target->IsCombat()) continue;
+        if (target->GetCombat(true) >= combat) continue;
+
+        if (selected.IsInvalid()) selected = *unit;
+        if (target->GetDomain() == pkUnit->GetDomain()) {
+            selected = *unit;
+            break;
+        }
+    }
+
+    if (!selected.IsValid()) return;
+
+    auto& player = GameCore::Context::Globals::GetPlayer(selected.GetOwner());
+    auto* target = player.EditUnits().Find(selected.GetID());
+    if (!target) return;
+
+    GameCore::Reporting::Event::Send(
+        0x58692e31u, target->GetLocation(),
+        pkUnit->GetX(), pkUnit->GetY());
+    player.EditUnits().DelayedDestroy(target);
+
+    GameCore::Reporting::Event::Send(
+        0x81748a58u, pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands

@@ -49,8 +49,6 @@ inline void StartEra::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 StartEra::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -90,17 +88,7 @@ inline uint32 StartEra::GetEraTypeHash() const {
     return m_EraTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void StartEra::SetEraType(const char * eraType) {
-    if (eraType) {
-        m_EraType = eraType;
-        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
-    } else {
-        m_EraType.Empty();
-        m_EraTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline int32 StartEra::GetFaith() const {
     return m_Faith;

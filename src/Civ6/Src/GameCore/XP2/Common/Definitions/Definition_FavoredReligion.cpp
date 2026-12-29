@@ -36,4 +36,23 @@ GameCore::Definition::FavoredReligion * FavoredReligionCollectionBuilder::BuildD
     return row;
 }
 
+// Linux XP2 RVA 0x21f8800
+void FavoredReligion::SetReligionType(const char * religionType) {
+    if (religionType) {
+        m_ReligionType = religionType;
+    } else {
+        m_ReligionType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f8920
+const char * FavoredReligionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from FavoredReligions";
+}
+
+// Linux XP2 RVA 0x21f8930
+const char * FavoredReligionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, LeaderType, ReligionType FROM FavoredReligions ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

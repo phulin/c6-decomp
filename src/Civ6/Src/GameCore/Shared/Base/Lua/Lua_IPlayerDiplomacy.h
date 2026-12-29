@@ -82,9 +82,7 @@ inline const char * IPlayerDiplomacy::GetTypeName() { return "PlayerDiplomacy"; 
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-namespace GameCore::Lua {
-inline void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerDiplomacy::lIsAtWarWith(lua_State* L) {
     return BasicLuaMethod(L, &Player::Diplomacy::IsAtWarWith);

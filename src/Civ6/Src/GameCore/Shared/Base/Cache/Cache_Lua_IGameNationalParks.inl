@@ -5,6 +5,3 @@
 namespace GameCore::Cache::Lua {
 inline const char * IGameNationalParks::GetTypeName() { return "CacheGameNationalParks"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IGameNationalParks::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}

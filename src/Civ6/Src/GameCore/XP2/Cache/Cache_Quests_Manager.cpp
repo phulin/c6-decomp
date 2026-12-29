@@ -41,3 +41,19 @@ namespace GameCore::Cache::Quests {
 
 } // namespace GameCore::Cache::Quests
 #endif
+
+namespace GameCore::Cache::Quests {
+
+// Linux XP2 RVA 0x27f8cc0
+Manager::Manager() {}
+
+// Linux XP2 RVA 0x27f8ce0
+void Manager::Initialize(const GameCore::Quests::Manager*, bool) {}
+
+// Linux XP2 RVA 0x27f8d10
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x27f8d20
+void Manager::Update(const GameCore::Quests::Manager*, bool, bool) {}
+
+} // namespace GameCore::Cache::Quests

@@ -4,7 +4,6 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.parts/GreatWorkObjectTypeCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -74,6 +73,61 @@ void ResolveReferences_GreatWorkObjectTypeBuildingCollection(::Database::IDataba
 // Linux XP2 RVA 0x21fdc30
 void ResolveReferences_GreatWorkObjectTypePseudoYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkObjectTypeCollection & rows, const GameCore::Definition::PseudoYieldCollection & targets) {
     GreatWorkObjectTypePseudoYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.parts/GreatWorkObjectType.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fda60
+void GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fdaa0
+void GreatWorkObjectType::SetIconString(const char * iconString) {
+    if (iconString) {
+        m_IconString = iconString;
+    } else {
+        m_IconString.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fdac0
+void GreatWorkObjectType::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fdae0
+void GreatWorkObjectType::SetPseudoYieldType(const char * pseudoYieldType) {
+    if (pseudoYieldType) {
+        m_PseudoYieldType = pseudoYieldType;
+    } else {
+        m_PseudoYieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fdc00
+const char * GreatWorkObjectTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorkObjectTypes";
+}
+
+// Linux XP2 RVA 0x21fdc10
+const char * GreatWorkObjectTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkObjectType, IconString, Name, PseudoYieldType, Value FROM "
+           "GreatWorkObjectTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

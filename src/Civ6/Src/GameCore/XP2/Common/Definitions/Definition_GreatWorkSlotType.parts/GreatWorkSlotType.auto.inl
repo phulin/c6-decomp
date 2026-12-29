@@ -18,17 +18,7 @@ inline void GameCore::Definition::GreatWorkSlotType::SetCollectionIndex(uint32 i
 inline uint32 GameCore::Definition::GreatWorkSlotType::GetTypeHash() const {
     return m_GreatWorkSlotTypeHash;
 }
-namespace GameCore::Definition {
-inline void GreatWorkSlotType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    if (greatWorkSlotType) {
-        m_GreatWorkSlotType = greatWorkSlotType;
-        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
-    } else {
-        m_GreatWorkSlotType.Empty();
-        m_GreatWorkSlotTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatWorkSlotType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -38,6 +28,4 @@ namespace GameCore::Definition {
 inline const char * GreatWorkSlotType::GetTypeName() const {
     return m_GreatWorkSlotType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

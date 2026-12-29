@@ -6,7 +6,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.parts/NamedRiver.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.parts/NamedRiverCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -48,6 +47,36 @@ GameCore::Definition::NamedRiver * NamedRiverCollectionBuilder::BuildDefinition(
 // Linux XP2 RVA 0x22041b0
 void ResolveReferences_NamedRiverRiverCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedRiverCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
     NamedRiverRiverCivilizationsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2204080
+void NamedRiver::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22040a0
+void NamedRiver::SetNamedRiverType(const char * namedRiverType) {
+    if (namedRiverType) {
+        m_NamedRiverType = namedRiverType;
+        m_NamedRiverTypeHash = GameCore::Utilities::MakeHash(namedRiverType);
+    } else {
+        m_NamedRiverType.Empty();
+        m_NamedRiverTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2204190
+const char * NamedRiverCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedRivers";
+}
+
+// Linux XP2 RVA 0x22041a0
+const char * NamedRiverCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedRiverType FROM NamedRivers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

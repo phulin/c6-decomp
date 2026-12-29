@@ -58,9 +58,9 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 
@@ -108,10 +108,6 @@ void IMap::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2797c20
 int32 IMap::lGetGridSize(lua_State * L) {
     auto& map = GameCore::Cache::Context::GetMap();
@@ -145,10 +141,6 @@ int32 IMap::lIsWrapY(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Context::GetMap().IsWrapY());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2797d20
 int32 IMap::lGetFeatureCount(lua_State * L) {
@@ -190,10 +182,6 @@ int32 IMap::lGetResourceCount(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27980f0
 int32 IMap::lGetPlotDistance(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
@@ -222,10 +210,6 @@ int32 IMap::lIsPlot(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2798400
 int32 IMap::lGetCityPlots(lua_State * L) {
     GameCore::Cache::Lua::IMapCityPlots::Push(L, const_cast<GameCore::Cache::Map::CityPlots *>(&GameCore::Cache::Context::GetMap().GetCityPlots()));
@@ -246,10 +230,6 @@ int32 IMap::lGetUnitsAt(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2798500
 int32 IMap::lGetContinentPlots(lua_State * L) {
@@ -514,10 +494,6 @@ int32 IMap::lGetVisibleContinentPlots(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2798230
 int32 IMap::lGetAdjacentPlot(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
@@ -633,3 +609,12 @@ int32 IMap::lGetNeighborPlots(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27979a0
+Map::Instance* IMap::GetInstance(lua_State*, int) {
+    return const_cast<Map::Instance*>(&Context::GetMap());
+}
+
+} // namespace GameCore::Cache::Lua

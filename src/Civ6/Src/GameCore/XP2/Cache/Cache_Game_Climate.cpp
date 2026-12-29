@@ -72,12 +72,16 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurrenceStringList.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+#include "EASTL/list.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/DroughtID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/AtmosphereModel.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/ClimateData.auto.inl"
@@ -92,7 +96,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/SeaLevelModel.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/Storm.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/StormModel.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/ResourceMonopolySummary.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
@@ -100,7 +104,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerChoices1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerScores1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerThresholds1.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/NationalParkID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -113,7 +117,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.parts/EventEntryVector.hpp"
@@ -576,3 +579,13 @@ template void EventStreamPolicy::FreeNode(UnitTrade::EventStream::EventEntryVect
 
 } // namespace GameCore::Cache
 #endif
+
+namespace GameCore::Cache::Game::Climate {
+
+// Linux XP2 RVA 0x27300e0
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x27300f0
+void Manager::Reset() {}
+
+} // namespace GameCore::Cache::Game::Climate

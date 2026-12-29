@@ -73,13 +73,7 @@ inline GameCore::FixedPoint River::Manager::GetFloodPeriod(int plotIndex, int mi
     return GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodPeriod(plotIndex, minSeverity);
 }
 }
-namespace GameCore::Map::River {
-inline bool Manager::IsPlotInRiverID(RiverID riverID, int iPlotIndex) const {
-    for (auto id : GetRiverIDs(iPlotIndex))
-        if (id == riverID) return true;
-    return false;
-}
-}
+
 namespace GameCore::Map::River {
 inline bool Manager::HasDistrictOnFloodplain(GameCore::DistrictTypes eDistrict,
                                       GameCore::NamedRiverTypes eRiver,
@@ -145,18 +139,13 @@ inline bool Manager::AvoidsRandomEvent(int iPlotIndex, GameCore::RandomEventType
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-inline void GameCore::Map::River::Manager::Uninitialize() {
-}
+
 namespace GameCore::Map::River {
 inline const GameCore::Map::River::Instance * Manager::GetRiverByIndex(uint i) const {
     return GetRiverModel().GetRiverByIndex(i);
 }
 }
-namespace GameCore::Map {
-inline int River::Manager::GetDefaultFloodDuration(GameCore::RandomEventSeverityTypes eSeverity) {
-    return 1;
-}
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance * pkParent) {
     return *static_cast<const River::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
@@ -212,22 +201,7 @@ inline const XP2::Map::Instance & Manager::GetParent() const {
     return *static_cast<const XP2::Map::Instance*>(m_pkParent);
 }
 }
-namespace GameCore::Map::River {
-inline GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
-    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    if (pkPlot) {
-        GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
-        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
-            const uint uiFeatureHash = GameCore::Types::GetHash(eFeature);
-            const auto * pkFloodplainInfo =
-                GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(uiFeatureHash);
-            if (pkFloodplainInfo) return eFeature;
-        }
-    }
-    return static_cast<GameCore::FeatureTypes>(-1);
-}
-}
+
 namespace GameCore::Map {
 inline void River::Manager::InsertRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID, int iIndex) {
     InsertRiverEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iRiverID, iIndex);

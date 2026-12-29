@@ -82,24 +82,7 @@ inline int32 GameCore::Definition::ExclusiveAgenda::GetDatabaseRowId() const noe
 inline void GameCore::Definition::ExclusiveAgenda::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void ExclusiveAgenda::SetAgendaOne(const char * agendaOne) {
-    if (agendaOne) {
-        m_AgendaOne = agendaOne;
-    } else {
-        m_AgendaOne.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ExclusiveAgenda::SetAgendaTwo(const char * agendaTwo) {
-    if (agendaTwo) {
-        m_AgendaTwo = agendaTwo;
-    } else {
-        m_AgendaTwo.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ExclusiveAgenda::SetAgendaOneReference(const GameCore::Definition::Agenda * agendaOneReference) { m_AgendaOneReference = agendaOneReference; }
 }
@@ -108,17 +91,4 @@ inline void ExclusiveAgenda::SetAgendaTwoReference(const GameCore::Definition::A
 }
 namespace GameCore::Definition {
 inline void ExclusiveAgenda::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * ExclusiveAgendaCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ExclusiveAgendas";
-}
-}
-namespace GameCore::Definition {
-inline const char * ExclusiveAgendaCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaOne, AgendaTwo FROM ExclusiveAgendas ORDER BY rowid";
-}
 }

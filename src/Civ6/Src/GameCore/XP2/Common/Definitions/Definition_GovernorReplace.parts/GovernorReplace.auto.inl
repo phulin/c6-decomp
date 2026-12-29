@@ -14,24 +14,7 @@ inline void GameCore::Definition::GovernorReplace::SetCollectionIndex(uint32 ind
 inline uint32 GameCore::Definition::GovernorReplace::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void GovernorReplace::SetReplacesGovernorType(const char * replacesGovernorType) {
-    if (replacesGovernorType) {
-        m_ReplacesGovernorType = replacesGovernorType;
-    } else {
-        m_ReplacesGovernorType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GovernorReplace::SetUniqueGovernorType(const char * uniqueGovernorType) {
-    if (uniqueGovernorType) {
-        m_UniqueGovernorType = uniqueGovernorType;
-    } else {
-        m_UniqueGovernorType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GovernorReplace::SetBaseGovernorReference(const GameCore::Definition::Governor * baseGovernorReference) { m_BaseGovernorReference = baseGovernorReference; }
 }
@@ -43,6 +26,4 @@ inline void GovernorReplace::ResolveProperties(::Database::IDatabaseQuery1 *) no
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Governor * GovernorReplace::GetBaseGovernorReference() const { return m_BaseGovernorReference; }
-}
-namespace GameCore::Definition {
 }

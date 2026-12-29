@@ -32,18 +32,7 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands {
-inline GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_SwapTileOwner.cpp"),
-        21, 51, 0) SwapTileOwner();
-}
-}
-namespace GameCore::City::Commands {
-inline SwapTileOwner::SwapTileOwner() {
-    m_uiCommandTypeHash = Types::SWAP_TILE_OWNER;
-}
-}
+
 namespace GameCore::City::Commands {
 inline SwapTileOwner::ClassParameters* SwapTileOwner::EditParameters(SharedParameters::Instance* pkParameters) const {
     return static_cast<ClassParameters*>(pkParameters);
@@ -52,15 +41,5 @@ inline SwapTileOwner::ClassParameters* SwapTileOwner::EditParameters(SharedParam
 namespace GameCore::City::Commands {
 inline const SwapTileOwner::ClassParameters* SwapTileOwner::GetParameters(const SharedParameters::Instance* pkParameters) const {
     return static_cast<const ClassParameters*>(pkParameters);
-}
-}
-namespace GameCore::City::Commands {
-inline bool SwapTileOwner::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
-    const auto* handler = static_cast<const SwapTileOwner*>(Manager::Get().GetHandlerFromHash(Types::SWAP_TILE_OWNER));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
-    return true;
 }
 }

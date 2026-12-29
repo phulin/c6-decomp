@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MajorStartingUnit.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -108,6 +107,40 @@ void ResolveReferences_MajorStartingUnitEraReference(::Database::IDatabaseConnec
 // Linux XP2 RVA 0x2201e40
 void ResolveReferences_MajorStartingUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MajorStartingUnitCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     MajorStartingUnitUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2201b90
+void MajorStartingUnit::SetDistrict(const char * district) {
+    if (district) {
+        m_District = district;
+        m_DistrictHash = GameCore::Utilities::MakeHash(district);
+    } else {
+        m_District.Empty();
+        m_DistrictHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2201bd0
+void MajorStartingUnit::SetEra(const char * era) {
+    if (era) m_Era = era;
+    else m_Era.Empty();
+}
+
+// Linux XP2 RVA 0x2201c50
+void MajorStartingUnit::SetUnit(const char * unit) {
+    if (unit) m_Unit = unit;
+    else m_Unit.Empty();
+}
+
+// Linux XP2 RVA 0x2201e00
+const char * MajorStartingUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MajorStartingUnits";
+}
+
+// Linux XP2 RVA 0x2201e10
+const char * MajorStartingUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiOnly, DifficultyDelta, District, Era, MinDifficulty, NotStartTile, "
+           "OnDistrictCreated, Quantity, Unit FROM MajorStartingUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

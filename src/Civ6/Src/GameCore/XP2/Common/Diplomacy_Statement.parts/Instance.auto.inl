@@ -28,9 +28,7 @@ inline ResponseTypes::Type Instance::GetResponseType() const { return m_eRespons
 namespace GameCore::Diplomacy::Statement {
 inline void Instance::SetResponseType(ResponseTypes::Type eResponseType) { m_eResponseType = eResponseType; }
 }
-namespace GameCore::Diplomacy::Statement {
-inline void Instance::ProcessResultAction() {}
-}
+
 namespace GameCore::Diplomacy::Statement {
 inline Instance::Instance()
     : m_eType(Types::Type::NO_DIPLOMACY_TYPE), m_eSubType(SubTypes::Type::NONE), m_eInitiator(PlayerTypes::NO_PLAYER),

@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyText.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyText.parts/EmergencyTextCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -85,6 +84,34 @@ GameCore::Definition::EmergencyText * EmergencyTextCollectionBuilder::BuildDefin
     }
     row->SetType(query->GetText(7));
     return row;
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyText.parts/EmergencyText.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f77b0
+void EmergencyText::SetType(const char * type) {
+    if (type) {
+        m_Type = type;
+        m_TypeHash = GameCore::Utilities::MakeHash(type);
+    } else {
+        m_Type.Empty();
+        m_TypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f79f0
+const char * EmergencyTextCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyTexts";
+}
+
+// Linux XP2 RVA 0x21f7a00
+const char * EmergencyTextCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, DescriptionShorter, ExtraEffects, ExtraFailureRewards, ExtraRewards, "
+           "Flavor, Type FROM EmergencyTexts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

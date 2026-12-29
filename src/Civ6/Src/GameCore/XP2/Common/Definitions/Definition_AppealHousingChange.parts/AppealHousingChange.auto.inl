@@ -22,26 +22,7 @@ inline int32 GameCore::Definition::AppealHousingChange::GetMinimumValue() const 
 inline int32 GameCore::Definition::AppealHousingChange::GetAppealChange() const {
     return m_AppealChange;
 }
-namespace GameCore::Definition {
-inline void AppealHousingChange::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void AppealHousingChange::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void AppealHousingChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

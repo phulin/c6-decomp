@@ -37,4 +37,7 @@ void IQuestsManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "HasActiveQuestFromPlayer");
 }
 
+// Linux XP2 RVA 0x2cdf640
+void IQuestsManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

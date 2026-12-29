@@ -152,7 +152,15 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.inl"
@@ -180,13 +188,18 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -194,7 +207,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.inl"
 
 namespace GameCore::Cache::City {
 
@@ -355,10 +367,6 @@ uint BuildQueue::GetProjectListSize() const {
     return m_kValues.m_aiProjectProgress.size();
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 // Linux XP2 RVA 0x270aa60
 bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
     const int index = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
@@ -373,10 +381,6 @@ int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
     if (index >= plots.size()) return -1;
     return plots[index];
 }
-
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
 
 // Linux XP2 RVA 0x270b290
 void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
@@ -908,20 +912,77 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
     }
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 int BuildQueue::GetProductionYield() const {
     return m_kValues.m_iProductionYield;
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 uint BuildQueue::GetUnitListSize() const {
     return m_kValues.m_aiUnitProgress.size();
+}
+
+// Linux XP2 RVA 0x270a070
+int BuildQueue::GetUnitCorpsResourceCost(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitCorpsResourceCost[static_cast<int>(eUnit)];
+}
+
+// Linux XP2 RVA 0x270a090
+int BuildQueue::GetUnitArmyResourceCost(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitArmyResourceCost[static_cast<int>(eUnit)];
+}
+
+// Linux XP2 RVA 0x270aea0
+int BuildQueue::GetNumConstructionsAtLocation(int iPlotIndex) const {
+    const auto& plots = m_kValues.m_aiConstructionLoc;
+    int count = 0;
+    auto it = plots.begin();
+    const auto end = plots.end();
+    if (it != end) {
+        do {
+            if (*it == iPlotIndex) ++count;
+            ++it;
+        } while (it != end);
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270b350
+void BuildQueue::GetUnitsCorpsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitCorpsCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b3b0
+void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitArmyCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b410
+void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitResourceCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b470
+void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitCorpsResourceCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b4d0
+void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitArmyResourceCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
 } // namespace GameCore::Cache::City

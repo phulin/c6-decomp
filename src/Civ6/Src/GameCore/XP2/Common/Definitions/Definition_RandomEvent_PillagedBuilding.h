@@ -82,30 +82,7 @@ inline uint32 GameCore::Definition::RandomEvent_PillagedBuilding::GetBuildingTyp
 inline uint32 GameCore::Definition::RandomEvent_PillagedBuilding::GetRandomEventTypeHash() const {
     return m_RandomEventTypeHash;
 }
-namespace GameCore::Definition {
-inline void RandomEvent_PillagedBuilding::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
-    } else {
-        m_BuildingType.Empty();
-        m_BuildingTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_PillagedBuilding::SetRandomEventType(const char * randomEventType) {
-    if (randomEventType) {
-        m_RandomEventType = randomEventType;
-        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
-    } else {
-        m_RandomEventType.Empty();
-        m_RandomEventTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

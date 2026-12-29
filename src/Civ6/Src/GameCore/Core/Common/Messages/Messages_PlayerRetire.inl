@@ -35,4 +35,3 @@ inline BaseMessage* PlayerRetire::CreateMessage() {
                 28, 51, 0) PlayerRetire();
 }
 }
-inline void GameCore::Messages::PlayerRetire::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }

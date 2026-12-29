@@ -325,4 +325,7 @@ bool Instance::GetDefaultNotificationText(const char* szKey, const char* szSuffi
     return true;
 }
 
+// Linux XP2 RVA 0x2918620
+void Instance::ProcessResultAction() {}
+
 } // namespace GameCore::Diplomacy::Statement

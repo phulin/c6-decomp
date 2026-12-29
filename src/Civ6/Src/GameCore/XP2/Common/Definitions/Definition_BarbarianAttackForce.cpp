@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.parts/BarbarianAttackForce.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.parts/BarbarianAttackForceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -143,6 +142,29 @@ void ResolveReferences_BarbarianAttackForceMaxDifficultyReference(::Database::ID
 // Linux XP2 RVA 0x21e9980
 void ResolveReferences_BarbarianAttackForceMinDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianAttackForceCollection & rows, const GameCore::Definition::DifficultyCollection & targets) {
     BarbarianAttackForceMinDifficultyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e9410
+void BarbarianAttackForce::SetAttackForceType(const char * attackForceType) {
+    if (attackForceType) {
+        m_AttackForceType = attackForceType;
+        m_AttackForceTypeHash = GameCore::Utilities::MakeHash(attackForceType);
+    } else {
+        m_AttackForceType.Empty();
+        m_AttackForceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21e9950
+const char * BarbarianAttackForceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianAttackForces";
+}
+
+// Linux XP2 RVA 0x21e9960
+const char * BarbarianAttackForceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackForceType, MaxTargetDifficulty, MeleeTag, MinTargetDifficulty, NumMeleeUnits, "
+           "NumRangeUnits, NumSiegeUnits, NumSupportUnits, RaidingForce, RangeTag, SiegeTag, SpawnRate, "
+           "SupportTag FROM BarbarianAttackForces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -43,26 +43,7 @@ inline float GameCore::Definition::LoyaltyLevel::GetGrowthChange() const {
 inline float GameCore::Definition::LoyaltyLevel::GetYieldChange() const {
     return m_YieldChange;
 }
-namespace GameCore::Definition {
-inline void LoyaltyLevel::SetLoyaltyLevelType(const char * loyaltyLevelType) {
-    if (loyaltyLevelType) {
-        m_LoyaltyLevelType = loyaltyLevelType;
-        m_LoyaltyLevelTypeHash = GameCore::Utilities::MakeHash(loyaltyLevelType);
-    } else {
-        m_LoyaltyLevelType.Empty();
-        m_LoyaltyLevelTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void LoyaltyLevel::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void LoyaltyLevel::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -75,6 +56,4 @@ inline const char * LoyaltyLevel::GetTypeName() const {
 }
 namespace GameCore::Definition {
 inline const char * LoyaltyLevel::GetName() const { return m_Name.c_str(); }
-}
-namespace GameCore::Definition {
 }

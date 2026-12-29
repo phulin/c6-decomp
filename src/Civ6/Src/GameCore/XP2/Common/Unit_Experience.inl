@@ -31,16 +31,6 @@ inline void GameCore::Unit::Experience::ChangeStoredPromotions(int value) { this
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-namespace GameCore::Unit {
-inline const GameCore::Player::Instance& Experience::GetPlayer() const {
-    return GameCore::Player::Manager::Get().GetPlayer(m_pUnit->GetOwner());
-}
-}
-namespace GameCore::Unit {
-inline GameCore::Player::Instance& Experience::EditPlayer() {
-    return GameCore::Player::Manager::Edit().EditPlayer(m_pUnit->GetOwner());
-}
-}
 
 namespace GameCore::Unit {
 

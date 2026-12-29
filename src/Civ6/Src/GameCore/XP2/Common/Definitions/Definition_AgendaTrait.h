@@ -68,37 +68,7 @@ inline void GameCore::Definition::AgendaTrait::SetDatabaseRowId(int32 rowId) {
 inline void GameCore::Definition::AgendaTrait::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void AgendaTrait::SetAgendaType(const char * agendaType) {
-    if (agendaType) {
-        m_AgendaType = agendaType;
-    } else {
-        m_AgendaType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void AgendaTrait::SetTraitType(const char * traitType) {
-    if (traitType) {
-        m_TraitType = traitType;
-    } else {
-        m_TraitType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void AgendaTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
 
 namespace GameCore::Definition {
-inline const char * AgendaTraitCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from AgendaTraits";
-}
-}
-namespace GameCore::Definition {
-inline const char * AgendaTraitCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaType, TraitType FROM AgendaTraits ORDER BY rowid";
-}
+inline void AgendaTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }

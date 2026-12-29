@@ -73,3 +73,45 @@ void ResolveReferences_ScoringLineItemCategoryReference(::Database::IDatabaseCon
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.parts/ScoringLineItem.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22172a0
+void ScoringLineItem::SetCategory(const char * category) {
+    if (category) m_Category = category;
+    else m_Category.Empty();
+}
+
+// Linux XP2 RVA 0x22172c0
+void ScoringLineItem::SetLineItemType(const char * lineItemType) {
+    if (lineItemType) {
+        m_LineItemType = lineItemType;
+        m_LineItemTypeHash = GameCore::Utilities::MakeHash(lineItemType);
+    } else {
+        m_LineItemType.Empty();
+        m_LineItemTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2217300
+void ScoringLineItem::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2217610
+const char * ScoringLineItemCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ScoringLineItems";
+}
+
+// Linux XP2 RVA 0x2217620
+const char * ScoringLineItemCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Buildings, Category, Cities, Civics, Converted, Districts, EraScore, GoldPerTurn, "
+           "GreatPeople, LineItemType, Multiplier, Name, Pillage, Population, Religion, ScaleByCost, "
+           "ScoringScenario1, ScoringScenario2, ScoringScenario3, Techs, TieBreakerPriority, Trade, Wonders FROM"
+           " ScoringLineItems ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

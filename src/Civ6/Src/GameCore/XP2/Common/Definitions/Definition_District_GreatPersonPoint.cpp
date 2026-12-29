@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.parts/District_GreatPersonPointCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -67,6 +66,41 @@ void ResolveReferences_District_GreatPersonPointDistrictReference(::Database::ID
 // Linux XP2 RVA 0x21f5a60
 void ResolveReferences_District_GreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_GreatPersonPointCollection & rows, const GameCore::Definition::GreatPersonClassCollection & targets) {
     District_GreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.parts/District_GreatPersonPoint.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f5930
+void District_GreatPersonPoint::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5950
+void District_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5a30
+const char * District_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_GreatPersonPoints";
+}
+
+// Linux XP2 RVA 0x21f5a40
+const char * District_GreatPersonPointCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, GreatPersonClassType, PointsPerTurn FROM District_GreatPersonPoints "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

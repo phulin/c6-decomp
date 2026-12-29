@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Remove.parts/Feature_RemoveCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -66,6 +65,40 @@ void ResolveReferences_Feature_RemoveFeatureReference(::Database::IDatabaseConne
 // Linux XP2 RVA 0x21f9560
 void ResolveReferences_Feature_RemoveYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Feature_RemoveCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Feature_RemoveYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Remove.parts/Feature_Remove.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f9430
+void Feature_Remove::SetFeatureType(const char * featureType) {
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f9450
+void Feature_Remove::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f9530
+const char * Feature_RemoveCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_Removes";
+}
+
+// Linux XP2 RVA 0x21f9540
+const char * Feature_RemoveCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, Yield, YieldType FROM Feature_Removes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

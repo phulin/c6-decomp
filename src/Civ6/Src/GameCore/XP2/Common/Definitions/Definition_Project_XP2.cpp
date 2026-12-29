@@ -8,7 +8,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_BuildingCost.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP2.parts/Project_XP2CollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -167,6 +166,35 @@ void ResolveReferences_Project_XP2EmergencyScoreCollectionReference(::Database::
 // Linux XP2 RVA 0x22073f0
 void ResolveReferences_Project_XP2RequiredBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_XP2Collection & rows, const GameCore::Definition::BuildingCollection & targets) {
     Project_XP2RequiredBuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP2.parts/Project_XP2.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22070a0
+void Project_XP2::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
+    } else {
+        m_ProjectType.Empty();
+        m_ProjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22073a0
+const char * Project_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects_XP2";
+}
+
+// Linux XP2 RVA 0x22073b0
+const char * Project_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CreateBuilding, FullyPoweredWhileActive, MaxSimultaneousInstances, ProjectType, "
+           "ReligiousPressureModifier, RequiredBuilding, RequiredPowerWhileActive, UnlocksFromEffect FROM "
+           "Projects_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

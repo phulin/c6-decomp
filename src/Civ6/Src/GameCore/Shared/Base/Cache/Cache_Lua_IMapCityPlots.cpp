@@ -53,10 +53,6 @@ void IMapCityPlots::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetVisiblePurchasedPlots");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2799b00
 int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -109,10 +105,6 @@ int32 IMapCityPlots::lGetWorkingCityID(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2799a80
 int32 IMapCityPlots::lGetPurchasedByCity(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -142,10 +134,6 @@ int32 IMapCityPlots::lGetWorkingCity(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2799ca0
 int32 IMapCityPlots::lGetVisiblePurchasedPlots(lua_State * L) {
@@ -179,5 +167,8 @@ int32 IMapCityPlots::lGetVisiblePurchasedPlots(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2799840
+void IMapCityPlots::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

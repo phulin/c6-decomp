@@ -492,4 +492,9 @@ bool IsInBlock(uint hEvent) {
     return false;
 }
 
+// Linux XP2 RVA 0x2d49190
+bool IsSuspended() {
+    return Context::Globals::IsUnserializing();
+}
+
 } // namespace GameCore::Reporting::Event

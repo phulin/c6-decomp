@@ -46,10 +46,6 @@ void IPlayerCities::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsCityWithinRange");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x279ef50
 int32 IPlayerCities::lFindID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -75,10 +71,6 @@ int32 IPlayerCities::lGetNextCapturedCity(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x279ef10
 int32 IPlayerCities::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
@@ -97,10 +89,6 @@ int32 IPlayerCities::lIsCityWithinRange(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x279f030
 int32 IPlayerCities::lFindClosest(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -114,10 +102,6 @@ int32 IPlayerCities::lFindClosest(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x279eee0
 int32 IPlayerCities::lMembers(lua_State * L) {
@@ -148,3 +132,10 @@ int32 IPlayerCities::lMembersAux(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279ecb0
+void IPlayerCities::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

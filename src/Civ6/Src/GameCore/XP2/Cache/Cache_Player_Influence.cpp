@@ -46,7 +46,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence.inl"
 
 namespace GameCore::Cache::Player {
 

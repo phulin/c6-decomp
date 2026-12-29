@@ -119,10 +119,6 @@ void PlayerOperation::SetFromBufferBody(Serialization::IStream& kStream) {
     ::operator>>(kStream, m_kRequest);
 }
 
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages {
-
 // Linux XP2 RVA 0x2d26de0
 void PlayerOperation::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "ePlayer=%i, %s", m_ePlayer,
@@ -158,3 +154,15 @@ Serialization::IStream& operator>>(
     writeTo.m_kParameters.Unserialize(loadFrom, nullptr);
     return loadFrom;
 }
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d26d60
+void PlayerOperation::Init(
+    GameCore::PlayerTypes ePlayer,
+    const GameCore::Player::Operations::Request& kRequest) {
+    m_ePlayer = ePlayer;
+    m_kRequest = kRequest;
+}
+
+} // namespace GameCore::Messages

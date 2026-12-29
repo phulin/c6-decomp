@@ -19,4 +19,25 @@ GameCore::Definition::MomentIllustrationType * MomentIllustrationTypeCollectionB
     return row;
 }
 
+// Linux XP2 RVA 0x2203300
+void MomentIllustrationType::SetMomentIllustrationType(const char * momentIllustrationType) {
+    if (momentIllustrationType) {
+        m_MomentIllustrationType = momentIllustrationType;
+        m_MomentIllustrationTypeHash = GameCore::Utilities::MakeHash(momentIllustrationType);
+    } else {
+        m_MomentIllustrationType.Empty();
+        m_MomentIllustrationTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22033c0
+const char * MomentIllustrationTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MomentIllustrationTypes";
+}
+
+// Linux XP2 RVA 0x22033d0
+const char * MomentIllustrationTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MomentIllustrationType FROM MomentIllustrationTypes ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

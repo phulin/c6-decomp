@@ -49,10 +49,9 @@
 #include "CivTech/Libs/Types/Types_BaseMath.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/TempT.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -68,10 +67,6 @@ CityContainer::CityContainer(GameCore::Map::IInstance * parent)
     m_uiWidth = 0;
     m_uiHeight = 0;
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 static const GameCore::Player::ComponentID ms_kEmptyCityID;
 static const GameCore::Map::Plot::CityAttributes ms_kEmptyCityAttributes;
@@ -111,13 +106,29 @@ const GameCore::Map::Plot::CityAttributes& CityContainer::GetCityAttributes(cons
     return ms_kEmptyCityAttributes;
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 CityContainer::~CityContainer() = default;
 
 } // namespace GameCore::Map
 
 void GameCore::Map::CityContainer::Uninitialize() {
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a41610
+void CityContainer::Initialize(uint width, uint height) {
+    m_uiWidth = width;
+    m_uiHeight = height;
+}
+
+// Linux XP2 RVA 0x2a41800
+void CityContainer::AddCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {}
+
+// Linux XP2 RVA 0x2a41810
+void CityContainer::RemoveCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {}
+
+} // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2a41820
+void GameCore::Map::CityContainer::Clear() {
 }

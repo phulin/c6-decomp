@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerReligion::GetTypeName() { return "CachePlayerReligion"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerReligion::lCanCreatePantheon(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Religion::CanCreatePantheon);

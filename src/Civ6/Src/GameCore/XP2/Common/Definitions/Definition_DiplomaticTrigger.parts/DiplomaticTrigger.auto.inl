@@ -19,23 +19,11 @@ inline void GameCore::Definition::DiplomaticTrigger::SetCollectionIndex(uint32 i
 inline uint32 GameCore::Definition::DiplomaticTrigger::GetTypeHash() const {
     return m_TriggerTypeHash;
 }
-namespace GameCore::Definition {
-inline void DiplomaticTrigger::SetTriggerType(const char * triggerType) {
-    if (triggerType) {
-        m_TriggerType = triggerType;
-        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
-    } else {
-        m_TriggerType.Empty();
-        m_TriggerTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticTrigger::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const DiplomaticStateReferenceCollection & DiplomaticTrigger::GetRequiredStateCollection() const {

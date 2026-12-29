@@ -28,23 +28,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-namespace GameCore::Unit::Operations {
-inline ReBase * ReBase::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ReBase.cpp"),
-        35, 51, 0) ReBase();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes ReBase::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}
-namespace GameCore::Unit::Operations {
-inline ReBase::ReBase() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations {
 inline ReBase::ClassParameters * ReBase::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

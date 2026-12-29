@@ -29,7 +29,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
@@ -242,5 +241,17 @@ const ChangedObjectEntry* ChangedObjects::Find(GameCore::Player::ComponentID kID
 
 // Linux XP2 RVA 0x2d75620
 void ChangedObjects::Clear() { m_kEntries.clear(); }
+
+// Linux XP2 RVA 0x2d75590
+ChangedObjectEntry* ChangedObjects::Edit(GameCore::Player::ComponentID kID) {
+    const auto it = m_kEntries.find(kID.GetBits());
+    return it == m_kEntries.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2d755d0
+void ChangedObjects::Remove(GameCore::Player::ComponentID kID) {
+    const auto it = m_kEntries.find(kID.GetBits());
+    if (it != m_kEntries.end()) m_kEntries.erase(it);
+}
 
 } // namespace GameCore::WorldBuilder

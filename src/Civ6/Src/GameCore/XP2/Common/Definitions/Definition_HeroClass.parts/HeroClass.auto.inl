@@ -36,51 +36,7 @@ inline const char * HeroClass::GetTypeName() const {
     return m_HeroClassType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void HeroClass::SetCreationProjectType(const char * creationProjectType) {
-    if (creationProjectType) {
-        m_CreationProjectType = creationProjectType;
-        m_CreationProjectTypeHash = GameCore::Utilities::MakeHash(creationProjectType);
-    } else {
-        m_CreationProjectType.Empty();
-        m_CreationProjectTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void HeroClass::SetDescription(const char * description) {
-    if (description) m_Description = description;
-    else m_Description.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void HeroClass::SetHeroClassType(const char * heroClassType) {
-    if (heroClassType) {
-        m_HeroClassType = heroClassType;
-        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
-    } else {
-        m_HeroClassType.Empty();
-        m_HeroClassTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void HeroClass::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void HeroClass::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
-    } else {
-        m_UnitType.Empty();
-        m_UnitTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void HeroClass::SetDiscoveryMinEraReference(const GameCore::Definition::Era * discoveryMinEraReference) { m_DiscoveryMinEraReference = discoveryMinEraReference; }
 }
@@ -109,6 +65,4 @@ inline const char * HeroClass::GetArtifactGreatWorkType() const {
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Era * HeroClass::GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
-}
-namespace GameCore::Definition {
 }

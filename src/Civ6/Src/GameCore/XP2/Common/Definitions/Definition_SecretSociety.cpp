@@ -74,3 +74,57 @@ void ResolveReferences_SecretSocietyGovernorReference(::Database::IDatabaseConne
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.parts/SecretSociety.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2217750
+void SecretSociety::SetDescription(const char * description) {
+    if (description) m_Description = description;
+    else m_Description.Empty();
+}
+
+// Linux XP2 RVA 0x2217770
+void SecretSociety::SetDiscoveryText(const char * discoveryText) {
+    if (discoveryText) m_DiscoveryText = discoveryText;
+    else m_DiscoveryText.Empty();
+}
+
+// Linux XP2 RVA 0x22177f0
+void SecretSociety::SetIconString(const char * iconString) {
+    if (iconString) m_IconString = iconString;
+    else m_IconString.Empty();
+}
+
+// Linux XP2 RVA 0x2217810
+void SecretSociety::SetMembershipText(const char * membershipText) {
+    if (membershipText) m_MembershipText = membershipText;
+    else m_MembershipText.Empty();
+}
+
+// Linux XP2 RVA 0x2217830
+void SecretSociety::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2217890
+void SecretSociety::SetSmallIcon(const char * smallIcon) {
+    if (smallIcon) m_SmallIcon = smallIcon;
+    else m_SmallIcon.Empty();
+}
+
+// Linux XP2 RVA 0x2217aa0
+const char * SecretSocietyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from SecretSocieties";
+}
+
+// Linux XP2 RVA 0x2217ab0
+const char * SecretSocietyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, DiscoverAtBarbarianCampBaseChance, DiscoverAtCityStateBaseChance, "
+           "DiscoverAtGoodyHutBaseChance, DiscoverAtNaturalWonderBaseChance, DiscoveryText, GovernorType, "
+           "IconString, MembershipText, Name, SecretSocietyType, SmallIcon FROM SecretSocieties ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

@@ -17,11 +17,7 @@ inline int32 IUnit::lGetHeroClassType(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::GetHeroClassType);
 }
 }
-namespace GameCore::Cache::Lua {
-inline int32 IUnit::lGetType(lua_State* L) {
-    return lGetUnitType(L);
-}
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IUnit::lGetX(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::GetX);

@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ObsoletePolicy.parts/ObsoletePolicy.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ObsoletePolicy.parts/ObsoletePolicyCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -111,6 +110,26 @@ void ResolveReferences_ObsoletePolicyPolicyReference(::Database::IDatabaseConnec
 // Linux XP2 RVA 0x22050a0
 void ResolveReferences_ObsoletePolicyRequiresAvailableGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ObsoletePolicyCollection & rows, const GameCore::Definition::GreatPersonClassCollection & targets) {
     ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2204ee0
+void ObsoletePolicy::SetPolicyType(const char * policyType) {
+    if (policyType) {
+        m_PolicyType = policyType;
+    } else {
+        m_PolicyType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2205060
+const char * ObsoletePolicyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ObsoletePolicies";
+}
+
+// Linux XP2 RVA 0x2205070
+const char * ObsoletePolicyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ObsoletePolicy, PolicyType, RequiresAvailableGreatPersonClass FROM ObsoletePolicies "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

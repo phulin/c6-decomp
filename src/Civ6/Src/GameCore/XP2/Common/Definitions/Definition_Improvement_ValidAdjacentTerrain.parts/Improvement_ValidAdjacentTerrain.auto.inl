@@ -12,24 +12,7 @@ inline int32 GameCore::Definition::Improvement_ValidAdjacentTerrain::GetDatabase
 inline void GameCore::Definition::Improvement_ValidAdjacentTerrain::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Improvement_ValidAdjacentTerrain::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_ValidAdjacentTerrain::SetTerrainType(const char * terrainType) {
-    if (terrainType) {
-        m_TerrainType = terrainType;
-    } else {
-        m_TerrainType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_ValidAdjacentTerrain::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 }
@@ -41,6 +24,4 @@ inline void Improvement_ValidAdjacentTerrain::ResolveProperties(::Database::IDat
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Terrain * Improvement_ValidAdjacentTerrain::GetTerrainReference() const { return m_TerrainReference; }
-}
-namespace GameCore::Definition {
 }

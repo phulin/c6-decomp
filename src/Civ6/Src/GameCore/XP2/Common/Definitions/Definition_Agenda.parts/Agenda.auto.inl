@@ -25,35 +25,7 @@ inline const char * Agenda::GetOperationList() const {
     return m_OperationList.IsValid() ? m_OperationList.Get().c_str() : nullptr;
 }
 }
-namespace GameCore::Definition {
-inline void Agenda::SetAgendaType(const char * agendaType) {
-    if (agendaType) {
-        m_AgendaType = agendaType;
-        m_AgendaTypeHash = GameCore::Utilities::MakeHash(agendaType);
-    } else {
-        m_AgendaType.Empty();
-        m_AgendaTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Agenda::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Agenda::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Agenda::SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions) {
     m_FirstExclusions = std::move(firstExclusions);

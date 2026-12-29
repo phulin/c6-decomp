@@ -85,24 +85,7 @@ inline int32 GameCore::Definition::StartingBoostedTechnology::GetDatabaseRowId()
 inline void GameCore::Definition::StartingBoostedTechnology::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void StartingBoostedTechnology::SetEra(const char * era) {
-    if (era) {
-        m_Era = era;
-    } else {
-        m_Era.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void StartingBoostedTechnology::SetTechnology(const char * technology) {
-    if (technology) {
-        m_Technology = technology;
-    } else {
-        m_Technology.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void StartingBoostedTechnology::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -114,6 +97,4 @@ inline void StartingBoostedTechnology::SetTechnologyReference(const GameCore::De
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Technology * StartingBoostedTechnology::GetTechnologyReference() const { return m_TechnologyReference; }
-}
-namespace GameCore::Definition {
 }

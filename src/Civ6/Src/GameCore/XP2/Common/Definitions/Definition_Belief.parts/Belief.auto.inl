@@ -28,46 +28,7 @@ inline const GameCore::Definition::BeliefClass * Belief::GetBeliefClassTypeRefer
 namespace GameCore::Definition {
 inline const char * Belief::GetBeliefType() const { return m_BeliefType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void Belief::SetBeliefClassType(const char * beliefClassType) {
-    if (beliefClassType) {
-        m_BeliefClassType = beliefClassType;
-        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
-    } else {
-        m_BeliefClassType.Empty();
-        m_BeliefClassTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Belief::SetBeliefType(const char * beliefType) {
-    if (beliefType) {
-        m_BeliefType = beliefType;
-        m_BeliefTypeHash = GameCore::Utilities::MakeHash(beliefType);
-    } else {
-        m_BeliefType.Empty();
-        m_BeliefTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Belief::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Belief::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Belief::SetBeliefClassTypeReference(const GameCore::Definition::BeliefClass * beliefClassTypeReference) { m_BeliefClassTypeReference = beliefClassTypeReference; }
 }
@@ -81,6 +42,4 @@ inline const char * Belief::GetTypeName() const { return m_BeliefType.c_str(); }
 }
 namespace GameCore::Definition {
 inline const char * Belief::GetName() const { return m_Name.c_str(); }
-}
-namespace GameCore::Definition {
 }

@@ -103,7 +103,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareWar.inl"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -217,5 +216,9 @@ void DeclareWar::Register() {
 bool DeclareWar::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
     return GetDefaultNotificationText("DECLARE_WAR", kMessage, kSummary);
 }
+
+// Linux XP2 RVA 0x2918e80
+DeclareWar::DeclareWar(Types::Type eType)
+    : Instance(eType) {}
 
 } // namespace GameCore::Diplomacy::Statement

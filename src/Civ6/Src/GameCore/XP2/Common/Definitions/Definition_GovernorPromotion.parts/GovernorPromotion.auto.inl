@@ -40,35 +40,7 @@ inline const char * GovernorPromotion::GetGovernorPromotionType() const {
     return m_GovernorPromotionType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void GovernorPromotion::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GovernorPromotion::SetGovernorPromotionType(const char * governorPromotionType) {
-    if (governorPromotionType) {
-        m_GovernorPromotionType = governorPromotionType;
-        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
-    } else {
-        m_GovernorPromotionType.Empty();
-        m_GovernorPromotionTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GovernorPromotion::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GovernorPromotion::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -81,8 +53,6 @@ namespace GameCore::Definition {
 inline const char * GovernorPromotion::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const GovernorReferenceCollection & GovernorPromotion::GetGovernorCollection() const {

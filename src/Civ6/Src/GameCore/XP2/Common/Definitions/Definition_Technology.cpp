@@ -399,3 +399,43 @@ void ResolveReferences_TechnologyUnitCollection(::Database::IDatabaseConnection1
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22195e0
+void Technology::SetEraType(const char * eraType) {
+    if (eraType) m_EraType = eraType;
+    else m_EraType.Empty();
+}
+
+// Linux XP2 RVA 0x2219600
+void Technology::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2219620
+void Technology::SetTechnologyType(const char * technologyType) {
+    if (technologyType) {
+        m_TechnologyType = technologyType;
+        m_TechnologyTypeHash = GameCore::Utilities::MakeHash(technologyType);
+    } else {
+        m_TechnologyType.Empty();
+        m_TechnologyTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22198c0
+const char * TechnologyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Technologies";
+}
+
+// Linux XP2 RVA 0x22198d0
+const char * TechnologyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdvisorType, BarbarianFree, Cost, Critical, Description, EmbarkAll, EmbarkUnitType, "
+           "EraType, Name, Repeatable, TechnologyType, UITreeRow FROM Technologies ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

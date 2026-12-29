@@ -41,7 +41,12 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.parts/HeroClaimData.auto.inl"
@@ -94,7 +99,6 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
@@ -127,7 +131,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -297,10 +301,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -310,7 +314,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
 #include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
@@ -331,7 +337,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Reconstruction/auto/GameCore/Types/Functions.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.parts/HeroDiscoveryWeightData.auto.inl"
 
 namespace Serialization {
 
@@ -1051,3 +1056,72 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x269be30
+void Heroes::UnsubscribeFromSignals() {
+    m_kOnPlayerInitialized.Unsubscribe();
+    m_kOnPlayerPropertyChanged.Unsubscribe();
+    m_kOnCityPropertyChanged.Unsubscribe();
+    m_kOnBuildingConstructed.Unsubscribe();
+}
+
+} // namespace GameCore::Player
+
+// Linux XP2 RVA 0x269be70
+void GameCore::Player::Heroes::DoTurn() {}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x269be80
+bool Heroes::IsHeroDiscovered(GameCore::HeroClassTypes eHeroClass) const {
+    const GameCore::HeroClassTypes index = Types::GetIndex(eHeroClass);
+    return index != static_cast<GameCore::HeroClassTypes>(-1) &&
+        m_abHeroesDiscovered.get()[static_cast<unsigned int>(index)];
+}
+
+// Linux XP2 RVA 0x269c320
+bool Heroes::CanDiscoverHeroes() const {
+    return IsAllowedToUse() && m_aeHeroDiscoveryOrder.get().size() != 0;
+}
+
+// Linux XP2 RVA 0x269c350
+GameCore::HeroClassTypes Heroes::GetNextHeroClassDiscovery() const {
+    if (!IsAllowedToUse()) return static_cast<GameCore::HeroClassTypes>(-1);
+    const auto& order = m_aeHeroDiscoveryOrder.get();
+    if (order.size() == 0) return static_cast<GameCore::HeroClassTypes>(-1);
+    GameCore::HeroClassTypes eNextHero = static_cast<GameCore::HeroClassTypes>(-1);
+    for (const auto& entry : order) {
+        eNextHero = entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)
+            ? entry.m_eHeroClass : eNextHero;
+        if (entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)) break;
+    }
+    return eNextHero;
+}
+
+// Linux XP2 RVA 0x269da30
+void Heroes::OnPlayerInitialized(GameCore::Player::Instance * pkPlayer) {
+    if (pkPlayer && pkPlayer == m_pkParent && IsAllowedToUse() &&
+        m_aeHeroDiscoveryOrder.get().size() == 0)
+        RebuildHeroDiscoveryOrder();
+}
+
+// Linux XP2 RVA 0x269df00
+AutoVariableString HeroDiscoveryWeightData::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eHeroClass = %i, m_uiWeight = %i", m_eHeroClass, m_iWeight);
+    return text;
+}
+
+// Linux XP2 RVA 0x269df60
+AutoVariableString HeroClaimData::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eHeroClass = %i, m_eClaimEra = %i, m_iClaimTurn = %i",
+        m_eHeroClass, m_eClaimEra, m_iClaimTurn);
+    return text;
+}
+
+} // namespace GameCore::Player

@@ -82,32 +82,9 @@ inline void GameCore::Definition::Calendar::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::Calendar::GetTypeHash() const {
     return m_CalendarTypeHash;
 }
-namespace GameCore::Definition {
-inline void Calendar::SetCalendarType(const char * calendarType) {
-    if (calendarType) {
-        m_CalendarType = calendarType;
-        m_CalendarTypeHash = GameCore::Utilities::MakeHash(calendarType);
-    } else {
-        m_CalendarType.Empty();
-        m_CalendarTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Calendar::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
-}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * CalendarCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Calendars";
-}
-}
-namespace GameCore::Definition {
-inline const char * CalendarCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CalendarType, Description FROM Calendars ORDER BY rowid";
 }
 }

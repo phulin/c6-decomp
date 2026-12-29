@@ -68,23 +68,7 @@ inline void Resources::ChangeResourceYieldByCount(GameCore::YieldTypes eYield, i
     m_aResourceYieldByCount[int(eYield)] += iAmount;
 }
 }
-namespace GameCore::City {
-inline int Resources::GetCalculatedYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
-    if (eYield == GameCore::YieldTypes::NO_YIELD) return 0;
-    if (GetYieldByNumberOfResources(eYield) <= 0) return 0;
 
-    const int yield = GetYieldByNumberOfResources(eYield);
-    int count = 0;
-    const auto & resourceDefinitions = GameCore::Definitions::GetResourceDefinitions();
-    for (auto it = resourceDefinitions.begin(); it != resourceDefinitions.end(); ++it) {
-        if (CountLocalResourceTypes(
-                static_cast<GameCore::ResourceTypes>((*it)->GetCollectionIndex()), true) > 0) {
-            ++count;
-        }
-    }
-    return count * yield;
-}
-}
 namespace GameCore::City {
 inline void Resources::ChangeYieldByNumberOfResources(GameCore::YieldTypes eYield, int iAmount) {
     m_aYieldByNumberOfResources[int(eYield)] += iAmount;
@@ -121,13 +105,5 @@ inline int Resources::GetResourceYieldByCount(GameCore::YieldTypes eYield) const
 namespace GameCore::City {
 inline int Resources::GetYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
     return m_aYieldByNumberOfResources[int(eYield)];
-}
-}
-inline void GameCore::City::Resources::Uninitialize() {}
-namespace GameCore::City {
-inline AutoVariableString Resources::toString() const {
-    AutoVariableString text;
-    text += "";
-    return text;
 }
 }

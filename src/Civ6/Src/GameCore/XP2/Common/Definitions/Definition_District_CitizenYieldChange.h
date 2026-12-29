@@ -103,26 +103,7 @@ inline uint32 GameCore::Definition::District_CitizenYieldChange::GetYieldTypeHas
 inline int32 GameCore::Definition::District_CitizenYieldChange::GetYieldChange() const {
     return m_YieldChange;
 }
-namespace GameCore::Definition {
-inline void District_CitizenYieldChange::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District_CitizenYieldChange::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
-    } else {
-        m_YieldType.Empty();
-        m_YieldTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void District_CitizenYieldChange::SetDistrictReference(const GameCore::Definition::District * districtReference) { m_DistrictReference = districtReference; }
 }
@@ -131,6 +112,4 @@ inline void District_CitizenYieldChange::SetYieldReference(const GameCore::Defin
 }
 namespace GameCore::Definition {
 inline void District_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

@@ -25,17 +25,7 @@ inline uint32 GameCore::Definition::Resource_Condition::GetResourceTypeHash() co
 inline bool GameCore::Definition::Resource_Condition::IsUnlocksFromEffect() const {
     return m_UnlocksFromEffect;
 }
-namespace GameCore::Definition {
-inline void Resource_Condition::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
-    } else {
-        m_ResourceType.Empty();
-        m_ResourceTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Resource_Condition::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -43,6 +33,4 @@ inline void Resource_Condition::ResolveProperties(::Database::IDatabaseQuery1 * 
 }
 namespace GameCore::Definition {
 inline void Resource_Condition::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
-}
-namespace GameCore::Definition {
 }

@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_MODE.parts/Project_MODE.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_MODE.parts/Project_MODECollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -40,6 +39,38 @@ GameCore::Definition::Project_MODE * Project_MODECollectionBuilder::BuildDefinit
         row->SetResourceType(query->GetText(3));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x2206b60
+void Project_MODE::SetPrereqImprovement(const char * prereqImprovement) {
+    if (prereqImprovement) {
+        m_PrereqImprovement = prereqImprovement;
+        m_PrereqImprovementHash = GameCore::Utilities::MakeHash(prereqImprovement);
+    } else {
+        m_PrereqImprovement.Clear();
+        m_PrereqImprovementHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2206be0
+void Project_MODE::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
+    } else {
+        m_ProjectType.Empty();
+        m_ProjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2206da0
+const char * Project_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects_MODE";
+}
+
+// Linux XP2 RVA 0x2206db0
+const char * Project_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PrereqImprovement, ProjectType, ResourceType FROM Projects_MODE ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

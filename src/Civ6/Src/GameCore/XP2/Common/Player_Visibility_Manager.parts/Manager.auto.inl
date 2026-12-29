@@ -26,11 +26,7 @@ inline uint Player::Visibility::Manager::GetPlayerCount() const {
     return m_uiPlayerCount;
 }
 }
-namespace GameCore::Map {
-inline GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditVisibilityByIndex(uint uiIndex) {
-    return *m_aAllocatedPlayerVisibility[uiIndex];
-}
-}
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
@@ -74,8 +70,7 @@ inline GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Reconstruction/src/String/Buffer.inl"
-inline void GameCore::Map::Player::Visibility::Manager::Validate() {
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::GetNoVisibilityInstance() const {
     return *m_pkNoVisibility;
@@ -113,28 +108,7 @@ inline GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager
     return *m_pkAllVisibility;
 }
 }
-namespace GameCore::Map::Player::Visibility {
-inline const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibilityBlockers(PlayerTypes ePlayer) {
-    static const SharedVisibilityPlayerCount ms_kEmpty;
-    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibilityBlockers() : ms_kEmpty;
-}
-}
-namespace GameCore::Map::Player::Visibility {
-inline bool Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer) {
-    if (!m_bIsInitialized) return false;
-    if (iPlayerIndex >= 0) {
-        const std::size_t index = static_cast<std::size_t>(iPlayerIndex);
-        if (index >= m_aAllocatedPlayerVisibility.size())
-            m_aAllocatedPlayerVisibility.resize(index + 1);
-        auto * instance = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
-            211, 0x33, 0) Instance();
-        m_aAllocatedPlayerVisibility[index].reset(instance);
-        return instance->Initialize(this, ePlayer, m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
-    }
-    return false;
-}
-}
+
 namespace GameCore::Map {
 inline bool Player::Visibility::Manager::IsVisibleToAnyHuman(int iX, int iY) const {
     return IsVisibleToAnyHuman(iX + iY * m_uiGridWidth);

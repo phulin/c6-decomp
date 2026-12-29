@@ -5,7 +5,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.parts/Belief.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BeliefClass.parts/BeliefClass.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.parts/BeliefCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -46,6 +45,56 @@ GameCore::Definition::Belief * BeliefCollectionBuilder::BuildDefinition(::Databa
 // Linux XP2 RVA 0x21eb1a0
 void ResolveReferences_BeliefBeliefClassTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BeliefCollection & rows, const GameCore::Definition::BeliefClassCollection & targets) {
     BeliefBeliefClassTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21eafe0
+void Belief::SetBeliefClassType(const char * beliefClassType) {
+    if (beliefClassType) {
+        m_BeliefClassType = beliefClassType;
+        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
+    } else {
+        m_BeliefClassType.Empty();
+        m_BeliefClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eb020
+void Belief::SetBeliefType(const char * beliefType) {
+    if (beliefType) {
+        m_BeliefType = beliefType;
+        m_BeliefTypeHash = GameCore::Utilities::MakeHash(beliefType);
+    } else {
+        m_BeliefType.Empty();
+        m_BeliefTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eb060
+void Belief::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21eb080
+void Belief::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21eb180
+const char * BeliefCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Beliefs";
+}
+
+// Linux XP2 RVA 0x21eb190
+const char * BeliefCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BeliefClassType, BeliefType, Description, Name FROM Beliefs ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

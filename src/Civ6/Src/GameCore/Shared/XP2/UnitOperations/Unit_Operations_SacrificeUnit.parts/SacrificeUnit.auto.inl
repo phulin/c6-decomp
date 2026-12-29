@@ -31,18 +31,7 @@
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Unit::Operations::XP3 {
-inline XP3::SacrificeUnit * SacrificeUnit::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("Unit_Operations_SacrificeUnit.cpp"),
-        43, 51, 0) SacrificeUnit();
-}
-}
-namespace GameCore::Unit::Operations::XP3 {
-inline SacrificeUnit::SacrificeUnit() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
-}
+
 namespace GameCore::Unit::Operations::XP3 {
 inline XP3::SacrificeUnit::ClassParameters * SacrificeUnit::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

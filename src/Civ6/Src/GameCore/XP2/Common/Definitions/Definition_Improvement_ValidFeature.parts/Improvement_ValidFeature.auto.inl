@@ -16,24 +16,7 @@ inline void GameCore::Definition::Improvement_ValidFeature::SetCollectionIndex(u
 inline uint32 GameCore::Definition::Improvement_ValidFeature::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void Improvement_ValidFeature::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-    } else {
-        m_FeatureType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_ValidFeature::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_ValidFeature::SetFeatureReference(const GameCore::Definition::Feature * featureReference) { m_FeatureReference = featureReference; }
 }
@@ -63,6 +46,4 @@ inline const char * Improvement_ValidFeature::GetPrereqCivic() const { return m_
 }
 namespace GameCore::Definition {
 inline const char * Improvement_ValidFeature::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

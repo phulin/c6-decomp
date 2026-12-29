@@ -26,7 +26,6 @@
 #include "Reconstruction/auto/Serialization/OStream.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.inl"
 
 namespace Serialization {
 
@@ -80,3 +79,17 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Que
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Quests {
+
+// Linux XP2 RVA 0x2c9aa80
+AutoVariableString QuestData::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eState = %i, m_eClient = %i, m_eActor = %i, m_eType = %i, m_iID = %i, m_iTurnStarted = %i, m_iTurnCompleted = %i, m_iPrimaryParameter = %i, m_iSecondaryParameter = %i",
+        m_eState, m_eClient, m_eActor, m_eType, m_iID, m_iTurnStarted, m_iTurnCompleted,
+        m_iPrimaryParameter, m_iSecondaryParameter);
+    return text;
+}
+
+} // namespace GameCore::Quests

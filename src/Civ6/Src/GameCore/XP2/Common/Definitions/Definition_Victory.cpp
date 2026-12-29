@@ -50,3 +50,49 @@ Victory * VictoryCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * 
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.parts/Victory.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221ec10
+void Victory::SetBlurb(const char * blurb) {
+    if (blurb) m_Blurb = blurb;
+    else m_Blurb.Empty();
+}
+
+// Linux XP2 RVA 0x221ecf0
+void Victory::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x221ed10
+void Victory::SetRequirementSetId(const char * requirementSetId) {
+    if (requirementSetId) m_RequirementSetId = requirementSetId;
+    else m_RequirementSetId.Empty();
+}
+
+// Linux XP2 RVA 0x221ed30
+void Victory::SetVictoryType(const char * victoryType) {
+    if (victoryType) {
+        m_VictoryType = victoryType;
+        m_VictoryTypeHash = GameCore::Utilities::MakeHash(victoryType);
+    } else {
+        m_VictoryType.Empty();
+        m_VictoryTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221ef90
+const char * VictoryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Victories";
+}
+
+// Linux XP2 RVA 0x221efa0
+const char * VictoryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Blurb, CriticalPercentage, Description, EnabledByDefault, Icon, Name, OneMoreTurn, "
+           "RequirementSetId, RequiresMultipleTeams, VictoryType FROM Victories ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

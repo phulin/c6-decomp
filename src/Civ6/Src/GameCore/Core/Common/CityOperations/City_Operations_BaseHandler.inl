@@ -4,8 +4,6 @@
 namespace GameCore::City::Operations {
 inline BaseHandler::BaseHandler() noexcept = default;
 }
-namespace GameCore::City::Operations {
-}
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -68,15 +66,7 @@ inline const GameCore::SharedParameters::Instance * BaseHandler::GetParameters(c
     return p;
 }
 }
-namespace GameCore::City::Operations {
-inline void BaseHandler::Start(GameCore::City::Instance * pkCity, const Request &) {
-    if (pkCity->GetOwner() != GameCore::Context::Globals::GetLocalPlayer()) return;
-    const GameCore::Reporting::Event::Type event(0xee1daddcu);
-    const auto cityID = pkCity->GetComponentID();
-    const int operationType = static_cast<int>(GetHash());
-    GameCore::Reporting::Event::Send(event, cityID, operationType, 0);
-}
-}
+
 namespace GameCore::City::Operations {
 inline CityOperationTypes BaseHandler::GetType() const {
     return m_eOperationType;

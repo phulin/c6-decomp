@@ -15,7 +15,12 @@
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
 #include "Reconstruction/inc/value_type.hpp"
 #include "Reconstruction/src/MSVC2012.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderConfigurationManager.inl"
 
 namespace GameCore::Lua {
@@ -29,10 +34,6 @@ void IWorldBuilderConfigurationManager::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lSetMapValue, 0, "lSetMapValue", 0);
     lua_setfield(L, t, "SetMapValue");
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2d40720
 int32 IWorldBuilderConfigurationManager::lGetMapValue(lua_State * L) {
@@ -66,5 +67,8 @@ int32 IWorldBuilderConfigurationManager::lSetMapValue(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2d408d0
+void IWorldBuilderConfigurationManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

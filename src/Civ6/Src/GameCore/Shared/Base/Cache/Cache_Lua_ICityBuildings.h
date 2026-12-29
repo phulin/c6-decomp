@@ -70,24 +70,7 @@ inline const char * ICityBuildings::GetTypeName() { return "CacheCityBuildings";
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
 #include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
-namespace GameCore::Cache::Lua {
-inline void ICityBuildings::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
-namespace GameCore::Cache::Lua {
-inline int32 ICityBuildings::lGetBuildingNameOverride(lua_State* L) {
-    auto* buildings = GetInstance(L, 1, true);
-    if (buildings) {
-        const auto building = static_cast<BuildingTypes>(lua_tointeger(L, 2));
-        Localization::String name;
-        if (buildings->GetBuildingNameOverride(building, name)) {
-            const char* text = name.toUTF8();
-            lua_pushstring(L, text);
-            return 1;
-        }
-    }
-    return 0;
-}
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 ICityBuildings::lHasBuilding(lua_State* L) {
     return BasicLuaMethod(L, &City::Buildings::HasBuilding);

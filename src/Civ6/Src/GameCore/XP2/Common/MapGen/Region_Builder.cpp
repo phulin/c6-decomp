@@ -92,14 +92,17 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/MapAnalysis.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/MergeRegion.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.parts/Chokepoint.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.inl"
@@ -116,7 +119,6 @@
 #include "CivTech/Libs/Math/Common/Math_HexGrid.parts/GridPolicy_Base.auto.inl"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.parts/SquareGridPolicyX_OptionalWrapX.auto.inl"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Coordinates.inl"
 
 #include <algorithm>
@@ -395,9 +397,6 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
     return nDesiredContinents;
 }
 
-} // namespace GameCore::Map::Region
-
-namespace GameCore::Map::Region {
 Builder::~Builder() = default;
 }
 
@@ -528,6 +527,44 @@ uint RegionSplitter::MarkPassableAreaTiles_Padded(
 
 } // namespace GameCore::Map::Region
 
-namespace GameCore::Map {
+namespace GameCore::Map::Region {
 
-} // namespace GameCore::Map
+// Linux XP2 RVA 0x2d04d80
+void Builder::Calculate() {
+    m_regionAnalyzer.AnalyzeWholeMap();
+    const int plotCount = m_map->GetPlotCount();
+    for (const auto & line : m_regionAnalyzer.GetChokePointLines()) {
+        auto * chokepoint = m_map->EditRegions().AddChokepoint();
+        chokepoint->Initialize(chokepoint->GetID(), line.EndPointA, line.EndPointB);
+    }
+
+    const bool wasWrapX = m_regionFinder->IsWrapX();
+    const bool wasWrapY = m_regionFinder->IsWrapY();
+    m_regionFinder->SetWrap(false, false);
+    m_regionFinder->SetValidDelegate(fastdelegate::MakeDelegate(this, &Builder::RegionValid));
+    m_regionFinder->SetNotifyListDelegate(fastdelegate::MakeDelegate(this, &Builder::JoinRegion));
+
+    for (int i = 0; i < plotCount; ++i) {
+        auto * plot = m_map->EditPlotUnchecked(i);
+        if (!plot || plot->GetRegion() || plot->IsImpassable() || plot->IsWater()) continue;
+
+        auto * region = m_map->EditRegions().Add();
+        region->Initialize(region->GetID());
+        plot->m_pkRegion = region;
+        m_buildRegion = region;
+        m_regionFinder->GeneratePath(plot->GetX(), plot->GetY(), -1, -1, 0, false);
+    }
+
+    auto & allRegions = m_map->EditRegions();
+    for (const auto & chokepoint : m_map->EditRegions().GetChokepoints()) {
+        if (chokepoint.NumRegions() == 1) {
+            for (auto & region : allRegions)
+                region.BreakLinkTo(chokepoint.GetID());
+        } else {
+            (void)chokepoint.NumRegions();
+        }
+    }
+    m_regionFinder->SetWrap(wasWrapX, wasWrapY);
+}
+
+} // namespace GameCore::Map::Region

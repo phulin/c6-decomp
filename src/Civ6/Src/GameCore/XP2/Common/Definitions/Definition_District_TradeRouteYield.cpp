@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_TradeRouteYield.parts/District_TradeRouteYieldCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -68,6 +67,41 @@ void ResolveReferences_District_TradeRouteYieldDistrictReference(::Database::IDa
 // Linux XP2 RVA 0x21f5bd0
 void ResolveReferences_District_TradeRouteYieldYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_TradeRouteYieldCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     District_TradeRouteYieldYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_TradeRouteYield.parts/District_TradeRouteYield.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f5a70
+void District_TradeRouteYield::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5a90
+void District_TradeRouteYield::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5ba0
+const char * District_TradeRouteYieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_TradeRouteYields";
+}
+
+// Linux XP2 RVA 0x21f5bb0
+const char * District_TradeRouteYieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, YieldChangeAsDomesticDestination, YieldChangeAsInternationalDestination,"
+           " YieldChangeAsOrigin, YieldType FROM District_TradeRouteYields ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

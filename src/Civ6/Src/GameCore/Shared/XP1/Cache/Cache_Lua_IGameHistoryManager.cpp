@@ -21,7 +21,6 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/Buffer.inl"
 #include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGameHistoryManager.inl"
 
 namespace GameCore::Cache::Lua {
@@ -51,20 +50,12 @@ void IGameHistoryManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "WritePrideMomentInfo");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27901f0
 int32 IGameHistoryManager::lGetMomentData(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     ExposeMomentData(L, instance->GetMoment(lua_tointeger(L, 2))).Push();
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2790270
 int32 IGameHistoryManager::lGetAllMomentsData(lua_State * L) {
@@ -91,10 +82,6 @@ int32 IGameHistoryManager::lGetAllMomentsData(lua_State * L) {
     create.Push();
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2790450
 int32 IGameHistoryManager::lHasPrideMoments(lua_State * L) {
@@ -147,3 +134,10 @@ namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27900c0
+void IGameHistoryManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

@@ -78,10 +78,6 @@ void IGovernor::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetNeutralizedTurns");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2797230
 int32 IGovernor::lGetAssignedCity(lua_State * L) {
     GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetAssignedCity());
@@ -96,14 +92,13 @@ int32 IGovernor::lHasPromotion(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27971f0
 int32 IGovernor::lGetComponentID(lua_State * L) {
     ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
     return 1;
 }
+
+// Linux XP2 RVA 0x2796f90
+void IGovernor::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

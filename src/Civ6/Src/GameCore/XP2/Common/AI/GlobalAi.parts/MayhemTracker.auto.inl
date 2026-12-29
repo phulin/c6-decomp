@@ -103,45 +103,13 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-namespace GameCore::AI {
-inline void MayhemTracker::Reset(GameCore::AI::GlobalAi &) {
-    m_currentMayhem = 0.0f;
-    Context::Globals::GetLogging()->SetLogFileName(
-        AI_MAYHEM_TRACKER, L"AI_MayhemTracker.csv", 0,
-        "Game Turn, Event, Attacker, Unit, Defender, Unit, Mayhem, Current Total");
-    auto* logging = Context::Globals::GetLogging();
-    logging->SetTypeEnabled(AI_MAYHEM_TRACKER, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
-}
-}
+
 inline float GameCore::AI::MayhemTracker::GetMayhem() const {
     return m_currentMayhem;
 }
-namespace GameCore::AI {
-inline MayhemTracker::MayhemTracker()
-    : m_currentMayhem(0.0f) {}
-}
-namespace GameCore::AI {
-}
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-namespace GameCore::AI {
-inline void MayhemTracker::LogPeace(const Player::Instance* team1, const Player::Instance* team2) {
-    const float mayhem = Context::Globals::GetParameters()->MAYHEM_PEACE();
-    if (team1->IsBarbarian() || team2->IsBarbarian()) return;
-    m_currentMayhem += mayhem;
 
-    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
-                     "Make peace", team1->GetID(), "", team2->GetID(), "", mayhem, m_currentMayhem);
-}
-}
-namespace GameCore::AI {
-inline AutoVariableString MayhemTracker::toString() const {
-    AutoVariableString text;
-    text.reserve(0x10);
-    text.sprintf("Mayhem: %d", m_currentMayhem);
-    return text;
-}
-}
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 namespace GameCore::AI {
 inline void MayhemTracker::LogCombatEvent(const Unit::Instance* attacker, const Unit::Instance* defender) {
     float mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT();

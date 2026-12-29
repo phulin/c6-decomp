@@ -44,9 +44,7 @@ inline const char * IUnitArchaeology::GetTypeName() { return "CacheUnitArchaeolo
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
-namespace GameCore::Cache::Lua {
-inline void IUnitArchaeology::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IUnitArchaeology::lGetArtifactIndex(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Archaeology::GetArtifactIndex);

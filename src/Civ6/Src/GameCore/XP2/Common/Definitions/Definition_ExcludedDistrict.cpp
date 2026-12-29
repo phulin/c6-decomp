@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedDistrict.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedDistrict.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -41,6 +40,34 @@ GameCore::Definition::ExcludedDistrict * ExcludedDistrictCollectionBuilder::Buil
 // Linux XP2 RVA 0x21f8500
 void ResolveReferences_ExcludedDistrictTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ExcludedDistrictCollection & rows, const GameCore::Definition::TraitCollection & targets) {
     ExcludedDistrictTraitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f8400
+void ExcludedDistrict::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f8420
+void ExcludedDistrict::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f84e0
+const char * ExcludedDistrictCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedDistricts";
+}
+
+// Linux XP2 RVA 0x21f84f0
+const char * ExcludedDistrictCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, TraitType FROM ExcludedDistricts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

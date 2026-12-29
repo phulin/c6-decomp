@@ -29,42 +29,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-namespace GameCore::Cache::Congress {
-inline const Manager& Manager::Get() {
-    return *static_cast<const Manager*>(GameCore::Cache::Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::Cache::Congress {
-inline void Manager::Uninitialize() {}
-}
-namespace GameCore::Cache::Congress {
-inline void Manager::Reset() {}
-}
-namespace GameCore::Cache::Congress {
-inline void Manager::InitializeCache(bool) {}
-}
-namespace GameCore::Cache::Congress {
-inline void Manager::Fill(Values&, bool) {}
-}
-namespace GameCore::Cache::Congress {
-inline void Manager::Check(const Values&) {
-    Values scratch;
-}
-}
-namespace GameCore::Cache::Congress {
-inline const Manager::Values& Manager::GetCacheValues() const { return m_kValues; }
-}
-namespace GameCore::Cache::Congress {
-inline ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0>> Manager::GetPossibleResolutionTargets(
-    GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const {
-    ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0>> targets;
-    GameCore::Congress::Manager::Get().GetPossibleResolutionTargets(ePlayer, eRes, targets);
-    return targets;
-}
-}
-namespace GameCore::Cache::Congress {
-inline Manager::Manager() {}
-}
+
 namespace GameCore::Cache::Congress {
 inline Manager::~Manager() {}
 }

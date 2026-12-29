@@ -48,3 +48,41 @@ void ResolveReferences_TerrainClassTerrains(::Database::IDatabaseConnection1 * d
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.parts/TerrainClass.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219e90
+void TerrainClass::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+        m_NameHash = GameCore::Utilities::MakeHash(name);
+    } else {
+        m_Name.Empty();
+        m_NameHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2219ed0
+void TerrainClass::SetTerrainClassType(const char * terrainClassType) {
+    if (terrainClassType) {
+        m_TerrainClassType = terrainClassType;
+        m_TerrainClassTypeHash = GameCore::Utilities::MakeHash(terrainClassType);
+    } else {
+        m_TerrainClassType.Empty();
+        m_TerrainClassTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2219fc0
+const char * TerrainClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TerrainClasses";
+}
+
+// Linux XP2 RVA 0x2219fd0
+const char * TerrainClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, TerrainClassType FROM TerrainClasses ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

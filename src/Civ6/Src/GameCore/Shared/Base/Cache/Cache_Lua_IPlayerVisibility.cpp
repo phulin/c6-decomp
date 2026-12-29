@@ -28,10 +28,6 @@ void IPlayerVisibility::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetLayerValue");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27aa020
 int IPlayerVisibility::pRegister(lua_State * L) {
     if (GameCore::Player::Manager::GetInstance().GetPlayerToID()) {
@@ -129,3 +125,10 @@ int32 IPlayerVisibility::lGetLayerValue(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27aa470
+void IPlayerVisibility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

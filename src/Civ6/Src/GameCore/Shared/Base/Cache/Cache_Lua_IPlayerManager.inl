@@ -6,11 +6,7 @@ inline const char * IPlayerManager::GetInstanceName() { return "PlayerManager"; 
 }
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-namespace GameCore::Cache::Lua {
-inline Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
-    return &Player::Manager::GetInstance();
-}
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerManager::lGetAliveBarbariansCount(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Manager::GetAliveBarbariansCount);

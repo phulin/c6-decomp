@@ -77,7 +77,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -269,21 +269,24 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.inl"
@@ -333,10 +336,6 @@ uint GameCore::Trade::Movement::GetMaxPathFinders() const {
 namespace GameCore::Trade {
 
 Movement Movement::ms_kInstance;
-
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2c0f450
 void Movement::Initialize(GameCore::Map::Instance * pkParent) {
@@ -682,10 +681,6 @@ void Movement::MoveTo(GameCore::Formation::Instance * pkFormation, const GameCor
     }
 }
 
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
-
 // Linux XP2 RVA 0x2c101e0
 void Movement::Uninitialize() {
     m_kPathFinders.clear();
@@ -779,6 +774,38 @@ int Movement::PathAdd(Pathfinder::WorkingNode * pkParent, Pathfinder::WorkingNod
     CalculateMovementPoints(pkParent, pkNode, pointer, pkFinder);
     pkNode->m_xData1 = cache->m_xLastMovementRange;
     return 1;
+}
+
+// Linux XP2 RVA 0x2c0f900
+int Movement::PathDestValid(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
+    return 1;
+}
+
+} // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2c100d0
+void GameCore::Trade::Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2c101d0
+void Movement::SetMaxPathFinders(uint uiMaxPathFinders) {
+    m_uiMaxPathFinders = std::max(1u, uiMaxPathFinders);
+}
+
+// Linux XP2 RVA 0x2c106c0
+bool Movement::GeneratePath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
+    pkPathFinder->m_ePlayer = ePlayer;
+    bool result = false;
+    if (pkPathFinder) result = pkPathFinder->GeneratePath(kFromLocation.x, kFromLocation.y,
+                                                          kToLocation.x, kToLocation.y, uiModifiers, false);
+    if (pkPath) Pathfinder::Instance::CopyPath(pkPathFinder->GetLastNode(), *pkPath);
+    return result;
+}
+
+// Linux XP2 RVA 0x2c10730
+int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, FixedPoint cost) {
+    return 100 * m_pkParent->GetPlotDistance(iFromX, iFromY, iToX, iToY);
 }
 
 } // namespace GameCore::Trade

@@ -46,29 +46,7 @@ inline const char * Leader::GetOperationList() const {
 namespace GameCore::Definition {
 inline const GameCore::Definition::Leader * Leader::GetInheritLeaderReference() const { return m_InheritLeaderReference; }
 }
-namespace GameCore::Definition {
-inline void Leader::SetLeaderType(const char * leaderType) {
-    if (leaderType) {
-        m_LeaderType = leaderType;
-        m_LeaderTypeHash = GameCore::Utilities::MakeHash(leaderType);
-    } else {
-        m_LeaderType.Empty();
-        m_LeaderTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Leader::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Leader::SetSex(const char * sex) {
-    if (sex) m_Sex = sex;
-    else m_Sex.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Leader::SetInheritLeaderReference(const GameCore::Definition::Leader * inheritLeaderReference) { m_InheritLeaderReference = inheritLeaderReference; }
 }

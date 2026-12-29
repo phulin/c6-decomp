@@ -18,31 +18,3 @@ inline ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const
     return m_Members.end();
 }
 }
-namespace GameCore::Emergency {
-inline bool Instance::HasPlayerExamined(PlayerTypes playerID) const {
-    if (eTarget == playerID) return m_InviteesLooked[m_InviteesLooked.size() - 1];
-    unsigned i = 0;
-    for (auto member : m_Members) {
-        if (member == playerID) return m_InviteesLooked[i];
-        ++i;
-    }
-    return true;
-}
-}
-namespace GameCore::Emergency {
-inline void Instance::SetPlayerExamined(PlayerTypes playerID, bool bNewValue) {
-    if (m_InviteesLooked.size() != m_Members.size() + 1) return;
-    if (eTarget == playerID) {
-        m_InviteesLooked[m_InviteesLooked.size() - 1] = bNewValue;
-        return;
-    }
-    unsigned i = 0;
-    for (auto member : m_Members) {
-        if (member == playerID) {
-            m_InviteesLooked[i] = bNewValue;
-            return;
-        }
-        ++i;
-    }
-}
-}

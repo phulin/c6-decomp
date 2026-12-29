@@ -12,15 +12,7 @@ inline int32 GameCore::Definition::ObsoletePolicy::GetDatabaseRowId() const noex
 inline void GameCore::Definition::ObsoletePolicy::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void ObsoletePolicy::SetPolicyType(const char * policyType) {
-    if (policyType) {
-        m_PolicyType = policyType;
-    } else {
-        m_PolicyType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ObsoletePolicy::SetObsoletePolicyReference(const GameCore::Definition::Policy * obsoletePolicyReference) { m_ObsoletePolicyReference = obsoletePolicyReference; }
 }
@@ -47,6 +39,4 @@ inline const char * ObsoletePolicy::GetRequiresAvailableGreatPersonClass() const
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * ObsoletePolicy::GetRequiresAvailableGreatPersonClassReference() const { return m_RequiresAvailableGreatPersonClassReference; }
-}
-namespace GameCore::Definition {
 }

@@ -4,7 +4,7 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/Buffer.inl"
 #include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.auto.inl"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/Lua/Lua_Types.h"

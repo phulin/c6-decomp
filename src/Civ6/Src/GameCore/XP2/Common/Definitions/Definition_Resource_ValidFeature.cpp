@@ -129,3 +129,31 @@ GameCore::Definition::Resource_ValidFeature * Resource_ValidFeatureCollectionBui
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_ValidFeature.parts/Resource_ValidFeature.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216620
+void Resource_ValidFeature::SetFeatureType(const char * featureType) {
+    if (featureType) m_FeatureType = featureType;
+    else m_FeatureType.Empty();
+}
+
+// Linux XP2 RVA 0x2216640
+void Resource_ValidFeature::SetResourceType(const char * resourceType) {
+    if (resourceType) m_ResourceType = resourceType;
+    else m_ResourceType.Empty();
+}
+
+// Linux XP2 RVA 0x2216700
+const char * Resource_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_ValidFeatures";
+}
+
+// Linux XP2 RVA 0x2216710
+const char * Resource_ValidFeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, ResourceType FROM Resource_ValidFeatures ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

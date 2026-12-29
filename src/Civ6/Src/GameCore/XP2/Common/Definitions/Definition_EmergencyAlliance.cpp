@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.parts/EmergencyRewardTiers.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.parts/EmergencyReward.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAllianceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -158,6 +157,85 @@ void ResolveReferences_EmergencyAllianceGoalTextBlock(::Database::IDatabaseConne
 // Linux XP2 RVA 0x21f6260
 void ResolveReferences_EmergencyAllianceRewards(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & rows, const GameCore::Definition::EmergencyRewardCollection & targets) {
     EmergencyAllianceRewardsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAlliance.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f5d50
+void EmergencyAlliance::SetEmergencyText(const char * emergencyText) {
+    if (emergencyText) {
+        m_EmergencyText = emergencyText;
+        m_EmergencyTextHash = GameCore::Utilities::MakeHash(emergencyText);
+    } else {
+        m_EmergencyText.Empty();
+        m_EmergencyTextHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f5d90
+void EmergencyAlliance::SetEmergencyType(const char * emergencyType) {
+    if (emergencyType) {
+        m_EmergencyType = emergencyType;
+        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
+    } else {
+        m_EmergencyType.Empty();
+        m_EmergencyTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f5dd0
+void EmergencyAlliance::SetGoalText(const char * goalText) {
+    if (goalText) {
+        m_GoalText = goalText;
+        m_GoalTextHash = GameCore::Utilities::MakeHash(goalText);
+    } else {
+        m_GoalText.Empty();
+        m_GoalTextHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f5e10
+void EmergencyAlliance::SetGoalTrigger(const char * goalTrigger) {
+    if (goalTrigger) {
+        m_GoalTrigger = goalTrigger;
+        m_GoalTriggerHash = GameCore::Utilities::MakeHash(goalTrigger);
+    } else {
+        m_GoalTrigger.Empty();
+        m_GoalTriggerHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f5eb0
+void EmergencyAlliance::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21f5f30
+void EmergencyAlliance::SetTrigger(const char * trigger) {
+    if (trigger) {
+        m_Trigger = trigger;
+        m_TriggerHash = GameCore::Utilities::MakeHash(trigger);
+    } else {
+        m_Trigger.Empty();
+        m_TriggerHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f6210
+const char * EmergencyAllianceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyAlliances";
+}
+
+// Linux XP2 RVA 0x21f6220
+const char * EmergencyAllianceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Duration, EmergencyText, EmergencyType, GoalText, GoalTrigger, InformTarget, "
+           "KillFriendship, LockoutTime, MemberRequirementSet, Name, OpenBorders, RemovesWarState, ShareVis, "
+           "TargetRequirementSet, Trigger, WarOnTarget FROM EmergencyAlliances ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

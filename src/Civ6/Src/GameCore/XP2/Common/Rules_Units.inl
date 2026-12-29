@@ -20,12 +20,7 @@
 #include "Civ6/Src/GameCore/XP2/Target/Target_Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-inline void GameCore::Rules::Units::Instance::InitializePostLoad() {
-}
+
 namespace GameCore::Rules::Units {
 inline uint Instance::GetID() const { return 0xe11b4906; }
 }
-namespace GameCore::Rules::Units {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
-}
-inline void GameCore::Rules::Units::Instance::Write(::Serialization::OStream &) {}

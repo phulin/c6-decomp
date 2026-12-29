@@ -82,3 +82,32 @@ GameCore::Definition::TurnSegment * TurnSegmentCollectionBuilder::BuildDefinitio
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnSegment.parts/TurnSegment.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221aa90
+void TurnSegment::SetTurnSegmentType(const char * turnSegmentType) {
+    if (turnSegmentType) {
+        m_TurnSegmentType = turnSegmentType;
+        m_TurnSegmentTypeHash = GameCore::Utilities::MakeHash(turnSegmentType);
+    } else {
+        m_TurnSegmentType.Empty();
+        m_TurnSegmentTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221ac80
+const char * TurnSegmentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TurnSegments";
+}
+
+// Linux XP2 RVA 0x221ac90
+const char * TurnSegmentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowStrategicCommands, AllowTacticalCommands, AllowTurnUnready, Name, Sound, "
+           "TimeLimit_Base, TimeLimit_PerCity, TimeLimit_PerUnit, TurnSegmentType FROM TurnSegments ORDER BY "
+           "rowid";
+}
+
+} // namespace GameCore::Definition

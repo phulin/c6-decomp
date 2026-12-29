@@ -91,10 +91,6 @@ void ITradeManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetTradeRoutePath");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27ab7f0
 int32 ITradeManager::lCanStartRoute(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -128,10 +124,6 @@ int32 ITradeManager::lIsRouteAllowed(lua_State * L) {
 #endif
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27ac250
 int32 ITradeManager::lGetTradeRoutePath(lua_State * L) {
@@ -269,3 +261,10 @@ int32 ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27ab3b0
+void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

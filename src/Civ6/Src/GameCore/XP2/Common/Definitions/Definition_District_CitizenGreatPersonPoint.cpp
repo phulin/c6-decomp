@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenGreatPersonPoint.parts/District_CitizenGreatPersonPointCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -66,6 +65,41 @@ void ResolveReferences_District_CitizenGreatPersonPointDistrictReference(::Datab
 // Linux XP2 RVA 0x21f57c0
 void ResolveReferences_District_CitizenGreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_CitizenGreatPersonPointCollection & rows, const GameCore::Definition::GreatPersonClassCollection & targets) {
     District_CitizenGreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenGreatPersonPoint.parts/District_CitizenGreatPersonPoint.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f5690
+void District_CitizenGreatPersonPoint::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f56b0
+void District_CitizenGreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f5790
+const char * District_CitizenGreatPersonPointCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_CitizenGreatPersonPoints";
+}
+
+// Linux XP2 RVA 0x21f57a0
+const char * District_CitizenGreatPersonPointCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, GreatPersonClassType, PointsPerTurn FROM "
+           "District_CitizenGreatPersonPoints ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

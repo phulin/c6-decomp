@@ -31,35 +31,7 @@ inline int32 GameCore::Definition::UnitPromotion::GetDatabaseRowId() const noexc
 namespace GameCore::Definition {
 inline const char * UnitPromotion::GetUnitPromotionType() const { return m_UnitPromotionType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void UnitPromotion::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitPromotion::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitPromotion::SetUnitPromotionType(const char * unitPromotionType) {
-    if (unitPromotionType) {
-        m_UnitPromotionType = unitPromotionType;
-        m_UnitPromotionTypeHash = GameCore::Utilities::MakeHash(unitPromotionType);
-    } else {
-        m_UnitPromotionType.Empty();
-        m_UnitPromotionTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitPromotion::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -78,8 +50,6 @@ inline const char * UnitPromotion::GetName() const {
 }
 namespace GameCore::Definition {
 inline const char * UnitPromotion::GetPromotionClass() const { return m_PromotionClass.IsValid() ? m_PromotionClass.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void UnitPromotion::SetPrereqUnitPromotionCollection(UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection) {

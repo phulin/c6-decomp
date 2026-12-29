@@ -3,9 +3,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityGrowth.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-namespace GameCore::Lua {
-inline void ICityGrowth::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 ICityGrowth::lGetAmenities(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::City::Growth::GetAmenities);

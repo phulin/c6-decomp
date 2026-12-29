@@ -96,17 +96,7 @@ inline uint32 GameCore::Definition::Building_TourismBomb_XP2::GetTypeHash() cons
 inline int32 GameCore::Definition::Building_TourismBomb_XP2::GetTourismBombValue() const {
     return m_TourismBombValue;
 }
-namespace GameCore::Definition {
-inline void Building_TourismBomb_XP2::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
-    } else {
-        m_BuildingType.Empty();
-        m_BuildingTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Building_TourismBomb_XP2::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
 }
@@ -114,6 +104,4 @@ namespace GameCore::Definition {
 inline void Building_TourismBomb_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

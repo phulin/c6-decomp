@@ -6,7 +6,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource_XP1.parts/DiplomaticVisibilitySource_XP1.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource_XP1.parts/DiplomaticVisibilitySource_XP1.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource_XP1.parts/DiplomaticVisibilitySource_XP1CollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -60,6 +59,28 @@ GameCore::Definition::DiplomaticVisibilitySource_XP1 * DiplomaticVisibilitySourc
 // Linux XP2 RVA 0x21f45a0
 void ResolveReferences_DiplomaticVisibilitySource_XP1TradePostTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySource_XP1Collection & rows, const GameCore::Definition::TraitCollection & targets) {
     DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f4480
+void DiplomaticVisibilitySource_XP1::SetVisibilitySourceType(const char * visibilitySourceType) {
+    if (visibilitySourceType) {
+        m_VisibilitySourceType = visibilitySourceType;
+        m_VisibilitySourceTypeHash = GameCore::Utilities::MakeHash(visibilitySourceType);
+    } else {
+        m_VisibilitySourceType.Empty();
+        m_VisibilitySourceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f4580
+const char * DiplomaticVisibilitySource_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticVisibilitySources_XP1";
+}
+
+// Linux XP2 RVA 0x21f4590
+const char * DiplomaticVisibilitySource_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TradePostTrait, VisibilitySourceType FROM DiplomaticVisibilitySources_XP1 ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

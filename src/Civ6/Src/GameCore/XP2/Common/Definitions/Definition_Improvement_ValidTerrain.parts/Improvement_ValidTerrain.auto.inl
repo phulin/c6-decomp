@@ -20,18 +20,7 @@ inline uint32 GameCore::Definition::Improvement_ValidTerrain::GetCollectionIndex
 namespace GameCore::Definition {
 inline const GameCore::Definition::Improvement * Improvement_ValidTerrain::GetImprovementReference() const { return m_ImprovementReference; }
 }
-namespace GameCore::Definition {
-inline void Improvement_ValidTerrain::SetImprovementType(const char * improvementType) {
-    if (improvementType) m_ImprovementType = improvementType;
-    else m_ImprovementType.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_ValidTerrain::SetTerrainType(const char * terrainType) {
-    if (terrainType) m_TerrainType = terrainType;
-    else m_TerrainType.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_ValidTerrain::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 }
@@ -64,6 +53,4 @@ inline const char * Improvement_ValidTerrain::GetPrereqCivic() const { return m_
 }
 namespace GameCore::Definition {
 inline const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

@@ -89,26 +89,7 @@ inline void GameCore::Definition::MinorCivBonus::SetCollectionIndex(uint32 index
 inline uint32 GameCore::Definition::MinorCivBonus::GetMinorCivBonusTypeHash() const {
     return m_MinorCivBonusTypeHash;
 }
-namespace GameCore::Definition {
-inline void MinorCivBonus::SetMinorCivBonusType(const char * minorCivBonusType) {
-    if (minorCivBonusType) {
-        m_MinorCivBonusType = minorCivBonusType;
-        m_MinorCivBonusTypeHash = GameCore::Utilities::MakeHash(minorCivBonusType);
-    } else {
-        m_MinorCivBonusType.Empty();
-        m_MinorCivBonusTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void MinorCivBonus::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void MinorCivBonus::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -124,6 +105,4 @@ inline const char * MinorCivBonus::GetName() const {
 }
 namespace GameCore::Definition {
 inline const char * MinorCivBonus::GetMinorCivBonusType() const { return m_MinorCivBonusType.c_str(); }
-}
-namespace GameCore::Definition {
 }

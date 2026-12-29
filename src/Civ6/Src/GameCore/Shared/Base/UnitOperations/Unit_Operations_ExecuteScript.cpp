@@ -103,7 +103,7 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -249,6 +249,18 @@ bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
     out << uiModifiers;
     kParameters.Serialize(out, Data::VariantSerializationOptions::SaveKeyNames);
     return true;
+}
+
+// Linux XP2 RVA 0x2d9d0f0
+ExecuteScript * ExecuteScript::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ExecuteScript.cpp"),
+        30, 51, 0) ExecuteScript();
+}
+
+// Linux XP2 RVA 0x2d9d210
+ExecuteScript::ExecuteScript() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations

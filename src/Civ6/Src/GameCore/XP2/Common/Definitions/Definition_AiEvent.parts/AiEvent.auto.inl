@@ -18,17 +18,7 @@ inline uint32 GameCore::Definition::AiEvent::GetTypeHash() const {
 inline int32 GameCore::Definition::AiEvent::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
-namespace GameCore::Definition {
-inline void AiEvent::SetEventType(const char * eventType) {
-    if (eventType) {
-        m_EventType = eventType;
-        m_EventTypeHash = GameCore::Utilities::MakeHash(eventType);
-    } else {
-        m_EventType.Empty();
-        m_EventTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void AiEvent::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -43,6 +33,4 @@ namespace GameCore::Definition {
 inline const char * AiEvent::GetEventType() const {
     return m_EventType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

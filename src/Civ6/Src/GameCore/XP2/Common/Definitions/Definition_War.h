@@ -100,17 +100,7 @@ inline uint32 GameCore::Definition::War::GetTypeHash() const {
 inline uint32 GameCore::Definition::War::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void War::SetWarType(const char * warType) {
-    if (warType) {
-        m_WarType = warType;
-        m_WarTypeHash = GameCore::Utilities::MakeHash(warType);
-    } else {
-        m_WarType.Empty();
-        m_WarTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void War::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -120,6 +110,4 @@ namespace GameCore::Definition {
 inline const char * War::GetTypeName() const {
     return m_WarType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

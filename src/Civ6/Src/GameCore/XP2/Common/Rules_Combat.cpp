@@ -97,7 +97,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.inl"
@@ -335,7 +335,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
@@ -354,12 +358,11 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -410,14 +413,16 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/CombatProposals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.parts/IAllianceInterface.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.parts/IPlayerInterface.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/ProposedCombat.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Combat_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Combat_Shared.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Rules::Combat {
 
@@ -431,10 +436,6 @@ bool Instance::IsKindOf(uint type) const {
 bool Instance::IsFinalKindOf(uint type) const {
     return type == 0x8256dbe1;
 }
-
-} // namespace GameCore::Rules::Combat
-
-namespace GameCore::Rules::Combat {
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -462,10 +463,6 @@ void Instance::Uninitialize() {
     delete ms_pkInstance;
     ms_pkInstance = nullptr;
 }
-
-} // namespace GameCore::Rules::Combat
-
-namespace GameCore::Rules::Combat {
 
 // Linux XP2 RVA 0x2be20e0
 Instance::DamageParameters::DamageParameters()
@@ -3163,6 +3160,117 @@ bool TestAdjacentEnemyUnits(const GameCore::District::Instance* pkDistrict,
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2bd88e0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2bd8920
+void Instance::Write(::Serialization::OStream &) {}
+
+} // namespace GameCore::Rules::Combat
+
+// Linux XP2 RVA 0x2bd8940
+void GameCore::Rules::Combat::Instance::InitializePostLoad() {}
+
+namespace GameCore::Rules::Combat {
+
+// Linux XP2 RVA 0x2bdbbd0
+FixedPoint Instance::GetDiplomaticCombatBonus(
+    const Unit::Instance* pkCombatUnit,
+    CombatTypes eCombatType,
+    bool bAttacker,
+    ::GameCore::Combat::Results* pkResults) {
+    FixedPoint xReturnValue(0);
+    if (pkCombatUnit) {
+        const PlayerTypes eOwner = pkCombatUnit->GetOwner();
+        if (eOwner != PlayerTypes::NO_PLAYER) {
+            Player::Instance& kPlayer = Context::Globals::EditPlayer(eOwner);
+            Player::Diplomacy& kDiplomacy = kPlayer.EditDiplomacy();
+            xReturnValue = kDiplomacy.GetCurrentDiplomaticCombatModifier(
+                eCombatType == CombatTypes::COMBAT_RELIGIOUS);
+            if (xReturnValue != FixedPoint(0) && pkResults) {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_COMBAT_PREVIEW_ESPIONAGE_BONUS");
+                szString << xReturnValue.AsInt();
+                if (bAttacker) {
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                        ::GameCore::Combat::Member::MODIFIER, szString);
+                } else {
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                        ::GameCore::Combat::Member::MODIFIER, szString);
+                }
+            }
+        }
+    }
+    return xReturnValue;
+}
+
+// Linux XP2 RVA 0x2bdd140
+FixedPoint Instance::GetDistrictStrengthReductionForDamage(
+    int iPercentDamaged, int iStrengthReductionModifier, ::GameCore::Combat::Results* pkResults) {
+    return GetStrengthReductionForDamage(
+        iPercentDamaged, iStrengthReductionModifier,
+        Context::Globals::GetParameters()->COMBAT_WOUNDED_DISTRICT_DAMAGE_MULTIPLIER(), pkResults);
+}
+
+// Linux XP2 RVA 0x2bde0b0
+FixedPoint Instance::GetMiscellaneousAttackBonus(
+    const Unit::Instance* pkUnit, PlayerTypes, ::GameCore::Combat::Results* pkResults) {
+    FixedPoint xReturnValue(0);
+    const int iPerLuxuryAttackModifier =
+        pkUnit->GetCombatModifiers().GetPerLuxuryAttackModifier();
+    if (iPerLuxuryAttackModifier > 0) {
+        const int iOwnedLuxuryCount = Context::Globals::GetPlayer(pkUnit->GetOwner())
+            .GetResources().GetNumOwnedLuxuries();
+        xReturnValue = pkUnit->GetCombatModifiers().GetPerLuxuryAttackModifier() *
+            iOwnedLuxuryCount;
+        if (pkResults) {
+            Localization::String szString = Localization::Lookup(
+                "LOC_COMBAT_PREVIEW_LUXURY_ATTACK_BONUS_DESC");
+            szString << xReturnValue.AsInt();
+            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                                      ::GameCore::Combat::Member::ASSIST, szString);
+        }
+    }
+    return xReturnValue;
+}
+
+// Linux XP2 RVA 0x2bde1a0
+FixedPoint Instance::GetPopulationDefenseBoost(int iPopulation) {
+    FixedPoint xReturnValue(0);
+    int iPopulationPerStrengthBoost =
+        Context::Globals::GetParameters()->COMBAT_POPULATION_PER_STRENGTH();
+    if (iPopulationPerStrengthBoost != 0) {
+        xReturnValue = iPopulation;
+        xReturnValue = ::ceilf(
+            (xReturnValue / FixedPoint(iPopulationPerStrengthBoost)).AsFloat());
+    }
+    return xReturnValue;
+}
+
+// Linux XP2 RVA 0x2bde350
+FixedPoint Instance::GetGovernorAgainstDistrictCombatBonus(
+    const Unit::Instance* pkCombatant, CombatTypes, ::GameCore::Combat::Results* pkResults) {
+    if (pkCombatant->GetReligion().GetReligiousStrength() > 0) return FixedPoint(0);
+    if (!pkCombatant) return FixedPoint(0);
+    if (pkCombatant->GetCombatModifiers().GetCombatBonusAgainstDistrict() <= 0) {
+        return FixedPoint(0);
+    }
+    int iCombat = pkCombatant->GetCombatModifiers().GetCombatBonusAgainstDistrict();
+    Localization::String szString = Localization::Lookup(
+        "LOC_COMBAT_PREVIEW_CITY_GOVERNOR_ATTACK_DISTRICT_COMBAT_BONUS");
+    szString << iCombat;
+    if (pkResults) {
+        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                                  ::GameCore::Combat::Member::MODIFIER, szString);
+    }
+    return FixedPoint(iCombat);
+}
+
+// Linux XP2 RVA 0x2be0e50
+bool Instance::CanWMDStrikePlayer(PlayerTypes eAttackingPlayer, PlayerTypes eDefendingPlayer) {
+    return CanAttackPlayer(eAttackingPlayer, eDefendingPlayer, CombatTypes::NO_COMBAT);
 }
 
 } // namespace GameCore::Rules::Combat

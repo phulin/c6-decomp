@@ -49,4 +49,7 @@ void IGameDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetAlliesShareVisFlag");
 }
 
+// Linux XP2 RVA 0x2cb7940
+void IGameDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

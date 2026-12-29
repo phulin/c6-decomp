@@ -19,14 +19,3 @@ inline const int Manager::GetLastSpecialCongressTurn() const { return m_iLastSpe
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-namespace GameCore::Congress {
-inline Game::Instance* Manager::EditParent() { return static_cast<Game::Instance*>(m_pkParent); }
-}
-namespace GameCore::Congress {
-inline const Game::Instance* Manager::GetParent() const { return static_cast<const Game::Instance*>(m_pkParent); }
-}
-namespace GameCore::Congress {
-inline void Manager::FindResolutionOptions() {
-    for (auto& entry : m_Resolutions.edit()) entry.FindResolutionOptions();
-}
-}

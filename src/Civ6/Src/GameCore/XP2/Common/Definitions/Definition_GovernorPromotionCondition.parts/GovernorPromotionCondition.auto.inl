@@ -23,23 +23,7 @@ inline uint32 GameCore::Definition::GovernorPromotionCondition::GetTypeHash() co
 inline uint32 GameCore::Definition::GovernorPromotionCondition::GetGovernorPromotionTypeHash() const {
     return m_GovernorPromotionTypeHash;
 }
-namespace GameCore::Definition {
-inline void GovernorPromotionCondition::SetEarliestGameEra(const char * earliestGameEra) {
-    if (earliestGameEra) m_EarliestGameEra = earliestGameEra;
-    else m_EarliestGameEra.Clear();
-}
-}
-namespace GameCore::Definition {
-inline void GovernorPromotionCondition::SetGovernorPromotionType(const char * governorPromotionType) {
-    if (governorPromotionType) {
-        m_GovernorPromotionType = governorPromotionType;
-        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
-    } else {
-        m_GovernorPromotionType.Empty();
-        m_GovernorPromotionTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GovernorPromotionCondition::SetEarliestGameEraReference(const GameCore::Definition::Era * earliestGameEraReference) { m_EarliestGameEraReference = earliestGameEraReference; }
 }
@@ -50,6 +34,4 @@ inline void GovernorPromotionCondition::ResolveProperties(::Database::IDatabaseQ
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Era * GovernorPromotionCondition::GetEarliestGameEraReference() const { return m_EarliestGameEraReference; }
-}
-namespace GameCore::Definition {
 }

@@ -3,9 +3,7 @@
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_ICityCulturalIdentity.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
-namespace GameCore::Cache::Lua {
-inline void ICityCulturalIdentity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline const char * ICityCulturalIdentity::GetTypeName() { return "CacheCityCulturalIdentity"; }
 }

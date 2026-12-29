@@ -70,15 +70,14 @@ void IPlayerInfluence::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetMostTokensReceived");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cda6d0
 int32 IPlayerInfluence::lGiveFreeTokenToPlayer(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     instance->GiveFreeTokenToPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
     return 0;
 }
+
+// Linux XP2 RVA 0x2cda710
+void IPlayerInfluence::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

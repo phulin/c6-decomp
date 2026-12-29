@@ -47,28 +47,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-namespace GameCore::Rules::Players {
-inline void Instance::PlayerIntroduced(GameCore::PlayerTypes ePlayer, GameCore::PlayerIntroductionTypes eReason) {
-    if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
-        {
-            GameCore::Reporting::Event::Type event(0xa4b6c9d5, static_cast<uint>(eReason));
-            GameCore::Reporting::Value value(0xf06a2af2, static_cast<int32>(ePlayer));
-            GameCore::Reporting::Event::Send(event, value);
-        }
-        const GameCore::Player::Instance* player =
-            GameCore::Player::Manager::GetInstance().GetValidPlayer(ePlayer);
-        if (player) {
-            GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Dispatch(player, eReason);
-        }
-    }
-}
-}
-inline void GameCore::Rules::Players::Instance::InitializePostLoad() {
-}
-namespace GameCore::Rules::Players {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
-}
-inline void GameCore::Rules::Players::Instance::Write(::Serialization::OStream &) {}
+
 namespace GameCore::Rules::Players {
 inline uint Instance::GetID() const { return 0xe6f44243; }
 }

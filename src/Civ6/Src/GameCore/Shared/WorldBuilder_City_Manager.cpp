@@ -62,7 +62,10 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/DistrictID.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
@@ -243,10 +246,6 @@ bool CommandRemoveBuilding::Apply(GameCore::WorldBuilder::Command::ApplyTypes eT
 bool CommandRemoveBuilding::CanUndo() const {
     return IsValidPlayer();
 }
-
-} // namespace GameCore::WorldBuilder::City
-
-namespace GameCore::WorldBuilder::City {
 
 // Linux XP2 RVA 0x2d59470
 const char * CommandRemoveDistrict::GetName() const {
@@ -464,6 +463,15 @@ bool CommandCreateDistrict::Redo() {
 bool CommandCreateDistrict::Undo() {
     GameCore::Requirements::Results results{};
     return Apply(GameCore::WorldBuilder::Command::UNDO, results);
+}
+
+// Linux XP2 RVA 0x2d5a450
+Manager::ValueHandlerMap* Manager::GetValueHandlerMap(GameCore::Player::ComponentID::Type eComponentType) {
+    switch (static_cast<int>(eComponentType)) {
+    case 2: return &m_kCityValueHandlers;
+    case 3: return &m_kDistrictValueHandlers;
+    default: return nullptr;
+    }
 }
 
 } // namespace GameCore::WorldBuilder::City

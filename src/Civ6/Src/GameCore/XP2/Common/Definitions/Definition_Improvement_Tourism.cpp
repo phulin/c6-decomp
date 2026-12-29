@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.parts/Improvement_TourismCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -119,6 +118,45 @@ void ResolveReferences_Improvement_TourismPrereqCivicReference(::Database::IData
 // Linux XP2 RVA 0x2200530
 void ResolveReferences_Improvement_TourismPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_TourismCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
     Improvement_TourismPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.parts/Improvement_Tourism.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2200270
+void Improvement_Tourism::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2200370
+void Improvement_Tourism::SetTourismSource(const char * tourismSource) {
+    if (tourismSource) {
+        m_TourismSource = tourismSource;
+        m_TourismSourceHash = GameCore::Utilities::MakeHash(tourismSource);
+    } else {
+        m_TourismSource.Empty();
+        m_TourismSourceHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x22004f0
+const char * Improvement_TourismCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_Tourism";
+}
+
+// Linux XP2 RVA 0x2200500
+const char * Improvement_TourismCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, PrereqCivic, PrereqTech, ScalingFactor, TourismSource FROM "
+           "Improvement_Tourism ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -28,3 +28,28 @@ GameCore::Definition::Unit_RebellionTag * Unit_RebellionTagCollectionBuilder::Bu
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RebellionTag.parts/Unit_RebellionTag.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e5f0
+void Unit_RebellionTag::SetTag(const char * tag) {
+    if (tag) {
+        m_Tag = tag;
+    } else {
+        m_Tag.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221e710
+const char * Unit_RebellionTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_RebellionTags";
+}
+
+// Linux XP2 RVA 0x221e720
+const char * Unit_RebellionTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ForbiddenTag, NumCreated, RebellionLevel, Tag FROM Unit_RebellionTags ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

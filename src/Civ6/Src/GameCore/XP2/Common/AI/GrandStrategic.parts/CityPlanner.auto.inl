@@ -62,56 +62,22 @@ inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityPlanner:
     return m_districtPreferences;
 }
 }
-namespace GameCore::AI {
-inline CityPlanner::CityPlanner()
-    : m_player(nullptr) {}
-}
+
 namespace GameCore::AI {
 inline CityPlanner::~CityPlanner() {
     Uninitialize();
 }
 }
-namespace GameCore::AI {
-inline void CityPlanner::Uninitialize() {
-    m_settlePreferences.clear();
-}
-}
-namespace GameCore::AI {
-inline void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
-    const int previous = m_turnsSinceCityFounding;
-    m_turnsSinceCityFounding = int(unsigned(previous) + 1);
-    if (previous >= turnLimit) {
-        m_expansionScore = std::max(int(unsigned(m_expansionScore) - settlementDecrement), settlementDecrement);
-        m_turnsSinceCityFounding = 0;
-    }
-}
-}
+
 namespace GameCore::AI {
 inline void CityPlanner::SetBaseExpansionScore(int baseScore) {
     m_expansionScore = std::min(baseScore, m_expansionScore);
 }
 }
-namespace GameCore::AI {
-inline void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
-    m_expansionScore = m_player->GetCities().GetCount() * perCity + baseScore;
-    m_turnsSinceCityFounding = 0;
-}
-}
+
 namespace GameCore::AI {
 inline void CityPlanner::ChangeExpansionScore(int delta) {
     m_expansionScore = static_cast<int>(unsigned(m_expansionScore) + unsigned(delta));
 }
 }
 inline GameCore::AI::CityPlanner::CityEvaluation & GameCore::AI::CityPlanner::GetSettlePreferences() { return m_settlePreferences; }
-namespace GameCore::AI {
-inline void CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    auto& wondersHandler = Context::Globals::GetGame()->GetGlobalAi().GetWondersHandler();
-    auto& districtsHandler = Context::Globals::GetGame()->GetGlobalAi().GetDistrictsHandler();
-    auto& citySpecializationHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySpecializationHandler();
-    auto& citySiteHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySiteHandler();
-    wondersHandler.ExecuteAgendaQuery(m_wonderPreferences, agenda, m_player->GetHandicap());
-    districtsHandler.ExecuteAgendaQuery(m_districtPreferences, agenda, m_player->GetHandicap());
-    citySpecializationHandler.ExecuteAgendaQuery(m_defaultCitySpecializationOffsets, agenda, m_player->GetHandicap());
-    citySiteHandler.ExecuteAgendaQuery(m_settlePreferences, agenda, m_player->GetHandicap());
-}
-}

@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiBuildSpecialization.parts/AiBuildSpecialization.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiBuildSpecialization.parts/AiBuildSpecializationCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -82,6 +81,36 @@ void ResolveReferences_AiBuildSpecializationPriorityReference(::Database::IDatab
 // Linux XP2 RVA 0x21e8760
 void ResolveReferences_AiBuildSpecializationYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiBuildSpecializationCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     AiBuildSpecializationYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e8570
+void AiBuildSpecialization::SetPrioritizationYield(const char * prioritizationYield) {
+    if (prioritizationYield) {
+        m_PrioritizationYield = prioritizationYield;
+    } else {
+        m_PrioritizationYield.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e8590
+void AiBuildSpecialization::SetSpecializationType(const char * specializationType) {
+    if (specializationType) {
+        m_SpecializationType = specializationType;
+    } else {
+        m_SpecializationType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e8730
+const char * AiBuildSpecializationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiBuildSpecializations";
+}
+
+// Linux XP2 RVA 0x21e8740
+const char * AiBuildSpecializationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingYield, IncludeDefense, IncludeMilitaryUnits, IncludePopulation, "
+           "IncludeTradeUnits, PrioritizationYield, PriorityOffset, SpecializationType FROM "
+           "AiBuildSpecializations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

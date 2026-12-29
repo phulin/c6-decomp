@@ -93,33 +93,6 @@ inline int Instance::GetY() const {
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.inl"
-inline void GameCore::FreeCities::Instance::InitializeSignals() {
-}
-namespace GameCore::FreeCities {
-inline void Instance::Reset() {
-    m_living = false;
-    m_turnsSinceLastUnit = 0;
-    m_iUrbanDefenses = 0;
-    m_retaliationTarget = GameCore::PlayerTypes(-1);
-    m_player->GetBehaviorTreeManager().RemoveTree(m_retaliationBehaviorTree);
-    m_retaliationBehaviorTree = GameCore::IDType(-1);
-    m_buildableUnits.Reset(false);
-    m_buildableWalls.Reset(false);
-}
-}
-namespace GameCore::FreeCities {
-inline void Instance::Uninitialize() {
-    Reset();
-}
-}
-namespace GameCore::FreeCities {
-inline AutoVariableString Instance::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("Free City: %d, UrbanDefenses: %d", m_cityIndex, m_iUrbanDefenses);
-    return text;
-}
-}
 
 // Linux XP2 RVA 0x2167860
 inline const int GameCore::FreeCities::Instance::GetUrbanDefenses() const {

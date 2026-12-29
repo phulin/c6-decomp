@@ -26,7 +26,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.parts/StartPosInfo.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 
 // Linux XP2 RVA 0x2d5a810
@@ -126,6 +125,17 @@ GameCore::WorldBuilder::Command::Manager & Manager::GetInstance() {
 
 void Manager::Initialize() {
     return;
+}
+
+// Linux XP2 RVA 0x2d5d060
+void Manager::ClearRedo() {
+    m_kRedoList.clear();
+}
+
+// Linux XP2 RVA 0x2d5d070
+void Manager::ClearUndo() {
+    m_kUndoList.clear();
+    m_uiBlockReferenceCount = 0;
 }
 
 } // namespace GameCore::WorldBuilder::Command

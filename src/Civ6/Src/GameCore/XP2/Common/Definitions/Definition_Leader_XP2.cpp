@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader_XP2.inl"
 
 namespace GameCore::Definition {
 
@@ -31,6 +30,27 @@ GameCore::Definition::Leader_XP2 * Leader_XP2CollectionBuilder::BuildDefinition(
     }
     row->SetIsOceanStart(query->GetBool(3));
     return row;
+}
+
+// Linux XP2 RVA 0x22017b0
+void Leader_XP2::SetLeaderType(const char * leaderType) {
+    if (leaderType) {
+        m_LeaderType = leaderType;
+        m_LeaderTypeHash = GameCore::Utilities::MakeHash(leaderType);
+    } else {
+        m_LeaderType.Empty();
+        m_LeaderTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2201930
+const char * Leader_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Leaders_XP2";
+}
+
+// Linux XP2 RVA 0x2201940
+const char * Leader_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, LeaderType, MinorCivBonusType, OceanStart FROM Leaders_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

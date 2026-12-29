@@ -92,24 +92,7 @@ inline int32 GameCore::Definition::Map_GreatPersonClass::GetDatabaseRowId() cons
 inline void GameCore::Definition::Map_GreatPersonClass::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Map_GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) {
-        m_GreatPersonClassType = greatPersonClassType;
-    } else {
-        m_GreatPersonClassType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Map_GreatPersonClass::SetMapSizeType(const char * mapSizeType) {
-    if (mapSizeType) {
-        m_MapSizeType = mapSizeType;
-    } else {
-        m_MapSizeType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Map_GreatPersonClass::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
 }
@@ -121,8 +104,6 @@ inline void Map_GreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * Map_GreatPersonClass::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> Map_GreatPersonClass::GetMaxWorldInstances() const {

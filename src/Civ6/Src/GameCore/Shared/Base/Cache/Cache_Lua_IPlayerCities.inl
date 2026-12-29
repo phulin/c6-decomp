@@ -5,6 +5,3 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerCities::GetTypeName() { return "CachePlayerCities"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerCities::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}

@@ -311,4 +311,13 @@ GameCore::FixedPoint Manager::CalculateYieldFromIncomingRoutes(PlayerTypes origi
     return result;
 }
 
+// Linux XP2 RVA 0x27f9340
+void Manager::Initialize(const GameCore::Trade::Manager*, bool) {}
+
+// Linux XP2 RVA 0x27f9370
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x27f9380
+void Manager::Update(const GameCore::Trade::Manager*, bool, bool) {}
+
 } // namespace GameCore::Cache::Trade

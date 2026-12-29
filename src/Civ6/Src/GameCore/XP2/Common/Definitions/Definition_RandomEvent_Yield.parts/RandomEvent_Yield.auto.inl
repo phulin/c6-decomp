@@ -23,43 +23,9 @@ inline int32 GameCore::Definition::RandomEvent_Yield::GetDatabaseRowId() const n
 inline void GameCore::Definition::RandomEvent_Yield::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void RandomEvent_Yield::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
-    } else {
-        m_FeatureType.Empty();
-        m_FeatureTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Yield::SetRandomEventType(const char * randomEventType) {
-    if (randomEventType) {
-        m_RandomEventType = randomEventType;
-        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
-    } else {
-        m_RandomEventType.Empty();
-        m_RandomEventTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Yield::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
-    } else {
-        m_YieldType.Empty();
-        m_YieldTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {

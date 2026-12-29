@@ -14,4 +14,32 @@ GameCore::Definition::RandomAgendaEraTag * RandomAgendaEraTagCollectionBuilder::
     return row;
 }
 
+// Linux XP2 RVA 0x2207fb0
+void RandomAgendaEraTag::SetAgendaTag(const char * agendaTag) {
+    if (agendaTag) {
+        m_AgendaTag = agendaTag;
+    } else {
+        m_AgendaTag.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2207fd0
+void RandomAgendaEraTag::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+    } else {
+        m_EraType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2208090
+const char * RandomAgendaEraTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendaEraTags";
+}
+
+// Linux XP2 RVA 0x22080a0
+const char * RandomAgendaEraTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTag, EraType FROM RandomAgendaEraTags ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

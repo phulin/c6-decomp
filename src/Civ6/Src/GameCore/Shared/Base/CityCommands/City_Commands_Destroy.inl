@@ -24,18 +24,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands {
-inline GameCore::City::Commands::Destroy * Destroy::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Destroy.cpp"),
-        25, 51, 0) Destroy();
-}
-}
-namespace GameCore::City::Commands {
-inline void Destroy::Register() {
-    Manager::Edit().Register(Create());
-}
-}
+
 namespace GameCore::City::Commands {
 inline Destroy::ClassParameters* Destroy::EditParameters(SharedParameters::Instance* pkParameters) const {
     return static_cast<ClassParameters*>(pkParameters);

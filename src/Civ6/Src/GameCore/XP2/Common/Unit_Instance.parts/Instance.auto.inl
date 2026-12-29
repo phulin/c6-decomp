@@ -319,15 +319,7 @@ inline int Instance::GetSightRange() const {
     return m_kSightModifiers.get().GetSightRange();
 }
 }
-namespace GameCore::Unit {
-inline int Instance::GetEraStrengthModifier() const {
-    const GameCore::EraTypes eEra = Context::Globals::GetPlayer(GetOwner()).GetEra();
-    if (eEra == static_cast<GameCore::EraTypes>(-1)) return 0;
-    const auto* pEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
-    const int iEraModifier = m_iEraStrengthModifier.get();
-    return pEraInfo->GetChronologyIndex() * iEraModifier;
-}
-}
+
 namespace GameCore::Unit {
 inline void Instance::ChangeEraStrengthModifier(int iDelta) {
     m_iEraStrengthModifier += iDelta;
@@ -343,15 +335,7 @@ inline FAutoArchive& Instance::GetAutoArchive() {
     return m_syncArchive;
 }
 }
-namespace GameCore::Unit {
-inline void Instance::ChangeActionCharges(int iDelta) {
-    const int iOldCharges = m_iActionCharges.get();
-    m_iActionCharges = Platform::Max<int>(0, iOldCharges + iDelta);
-    if (iDelta != 0) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iActionCharges.get(), iOldCharges);
-    }
-}
-}
+
 inline bool GameCore::Unit::Instance::IsLevied() const { return m_bIsLevied.get(); }
 inline GameCore::MilitaryFormationTypes GameCore::Unit::Instance::GetMilitaryFormation() const { return m_eMilitaryFormation.get(); }
 inline bool GameCore::Unit::Instance::NeedsAttention() const { return m_bNeedsAttention.get(); }
@@ -369,62 +353,12 @@ inline int GameCore::Unit::Instance::GetFortifyTurns() const { return m_iFortify
 inline bool GameCore::Unit::Instance::IgnoresZOC() const { return m_bIgnoreZOC.get(); }
 inline bool GameCore::Unit::Instance::GetIgnoreResourceMaintenance() { return m_bIgnoreResourceMaintenance.get(); }
 inline int GameCore::Unit::Instance::GetUpgradeDiscount() const { return m_iUpgradeDiscount.get(); }
-namespace GameCore::Unit {
-inline bool Instance::IsFormationMemberReadyToMove(const GameCore::Unit::Instance* compUnit) const {
-    if (compUnit) {
-        if (compUnit->IsDelayedDeath() || !compUnit->CanMove() || compUnit->HasPendingOperations() ||
-            compUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE ||
-            compUnit->GetAutomateType() != UnitAutomateTypes::NO_AUTOMATE || compUnit->IsBusy())
-            return false;
-    }
-    return true;
-}
-}
-inline int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
-    return 0;
-}
-namespace GameCore::Unit {
-inline void Instance::SetImmobile(bool bValue) {
-    m_bImmobile = bValue;
-}
-}
+
 namespace GameCore::Unit {
 inline bool Instance::CanAttack() const {
     if (!IsCombat() && GetReligion().GetReligiousStrength() <= 0) return false;
     return !GetCombatModifiers().IsCannotAttack();
 }
 }
-namespace GameCore::Unit {
-inline bool Instance::MovementDisabledThisTurn() const {
-    if (HasAttacked()) return !GetCanMoveAfterAttacking();
-    return false;
-}
-}
-namespace GameCore::Unit {
-inline Instance::TerrainTypesVector Instance::GetInvalidTerrains() const {
-    TerrainTypesVector terrains;
-    const int size = static_cast<int>(m_abInvalidTerrainTypes.get().size());
-    for (int i = 0; i < size; ++i) {
-        const GameCore::TerrainTypes eTerrain = static_cast<GameCore::TerrainTypes>(i);
-        if (m_abInvalidTerrainTypes.get()[static_cast<std::size_t>(i)]) {
-            terrains.push_back(eTerrain);
-        }
-    }
-    return terrains;
-}
-}
-namespace GameCore::Unit {
-inline bool Instance::IsEverFortifyable() const {
-    if (!IsCombat() || NoDefensiveBonus()) return false;
-    if (GetDomain() != GameCore::DomainTypes::DOMAIN_LAND &&
-        GetDomain() != GameCore::DomainTypes::DOMAIN_IMMOBILE) return false;
-    return true;
-}
-}
-namespace GameCore::Unit {
-inline void Instance::ChangeUpgradeDiscount(int iDiscount) {
-    m_iUpgradeDiscount += iDiscount;
-    if (m_iUpgradeDiscount.get() < 0) m_iUpgradeDiscount = 0;
-}
-}
+
 inline int GameCore::Unit::Instance::GetOperationTimer() const { return m_iOperationTimer.get(); }

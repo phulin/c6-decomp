@@ -57,9 +57,7 @@ inline const char * IGameReligion::GetTypeName() { return "GameReligion"; }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
-namespace GameCore::Lua {
-inline void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IGameReligion::lHasBeenFounded(lua_State * L) {
     return BasicLuaMethod(L, &Game::Religion::HasBeenFounded);

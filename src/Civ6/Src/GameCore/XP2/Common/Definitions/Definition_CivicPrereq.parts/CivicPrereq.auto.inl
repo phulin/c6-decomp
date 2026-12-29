@@ -11,24 +11,7 @@ inline int32 GameCore::Definition::CivicPrereq::GetDatabaseRowId() const noexcep
 inline void GameCore::Definition::CivicPrereq::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void CivicPrereq::SetCivic(const char * value) {
-    if (value) {
-        m_Civic = value;
-    } else {
-        m_Civic.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void CivicPrereq::SetPrereqCivic(const char * value) {
-    if (value) {
-        m_PrereqCivic = value;
-    } else {
-        m_PrereqCivic.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void CivicPrereq::SetCivicReference(const GameCore::Definition::Civic * civicReference) { m_CivicReference = civicReference; }
 }
@@ -37,6 +20,4 @@ inline void CivicPrereq::SetPrereqCivicReference(const GameCore::Definition::Civ
 }
 namespace GameCore::Definition {
 inline void CivicPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

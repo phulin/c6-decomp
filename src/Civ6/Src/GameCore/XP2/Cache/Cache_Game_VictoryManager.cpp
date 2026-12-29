@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.inl"
 
 namespace GameCore::Cache::Game {
 
@@ -28,9 +27,6 @@ void VictoryManager::Update(const GameCore::Game::VictoryManager* pkGame, bool, 
 // Linux XP2 RVA 0x276ad50
 void VictoryManager::Update(const Values& kValues) { m_kValues = kValues; }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 VictoryManager::VictoryManager() = default;
 }
 
@@ -112,3 +108,16 @@ bool VictoryManager::GetVictoryProgress(TeamTypes team, VictoryTypes type, int& 
 
 } // namespace GameCore::Cache::Game
 #endif
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x276acc0
+void VictoryManager::Uninitialize() {}
+
+// Linux XP2 RVA 0x276ad00
+void VictoryManager::Check(const GameCore::Game::VictoryManager* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, C6_CACHE_FULL);
+}
+
+} // namespace GameCore::Cache::Game

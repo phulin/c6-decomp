@@ -189,11 +189,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -209,7 +208,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CompleteDistrict.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
@@ -253,6 +251,66 @@ void HeroCompleteDistrict::Start(GameCore::Unit::Instance* pkUnit, const Command
         0x81748a58u, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d84650
+void HeroCompleteDistrict::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d846d0
+HeroCompleteDistrict* HeroCompleteDistrict::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_CompleteDistrict.cpp"),
+        34, 51, 0) HeroCompleteDistrict();
+}
+
+// Linux XP2 RVA 0x2d84740
+HeroCompleteDistrict::HeroCompleteDistrict() {
+    m_uiCommandTypeHash = Types::COMPLETE_DISTRICT;
+    m_iChargesRequired = 2;
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d84790
+bool HeroCompleteDistrict::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                    bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    bool bValidTarget = false;
+    eastl::vector<Localization::String> errors;
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return false;
+
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (kPlayer.GetDiplomacy().IsAtWarWith(plot->GetOwner())) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_AT_WAR");
+        errors.push_back(error);
+    } else {
+        const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+        if (district == nullptr || district->IsComplete()) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_INCOMPLETE_DISTRICT");
+            errors.push_back(error);
+        } else {
+            bValidTarget = true;
+        }
+    }
+
+    if (!bValidTarget && pkResults) {
+        if (errors.size() > 0) {
+            for (Localization::String text : errors) {
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+        }
+    }
+
+    return bValidTarget || bIsExclusionTest;
 }
 
 } // namespace GameCore::Unit::Commands

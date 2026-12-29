@@ -103,7 +103,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Denounce.inl"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -159,5 +158,9 @@ void Denounce::Register() { Manager::Register(Types::Type::DENOUNCE, &Denounce::
 bool Denounce::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
     return GetDefaultNotificationText("DENOUNCE", kMessage, kSummary);
 }
+
+// Linux XP2 RVA 0x2919720
+Denounce::Denounce(Types::Type eType)
+    : Instance(eType) {}
 
 } // namespace GameCore::Diplomacy::Statement

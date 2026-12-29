@@ -113,8 +113,6 @@ inline void Route_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Route_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -159,17 +157,7 @@ inline void Route_XP2::SetBuildWithUnitChargeCost(int32 buildWithUnitChargeCost)
     m_BuildWithUnitChargeCost = buildWithUnitChargeCost;
 }
 }
-namespace GameCore::Definition {
-inline void Route_XP2::SetRouteType(const char * routeType) {
-    if (routeType) {
-        m_RouteType = routeType;
-        m_RouteTypeHash = GameCore::Utilities::MakeHash(routeType);
-    } else {
-        m_RouteType.Empty();
-        m_RouteTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline const Technology * Route_XP2::GetPrereqTechReference() const {
     return m_PrereqTechReference;

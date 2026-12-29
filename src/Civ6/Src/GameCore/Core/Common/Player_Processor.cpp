@@ -218,13 +218,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -254,7 +254,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "CivTech/Libs/Platform/Common/Platform_Time.inl"
-#include "Civ6/Src/GameCore/Core/Common/Player_Processor.inl"
 
 namespace GameCore::Player {
 
@@ -997,6 +996,69 @@ uint32 Processor::CountSeqHumanTurnsUntilPlayerTurn(PlayerTypes playerID, bool o
             !kTurnOrderPlayer.IsTurnActive()) ++finishedPlayersWaitingOn;
     }
     return onlyCountFinishedPlayers ? finishedPlayersWaitingOn : totalPlayersWaitingOn;
+}
+
+// Linux XP2 RVA 0x2b5be10
+void Processor::SetEndTurnBlockingState(Instance & kPlayer, EndTurnBlockingTypes eEndTurnBlockingType) {
+    const EndTurnBlockingTypes previous = kPlayer.m_eEndTurnBlockingType;
+    if (previous == eEndTurnBlockingType) return;
+    kPlayer.m_eEndTurnBlockingType = eEndTurnBlockingType;
+    if (kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
+        GameCore::Reporting::Event::Send(0x55f15a7bu,
+                                         static_cast<int>(previous), static_cast<int>(eEndTurnBlockingType));
+    }
+}
+
+// Linux XP2 RVA 0x2b5c3d0
+void Processor::DoOverstackedCheck(Instance & kPlayer) {
+    if (!kPlayer.IsHuman()) {
+        using UnitIDArray = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>;
+        UnitIDArray kUnitIDs;
+        Units & kUnits = kPlayer.EditUnits();
+        kUnits.GetUnitIDs(kUnitIDs);
+        for (UnitIDArray::const_iterator itr = kUnitIDs.begin(); itr != kUnitIDs.end(); ++itr) {
+            GameCore::Unit::Instance * pkUnit = kUnits.Find(*itr);
+            if (pkUnit) {
+                bool bMoveMe = false;
+                int iNumTurnsFortified = pkUnit->GetFortifyTurns();
+                const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
+                (void)pkPlot;
+                const GameCore::Map::ComponentIDFixedVector & kPlotUnits =
+                    GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
+                for (GameCore::Map::ComponentIDFixedVector::const_iterator itrUnit = kPlotUnits.begin();
+                     itrUnit != kPlotUnits.end(); ++itrUnit) {
+                    GameCore::Unit::Instance * pkPlotUnit =
+                        GameCore::Context::Globals::GetPlayer(itrUnit->GetOwner())
+                            .GetUnits().Find(itrUnit->GetID());
+                    if (pkPlotUnit && pkUnit != pkPlotUnit) {
+                        if (pkPlotUnit->GetOwner() == pkUnit->GetOwner()) {
+                            if (GameCore::Unit::Placement::CanShareLocation(pkUnit, pkPlotUnit) &&
+                                GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
+                                    GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+                                if (pkPlotUnit->GetFortifyTurns() >= iNumTurnsFortified) {
+                                    bMoveMe = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (bMoveMe) {
+                    GameCore::Unit::Placement::ValidateRange(pkUnit, 1, true);
+                    break;
+                }
+                GameCore::Unit::Manager::Edit().DoDelayedDeath(pkUnit);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b5c620
+uint Processor::GetActiveAIPlayerCount() {
+    uint count = 0;
+    for (const auto* player : Manager::GetInstance().GetAlive()) {
+        if (!player->IsHuman() && player->IsTurnActive()) ++count;
+    }
+    return count;
 }
 
 } // namespace GameCore::Player

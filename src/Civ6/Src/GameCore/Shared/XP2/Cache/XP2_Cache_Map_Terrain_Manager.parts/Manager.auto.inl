@@ -23,16 +23,7 @@ inline Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
     return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
 }
 }
-namespace GameCore::Cache::Map::Terrain {
-inline Manager::Manager(ParentType* pkParent)
-    : GameCore::Cache::Map::Component::IInstance(pkParent), m_kCoastalLowlandData(pkParent) {}
-}
-namespace GameCore::Cache::Map::Terrain {
-inline void Manager::Uninitialize() {}
-}
-namespace GameCore::Cache::Map::Terrain {
-inline void Manager::Reset() {}
-}
+
 namespace GameCore::Cache::Map::Terrain {
 inline void Manager::FillCacheFromSource(CoastalLowlandDataHandler* pkBuffer) const {
     if (pkBuffer) pkBuffer->Update(GameCore::Map::Terrain::Manager::Get().GetCoastalLowlands());

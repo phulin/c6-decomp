@@ -5,6 +5,3 @@
 namespace GameCore::Cache::Lua {
 inline const char * IGameDiplomacy::GetTypeName() { return "CacheGameDiplomacy"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IGameDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}

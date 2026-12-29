@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerTrade::GetTypeName() { return "CachePlayerTrade"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerTrade::lGetLandRangeRefuel(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetLandRangeRefuel);

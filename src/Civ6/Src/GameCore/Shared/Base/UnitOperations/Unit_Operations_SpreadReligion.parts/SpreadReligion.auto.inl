@@ -46,15 +46,3 @@ inline const SpreadReligion::ClassParameters * SpreadReligion::GetParameters(con
     return static_cast<const ClassParameters *>(pkParameters);
 }
 }
-namespace GameCore::Unit::Operations {
-inline SpreadReligion * SpreadReligion::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpreadReligion.cpp"),
-        34, 51, 0) SpreadReligion();
-}
-}
-namespace GameCore::Unit::Operations {
-inline UnitOperationTypes SpreadReligion::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-}

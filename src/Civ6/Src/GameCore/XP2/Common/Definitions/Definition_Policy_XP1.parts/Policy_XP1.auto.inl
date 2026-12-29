@@ -29,17 +29,7 @@ inline const GameCore::Definition::Era * Policy_XP1::GetMinimumGameEraReference(
 namespace GameCore::Definition {
 inline const GameCore::Definition::Era * Policy_XP1::GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
 }
-namespace GameCore::Definition {
-inline void Policy_XP1::SetPolicyType(const char * policyType) {
-    if (policyType) {
-        m_PolicyType = policyType;
-        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
-    } else {
-        m_PolicyType.Empty();
-        m_PolicyTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Policy_XP1::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
 }
@@ -56,6 +46,4 @@ inline const char * Policy_XP1::GetMinimumGameEra() const { return m_MinimumGame
 }
 namespace GameCore::Definition {
 inline const char * Policy_XP1::GetMaximumGameEra() const { return m_MaximumGameEra.IsValid() ? m_MaximumGameEra.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

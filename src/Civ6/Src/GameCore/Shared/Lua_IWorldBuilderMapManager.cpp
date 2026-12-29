@@ -33,7 +33,13 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
 #include "Reconstruction/src/MSVC2012.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderMapManager.inl"
 
 namespace GameCore::Lua {
@@ -89,10 +95,6 @@ void IWorldBuilderMapManager::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lSetCoastalLowland, 0, "lSetCoastalLowland", 0);
     lua_setfield(L, t, "SetCoastalLowland");
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2d43470
 int32 IWorldBuilderMapManager::lCanPlaceImprovement(lua_State * L) {
@@ -418,10 +420,6 @@ int32 IWorldBuilderMapManager::lSetRouteType(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2d42fa0
 int32 IWorldBuilderMapManager::lGetPlotValue(lua_State * L) {
     const auto value = lua_gettop(L);
@@ -464,10 +462,6 @@ int32 IWorldBuilderMapManager::lSetImprovementPillaged(lua_State * L) {
     lua_pushboolean(L, 0);
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2d438c0
 int32 IWorldBuilderMapManager::lGetContinentPlots(lua_State * L) {
@@ -547,5 +541,8 @@ int32 IWorldBuilderMapManager::lSetTerrainType(lua_State * L) {
     lua_pushboolean(L, result3);
     return 1;
 }
+
+// Linux XP2 RVA 0x2d450d0
+void IWorldBuilderMapManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

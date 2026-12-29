@@ -32,35 +32,7 @@ inline uint32 GameCore::Definition::Project_GreatPersonPoint::GetPointProgressio
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * Project_GreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 }
-namespace GameCore::Definition {
-inline void Project_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) {
-        m_GreatPersonClassType = greatPersonClassType;
-    } else {
-        m_GreatPersonClassType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Project_GreatPersonPoint::SetPointProgressionModel(const char * pointProgressionModel) {
-    if (pointProgressionModel) {
-        m_PointProgressionModel = pointProgressionModel;
-        m_PointProgressionModelHash = GameCore::Utilities::MakeHash(pointProgressionModel);
-    } else {
-        m_PointProgressionModel.Empty();
-        m_PointProgressionModelHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Project_GreatPersonPoint::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-    } else {
-        m_ProjectType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Project_GreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
 }
@@ -69,6 +41,4 @@ inline void Project_GreatPersonPoint::SetProjectReference(const GameCore::Defini
 }
 namespace GameCore::Definition {
 inline void Project_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

@@ -105,30 +105,9 @@ inline void GameCore::Definition::VotingBlocker::SetIsNoUpvote(bool noUpvote) {
 inline void GameCore::Definition::VotingBlocker::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void VotingBlocker::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void VotingBlocker::SetVotingBlockerType(const char * votingBlockerType) {
-    if (votingBlockerType) {
-        m_VotingBlockerType = votingBlockerType;
-        m_VotingBlockerTypeHash = GameCore::Utilities::MakeHash(votingBlockerType);
-    } else {
-        m_VotingBlockerType.Empty();
-        m_VotingBlockerTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void VotingBlocker::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

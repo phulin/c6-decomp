@@ -95,7 +95,7 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUnit.parts/IUnit1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUnit.parts/IUnit2.auto.inl"

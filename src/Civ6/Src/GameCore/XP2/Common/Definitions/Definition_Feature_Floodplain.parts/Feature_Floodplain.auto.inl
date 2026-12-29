@@ -12,21 +12,9 @@ inline void GameCore::Definition::Feature_Floodplain::SetCollectionIndex(uint32 
 inline uint32 GameCore::Definition::Feature_Floodplain::GetTypeHash() const {
     return m_FeatureTypeHash;
 }
-namespace GameCore::Definition {
-inline void Feature_Floodplain::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
-    } else {
-        m_FeatureType.Empty();
-        m_FeatureTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Feature_Floodplain::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

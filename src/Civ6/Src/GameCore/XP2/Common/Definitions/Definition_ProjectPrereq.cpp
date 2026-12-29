@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ProjectPrereq.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ProjectPrereq.parts/ProjectPrereqCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -65,6 +64,41 @@ void ResolveReferences_ProjectPrereqPrereqProjectReference(::Database::IDatabase
 // Linux XP2 RVA 0x2206830
 void ResolveReferences_ProjectPrereqProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectPrereqCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
     ProjectPrereqProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ProjectPrereq.parts/ProjectPrereq.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2206700
+void ProjectPrereq::SetPrereqProjectType(const char * prereqProjectType) {
+    if (prereqProjectType) {
+        m_PrereqProjectType = prereqProjectType;
+    } else {
+        m_PrereqProjectType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2206720
+void ProjectPrereq::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2206800
+const char * ProjectPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ProjectPrereqs";
+}
+
+// Linux XP2 RVA 0x2206810
+const char * ProjectPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MinimumPlayerInstances, PrereqProjectType, ProjectType FROM ProjectPrereqs ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

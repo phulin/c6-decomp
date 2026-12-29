@@ -21,4 +21,34 @@ GameCore::Definition::Type * TypeCollectionBuilder::BuildDefinition(::Database::
     return row;
 }
 
+// Linux XP2 RVA 0x221ae00
+void Type::SetKind(const char * kind) {
+    if (kind) {
+        m_Kind = kind;
+    } else {
+        m_Kind.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221ae20
+void Type::SetType(const char * type) {
+    if (type) {
+        m_Type = type;
+        m_TypeHash = GameCore::Utilities::MakeHash(type);
+    } else {
+        m_Type.Empty();
+        m_TypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221af20
+const char * TypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Types";
+}
+
+// Linux XP2 RVA 0x221af30
+const char * TypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Hash, Kind, Type FROM Types ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

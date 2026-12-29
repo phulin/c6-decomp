@@ -21,24 +21,7 @@ inline void GameCore::Definition::Building_GreatPersonPoint::SetCollectionIndex(
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * Building_GreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 }
-namespace GameCore::Definition {
-inline void Building_GreatPersonPoint::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-    } else {
-        m_BuildingType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) {
-        m_GreatPersonClassType = greatPersonClassType;
-    } else {
-        m_GreatPersonClassType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Building_GreatPersonPoint::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
 }
@@ -50,6 +33,4 @@ inline void Building_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQu
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Building_GreatPersonPoint::GetBuildingReference() const { return m_BuildingReference; }
-}
-namespace GameCore::Definition {
 }

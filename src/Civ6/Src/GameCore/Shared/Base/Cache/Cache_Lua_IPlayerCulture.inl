@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerCulture::GetTypeName() { return "CachePlayerCulture"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerCulture::lCanProgress(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::CanProgress);

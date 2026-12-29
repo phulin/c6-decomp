@@ -15,13 +15,3 @@ inline const GameCore::Player::Instance& Manager::GetPlayer() const {
     return *m_player;
 }
 }
-namespace GameCore::FreeCities {
-inline void Manager::UninitializeSignals() {
-    m_cityTransferredHandle.Unsubscribe();
-    m_improvementPillagedHandle.Unsubscribe();
-    m_buildingPillagedHandle.Unsubscribe();
-    m_districtPillagedHandle.Unsubscribe();
-    m_combatOccurredHandle.Unsubscribe();
-    m_cityLocationHandle.Unsubscribe();
-}
-}

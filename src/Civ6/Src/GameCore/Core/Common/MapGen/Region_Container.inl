@@ -45,31 +45,9 @@ inline GameCore::Map::Region::Instance * Region::Container::Get(int id) {
     return m_regions.Find(id);
 }
 }
-namespace GameCore::Map {
-inline void Region::Container::Remove(int id) {
-    m_regions.Remove(id);
-}
-}
+
 namespace GameCore::Map {
 inline GameCore::Map::Region::Chokepoint * Region::Container::GetChokepoint(int id) {
     return m_chokepoints.Find(id);
-}
-}
-namespace GameCore::Map {
-inline void Region::Container::RemoveChokepoint(int id) {
-    m_chokepoints.Remove(id);
-}
-}
-namespace GameCore::Map {
-inline void Region::Container::Initialize() {
-    m_regions.Reserve(16);
-}
-}
-namespace GameCore::Map::Region {
-inline int Container::GetCountOfSize(int iPlotCount, bool bSkipCheckpoints) const {
-    int count = 0;
-    for (auto region : m_regions)
-        if (region.GetPlotCount() >= iPlotCount) ++count;
-    return count;
 }
 }

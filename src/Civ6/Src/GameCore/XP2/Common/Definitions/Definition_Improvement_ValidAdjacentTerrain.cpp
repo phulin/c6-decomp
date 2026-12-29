@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidAdjacentTerrain.parts/Improvement_ValidAdjacentTerrainCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -65,6 +64,40 @@ void ResolveReferences_Improvement_ValidAdjacentTerrainImprovementReference(::Da
 // Linux XP2 RVA 0x2200770
 void ResolveReferences_Improvement_ValidAdjacentTerrainTerrainReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidAdjacentTerrainCollection & rows, const GameCore::Definition::TerrainCollection & targets) {
     Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidAdjacentTerrain.parts/Improvement_ValidAdjacentTerrain.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2200660
+void Improvement_ValidAdjacentTerrain::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2200680
+void Improvement_ValidAdjacentTerrain::SetTerrainType(const char * terrainType) {
+    if (terrainType) {
+        m_TerrainType = terrainType;
+    } else {
+        m_TerrainType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2200740
+const char * Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidAdjacentTerrains";
+}
+
+// Linux XP2 RVA 0x2200750
+const char * Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, TerrainType FROM Improvement_ValidAdjacentTerrains ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

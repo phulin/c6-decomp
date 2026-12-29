@@ -44,7 +44,11 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Reconstruction/src/MSVC2012.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderCityManager.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 
@@ -84,10 +88,6 @@ void IWorldBuilderCityManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetDistrictValue");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2d3f1c0
 int32 IWorldBuilderCityManager::lRemoveAll(lua_State * L) {
     GetInstance(L, 1, true);
@@ -97,10 +97,6 @@ int32 IWorldBuilderCityManager::lRemoveAll(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2d3fb80
 void IWorldBuilderCityManager::PushRequirementsResults(lua_State * L, GameCore::Requirements::Results * pResults) {
@@ -347,10 +343,6 @@ int32 IWorldBuilderCityManager::lRemoveBuilding(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2d3f720
 int32 IWorldBuilderCityManager::lGetCityValue(lua_State * L) {
     GameCore::WorldBuilder::ValueEntry * result;
@@ -431,5 +423,8 @@ int32 IWorldBuilderCityManager::lSetDistrictValue(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2d3fb70
+void IWorldBuilderCityManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

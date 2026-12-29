@@ -14,20 +14,10 @@ inline int32 GameCore::Definition::CivicRandomCost::GetDatabaseRowId() const noe
 inline void GameCore::Definition::CivicRandomCost::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void CivicRandomCost::SetCivicType(const char * value) {
-    if (value) {
-        m_CivicType = value;
-    } else {
-        m_CivicType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void CivicRandomCost::SetCivicReference(const GameCore::Definition::Civic * civicReference) { m_CivicReference = civicReference; }
 }
 namespace GameCore::Definition {
 inline void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

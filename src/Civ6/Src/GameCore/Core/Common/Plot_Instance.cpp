@@ -96,7 +96,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -256,13 +256,16 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
@@ -274,7 +277,6 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.inl"
@@ -1262,3 +1264,79 @@ IStream& operator>>(IStream& stream, GameCore::Map::Plot::Instance& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x2bc84a0
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    return text;
+}
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bc9ad0
+bool Plot::Instance::IsAllowImpassableMovement() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2bc9d30
+void Plot::Instance::ChangeRiverCrossingCount(int iChange) {
+    m_kConstants.m_iRiverCrossingCount += iChange;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x2bca430
+bool Instance::IsAdjacentOwnedByOtherPlayer(GameCore::PlayerTypes ePlayer) const {
+    const auto* pkMap = Context::Globals::GetMap();
+    for (int iI = 0; iI < 6; ++iI) {
+        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
+        if (pAdjacentPlot && pAdjacentPlot->GetOwner() != static_cast<PlayerTypes>(-1) &&
+            pAdjacentPlot->GetOwner() != ePlayer) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bca610
+void Plot::Instance::ChangeResourceCount(int iChange) {
+    SetResourceCount(GetResourceCount() + iChange);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x2bca670
+bool Instance::IsForcedWorkedState() const {
+    if (GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT) return false;
+    const auto& properties = GetImprovement().GetProperties();
+    const Data::TypedVariant* pProp = properties.FindVariant(0xd4c291d2u);
+    return pProp && static_cast<int>(*pProp) != 0;
+}
+
+// Linux XP2 RVA 0x2bca6d0
+const GameCore::Map::Improvement::Instance Instance::GetImprovement() const {
+    return Improvement::Instance(const_cast<Instance*>(this));
+}
+
+// Linux XP2 RVA 0x2bcaa50
+const GameCore::Map::Route::Instance Instance::GetRoute() const {
+    return Route::Instance(const_cast<Instance*>(this));
+}
+
+// Linux XP2 RVA 0x2bcaa70
+GameCore::Map::Route::Instance Instance::EditRoute() {
+    return Route::Instance(this);
+}
+
+} // namespace GameCore::Map::Plot

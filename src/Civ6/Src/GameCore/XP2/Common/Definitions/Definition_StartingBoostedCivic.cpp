@@ -67,3 +67,35 @@ void ResolveReferences_StartingBoostedCivicEraReference(::Database::IDatabaseCon
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2218540
+void StartingBoostedCivic::SetCivic(const char * civic) {
+    if (civic) {
+        m_Civic = civic;
+    } else {
+        m_Civic.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218560
+void StartingBoostedCivic::SetEra(const char * era) {
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2218620
+const char * StartingBoostedCivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBoostedCivics";
+}
+
+// Linux XP2 RVA 0x2218630
+const char * StartingBoostedCivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Civic, Era FROM StartingBoostedCivics ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

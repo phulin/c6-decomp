@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.parts/Feature_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -24,6 +23,34 @@ GameCore::Definition::Feature_XP2 * Feature_XP2CollectionBuilder::BuildDefinitio
     row->SetIsValidWonderPlacement(query->GetBool(5));
     row->SetIsVolcano(query->GetBool(6));
     return row;
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.parts/Feature_XP2.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f9690
+void Feature_XP2::SetFeatureType(const char * featureType) {
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Empty();
+        m_FeatureTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f97e0
+const char * Feature_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Features_XP2";
+}
+
+// Linux XP2 RVA 0x21f97f0
+const char * Feature_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Eruptable, FeatureType, ValidDistrictPlacement, ValidForReplacement, "
+           "ValidWonderPlacement, Volcano FROM Features_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

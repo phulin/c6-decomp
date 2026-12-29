@@ -24,11 +24,7 @@ inline void Manager::IterateOutgoingRoutes(Player::CityID city, const std::funct
     m_kGraph.IterateOutgoingRoutes(city, fnCallback);
 }
 }
-namespace GameCore::Trade {
-inline bool Manager::HasRouteTo(PlayerTypes firstPlayer, PlayerTypes secondPlayer) const {
-    return CountOutgoingRoutesTo(firstPlayer, secondPlayer) > 0;
-}
-}
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -122,15 +118,7 @@ inline bool Manager::HasRouteTo(PlayerTypes firstPlayer, PlayerTypes secondPlaye
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
-namespace GameCore::Trade {
-inline void Manager::UnsubscribeFromSignals() {
-    if (!Context::Globals::EditGame()) return;
-    m_onUnitDestroyed.Unsubscribe();
-    m_onCityDestroyed.Unsubscribe();
-    m_onPlayerDestroyed.Unsubscribe();
-    m_onWarDeclared.Unsubscribe();
-}
-}
+
 namespace GameCore::Trade {
 inline Route * Manager::EditRoute(Player::CityID fromCity, Player::CityID toCity) {
     return m_kGraph.EditRoute(fromCity, toCity);
@@ -149,26 +137,5 @@ inline bool Manager::HasActiveRoute(int plotIndex) const {
 namespace GameCore::Trade {
 inline bool Manager::HasActiveRoute(const Map::Plot::Instance & plot) const {
     return HasActiveRoute(plot.GetIndex());
-}
-}
-namespace GameCore::Trade {
-inline int Manager::GetLandTileRange(PlayerTypes originPlayer) const {
-    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetLandRangeRefuel();
-}
-}
-namespace GameCore::Trade {
-inline int Manager::GetWaterTileRange(PlayerTypes originPlayer) const {
-    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetWaterRangeRefuel();
-}
-}
-namespace GameCore::Trade {
-inline void Manager::CleanupRemovedRoutes(const CityRouteInfoArray & removedRoutes, bool relocateTrader, RouteEndedReason reason) {
-    for (const auto& route : removedRoutes) CleanupRemovedRoute(route, relocateTrader, reason);
-}
-}
-namespace GameCore::Trade {
-inline UnitTypes Manager::GetTraderUnitType() const {
-    const auto* trader = Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_TRADER"));
-    return trader ? static_cast<UnitTypes>(trader->GetCollectionIndex()) : UnitTypes::NO_UNIT;
 }
 }

@@ -12,24 +12,7 @@ inline int32 GameCore::Definition::Improvement_InvalidAdjacentFeature::GetDataba
 inline void GameCore::Definition::Improvement_InvalidAdjacentFeature::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Improvement_InvalidAdjacentFeature::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-    } else {
-        m_FeatureType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_InvalidAdjacentFeature::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_InvalidAdjacentFeature::SetFeatureReference(const GameCore::Definition::Feature * featureReference) { m_FeatureReference = featureReference; }
 }
@@ -41,6 +24,4 @@ inline void Improvement_InvalidAdjacentFeature::ResolveProperties(::Database::ID
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Feature * Improvement_InvalidAdjacentFeature::GetFeatureReference() const { return m_FeatureReference; }
-}
-namespace GameCore::Definition {
 }

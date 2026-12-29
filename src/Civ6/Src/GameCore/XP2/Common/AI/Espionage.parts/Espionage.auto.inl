@@ -14,20 +14,7 @@ inline FAutoArchive & Espionage::GetAutoArchive() {
     return m_syncArchive;
 }
 }
-namespace GameCore::AI {
-inline void Espionage::InitArchive() {
-    m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_ESPIONAGE}.GetBits()
-        : UINT32_MAX);
-}
-}
-namespace GameCore::AI {
-inline void Espionage::OnSpyMissionCompleted(GameCore::AI::EspionageAct spyMission, GameCore::PlayerTypes player, GameCore::City::Instance * city, bool detected) {
-    if (!detected || city->GetOwner() != m_player->GetID()) return;
-    auto& count = m_spyMissionsAgainstMe.edit()[static_cast<unsigned>(spyMission)];
-    count = int(unsigned(count) + 1u);
-}
-}
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -94,22 +81,3 @@ inline void Espionage::OnSpyMissionCompleted(GameCore::AI::EspionageAct spyMissi
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
-namespace GameCore::AI {
-inline void Espionage::NoteCapturedSpy(const GameCore::Player::CityID & cityId,
-                                GameCore::PlayerTypes player) {
-    bool haveCity = false;
-    for (unsigned i = 0; i < m_citySpyMemoryCityId.get().size(); ++i) {
-        if (m_citySpyMemoryCityId.get().at(i) == cityId) {
-            m_citySpyMemoryCaptures.edit()[i] += 1;
-            m_citySpyMemoryTurn.edit()[i] =
-                GameCore::Game::GetInstance().GetCurrentGameTurn();
-            haveCity = true;
-        }
-    }
-    if (haveCity) return;
-    m_citySpyMemoryCityId.edit().push_back(cityId);
-    m_citySpyMemoryCaptures.edit().push_back(1);
-    m_citySpyMemoryTurn.edit().push_back(
-        GameCore::Game::GetInstance().GetCurrentGameTurn());
-}
-}

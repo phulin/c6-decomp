@@ -14,4 +14,32 @@ GameCore::Definition::PolicyModifier * PolicyModifierCollectionBuilder::BuildDef
     return row;
 }
 
+// Linux XP2 RVA 0x2205730
+void PolicyModifier::SetModifierId(const char * modifierId) {
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2205750
+void PolicyModifier::SetPolicyType(const char * policyType) {
+    if (policyType) {
+        m_PolicyType = policyType;
+    } else {
+        m_PolicyType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2205810
+const char * PolicyModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PolicyModifiers";
+}
+
+// Linux XP2 RVA 0x2205820
+const char * PolicyModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, PolicyType FROM PolicyModifiers ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

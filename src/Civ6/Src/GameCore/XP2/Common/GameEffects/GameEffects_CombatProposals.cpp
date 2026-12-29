@@ -86,7 +86,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 // Linux XP2 RVA 0x2328730

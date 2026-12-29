@@ -96,35 +96,7 @@ inline bool GameCore::Definition::RandomEvent::IsTargetCities() const {
 inline int32 GameCore::Definition::RandomEvent::GetMitigatedYieldReduction() const {
     return m_MitigatedYieldReduction;
 }
-namespace GameCore::Definition {
-inline void RandomEvent::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent::SetRandomEventType(const char * randomEventType) {
-    if (randomEventType) {
-        m_RandomEventType = randomEventType;
-        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
-    } else {
-        m_RandomEventType.Empty();
-        m_RandomEventTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomEvent::SetNaturalWonderReference(const GameCore::Definition::Feature * naturalWonderReference) { m_NaturalWonderReference = naturalWonderReference; }
 }

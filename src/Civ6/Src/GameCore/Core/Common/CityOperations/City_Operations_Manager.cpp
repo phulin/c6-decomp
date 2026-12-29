@@ -152,14 +152,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.inl"
 
 // Linux XP2 RVA 0x2822b30
 const GameCore::City::Operations::Manager& GameCore::City::Operations::Manager::Get() {
@@ -350,17 +349,22 @@ bool Manager::MakeParameters(CityOperationTypes hOperationType, Operation * pkOp
     return false;
 }
 
-} // namespace GameCore::City::Operations
-
-namespace GameCore::City::Operations {
-
 uint Manager::ms_uiComponentIndex = ~0u;
 
 // Linux XP2 RVA 0x3c03aa4
 uint Manager::ms_uiComponentID;
 
-} // namespace GameCore::City::Operations
-
-namespace GameCore::City::Operations {
 Manager::~Manager() = default;
+}
+
+// Linux XP2 RVA 0x2822d80
+void GameCore::City::Operations::Manager::Reset() {
+}
+
+// Linux XP2 RVA 0x2822d90
+void GameCore::City::Operations::Manager::RegisterOperations() {
+}
+
+// Linux XP2 RVA 0x2822da0
+void GameCore::City::Operations::Manager::UnregisterOperations() {
 }

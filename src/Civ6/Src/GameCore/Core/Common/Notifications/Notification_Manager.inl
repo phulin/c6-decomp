@@ -16,25 +16,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-inline void GameCore::Reporting::Notification::Manager::Reset() {
-}
-namespace GameCore::Reporting::Notification {
-inline Manager* Manager::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON_NOTIFICATIONS("Notification_Manager.cpp"),
-        46, 51, 0) Manager();
-}
-}
-namespace GameCore::Reporting::Notification {
-inline void Manager::RegisterNotifications() {
-    Instance::RegisterDefault();
-}
-}
-namespace GameCore::Reporting::Notification {
-inline void Manager::UnregisterNotifications() {
-    Instance::UnregisterDefault();
-}
-}
+
 namespace GameCore::Reporting::Notification {
 inline PlayerNotifications& Manager::EditPlayerNotifications(PlayerTypes ePlayer) {
     return *m_apPlayerNotifications[uint(ePlayer)];

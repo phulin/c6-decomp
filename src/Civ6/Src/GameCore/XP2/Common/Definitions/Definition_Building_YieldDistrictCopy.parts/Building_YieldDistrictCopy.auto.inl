@@ -12,33 +12,7 @@ inline int32 GameCore::Definition::Building_YieldDistrictCopy::GetDatabaseRowId(
 inline void GameCore::Definition::Building_YieldDistrictCopy::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Building_YieldDistrictCopy::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-    } else {
-        m_BuildingType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building_YieldDistrictCopy::SetNewYieldType(const char * newYieldType) {
-    if (newYieldType) {
-        m_NewYieldType = newYieldType;
-    } else {
-        m_NewYieldType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building_YieldDistrictCopy::SetOldYieldType(const char * oldYieldType) {
-    if (oldYieldType) {
-        m_OldYieldType = oldYieldType;
-    } else {
-        m_OldYieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Building_YieldDistrictCopy::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
 }
@@ -56,6 +30,4 @@ inline const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetOldYie
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
-}
-namespace GameCore::Definition {
 }

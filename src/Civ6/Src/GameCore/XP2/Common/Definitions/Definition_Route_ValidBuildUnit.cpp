@@ -67,3 +67,35 @@ void ResolveReferences_Route_ValidBuildUnitUnitReference(::Database::IDatabaseCo
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216c00
+void Route_ValidBuildUnit::SetRouteType(const char * routeType) {
+    if (routeType) {
+        m_RouteType = routeType;
+    } else {
+        m_RouteType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2216c20
+void Route_ValidBuildUnit::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2216ce0
+const char * Route_ValidBuildUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Route_ValidBuildUnits";
+}
+
+// Linux XP2 RVA 0x2216cf0
+const char * Route_ValidBuildUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, RouteType, UnitType FROM Route_ValidBuildUnits ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

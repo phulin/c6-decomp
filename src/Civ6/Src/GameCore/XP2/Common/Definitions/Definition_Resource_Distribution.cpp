@@ -17,4 +17,15 @@ GameCore::Definition::Resource_Distribution * Resource_DistributionCollectionBui
     return row;
 }
 
+// Linux XP2 RVA 0x2215da0
+const char * Resource_DistributionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Distribution";
+}
+
+// Linux XP2 RVA 0x2215db0
+const char * Resource_DistributionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Average, Continents, PercentAdjusted, Plentiful, Scarce FROM Resource_Distribution "
+           "ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

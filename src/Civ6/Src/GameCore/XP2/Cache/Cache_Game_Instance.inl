@@ -91,11 +91,7 @@ inline GameCore::Cache::Game::History::Manager & Instance::EditHistoryManager() 
     return m_kHistoryManager;
 }
 }
-namespace GameCore::Cache::Game {
-inline const GameCore::Cache::Context::Instance & Instance::GetParent() const {
-    return *m_pkParent;
-}
-}
+
 namespace GameCore::Cache::Game {
 inline GameCore::Cache::Game::NationalParks & Instance::EditNationalParks() {
     return m_kNationalParks;

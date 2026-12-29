@@ -75,11 +75,10 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/Instance.auto.inl"
@@ -472,3 +471,95 @@ namespace GameCore::Map::Route {
 uint Manager::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Route
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bcf310
+Route::Connections Route::Instance::GetExplicitConnections() const {
+    const auto* value = GetProperties().FindVariant(0x4aacad17u);
+    if (value) return Route::Connections(static_cast<std::uint64_t>(*value));
+    return Route::Connections();
+}
+
+// Linux XP2 RVA 0x2bcf360
+const GameCore::Map::Route::Instance::PropertyMap & Route::Instance::GetProperties() const {
+    return m_pkOwner->GetDynamicProperties(GameCore::Map::Properties::Route);
+}
+
+// Linux XP2 RVA 0x2bcf380
+GameCore::Map::Route::Instance::PropertyMap & Route::Instance::EditProperties() {
+    return m_pkOwner->EditDynamicProperties(GameCore::Map::Properties::Route);
+}
+
+// Linux XP2 RVA 0x2bcf3a0
+void Route::Portal::Instance::Initialize(int iEntrancePlotIndex) {
+    m_iEntrancePlotIndex = iEntrancePlotIndex;
+    m_aSourcePlots.clear();
+}
+
+// Linux XP2 RVA 0x2bcf3b0
+GameCore::PlotCoord Route::Portal::Instance::GetEntrancePlotLocation() const {
+    return Map::GetInstance().GetPlotXY(m_iEntrancePlotIndex);
+}
+
+// Linux XP2 RVA 0x2bcf3e0
+const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetEntrancePlot() const {
+    return Map::GetInstance().GetPlot(m_iEntrancePlotIndex);
+}
+
+// Linux XP2 RVA 0x2bcf510
+const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetExitPlot(uint uiExitIndex) const {
+    if (uiExitIndex >= m_aExitPlots.size()) return nullptr;
+    return Map::GetInstance().GetPlot(m_aExitPlots[uiExitIndex]);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Route::Portal {
+
+// Linux XP2 RVA 0x2bcfa60
+bool AreaInstance::LinksArea(const GameCore::Map::Area::Instance* area) const {
+    for (const auto* linked : m_kAreas) {
+        if (linked == area) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bcfab0
+void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) {
+    AreaArray::base_type& areas = m_kAreas;
+    areas.push_back(area);
+}
+
+// Linux XP2 RVA 0x2bcfad0
+bool AreaInstance::LinksAnyArea(const AreaArray& other) const {
+    for (const auto* area : m_kAreas) {
+        for (const auto* candidate : other) {
+            if (area == candidate) return true;
+        }
+    }
+    return false;
+}
+
+} // namespace GameCore::Map::Route::Portal
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bcff90
+Route::Manager::Manager(GameCore::Map::IInstance * pkParent)
+    : GameCore::Map::Component::IInstance(pkParent) {}
+
+// Linux XP2 RVA 0x2bd0070
+Data::TypedVariantManager * Route::Manager::GetPropertyValueManager() {
+    return Map::GetInstance().GetPropertyValueManager();
+}
+
+} // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2bd00d0
+void GameCore::Map::Route::Manager::Uninitialize() {
+}
+
+// Linux XP2 RVA 0x2bd00e0
+void GameCore::Map::Route::Manager::Reset() {
+}

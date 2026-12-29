@@ -11,7 +11,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.inl"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -42,10 +41,6 @@ void SetAllied::Register() {
     Manager::Register(Types::Type::ALLY, &SetAllied::Create);
 }
 
-} // namespace GameCore::Diplomacy::Action
-
-namespace GameCore::Diplomacy::Action {
-
 // Linux XP2 RVA 0x290e920
 void SetAllied::ToVariants(::Data::TypedVariantMap & fields) const {
     Instance::ToVariants(fields);
@@ -58,5 +53,12 @@ void SetAllied::FromVariants(const ::Data::TypedVariantMap & fields) {
     if (const auto* state = fields.FindVariant(0x0a653b30u))
         m_bState = static_cast<bool>(*state);
 }
+
+// Linux XP2 RVA 0x290e900
+SetAllied::SetAllied(Types::Type eType)
+    : Instance(eType), m_bState(false) {}
+
+// Linux XP2 RVA 0x290e990
+void SetAllied::Process() {}
 
 } // namespace GameCore::Diplomacy::Action

@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationModifiers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ComplimentModifiers.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.parts/CommemorationTypeCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -184,6 +183,29 @@ void ResolveReferences_CommemorationTypeMaximumGameEraReference(::Database::IDat
 // Linux XP2 RVA 0x21f0a80
 void ResolveReferences_CommemorationTypeMinimumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & rows, const GameCore::Definition::EraCollection & targets) {
     CommemorationTypeMinimumGameEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f05f0
+void CommemorationType::SetCommemorationType(const char * commemorationType) {
+    if (commemorationType) {
+        m_CommemorationType = commemorationType;
+        m_CommemorationTypeHash = GameCore::Utilities::MakeHash(commemorationType);
+    } else {
+        m_CommemorationType.Empty();
+        m_CommemorationTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f0a30
+const char * CommemorationTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CommemorationTypes";
+}
+
+// Linux XP2 RVA 0x21f0a40
+const char * CommemorationTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CategoryDescription, CommemorationType, DarkAgeBonusDescription, "
+           "GoldenAgeBonusDescription, MaximumGameEra, MinimumGameEra, NormalAgeBonusDescription FROM "
+           "CommemorationTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

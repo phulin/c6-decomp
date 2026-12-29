@@ -27,9 +27,7 @@ protected:
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
-namespace GameCore::Lua {
-inline void IAiReligious::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline const char * IAiReligious::GetTypeName() { return "AiReligious"; }
 }

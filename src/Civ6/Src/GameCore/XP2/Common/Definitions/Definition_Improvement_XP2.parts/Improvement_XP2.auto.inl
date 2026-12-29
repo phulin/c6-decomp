@@ -29,8 +29,6 @@ inline void Improvement_XP2::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline void Improvement_XP2::SetDatabaseRowId(int32 rowId) {
     m_DatabaseRowId = rowId;
 }
@@ -75,17 +73,7 @@ inline uint32 Improvement_XP2::GetImprovementTypeHash() const {
     return m_ImprovementTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void Improvement_XP2::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
-    } else {
-        m_ImprovementType.Empty();
-        m_ImprovementTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline bool Improvement_XP2::IsPreventsDrought() const {
     return m_PreventsDrought;

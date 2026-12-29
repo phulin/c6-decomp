@@ -65,7 +65,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp"
@@ -266,5 +266,52 @@ PlayerTypes GetPlayer1FromID(SessionID id) { return static_cast<PlayerTypes>(id 
 
 // Linux XP2 RVA 0x2917b70
 PlayerTypes GetPlayer2FromID(SessionID id) { return static_cast<PlayerTypes>(id >> 16); }
+
+// Linux XP2 RVA 0x2917140
+uint Instance::GetPendingStatementCount(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
+    if (eDirection == ANY_DIRECTION) return m_kPendingStatements.size();
+    uint count = 0;
+    if (eDirection == OUTGOING) {
+        for (const auto* statement : m_kPendingStatements) {
+            if (statement->GetFromPlayer() == ePlayer) ++count;
+        }
+    } else {
+        for (const auto* statement : m_kPendingStatements) {
+            if (statement->GetToPlayer() == ePlayer) ++count;
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2917490
+bool Instance::HasQueuedStatement(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
+    if (eDirection == ANY_DIRECTION) return m_kQueuedStatements.size() != 0;
+    if (eDirection == OUTGOING) {
+        for (const auto* statement : m_kQueuedStatements) {
+            if (statement->GetFromPlayer() == ePlayer) return true;
+        }
+    } else {
+        for (const auto* statement : m_kQueuedStatements) {
+            if (statement->GetToPlayer() == ePlayer) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29175a0
+uint Instance::GetQueuedStatementCount(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
+    if (eDirection == ANY_DIRECTION) return m_kQueuedStatements.size();
+    uint count = 0;
+    if (eDirection == OUTGOING) {
+        for (const auto* statement : m_kQueuedStatements) {
+            if (statement->GetFromPlayer() == ePlayer) ++count;
+        }
+    } else {
+        for (const auto* statement : m_kQueuedStatements) {
+            if (statement->GetToPlayer() == ePlayer) ++count;
+        }
+    }
+    return count;
+}
 
 } // namespace GameCore::Diplomacy::Session

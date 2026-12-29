@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorReplace.parts/GovernorReplace.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorReplace.parts/GovernorReplaceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -65,6 +64,34 @@ void ResolveReferences_GovernorReplaceBaseGovernorReference(::Database::IDatabas
 // Linux XP2 RVA 0x21fc0f0
 void ResolveReferences_GovernorReplaceReplacementGovernorReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorReplaceCollection & rows, const GameCore::Definition::GovernorCollection & targets) {
     GovernorReplaceReplacementGovernorReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fbfe0
+void GovernorReplace::SetReplacesGovernorType(const char * replacesGovernorType) {
+    if (replacesGovernorType) {
+        m_ReplacesGovernorType = replacesGovernorType;
+    } else {
+        m_ReplacesGovernorType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fc000
+void GovernorReplace::SetUniqueGovernorType(const char * uniqueGovernorType) {
+    if (uniqueGovernorType) {
+        m_UniqueGovernorType = uniqueGovernorType;
+    } else {
+        m_UniqueGovernorType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fc0c0
+const char * GovernorReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorReplaces";
+}
+
+// Linux XP2 RVA 0x21fc0d0
+const char * GovernorReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ReplacesGovernorType, UniqueGovernorType FROM GovernorReplaces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

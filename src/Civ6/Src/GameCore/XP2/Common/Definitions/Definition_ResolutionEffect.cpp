@@ -18,3 +18,38 @@ GameCore::Definition::ResolutionEffect * ResolutionEffectCollectionBuilder::Buil
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.parts/ResolutionEffect.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2215020
+void ResolutionEffect::SetModifierId(const char * modifierId) {
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2215040
+void ResolutionEffect::SetResolutionType(const char * resolutionType) {
+    if (resolutionType) {
+        m_ResolutionType = resolutionType;
+    } else {
+        m_ResolutionType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2215140
+const char * ResolutionEffectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ResolutionEffects";
+}
+
+// Linux XP2 RVA 0x2215150
+const char * ResolutionEffectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, ResolutionEffectId, ResolutionType, WhichEffect FROM ResolutionEffects "
+           "ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

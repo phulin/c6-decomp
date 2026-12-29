@@ -5,9 +5,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IGameGreatPeople::GetTypeName() { return "CacheGameGreatPeople"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IGameGreatPeople::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IGameGreatPeople::lCanPatronizePerson(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Game::GreatPeople::CanPatronizePerson);

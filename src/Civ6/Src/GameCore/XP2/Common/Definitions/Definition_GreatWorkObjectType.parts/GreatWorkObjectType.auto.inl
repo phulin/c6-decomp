@@ -30,44 +30,7 @@ inline const GameCore::Definition::PseudoYield * GreatWorkObjectType::GetPseudoY
 namespace GameCore::Definition {
 inline const char * GreatWorkObjectType::GetTypeName() const { return m_GreatWorkObjectType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    if (greatWorkObjectType) {
-        m_GreatWorkObjectType = greatWorkObjectType;
-        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
-    } else {
-        m_GreatWorkObjectType.Empty();
-        m_GreatWorkObjectTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWorkObjectType::SetIconString(const char * iconString) {
-    if (iconString) {
-        m_IconString = iconString;
-    } else {
-        m_IconString.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWorkObjectType::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWorkObjectType::SetPseudoYieldType(const char * pseudoYieldType) {
-    if (pseudoYieldType) {
-        m_PseudoYieldType = pseudoYieldType;
-    } else {
-        m_PseudoYieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatWorkObjectType::SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
 }
@@ -84,8 +47,6 @@ inline const char * GreatWorkObjectType::GetIconString() const { return m_IconSt
 }
 namespace GameCore::Definition {
 inline const char * GreatWorkObjectType::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline const BuildingReferenceCollection & GreatWorkObjectType::GetBuildingCollection() const {

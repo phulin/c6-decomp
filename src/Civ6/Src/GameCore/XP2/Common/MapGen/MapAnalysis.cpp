@@ -92,7 +92,7 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Boundaries.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Instance.auto.inl"
@@ -101,8 +101,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/MapAnalysis.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/MergeRegion.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.parts/RegionSplitter.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/RegionCell.auto.inl"
@@ -133,7 +131,6 @@
 #include <cstdint>
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
@@ -215,7 +212,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.parts/TerrainClass.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
@@ -1102,10 +1104,6 @@ GameCore::FixedPoint DistToLineSq(const GameCore::PlotCoord& endA,
         (deltaX * deltaX + rawDeltaY * rawDeltaY * GameCore::FixedPoint(0.75f));
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 extern CircumCircleFuncPtr CircumCircleFunc;
 }
 
@@ -1766,6 +1764,97 @@ void RegionCell::RemoveLink(int link) {
 RegionCell::RegionCell(GameCore::Map::RegionCell && other)
     : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {
     *this = std::move(other);
+}
+
+// Linux XP2 RVA 0x2cf19a0
+bool intersects(const FloatCoord& p1, const FloatCoord& p2,
+                const GameCore::PlotCoord& q1, const GameCore::PlotCoord& q2) {
+    const int orient1 = orientation(p1, p2, q1);
+    const int orient2 = orientation(p1, p2, q2);
+    const int orient3 = orientation(q1, q2, p1);
+    const int orient4 = orientation(q1, q2, p2);
+    if (orient1 * orient2 * orient3 * orient4 != 0 &&
+        orient1 != orient2 && orient3 != orient4) return true;
+    if (!orient1 && onSegment(q1, p1, p2)) return true;
+    if (!orient2 && onSegment(q2, p1, p2)) return true;
+    if (!orient3 && onSegment(p1, q1, q2)) return true;
+    if (!orient4 && onSegment(p2, q1, q2)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2cf4be0
+bool MergeRegion::GetVerts(uint tri, GameCore::PlotCoord & endPointA,
+                           GameCore::PlotCoord & endPointB, GameCore::PlotCoord & endPointC) {
+    if (m_triangles.size() >= tri) {
+        const int a = m_edges[m_triangles[tri].edges[0]].verts[0];
+        const int b = m_edges[m_triangles[tri].edges[0]].verts[1];
+        int c = m_edges[m_triangles[tri].edges[1]].verts[0];
+        if (c == a || c == b) c = m_edges[m_triangles[tri].edges[1]].verts[1];
+        endPointA = m_pVerts->at(m_vertIndices[a]);
+        endPointB = m_pVerts->at(m_vertIndices[b]);
+        endPointC = m_pVerts->at(m_vertIndices[c]);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2cf51c0
+void RegionCell::ChangeChokePoint(int from, int to) {
+    for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
+        if (m_chokePointCells[i] == from && m_chokePointCells[i + 1] != to) {
+            m_chokePointCells[i] = to;
+        }
+        if (m_chokePointCells[i + 1] == from && m_chokePointCells[i] != to) {
+            m_chokePointCells[i + 1] = to;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf7000
+void MapAnalysis::PruneInterior() {
+    m_regions[0].PruneUnitFaces();
+    LogRegions();
+}
+
+// Linux XP2 RVA 0x2cf8cd0
+GameCore::PlotCoord HexVecIterate(HEXVec& curPos, const HEXVec& delta) {
+    curPos.x += delta.x;
+    curPos.y += delta.y;
+    curPos.z = -curPos.x - curPos.y;
+    // Math_Hex.h returns the updated vector by value from operator+=.
+    {
+        const HEXVec updated(curPos);
+    }
+    const HEXVec temp = Hex::Round(curPos);
+    return {static_cast<int>(temp.x), static_cast<int>(temp.y)};
+}
+
+// Linux XP2 RVA 0x2cf9310
+GameCore::FixedPoint GetDistToCell(const GameCore::PlotCoord& curCell,
+                                   const GameCore::PlotCoord& fromCell,
+                                   const FloatCoord& fromCellDelta) {
+    const int curX = Hexspace::PlotXToX(curCell.x, curCell.y);
+    const int fromX = Hexspace::PlotXToX(fromCell.x, fromCell.y);
+    const GameCore::FixedPoint deltaX = GameCore::FixedPoint(curX - fromX) - fromCellDelta.x;
+    const GameCore::FixedPoint deltaY = GameCore::FixedPoint(curCell.y - fromCell.y) - fromCellDelta.y;
+    const GameCore::FixedPoint magSq =
+        (deltaX + deltaY / GameCore::FixedPoint(2)) *
+            (deltaX + deltaY / GameCore::FixedPoint(2)) +
+        deltaY * deltaY * GameCore::FixedPoint(0.75f);
+    return GameCore::FixedPoint(std::sqrt(magSq.AsFloat()));
+}
+
+// Linux XP2 RVA 0x2cf94b0
+GameCore::FixedPoint GetHexDistToCellSq(const GameCore::PlotCoord& curCell,
+                                        const GameCore::PlotCoord& fromCell,
+                                        const FloatCoord& fromCellDelta) {
+    const GameCore::FixedPoint deltaX = GameCore::FixedPoint(curCell.x - fromCell.x) - fromCellDelta.x;
+    const GameCore::FixedPoint deltaY = GameCore::FixedPoint(curCell.y - fromCell.y) - fromCellDelta.y;
+    const GameCore::FixedPoint magSq =
+        (deltaX + deltaY / GameCore::FixedPoint(2)) *
+            (deltaX + deltaY / GameCore::FixedPoint(2)) +
+        deltaY * deltaY * GameCore::FixedPoint(0.75f);
+    return magSq;
 }
 
 } // namespace GameCore::Map

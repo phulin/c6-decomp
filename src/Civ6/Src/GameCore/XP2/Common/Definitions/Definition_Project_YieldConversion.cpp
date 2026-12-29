@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_YieldConversion.parts/Project_YieldConversionCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -66,6 +65,41 @@ void ResolveReferences_Project_YieldConversionProjectReference(::Database::IData
 // Linux XP2 RVA 0x2207530
 void ResolveReferences_Project_YieldConversionYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_YieldConversionCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Project_YieldConversionYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_YieldConversion.parts/Project_YieldConversion.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2207400
+void Project_YieldConversion::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2207420
+void Project_YieldConversion::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2207500
+const char * Project_YieldConversionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_YieldConversions";
+}
+
+// Linux XP2 RVA 0x2207510
+const char * Project_YieldConversionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PercentOfProductionRate, ProjectType, YieldType FROM Project_YieldConversions ORDER BY"
+           " rowid";
 }
 
 } // namespace GameCore::Definition

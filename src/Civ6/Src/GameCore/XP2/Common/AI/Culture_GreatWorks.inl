@@ -8,10 +8,3 @@ inline void CultureAi_GreatWorks::ResetTurn() {
 }
 }
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-namespace GameCore::AI {
-inline AutoVariableString CultureAi_GreatWorks::toString() const {
-    AutoVariableString result;
-    result.reserve(0x40);
-    return result;
-}
-}

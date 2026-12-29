@@ -284,7 +284,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.parts/Route.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
@@ -294,7 +298,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.parts/Values.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/LayeredPlotCoord.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
@@ -302,7 +306,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
@@ -348,7 +351,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Movement_Shared.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Movement_Shared.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Coordinates.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Hexspace_Functions.inl"
 
@@ -367,10 +370,6 @@ bool Instance::IsKindOf(uint type) const {
 bool Instance::IsFinalKindOf(uint type) const {
     return type == 0xcd11f644;
 }
-
-} // namespace GameCore::Rules::Movement
-
-namespace GameCore::Rules::Movement {
 
 // Linux XP2 RVA 0x2becf40
 bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes domain,
@@ -819,10 +818,6 @@ bool Instance::CanDropOnLocation(const GameCore::Unit::Instance* unit, const Gam
     return true;
 }
 
-} // namespace GameCore::Rules::Movement
-
-namespace GameCore::Rules::Movement {
-
 static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2becde0
@@ -850,4 +845,14 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
+// Linux XP2 RVA 0x2becea0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 } // namespace GameCore::Rules::Movement
+
+// Linux XP2 RVA 0x2becee0
+void GameCore::Rules::Movement::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2becf00
+void GameCore::Rules::Movement::Instance::InitializePostLoad() {
+}

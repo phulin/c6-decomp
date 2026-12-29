@@ -25,4 +25,25 @@ MomentDataType * MomentDataTypeCollectionBuilder::BuildDefinition(Database::IDat
     return row;
 }
 
+// Linux XP2 RVA 0x2203030
+void MomentDataType::SetMomentDataType(const char * momentDataType) {
+    if (momentDataType) {
+        m_MomentDataType = momentDataType;
+        m_MomentDataTypeHash = GameCore::Utilities::MakeHash(momentDataType);
+    } else {
+        m_MomentDataType.Empty();
+        m_MomentDataTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2203160
+const char * MomentDataTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MomentDataTypes";
+}
+
+// Linux XP2 RVA 0x2203170
+const char * MomentDataTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MomentDataType, Name FROM MomentDataTypes ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

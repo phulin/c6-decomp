@@ -79,24 +79,7 @@ inline int32 GameCore::Definition::ExcludedDistrict::GetDatabaseRowId() const no
 inline void GameCore::Definition::ExcludedDistrict::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void ExcludedDistrict::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void ExcludedDistrict::SetTraitType(const char * traitType) {
-    if (traitType) {
-        m_TraitType = traitType;
-    } else {
-        m_TraitType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void ExcludedDistrict::SetTraitReference(const GameCore::Definition::Trait * traitReference) { m_TraitReference = traitReference; }
 }
@@ -105,6 +88,4 @@ inline void ExcludedDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) n
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Trait * ExcludedDistrict::GetTraitReference() const { return m_TraitReference; }
-}
-namespace GameCore::Definition {
 }

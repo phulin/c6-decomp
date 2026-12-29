@@ -34,8 +34,6 @@ inline void Governor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Governor::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -70,12 +68,7 @@ inline void Governor::SetIsAssignCityState(bool assignCityState) {
     m_AssignCityState = assignCityState;
 }
 }
-namespace GameCore::Definition {
-inline void Governor::SetDescription(const char * description) {
-    if (description) m_Description = description;
-    else m_Description.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Governor::GetGovernorType() const {
     return m_GovernorType.c_str();
@@ -86,17 +79,7 @@ inline uint32 Governor::GetGovernorTypeHash() const {
     return m_GovernorTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void Governor::SetGovernorType(const char * governorType) {
-    if (governorType) {
-        m_GovernorType = governorType;
-        m_GovernorTypeHash = GameCore::Utilities::MakeHash(governorType);
-    } else {
-        m_GovernorType.Empty();
-        m_GovernorTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline int32 Governor::GetIdentityPressure() const {
     return m_IdentityPressure;
@@ -107,45 +90,25 @@ inline void Governor::SetIdentityPressure(int32 identityPressure) {
     m_IdentityPressure = identityPressure;
 }
 }
-namespace GameCore::Definition {
-inline void Governor::SetImage(const char * image) {
-    if (image) m_Image = image;
-    else m_Image.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Governor::GetName() const {
     return m_Name.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Governor::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Governor::GetShortTitle() const {
     return m_ShortTitle.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Governor::SetShortTitle(const char * shortTitle) {
-    if (shortTitle) m_ShortTitle = shortTitle;
-    else m_ShortTitle.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Governor::GetTitle() const {
     return m_Title.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void Governor::SetTitle(const char * title) {
-    if (title) m_Title = title;
-    else m_Title.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Governor::GetTraitType() const {
     return m_TraitType.IsValid() ? m_TraitType.Get().c_str() : nullptr;

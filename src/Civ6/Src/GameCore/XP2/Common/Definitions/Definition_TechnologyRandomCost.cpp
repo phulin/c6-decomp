@@ -42,3 +42,28 @@ void ResolveReferences_TechnologyRandomCostTechnologyReference(::Database::IData
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.parts/TechnologyRandomCost.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22199e0
+void TechnologyRandomCost::SetTechnologyType(const char * value) {
+    if (value) {
+        m_TechnologyType = value;
+    } else {
+        m_TechnologyType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2219aa0
+const char * TechnologyRandomCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TechnologyRandomCosts";
+}
+
+// Linux XP2 RVA 0x2219ab0
+const char * TechnologyRandomCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Cost, TechnologyType FROM TechnologyRandomCosts ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

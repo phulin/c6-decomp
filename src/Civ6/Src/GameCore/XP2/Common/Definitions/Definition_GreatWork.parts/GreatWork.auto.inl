@@ -23,37 +23,7 @@ inline int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const noexcept 
 inline void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    if (greatWorkObjectType) {
-        m_GreatWorkObjectType = greatWorkObjectType;
-        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
-    } else {
-        m_GreatWorkObjectType.Empty();
-        m_GreatWorkObjectTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWork::SetGreatWorkType(const char * greatWorkType) {
-    if (greatWorkType) {
-        m_GreatWorkType = greatWorkType;
-        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
-    } else {
-        m_GreatWorkType.Empty();
-        m_GreatWorkTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWork::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatWork::SetEraReference(const GameCore::Definition::Era * eraReference) { m_EraReference = eraReference; }
 }
@@ -81,8 +51,6 @@ inline const char * GreatWork::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
 inline const char * GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void GreatWork::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {

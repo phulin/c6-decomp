@@ -13,8 +13,6 @@ inline void ScoringLineItem::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 ScoringLineItem::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -44,12 +42,7 @@ inline void ScoringLineItem::SetIsBuildings(bool buildings) {
     m_Buildings = buildings;
 }
 }
-namespace GameCore::Definition {
-inline void ScoringLineItem::SetCategory(const char * category) {
-    if (category) m_Category = category;
-    else m_Category.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool ScoringLineItem::IsCities() const {
     return m_Cities;
@@ -120,17 +113,7 @@ inline void ScoringLineItem::SetIsGreatPeople(bool greatPeople) {
     m_GreatPeople = greatPeople;
 }
 }
-namespace GameCore::Definition {
-inline void ScoringLineItem::SetLineItemType(const char * lineItemType) {
-    if (lineItemType) {
-        m_LineItemType = lineItemType;
-        m_LineItemTypeHash = GameCore::Utilities::MakeHash(lineItemType);
-    } else {
-        m_LineItemType.Empty();
-        m_LineItemTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline float ScoringLineItem::GetMultiplier() const {
     return m_Multiplier;
@@ -141,12 +124,7 @@ inline void ScoringLineItem::SetMultiplier(float multiplier) {
     m_Multiplier = multiplier;
 }
 }
-namespace GameCore::Definition {
-inline void ScoringLineItem::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline bool ScoringLineItem::IsPillage() const {
     return m_Pillage;

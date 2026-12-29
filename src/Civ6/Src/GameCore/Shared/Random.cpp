@@ -77,7 +77,7 @@ IStream& operator>>(IStream& stream, GameCore::Random& value) {
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 
@@ -164,10 +164,6 @@ void GameCore::Random::Reseed(SeedType ulNewValue) {
     m_ulRandomSeed = ulNewValue;
 }
 
-namespace GameCore {
-
-} // namespace GameCore
-
 // Linux XP2 RVA 0x2d48b60
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Random & readFrom) {
     saveTo += readFrom.toString();
@@ -176,4 +172,66 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Ran
 
 GameCore::Random::SeedType GameCore::Random::GetSeed() const {
     return m_ulRandomSeed;
+}
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x2d48bb0
+AutoVariableString Random::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ulRandomSeed=%u, m_ulCallCount=%u, m_ulResetCount=%u, m_bSynchronous=%i",
+        m_ulRandomSeed, m_ulCallCount, m_ulResetCount, m_bSynchronous);
+    return text;
+}
+
+} // namespace GameCore
+
+// Linux XP2 RVA 0x2d48cc0
+void GameCore::Random::Uninitialize() {
+}
+
+// Linux XP2 RVA 0x2d48d50
+void GameCore::Random::RecordCallStack() {
+}
+
+// Linux XP2 RVA 0x2d48e80
+uint32 GameCore::Random::GetCallCount() const {
+    return m_ulCallCount;
+}
+
+// Linux XP2 RVA 0x2d48e90
+uint32 GameCore::Random::GetResetCount() const {
+    return m_ulResetCount;
+}
+
+// Linux XP2 RVA 0x2d48ea0
+void GameCore::Random::Lock() {
+    ++m_uiLockCount;
+}
+
+// Linux XP2 RVA 0x2d48eb0
+void GameCore::Random::Unlock() {
+    if (m_uiLockCount != 0) {
+        --m_uiLockCount;
+    }
+}
+
+// Linux XP2 RVA 0x2d48ec0
+const GameCore::Random::SeedHistory& GameCore::Random::GetSeedHistory() const {
+    static const SeedHistory empty{};
+    return empty;
+}
+
+// Linux XP2 RVA 0x2d48f30
+bool GameCore::Random::GetCallStackDebuggingEnabled() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d48f40
+void GameCore::Random::SetCallStackDebuggingEnabled(bool enabled) {
+}
+
+// Linux XP2 RVA 0x2d48f50
+void GameCore::Random::ClearCallstacks() {
 }

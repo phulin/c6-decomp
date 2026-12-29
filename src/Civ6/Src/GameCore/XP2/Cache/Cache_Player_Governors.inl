@@ -27,6 +27,3 @@ inline const int Governors::GetBaseTurnsUntilEstablished() const {
     return m_kValues.m_iBaseTurnsToEstablish;
 }
 }
-namespace GameCore::Cache::Player {
-inline void Governors::Check(const GameCore::Player::Governors*, const Values&) {}
-}

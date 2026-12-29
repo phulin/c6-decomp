@@ -48,10 +48,6 @@ void IGameReligion::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetName");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27964d0
 int32 IGameReligion::lGetName(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -63,10 +59,6 @@ int32 IGameReligion::lGetName(lua_State * L) {
     lua_pushstring(L, "");
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2796300
 int32 IGameReligion::lGetReligions(lua_State * L) {
@@ -95,5 +87,8 @@ int32 IGameReligion::lGetReligions(lua_State * L) {
     }
     return 1;
 }
+
+// Linux XP2 RVA 0x2796150
+void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

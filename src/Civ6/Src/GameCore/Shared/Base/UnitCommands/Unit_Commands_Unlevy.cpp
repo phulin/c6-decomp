@@ -99,7 +99,7 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -130,16 +130,53 @@ void Unlevy::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 void Unlevy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
 
     GameCore::Unit::Manager::Edit().ChangeOwner(
         pkUnit, pkUnit->GetOriginalOwner(), false, true, nullptr);
     BaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d91580
+Unlevy* Unlevy::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Unlevy.cpp"),
+        26, 51, 0) Unlevy();
+}
+
+// Linux XP2 RVA 0x2d915c0
+GameCore::UnitCommandTypes Unlevy::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::RELEASE_LEVY);
+}
+
+// Linux XP2 RVA 0x2d915e0
+Unlevy::Unlevy() {
+    m_uiCommandTypeHash = Types::RELEASE_LEVY;
+}
+
+// Linux XP2 RVA 0x2d91600
+bool Unlevy::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                      bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!pkUnit || !pkUnit->IsLevied() || pkUnit->IsDelayedDeath()) return false;
+
+    const GameCore::PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
+    if (originalOwner == pkUnit->GetOwner()) return false;
+    if (!Context::Globals::IsPlayerAlive(pkUnit->GetOriginalOwner())) return false;
+
+    const auto* start = pkUnit->GetDynamicProperties().FindVariant(0xa61b2d8cu);
+    const auto* duration = pkUnit->GetDynamicProperties().FindVariant(0x22d3a66au);
+    if (start && duration &&
+        static_cast<int>(*start) + static_cast<int>(*duration) >
+            Context::Globals::GetGame()->GetCurrentGameTurn()) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d91740
+Request Unlevy::MakeRequest() {
+    Request request;
+    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::RELEASE_LEVY);
+    return request;
 }
 
 } // namespace GameCore::Unit::Commands

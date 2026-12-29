@@ -4,8 +4,6 @@
 namespace GameCore::Unit::Operations {
 inline BaseHandler::BaseHandler() noexcept = default;
 }
-namespace GameCore::Unit::Operations {
-}
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
@@ -41,10 +39,5 @@ inline SharedParameters::Instance * BaseHandler::EditParameters(SharedParameters
 namespace GameCore::Unit::Operations {
 inline const SharedParameters::Instance * BaseHandler::GetParameters(const SharedParameters::Instance * pkParameters) const {
     return pkParameters;
-}
-}
-namespace GameCore::Unit::Operations {
-inline bool BaseHandler::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
-    return false;
 }
 }

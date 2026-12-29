@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.parts/Difficulty.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiList.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -110,6 +109,35 @@ void ResolveReferences_AiListMaxDifficultyReference(::Database::IDatabaseConnect
 // Linux XP2 RVA 0x21e8be0
 void ResolveReferences_AiListMinDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiListCollection & rows, const GameCore::Definition::DifficultyCollection & targets) {
     AiListMinDifficultyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e8910
+void AiList::SetListType(const char * listType) {
+    if (listType) {
+        m_ListType = listType;
+    } else {
+        m_ListType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e89f0
+void AiList::SetSystem(const char * system) {
+    if (system) {
+        m_System = system;
+    } else {
+        m_System.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e8bb0
+const char * AiListCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiLists";
+}
+
+// Linux XP2 RVA 0x21e8bc0
+const char * AiListCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, LeaderType, ListType, MaxDifficulty, MinDifficulty, System FROM AiLists "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

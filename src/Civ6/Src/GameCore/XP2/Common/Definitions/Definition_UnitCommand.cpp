@@ -161,3 +161,50 @@ void ResolveReferences_UnitCommandPrereqTechReference(::Database::IDatabaseConne
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.parts/UnitCommand.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221c950
+void UnitCommand::SetCommandType(const char * commandType) {
+    if (commandType) {
+        m_CommandType = commandType;
+        m_CommandTypeHash = GameCore::Utilities::MakeHash(commandType);
+    } else {
+        m_CommandType.Empty();
+        m_CommandTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221c990
+void UnitCommand::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221cad0
+void UnitCommand::SetIcon(const char * icon) {
+    if (icon) {
+        m_Icon = icon;
+    } else {
+        m_Icon.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221cfc0
+const char * UnitCommandCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitCommands";
+}
+
+// Linux XP2 RVA 0x221cfd0
+const char * UnitCommandCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CategoryInUI, CommandType, Description, DisabledHelp, Help, HoldCycling, HotkeyId, "
+           "Icon, InterfaceMode, MaxEra, PrereqCivic, PrereqTech, Sound, VisibleInUI FROM UnitCommands ORDER BY "
+           "rowid";
+}
+
+} // namespace GameCore::Definition

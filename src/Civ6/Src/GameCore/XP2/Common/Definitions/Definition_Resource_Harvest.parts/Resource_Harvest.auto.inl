@@ -27,26 +27,7 @@ inline uint32 GameCore::Definition::Resource_Harvest::GetYieldTypeHash() const {
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Resource_Harvest::GetYieldReference() const { return m_YieldReference; }
 }
-namespace GameCore::Definition {
-inline void Resource_Harvest::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-    } else {
-        m_ResourceType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Resource_Harvest::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
-    } else {
-        m_YieldType.Empty();
-        m_YieldTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Resource_Harvest::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -55,6 +36,4 @@ inline void Resource_Harvest::SetPrereqTechReference(const GameCore::Definition:
 }
 namespace GameCore::Definition {
 inline void Resource_Harvest::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
-}
-namespace GameCore::Definition {
 }

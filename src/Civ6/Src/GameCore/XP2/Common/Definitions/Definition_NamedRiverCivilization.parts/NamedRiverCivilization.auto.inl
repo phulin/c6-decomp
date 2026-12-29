@@ -11,24 +11,7 @@ inline int32 GameCore::Definition::NamedRiverCivilization::GetDatabaseRowId() co
 inline void GameCore::Definition::NamedRiverCivilization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void NamedRiverCivilization::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-    } else {
-        m_CivilizationType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedRiverCivilization::SetNamedRiverType(const char * namedRiverType) {
-    if (namedRiverType) {
-        m_NamedRiverType = namedRiverType;
-    } else {
-        m_NamedRiverType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedRiverCivilization::SetNamedRiverReference(const GameCore::Definition::NamedRiver * namedRiverReference) { m_NamedRiverReference = namedRiverReference; }
 }
@@ -37,6 +20,4 @@ inline void NamedRiverCivilization::ResolveProperties(::Database::IDatabaseQuery
 }
 namespace GameCore::Definition {
 inline const char * NamedRiverCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-}
-namespace GameCore::Definition {
 }

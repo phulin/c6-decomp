@@ -17,18 +17,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands {
-inline GameCore::City::Commands::NameCity * NameCity::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_NameCity.cpp"),
-        21, 51, 0) NameCity();
-}
-}
-namespace GameCore::City::Commands {
-inline NameCity::NameCity() {
-    m_uiCommandTypeHash = Types::NAME_CITY;
-}
-}
+
 namespace GameCore::City::Commands {
 inline NameCity::ClassParameters* NameCity::EditParameters(SharedParameters::Instance* pkParameters) const {
     return static_cast<ClassParameters*>(pkParameters);

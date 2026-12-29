@@ -186,4 +186,29 @@ uint GetAlias(uint uiParamType) {
     return alias;
 }
 
+// Linux XP2 RVA 0x2d57820
+uint GetChecksumSeed() { return UINT32_MAX; }
+
+// Linux XP2 RVA 0x2d578f0
+int ClampToInt(int64 iNum) {
+    if (iNum > INT_MAX) return INT_MAX;
+    if (iNum < -INT_MAX) return -INT_MAX;
+    return static_cast<int>(iNum);
+}
+
+// Linux XP2 RVA 0x2d57910
+int ClampToPositveInt(int64 iNum) {
+    if (iNum <= std::numeric_limits<int>::max()) {
+        if (iNum <= 0) return 0;
+        return static_cast<int>(iNum);
+    }
+    return std::numeric_limits<int>::max();
+}
+
+// Linux XP2 RVA 0x2d57970
+int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
+    if (iDivisor == 0) return ClampToInt(iNum);
+    return ClampToInt(static_cast<int64>(iNum) * 100 / iDivisor);
+}
+
 } // namespace GameCore::Utilities

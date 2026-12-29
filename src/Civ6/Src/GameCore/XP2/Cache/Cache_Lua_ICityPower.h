@@ -49,9 +49,7 @@ protected:
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
-namespace GameCore::Cache::Lua {
-inline void ICityPower::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline const char * ICityPower::GetTypeName() { return "CacheCityPower"; }
 }

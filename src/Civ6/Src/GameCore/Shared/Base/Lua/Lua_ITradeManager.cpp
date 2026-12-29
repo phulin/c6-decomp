@@ -419,4 +419,7 @@ int32 ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ce0e30
+void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

@@ -40,22 +40,3 @@ inline LayeredPlotCoord IInstance::GetLayeredLocation() const {
     return LayeredPlotCoord(m_kLocation.get(), GetLocationLayer());
 }
 }
-namespace GameCore::Unit {
-inline void IInstance::InitializeDefinition(UnitTypes eUnitType) {
-    const auto definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eUnitType));
-    uint collectionIndex;
-    if (definition) {
-        m_kDefinitionRef = definition;
-        collectionIndex = definition->GetCollectionIndex();
-    } else {
-        m_kDefinitionRef = nullptr;
-        collectionIndex = uint(-1);
-    }
-    m_eTypeIndex.edit() = static_cast<UnitTypes>(collectionIndex);
-}
-}
-namespace GameCore::Unit {
-inline bool IInstance::IsAI() const {
-    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
-}
-}

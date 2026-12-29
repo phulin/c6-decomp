@@ -58,4 +58,7 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetNumBuildingsOfType");
 }
 
+// Linux XP2 RVA 0x27a7c70
+void IPlayerStats::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

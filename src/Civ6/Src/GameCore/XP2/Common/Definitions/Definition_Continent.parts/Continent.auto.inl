@@ -13,17 +13,7 @@ inline void GameCore::Definition::Continent::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::Continent::GetTypeHash() const {
     return m_ContinentTypeHash;
 }
-namespace GameCore::Definition {
-inline void Continent::SetContinentType(const char * continentType) {
-    if (continentType) {
-        m_ContinentType = continentType;
-        m_ContinentTypeHash = GameCore::Utilities::MakeHash(continentType);
-    } else {
-        m_ContinentType.Empty();
-        m_ContinentTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Continent::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -39,6 +29,4 @@ inline const char * Continent::GetContinentType() const { return m_ContinentType
 }
 namespace GameCore::Definition {
 inline const char * Continent::GetDescription() const { return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

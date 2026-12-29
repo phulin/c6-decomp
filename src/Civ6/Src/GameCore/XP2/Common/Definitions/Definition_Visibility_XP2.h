@@ -89,33 +89,9 @@ inline void GameCore::Definition::Visibility_XP2::SetCollectionIndex(uint32 inde
 inline uint32 GameCore::Definition::Visibility_XP2::GetTypeHash() const {
     return m_VisibilityTypeHash;
 }
-namespace GameCore::Definition {
-inline void Visibility_XP2::SetVisibilityType(const char * visibilityType) {
-    if (visibilityType) {
-        m_VisibilityType = visibilityType;
-        m_VisibilityTypeHash = GameCore::Utilities::MakeHash(visibilityType);
-    } else {
-        m_VisibilityType.Empty();
-        m_VisibilityTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Visibility_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
-}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * Visibility_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Visibilities_XP2";
-}
-}
-namespace GameCore::Definition {
-inline const char * Visibility_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, EspionageViewAll, EspionageViewCapital, VisibilityType FROM Visibilities_XP2 ORDER BY "
-           "rowid";
 }
 }

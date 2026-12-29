@@ -28,28 +28,7 @@ inline uint32 GameCore::Definition::Improvement_Tourism::GetTypeHash() const {
 namespace GameCore::Definition {
 inline const GameCore::Definition::Improvement * Improvement_Tourism::GetImprovementReference() const { return m_ImprovementReference; }
 }
-namespace GameCore::Definition {
-inline void Improvement_Tourism::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
-    } else {
-        m_ImprovementType.Empty();
-        m_ImprovementTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_Tourism::SetTourismSource(const char * tourismSource) {
-    if (tourismSource) {
-        m_TourismSource = tourismSource;
-        m_TourismSourceHash = GameCore::Utilities::MakeHash(tourismSource);
-    } else {
-        m_TourismSource.Empty();
-        m_TourismSourceHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_Tourism::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 }
@@ -63,6 +42,4 @@ namespace GameCore::Definition {
 inline void Improvement_Tourism::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

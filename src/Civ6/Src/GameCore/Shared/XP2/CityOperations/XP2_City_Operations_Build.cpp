@@ -165,10 +165,16 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -176,7 +182,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/CityOperations/XP2_City_Operations_Build.inl"
 
 namespace GameCore { extern YieldTypes YIELD_PRODUCTION; }
 
@@ -275,4 +280,17 @@ bool Build::CanStart(const GameCore::City::Instance * pkCity,
     }
     return canStart;
 }
+
+// Linux XP2 RVA 0x2824330
+GameCore::City::Operations::XP2::Build * Build::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_XP2_CITY_OPERATIONS("XP2_City_Operations_Build.cpp"),
+        29, 51, 0) Build();
+}
+
+// Linux XP2 RVA 0x28243a0
+Build::Build() {
+    m_uiOperationTypeHash = 0x2c0f4a46u;
+}
+
 } // namespace GameCore::City::Operations::XP2

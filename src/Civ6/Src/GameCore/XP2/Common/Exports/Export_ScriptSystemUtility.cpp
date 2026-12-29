@@ -31,7 +31,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUnit.parts/IUnit1.auto.inl"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_ScriptSystemUtility.inl"
 
 namespace GameCore::Exports {
 
@@ -39,10 +38,6 @@ namespace GameCore::Exports {
 void ScriptSystemUtility::RegisterScriptLibraries(lua_State * L) {
     Lua::Utility::RegisterScriptData(L);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c92b60
 void ScriptSystemUtility::operator delete(void * p) {
@@ -61,9 +56,6 @@ void * ScriptSystemUtility::QueryInterface(::Types::GUID id) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 ScriptSystemUtility::ScriptSystemUtility() = default;
 }
 
@@ -77,10 +69,6 @@ namespace GameCore::Exports {
 void ScriptSystemUtility::RegisterScriptLibrariesForUI(lua_State * pkMainState, lua_State * pkThreadState) {
     GameCore::Lua::Utility::RegisterScriptDataForUI(pkMainState, pkThreadState);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c92d50
 const GameCore::Interfaces::ICity1 * ScriptSystemUtility::GetCity(lua_State * L, int idx) {
@@ -118,3 +106,7 @@ const GameCore::Interfaces::IUnit1 * ScriptSystemUtility::GetUnit(lua_State * L,
 }
 
 } // namespace GameCore::Exports
+
+// Linux XP2 RVA 0x2c92c00
+void GameCore::Exports::ScriptSystemUtility::Destroy() {
+}

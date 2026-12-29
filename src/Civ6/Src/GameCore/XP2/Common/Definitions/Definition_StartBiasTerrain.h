@@ -95,26 +95,7 @@ inline int32 GameCore::Definition::StartBiasTerrain::GetDatabaseRowId() const no
 inline void GameCore::Definition::StartBiasTerrain::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void StartBiasTerrain::SetCivilizationType(const char * civilizationType) {
-    if (civilizationType) {
-        m_CivilizationType = civilizationType;
-        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
-    } else {
-        m_CivilizationType.Empty();
-        m_CivilizationTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void StartBiasTerrain::SetTerrainType(const char * terrainType) {
-    if (terrainType) {
-        m_TerrainType = terrainType;
-    } else {
-        m_TerrainType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void StartBiasTerrain::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -123,17 +104,4 @@ inline void StartBiasTerrain::SetCivilizationReference(const GameCore::Definitio
 }
 namespace GameCore::Definition {
 inline void StartBiasTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) { m_TerrainReference = terrainReference; }
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * StartBiasTerrainCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from StartBiasTerrains";
-}
-}
-namespace GameCore::Definition {
-inline const char * StartBiasTerrainCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, TerrainType, Tier FROM StartBiasTerrains ORDER BY rowid";
-}
 }

@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStartState.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -89,6 +88,44 @@ void ResolveReferences_DiplomaticStartStateOpponentCivLevelReference(::Database:
 // Linux XP2 RVA 0x21f3410
 void ResolveReferences_DiplomaticStartStatePlayerCivLevelReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStartStateCollection & rows, const GameCore::Definition::CivilizationLevelCollection & targets) {
     DiplomaticStartStatePlayerCivLevelReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f32b0
+void DiplomaticStartState::SetDiplomaticStateType(const char * diplomaticStateType) {
+    if (diplomaticStateType) {
+        m_DiplomaticStateType = diplomaticStateType;
+    } else {
+        m_DiplomaticStateType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f32d0
+void DiplomaticStartState::SetOpponentCivLevel(const char * opponentCivLevel) {
+    if (opponentCivLevel) {
+        m_OpponentCivLevel = opponentCivLevel;
+    } else {
+        m_OpponentCivLevel.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f32f0
+void DiplomaticStartState::SetPlayerCivLevel(const char * playerCivLevel) {
+    if (playerCivLevel) {
+        m_PlayerCivLevel = playerCivLevel;
+    } else {
+        m_PlayerCivLevel.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f33d0
+const char * DiplomaticStartStateCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStartStates";
+}
+
+// Linux XP2 RVA 0x21f33e0
+const char * DiplomaticStartStateCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiplomaticStateType, OpponentCivLevel, PlayerCivLevel FROM DiplomaticStartStates ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

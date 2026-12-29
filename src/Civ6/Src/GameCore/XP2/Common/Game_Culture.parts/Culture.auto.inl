@@ -83,17 +83,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-namespace GameCore::Game {
-inline void Culture::ClearCivics() {
-    m_vCivicNodes.edit().clear();
-    m_vActiveCivics.edit().clear();
-}
-}
-namespace GameCore::Game {
-inline void Culture::InitializePostLoad() {
-    if (m_vActiveCivics.get().empty() || m_vCivicNodes.get().empty()) BuildCivics();
-}
-}
+
 namespace GameCore::Game {
 #ifdef _MSC_VER
 __declspec(noinline)
@@ -117,11 +107,7 @@ inline const GreatWorkList & Culture::GetGreatWorks() const {
     return m_kGreatWorks.get();
 }
 }
-namespace GameCore::Game {
-inline void Culture::InitializeNewGame() {
-    BuildCivics();
-}
-}
+
 namespace GameCore::Game {
 inline const CivicList & Culture::GetActiveCivics() const {
     return m_vActiveCivics.get();

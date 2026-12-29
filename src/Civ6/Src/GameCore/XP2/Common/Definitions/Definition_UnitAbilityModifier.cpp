@@ -15,3 +15,35 @@ GameCore::Definition::UnitAbilityModifier * UnitAbilityModifierCollectionBuilder
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221c420
+void UnitAbilityModifier::SetModifierId(const char * modifierId) {
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221c440
+void UnitAbilityModifier::SetUnitAbilityType(const char * unitAbilityType) {
+    if (unitAbilityType) {
+        m_UnitAbilityType = unitAbilityType;
+    } else {
+        m_UnitAbilityType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221c500
+const char * UnitAbilityModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAbilityModifiers";
+}
+
+// Linux XP2 RVA 0x221c510
+const char * UnitAbilityModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, UnitAbilityType FROM UnitAbilityModifiers ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

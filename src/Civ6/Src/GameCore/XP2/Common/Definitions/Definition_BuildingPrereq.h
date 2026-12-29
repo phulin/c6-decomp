@@ -82,24 +82,7 @@ inline int32 GameCore::Definition::BuildingPrereq::GetDatabaseRowId() const noex
 inline void GameCore::Definition::BuildingPrereq::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void BuildingPrereq::SetBuilding(const char * building) {
-    if (building) {
-        m_Building = building;
-    } else {
-        m_Building.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
-    if (prereqBuilding) {
-        m_PrereqBuilding = prereqBuilding;
-    } else {
-        m_PrereqBuilding.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BuildingPrereq::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
 }
@@ -108,17 +91,4 @@ inline void BuildingPrereq::SetPrereqBuildingReference(const GameCore::Definitio
 }
 namespace GameCore::Definition {
 inline void BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from BuildingPrereqs";
-}
-}
-namespace GameCore::Definition {
-inline const char * BuildingPrereqCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Building, PrereqBuilding FROM BuildingPrereqs ORDER BY rowid";
-}
 }

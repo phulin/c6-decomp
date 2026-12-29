@@ -64,4 +64,7 @@ int32 IPlayerTreasury::lChangeGoldBalanceByPercentage(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cddd90
+void IPlayerTreasury::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

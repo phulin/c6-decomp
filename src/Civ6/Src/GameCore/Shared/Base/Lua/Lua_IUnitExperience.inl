@@ -6,9 +6,7 @@ inline const char * IUnitExperience::GetTypeName() { return "Unit::Experience"; 
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-namespace GameCore::Lua {
-inline void IUnitExperience::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IUnitExperience::lGetExperiencePoints(lua_State * L) {
     return BasicLuaMethod(L, &Unit::Experience::GetExperiencePoints);

@@ -18,24 +18,7 @@ inline void GameCore::Definition::Project_YieldConversion::SetCollectionIndex(ui
 inline int32 GameCore::Definition::Project_YieldConversion::GetPercentOfProductionRate() const {
     return m_PercentOfProductionRate;
 }
-namespace GameCore::Definition {
-inline void Project_YieldConversion::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-    } else {
-        m_ProjectType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Project_YieldConversion::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-    } else {
-        m_YieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Project_YieldConversion::SetProjectReference(const GameCore::Definition::Project * projectReference) { m_ProjectReference = projectReference; }
 }
@@ -47,6 +30,4 @@ inline void Project_YieldConversion::ResolveProperties(::Database::IDatabaseQuer
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Project_YieldConversion::GetYieldReference() const { return m_YieldReference; }
-}
-namespace GameCore::Definition {
 }

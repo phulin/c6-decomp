@@ -95,35 +95,7 @@ inline uint32 GameCore::Definition::DealItem::GetTypeHash() const {
 inline bool GameCore::Definition::DealItem::IsAllowDurationTrade() const {
     return m_AllowDurationTrade;
 }
-namespace GameCore::Definition {
-inline void DealItem::SetDealItemType(const char * dealItemType) {
-    if (dealItemType) {
-        m_DealItemType = dealItemType;
-        m_DealItemTypeHash = GameCore::Utilities::MakeHash(dealItemType);
-    } else {
-        m_DealItemType.Empty();
-        m_DealItemTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DealItem::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DealItem::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DealItem::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -138,6 +110,4 @@ namespace GameCore::Definition {
 inline const char * DealItem::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }

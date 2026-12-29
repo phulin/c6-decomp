@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DeforestationEffect.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DeforestationEffect.inl"
 
 namespace GameCore::Definition {
 
@@ -27,6 +26,28 @@ GameCore::Definition::DeforestationEffect * DeforestationEffectCollectionBuilder
         row->SetName(query->GetText(4));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21f1f20
+void DeforestationEffect::SetDeforestationEffectType(const char * deforestationEffectType) {
+    if (deforestationEffectType) {
+        m_DeforestationEffectType = deforestationEffectType;
+        m_DeforestationEffectTypeHash = GameCore::Utilities::MakeHash(deforestationEffectType);
+    } else {
+        m_DeforestationEffectType.Empty();
+        m_DeforestationEffectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f20c0
+const char * DeforestationEffectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DeforestationEffects";
+}
+
+// Linux XP2 RVA 0x21f20d0
+const char * DeforestationEffectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CO2PercentModifier, DeforestationEffectType, MaxAverageDeforestation, Name FROM "
+           "DeforestationEffects ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

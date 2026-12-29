@@ -22,11 +22,7 @@ inline bool GameCore::AI::Control::Manager::HasOutOfTurnProcessing() const { ret
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-namespace GameCore::AI::Control {
-inline GameCore::PlayerTypes Manager::GetPlayer() const {
-    return m_player->GetID();
-}
-}
+
 namespace GameCore::AI::Control {
 inline void Manager::DestroyController(GameCore::AI::Control::Instance * controller) {
     GameCore::IDType controlId = controller->GetID();

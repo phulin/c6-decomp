@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_AdjacentYield.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_AdjacentYield.parts/Feature_AdjacentYieldCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -42,6 +41,40 @@ GameCore::Definition::Feature_AdjacentYield * Feature_AdjacentYieldCollectionBui
 // Linux XP2 RVA 0x21f9340
 void ResolveReferences_Feature_AdjacentYieldYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Feature_AdjacentYieldCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Feature_AdjacentYieldYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_AdjacentYield.parts/Feature_AdjacentYield.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f9220
+void Feature_AdjacentYield::SetFeatureType(const char * featureType) {
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f9240
+void Feature_AdjacentYield::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f9320
+const char * Feature_AdjacentYieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_AdjacentYields";
+}
+
+// Linux XP2 RVA 0x21f9330
+const char * Feature_AdjacentYieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, YieldChange, YieldType FROM Feature_AdjacentYields ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

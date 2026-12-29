@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction_XP1.parts/DiplomaticAction_XP1.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction_XP1.parts/DiplomaticAction_XP1CollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -97,6 +96,29 @@ void ResolveReferences_DiplomaticAction_XP1AllianceReference(::Database::IDataba
 // Linux XP2 RVA 0x21f2fd0
 void ResolveReferences_DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticAction_XP1Collection & rows, const GameCore::Definition::CommemorationTypeCollection & targets) {
     DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f2da0
+void DiplomaticAction_XP1::SetDiplomaticActionType(const char * diplomaticActionType) {
+    if (diplomaticActionType) {
+        m_DiplomaticActionType = diplomaticActionType;
+        m_DiplomaticActionTypeHash = GameCore::Utilities::MakeHash(diplomaticActionType);
+    } else {
+        m_DiplomaticActionType.Empty();
+        m_DiplomaticActionTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f2fa0
+const char * DiplomaticAction_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticActions_XP1";
+}
+
+// Linux XP2 RVA 0x21f2fb0
+const char * DiplomaticAction_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllianceType, DiplomaticActionType, RequiresAllianceSoonToEnd, RequiresBrokenPromise, "
+           "RequiresDifferentLateGovernment, RequiresGoldenAgeCommemorationType FROM DiplomaticActions_XP1 ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

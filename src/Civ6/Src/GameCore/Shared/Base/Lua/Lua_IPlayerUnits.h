@@ -58,9 +58,7 @@ inline int32 IPlayerUnits::lRecomputeAllCosts(lua_State* L) {
 namespace GameCore::Lua {
 inline const char * IPlayerUnits::GetTypeName() { return "PlayerUnits"; }
 }
-namespace GameCore::Lua {
-inline void IPlayerUnits::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerUnits::lIsBuildDisabled(lua_State* L) {
     return BasicLuaMethod(L, &Player::Units::IsBuildDisabled);

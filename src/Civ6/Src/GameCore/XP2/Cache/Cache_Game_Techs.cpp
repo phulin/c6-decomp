@@ -19,7 +19,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/TechNode.auto.inl"
 
 namespace GameCore::Cache::Game {
@@ -51,9 +50,6 @@ void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
     Fill(pkGame, m_kValues, C6_CACHE_FULL);
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 Techs::Techs() = default;
 }
 
@@ -68,27 +64,15 @@ int Techs::GetTechCost(GameCore::TechTypes eTech) const {
     return GameCore::Game::Techs::Get().GetTechCost(eTech, true);
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x276a070
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
     return GetTechNode(eTech);
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x276a0d0
 uint Techs::GetNumTechs() const {
     return GameCore::Game::Techs::Get().GetNumTechs();
 }
-
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x276a080
 const GameCore::Cache::Game::Techs::TechNode * Techs::GetTechNode(GameCore::TechTypes eTech) const {
@@ -102,6 +86,15 @@ const GameCore::Cache::Game::Techs::TechNode * Techs::GetTechNode(GameCore::Tech
         return nullptr;
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2769fe0
+void Techs::Uninitialize() {}
+
+// Linux XP2 RVA 0x276a020
+void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, C6_CACHE_FULL);
 }
 
 } // namespace GameCore::Cache::Game

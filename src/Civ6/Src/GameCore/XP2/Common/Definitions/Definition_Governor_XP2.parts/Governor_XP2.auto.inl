@@ -18,21 +18,9 @@ inline uint32 GameCore::Definition::Governor_XP2::GetTypeHash() const {
 inline bool GameCore::Definition::Governor_XP2::IsAssignToMajor() const {
     return m_AssignToMajor;
 }
-namespace GameCore::Definition {
-inline void Governor_XP2::SetGovernorType(const char * governorType) {
-    if (governorType) {
-        m_GovernorType = governorType;
-        m_GovernorTypeHash = GameCore::Utilities::MakeHash(governorType);
-    } else {
-        m_GovernorType.Empty();
-        m_GovernorTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Governor_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

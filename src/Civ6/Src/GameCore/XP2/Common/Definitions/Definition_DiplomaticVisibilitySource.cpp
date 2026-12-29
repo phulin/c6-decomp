@@ -12,7 +12,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.parts/DiplomaticVisibilitySource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividual.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.parts/DiplomaticVisibilitySourceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -141,6 +140,56 @@ void ResolveReferences_DiplomaticVisibilitySourcePrereqTechReference(::Database:
 // Linux XP2 RVA 0x21f4410
 void ResolveReferences_DiplomaticVisibilitySourceTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySourceCollection & rows, const GameCore::Definition::TraitCollection & targets) {
     DiplomaticVisibilitySourceTraitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f3fc0
+void DiplomaticVisibilitySource::SetActionDescription(const char * actionDescription) {
+    if (actionDescription) {
+        m_ActionDescription = actionDescription;
+    } else {
+        m_ActionDescription.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f3fe0
+void DiplomaticVisibilitySource::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f4000
+void DiplomaticVisibilitySource::SetGossipString(const char * gossipString) {
+    if (gossipString) {
+        m_GossipString = gossipString;
+    } else {
+        m_GossipString.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f4140
+void DiplomaticVisibilitySource::SetVisibilitySourceType(const char * visibilitySourceType) {
+    if (visibilitySourceType) {
+        m_VisibilitySourceType = visibilitySourceType;
+        m_VisibilitySourceTypeHash = GameCore::Utilities::MakeHash(visibilitySourceType);
+    } else {
+        m_VisibilitySourceType.Empty();
+        m_VisibilitySourceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f43d0
+const char * DiplomaticVisibilitySourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticVisibilitySources";
+}
+
+// Linux XP2 RVA 0x21f43e0
+const char * DiplomaticVisibilitySourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionDescription, Ally, Delegate, Description, FromCitizen, GossipString, "
+           "GreatPersonIndividualType, LevelRequired, PrereqTech, Spy, Trader, TraitType, VisibilitySourceType "
+           "FROM DiplomaticVisibilitySources ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

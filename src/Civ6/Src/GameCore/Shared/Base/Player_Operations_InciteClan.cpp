@@ -202,10 +202,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -284,19 +283,11 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
     return true;
 }
 
-} // namespace GameCore::Player::Operations
-
-namespace GameCore::Player::Operations {
-
 BaseHandler * InciteClan::Create() {
     return new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE("Player_Operations_InciteClan.cpp"),
         265, 51, 0) InciteClan();
 }
-
-} // namespace GameCore::Player::Operations
-
-namespace GameCore::Player::Operations {
 
 Localization::String InciteClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const {
     const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
@@ -317,6 +308,83 @@ Localization::String InciteClan::GetOperationHelpText(const GameCore::Barbarian:
         text << iInterval;
         return text;
     }
+}
+
+// Linux XP2 RVA 0x26a5960
+InciteClan::InciteClan() {
+    m_eOperationType = Types::TypeHash::INCITE_CLAN;
+}
+
+// Linux XP2 RVA 0x26a5cc0
+PlayerTypes InciteClan::GetAgainstPlayer(const Barbarian::Instance & kTribe) const {
+    const auto *const pkOtherPlayerParam = m_kParameters.FindVariant(0xba2f6c9fu);
+    if (pkOtherPlayerParam) {
+        return static_cast<PlayerTypes>(static_cast<int>(*pkOtherPlayerParam));
+    } else {
+        InciteClanDirectives eDirective = InciteClanDirectives::NO_DIRECTIVE;
+        const auto *const pkFlagParam = m_kParameters.FindVariant(0xc65a8ea6u);
+        if (pkFlagParam) {
+            eDirective = static_cast<InciteClanDirectives>(static_cast<int>(*pkFlagParam));
+        }
+
+        const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
+        bool bAutoTarget = eDirective == InciteClanDirectives::AUTO_TARGET || kPlayer.IsAI();
+        if (bAutoTarget) return kTribe.SelectInciteTarget(m_ePlayer);
+    }
+    return static_cast<PlayerTypes>(-1);
+}
+
+// Linux XP2 RVA 0x26a5d60
+void InciteClan::Start() {
+    const int iPlot = m_kParameters.GetVariant(0xd893a64u);
+    const auto * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot);
+    const PlotCoord kLocation = pkPlot->GetLocation();
+    auto & kManager = Barbarian::Manager::Edit();
+    auto * pkTribe = kManager.GetTribeByCampLocation(kLocation);
+    if (!pkTribe) return;
+
+    const PlayerTypes eAgainstPlayer = GetAgainstPlayer(*pkTribe);
+    if (eAgainstPlayer == static_cast<PlayerTypes>(-1)) return;
+
+    pkTribe->SetRampageTarget(eAgainstPlayer);
+    auto & kPlayer = Context::Globals::EditPlayer(m_ePlayer);
+    const int iCost = kManager.GetClansManager().GetInciteClanGoldCost(
+        pkTribe->GetTribeIndex(), m_ePlayer, eAgainstPlayer);
+    kPlayer.EditTreasury().ChangeGoldBalance(FixedPointT<8>(-iCost));
+
+    const int iConversionPoints = kManager.GetClansManager().GetOperationConversionPointChange(
+        *pkTribe, m_eOperationType);
+    if (iConversionPoints) pkTribe->ChangeConversionPoints(iConversionPoints);
+
+    const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    auto & kProperties = pkTribe->EditDynamicProperties();
+    kProperties.SetVariant(0x7aecdbb9u, iCurrentTurn);
+    kProperties.SetVariant(0x7597d9a4u, static_cast<int>(kPlayer.GetID()));
+    kProperties.SetVariant(0x0b1365e2u, static_cast<int>(eAgainstPlayer));
+    ++pkTribe->EditStats(m_ePlayer).m_iInciteCount;
+    pkTribe->EditStats(m_ePlayer).m_iLastTurnIncited = iCurrentTurn;
+
+    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeIncited.Dispatch(
+        pkTribe, m_ePlayer, eAgainstPlayer);
+    Reporting::Event::Send(0xeb93226eu, kLocation,
+        pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eAgainstPlayer));
+}
+
+// Linux XP2 RVA 0x26a5f70
+bool InciteClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
+    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
+    pkRequest->EditParameters() = kParameters;
+    return true;
+}
+
+// Linux XP2 RVA 0x26a60e0
+bool InciteClan::Write(::Serialization::OStream & saveTo) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a60f0
+bool InciteClan::Read(::Serialization::IStream & loadFrom) {
+    return true;
 }
 
 } // namespace GameCore::Player::Operations

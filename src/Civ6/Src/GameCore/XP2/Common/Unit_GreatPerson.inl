@@ -75,25 +75,7 @@ inline bool GreatPerson::IsGreatPerson() const {
     return m_eIndividual != GreatPersonIndividualTypes(-1) && m_eClass != GreatPersonClassTypes(-1);
 }
 }
-namespace GameCore::Unit {
-inline bool GreatPerson::HasUsedActionCharges() const {
-    if (GetIndividualDefinition()) {
-        const int maxActionCharges = GetIndividualDefinition()->GetActionCharges();
-        const int actionCharges = GetActionCharges();
-        return actionCharges < maxActionCharges;
-    }
-    return false;
-}
-}
-namespace GameCore::Unit {
-inline AutoVariableString GreatPerson::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eIndividual: %i, m_eClass: %i, m_iActionCharges: %i",
-        m_eIndividual, m_eClass, m_iActionCharges);
-    return text;
-}
-}
+
 namespace GameCore::Unit {
 inline void GreatPerson::GetActivationPlots(
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & plotIndices,

@@ -52,9 +52,7 @@ inline const char * IPlayerInfluence::GetTypeName() { return "PlayerInfluence"; 
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-namespace GameCore::Lua {
-inline void IPlayerInfluence::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 IPlayerInfluence::lCanGiveInfluence(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Player::Influence::CanGiveInfluence);

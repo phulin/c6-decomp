@@ -106,17 +106,7 @@ inline uint32 GameCore::Definition::EmergencyScoreSource::GetFromBuildingHash() 
 inline uint32 GameCore::Definition::EmergencyScoreSource::GetFromDistrictHash() const {
     return m_FromDistrictHash;
 }
-namespace GameCore::Definition {
-inline void EmergencyScoreSource::SetEmergencyType(const char * emergencyType) {
-    if (emergencyType) {
-        m_EmergencyType = emergencyType;
-        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
-    } else {
-        m_EmergencyType.Empty();
-        m_EmergencyTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void EmergencyScoreSource::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -144,6 +134,4 @@ inline const char * EmergencyScoreSource::GetFromBuilding() const { return m_Fro
 }
 namespace GameCore::Definition {
 inline const char * EmergencyScoreSource::GetFromDistrict() const { return m_FromDistrict.IsValid() ? m_FromDistrict.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

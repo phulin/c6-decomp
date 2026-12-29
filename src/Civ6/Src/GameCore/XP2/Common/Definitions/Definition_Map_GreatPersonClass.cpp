@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map_GreatPersonClass.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -71,6 +70,35 @@ void ResolveReferences_Map_GreatPersonClassGreatPersonClassReference(::Database:
 // Linux XP2 RVA 0x22025a0
 void ResolveReferences_Map_GreatPersonClassMapSizeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Map_GreatPersonClassCollection & rows, const GameCore::Definition::MapCollection & targets) {
     Map_GreatPersonClassMapSizeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2202420
+void Map_GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2202440
+void Map_GreatPersonClass::SetMapSizeType(const char * mapSizeType) {
+    if (mapSizeType) {
+        m_MapSizeType = mapSizeType;
+    } else {
+        m_MapSizeType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2202570
+const char * Map_GreatPersonClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Map_GreatPersonClasses";
+}
+
+// Linux XP2 RVA 0x2202580
+const char * Map_GreatPersonClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, MapSizeType, MaxWorldInstances FROM Map_GreatPersonClasses ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerTechs::GetTypeName() { return "CachePlayerTechs"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerTechs::lCanResearch(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::CanResearch);

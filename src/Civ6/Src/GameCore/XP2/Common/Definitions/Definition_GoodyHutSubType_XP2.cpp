@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType_XP2.inl"
 
 namespace GameCore::Definition {
 
@@ -20,6 +19,28 @@ GameCore::Definition::GoodyHutSubType_XP2 * GoodyHutSubType_XP2CollectionBuilder
     row->SetIsStrategicResources(query->GetBool(2));
     row->SetSubTypeGoodyHut(query->GetText(3));
     return row;
+}
+
+// Linux XP2 RVA 0x21fa560
+void GoodyHutSubType_XP2::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
+    if (subTypeGoodyHut) {
+        m_SubTypeGoodyHut = subTypeGoodyHut;
+        m_SubTypeGoodyHutHash = GameCore::Utilities::MakeHash(subTypeGoodyHut);
+    } else {
+        m_SubTypeGoodyHut.Empty();
+        m_SubTypeGoodyHutHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fa660
+const char * GoodyHutSubType_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GoodyHutSubTypes_XP2";
+}
+
+// Linux XP2 RVA 0x21fa670
+const char * GoodyHutSubType_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CityState, StrategicResources, SubTypeGoodyHut FROM GoodyHutSubTypes_XP2 ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

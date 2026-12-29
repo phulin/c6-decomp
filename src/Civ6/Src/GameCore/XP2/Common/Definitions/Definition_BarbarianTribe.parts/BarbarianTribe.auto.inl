@@ -52,71 +52,7 @@ inline int32 GameCore::Definition::BarbarianTribe::GetTurnsToWarriorSpawn() cons
 inline int32 GameCore::Definition::BarbarianTribe::GetResourceRange() const {
     return m_ResourceRange;
 }
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetCityAttackOperation(const char * cityAttackOperation) {
-    if (cityAttackOperation) m_CityAttackOperation = cityAttackOperation;
-    else m_CityAttackOperation.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetDefenderTag(const char * defenderTag) {
-    if (defenderTag) m_DefenderTag = defenderTag;
-    else m_DefenderTag.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetMeleeTag(const char * meleeTag) {
-    if (meleeTag) m_MeleeTag = meleeTag;
-    else m_MeleeTag.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Clear();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetRaidingBehaviorTree(const char * raidingBehaviorTree) {
-    if (raidingBehaviorTree) m_RaidingBehaviorTree = raidingBehaviorTree;
-    else m_RaidingBehaviorTree.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetRangedTag(const char * rangedTag) {
-    if (rangedTag) m_RangedTag = rangedTag;
-    else m_RangedTag.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetScoutingBehaviorTree(const char * scoutingBehaviorTree) {
-    if (scoutingBehaviorTree) m_ScoutingBehaviorTree = scoutingBehaviorTree;
-    else m_ScoutingBehaviorTree.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetScoutTag(const char * scoutTag) {
-    if (scoutTag) m_ScoutTag = scoutTag;
-    else m_ScoutTag.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetSiegeTag(const char * siegeTag) {
-    if (siegeTag) m_SiegeTag = siegeTag;
-    else m_SiegeTag.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void BarbarianTribe::SetTribeType(const char * tribeType) {
-    if (tribeType) {
-        m_TribeType = tribeType;
-        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
-    } else {
-        m_TribeType.Empty();
-        m_TribeTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BarbarianTribe::SetRequiredResourceReference(const GameCore::Definition::Resource * requiredResourceReference) { m_RequiredResourceReference = requiredResourceReference; }
 }

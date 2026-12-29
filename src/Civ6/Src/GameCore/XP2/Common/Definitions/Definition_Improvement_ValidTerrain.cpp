@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidTerrain.parts/Improvement_ValidTerrain.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidTerrain.parts/Improvement_ValidTerrainCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -137,6 +136,29 @@ void ResolveReferences_Improvement_ValidTerrainPrereqTechReference(::Database::I
 // Linux XP2 RVA 0x2200ef0
 void ResolveReferences_Improvement_ValidTerrainTerrainReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidTerrainCollection & rows, const GameCore::Definition::TerrainCollection & targets) {
     Improvement_ValidTerrainTerrainReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2200c80
+void Improvement_ValidTerrain::SetImprovementType(const char * improvementType) {
+    if (improvementType) m_ImprovementType = improvementType;
+    else m_ImprovementType.Empty();
+}
+
+// Linux XP2 RVA 0x2200d60
+void Improvement_ValidTerrain::SetTerrainType(const char * terrainType) {
+    if (terrainType) m_TerrainType = terrainType;
+    else m_TerrainType.Empty();
+}
+
+// Linux XP2 RVA 0x2200ea0
+const char * Improvement_ValidTerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidTerrains";
+}
+
+// Linux XP2 RVA 0x2200eb0
+const char * Improvement_ValidTerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, PrereqCivic, PrereqTech, TerrainType FROM Improvement_ValidTerrains "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

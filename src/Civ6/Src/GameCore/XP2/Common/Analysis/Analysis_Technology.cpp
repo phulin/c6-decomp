@@ -24,7 +24,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/TechNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/Techs.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Technology.inl"
 
 #include <EASTL/algorithm.h>
 #include <EASTL/sort.h>
@@ -112,8 +111,17 @@ void Technology::BuildTechGraph() {
     }
 }
 
-} // namespace GameCore::Analysis
-
-namespace GameCore::Analysis {
 Technology::Technology() = default;
 }
+
+namespace GameCore::Analysis {
+
+// Linux XP2 RVA 0x21e56b0
+int Technology::ComputeScienceCost(const TechPath& techPath) const {
+    const auto& techs = GameCore::Game::Techs::Get();
+    int total = 0;
+    for (auto id : techPath) total += techs.GetTechCost(id, true);
+    return total;
+}
+
+} // namespace GameCore::Analysis

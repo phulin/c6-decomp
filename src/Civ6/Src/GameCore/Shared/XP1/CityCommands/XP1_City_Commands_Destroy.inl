@@ -20,13 +20,7 @@
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::City::Commands::XP1 {
-inline GameCore::City::Commands::XP1::Destroy * Destroy::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_CITY_COMMANDS("XP1_City_Commands_Destroy.cpp"),
-        27, 51, 0) Destroy();
-}
-}
+
 namespace GameCore::City::Commands::XP1 {
 inline Destroy::Destroy() = default;
 }

@@ -14,32 +14,9 @@ inline void GameCore::Definition::GreatWork_ImprovementType::SetCollectionIndex(
 inline uint32 GameCore::Definition::GreatWork_ImprovementType::GetTypeHash() const {
     return m_GreatWorkTypeHash;
 }
-namespace GameCore::Definition {
-inline void GreatWork_ImprovementType::SetGreatWorkType(const char * greatWorkType) {
-    if (greatWorkType) {
-        m_GreatWorkType = greatWorkType;
-        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
-    } else {
-        m_GreatWorkType.Empty();
-        m_GreatWorkTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatWork_ImprovementType::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
-    } else {
-        m_ImprovementType.Clear();
-        m_ImprovementTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatWork_ImprovementType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

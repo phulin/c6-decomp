@@ -2,10 +2,7 @@
 
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-namespace GameCore::Diplomacy::Action {
-inline SetFriend::SetFriend(Types::Type eType)
-    : Instance(eType), m_bState(false), m_bStopAsking(false) {}
-}
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

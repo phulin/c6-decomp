@@ -98,7 +98,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.inl"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -183,5 +182,9 @@ void StatementResult::Register() {
     auto& manager = GetVariantManager();
     manager.RegisterKey("StatementResult", ::Data::VariantValueType::dvt_Int32, ::Data::VariantModifierType::dvt_NoModifiers);
 }
+
+// Linux XP2 RVA 0x2910c20
+StatementResult::StatementResult(Types::Type eType)
+    : Instance(eType) {}
 
 } // namespace GameCore::Diplomacy::Action

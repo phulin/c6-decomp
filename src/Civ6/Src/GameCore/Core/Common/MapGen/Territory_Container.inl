@@ -28,10 +28,7 @@ inline int Territory::Container::GetCount() const {
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-namespace GameCore::Map::Territory {
-inline Container::Container(GameCore::Map::IInstance * owner)
-    : IInstance(owner) {}
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::Instance & Territory::Container::GetParent() const {
     return *static_cast<Map::Instance*>(m_pkParent);

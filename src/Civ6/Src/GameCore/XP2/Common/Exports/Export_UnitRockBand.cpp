@@ -32,4 +32,23 @@ void * UnitRockBand::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
+// Linux XP2 RVA 0x2c943f0
+UnitRockBand::UnitRockBand(GameCore::Unit::RockBand * pkRockBand)
+    : m_pkRockBand(pkRockBand), m_uiRefCount(1) {}
+
+// Linux XP2 RVA 0x2c94430
+void * UnitRockBand::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IUnitRockBand1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IUnitRockBand1*>(this);
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c94490
+void UnitRockBand::Destroy() {
+    DecrementReference();
+}
+
 } // namespace GameCore::Exports

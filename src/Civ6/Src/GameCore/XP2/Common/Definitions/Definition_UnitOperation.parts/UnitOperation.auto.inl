@@ -40,8 +40,6 @@ inline void UnitOperation::ResolveProperties(::Database::IDatabaseQuery1 * query
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 UnitOperation::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -81,12 +79,7 @@ inline const char * UnitOperation::GetDescription() const {
     return m_Description.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void UnitOperation::SetDescription(const char * description) {
-    if (description) m_Description = description;
-    else m_Description.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline int32 UnitOperation::GetEnemyLevelProbChange() const {
     return m_EnemyLevelProbChange;
@@ -117,12 +110,7 @@ inline void UnitOperation::SetIsHoldCycling(bool holdCycling) {
     m_HoldCycling = holdCycling;
 }
 }
-namespace GameCore::Definition {
-inline void UnitOperation::SetIcon(const char * icon) {
-    if (icon) m_Icon = icon;
-    else m_Icon.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline int32 UnitOperation::GetLevelProbChange() const {
     return m_LevelProbChange;
@@ -153,17 +141,7 @@ inline uint32 UnitOperation::GetOperationTypeHash() const {
     return m_OperationTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void UnitOperation::SetOperationType(const char * operationType) {
-    if (operationType) {
-        m_OperationType = operationType;
-        m_OperationTypeHash = GameCore::Utilities::MakeHash(operationType);
-    } else {
-        m_OperationType.Empty();
-        m_OperationTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline int32 UnitOperation::GetTurns() const {
     return m_Turns;

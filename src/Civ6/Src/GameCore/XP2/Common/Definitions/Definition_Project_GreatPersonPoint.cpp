@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_GreatPersonPoint.parts/Project_GreatPersonPointCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -69,6 +68,52 @@ void ResolveReferences_Project_GreatPersonPointGreatPersonClassReference(::Datab
 // Linux XP2 RVA 0x2206b50
 void ResolveReferences_Project_GreatPersonPointProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_GreatPersonPointCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
     Project_GreatPersonPointProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_GreatPersonPoint.parts/Project_GreatPersonPoint.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22069a0
+void Project_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x22069c0
+void Project_GreatPersonPoint::SetPointProgressionModel(const char * pointProgressionModel) {
+    if (pointProgressionModel) {
+        m_PointProgressionModel = pointProgressionModel;
+        m_PointProgressionModelHash = GameCore::Utilities::MakeHash(pointProgressionModel);
+    } else {
+        m_PointProgressionModel.Empty();
+        m_PointProgressionModelHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2206a00
+void Project_GreatPersonPoint::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2206b20
+const char * Project_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_GreatPersonPoints";
+}
+
+// Linux XP2 RVA 0x2206b30
+const char * Project_GreatPersonPointCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, PointProgressionModel, PointProgressionParam1, Points, "
+           "ProjectType FROM Project_GreatPersonPoints ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

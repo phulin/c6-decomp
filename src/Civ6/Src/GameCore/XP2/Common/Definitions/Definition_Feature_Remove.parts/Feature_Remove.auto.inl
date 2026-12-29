@@ -15,24 +15,7 @@ inline int32 GameCore::Definition::Feature_Remove::GetDatabaseRowId() const noex
 inline void GameCore::Definition::Feature_Remove::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Feature_Remove::SetFeatureType(const char * featureType) {
-    if (featureType) {
-        m_FeatureType = featureType;
-    } else {
-        m_FeatureType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Feature_Remove::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-    } else {
-        m_YieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Feature_Remove::SetFeatureReference(const GameCore::Definition::Feature * featureReference) { m_FeatureReference = featureReference; }
 }
@@ -41,6 +24,4 @@ inline void Feature_Remove::SetYieldReference(const GameCore::Definition::Yield 
 }
 namespace GameCore::Definition {
 inline void Feature_Remove::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

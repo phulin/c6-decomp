@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLakeCivilization.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLake.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLakeCivilization.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -41,6 +40,34 @@ GameCore::Definition::NamedLakeCivilization * NamedLakeCivilizationCollectionBui
 // Linux XP2 RVA 0x2203bd0
 void ResolveReferences_NamedLakeCivilizationNamedLakeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedLakeCivilizationCollection & rows, const GameCore::Definition::NamedLakeCollection & targets) {
     NamedLakeCivilizationNamedLakeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2203ad0
+void NamedLakeCivilization::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203af0
+void NamedLakeCivilization::SetNamedLakeType(const char * namedLakeType) {
+    if (namedLakeType) {
+        m_NamedLakeType = namedLakeType;
+    } else {
+        m_NamedLakeType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203bb0
+const char * NamedLakeCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedLakeCivilizations";
+}
+
+// Linux XP2 RVA 0x2203bc0
+const char * NamedLakeCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedLakeType FROM NamedLakeCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -29,4 +29,14 @@ bool Response::GetNotificationText(Localization::String& kMessage, Localization:
     return false;
 }
 
+// Linux XP2 RVA 0x291c040
+Response::Response(Types::Type eType)
+    : Instance(eType) {}
+
+// Linux XP2 RVA 0x291c060
+void Response::Process(Session::Instance* pkSession) {}
+
+// Linux XP2 RVA 0x291c070
+Action::Types::Type Response::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+
 } // namespace GameCore::Diplomacy::Statement

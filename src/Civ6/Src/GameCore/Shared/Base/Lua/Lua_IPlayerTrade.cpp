@@ -57,4 +57,7 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetOutgoingRouteCapacity");
 }
 
+// Linux XP2 RVA 0x2cdd960
+void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

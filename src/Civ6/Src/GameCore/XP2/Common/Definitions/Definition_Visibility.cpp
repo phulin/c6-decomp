@@ -22,3 +22,39 @@ GameCore::Definition::Visibility * VisibilityCollectionBuilder::BuildDefinition(
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.parts/Visibility.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221efb0
+void Visibility::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221efd0
+void Visibility::SetVisibilityType(const char * visibilityType) {
+    if (visibilityType) {
+        m_VisibilityType = visibilityType;
+        m_VisibilityTypeHash = GameCore::Utilities::MakeHash(visibilityType);
+    } else {
+        m_VisibilityType.Empty();
+        m_VisibilityTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221f0d0
+const char * VisibilityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Visibilities";
+}
+
+// Linux XP2 RVA 0x221f0e0
+const char * VisibilityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, RevealAgendas, VisibilityType FROM Visibilities ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

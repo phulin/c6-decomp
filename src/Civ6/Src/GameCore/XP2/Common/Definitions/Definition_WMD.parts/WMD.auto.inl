@@ -55,26 +55,7 @@ inline const char * WMD::GetTypeName() const {
     return m_WeaponType.c_str();
 }
 }
-namespace GameCore::Definition {
-inline void WMD::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void WMD::SetWeaponType(const char * weaponType) {
-    if (weaponType) {
-        m_WeaponType = weaponType;
-        m_WeaponTypeHash = GameCore::Utilities::MakeHash(weaponType);
-    } else {
-        m_WeaponType.Empty();
-        m_WeaponTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void WMD::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -84,6 +65,4 @@ namespace GameCore::Definition {
 inline const char * WMD::GetName() const {
     return m_Name.c_str();
 }
-}
-namespace GameCore::Definition {
 }

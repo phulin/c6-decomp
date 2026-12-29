@@ -180,10 +180,6 @@ void IPlayerCulture::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsCivicRevealed");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a05f0
 int32 IPlayerCulture::lCanChangeGovernmentAtAll(lua_State * L) {
     lua_pushboolean(L, GetInstance(L, 1, true)->CanChangeGovernmentAtAll());
@@ -201,10 +197,6 @@ int32 IPlayerCulture::lGetTurnsLeft(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a0590
 int32 IPlayerCulture::lCanChangeGovernment(lua_State * L) {
@@ -312,10 +304,6 @@ int32 IPlayerCulture::lRequestEnactPolicy(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a08b0
 int32 IPlayerCulture::lGetCivicQueue(lua_State * L) {
     eastl::vector<GameCore::CivicTypes, eastl::allocator> vector(GetInstance(L, 1, true)->GetResearchQueue());
@@ -329,20 +317,12 @@ int32 IPlayerCulture::lGetCivicQueue(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x27a0070
 int32 IPlayerCulture::lIsPolicyActive(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushboolean(L, instance->IsPolicyActive(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a0e70
 int32 IPlayerCulture::lIsCivicRevealed(lua_State * L) {
@@ -454,3 +434,10 @@ int32 IPlayerCulture::lRequestPolicyChanges(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279f3e0
+void IPlayerCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

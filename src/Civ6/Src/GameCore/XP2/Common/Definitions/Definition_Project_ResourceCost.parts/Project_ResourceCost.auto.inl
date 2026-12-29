@@ -18,24 +18,7 @@ inline void GameCore::Definition::Project_ResourceCost::SetCollectionIndex(uint3
 inline int32 GameCore::Definition::Project_ResourceCost::GetStartProductionCost() const {
     return m_StartProductionCost;
 }
-namespace GameCore::Definition {
-inline void Project_ResourceCost::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-    } else {
-        m_ProjectType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Project_ResourceCost::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-    } else {
-        m_ResourceType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Project_ResourceCost::SetProjectReference(const GameCore::Definition::Project * projectReference) { m_ProjectReference = projectReference; }
 }
@@ -47,6 +30,4 @@ inline void Project_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Project * Project_ResourceCost::GetProjectReference() const { return m_ProjectReference; }
-}
-namespace GameCore::Definition {
 }

@@ -26,7 +26,6 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_XP2.parts/Improvement_XP2.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
@@ -36,7 +35,6 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Node.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_XP2.parts/Improvement_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -56,6 +54,28 @@ GameCore::Definition::Improvement_XP2 * Improvement_XP2CollectionBuilder::BuildD
     row->SetImprovementType(query->GetText(4));
     row->SetIsPreventsDrought(query->GetBool(5));
     return row;
+}
+
+// Linux XP2 RVA 0x2200f00
+void Improvement_XP2::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2201030
+const char * Improvement_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvements_XP2";
+}
+
+// Linux XP2 RVA 0x2201040
+const char * Improvement_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowImpassableMovement, BuildOnAdjacentPlot, DisasterResistant, ImprovementType, "
+           "PreventsDrought FROM Improvements_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

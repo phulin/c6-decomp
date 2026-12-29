@@ -30,7 +30,6 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.parts/RandomEvents.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Scripting_Manager.inl"
 
 namespace GameCore::Lua {
 

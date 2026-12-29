@@ -67,3 +67,39 @@ void ResolveReferences_UnitUpgradeUpgradeUnitReference(::Database::IDatabaseConn
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitUpgrade.parts/UnitUpgrade.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e250
+void UnitUpgrade::SetUnit(const char * unit) {
+    if (unit) {
+        m_Unit = unit;
+        m_UnitHash = GameCore::Utilities::MakeHash(unit);
+    } else {
+        m_Unit.Empty();
+        m_UnitHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221e290
+void UnitUpgrade::SetUpgradeUnit(const char * upgradeUnit) {
+    if (upgradeUnit) {
+        m_UpgradeUnit = upgradeUnit;
+    } else {
+        m_UpgradeUnit.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221e350
+const char * UnitUpgradeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitUpgrades";
+}
+
+// Linux XP2 RVA 0x221e360
+const char * UnitUpgradeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Unit, UpgradeUnit FROM UnitUpgrades ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

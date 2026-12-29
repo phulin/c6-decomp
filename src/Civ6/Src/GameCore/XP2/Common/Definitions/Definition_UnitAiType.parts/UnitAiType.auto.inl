@@ -16,23 +16,11 @@ inline void GameCore::Definition::UnitAiType::SetCollectionIndex(uint32 index) {
 inline int32 GameCore::Definition::UnitAiType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
-namespace GameCore::Definition {
-inline void UnitAiType::SetAiType(const char * aiType) {
-    if (aiType) {
-        m_AiType = aiType;
-        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
-    } else {
-        m_AiType.Empty();
-        m_AiTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitAiType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> UnitAiType::IsPriority() const {

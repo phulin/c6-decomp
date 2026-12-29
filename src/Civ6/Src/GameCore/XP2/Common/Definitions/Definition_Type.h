@@ -85,41 +85,9 @@ inline void GameCore::Definition::Type::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::Type::GetTypeHash() const {
     return m_TypeHash;
 }
-namespace GameCore::Definition {
-inline void Type::SetKind(const char * kind) {
-    if (kind) {
-        m_Kind = kind;
-    } else {
-        m_Kind.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Type::SetType(const char * type) {
-    if (type) {
-        m_Type = type;
-        m_TypeHash = GameCore::Utilities::MakeHash(type);
-    } else {
-        m_Type.Empty();
-        m_TypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Type::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
-}
-}
-namespace GameCore::Definition {
-}
-
-namespace GameCore::Definition {
-inline const char * TypeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Types";
-}
-}
-namespace GameCore::Definition {
-inline const char * TypeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Hash, Kind, Type FROM Types ORDER BY rowid";
 }
 }

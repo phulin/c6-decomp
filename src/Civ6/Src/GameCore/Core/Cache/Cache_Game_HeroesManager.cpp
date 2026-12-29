@@ -20,7 +20,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTraits.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPlacement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingProduction.inl"
@@ -99,7 +99,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -160,10 +165,6 @@ bool HeroesManager::Values::operator==(const Values& rhs) const {
 // Linux XP2 RVA 0x275b060
 HeroesManager::PlayerHeroesCacheData::PlayerHeroesCacheData() : eOriginBuildingType(static_cast<BuildingTypes>(-1)) {}
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesManager, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGameHeroesManager, m_kValues);
     Fill(pkGameHeroesManager, m_kValues);
@@ -210,3 +211,21 @@ BuildingTypes HeroesManager::GetPlayerHeroOriginBuildingType(PlayerTypes player)
 
 } // namespace GameCore::Cache::Game
 #endif
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x275aad0
+void HeroesManager::Initialize(const GameCore::Game::HeroesManager* pkGameHeroesManager) {
+    Fill(pkGameHeroesManager, m_kValues);
+}
+
+// Linux XP2 RVA 0x275ad20
+void HeroesManager::Uninitialize() {}
+
+// Linux XP2 RVA 0x275ad60
+void HeroesManager::Check(const GameCore::Game::HeroesManager* pkGameHeroesManager, const Values&) {
+    Values kValues;
+    Fill(pkGameHeroesManager, kValues);
+}
+
+} // namespace GameCore::Cache::Game

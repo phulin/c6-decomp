@@ -103,3 +103,49 @@ void ResolveReferences_UnitPromotionPromotionClassReference(::Database::IDatabas
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.parts/UnitPromotion.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221d940
+void UnitPromotion::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221d960
+void UnitPromotion::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221da60
+void UnitPromotion::SetUnitPromotionType(const char * unitPromotionType) {
+    if (unitPromotionType) {
+        m_UnitPromotionType = unitPromotionType;
+        m_UnitPromotionTypeHash = GameCore::Utilities::MakeHash(unitPromotionType);
+    } else {
+        m_UnitPromotionType.Empty();
+        m_UnitPromotionTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221dc20
+const char * UnitPromotionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitPromotions";
+}
+
+// Linux XP2 RVA 0x221dc30
+const char * UnitPromotionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Column, Description, Level, Name, PromotionClass, Specialization, UnitPromotionType "
+           "FROM UnitPromotions ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

@@ -36,7 +36,8 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.parts/Espionage.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.parts/EspionageAnalyzer.auto.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.parts/EspionageCityAnalysis.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
@@ -115,10 +116,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/MayhemTracker.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
@@ -240,6 +241,48 @@ Espionage& EspionageManager::AddEspionageAi(GameCore::PlayerTypes player) {
     }
 
     return *m_aPlayerEspionage[0];
+}
+
+// Linux XP2 RVA 0x20b9b60
+void EspionageManager::RemoveEspionageAi(GameCore::PlayerTypes player) {
+    if (!GameCore::Player::Manager::GetInstance().IsValid(player)) return;
+
+    for (auto itr = m_aPlayerEspionage.begin(); itr != m_aPlayerEspionage.end(); ++itr) {
+        if ((*itr)->GetOwner() == player) {
+            (*itr)->Uninitialize();
+            m_aPlayerEspionage.erase(itr);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x20b9bd0
+void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
+    if (ePlayer != static_cast<PlayerTypes>(-1)) AddEspionageAi(ePlayer);
+}
+
+// Linux XP2 RVA 0x20b9be0
+FAutoArchive* EspionageManager::CreateMajorCivEspionage(
+    FAutoArchiveHeader& archiveHeader, Serialization::IStream& archiveData) {
+    GameCore::Player::ComponentID diplomacyId(archiveHeader.GetID());
+    GameCore::Player::Instance& kPlayer =
+        GameCore::Context::Globals::GetPlayer(diplomacyId.GetPlayer());
+    EspionageManager& espionageManager =
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager();
+    Espionage& espionageAi = espionageManager.AddEspionageAi(kPlayer.GetID());
+    espionageAi.GetAutoArchive().load(archiveData);
+    return &espionageAi.GetAutoArchive();
+}
+
+// Linux XP2 RVA 0x20b9c70
+bool EspionageManager::DestroyMajorCivEspionage(FAutoArchiveHeader& destroyArchive) {
+    GameCore::Player::ComponentID diplomacyId(destroyArchive.GetID());
+    GameCore::Player::Instance& kPlayer =
+        GameCore::Context::Globals::GetPlayer(diplomacyId.GetPlayer());
+    EspionageManager& espionageManager =
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager();
+    espionageManager.RemoveEspionageAi(kPlayer.GetID());
+    return true;
 }
 
 } // namespace GameCore::AI

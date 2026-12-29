@@ -5,7 +5,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.parts/DiplomaticStateCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateAction.parts/DiplomaticStateAction.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateAction.parts/DiplomaticStateAction.auto.inl"
@@ -97,6 +96,43 @@ void ResolveReferences_DiplomaticStateTransitionsOut(::Database::IDatabaseConnec
 // Linux XP2 RVA 0x21f35b0
 void ResolveReferences_DiplomaticStateValidActions(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateCollection & rows, const GameCore::Definition::DiplomaticStateActionCollection & targets) {
     DiplomaticStateValidActionsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.parts/DiplomaticState.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f3420
+void DiplomaticState::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f3440
+void DiplomaticState::SetStateType(const char * stateType) {
+    if (stateType) {
+        m_StateType = stateType;
+        m_StateTypeHash = GameCore::Utilities::MakeHash(stateType);
+    } else {
+        m_StateType.Empty();
+        m_StateTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f3570
+const char * DiplomaticStateCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStates";
+}
+
+// Linux XP2 RVA 0x21f3580
+const char * DiplomaticStateCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiplomaticYieldBonus, Name, RelationshipLevel, StateType FROM DiplomaticStates ORDER "
+           "BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -66,19 +66,7 @@ inline GameCore::MilitaryFormationTypes Build::ClassParameters::GetMilitaryForma
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-namespace GameCore::City::Operations {
-inline GameCore::City::Operations::Build * Build::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_OPERATIONS("City_Operations_Build.cpp"),
-        103, 51, 0) Build();
-}
-}
-namespace GameCore::City::Operations {
-inline GameCore::CityOperationTypes Build::GetOperationType() {
-    const auto *pkHandler = Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u));
-    return pkHandler ? pkHandler->GetType() : static_cast<GameCore::CityOperationTypes>(-1);
-}
-}
+
 namespace GameCore::City::Operations {
 inline Build::ClassParameters * Build::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

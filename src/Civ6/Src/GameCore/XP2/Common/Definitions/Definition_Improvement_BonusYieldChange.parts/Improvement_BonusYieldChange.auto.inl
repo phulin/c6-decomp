@@ -23,24 +23,7 @@ inline void GameCore::Definition::Improvement_BonusYieldChange::SetCollectionInd
 inline int32 GameCore::Definition::Improvement_BonusYieldChange::GetBonusYieldChange() const {
     return m_BonusYieldChange;
 }
-namespace GameCore::Definition {
-inline void Improvement_BonusYieldChange::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_BonusYieldChange::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-    } else {
-        m_YieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_BonusYieldChange::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 }
@@ -64,6 +47,4 @@ inline const GameCore::Definition::Technology * Improvement_BonusYieldChange::Ge
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Civic * Improvement_BonusYieldChange::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-}
-namespace GameCore::Definition {
 }

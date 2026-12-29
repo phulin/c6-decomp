@@ -117,4 +117,7 @@ int32 IUnitArchaeology::lGetAreaHighlightPlots(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27afdd0
+void IUnitArchaeology::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

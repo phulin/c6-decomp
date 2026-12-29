@@ -24,24 +24,7 @@ inline int32 GameCore::Definition::Building_ResourceCost::GetStartProductionCost
 inline int32 GameCore::Definition::Building_ResourceCost::GetPerTurnMaintenanceCost() const {
     return m_PerTurnMaintenanceCost;
 }
-namespace GameCore::Definition {
-inline void Building_ResourceCost::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-    } else {
-        m_BuildingType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Building_ResourceCost::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-    } else {
-        m_ResourceType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Building_ResourceCost::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
 }
@@ -53,6 +36,4 @@ inline void Building_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Building_ResourceCost::GetBuildingReference() const { return m_BuildingReference; }
-}
-namespace GameCore::Definition {
 }

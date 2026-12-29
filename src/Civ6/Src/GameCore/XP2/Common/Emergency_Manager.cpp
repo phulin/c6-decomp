@@ -140,7 +140,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
@@ -399,7 +399,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.parts/EmergencyReward.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.parts/EmergencyScoreSource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
@@ -424,13 +427,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
@@ -476,7 +478,6 @@
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.inl"
 #include "Reconstruction/auto/GameEffects/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.inl"
@@ -492,7 +493,24 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/CaptureCombat.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/ProposedCombat.auto.inl"
 
@@ -2388,6 +2406,183 @@ int Instance::GetPlayerTier(PlayerTypes playerID) const {
     if (IsPlayerInFirstPlace(playerID)) return 1;
     if (IsPlayerInTopScoreBracket(playerID)) return 2;
     return IsPlayerInBottomScoreBracket(playerID) ? 3 : 0;
+}
+
+// Linux XP2 RVA 0x292b2c0
+Game::Instance * Manager::EditParent() {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x292d0c0
+const Game::Instance * Manager::GetParent() const {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x292f240
+bool Instance::HasPlayerExamined(PlayerTypes playerID) const {
+    if (eTarget == playerID) return m_InviteesLooked[m_InviteesLooked.size() - 1];
+    unsigned i = 0;
+    for (auto member : m_Members) {
+        if (member == playerID) return m_InviteesLooked[i];
+        ++i;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x29309e0
+void Manager::PlayerGlancedAtEmergency(PlayerTypes playerID, Instance * pEmergency) {
+    if (pEmergency) pEmergency->SetPlayerExamined(playerID, true);
+}
+
+// Linux XP2 RVA 0x2930da0
+void Instance::SetPlayerExamined(PlayerTypes playerID, bool bNewValue) {
+    if (m_InviteesLooked.size() != m_Members.size() + 1) return;
+    if (eTarget == playerID) {
+        m_InviteesLooked[m_InviteesLooked.size() - 1] = bNewValue;
+        return;
+    }
+    unsigned i = 0;
+    for (auto member : m_Members) {
+        if (member == playerID) {
+            m_InviteesLooked[i] = bNewValue;
+            return;
+        }
+        ++i;
+    }
+}
+
+// Linux XP2 RVA 0x2931060
+void Manager::CheckSettlementAllianceStart(const City::Instance * city, bool,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city || !city->GetPlot()) return;
+    StartEmergency(static_cast<PlayerTypes>(-1), kEmergency, [city](Instance * emergency) {
+        emergency->m_Data.resize(1);
+        emergency->m_Data[0] = city->GetPlot()->GetIndex();
+        emergency->m_DataType = static_cast<Instance::DataTypes>(0);
+    });
+}
+
+// Linux XP2 RVA 0x2931380
+void Manager::CheckSpyingStart(const Player::Instance * pTarget, const Player::Instance * pDefender,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!pTarget || !pDefender) return;
+    const PlayerTypes target = pTarget->GetID();
+    StartEmergency(target, kEmergency, [](Instance * emergency) {
+        emergency->m_Data.resize(0);
+        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
+    });
+}
+
+// Linux XP2 RVA 0x2931400
+void Manager::CheckNuclearStart(const Player::Instance * pTarget, const PlotCoord &,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!pTarget) return;
+    const PlayerTypes target = pTarget->GetID();
+    StartEmergency(target, kEmergency, [](Instance * emergency) {
+        emergency->m_Data.resize(0);
+        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
+    });
+}
+
+// Linux XP2 RVA 0x2931470
+void Manager::CheckBackstabStart(Player::Instance * pTarget, Player::Instance * pDefender,
+        const Definition::EmergencyAllianceReference & kEmergency, WarTypes eWar) {
+    if (!pTarget) return;
+    if (!pDefender) return;
+    switch (eWar) {
+    case static_cast<WarTypes>(0xfb189687):
+    case static_cast<WarTypes>(0x1f4de45):
+    case static_cast<WarTypes>(0x114b1c94):
+        return;
+    default:
+        break;
+    }
+    const PlayerTypes target = pTarget->GetID();
+    StartEmergency(target, kEmergency, [pDefender](Instance * emergency) {
+        emergency->m_Data.resize(1);
+        emergency->m_Data[0] = static_cast<uint>(pDefender->GetID());
+        emergency->m_DataType = static_cast<Instance::DataTypes>(1);
+        emergency->m_sStringData.resize(3);
+        emergency->m_sStringData[0] = "";
+        emergency->m_sStringData[1] = "";
+        emergency->m_sStringData[2] = pDefender->GetName();
+    });
+}
+
+// Linux XP2 RVA 0x2931710
+void Manager::CheckInjectionStart(const Definition::EmergencyAllianceReference & kEmergency) {
+    StartEmergency(static_cast<PlayerTypes>(-1), kEmergency, [](Instance * emergency) {
+        emergency->m_Data.resize(0);
+        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
+    });
+}
+
+// Linux XP2 RVA 0x2931780
+void Manager::CheckMilitaryAllianceGoal(PlayerTypes eTarget, const City::Instance * city,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city) return;
+    ApplyFunctionToMatchingEmergencies(kEmergency, [eTarget, city](Instance * emergency) {
+        if (emergency->eTarget != eTarget) return;
+        uint i = 0;
+        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
+                data != emergency->GetDataEnd(); ++data, ++i)
+            if (city->GetPlot()->GetIndex() == *data) emergency->m_Success[i] = true;
+    });
+}
+
+// Linux XP2 RVA 0x2931800
+void Manager::CheckCityStateGoal(const City::Instance * city,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city) return;
+    ApplyFunctionToMatchingEmergencies(kEmergency, [city](Instance * emergency) {
+        uint i = 0;
+        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
+                data != emergency->GetDataEnd(); ++data, ++i)
+            if (city->GetPlot()->GetIndex() == *data) emergency->m_Success[i] = true;
+    });
+}
+
+// Linux XP2 RVA 0x2931880
+void Manager::CheckReligiousGoal(const City::Instance * city, ReligionTypes rOld, ReligionTypes rNew,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city) return;
+    ApplyFunctionToMatchingEmergencies(kEmergency, [city, rOld, rNew, this](Instance * emergency) {
+        const auto religion = GetParent()->GetPlayer(emergency->eTarget).GetReligion().GetReligionTypeCreated();
+        if (rOld != religion) return;
+        uint i = 0;
+        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
+                data != emergency->GetDataEnd(); ++data, ++i)
+            if (city->GetPlot()->GetIndex() == *data && rNew != religion)
+                emergency->m_Success[i] = true;
+    });
+}
+
+// Linux XP2 RVA 0x2931930
+void Manager::CheckNewReligiousGoal(const Definition::EmergencyAllianceReference & kEmergency, uint iTurn) {
+    ApplyFunctionToMatchingEmergencies(kEmergency, [this, iTurn](Instance * pEmergency) {
+        const auto rTargetReligion = GetParent()->GetPlayer(pEmergency->eTarget)
+            .GetReligion().GetReligionTypeCreated();
+        if (static_cast<int>(iTurn) <= pEmergency->GetStartingTurn() + 1) return;
+        uint i = 0;
+        const uint * pCityPlotIndex = pEmergency->GetData(Instance::CITY_ID);
+        for (; pCityPlotIndex != pEmergency->GetDataEnd(); ++pCityPlotIndex, ++i) {
+            if (pEmergency->m_Success[i]) continue;
+            const auto * pTargetCity = City::CManager::GetCityAt(*pCityPlotIndex);
+            if (pTargetCity && pTargetCity->GetReligion().GetMajorityReligion() != rTargetReligion) {
+                pEmergency->m_Success[i] = true;
+            } else if (pEmergency->GetNumGoals() - i > pEmergency->GetTurnsRemaining()) {
+                pEmergency->bForceTargetWin = true;
+            }
+            break;
+        }
+    });
+}
+
+// Linux XP2 RVA 0x29330f0
+void Manager::ScoreOnSacrificedUnit(const Unit::Instance * pUnit,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    ChangePlayerScore(pUnit->GetOwner(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+        pUnit->GetCombat(true) * kScoreSource->GetScoreAmount());
 }
 
 } // namespace GameCore::Emergency

@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BonusMinorStartingUnit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/EraCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MajorStartingUnit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingBuilding.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingBoostedCivic.h"
@@ -323,6 +322,42 @@ void ResolveReferences_EraStartingTechnologyBoostedCollection(::Database::IDatab
 // Linux XP2 RVA 0x21f7f30
 void ResolveReferences_EraTechCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
     EraTechCollectionReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f7b30
+void Era::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f7b70
+void Era::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x21f7e80
+const char * EraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Eras";
+}
+
+// Linux XP2 RVA 0x21f7e90
+const char * EraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ChronologyIndex, Description, EmbarkedUnitStrength, EraCivicBackgroundTexture, "
+           "EraCivicBackgroundTextureOffsetX, EraTechBackgroundTexture, EraTechBackgroundTextureOffsetX, "
+           "EraType, GreatPersonBaseCost, Name, TechTreeLayoutMethod, WarmongerLevelDescription, WarmongerPoints"
+           " FROM Eras ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

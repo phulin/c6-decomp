@@ -60,10 +60,10 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/InitializationParameters.auto.inl"
@@ -646,3 +646,25 @@ const ResultNode * ResultNodeArray::GetTurnDest(int iTurn) const {
 }
 
 } // namespace GameCore::Pathfinder
+
+// Linux XP2 RVA 0x2a50910
+void GameCore::Pathfinder::Instance::GetLock() { m_kLock.Enter(); }
+
+// Linux XP2 RVA 0x2a51bf0
+void GameCore::Pathfinder::Instance::Push(WorkingNode * node) {
+    WorkingNode ** it = m_kStack.begin();
+    WorkingNode ** end = m_kStack.end();
+    while (it != end) {
+        if (*it == node) return;
+        ++it;
+    }
+    m_kStack.push_back(node);
+}
+
+// Linux XP2 RVA 0x2a51c50
+GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::Pop() {
+    if (m_kStack.empty()) return nullptr;
+    WorkingNode * node = m_kStack.back();
+    m_kStack.pop_back();
+    return node;
+}

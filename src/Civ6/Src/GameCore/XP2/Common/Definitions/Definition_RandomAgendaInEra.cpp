@@ -8,7 +8,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaInEra.parts/RandomAgendaInEra.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaInEra.parts/RandomAgendaInEraCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -102,6 +101,36 @@ void ResolveReferences_RandomAgendaInEraEraReference(::Database::IDatabaseConnec
 // Linux XP2 RVA 0x22083a0
 void ResolveReferences_RandomAgendaInEraVisibilityReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaInEraCollection & rows, const GameCore::Definition::VisibilityCollection & targets) {
     RandomAgendaInEraVisibilityReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2208230
+void RandomAgendaInEra::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2208270
+void RandomAgendaInEra::SetVisibilityType(const char * visibilityType) {
+    if (visibilityType) {
+        m_VisibilityType = visibilityType;
+    } else {
+        m_VisibilityType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2208360
+const char * RandomAgendaInEraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendasInEra";
+}
+
+// Linux XP2 RVA 0x2208370
+const char * RandomAgendaInEraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EraType, NumAgendas, VisibilityType FROM RandomAgendasInEra ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

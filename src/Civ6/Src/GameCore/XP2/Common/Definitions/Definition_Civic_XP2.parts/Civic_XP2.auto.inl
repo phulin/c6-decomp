@@ -22,21 +22,9 @@ inline uint32 GameCore::Definition::Civic_XP2::GetTypeHash() const {
 inline bool GameCore::Definition::Civic_XP2::IsHiddenUntilPrereqComplete() const {
     return m_HiddenUntilPrereqComplete;
 }
-namespace GameCore::Definition {
-inline void Civic_XP2::SetCivicType(const char * value) {
-    if (value) {
-        m_CivicType = value;
-        m_CivicTypeHash = GameCore::Utilities::MakeHash(value);
-    } else {
-        m_CivicType.Empty();
-        m_CivicTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Civic_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

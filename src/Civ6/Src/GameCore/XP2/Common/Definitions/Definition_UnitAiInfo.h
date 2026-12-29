@@ -88,26 +88,7 @@ inline int32 GameCore::Definition::UnitAiInfo::GetDatabaseRowId() const noexcept
 namespace GameCore::Definition {
 inline const GameCore::Definition::UnitAiType * UnitAiInfo::GetUnitAiTypeReference() const { return m_UnitAiTypeReference; }
 }
-namespace GameCore::Definition {
-inline void UnitAiInfo::SetAiType(const char * aiType) {
-    if (aiType) {
-        m_AiType = aiType;
-        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
-    } else {
-        m_AiType.Empty();
-        m_AiTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitAiInfo::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-    } else {
-        m_UnitType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void UnitAiInfo::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -118,8 +99,6 @@ namespace GameCore::Definition {
 inline const char * UnitAiInfo::GetUnitType() const {
     return m_UnitType.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 
 // Linux XP2 RVA 0x216a5e0

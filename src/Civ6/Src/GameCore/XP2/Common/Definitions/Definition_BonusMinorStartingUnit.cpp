@@ -20,7 +20,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitTypeHash.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BonusMinorStartingUnit.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -120,6 +119,40 @@ void ResolveReferences_BonusMinorStartingUnitEraReference(::Database::IDatabaseC
 // Linux XP2 RVA 0x21eb590
 void ResolveReferences_BonusMinorStartingUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BonusMinorStartingUnitCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     BonusMinorStartingUnitUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21eb310
+void BonusMinorStartingUnit::SetDistrict(const char * district) {
+    if (district) {
+        m_District = district;
+        m_DistrictHash = GameCore::Utilities::MakeHash(district);
+    } else {
+        m_District.Empty();
+        m_DistrictHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21eb350
+void BonusMinorStartingUnit::SetEra(const char * era) {
+    if (era) m_Era = era;
+    else m_Era.Empty();
+}
+
+// Linux XP2 RVA 0x21eb3d0
+void BonusMinorStartingUnit::SetUnit(const char * unit) {
+    if (unit) m_Unit = unit;
+    else m_Unit.Empty();
+}
+
+// Linux XP2 RVA 0x21eb550
+const char * BonusMinorStartingUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BonusMinorStartingUnits";
+}
+
+// Linux XP2 RVA 0x21eb560
+const char * BonusMinorStartingUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DifficultyDelta, District, Era, MinDifficulty, OnDistrictCreated, Quantity, Unit FROM "
+           "BonusMinorStartingUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

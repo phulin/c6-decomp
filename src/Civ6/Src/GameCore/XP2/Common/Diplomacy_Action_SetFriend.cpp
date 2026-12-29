@@ -202,4 +202,8 @@ void SetFriend::Register() {
     manager.RegisterKey("StopAsking", ::Data::VariantValueType::dvt_Int32, ::Data::VariantModifierType::dvt_NoModifiers);
 }
 
+// Linux XP2 RVA 0x290f800
+SetFriend::SetFriend(Types::Type eType)
+    : Instance(eType), m_bState(false), m_bStopAsking(false) {}
+
 } // namespace GameCore::Diplomacy::Action

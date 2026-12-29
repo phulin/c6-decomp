@@ -81,24 +81,7 @@ inline void GameCore::Definition::District_BuildChargeProduction::SetCollectionI
 inline int32 GameCore::Definition::District_BuildChargeProduction::GetPercentProductionPerCharge() const {
     return m_PercentProductionPerCharge;
 }
-namespace GameCore::Definition {
-inline void District_BuildChargeProduction::SetDistrictType(const char * districtType) {
-    if (districtType) {
-        m_DistrictType = districtType;
-    } else {
-        m_DistrictType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void District_BuildChargeProduction::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-    } else {
-        m_UnitType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void District_BuildChargeProduction::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
@@ -107,6 +90,4 @@ inline const char * District_BuildChargeProduction::GetDistrictType() const { re
 }
 namespace GameCore::Definition {
 inline const char * District_BuildChargeProduction::GetUnitType() const { return m_UnitType.c_str(); }
-}
-namespace GameCore::Definition {
 }

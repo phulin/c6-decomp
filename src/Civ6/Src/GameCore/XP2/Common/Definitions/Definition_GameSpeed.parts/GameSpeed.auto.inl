@@ -26,8 +26,6 @@ inline const char * GameSpeed::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 GameSpeed::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -92,17 +90,7 @@ inline void GameSpeed::SetCostMultiplier(int32 costMultiplier) {
     m_CostMultiplier = costMultiplier;
 }
 }
-namespace GameCore::Definition {
-inline void GameSpeed::SetGameSpeedType(const char * gameSpeedType) {
-    if (gameSpeedType) {
-        m_GameSpeedType = gameSpeedType;
-        m_GameSpeedTypeHash = GameCore::Utilities::MakeHash(gameSpeedType);
-    } else {
-        m_GameSpeedType.Empty();
-        m_GameSpeedTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline const char * GameSpeed::GetName() const {
     return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr;

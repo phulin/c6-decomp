@@ -56,4 +56,7 @@ void IPlayerGovernors::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetGovernorPointsSpent");
 }
 
+// Linux XP2 RVA 0x2cd9e00
+void IPlayerGovernors::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

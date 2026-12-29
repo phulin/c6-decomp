@@ -6,7 +6,7 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurrenceStringList.auto.inl"
+#include "EASTL/list.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameGossipManager.inl"
 
 namespace GameCore::Cache::Lua {
@@ -62,3 +62,10 @@ int32 IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua
 #endif
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278ec00
+void IGameGossipManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+} // namespace GameCore::Cache::Lua

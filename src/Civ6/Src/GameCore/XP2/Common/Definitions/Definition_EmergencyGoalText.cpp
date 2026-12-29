@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyGoalText.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyGoalText.parts/EmergencyGoalTextCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -85,6 +84,34 @@ GameCore::Definition::EmergencyGoalText * EmergencyGoalTextCollectionBuilder::Bu
         row->SetTentativeGoalDescription(query->GetText(7));
     }
     return row;
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyGoalText.parts/EmergencyGoalText.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f6800
+void EmergencyGoalText::SetGoalType(const char * goalType) {
+    if (goalType) {
+        m_GoalType = goalType;
+        m_GoalTypeHash = GameCore::Utilities::MakeHash(goalType);
+    } else {
+        m_GoalType.Empty();
+        m_GoalTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f6c20
+const char * EmergencyGoalTextCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyGoalTexts";
+}
+
+// Linux XP2 RVA 0x21f6c30
+const char * EmergencyGoalTextCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GoalDescription, GoalType, ListGoal, ShortGoalDescription, ShortTargetGoalDescription,"
+           " TargetListGoal, TentativeGoalDescription FROM EmergencyGoalTexts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

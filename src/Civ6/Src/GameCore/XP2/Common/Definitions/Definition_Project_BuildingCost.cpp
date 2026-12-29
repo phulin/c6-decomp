@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_BuildingCost.parts/Project_BuildingCostCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -67,6 +66,44 @@ void ResolveReferences_Project_BuildingCostConsumedBuildingReference(::Database:
 // Linux XP2 RVA 0x2206990
 void ResolveReferences_Project_BuildingCostProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_BuildingCostCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
     Project_BuildingCostProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_BuildingCost.parts/Project_BuildingCost.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2206840
+void Project_BuildingCost::SetConsumedBuildingType(const char * consumedBuildingType) {
+    if (consumedBuildingType) {
+        m_ConsumedBuildingType = consumedBuildingType;
+        m_ConsumedBuildingTypeHash = GameCore::Utilities::MakeHash(consumedBuildingType);
+    } else {
+        m_ConsumedBuildingType.Empty();
+        m_ConsumedBuildingTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2206880
+void Project_BuildingCost::SetProjectType(const char * projectType) {
+    if (projectType) {
+        m_ProjectType = projectType;
+        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
+    } else {
+        m_ProjectType.Empty();
+        m_ProjectTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2206960
+const char * Project_BuildingCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_BuildingCosts";
+}
+
+// Linux XP2 RVA 0x2206970
+const char * Project_BuildingCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConsumedBuildingType, ProjectType FROM Project_BuildingCosts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

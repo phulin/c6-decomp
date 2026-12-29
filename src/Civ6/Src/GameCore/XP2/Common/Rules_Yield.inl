@@ -18,12 +18,7 @@
 #include "Civ6/Src/GameCore/XP2/Target/Target_Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-inline void GameCore::Rules::Yields::Instance::InitializePostLoad() {
-}
+
 namespace GameCore::Rules::Yields {
 inline uint Instance::GetID() const { return 0x83626bbf; }
 }
-namespace GameCore::Rules::Yields {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
-}
-inline void GameCore::Rules::Yields::Instance::Write(::Serialization::OStream &) {}

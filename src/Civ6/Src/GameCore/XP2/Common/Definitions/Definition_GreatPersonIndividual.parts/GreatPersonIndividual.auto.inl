@@ -129,35 +129,7 @@ inline bool GameCore::Definition::GreatPersonIndividual::IsActionRequiresPlayerR
 inline bool GameCore::Definition::GreatPersonIndividual::IsActionRequiresUnitCanGainExperience() const {
     return m_ActionRequiresUnitCanGainExperience;
 }
-namespace GameCore::Definition {
-inline void GreatPersonIndividual::SetEraType(const char * eraType) {
-    if (eraType) m_EraType = eraType;
-    else m_EraType.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonIndividual::SetGender(const char * gender) {
-    if (gender) {
-        m_Gender = gender;
-        m_GenderHash = GameCore::Utilities::MakeHash(gender);
-    } else {
-        m_Gender.Empty();
-        m_GenderHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonIndividual::SetGreatPersonClassType(const char * greatPersonClassType) {
-    if (greatPersonClassType) m_GreatPersonClassType = greatPersonClassType;
-    else m_GreatPersonClassType.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void GreatPersonIndividual::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void GreatPersonIndividual::SetActionRequiresCityGreatWorkObjectTypeReference(const GameCore::Definition::GreatWorkObjectType * actionRequiresCityGreatWorkObjectTypeReference) { m_ActionRequiresCityGreatWorkObjectTypeReference = actionRequiresCityGreatWorkObjectTypeReference; }
 }

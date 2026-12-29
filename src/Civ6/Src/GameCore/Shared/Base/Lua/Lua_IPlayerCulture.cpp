@@ -129,4 +129,7 @@ int32 IPlayerCulture::lSetProgressingCivic(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cd7640
+void IPlayerCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

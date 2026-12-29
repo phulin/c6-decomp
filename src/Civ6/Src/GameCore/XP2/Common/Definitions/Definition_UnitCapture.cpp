@@ -43,3 +43,37 @@ void ResolveReferences_UnitCaptureBecomeUnitReference(::Database::IDatabaseConne
 }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCapture.parts/UnitCapture.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221c7f0
+void UnitCapture::SetBecomesUnitType(const char * becomesUnitType) {
+    if (becomesUnitType) {
+        m_BecomesUnitType = becomesUnitType;
+    } else {
+        m_BecomesUnitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221c810
+void UnitCapture::SetCapturedUnitType(const char * capturedUnitType) {
+    if (capturedUnitType) {
+        m_CapturedUnitType = capturedUnitType;
+    } else {
+        m_CapturedUnitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221c8d0
+const char * UnitCaptureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitCaptures";
+}
+
+// Linux XP2 RVA 0x221c8e0
+const char * UnitCaptureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BecomesUnitType, CapturedUnitType FROM UnitCaptures ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

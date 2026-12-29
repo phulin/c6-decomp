@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.parts/GovernmentTierCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -50,6 +49,33 @@ GameCore::Definition::GovernmentTier * GovernmentTierCollectionBuilder::BuildDef
 // Linux XP2 RVA 0x21fb170
 void ResolveReferences_GovernmentTierGovernmentsOfTier(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernmentTierCollection & rows, const GameCore::Definition::GovernmentCollection & targets) {
     GovernmentTierGovernmentsOfTierPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.parts/GovernmentTier.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fb070
+void GovernmentTier::SetTierType(const char * tierType) {
+    if (tierType) {
+        m_TierType = tierType;
+        m_TierTypeHash = GameCore::Utilities::MakeHash(tierType);
+    } else {
+        m_TierType.Empty();
+        m_TierTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fb150
+const char * GovernmentTierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernmentTiers";
+}
+
+// Linux XP2 RVA 0x21fb160
+const char * GovernmentTierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Sorting, TierType FROM GovernmentTiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

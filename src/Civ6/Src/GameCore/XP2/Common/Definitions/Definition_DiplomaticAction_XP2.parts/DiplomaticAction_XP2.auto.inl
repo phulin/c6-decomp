@@ -40,17 +40,7 @@ inline int32 GameCore::Definition::DiplomaticAction_XP2::GetGrievancesForRefusal
 inline int32 GameCore::Definition::DiplomaticAction_XP2::GetGrievancesPerIncursion() const {
     return m_GrievancesPerIncursion;
 }
-namespace GameCore::Definition {
-inline void DiplomaticAction_XP2::SetDiplomaticActionType(const char * diplomaticActionType) {
-    if (diplomaticActionType) {
-        m_DiplomaticActionType = diplomaticActionType;
-        m_DiplomaticActionTypeHash = GameCore::Utilities::MakeHash(diplomaticActionType);
-    } else {
-        m_DiplomaticActionType.Empty();
-        m_DiplomaticActionTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DiplomaticAction_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -58,6 +48,4 @@ inline void DiplomaticAction_XP2::ResolveProperties(::Database::IDatabaseQuery1 
 }
 namespace GameCore::Definition {
 inline const char * DiplomaticAction_XP2::GetRequiredPromise() const { return m_RequiredPromise.IsValid() ? m_RequiredPromise.Get().c_str() : nullptr; }
-}
-namespace GameCore::Definition {
 }

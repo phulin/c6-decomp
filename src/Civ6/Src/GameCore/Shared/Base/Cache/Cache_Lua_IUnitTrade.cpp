@@ -52,4 +52,7 @@ int32 IUnitTrade::lGetLastDestinationTradeCityComponentID(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27b4970
+void IUnitTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -16,17 +16,7 @@ inline void GameCore::Definition::EmergencyText::SetCollectionIndex(uint32 index
 inline uint32 GameCore::Definition::EmergencyText::GetTypeHash() const {
     return m_TypeHash;
 }
-namespace GameCore::Definition {
-inline void EmergencyText::SetType(const char * type) {
-    if (type) {
-        m_Type = type;
-        m_TypeHash = GameCore::Utilities::MakeHash(type);
-    } else {
-        m_Type.Empty();
-        m_TypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void EmergencyText::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -56,6 +46,4 @@ namespace GameCore::Definition {
 inline const char * EmergencyText::GetExtraRewards() const {
     return m_ExtraRewards.IsValid() ? m_ExtraRewards.Get().c_str() : nullptr;
 }
-}
-namespace GameCore::Definition {
 }

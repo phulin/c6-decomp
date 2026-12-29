@@ -37,10 +37,6 @@ void IEmergencyManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetSingleEmergency");
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2784090
 int32 IEmergencyManager::lGetNextBlockingEmergency(lua_State * L) {
     GetInstance(L, 1, true);
@@ -57,5 +53,8 @@ int32 IEmergencyManager::lGetNextBlockingEmergency(lua_State * L) {
     }
     return 0;
 }
+
+// Linux XP2 RVA 0x2785d50
+void IEmergencyManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

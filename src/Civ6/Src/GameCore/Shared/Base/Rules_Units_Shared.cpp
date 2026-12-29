@@ -59,13 +59,17 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.parts/UnitReplace.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::Rules::Units::Shared {
@@ -96,10 +100,44 @@ bool Instance::AreSameOrReplacement(UnitTypes first, UnitTypes second) {
     return false;
 }
 
-} // namespace GameCore::Rules::Units::Shared
-
-namespace GameCore::Rules::Units::Shared {
-
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Units::Shared
+
+// Linux XP2 RVA 0x26aea30
+int GameCore::Rules::Units::Shared::Instance::GetUnitBaseLifespan(UnitTypes type) {
+    if (type == UnitTypes::NO_UNIT) return 0;
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(type));
+    if (!unit) return 0;
+    const auto* property = unit->FindProperty(0xb16c65f9);
+    if (!property) return 0;
+    const int turns = static_cast<int>(*property);
+    return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_SLIGHT);
+}
+
+// Linux XP2 RVA 0x26aea90
+GameCore::EraTypes GameCore::Rules::Units::Shared::Instance::GetUnitEraAvailable(UnitTypes type) const {
+    if (type == UnitTypes::NO_UNIT) return GameCore::EraTypes::NO_ERA;
+
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(type));
+    const auto* prereqTech = unit->GetPrereqTechReference();
+    const auto* prereqCivic = unit->GetPrereqCivicReference();
+
+    const char* eraType;
+    if (prereqTech) {
+        const uint techIndex = prereqTech->GetCollectionIndex();
+        const auto* tech = Definitions::GetTechnologyDefinitions().At(techIndex);
+        eraType = tech->GetEraType();
+    } else if (prereqCivic) {
+        const uint civicIndex = prereqCivic->GetCollectionIndex();
+        const auto* civic = Definitions::GetCivicDefinitions().At(civicIndex);
+        eraType = civic->GetEraType();
+    } else {
+        return GameCore::EraTypes::ERA_UNDEFINED;
+    }
+
+    const uint eraHash = Utilities::MakeHash(eraType);
+    const auto* era = Definitions::GetEraDefinitions().Find(eraHash);
+    if (!era) return GameCore::EraTypes::NO_ERA;
+    return static_cast<GameCore::EraTypes>(era->GetCollectionIndex());
+}

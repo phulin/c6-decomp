@@ -66,3 +66,35 @@ void ResolveReferences_UnitPromotionPrereqUnitPromotionReference(::Database::IDa
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221dd70
+void UnitPromotionPrereq::SetPrereqUnitPromotion(const char * prereqUnitPromotion) {
+    if (prereqUnitPromotion) {
+        m_PrereqUnitPromotion = prereqUnitPromotion;
+    } else {
+        m_PrereqUnitPromotion.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221dd90
+void UnitPromotionPrereq::SetUnitPromotion(const char * unitPromotion) {
+    if (unitPromotion) {
+        m_UnitPromotion = unitPromotion;
+    } else {
+        m_UnitPromotion.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221de50
+const char * UnitPromotionPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitPromotionPrereqs";
+}
+
+// Linux XP2 RVA 0x221de60
+const char * UnitPromotionPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PrereqUnitPromotion, UnitPromotion FROM UnitPromotionPrereqs ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

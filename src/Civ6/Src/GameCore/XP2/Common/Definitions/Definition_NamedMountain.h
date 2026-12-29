@@ -93,26 +93,7 @@ inline void GameCore::Definition::NamedMountain::SetCollectionIndex(uint32 index
 inline uint32 GameCore::Definition::NamedMountain::GetTypeHash() const {
     return m_NamedMountainTypeHash;
 }
-namespace GameCore::Definition {
-inline void NamedMountain::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedMountain::SetNamedMountainType(const char * namedMountainType) {
-    if (namedMountainType) {
-        m_NamedMountainType = namedMountainType;
-        m_NamedMountainTypeHash = GameCore::Utilities::MakeHash(namedMountainType);
-    } else {
-        m_NamedMountainType.Empty();
-        m_NamedMountainTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedMountain::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -125,8 +106,6 @@ inline const char * NamedMountain::GetTypeName() const {
 }
 namespace GameCore::Definition {
 inline const char * NamedMountain::GetName() const { return m_Name.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void NamedMountain::SetMountainCivilizations(CivilizationReferenceCollection && mountainCivilizations) {

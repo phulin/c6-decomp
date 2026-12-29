@@ -45,13 +45,7 @@
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-namespace GameCore::City::Commands::XP2 {
-inline GameCore::City::Commands::XP2::Purchase * Purchase::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_CITY_COMMANDS("XP2_City_Commands_Purchase.cpp"),
-        47, 51, 0) Purchase();
-}
-}
+
 namespace GameCore::City::Commands::XP2 {
 inline Purchase::Purchase() = default;
 }

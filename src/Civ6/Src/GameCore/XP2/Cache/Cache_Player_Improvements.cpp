@@ -34,7 +34,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements.inl"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Localization/include/Localization.h"
 

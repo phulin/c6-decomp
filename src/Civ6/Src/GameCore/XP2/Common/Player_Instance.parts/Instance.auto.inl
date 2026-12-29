@@ -411,17 +411,7 @@ inline GameCore::Player::EventManager & Instance::EditEvents() {
     return *m_pkEventManager;
 }
 }
-namespace GameCore::Player {
-inline bool Instance::GetDistrictAddNavalUnits(GameCore::DistrictTypes eDistrict) const {
-    const auto &values = m_aDistrictAddNavalUnit.get();
-    const int count = static_cast<int>(values.size());
-    for (int i = 0; i < count; ++i) {
-        if (values[i] != eDistrict) continue;
-        return true;
-    }
-    return false;
-}
-}
+
 namespace GameCore::Player {
 inline ::Types::Vector<GameCore::UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetFoundForeignContinentCityAddUnitClasses() const {
     return m_aFoundForeignContinentCityAddUnitClass.get();
@@ -430,31 +420,5 @@ inline ::Types::Vector<GameCore::UnitPromotionClassTypes, ::Types::LinearAlloc::
 namespace GameCore::Player {
 inline ::Types::Vector<GameCore::DistrictTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetDistrictAddNavalUnitsArray() const {
     return m_aDistrictAddNavalUnit.get();
-}
-}
-namespace GameCore::Player {
-inline ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesImprovement(ImprovementTypes eImprovement) const {
-    const auto& entries = m_aPillageAdditionals.get();
-    const int count = static_cast<int>(entries.size());
-    ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (int i = 0; i < count; ++i) {
-        if (entries.at(i).m_eImprovementType == eImprovement) {
-            result.push_back(entries.at(i).m_ePlunderType);
-        }
-    }
-    return result;
-}
-}
-namespace GameCore::Player {
-inline ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesDistrict(DistrictTypes eDistrict) const {
-    const auto& entries = m_aPillageAdditionals.get();
-    const int count = static_cast<int>(entries.size());
-    ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (int i = 0; i < count; ++i) {
-        if (entries.at(i).m_eDistrictType == eDistrict) {
-            result.push_back(entries.at(i).m_ePlunderType);
-        }
-    }
-    return result;
 }
 }

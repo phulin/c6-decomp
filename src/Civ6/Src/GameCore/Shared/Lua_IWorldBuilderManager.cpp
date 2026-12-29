@@ -30,7 +30,13 @@
 #include "Reconstruction/src/String/Buffer.inl"
 #include "Reconstruction/src/String/TempT.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MetaData.auto.inl"
@@ -172,6 +178,16 @@ int32 IWorldBuilderManager::lUnitManager(lua_State * L) {
 // Linux XP2 RVA 0x2d411c0
 void IWorldBuilderManager_Inactive::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lIsActive, "IsActive");
+}
+
+// Linux XP2 RVA 0x2d40a80
+WorldBuilder::Manager* IWorldBuilderManager::GetInstance(lua_State*, int) {
+    return &WorldBuilder::Manager::GetInstance();
+}
+
+// Linux XP2 RVA 0x2d411b0
+WorldBuilder::Manager* IWorldBuilderManager_Inactive::GetInstance(lua_State*, int) {
+    return &WorldBuilder::Manager::GetInstance();
 }
 
 } // namespace GameCore::Lua

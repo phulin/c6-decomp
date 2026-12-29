@@ -117,9 +117,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -228,6 +227,18 @@ AutoVariableString SetFocus::ClassParameters::toString() const {
     result.sprintf("uiModifiers: %u, eDirective: %u, eYield: %d, bIsFavor: %d",
         uiModifiers, eDirective, static_cast<int>(eYield), bIsFavor);
     return result;
+}
+
+// Linux XP2 RVA 0x28194b0
+GameCore::City::Commands::SetFocus * SetFocus::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_CityFocus.cpp"),
+        17, 51, 0) SetFocus();
+}
+
+// Linux XP2 RVA 0x28194f0
+SetFocus::SetFocus() {
+    m_uiCommandTypeHash = Types::SET_FOCUS;
 }
 
 } // namespace GameCore::City::Commands

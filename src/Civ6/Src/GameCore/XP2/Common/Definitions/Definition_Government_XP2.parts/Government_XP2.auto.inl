@@ -15,21 +15,9 @@ inline void GameCore::Definition::Government_XP2::SetFavor(int32 favor) {
 inline void GameCore::Definition::Government_XP2::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void Government_XP2::SetGovernmentType(const char * governmentType) {
-    if (governmentType) {
-        m_GovernmentType = governmentType;
-        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
-    } else {
-        m_GovernmentType.Empty();
-        m_GovernmentTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Government_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

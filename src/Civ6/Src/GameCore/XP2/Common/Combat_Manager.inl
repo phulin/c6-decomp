@@ -155,13 +155,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
 #include "Reconstruction/inc/GameCore/Rules/Units/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
-namespace GameCore::Combat {
-inline bool Manager::IsEnemyDefensibleDistrict(const PlotCoord& kLocation, PlayerTypes ePlayer) {
-    if (!kLocation.IsValid() || ePlayer == PlayerTypes::NO_PLAYER) return false;
-    const auto* district = GetEnemyDistrict(kLocation, ePlayer);
-    return district && district->IsDefensible();
-}
-}
+
 namespace GameCore::Combat {
 inline bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation,
         bool* bAttackerTeleported) {
@@ -245,25 +239,7 @@ inline bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLo
     return bResult;
 }
 }
-namespace GameCore::Combat {
-inline void Manager::ResolveReligiousCombat(const Results& kResults, uint uiParentEventID) {
-    switch (kResults.GetVersusType()) {
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        ResolveReligiousUnitVsUnitCombat(kResults, uiParentEventID);
-        return;
-    default: return;
-    }
-}
-}
-namespace GameCore::Combat {
-inline District::Instance* Manager::GetEnemyDefensibleDistrict(const PlotCoord& kLocation, PlayerTypes ePlayer) {
-    auto* district = GetEnemyDistrict(kLocation, ePlayer);
-    if (district) {
-        if (district->IsDefensible()) return district;
-    }
-    return nullptr;
-}
-}
+
 namespace GameCore::Combat {
 inline bool Manager::TestAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
     return TestAttackInto(pkUnit, PlotCoord(iX, iY));

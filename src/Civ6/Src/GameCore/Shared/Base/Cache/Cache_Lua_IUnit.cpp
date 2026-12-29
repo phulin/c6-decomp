@@ -93,10 +93,10 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -348,6 +348,11 @@ int32 IUnit::lGetAirUnits(lua_State* L) {
         lua_rawseti(L, -2, index++);
     }
     return 2;
+}
+
+// Linux XP2 RVA 0x27adbd0
+int32 IUnit::lGetType(lua_State* L) {
+    return lGetUnitType(L);
 }
 
 } // namespace GameCore::Cache::Lua

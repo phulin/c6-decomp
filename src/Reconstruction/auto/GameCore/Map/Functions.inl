@@ -89,32 +89,7 @@ inline GameCore::FixedPoint Cross(const GameCore::PlotCoord& a, const GameCore::
                                 static_cast<float>(a.y) * (static_cast<float>(b.x) * 2.0f + bY));
 }
 }
-namespace GameCore::Map {
-inline GameCore::PlotCoord HexVecIterate(HEXVec& curPos, const HEXVec& delta) {
-    curPos.x += delta.x;
-    curPos.y += delta.y;
-    curPos.z = -curPos.x - curPos.y;
-    // Math_Hex.h returns the updated vector by value from operator+=.
-    {
-        const HEXVec updated(curPos);
-    }
-    const HEXVec temp = Hex::Round(curPos);
-    return {static_cast<int>(temp.x), static_cast<int>(temp.y)};
-}
-}
-namespace GameCore::Map {
-inline GameCore::FixedPoint GetHexDistToCellSq(const GameCore::PlotCoord& curCell,
-                                        const GameCore::PlotCoord& fromCell,
-                                        const FloatCoord& fromCellDelta) {
-    const GameCore::FixedPoint deltaX = GameCore::FixedPoint(curCell.x - fromCell.x) - fromCellDelta.x;
-    const GameCore::FixedPoint deltaY = GameCore::FixedPoint(curCell.y - fromCell.y) - fromCellDelta.y;
-    const GameCore::FixedPoint magSq =
-        (deltaX + deltaY / GameCore::FixedPoint(2)) *
-            (deltaX + deltaY / GameCore::FixedPoint(2)) +
-        deltaY * deltaY * GameCore::FixedPoint(0.75f);
-    return magSq;
-}
-}
+
 namespace GameCore::Map {
 inline void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer) {
     SetPlayerStartPositionConfig(ePlayer, -1);
@@ -125,9 +100,7 @@ inline GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCor
     return {a.x - b.x, a.y - b.y};
 }
 }
-namespace GameCore::Map {
-inline void UninitializeUtilities() {}
-}
+
 namespace GameCore::Map {
 inline bool IsAdjacentPlotCoord(const GameCore::PlotCoord& kCoordFrom, const GameCore::PlotCoord& kCoordTo,
                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
@@ -184,36 +157,5 @@ inline GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoor
     const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
     return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
         ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
-}
-}
-namespace GameCore::Map {
-inline bool intersects(const FloatCoord& p1, const FloatCoord& p2,
-                const GameCore::PlotCoord& q1, const GameCore::PlotCoord& q2) {
-    const int orient1 = orientation(p1, p2, q1);
-    const int orient2 = orientation(p1, p2, q2);
-    const int orient3 = orientation(q1, q2, p1);
-    const int orient4 = orientation(q1, q2, p2);
-    if (orient1 * orient2 * orient3 * orient4 != 0 &&
-        orient1 != orient2 && orient3 != orient4) return true;
-    if (!orient1 && onSegment(q1, p1, p2)) return true;
-    if (!orient2 && onSegment(q2, p1, p2)) return true;
-    if (!orient3 && onSegment(p1, q1, q2)) return true;
-    if (!orient4 && onSegment(p2, q1, q2)) return true;
-    return false;
-}
-}
-namespace GameCore::Map {
-inline GameCore::FixedPoint GetDistToCell(const GameCore::PlotCoord& curCell,
-                                   const GameCore::PlotCoord& fromCell,
-                                   const FloatCoord& fromCellDelta) {
-    const int curX = Hexspace::PlotXToX(curCell.x, curCell.y);
-    const int fromX = Hexspace::PlotXToX(fromCell.x, fromCell.y);
-    const GameCore::FixedPoint deltaX = GameCore::FixedPoint(curX - fromX) - fromCellDelta.x;
-    const GameCore::FixedPoint deltaY = GameCore::FixedPoint(curCell.y - fromCell.y) - fromCellDelta.y;
-    const GameCore::FixedPoint magSq =
-        (deltaX + deltaY / GameCore::FixedPoint(2)) *
-            (deltaX + deltaY / GameCore::FixedPoint(2)) +
-        deltaY * deltaY * GameCore::FixedPoint(0.75f);
-    return GameCore::FixedPoint(std::sqrt(magSq.AsFloat()));
 }
 }

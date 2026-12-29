@@ -23,7 +23,6 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Boundaries.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Scripting_Manager.inl"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritory.inl"
 
 namespace GameCore::Lua {
@@ -61,10 +60,6 @@ void IMapTerritory::PushMethods(lua_State* L, int t) {
         lua_setfield(L, t, "SetName");
     }
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ccf250
 int32 IMapTerritory::lGetID(lua_State * L) {
@@ -118,10 +113,6 @@ int32 IMapTerritory::lIsSea(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ccf2e0
 int32 IMapTerritory::lGetFeatureCount(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -134,10 +125,6 @@ int32 IMapTerritory::lGetTerrainClass(lua_State * L) {
     lua_pushinteger(L, static_cast<int>(GetInstance(L, 1, true)->GetPrimaryTerrainClass()));
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ccf420
 int32 IMapTerritory::lGetBoundaries(lua_State * L) {
@@ -168,14 +155,13 @@ int32 IMapTerritory::lSetName(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ccf220
 int32 IMapTerritory::lIsNone(lua_State * L) {
     lua_pushboolean(L, GetInstance(L, 0, true) != nullptr);
     return 1;
 }
+
+// Linux XP2 RVA 0x2ccf5f0
+void IMapTerritory::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

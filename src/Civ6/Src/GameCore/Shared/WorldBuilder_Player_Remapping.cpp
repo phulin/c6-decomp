@@ -26,7 +26,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.inl"
 
 namespace GameCore::WorldBuilder::Player::Remapping {
 
@@ -97,6 +96,20 @@ bool Manager::ResolveRemapping(const GameCore::Configuration::Game::Instance& kC
     }
     for (auto& entry : ms_kRemapList) static_cast<void>(entry);
     return true;
+}
+
+// Linux XP2 RVA 0x2d6eb90
+const Entry* RemapList::FindTarget(PlayerTypes ePlayer) const {
+    for (const auto& entry : *this)
+        if (entry.eTargetPlayer == ePlayer) return &entry;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2d6ebc0
+const Entry* RemapList::FindSource(uint uiWBPlayerID) const {
+    for (const auto& entry : *this)
+        if (entry.uiWorldBuilderPlayerID == uiWBPlayerID) return &entry;
+    return nullptr;
 }
 
 } // namespace GameCore::WorldBuilder::Player::Remapping

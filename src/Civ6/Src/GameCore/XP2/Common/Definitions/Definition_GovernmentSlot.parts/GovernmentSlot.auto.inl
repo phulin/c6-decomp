@@ -25,30 +25,9 @@ inline void GameCore::Definition::GovernmentSlot::SetCollectionIndex(uint32 inde
 namespace GameCore::Definition {
 inline const char * GovernmentSlot::GetTypeName() const { return m_GovernmentSlotType.c_str(); }
 }
-namespace GameCore::Definition {
-inline void GovernmentSlot::SetGovernmentSlotType(const char * governmentSlotType) {
-    if (governmentSlotType) {
-        m_GovernmentSlotType = governmentSlotType;
-        m_GovernmentSlotTypeHash = GameCore::Utilities::MakeHash(governmentSlotType);
-    } else {
-        m_GovernmentSlotType.Empty();
-        m_GovernmentSlotTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GovernmentSlot::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GovernmentSlot::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

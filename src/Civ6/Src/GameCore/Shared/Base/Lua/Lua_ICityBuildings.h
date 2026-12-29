@@ -47,9 +47,7 @@ protected:
 namespace GameCore::Lua {
 inline const char * ICityBuildings::GetTypeName() { return "CityBuildings"; }
 }
-namespace GameCore::Lua {
-inline void ICityBuildings::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Lua {
 inline int32 ICityBuildings::lGetBuildingLocation(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::City::Buildings::GetBuildingLocation);

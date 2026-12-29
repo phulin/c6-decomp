@@ -77,19 +77,17 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/PackedCoord.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/WorkingNode.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/WorkingNodeCacheData.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.inl"
 
 namespace GameCore::Map {
 
@@ -130,6 +128,34 @@ int Landmass::Builder::JoinLandmass(GameCore::Pathfinder::WorkingNode *, GameCor
         }
     }
     return 1;
+}
+
+// Linux XP2 RVA 0x2cee7b0
+void Landmass::Builder::Initialize() {}
+
+// Linux XP2 RVA 0x2cee820
+void Landmass::Builder::Calculate() {
+    GameCore::Map::Area::Builder & areaBuilder = m_pkParent->GetAreaBuilder();
+    GameCore::Pathfinder::Instance * finder = areaBuilder.GetPathfinder();
+    finder->SetValidDelegate(fastdelegate::MakeDelegate(this, &Landmass::Builder::LandmassValid));
+    finder->SetNotifyListDelegate(fastdelegate::MakeDelegate(this, &Landmass::Builder::JoinLandmass));
+
+    const int plotCount = m_pkParent->GetPlotCount();
+    for (int i = 0; i < plotCount; ++i) {
+        const GameCore::Map::Plot::Instance * plot = m_pkParent->GetPlotUnchecked(i);
+        if (plot->GetLandmass() != nullptr) {
+            continue;
+        }
+
+        GameCore::Map::Landmass::Instance * landmass = m_pkParent->EditLandmasses().Add();
+        landmass->Initialize(landmass->GetID(), plot->IsWater());
+        m_pkParent->EditPlotUnchecked(i)->m_pkLandmass = landmass;
+        landmass->ChangePlotCount(1);
+        const GameCore::PlotCoord location = plot->GetLocation();
+        landmass->ChangeCentroid(location);
+        m_pkBuildLandmass = landmass;
+        finder->GeneratePath(plot->GetX(), plot->GetY(), -1, -1, 0, false);
+    }
 }
 
 } // namespace GameCore::Map

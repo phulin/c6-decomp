@@ -20,29 +20,10 @@ inline int32 GameCore::Definition::Resource_YieldChange::GetDatabaseRowId() cons
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Resource_YieldChange::GetYieldReference() const { return m_YieldReference; }
 }
-namespace GameCore::Definition {
-inline void Resource_YieldChange::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-    } else {
-        m_ResourceType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Resource_YieldChange::SetYieldType(const char * yieldType) {
-    if (yieldType) {
-        m_YieldType = yieldType;
-    } else {
-        m_YieldType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Resource_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
 inline void Resource_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
-}
-namespace GameCore::Definition {
 }

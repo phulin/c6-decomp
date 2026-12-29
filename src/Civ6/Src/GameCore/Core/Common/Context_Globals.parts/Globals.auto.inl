@@ -16,14 +16,5 @@ inline GameCore::Context::Instance * Globals::EditContext() {
     return ms_pkCurrentContext;
 }
 }
-namespace GameCore::Context {
-inline bool Globals::IsPlayerAlive(PlayerTypes ePlayer) {
-    return ms_pkCurrentGame->GetPlayer(ePlayer).IsAlive();
-}
-}
+
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-namespace GameCore::Context {
-inline ::Database::IDatabaseConnection1 * Globals::GetConfigurationDatabase() {
-    return GetContext()->GetConfigurationDatabase();
-}
-}

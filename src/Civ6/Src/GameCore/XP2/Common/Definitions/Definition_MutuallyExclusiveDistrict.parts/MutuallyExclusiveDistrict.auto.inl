@@ -11,24 +11,7 @@ inline int32 GameCore::Definition::MutuallyExclusiveDistrict::GetDatabaseRowId()
 inline void GameCore::Definition::MutuallyExclusiveDistrict::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
-namespace GameCore::Definition {
-inline void MutuallyExclusiveDistrict::SetDistrict(const char * district) {
-    if (district) {
-        m_District = district;
-    } else {
-        m_District.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrict(const char * mutuallyExclusiveDistrict) {
-    if (mutuallyExclusiveDistrict) {
-        m_MutuallyExclusiveDistrict = mutuallyExclusiveDistrict;
-    } else {
-        m_MutuallyExclusiveDistrict.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void MutuallyExclusiveDistrict::SetDistrictReference(const GameCore::Definition::District * districtReference) { m_DistrictReference = districtReference; }
 }
@@ -40,6 +23,4 @@ inline void MutuallyExclusiveDistrict::ResolveProperties(::Database::IDatabaseQu
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::District * MutuallyExclusiveDistrict::GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }
-}
-namespace GameCore::Definition {
 }

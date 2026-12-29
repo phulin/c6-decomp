@@ -17,26 +17,7 @@ inline void GameCore::Definition::NamedRiver::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::NamedRiver::GetTypeHash() const {
     return m_NamedRiverTypeHash;
 }
-namespace GameCore::Definition {
-inline void NamedRiver::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void NamedRiver::SetNamedRiverType(const char * namedRiverType) {
-    if (namedRiverType) {
-        m_NamedRiverType = namedRiverType;
-        m_NamedRiverTypeHash = GameCore::Utilities::MakeHash(namedRiverType);
-    } else {
-        m_NamedRiverType.Empty();
-        m_NamedRiverTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void NamedRiver::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -49,8 +30,6 @@ inline const char * NamedRiver::GetTypeName() const {
 }
 namespace GameCore::Definition {
 inline const char * NamedRiver::GetName() const { return m_Name.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void NamedRiver::SetRiverCivilizations(CivilizationReferenceCollection && riverCivilizations) {

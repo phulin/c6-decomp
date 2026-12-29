@@ -133,4 +133,7 @@ int32 ICityTrade::lRouteYieldsHelper(lua_State* L, const eastl::vector<FixedPoin
     return 1;
 }
 
+// Linux XP2 RVA 0x277f8a0
+void ICityTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

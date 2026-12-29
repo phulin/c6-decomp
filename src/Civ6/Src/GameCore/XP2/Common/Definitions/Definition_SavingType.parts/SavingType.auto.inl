@@ -15,21 +15,9 @@ inline void GameCore::Definition::SavingType::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::SavingType::GetTypeHash() const {
     return m_SavingTypeHash;
 }
-namespace GameCore::Definition {
-inline void SavingType::SetSavingType(const char * savingType) {
-    if (savingType) {
-        m_SavingType = savingType;
-        m_SavingTypeHash = GameCore::Utilities::MakeHash(savingType);
-    } else {
-        m_SavingType.Empty();
-        m_SavingTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void SavingType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

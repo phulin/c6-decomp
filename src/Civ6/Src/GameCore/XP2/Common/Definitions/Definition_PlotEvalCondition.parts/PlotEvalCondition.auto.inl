@@ -41,17 +41,7 @@ inline const char * PlotEvalCondition::GetGoodTooltipString() const {
     return m_GoodTooltipString.IsValid() ? m_GoodTooltipString.Get().c_str() : nullptr;
 }
 }
-namespace GameCore::Definition {
-inline void PlotEvalCondition::SetConditionType(const char * conditionType) {
-    if (conditionType) {
-        m_ConditionType = conditionType;
-        m_ConditionTypeHash = GameCore::Utilities::MakeHash(conditionType);
-    } else {
-        m_ConditionType.Empty();
-        m_ConditionTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void PlotEvalCondition::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -61,6 +51,4 @@ namespace GameCore::Definition {
 inline const char * PlotEvalCondition::GetTypeName() const {
     return m_ConditionType.c_str();
 }
-}
-namespace GameCore::Definition {
 }

@@ -147,14 +147,7 @@ inline GameCore::FixedPoint Influence::GetPointsEarned() const {
     return m_xPointsEarned.get();
 }
 }
-namespace GameCore::Player {
-inline void Influence::SetTokensOnTradeRouteStarted(int value) {
-    if (CanGiveInfluence()) {
-        if (value < 0) value = 0;
-        m_iTokensOnTradeRouteStarted = value;
-    }
-}
-}
+
 inline int GameCore::Player::Influence::GetSuzerainChangedCount() const { return m_iSuzerainChangedCount.get(); }
 namespace GameCore::Player {
 inline bool Influence::HasLevyActive() const {
@@ -176,34 +169,7 @@ inline void Influence::ChangeYieldModifierPerTributary(YieldTypes yield, FixedPo
     SetYieldModifierPerTributary(yield, GetYieldModifierPerTributary(yield) + change);
 }
 }
-namespace GameCore::Player {
-inline void Influence::SetPointsThreshold(int value) {
-    if (value < 0) value = 0;
-    m_iPointsThreshold = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
-}
-}
-namespace GameCore::Player {
-inline void Influence::SetTokensPerThreshold(int value) {
-    if (value < 0) value = 0;
-    m_iTokensPerThreshold = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
-}
-}
-namespace GameCore::Player {
-inline void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
-    auto * sender = Manager::GetInstance().EditValidPlayer(fromPlayer);
-    if (!sender) return;
-    sender->EditDiplomacy().MakePeaceWith(GetPlayer().GetID(), true);
-    int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
-    const int mostTokensReceived = GetMostTokensReceived();
-    const int tokensRequired = minimumTokensRequired > mostTokensReceived
-        ? minimumTokensRequired : mostTokensReceived + 1;
-    if (!CanReceiveInfluence() ||
-        !Context::Globals::GetPlayer(fromPlayer).GetInfluence().CanGiveTokensToAnyPlayer()) return;
-    SetTokensReceived(fromPlayer, tokensRequired);
-}
-}
+
 namespace GameCore::Player {
 inline int Influence::GetDuplicateFirstTokens() const {
     return m_iDuplicateFirstTokens.get();
@@ -247,29 +213,5 @@ inline void Influence::ChangeBasePointsPerTurn(FixedPoint change) {
 namespace GameCore::Player {
 inline void Influence::ChangePointsEarned(FixedPoint change) {
     SetPointsEarned(GetPointsEarned() + change);
-}
-}
-namespace GameCore::Player {
-inline void Influence::ManageIndividualLevies() {
-    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToReturn;
-    for (const auto & unit : GetPlayer().GetUnits().GetList()) {
-        if (unit.IsLevied() && !unit.IsDelayedDeath() && unit.GetOriginalOwner() != unit.GetOwner()) {
-            const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
-            const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
-            if (pLevyTurn && pLevyDuration &&
-                static_cast<int>(*pLevyTurn) + static_cast<int>(*pLevyDuration) <=
-                    Context::Globals::GetGame()->GetCurrentGameTurn())
-                unitsToReturn.push_back(unit.GetComponentID());
-        }
-    }
-    for (GameCore::Player::UnitID id : unitsToReturn) {
-        if (auto * unit = Unit::CManager::EditUnit(id)) {
-            if (Context::Globals::IsPlayerAlive(unit->GetOriginalOwner()))
-                Unit::Manager::Edit().ChangeOwner(unit, unit->GetOriginalOwner(), false, true, nullptr);
-            else
-                Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
-        }
-    }
-    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
 }
 }

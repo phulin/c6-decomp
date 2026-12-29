@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.parts/AllianceCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -67,6 +66,34 @@ GameCore::Definition::Alliance * AllianceCollectionBuilder::BuildDefinition(::Da
 // Linux XP2 RVA 0x21e8fa0
 void ResolveReferences_AllianceActionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::AllianceCollection & rows, const GameCore::Definition::DiplomaticActionCollection & targets) {
     AllianceActionCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e8e50
+void Alliance::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e8e70
+void Alliance::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e8f80
+const char * AllianceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Alliances";
+}
+
+// Linux XP2 RVA 0x21e8f90
+const char * AllianceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllianceType, Description, Name FROM Alliances ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

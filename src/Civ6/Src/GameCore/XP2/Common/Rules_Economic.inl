@@ -124,54 +124,11 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-namespace GameCore::Rules::Economic {
-inline void Instance::InitializePostLoad() {}
-}
-namespace GameCore::Rules::Economic {
-inline int Instance::GetFavorForEmergency() {
-    return GameCore::Context::Globals::GetParameters()->EMERGENCY_FAVOR();
-}
-}
+
 namespace GameCore::Rules::Economic {
 inline uint Instance::GetID() const { return 0xe2d56ff4; }
 }
-namespace GameCore::Rules::Economic {
-inline bool Instance::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
-    const auto* row = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
-    return row && (row->GetHousing() > 0 || row->IsAqueduct() || row->IsCityCenter());
-}
-}
-namespace GameCore::Rules::Economic {
-inline Instance::Instance() : m_uiLastReadVersion(0) {}
-}
-inline void GameCore::Rules::Economic::Instance::Write(::Serialization::OStream &) {}
-namespace GameCore::Rules::Economic {
-inline int Instance::GetPlayerFavorForMemberSucceedEmergency(PlayerTypes player) {
-    const int favor = GetFavorForEmergency();
-    if (!Player::Manager::HasInstance()) return favor;
-    const int modifier = Player::Congress::Get(player).GetEmergencyMemberFavorModifier();
-    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
-}
-}
-namespace GameCore::Rules::Economic {
-inline int Instance::GetPlayerFavorForTargetSucceedEmergency(PlayerTypes player) {
-    if (player == PlayerTypes::NO_PLAYER) return 0;
-    const int favor = GetFavorForEmergency();
-    if (!Player::Manager::HasInstance()) return favor;
-    const int modifier = Player::Congress::Get(player).GetEmergencyTargetFavorModifier();
-    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
-}
-}
-namespace GameCore::Rules::Economic {
-inline GameCore::FixedPoint Instance::GetGoldPerPlayerForEmergency() {
-    const auto& eras = Definitions::GetEraDefinitions();
-    const auto currentEra = Game::Eras::Get().GetCurrentEra();
-    const auto* era = eras.At(static_cast<uint>(currentEra));
-    if (currentEra == GameCore::EraTypes::NO_ERA || !era) return GameCore::FixedPoint(0);
-    const int gold = era->GetChronologyIndex() * Context::Globals::GetParameters()->EMERGENCY_GOLD_PER_MEMBER_PER_ERA();
-    return GameCore::FixedPoint(gold);
-}
-}
+
 namespace GameCore::Rules::Economic {
 inline int Instance::AdjustForGameSpeedInverted(int value) {
     const auto speed = Types::GetIndex(Context::Globals::GetConfiguration()->GetGameSpeedType());

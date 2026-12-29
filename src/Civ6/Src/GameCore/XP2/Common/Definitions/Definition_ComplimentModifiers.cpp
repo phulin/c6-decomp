@@ -14,4 +14,32 @@ GameCore::Definition::ComplimentModifiers * ComplimentModifiersCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x21f0a90
+void ComplimentModifiers::SetCommemorationType(const char * commemorationType) {
+    if (commemorationType) {
+        m_CommemorationType = commemorationType;
+    } else {
+        m_CommemorationType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f0ab0
+void ComplimentModifiers::SetModifierId(const char * modifierId) {
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21f0b70
+const char * ComplimentModifiersCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ComplimentModifiers";
+}
+
+// Linux XP2 RVA 0x21f0b80
+const char * ComplimentModifiersCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CommemorationType, ModifierId FROM ComplimentModifiers ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

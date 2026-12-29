@@ -4,7 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.parts/Policy_XP1CollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -94,6 +93,34 @@ void ResolveReferences_Policy_XP1MaximumGameEraReference(::Database::IDatabaseCo
 // Linux XP2 RVA 0x2205c60
 void ResolveReferences_Policy_XP1MinimumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Policy_XP1Collection & rows, const GameCore::Definition::EraCollection & targets) {
     Policy_XP1MinimumGameEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.parts/Policy_XP1.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2205ab0
+void Policy_XP1::SetPolicyType(const char * policyType) {
+    if (policyType) {
+        m_PolicyType = policyType;
+        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
+    } else {
+        m_PolicyType.Empty();
+        m_PolicyTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2205c30
+const char * Policy_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policies_XP1";
+}
+
+// Linux XP2 RVA 0x2205c40
+const char * Policy_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MaximumGameEra, MinimumGameEra, PolicyType, RequiresDarkAge, RequiresGoldenAge FROM "
+           "Policies_XP1 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

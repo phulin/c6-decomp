@@ -13,8 +13,3 @@ inline const ::String::BasicU8& LocalizationLanguageTable::GetLocale() const {
     return m_szLocale;
 }
 }
-namespace GameCore::WorldBuilder::Mod {
-inline bool LocalizationLanguageTable::Add(const char* pszID, const char* pszString) {
-    return m_kStrings.Add(pszID, pszString);
-}
-}

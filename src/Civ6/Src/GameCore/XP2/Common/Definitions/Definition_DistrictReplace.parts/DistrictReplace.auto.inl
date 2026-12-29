@@ -22,26 +22,7 @@ inline uint32 GameCore::Definition::DistrictReplace::GetCivUniqueDistrictTypeHas
 namespace GameCore::Definition {
 inline const GameCore::Definition::District * DistrictReplace::GetReplacementDistrictReference() const { return m_ReplacementDistrictReference; }
 }
-namespace GameCore::Definition {
-inline void DistrictReplace::SetCivUniqueDistrictType(const char * civUniqueDistrictType) {
-    if (civUniqueDistrictType) {
-        m_CivUniqueDistrictType = civUniqueDistrictType;
-        m_CivUniqueDistrictTypeHash = GameCore::Utilities::MakeHash(civUniqueDistrictType);
-    } else {
-        m_CivUniqueDistrictType.Empty();
-        m_CivUniqueDistrictTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void DistrictReplace::SetReplacesDistrictType(const char * replacesDistrictType) {
-    if (replacesDistrictType) {
-        m_ReplacesDistrictType = replacesDistrictType;
-    } else {
-        m_ReplacesDistrictType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void DistrictReplace::SetBaseDistrictReference(const GameCore::Definition::District * baseDistrictReference) { m_BaseDistrictReference = baseDistrictReference; }
 }
@@ -55,6 +36,4 @@ inline void DistrictReplace::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 namespace GameCore::Definition {
 inline const char * DistrictReplace::GetReplacesDistrictType() const { return m_ReplacesDistrictType.c_str(); }
-}
-namespace GameCore::Definition {
 }

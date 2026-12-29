@@ -23,3 +23,38 @@ GameCore::Definition::VotingBlocker * VotingBlockerCollectionBuilder::BuildDefin
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221f210
+void VotingBlocker::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221f230
+void VotingBlocker::SetVotingBlockerType(const char * votingBlockerType) {
+    if (votingBlockerType) {
+        m_VotingBlockerType = votingBlockerType;
+        m_VotingBlockerTypeHash = GameCore::Utilities::MakeHash(votingBlockerType);
+    } else {
+        m_VotingBlockerType.Empty();
+        m_VotingBlockerTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221f350
+const char * VotingBlockerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from VotingBlockers";
+}
+
+// Linux XP2 RVA 0x221f360
+const char * VotingBlockerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, NoDownvote, NoUpvote, VotingBlockerType FROM VotingBlockers ORDER BY "
+           "rowid";
+}
+
+} // namespace GameCore::Definition

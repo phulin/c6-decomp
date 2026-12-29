@@ -123,11 +123,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/UniqueUnitClaimData.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurrenceStringList.auto.inl"
+#include "EASTL/list.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
@@ -135,13 +135,20 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/CivicNode.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/ResourceMonopolySummary.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/Manager.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/GreatWork.auto.inl"
@@ -154,10 +161,10 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerChoices1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerScores1.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerThresholds1.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/NationalParkID.auto.inl"
@@ -170,15 +177,15 @@
 #include "Civ6/Src/GameCore/XP2/Common/Yield_Monitor.inl"
 #include "Reconstruction/auto/Platform/Job.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Diplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.inl"
 
@@ -452,6 +459,11 @@ void Instance::Fill(const GameCore::Game::Instance* pkGame, GameCore::Game::Refl
 // Linux XP2 RVA 0x27633c0
 void Instance::Fill(const GameCore::Game::Instance* pkGame, GameCore::Game::Reflection::Variants1* pkData, bool) {
     pkData->m_iCurrentTurn = pkGame->GetCurrentGameTurn();
+}
+
+// Linux XP2 RVA 0x2763090
+const GameCore::Cache::Context::Instance & Instance::GetParent() const {
+    return *m_pkParent;
 }
 
 } // namespace GameCore::Cache::Game

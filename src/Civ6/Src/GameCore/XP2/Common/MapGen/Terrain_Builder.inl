@@ -133,35 +133,7 @@ inline bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, Plot
     return true;
 }
 }
-namespace GameCore::Map::Terrain {
-inline void Builder::StampContinentsByArea(int iDesiredNumContinents, int iMinContinentSize, const ContinentTypesArray aSelectedContinentTypes) {
-    Context::Globals::EditMap()->GetRegionBuilder().BuildContinents(
-        iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
-}
-}
-namespace GameCore::Map::Terrain {
-inline ContinentTypes Builder::FindClosestPrimaryContinent(
-    Map::Landmass::Instance* pkLandmass,
-    eastl::vector<LandmassContinentPair, eastl::allocator>& aLargestLandmasses) {
-    const auto* pkMap = Context::Globals::GetMap();
-    int iClosestDistance = 0x7fffffff;
-    ContinentTypes eClosestContinent = static_cast<ContinentTypes>(-1);
-    const PlotCoord kCentroid = pkLandmass->GetCentroid();
-    for (const auto kLandmass : aLargestLandmasses) {
-        const int iLandmassID = kLandmass.m_iLandmassID;
-        const ContinentTypes eContinentType = kLandmass.m_eContinentType;
-        const auto* pkThisLandmass = pkMap->GetLandmasses().Get(iLandmassID);
-        if (!pkThisLandmass) continue;
-        const PlotCoord kThisCentroid = pkThisLandmass->GetCentroid();
-        const int iDistance = pkMap->GetPlotDistance(kCentroid, kThisCentroid);
-        if (iDistance < iClosestDistance) {
-            eClosestContinent = eContinentType;
-            iClosestDistance = iDistance;
-        }
-    }
-    return eClosestContinent;
-}
-}
+
 namespace GameCore::Map::Terrain {
 inline void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
     SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);

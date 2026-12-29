@@ -48,4 +48,25 @@ void ResolveReferences_StartBiasRiverCivilizationReference(::Database::IDatabase
     StartBiasRiverCivilizationReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
+// Linux XP2 RVA 0x2217e80
+void StartBiasRiver::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2217f60
+const char * StartBiasRiverCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartBiasRivers";
+}
+
+// Linux XP2 RVA 0x2217f70
+const char * StartBiasRiverCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, Tier FROM StartBiasRivers ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

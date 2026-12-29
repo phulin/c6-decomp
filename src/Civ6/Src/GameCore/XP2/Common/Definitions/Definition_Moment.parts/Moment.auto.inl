@@ -24,35 +24,7 @@ inline uint32 GameCore::Definition::Moment::GetTypeHash() const {
 inline uint32 GameCore::Definition::Moment::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void Moment::SetDescription(const char * description) {
-    if (description) {
-        m_Description = description;
-    } else {
-        m_Description.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Moment::SetMomentType(const char * momentType) {
-    if (momentType) {
-        m_MomentType = momentType;
-        m_MomentTypeHash = GameCore::Utilities::MakeHash(momentType);
-    } else {
-        m_MomentType.Empty();
-        m_MomentTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Moment::SetName(const char * name) {
-    if (name) {
-        m_Name = name;
-    } else {
-        m_Name.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Moment::SetCommemorationReference(const GameCore::Definition::CommemorationType * commemorationReference) { m_CommemorationReference = commemorationReference; }
 }
@@ -97,8 +69,6 @@ inline const char * Moment::GetInstanceDescription() const { return m_InstanceDe
 }
 namespace GameCore::Definition {
 inline const char * Moment::GetDescription() const { return m_Description.c_str(); }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> Moment::GetEraScore() const {

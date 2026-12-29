@@ -3,9 +3,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IUnitRockBand.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
-namespace GameCore::Cache::Lua {
-inline void IUnitRockBand::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline const char * IUnitRockBand::GetTypeName() { return "CacheUnitRockBand"; }
 }

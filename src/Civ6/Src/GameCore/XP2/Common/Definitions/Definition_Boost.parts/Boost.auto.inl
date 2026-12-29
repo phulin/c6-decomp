@@ -40,14 +40,7 @@ inline int32 GameCore::Definition::Boost::GetBoost() const {
 namespace GameCore::Definition {
 inline void Boost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
-namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
-inline void Boost::SetBoostClass(const char * boostClass) {
-    if (boostClass) m_BoostClass = boostClass;
-    else m_BoostClass.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const char * Boost::GetCivicType() const {
     return m_CivicType.IsValid() ? m_CivicType.Get().c_str() : nullptr;
@@ -78,18 +71,7 @@ inline const char * Boost::GetTechnologyType() const {
     return m_TechnologyType.IsValid() ? m_TechnologyType.Get().c_str() : nullptr;
 }
 }
-namespace GameCore::Definition {
-inline void Boost::SetTriggerDescription(const char * triggerDescription) {
-    if (triggerDescription) m_TriggerDescription = triggerDescription;
-    else m_TriggerDescription.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Boost::SetTriggerLongDescription(const char * triggerLongDescription) {
-    if (triggerLongDescription) m_TriggerLongDescription = triggerLongDescription;
-    else m_TriggerLongDescription.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline const Civic * Boost::GetBoostingCivicReference() const {
     return m_BoostingCivicReference;

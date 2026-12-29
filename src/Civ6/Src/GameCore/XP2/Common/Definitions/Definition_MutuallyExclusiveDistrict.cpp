@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveDistrict.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveDistrict.parts/MutuallyExclusiveDistrictCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -64,6 +63,40 @@ void ResolveReferences_MutuallyExclusiveDistrictDistrictReference(::Database::ID
 // Linux XP2 RVA 0x2203730
 void ResolveReferences_MutuallyExclusiveDistrictMutuallyExclusiveDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MutuallyExclusiveDistrictCollection & rows, const GameCore::Definition::DistrictCollection & targets) {
     MutuallyExclusiveDistrictMutuallyExclusiveDistrictReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveDistrict.parts/MutuallyExclusiveDistrict.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2203620
+void MutuallyExclusiveDistrict::SetDistrict(const char * district) {
+    if (district) {
+        m_District = district;
+    } else {
+        m_District.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203640
+void MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrict(const char * mutuallyExclusiveDistrict) {
+    if (mutuallyExclusiveDistrict) {
+        m_MutuallyExclusiveDistrict = mutuallyExclusiveDistrict;
+    } else {
+        m_MutuallyExclusiveDistrict.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x2203700
+const char * MutuallyExclusiveDistrictCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MutuallyExclusiveDistricts";
+}
+
+// Linux XP2 RVA 0x2203710
+const char * MutuallyExclusiveDistrictCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, District, MutuallyExclusiveDistrict FROM MutuallyExclusiveDistricts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

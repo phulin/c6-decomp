@@ -56,14 +56,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-namespace GameCore::AI {
-inline bool CityManager::IsDoneOffTurn() const {
-    bool doneOffTurn = true;
-    for (const auto& cityAi : m_cityAis)
-        doneOffTurn &= cityAi.HasAnalyzedSurroundings();
-    return doneOffTurn;
-}
-}
+
 namespace GameCore::AI {
 inline bool CityManager::IsInitialized() const {
     return m_eState == InitializationState::INITIALIZED;

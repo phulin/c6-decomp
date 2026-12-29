@@ -35,7 +35,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerCorporation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/ResourceMonopolySummary.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
@@ -140,3 +139,31 @@ bool Manager::CanHaveCorporation(PlayerTypes player, ResourceTypes resource) con
 
 } // namespace GameCore::Cache::Game::Economic
 #endif
+
+namespace GameCore::Cache::Game::Economic {
+
+// Linux XP2 RVA 0x2747e50
+void Manager::Initialize(const GameCore::Game::Economic::Manager* pkParent, bool) {
+    m_pkParent = pkParent;
+    Update(pkParent, false, false);
+}
+
+// Linux XP2 RVA 0x2747e70
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2747e80
+void Manager::Fill(const GameCore::Game::Economic::Manager* pkEconomicManager, Values& kValues) {
+    if (!pkEconomicManager || !pkEconomicManager->IsActive()) return;
+    kValues.m_aMapResources.clear();
+    pkEconomicManager->GetMapResources(kValues.m_aMapResources);
+    kValues.m_aResourceMonopolies.clear();
+    pkEconomicManager->GetResourceMonopolies(kValues.m_aResourceMonopolies);
+    kValues.m_aPlayerControlledResources.clear();
+    pkEconomicManager->GetPlayerControlledResources(kValues.m_aPlayerControlledResources);
+    kValues.m_aPlayerIndustries.clear();
+    pkEconomicManager->GetPlayerIndustries(kValues.m_aPlayerIndustries);
+    kValues.m_aPlayerCorporations.clear();
+    pkEconomicManager->GetPlayerCorporations(kValues.m_aPlayerCorporations);
+}
+
+} // namespace GameCore::Cache::Game::Economic

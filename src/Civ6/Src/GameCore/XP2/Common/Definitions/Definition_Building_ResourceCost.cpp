@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_ResourceCost.parts/Building_ResourceCost.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_ResourceCost.parts/Building_ResourceCostCollectionBuilder.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
@@ -68,6 +67,35 @@ void ResolveReferences_Building_ResourceCostBuildingReference(::Database::IDatab
 // Linux XP2 RVA 0x21ee250
 void ResolveReferences_Building_ResourceCostResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_ResourceCostCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
     Building_ResourceCostResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ee100
+void Building_ResourceCost::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ee120
+void Building_ResourceCost::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ee220
+const char * Building_ResourceCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_ResourceCosts";
+}
+
+// Linux XP2 RVA 0x21ee230
+const char * Building_ResourceCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, PerTurnMaintenanceCost, ResourceType, StartProductionCost FROM "
+           "Building_ResourceCosts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

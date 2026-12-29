@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.parts/GoodyHutSubTypeCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 
@@ -41,6 +40,52 @@ GameCore::Definition::GoodyHutSubType * GoodyHutSubTypeCollectionBuilder::BuildD
     row->SetIsUpgradeUnit(query->GetBool(12));
     row->SetWeight(query->GetInt(13));
     return row;
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.parts/GoodyHutSubType.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fa2c0
+void GoodyHutSubType::SetGoodyHut(const char * goodyHut) {
+    if (goodyHut) {
+        m_GoodyHut = goodyHut;
+    } else {
+        m_GoodyHut.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fa2e0
+void GoodyHutSubType::SetModifierID(const char * modifierID) {
+    if (modifierID) {
+        m_ModifierID = modifierID;
+    } else {
+        m_ModifierID.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21fa300
+void GoodyHutSubType::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
+    if (subTypeGoodyHut) {
+        m_SubTypeGoodyHut = subTypeGoodyHut;
+        m_SubTypeGoodyHutHash = GameCore::Utilities::MakeHash(subTypeGoodyHut);
+    } else {
+        m_SubTypeGoodyHut.Empty();
+        m_SubTypeGoodyHutHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21fa540
+const char * GoodyHutSubTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GoodyHutSubTypes";
+}
+
+// Linux XP2 RVA 0x21fa550
+const char * GoodyHutSubTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, Experience, GoodyHut, Heal, MinOneCity, ModifierID, Relic, RequiresUnit, "
+           "SubTypeGoodyHut, Trader, Turn, UpgradeUnit, Weight FROM GoodyHutSubTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

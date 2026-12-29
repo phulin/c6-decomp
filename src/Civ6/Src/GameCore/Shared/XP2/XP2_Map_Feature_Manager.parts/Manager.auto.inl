@@ -6,12 +6,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-namespace GameCore::Map {
-inline int Feature::Manager::GetDefaultEruptionDuration(GameCore::RandomEventSeverityTypes eSeverity) {
-    if (eSeverity == static_cast<RandomEventSeverityTypes>(2)) return 3;
-    return eSeverity == static_cast<RandomEventSeverityTypes>(1) ? 2 : 1;
-}
-}
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -96,20 +91,7 @@ inline int Feature::Manager::GetDefaultEruptionDuration(GameCore::RandomEventSev
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
-inline void GameCore::Map::Feature::Manager::Uninitialize() {
-}
-namespace GameCore::Map::Feature {
-inline void Manager::RemoveBonusResource(int iPlotIndex) {
-    GameCore::Map::Instance & kMap = GameCore::Map::EditInstance();
-    GameCore::Map::Plot::Instance * pkPlot = kMap.EditPlot(iPlotIndex);
-    const GameCore::ResourceTypes eResource = pkPlot->GetResourceType();
-    if (eResource == static_cast<GameCore::ResourceTypes>(-1)) return;
-    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
-    const auto * resource = kResources.At(static_cast<uint>(eResource));
-    if (resource->GetResourceClassTypeHash() == 0xa3fcd07bu)
-        kMap.GetResourceBuilder().SetResourceType(pkPlot, static_cast<GameCore::ResourceTypes>(-1), 0);
-}
-}
+
 namespace GameCore::Map {
 inline const GameCore::Map::Feature::Manager & Feature::Manager::Get(const GameCore::Map::IInstance * pkParent) {
     return *static_cast<const Feature::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
@@ -143,22 +125,5 @@ inline uint Feature::Manager::GetNumNaturalWonderVolcanoes() const {
 namespace GameCore::Map::Feature {
 inline const XP2::Map::Instance & Manager::GetParent() const {
     return *static_cast<const XP2::Map::Instance*>(m_pkParent);
-}
-}
-namespace GameCore::Map::Feature {
-inline const Volcano * Manager::GetVolcano(NamedVolcanoTypes volcano) const {
-    const auto& sites = m_aVolcanoes.get();
-    auto it = std::find_if(sites.begin(), sites.end(), [volcano](const Volcano& site) {
-        return site.m_eVolcano == volcano;
-    });
-    return it != sites.end() ? &*it : nullptr;
-}
-}
-namespace GameCore::Map::Feature {
-inline bool Manager::IsVolcanoInGame(NamedVolcanoTypes eVolcano) const {
-    const auto& volcanoes = m_aVolcanoes.get();
-    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it)
-        if (it->m_eVolcano == eVolcano) return true;
-    return false;
 }
 }

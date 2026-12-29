@@ -92,7 +92,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
@@ -146,6 +146,39 @@ SharedParameters::InstanceRef WaitFor::MakeParameters() const {
 // Linux XP2 RVA 0x2dba4c0
 bool WaitFor::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
     return true;
+}
+
+// Linux XP2 RVA 0x2dba0d0
+WaitFor * WaitFor::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_WaitFor.cpp"),
+        22, 51, 0) WaitFor();
+}
+
+// Linux XP2 RVA 0x2dba110
+UnitOperationTypes WaitFor::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dba140
+WaitFor::WaitFor() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dba1f0
+void WaitFor::Insert(Unit::Instance * pkUnit, Unit::Instance * pkWaitForUnit) {
+    const WaitFor * pHandler = static_cast<const WaitFor *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
+    if (pHandler) {
+        Node kOperationNode;
+        kOperationNode.eOperation = pHandler->GetType();
+        kOperationNode.pkParameters = pHandler->MakeParameters();
+        pHandler->EditParameters(kOperationNode.pkParameters.get())->SetAsUnitID(pkWaitForUnit->GetComponentID());
+        kOperationNode.iFlags = 0;
+        Manager::Edit().GetPushNodeDefaults(kOperationNode, pkUnit);
+        auto & kQueue = Manager::Edit().GetQueue(pkUnit);
+        kQueue.PushFront(kOperationNode);
+        Reporting::Event::Send(0x15c35863u, pkUnit->GetComponentID(), static_cast<int>(kOperationNode.eOperation));
+    }
 }
 
 } // namespace GameCore::Unit::Operations

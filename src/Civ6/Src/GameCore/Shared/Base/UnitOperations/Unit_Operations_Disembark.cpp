@@ -102,8 +102,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
@@ -127,7 +126,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Disembark.parts/Disembark.auto.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -144,6 +142,23 @@ bool Disembark::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
 // Linux XP2 RVA 0x2d9cb20
 void Disembark::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
     kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2d9ca40
+GameCore::Unit::Operations::Disembark * Disembark::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Disembark.cpp"),
+        17, 51, 0) Disembark();
+}
+
+// Linux XP2 RVA 0x2d9cab0
+UnitOperationTypes Disembark::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d9cae0
+Disembark::Disembark() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations

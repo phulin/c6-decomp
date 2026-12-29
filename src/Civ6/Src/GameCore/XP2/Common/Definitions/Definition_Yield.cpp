@@ -8,7 +8,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/YieldCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_YieldChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_YieldChange.parts/Feature_YieldChange.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.h"
@@ -131,6 +130,52 @@ void ResolveReferences_YieldResourceChange_Refs(::Database::IDatabaseConnection1
 // Linux XP2 RVA 0x2212100
 void ResolveReferences_YieldTerrainChange_Refs(::Database::IDatabaseConnection1 * db, GameCore::Definition::YieldCollection & rows, const GameCore::Definition::Terrain_YieldChangeCollection & targets) {
     YieldTerrainChange_RefsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221f7d0
+void Yield::SetIconString(const char * iconString) {
+    if (iconString) {
+        m_IconString = iconString;
+    } else {
+        m_IconString.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221f7f0
+void Yield::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x221f810
+void Yield::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x221f960
+const char * YieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Yields";
+}
+
+// Linux XP2 RVA 0x221f970
+const char * YieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DefaultValue, IconString, Name, OccupiedCityChange, YieldType FROM Yields ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

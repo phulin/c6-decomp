@@ -210,29 +210,7 @@ inline const char * Improvement::GetImprovementType() const { return m_Improveme
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Improvement::GetYieldFromAppealReference() const { return m_YieldFromAppealReference; }
 }
-namespace GameCore::Definition {
-inline void Improvement::SetDomain(const char * domain) {
-    if (domain) {
-        m_Domain = domain;
-        m_DomainHash = GameCore::Utilities::MakeHash(domain);
-    } else {
-        m_Domain.Empty();
-        m_DomainHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement::SetIcon(const char * icon) {
-    if (icon) m_Icon = icon;
-    else m_Icon.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void Improvement::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
 }

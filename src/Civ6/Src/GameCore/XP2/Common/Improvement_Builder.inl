@@ -102,20 +102,7 @@ inline bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPl
     return true;
 }
 }
-namespace GameCore::Map::Improvement {
-inline int Builder::GetNumImprovements(ImprovementTypes improvement, PlayerTypes player, ResourceTypes resource) const {
-    const auto* map = Context::Globals::GetMap();
-    int count = 0;
-    for (int i = 0; i < map->GetPlotCount(); ++i) {
-        const auto* plot = map->GetPlotUnchecked(i);
-        if (player != PlayerTypes::NO_PLAYER && plot->GetOwner() != player) continue;
-        if (resource != ResourceTypes::NO_RESOURCE &&
-            Resource::Manager::GetVisibleResource(player, plot->GetResourceType()) != resource) continue;
-        if (plot->GetImprovementType() == improvement) ++count;
-    }
-    return count;
-}
-}
+
 namespace GameCore::Map::Improvement {
 inline bool Builder::SetDistrictType(int iX, int iY, GameCore::DistrictTypes eNewValue,
                               GameCore::PlayerTypes eBuilder) {

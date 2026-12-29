@@ -21,21 +21,9 @@ inline void GameCore::Definition::BoostName::SetCollectionIndex(uint32 index) {
 inline uint32 GameCore::Definition::BoostName::GetTypeHash() const {
     return m_BoostTypeHash;
 }
-namespace GameCore::Definition {
-inline void BoostName::SetBoostType(const char * boostType) {
-    if (boostType) {
-        m_BoostType = boostType;
-        m_BoostTypeHash = GameCore::Utilities::MakeHash(boostType);
-    } else {
-        m_BoostType.Empty();
-        m_BoostTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void BoostName::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

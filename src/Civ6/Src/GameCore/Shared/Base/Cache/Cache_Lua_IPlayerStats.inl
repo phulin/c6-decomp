@@ -6,9 +6,7 @@
 namespace GameCore::Cache::Lua {
 inline const char * IPlayerStats::GetTypeName() { return "CachePlayerStats"; }
 }
-namespace GameCore::Cache::Lua {
-inline void IPlayerStats::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-}
+
 namespace GameCore::Cache::Lua {
 inline int32 IPlayerStats::lGetMilitaryStrength(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetMilitaryStrength);

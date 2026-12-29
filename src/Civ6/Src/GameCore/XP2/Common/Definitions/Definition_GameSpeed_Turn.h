@@ -96,20 +96,10 @@ inline int32 GameCore::Definition::GameSpeed_Turn::GetTurnsPerIncrement() const 
 inline int32 GameCore::Definition::GameSpeed_Turn::GetMonthIncrement() const {
     return m_MonthIncrement;
 }
-namespace GameCore::Definition {
-inline void GameSpeed_Turn::SetGameSpeedType(const char * gameSpeedType) {
-    if (gameSpeedType) {
-        m_GameSpeedType = gameSpeedType;
-    } else {
-        m_GameSpeedType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GameSpeed_Turn::SetGameSpeedReference(const GameCore::Definition::GameSpeed * gameSpeedReference) { m_GameSpeedReference = gameSpeedReference; }
 }
 namespace GameCore::Definition {
 inline void GameSpeed_Turn::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

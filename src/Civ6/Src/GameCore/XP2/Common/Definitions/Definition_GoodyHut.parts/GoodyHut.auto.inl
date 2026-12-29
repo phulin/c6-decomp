@@ -29,26 +29,7 @@ inline bool GameCore::Definition::GoodyHut::IsShowMoment() const {
 inline uint32 GameCore::Definition::GoodyHut::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
-namespace GameCore::Definition {
-inline void GoodyHut::SetGoodyHutType(const char * goodyHutType) {
-    if (goodyHutType) {
-        m_GoodyHutType = goodyHutType;
-        m_GoodyHutTypeHash = GameCore::Utilities::MakeHash(goodyHutType);
-    } else {
-        m_GoodyHutType.Empty();
-        m_GoodyHutTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void GoodyHut::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void GoodyHut::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 }
@@ -61,8 +42,6 @@ namespace GameCore::Definition {
 inline const char * GoodyHut::GetTypeName() const {
     return m_GoodyHutType.c_str();
 }
-}
-namespace GameCore::Definition {
 }
 namespace GameCore::Definition {
 inline void GoodyHut::SetSubTypeGoodyHutCollection(GoodyHutSubTypeReferenceCollection && subTypeGoodyHutCollection) {

@@ -59,20 +59,7 @@ inline bool RegionCell::HasBeenPruned() const {
     return m_hasBeenPruned;
 }
 }
-namespace GameCore::Map {
-}
-namespace GameCore::Map {
-inline void RegionCell::ChangeChokePoint(int from, int to) {
-    for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
-        if (m_chokePointCells[i] == from && m_chokePointCells[i + 1] != to) {
-            m_chokePointCells[i] = to;
-        }
-        if (m_chokePointCells[i + 1] == from && m_chokePointCells[i] != to) {
-            m_chokePointCells[i + 1] = to;
-        }
-    }
-}
-}
+
 namespace GameCore::Map {
 inline void RegionCell::MakeChokePoint(int regionA, int regionB) {
     m_isChokePoint = true;

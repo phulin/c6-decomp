@@ -248,28 +248,7 @@ inline void Instance::Uninitialize() {
 #endif
 }
 }
-namespace GameCore::Map::Player::Visibility {
-inline Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
-    return eGroup == EXPLICIT ? m_aExplicitLayers.edit() : m_aCombinedLayers.edit();
-}
-}
-namespace GameCore::Map::Player::Visibility {
-inline bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
-    const auto* layer = GetLayerIndex(eGroup, uiLayerIndex);
-    return layer && layer->GetCount(uiPlotIndex) > 0;
-}
-}
-namespace GameCore::Map::Player::Visibility {
-inline uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
-    uint count = 0;
-    for (int i = 0; i < 6; ++i) {
-        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
-                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
-        if (coord.IsValid() && IsRevealed(coord)) ++count;
-    }
-    return count;
-}
-}
+
 namespace GameCore::Map::Player::Visibility {
 inline Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta, uint uiLayerID) {
     auto* layer = FindLayer(eGroup, uiLayerID);

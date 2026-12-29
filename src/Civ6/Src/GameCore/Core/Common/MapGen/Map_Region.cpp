@@ -107,10 +107,10 @@
 #include "Reconstruction/auto/FAutoArchive.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.parts/RegionSplitter.auto.inl"
@@ -348,3 +348,28 @@ void Chokepoint::Uninitialize() {
 
 Chokepoint::~Chokepoint() = default;
 }
+
+// Linux XP2 RVA 0x2d02890
+void GameCore::Map::Region::Instance::Reset() {
+}
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d02970
+void Chokepoint::Reset() { Uninitialize(); }
+
+} // namespace GameCore::Map::Region
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d029f0
+void Region::Instance::Initialize(GameCore::IDType id) {
+    m_id = id;
+}
+
+// Linux XP2 RVA 0x2d02b60
+GameCore::IDType Region::Instance::GetLink(uint link) const {
+    return m_joinedRegions[link];
+}
+
+} // namespace GameCore::Map

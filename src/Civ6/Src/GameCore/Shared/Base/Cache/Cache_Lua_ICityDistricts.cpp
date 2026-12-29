@@ -43,7 +43,11 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDistrict.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 
 namespace GameCore::Cache::Lua {
@@ -152,5 +156,8 @@ int32 ICityDistricts::lIsPillaged(lua_State* L) {
     lua_pushboolean(L, result);
     return 1;
 }
+
+// Linux XP2 RVA 0x277a0e0
+void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

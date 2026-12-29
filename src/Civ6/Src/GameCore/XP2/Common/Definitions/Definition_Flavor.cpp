@@ -19,4 +19,25 @@ GameCore::Definition::Flavor * FlavorCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
+// Linux XP2 RVA 0x21f9970
+void Flavor::SetFlavorType(const char * flavorType) {
+    if (flavorType) {
+        m_FlavorType = flavorType;
+        m_FlavorTypeHash = GameCore::Utilities::MakeHash(flavorType);
+    } else {
+        m_FlavorType.Empty();
+        m_FlavorTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f9a30
+const char * FlavorCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Flavors";
+}
+
+// Linux XP2 RVA 0x21f9a40
+const char * FlavorCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FlavorType FROM Flavors ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition

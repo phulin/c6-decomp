@@ -23,8 +23,6 @@ inline void Resource_Consumption::ResolveProperties(::Database::IDatabaseQuery1 
 }
 }
 namespace GameCore::Definition {
-}
-namespace GameCore::Definition {
 inline int32 Resource_Consumption::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -79,17 +77,7 @@ inline uint32 Resource_Consumption::GetResourceTypeHash() const {
     return m_ResourceTypeHash;
 }
 }
-namespace GameCore::Definition {
-inline void Resource_Consumption::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
-    } else {
-        m_ResourceType.Empty();
-        m_ResourceTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline int32 Resource_Consumption::GetStockpileCap() const {
     return m_StockpileCap;

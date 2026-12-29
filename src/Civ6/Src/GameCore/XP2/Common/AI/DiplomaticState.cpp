@@ -121,10 +121,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/MayhemTracker.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
@@ -139,7 +139,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.parts/DiplomaticState.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.parts/DiplomaticState.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/src/AutoVariable/ToString.inl"
@@ -665,10 +670,6 @@ DiplomaticTransition::DiplomaticTransition()
       m_actionsGained(),
       m_actionsLost() {}
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x2095280
 AutoVariableString DiplomaticState::toString() const {
     AutoVariableString text;
@@ -697,3 +698,73 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo.append_sprintf("%i", readFrom);
     return saveTo;
 }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20953b0
+AutoVariableString StateVector::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text << m_states;
+    return text;
+}
+
+// Linux XP2 RVA 0x2095910
+void DiplomaticTransition::Setup(const GameCore::AI::Diplomatic * ownerDiplomacy, GameCore::PlayerTypes opponent, GameCore::FixedPoint diploScore) {
+    m_playerDiplomacy = ownerDiplomacy;
+    m_opponentPlayer = opponent;
+    m_currentScore = diploScore;
+}
+
+// Linux XP2 RVA 0x2095930
+void DiplomaticTransition::EvaluateTransition() {
+    m_transitionScore = 0;
+    if (m_opponentPlayer == static_cast<GameCore::PlayerTypes>(-1)) return;
+
+    bool hasRequireTransitionCondition = m_hasRequiredMax || m_hasRequiredMin || m_condition != nullptr;
+    m_mustTransition = hasRequireTransitionCondition;
+    if (m_hasRequiredMax) {
+        m_mustTransition &= m_currentScore.AsInt() >= m_requiredMax;
+    } else if (m_hasRequiredMin) {
+        m_mustTransition &= m_currentScore.AsInt() <= m_requiredMin;
+    }
+
+    bool conditionMet = true;
+    if (m_condition) {
+        const auto & player = Context::Globals::GetPlayer(m_playerDiplomacy->GetPlayerId());
+        const auto & opponent = Context::Globals::GetPlayer(m_opponentPlayer);
+        conditionMet = (*m_condition)(player, opponent);
+        m_mustTransition &= conditionMet;
+    }
+
+    if (m_mustTransition || !conditionMet) return;
+    if ((m_hasAllowedMax && m_currentScore.AsInt() > m_allowedMax) ||
+        (m_hasAllowedMin && m_currentScore.AsInt() < m_allowedMin)) return;
+
+    for (auto & action : m_actionsGained) {
+        FixedPoint dealValue = m_playerDiplomacy->DealValue(action, m_opponentPlayer);
+        if (dealValue > FixedPoint{0}) m_transitionScore += dealValue;
+    }
+    for (auto & action : m_actionsLost) {
+        FixedPoint dealValue = m_playerDiplomacy->DealValue(action, m_opponentPlayer);
+        if (dealValue > FixedPoint{0}) m_transitionScore -= dealValue;
+
+        FixedPoint transitionActionScore{0};
+        for (auto & transitionAction : m_transitionActions) {
+            transitionActionScore = std::max(transitionActionScore, m_playerDiplomacy->DealValue(transitionAction, m_opponentPlayer));
+        }
+        m_transitionScore += transitionActionScore;
+    }
+}
+
+// Linux XP2 RVA 0x2095c40
+void TriggeredTransition::Initialize(const GameCore::Definition::DiplomaticTriggeredTransition * trigger) {
+    m_nextStateName = trigger->GetTransitionState();
+    m_nextStateIndex = trigger->GetTransitionStateReference()->GetCollectionIndex();
+    m_trigger = static_cast<DiplomaticTriggers>(trigger->GetTriggerReference()->GetCollectionIndex());
+}
+
+// Linux XP2 RVA 0x20961c0
+void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic *) {}
+
+} // namespace GameCore::AI

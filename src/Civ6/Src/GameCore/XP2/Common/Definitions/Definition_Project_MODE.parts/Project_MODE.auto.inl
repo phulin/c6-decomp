@@ -16,32 +16,9 @@ inline uint32 GameCore::Definition::Project_MODE::GetTypeHash() const {
 inline uint32 GameCore::Definition::Project_MODE::GetResourceTypeHash() const {
     return m_ResourceTypeHash;
 }
-namespace GameCore::Definition {
-inline void Project_MODE::SetPrereqImprovement(const char * prereqImprovement) {
-    if (prereqImprovement) {
-        m_PrereqImprovement = prereqImprovement;
-        m_PrereqImprovementHash = GameCore::Utilities::MakeHash(prereqImprovement);
-    } else {
-        m_PrereqImprovement.Clear();
-        m_PrereqImprovementHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Project_MODE::SetProjectType(const char * projectType) {
-    if (projectType) {
-        m_ProjectType = projectType;
-        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
-    } else {
-        m_ProjectType.Empty();
-        m_ProjectTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Project_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
-}
-namespace GameCore::Definition {
 }

@@ -24,29 +24,10 @@ inline void GameCore::Definition::Improvement_ValidBuildUnit::SetCollectionIndex
 inline bool GameCore::Definition::Improvement_ValidBuildUnit::IsValidRepairOnly() const {
     return m_ValidRepairOnly;
 }
-namespace GameCore::Definition {
-inline void Improvement_ValidBuildUnit::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-    } else {
-        m_ImprovementType.Empty();
-    }
-}
-}
-namespace GameCore::Definition {
-inline void Improvement_ValidBuildUnit::SetUnitType(const char * unitType) {
-    if (unitType) {
-        m_UnitType = unitType;
-    } else {
-        m_UnitType.Empty();
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void Improvement_ValidBuildUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) { m_UnitReference = unitReference; }
 }
 namespace GameCore::Definition {
 inline void Improvement_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

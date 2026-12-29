@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.parts/Improvement_AdjacencyCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -40,6 +39,40 @@ GameCore::Definition::Improvement_Adjacency * Improvement_AdjacencyCollectionBui
 // Linux XP2 RVA 0x21ffd60
 void ResolveReferences_Improvement_AdjacencyYieldChangeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_AdjacencyCollection & rows, const GameCore::Definition::Adjacency_YieldChangeCollection & targets) {
     Improvement_AdjacencyYieldChangeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+} // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.parts/Improvement_Adjacency.auto.inl"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ffc60
+void Improvement_Adjacency::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ffc80
+void Improvement_Adjacency::SetYieldChangeId(const char * yieldChangeId) {
+    if (yieldChangeId) {
+        m_YieldChangeId = yieldChangeId;
+    } else {
+        m_YieldChangeId.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21ffd40
+const char * Improvement_AdjacencyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_Adjacencies";
+}
+
+// Linux XP2 RVA 0x21ffd50
+const char * Improvement_AdjacencyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, YieldChangeId FROM Improvement_Adjacencies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

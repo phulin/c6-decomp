@@ -93,30 +93,7 @@ inline uint32 GameCore::Definition::RandomEvent_Frequency::GetRealismSettingType
 inline float GameCore::Definition::RandomEvent_Frequency::GetOccurrencesPerGame() const {
     return m_OccurrencesPerGame;
 }
-namespace GameCore::Definition {
-inline void RandomEvent_Frequency::SetRandomEventType(const char * randomEventType) {
-    if (randomEventType) {
-        m_RandomEventType = randomEventType;
-        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
-    } else {
-        m_RandomEventType.Empty();
-        m_RandomEventTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void RandomEvent_Frequency::SetRealismSettingType(const char * realismSettingType) {
-    if (realismSettingType) {
-        m_RealismSettingType = realismSettingType;
-        m_RealismSettingTypeHash = GameCore::Utilities::MakeHash(realismSettingType);
-    } else {
-        m_RealismSettingType.Empty();
-        m_RealismSettingTypeHash = 0;
-    }
-}
-}
+
 namespace GameCore::Definition {
 inline void RandomEvent_Frequency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-}
-namespace GameCore::Definition {
 }

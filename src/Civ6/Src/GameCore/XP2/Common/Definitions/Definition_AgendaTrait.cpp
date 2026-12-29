@@ -14,4 +14,32 @@ GameCore::Definition::AgendaTrait * AgendaTraitCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x21e8410
+void AgendaTrait::SetAgendaType(const char * agendaType) {
+    if (agendaType) {
+        m_AgendaType = agendaType;
+    } else {
+        m_AgendaType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e8430
+void AgendaTrait::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
+}
+
+// Linux XP2 RVA 0x21e84f0
+const char * AgendaTraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AgendaTraits";
+}
+
+// Linux XP2 RVA 0x21e8500
+const char * AgendaTraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, TraitType FROM AgendaTraits ORDER BY rowid";
+}
+
 } // namespace GameCore::Definition
