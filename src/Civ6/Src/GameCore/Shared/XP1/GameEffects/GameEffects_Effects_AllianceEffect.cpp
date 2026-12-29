@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AllianceEffect.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "au/GameEffects/Effects/AllianceEffect.cpp.h"
 
 namespace GameEffects::Effects {
 

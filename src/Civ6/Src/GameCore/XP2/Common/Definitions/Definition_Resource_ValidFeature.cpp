@@ -115,8 +115,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "au/GameCore/Definition/Resource_ValidFeature.cpp.h"
-#include "au/GameCore/Definition/Resource_ValidFeatureCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 

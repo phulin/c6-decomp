@@ -10,10 +10,7 @@ namespace GameCore::Player { class CityID; }
 namespace GameCore::Player { class GovernorID; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Governor_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Governor_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::Governor {

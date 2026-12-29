@@ -8,11 +8,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 
-#include "Reconstruction/inc/Data/VariantContainer.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 #include <EASTL/vector.h>
 
 class AutoVariableString;

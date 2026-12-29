@@ -1,6 +1,25 @@
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Cache::Emergency::EventStream { class ManagerEntry; }
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::Emergency::EventStream {
+
+using ManagerEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Emergency::EventStream::ManagerEntry>;
+
+} // namespace GameCore::Cache::Emergency::EventStream
+
+namespace GameCore::Cache::Emergency::EventStream { class InstanceEntry; }
+
+namespace GameCore::Cache::Emergency::EventStream {
+
+using InstanceEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Emergency::EventStream::InstanceEntry>;
+
+} // namespace GameCore::Cache::Emergency::EventStream
+
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -9,17 +28,48 @@
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
 #include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/BlockAllocatorEventStreamNodePolicy.inl"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/KeyedBlockContainer.inl"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "au/GameCore/Cache/Emergency/EventStream/Manager.cpp.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceState.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData1.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/DistrictID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
 
 namespace GameCore::Cache::Emergency::EventStream {
 

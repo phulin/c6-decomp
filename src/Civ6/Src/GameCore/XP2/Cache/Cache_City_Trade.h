@@ -8,7 +8,6 @@ namespace GameCore::City { class Trade; }
 namespace GameCore::Trade { class Route; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityTrade_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_CityTrade_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Cache::City {

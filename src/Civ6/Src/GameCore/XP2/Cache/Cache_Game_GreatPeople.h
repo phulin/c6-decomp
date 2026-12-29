@@ -7,9 +7,6 @@ namespace GameCore::Game { class GreatPeople; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameGreatPeople_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
 namespace GameCore::Cache::Game {

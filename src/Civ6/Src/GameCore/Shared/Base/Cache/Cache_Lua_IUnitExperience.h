@@ -38,3 +38,11 @@ protected:
 };
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+inline const char * IUnitExperience::GetTypeName() { return "CacheUnitExperience"; }
+}
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+namespace GameCore::Cache::Lua {
+inline void IUnitExperience::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+}

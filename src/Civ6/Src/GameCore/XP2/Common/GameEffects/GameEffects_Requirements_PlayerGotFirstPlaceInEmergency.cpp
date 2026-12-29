@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Requirements_PlayerGotFirstPlaceInEmergency.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "au/GameEffects/Requirements/PlayerGotFirstPlaceInEmergency.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -38,8 +37,8 @@ bool PlayerGotFirstPlaceInEmergency::OnInitialize(const RequirementParameters&) 
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerGotFirstPlaceInEmergency>> autoregPlayerGotFirstPlaceInEmergency;
 }

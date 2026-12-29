@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/CoastalLowlandDataHandler.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"

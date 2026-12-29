@@ -60,3 +60,45 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::GovernorPromotionSet::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::GovernorPromotionSet::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void GovernorPromotionSet::SetGovernorPromotion(const char * governorPromotion) {
+    if (governorPromotion) {
+        m_GovernorPromotion = governorPromotion;
+    } else {
+        m_GovernorPromotion.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void GovernorPromotionSet::SetGovernorType(const char * governorType) {
+    if (governorType) {
+        m_GovernorType = governorType;
+    } else {
+        m_GovernorType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void GovernorPromotionSet::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+}
+
+namespace GameCore::Definition {
+inline const char * GovernorPromotionSetCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotionSets";
+}
+}
+namespace GameCore::Definition {
+inline const char * GovernorPromotionSetCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernorPromotion, GovernorType FROM GovernorPromotionSets ORDER BY rowid";
+}
+}

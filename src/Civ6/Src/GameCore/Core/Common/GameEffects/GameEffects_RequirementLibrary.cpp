@@ -1,8 +1,7 @@
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.parts/RequirementLibrary.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameEffects/RequirementLibrary.cpp.h"
 #include <algorithm>
 #include <tuple>
 

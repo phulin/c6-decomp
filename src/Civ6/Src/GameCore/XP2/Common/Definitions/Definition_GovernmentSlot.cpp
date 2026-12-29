@@ -2,9 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.parts/GovernmentSlot.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/GovernmentSlot.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
-#include "au/GameCore/Definition/GovernmentSlotCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.parts/GovernmentSlotCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

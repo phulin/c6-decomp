@@ -5,7 +5,6 @@
 namespace GameCore::Game::Gossip { class Manager; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Game::Gossip::RandomEvent {

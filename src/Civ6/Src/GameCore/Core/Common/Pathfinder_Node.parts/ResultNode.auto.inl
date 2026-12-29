@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 inline int GameCore::Pathfinder::ResultNode::GetTurns() const {
     return m_iData2;

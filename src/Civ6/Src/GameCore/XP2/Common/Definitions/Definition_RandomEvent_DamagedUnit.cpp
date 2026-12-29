@@ -1,10 +1,8 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_DamagedUnit.parts/RandomEvent_DamagedUnit.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_DamagedUnit.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/RandomEvent_DamagedUnit.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_DamagedUnit.h"
-#include "au/GameCore/Definition/RandomEvent_DamagedUnitCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_DamagedUnit.inl"
 
 namespace GameCore::Definition {
 

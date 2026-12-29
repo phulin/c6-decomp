@@ -2,7 +2,13 @@
 
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "au/GameCore/Configuration/Utility.cpp.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 
 namespace GameCore::Configuration {
 

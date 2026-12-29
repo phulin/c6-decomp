@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"

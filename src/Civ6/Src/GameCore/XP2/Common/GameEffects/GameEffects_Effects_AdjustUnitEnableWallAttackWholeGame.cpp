@@ -22,15 +22,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitEnableWallAttackWholeGame.h"
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.parts/HeroesManager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.inl"
 #endif
-#include "au/GameEffects/Effects/PlayerModifiers.cpp.h"
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "au/GameEffects/Effects/AdjustUnitEnableWallAttackWholeGame.cpp.h"
 
 namespace GameEffects::Effects {
 
@@ -50,8 +48,8 @@ bool AdjustUnitEnableWallAttackWholeGame::Initialize(const GameEffects::EffectPa
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame>> autoregAdjustUnitEnableWallAttackWholeGame;
 }

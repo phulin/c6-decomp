@@ -1,8 +1,8 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.parts/Game.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Game_Reflection.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameClimateManager.h"
@@ -50,7 +50,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_TradeManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.parts/ICvUnknown.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGame.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
@@ -63,7 +63,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
-#include "au/GameCore/Exports/Game.cpp.h"
 
 namespace GameCore::Exports {
 

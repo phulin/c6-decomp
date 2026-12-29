@@ -5,7 +5,14 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/IProperties.cpp.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.auto.inl"
 
 #include <cstring>
 #include "Reconstruction/src/String/Buffer.inl"

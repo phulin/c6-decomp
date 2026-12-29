@@ -9,14 +9,8 @@ namespace GameEffects { struct RequirementParameters; }
 
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_SimpleRequirement.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
 namespace GameEffects::Requirements {
 
@@ -55,3 +49,9 @@ private:
 };
 
 } // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+inline const CollectionRequirement::ItemList& CollectionRequirement::GetRequirements() const {
+    return m_CollectionItemRequirements;
+}
+}

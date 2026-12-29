@@ -64,7 +64,6 @@ inline void CityBuild::CacheCityPseudoYield(GameCore::FixedPoint amount, GameCor
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityPlotEvaluation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 inline void GameCore::AI::CityBuild::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {}
 namespace GameCore::AI {

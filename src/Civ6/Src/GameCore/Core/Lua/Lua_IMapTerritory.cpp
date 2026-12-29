@@ -10,8 +10,21 @@
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.parts/ScopedInstance.inl"
-#include "au/GameCore/Lua/IMapTerritory.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_List.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Boundaries.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Scripting_Manager.inl"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritory.inl"
 
 namespace GameCore::Lua {
 

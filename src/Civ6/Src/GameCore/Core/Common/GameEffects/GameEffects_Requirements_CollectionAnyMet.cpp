@@ -5,8 +5,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
-#include "au/GameEffects/Requirements/CollectionAnyMet.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
 
 namespace GameEffects::Requirements {
 
@@ -57,8 +56,8 @@ RequirementState CollectionAnyMet::Test() {
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CollectionAnyMet>> autoregCollectionAnyMet;
 }

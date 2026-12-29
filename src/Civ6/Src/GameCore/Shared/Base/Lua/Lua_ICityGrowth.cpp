@@ -2,8 +2,20 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.parts/ScopedInstance.inl"
-#include "au/GameCore/Lua/ICityGrowth.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/GrowthCity.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityGrowth.inl"
 
 namespace GameCore::Lua {
 

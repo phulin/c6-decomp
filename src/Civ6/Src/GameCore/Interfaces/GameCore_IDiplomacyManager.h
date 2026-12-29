@@ -6,12 +6,7 @@ namespace Data { class TypedVariantMap; }
 namespace Data { class TypedVariantVectorMap; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -39,3 +34,13 @@ public:
 };
 
 } // namespace GameCore::Interfaces
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+namespace GameCore::Interfaces {
+inline ::Types::GUID IDiplomacyManager1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x702240e9, 0xf75b, 0x4088,
+            {0x85, 0xef, 0x57, 0xce, 0x52, 0x2d, 0xdf, 0x9e}};
+    return id;
+}
+}

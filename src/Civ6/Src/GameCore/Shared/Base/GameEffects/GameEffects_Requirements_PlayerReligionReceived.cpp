@@ -16,7 +16,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "au/GameEffects/Requirements/PlayerReligionReceived.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -69,8 +68,8 @@ RequirementState PlayerReligionReceived::Test() {
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerReligionReceived>> autoregPlayerReligionReceived;
 }

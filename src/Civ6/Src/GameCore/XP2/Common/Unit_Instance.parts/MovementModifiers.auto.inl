@@ -1,5 +1,5 @@
 #pragma once
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 namespace GameCore::Unit {
 inline void MovementModifiers::Reset() {
     m_iExtraMoves = 0;

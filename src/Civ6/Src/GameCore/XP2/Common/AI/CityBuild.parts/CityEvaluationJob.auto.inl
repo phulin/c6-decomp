@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 inline void GameCore::AI::CityEvaluationJob::ResetTurn() {
     this->m_isUpdated = false;
 }

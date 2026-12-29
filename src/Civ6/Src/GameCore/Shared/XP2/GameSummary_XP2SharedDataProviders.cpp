@@ -4,7 +4,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.parts/Congress.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"

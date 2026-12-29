@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/AllowedMove.cpp.h"
-#include "au/GameCore/Definition/AllowedMoveCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.parts/AllowedMove.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.parts/AllowedMoveCollectionBuilder.auto.inl"
 
 // Linux XP2 RVA 0x2113cf0
 int32 GameCore::Definition::AllowedMove::GetDatabaseRowId() const noexcept {

@@ -11,7 +11,6 @@ namespace GameCore::Unit::Operations { struct Request; }
 namespace GameCore::Unit::Operations { struct StartData; }
 
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitOperations.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 

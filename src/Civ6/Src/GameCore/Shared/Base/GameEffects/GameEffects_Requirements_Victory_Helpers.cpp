@@ -13,7 +13,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
-#include "au/GameEffects/Requirements/Victory/Functions.cpp.h"
 #include <algorithm>
 #include <cstdlib>
 

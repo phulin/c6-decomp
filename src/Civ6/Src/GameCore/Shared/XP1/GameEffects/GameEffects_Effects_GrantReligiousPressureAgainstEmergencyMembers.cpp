@@ -29,7 +29,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "au/GameEffects/Effects/GrantReligiousPressureVersusEmergencyMembers.cpp.h"
 
 // Linux XP2 RVA 0x23aea30
 bool GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::SupportsRemove() const {
@@ -103,8 +102,8 @@ bool GrantReligiousPressureVersusEmergencyMembers::Remove(GameEffects::CityRefer
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers>> autoregGrantReligiousPressureVersusEmergencyMembers;
 }

@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
@@ -8,8 +8,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.parts/StaticVirtualInstance.inl"
-#include "au/GameCore/Lua/XP1/IPlayerManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
 
 namespace GameCore::Lua::XP1 {
 

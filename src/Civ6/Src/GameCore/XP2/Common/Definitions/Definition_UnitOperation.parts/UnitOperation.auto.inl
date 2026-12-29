@@ -3,7 +3,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"

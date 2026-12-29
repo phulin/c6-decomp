@@ -1,10 +1,9 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Notification.cpp.h"
-#include "au/GameCore/Definition/NotificationCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.inl"
 
 // Linux XP2 RVA 0x2d2e8c0
 bool GameCore::Definition::Notification::IsVisibleInUI() const {

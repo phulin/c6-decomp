@@ -69,7 +69,6 @@ void Value::Set(lua_State* L, int index) {
 // Linux Civ6 VA 0x36f2150
 void Value::Clear() { Unref(); }
 
-
 // Linux Civ6 VA 0x3bf3700
 int Value::GetRef() const { return m_iRef; }
 
@@ -87,8 +86,6 @@ const bool Value::operator==(const Value& other) const {
     Details::UnlockAccess();
     return equal;
 }
-
-
 
 // Linux Civ6 VA 0x3bf8050
 bool Value::IsNil() const {
@@ -144,6 +141,5 @@ const char* String::c_str() const {
     Details::UnlockAccess();
     return text;
 }
-
 
 } // namespace Lua

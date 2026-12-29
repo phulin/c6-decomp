@@ -13,7 +13,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "au/GameEffects/Effects/GrantYieldPerExcessLuxuries.cpp.h"
 
 // Linux XP2 RVA 0x236f070
 bool GameEffects::Effects::GrantYieldPerExcessLuxuries::SupportsRemove() const {
@@ -53,8 +52,8 @@ bool GrantYieldPerExcessLuxuries::Remove(GameEffects::CityReference object) { re
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantYieldPerExcessLuxuries>> autoregGrantYieldPerExcessLuxuries;
 }

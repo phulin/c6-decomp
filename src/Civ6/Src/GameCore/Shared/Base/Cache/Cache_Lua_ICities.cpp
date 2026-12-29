@@ -11,9 +11,9 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_CityContainer.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.parts/StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "au/GameCore/Cache/Lua/ICities.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICities.inl"
 
 namespace GameCore::Cache::Lua {
 

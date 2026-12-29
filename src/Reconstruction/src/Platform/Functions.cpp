@@ -1,6 +1,6 @@
-#include "CivTech/Libs/Platform/Common/Platform_dprintf.parts/DebugPrint.inl"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "Reconstruction/inc/Platform/Functions.hpp"
-#include "au/Platform/Functions.cpp.h"
+#include "Reconstruction/auto/Platform/Functions.inl"
 
 #ifdef _MSC_VER
 #include "Reconstruction/src/Platform/GUID.hpp"

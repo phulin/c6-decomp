@@ -1,8 +1,8 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.parts/MapFeature.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Feature_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.inl"
+#include "Civ6/Src/GameCore/Core/Common/Feature_Instance.inl"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.parts/ICvUnknown.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapFeature.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_FeatureLayout.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
-#include "au/GameCore/Exports/MapFeature.cpp.h"
 
 namespace GameCore::Exports {
 

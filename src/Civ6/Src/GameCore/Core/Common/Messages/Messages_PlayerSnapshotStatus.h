@@ -7,7 +7,6 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Messages {
 
@@ -42,3 +41,5 @@ protected:
 };
 
 } // namespace GameCore::Messages
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.inl"

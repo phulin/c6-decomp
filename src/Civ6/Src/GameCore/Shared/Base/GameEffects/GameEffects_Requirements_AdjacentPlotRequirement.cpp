@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "au/GameEffects/Requirements/AdjacentPlotRequirement.cpp.h"
 
 namespace GameEffects::Requirements {
 

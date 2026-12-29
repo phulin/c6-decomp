@@ -9,7 +9,17 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/IDealManager.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.inl"
 
 namespace GameCore::Lua {
 

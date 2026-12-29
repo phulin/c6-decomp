@@ -1,3 +1,11 @@
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Reporting::Event {
+
+using BlockTypes = eastl::vector<unsigned int, eastl::allocator>;
+
+} // namespace GameCore::Reporting::Event
+
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
@@ -11,7 +19,45 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.parts/Value.inl"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "EASTL/vector.h"
-#include "au/GameCore/Reporting/Event/Functions.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "Reconstruction/auto/GameCore/Reporting/Event/Functions.inl"
 
 namespace GameCore::Reporting::Event {
 

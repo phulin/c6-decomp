@@ -4,7 +4,41 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "au/GameCore/Cache/AI/InfluenceMap.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_InfluenceMap.inl"
 
 namespace GameCore::Cache::AI {
 
@@ -45,8 +79,6 @@ int InfluenceMap::Find(GameCore::PlotCoord plot) const {
 } // namespace GameCore::Cache::AI
 
 #include <cstring>
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "au/GameCore/Cache/AI/InfluenceMapUpdate.cpp.h"
 
 namespace GameCore::Cache::AI {
 

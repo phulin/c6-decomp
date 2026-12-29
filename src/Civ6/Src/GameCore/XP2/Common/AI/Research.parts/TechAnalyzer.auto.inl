@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
 inline bool GameCore::AI::TechAnalyzer::IsUpdated() const {
     return m_isUpdated;
 }

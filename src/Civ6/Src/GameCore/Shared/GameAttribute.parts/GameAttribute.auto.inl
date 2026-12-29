@@ -3,9 +3,9 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 inline GameAttribute::GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT<8> modifier)
     : m_Base(includeSteps, base), m_Modifier(includeSteps, modifier) {}
@@ -23,7 +23,6 @@ inline void GameAttribute::load(::Serialization::IStream& loadFrom) {
     ::Serialization::ReadVersioned(loadFrom, m_Modifier, iVersion, 1, m_Modifier);
 }
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 inline GameCore::FixedPoint GameAttribute::Value() const {
     return m_Base.Value() + m_Base.Value().ScaleByPercentage(m_Modifier.Value(), nullptr);
 }

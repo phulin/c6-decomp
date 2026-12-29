@@ -4,8 +4,6 @@
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-
 namespace GameCore::Interfaces {
 
 class ILogFile1;

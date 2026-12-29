@@ -67,3 +67,51 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline void GameCore::Definition::MomentDataType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::MomentDataType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::MomentDataType::GetTypeHash() const {
+    return m_MomentDataTypeHash;
+}
+namespace GameCore::Definition {
+inline void MomentDataType::SetMomentDataType(const char * momentDataType) {
+    if (momentDataType) {
+        m_MomentDataType = momentDataType;
+        m_MomentDataTypeHash = GameCore::Utilities::MakeHash(momentDataType);
+    } else {
+        m_MomentDataType.Empty();
+        m_MomentDataTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void MomentDataType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+}
+namespace GameCore::Definition {
+inline void MomentDataType::SetName(const GameCore::Optional<int> & name) {
+    m_Name = name;
+}
+}
+
+namespace GameCore::Definition {
+inline const char * MomentDataTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MomentDataTypes";
+}
+}
+namespace GameCore::Definition {
+inline const char * MomentDataTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MomentDataType, Name FROM MomentDataTypes ORDER BY rowid";
+}
+}

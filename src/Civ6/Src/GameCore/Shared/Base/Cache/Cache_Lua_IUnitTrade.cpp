@@ -5,8 +5,21 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/Lua/Details/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IUnitTrade.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "Reconstruction/src/String/Base.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 
 namespace GameCore::Cache::Lua {
 

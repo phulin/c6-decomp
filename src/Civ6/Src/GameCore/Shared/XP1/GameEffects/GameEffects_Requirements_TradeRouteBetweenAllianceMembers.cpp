@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "au/GameEffects/Requirements/TradeRouteBetweenAllianceMembers.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -47,8 +46,8 @@ bool TradeRouteBetweenAllianceMembers::OnInitialize(const GameEffects::Requireme
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::TradeRouteBetweenAllianceMembers>> autoregTradeRouteBetweenAllianceMembers;
 }

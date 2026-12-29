@@ -21,11 +21,10 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
@@ -34,7 +33,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 namespace GameCore::Unit::Operations::XP2 {
 inline BuildRoute * BuildRoute::Create() {

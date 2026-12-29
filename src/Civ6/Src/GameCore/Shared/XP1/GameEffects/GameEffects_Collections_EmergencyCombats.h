@@ -9,7 +9,6 @@ namespace GameEffects { class TypeInfo; }
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Collections_SimpleCollection.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
 namespace GameEffects::Collections {
 

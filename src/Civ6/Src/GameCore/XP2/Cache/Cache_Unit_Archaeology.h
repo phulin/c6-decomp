@@ -7,7 +7,6 @@ namespace GameCore::Cache::UnitArchaeology::EventStream { class Entry; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Unit_PlotList.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitArchaeology_Reflection.h"

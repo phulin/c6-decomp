@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 
 namespace GameCore::Unit {
 

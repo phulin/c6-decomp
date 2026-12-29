@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.parts/Policy.inl"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 namespace GameCore::Congress {

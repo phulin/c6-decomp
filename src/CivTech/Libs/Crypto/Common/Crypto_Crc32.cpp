@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
-#include "au/Crypto/CRC.cpp.h"
+#include "CivTech/Libs/Crypto/Common/Crypto_Crc32.inl"
 
 namespace Crypto {
 

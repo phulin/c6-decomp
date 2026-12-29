@@ -1,11 +1,10 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IPlayerGovernors.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayer.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/XP1/IPlayer.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua::XP1 {
 

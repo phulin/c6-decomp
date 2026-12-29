@@ -8,11 +8,7 @@ namespace GameCore::Unit::Operations { class Manager; }
 
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Unit {
 

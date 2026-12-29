@@ -8,9 +8,7 @@ namespace GameCore::Player { class Instance; }
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 

@@ -16,7 +16,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
-#include "au/GameEffects/Requirements/PlayerHasHighestScore.cpp.h"
 #include <algorithm>
 #include <iterator>
 
@@ -147,8 +146,8 @@ bool PlayerHasHighestScore::ContainsPlayer(std::vector<PlayerScore>& scores, Gam
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasHighestScore>> autoregPlayerHasHighestScore;
 }

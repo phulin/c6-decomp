@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"

@@ -25,44 +25,440 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.hpp"
+
+class AutoVariableString;
+
+namespace GameCore::Unit {
+
+class AttackRangeModifiers {
+public:
+    int m_iAttackRange;
+    // XP2 declaration 0x2c2c530
+    void ChangeAttackRange(int iDelta);
+    // XP2 declaration 0x2c2c0f0
+    void Reset();
+    // XP2 declaration 0x2c2cbc0
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Unit
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
+
+class AutoVariableString;
+
+namespace GameCore::Unit {
+
+class CombatModifiers {
+public:
+    int m_iBonusAttacks;
+    int m_iVersusBarbarians;
+    int m_iFriendlyTerritoryCombatMod;
+    int m_iFlankingBonusModifier;
+    int m_iSupportBonusModifier;
+    int m_iPerLuxuryAttackModifier;
+    int m_iPlunderYieldModifier;
+    int m_iRaidBonus;
+    int m_iPostCombatHeal;
+    GameCore::UnitTypes m_eCapturedCombatUnitType;
+    int m_iStrengthReductionForDamageModifier;
+    int m_iHigherDiploVizCombatMod;
+    int m_iEachDiploVizCombatMod;
+    int m_iAdjacentLevyCombatModifier;
+    int m_iNumberAlliesCombatModifier;
+    int m_iStrengthReductionInsufficientFuel;
+    int m_iPerUnusedMovementCombatModifier;
+    int m_iAdvancedCoastalRaid;
+    int m_iCombatBonusAgainstDistrict;
+    int m_iWMDBlastResistance;
+    int m_iWMDFalloutResistance;
+    int m_iWaterDamageResistance;
+    int m_iNumberHolyCitiesCombatModifier;
+    int m_iNumberMilitaryPoliciesCombatModifier;
+    int m_iNumberNeighborCombatBonus;
+    int m_iDirectLoyaltyDamage;
+    int m_iCombatStrengthModifier;
+    int m_iRangedStrengthModifier;
+    int m_iBombardStrengthModifier;
+    int m_iAntiAirStrengthModifier;
+    bool m_bBypassWalls;
+    bool m_bEnableWallAttack;
+    bool m_bCannotAttack;
+    bool m_bAdvancedPillaging;
+    bool m_bBypassCombatUnits;
+    bool m_bConductRaid;
+    bool m_bNoReductionForDamage;
+    bool m_bCaptureCombatUnits;
+    bool m_bCanForceRetreat;
+#ifdef _WIN32 // added by the 2024 Windows release; the name is a guess from EFFECT_ADJUST_UNIT_NO_BARB_XP_LIMIT
+    bool m_bNoBarbXPLimit;
+#endif
+    bool m_bIgnoreRangedVsDistrictPenalty;
+    bool m_bFightWhileEmbarked;
+    // XP2 declaration 0x2c2c490
+    int GetBonusAttacks() const;
+    // XP2 declaration 0x2422d60
+    void ChangeBonusAttacks(int iDelta);
+    // XP2 declaration 0x2be22c0
+    int GetVersusBarbarian() const;
+    // XP2 declaration 0x2422530
+    void ChangeVersusBarbarian(int iChange);
+    // XP2 declaration 0x2be22d0
+    int GetFriendlyTerritoryCombatMod() const;
+    // XP2 declaration 0x2422940
+    void ChangeFriendlyTerritoryCombatMod(int iDelta);
+    // XP2 declaration 0x2167880
+    bool IsBypassWalls() const;
+    // XP2 declaration 0x24225f0
+    void SetBypassWalls(bool bNewValue);
+    // XP2 declaration 0x2167890
+    bool IsEnableWallAttack() const;
+    // XP2 declaration 0x2422740
+    void SetEnableWallAttack(bool bNewValue);
+    // XP2 declaration 0x213ceb0
+    bool IsCannotAttack() const;
+    // XP2 declaration 0x2422610
+    void SetCannotAttack(bool bNewValue);
+    // XP2 declaration 0x2be2350
+    int GetFlankingBonusModifier() const;
+    // XP2 declaration 0x24228e0
+    void ChangeFlankingBonusModifier(int iChange);
+    // XP2 declaration 0x2be2370
+    int GetSupportBonusModifier() const;
+    // XP2 declaration 0x2423150
+    void ChangeSupportBonusModifier(int iChange);
+    // XP2 declaration 0x2907720
+    int GetPerLuxuryAttackModifier() const;
+    // XP2 declaration 0x2422d90
+    void ChangePerLuxuryAttackModifier(int iChange);
+    // XP2 declaration 0x2be2480
+    bool GetAdvancedPillaging() const;
+    // XP2 declaration 0x24224e0
+    void SetAdvancedPillaging(bool bAdvanced);
+    // XP2 declaration 0x2c0d5e0
+    int GetPlunderYieldModifier() const;
+    // XP2 declaration 0x2422db0
+    void ChangePlunderYieldModifier(int iChange);
+    // XP2 declaration 0x28e04e0
+    bool CanBypassCombatUnits() const;
+    // XP2 declaration 0x24225d0
+    void SetBypassCombatUnits(bool bCanAttack);
+    // XP2 declaration 0x21435d0
+    bool CanConductRaid() const;
+    // XP2 declaration 0x2423050
+    void SetConductRaid(bool bCanRaid);
+    // XP2 declaration 0x2d9af40
+    int GetRaidBonus() const;
+    // XP2 declaration 0x2423060
+    void ChangeRaidBonus(int iDelta);
+    // XP2 declaration 0x28e11c0
+    int GetPostCombatHeal() const;
+    void SetPostCombatHeal(int);
+    // XP2 declaration 0x2422dd0
+    void ChangePostCombatHeal(int iPostCombatHeal);
+    // XP2 declaration 0x28e07b0
+    bool IsNoReductionForDamage() const;
+    // XP2 declaration 0x2422d40
+    void SetNoReductionForDamage(bool bNewValue);
+    // XP2 declaration 0x28e07a0
+    int GetStrengthReductionForDamageModifier() const;
+    // XP2 declaration 0x2423120
+    void ChangeStrengthReductionForDamageModifier(int iDelta);
+    // XP2 declaration 0x28e0810
+    bool CanForceRetreat() const;
+    // XP2 declaration 0x2422900
+    void SetForceRetreat(bool bCanForce);
+    // XP2 declaration 0x28e1430
+    bool CanCaptureCombatUnits() const;
+    // XP2 declaration 0x2422660
+    void SetCaptureCombatUnits(bool bCanCapture);
+    GameCore::UnitTypes GetCapturedCombatUnitType() const;
+    // XP2 declaration 0x2422670
+    void SetCapturedCombatUnitType(GameCore::UnitTypes eUnit);
+    // XP2 declaration 0x2be23e0
+    int GetHigherDiploVizCombatModifier() const;
+    // XP2 declaration 0x2428f30
+    void ChangeHigherDiploVizCombatModifier(int iDelta);
+    // XP2 declaration 0x2be23d0
+    int GetEachDiploVizCombatModifier() const;
+    // XP2 declaration 0x2428f50
+    void ChangeEachDiploVizCombatModifier(int iDelta);
+    // XP2 declaration 0x2be2400
+    int GetAdjacentLevyCombatModifier() const;
+    // XP2 declaration 0x242ae20
+    void ChangeAdjacentLevyCombatModifier(int iChange);
+    // XP2 declaration 0x2be2410
+    int GetNumberAlliesCombatModifier() const;
+    // XP2 declaration 0x242bfe0
+    void ChangeNumberAlliesCombatModifier(int iChange);
+    // XP2 declaration 0x2be2270
+    int GetFuelStrengthReductionModifier() const;
+    // XP2 declaration 0x2bab2f0
+    void SetFuelStrengthReductionModifier(int iValue);
+    // XP2 declaration 0x2be2420
+    int GetPerUnusedMovementCombatModifier() const;
+    // XP2 declaration 0x242cf90
+    void ChangePerUnusedMovementCombatModifier(int iChange);
+    // XP2 declaration 0x2be25a0
+    bool GetAdvancedCoastalRaid() const;
+    // XP2 declaration 0x242cdd0
+    void ChangeAdvancedCoastalRaid(int iChange);
+    // XP2 declaration 0x2be2440
+    int GetCombatBonusAgainstDistrict() const;
+    // XP2 declaration 0x242cdf0
+    void ChangeCombatBonusAgainstDistrict(int iChange);
+    // XP2 declaration 0x2be21c0
+    bool GetIgnoreRangedVsDistrictPenalty() const;
+    // XP2 declaration 0x242cf10
+    void SetIgnoreRangedVsDistrictPenalty(bool bIgnore);
+    // XP2 declaration 0x28e0ed0
+    int GetWMDBlastResistance() const;
+    // XP2 declaration 0x24231b0
+    void ChangeWMDBlastResistance(int iDelta);
+    // XP2 declaration 0x2bab300
+    int GetWMDFalloutResistance() const;
+    // XP2 declaration 0x24231c0
+    void ChangeWMDFalloutResistance(int iDelta);
+    // XP2 declaration 0x2bab310
+    int GetWaterDamageResistance() const;
+    // XP2 declaration 0x24231e0
+    void ChangeWaterDamageResistance(int iDelta);
+    // XP2 declaration 0x217a2a0
+    int GetNumberHolyCitiesCombatModifier() const;
+    // XP2 declaration 0x2422a40
+    void ChangeNumberHolyCitiesCombatModifier(int iDelta);
+    // XP2 declaration 0x26acd40
+    int GetNumberMilitaryPoliciesCombatModifier() const;
+    // XP2 declaration 0x2422c70
+    void ChangeNumberMilitaryPoliciesCombatModifier(int iDelta);
+    // XP2 declaration 0x26acd30
+    int GetNumberNeighborCombatModifier() const;
+    // XP2 declaration 0x2422d00
+    void ChangeNumberNeighborCombatModifier(int iDelta);
+    // XP2 declaration 0x28e0500
+    bool CanFightWhileEmbarked() const;
+    // XP2 declaration 0x242cef0
+    void SetFightWhileEmbarked(bool bCanFight);
+    // XP2 declaration 0x2d914c0
+    int GetDirectLoyaltyDamage() const;
+    // XP2 declaration 0x2428f80
+    void ChangeDirectLoyaltyDamage(int iDelta);
+    // XP2 declaration 0x2c2c4d0
+    int GetCombatStrengthModifier() const;
+    // XP2 declaration 0x2422690
+    void ChangeCombatStrengthModifier(int iDelta);
+    // XP2 declaration 0x2c2c4e0
+    int GetRangedStrengthModifier() const;
+    // XP2 declaration 0x24226a0
+    void ChangeRangedStrengthModifier(int iDelta);
+    // XP2 declaration 0x2c2c4f0
+    int GetBombardStrengthModifier() const;
+    // XP2 declaration 0x24226b0
+    void ChangeBombardStrengthModifier(int iDelta);
+    // XP2 declaration 0x2c2c520
+    int GetAntiAirStrengthModifier() const;
+    // XP2 declaration 0x24226c0
+    void ChangeAntiAirStrengthModifier(int iDelta);
+    // XP2 declaration 0x2c2c000
+    void Reset();
+    // XP2 declaration 0x2c2c780
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Unit
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.hpp"
+
+class AutoVariableString;
+
+namespace GameCore::Unit {
+
+class HealthModifiers {
+public:
+    int m_iExtraEnemyHeal;
+    int m_iExtraNeutralHeal;
+    int m_iExtraFriendlyHeal;
+    bool m_bCanHealAfterAction;
+    // XP2 declaration 0x2c2c2e0
+    void ChangeUniversalHealing(int iChange);
+    // XP2 declaration 0x2c2c2f0
+    void ChangeFriendlyTerritoryHeal(int iChange);
+    // XP2 declaration 0x2c2c300
+    void ChangeNeutralTerritoryHeal(int iChange);
+    // XP2 declaration 0x2c2c310
+    void ChangeEnemyTerritoryHeal(int iChange);
+    // XP2 declaration 0x2bf55f0
+    int GetExtraEnemyHeal() const;
+    // XP2 declaration 0x2bf5610
+    int GetExtraNeutralHeal() const;
+    // XP2 declaration 0x2bf55d0
+    int GetExtraFriendlyHeal() const;
+    // XP2 declaration 0x26b0c80
+    bool CanHealAfterAction() const;
+    // XP2 declaration 0x2423e70
+    void SetHealAfterAction(bool bCanHeal);
+    // XP2 declaration 0x2c2bfe0
+    void Reset();
+    // XP2 declaration 0x2c2ca00
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Unit
+
+class AutoVariableString;
+
+namespace GameCore::Unit {
+
+class HealthReligionModifiers {
+public:
+    int m_iExtraEnemyHealReligion;
+    int m_iExtraNeutralHealReligion;
+    int m_iExtraFriendlyHealReligion;
+    bool m_bCanHealAfterActionReligion;
+    // XP2 declaration 0x2c2c320
+    void ChangeUniversalHealingReligion(int iChange);
+    // XP2 declaration 0x2c2c330
+    void ChangeFriendlyTerritoryHealReligion(int iChange);
+    // XP2 declaration 0x2c2c340
+    void ChangeNeutralTerritoryHealReligion(int iChange);
+    // XP2 declaration 0x2c2c350
+    void ChangeEnemyTerritoryHealReligion(int iChange);
+    // XP2 declaration 0x2bf5650
+    int GetExtraEnemyHealReligion() const;
+    // XP2 declaration 0x2bf5660
+    int GetExtraNeutralHealReligion() const;
+    // XP2 declaration 0x2bf5640
+    int GetExtraFriendlyHealReligion() const;
+    bool CanHealAfterActionReligion() const;
+    void SetHealAfterActionReligion(bool);
+    // XP2 declaration 0x2c2bff0
+    void Reset();
+    // XP2 declaration 0x2c2ca60
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Unit
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.hpp"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+class AutoVariableString;
+
+namespace GameCore::Unit {
+
+class MovementModifiers {
+public:
+    int m_iExtraMoves;
+    int m_iClearTerrainStartMovement;
+    int m_iFriendlyTerritoryStartMovement;
+    int m_iEnemyTerritoryStartMovement;
+    int m_iJumpRange;
+    bool m_bEnterForeignLands;
+    bool m_bIgnoreRivers;
+    bool m_bIgnoreCliffs;
+    bool m_bIgnoreShores;
+    bool m_bEscortMobility;
+    bool m_bCanParadrop;
+    // XP2 declaration 0x2c2c390
+    int GetExtraMoves() const;
+    // XP2 declaration 0x2422cc0
+    void ChangeExtraMoves(int iChange);
+    // XP2 declaration 0x2c2c3a0
+    int GetClearTerrainStartMovement() const;
+    // XP2 declaration 0x2422640
+    void ChangeClearTerrainStartMovement(int iChange);
+    // XP2 declaration 0x2c2c3b0
+    int GetFriendlyTerritoryStartMovement() const;
+    // XP2 declaration 0x2422960
+    void ChangeFriendlyTerritoryStartMovement(int iChange);
+    // XP2 declaration 0x2c2c3c0
+    int GetEnemyTerritoryStartMovement() const;
+    // XP2 declaration 0x242ced0
+    void ChangeEnemyTerritoryStartMovement(int iChange);
+    // XP2 declaration 0x2ad8180
+    bool IsEnterForeignLands() const;
+    // XP2 declaration 0x24227d0
+    void SetEnterForeignLands(bool bNewValue);
+    // XP2 declaration 0x293ea20
+    bool CanIgnoreRivers() const;
+    // XP2 declaration 0x2422ab0
+    void SetIgnoreRivers(bool bCanIgnore);
+    // XP2 declaration 0x293ea10
+    bool CanIgnoreCliffs() const;
+    // XP2 declaration 0x2422a60
+    void SetIgnoreCliffs(bool bCanIgnore);
+    // XP2 declaration 0x293ea00
+    bool CanIgnoreShores() const;
+    // XP2 declaration 0x2422ad0
+    void SetIgnoreShores(bool bCanIgnore);
+    // XP2 declaration 0x293e9f0
+    bool HasEscortMobility() const;
+    // XP2 declaration 0x2422820
+    void SetEscortMobility(bool bNewValue);
+    // XP2 declaration 0x2702c70
+    bool CanParadrop() const;
+    // XP2 declaration 0x2429000
+    void SetCanParadrop(bool bNewValue);
+    // XP2 declaration 0x2d8b370
+    int GetJumpRange() const;
+    // XP2 declaration 0x242cf70
+    void SetJumpRange(int iNewValue);
+    // XP2 declaration 0x2c2c050
+    void Reset();
+    // XP2 declaration 0x2c2cac0
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Unit
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.hpp"
+
+class AutoVariableString;
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+namespace GameCore::Unit { class SightModifiers; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Unit::SightModifiers &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Unit::SightModifiers &);
+}
+
+namespace GameCore::Unit {
+
+class SightModifiers {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Unit::SightModifiers &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Unit::SightModifiers &);
+    int m_iSightRange;
+    GameCore::HiddenVisibilityTypes m_eCanSeeHiddenType;
+public:
+    // XP2 declaration 0x20e1c00
+    int GetSightRange() const;
+    // XP2 declaration 0x2c2c100
+    void SetSightRange(int iSightRange);
+    // XP2 declaration 0x2c2c560
+    void SetSeeHiddenType(GameCore::HiddenVisibilityTypes eType);
+    // XP2 declaration 0x2c2c550
+    GameCore::HiddenVisibilityTypes GetSeeHiddenType() const;
+    // XP2 declaration 0x2c2c0a0
+    void Reset();
+    // XP2 declaration 0x2c2cb60
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Unit
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 

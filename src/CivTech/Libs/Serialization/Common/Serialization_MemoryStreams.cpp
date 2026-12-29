@@ -1,5 +1,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
-#include "au/Serialization/MemoryOStream.cpp.h"
+#include "Reconstruction/src/Serialization/MemoryOStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace Serialization {
 

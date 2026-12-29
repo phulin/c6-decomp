@@ -1,7 +1,7 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.inl"
 #include "EASTL/sort.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
@@ -70,12 +70,11 @@ inline void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNee
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.parts/Container.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 namespace GameCore::Map {
 inline void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Instance & region, bool major) {
     SubdivideRegion(region, major);

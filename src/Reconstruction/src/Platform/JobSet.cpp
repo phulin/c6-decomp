@@ -1,6 +1,6 @@
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.parts/JobSet.inl"
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.inl"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "au/Platform/JobSet.cpp.h"
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
 
 #include "Reconstruction/src/Platform/JobManager.hpp"
 #ifdef _MSC_VER

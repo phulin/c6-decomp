@@ -10,7 +10,6 @@ namespace GameEffects { class TypeInfo; }
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerEffect.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameEffects::Effects {
 

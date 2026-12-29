@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Floodplain.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Feature_Floodplain.cpp.h"
-#include "au/GameCore/Definition/Feature_FloodplainCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Floodplain.parts/Feature_Floodplain.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Floodplain.parts/Feature_FloodplainCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

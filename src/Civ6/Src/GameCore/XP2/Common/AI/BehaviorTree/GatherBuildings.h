@@ -20,3 +20,10 @@ public:
 };
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+namespace GameCore::AI::BehaviorTree {
+inline const char* GatherBuildingsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+}

@@ -7,8 +7,6 @@ namespace Localization { class String; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameReligion_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Cache::Game {
 

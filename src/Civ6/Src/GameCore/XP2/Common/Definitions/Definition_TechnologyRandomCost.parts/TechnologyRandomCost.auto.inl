@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.parts/TechnologyRandomCost.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 inline void GameCore::Definition::TechnologyRandomCost::SetDatabaseRowId(int32 rowId) {

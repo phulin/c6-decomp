@@ -3,13 +3,15 @@
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.parts/GreatPersonIndividualReference.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.parts/Build.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameTechs.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.parts/ScopedInstance.inl"
-#include "au/GameCore/Cache/Lua/IGameTechs.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.inl"
+#include "CivTech/Libs/Lua/Lua_Types.parts/Table.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameTechs.inl"
 
 namespace GameCore::Cache::Lua {
 

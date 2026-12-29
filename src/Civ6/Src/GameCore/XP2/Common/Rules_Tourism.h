@@ -8,7 +8,6 @@ namespace GameCore::Requirements { struct Results; }
 namespace GameCore::Unit { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Rules {
 

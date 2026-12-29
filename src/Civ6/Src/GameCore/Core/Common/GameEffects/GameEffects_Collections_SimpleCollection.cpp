@@ -3,8 +3,7 @@
 #include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
-#include "au/GameEffects/Collections/SimpleCollection.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
 
 namespace GameEffects::Collections {
 

@@ -1,5 +1,6 @@
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "au/Platform/Job.cpp.h"
+#include "Reconstruction/auto/Platform/Job.inl"
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
 
 namespace Platform {
 

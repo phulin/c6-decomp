@@ -1,7 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"

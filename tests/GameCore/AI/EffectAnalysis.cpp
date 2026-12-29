@@ -7,7 +7,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 
 #include <cassert>

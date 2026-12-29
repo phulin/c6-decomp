@@ -1,5 +1,5 @@
 #pragma once
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WMDBlastResistance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/DamageReduction.inl"

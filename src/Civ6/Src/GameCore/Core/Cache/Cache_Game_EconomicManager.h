@@ -6,9 +6,6 @@ namespace GameCore::Cache::Game::Economic::EventStream { struct Entry; }
 namespace GameCore::Game::Economic { class Manager; }
 
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 

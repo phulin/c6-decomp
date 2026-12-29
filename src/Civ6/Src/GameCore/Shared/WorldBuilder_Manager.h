@@ -13,11 +13,9 @@ namespace GameCore::Configuration::Game { class Instance; }
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "CivTech/Libs/Types/Types_IOPath.h"
-#include "CivTech/Libs/Types/Types_GUID.h"
 
 namespace GameCore::WorldBuilder {
 

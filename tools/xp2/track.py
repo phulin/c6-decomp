@@ -51,7 +51,7 @@ def inputs():
     """Detect edits while the two toolchains are running."""
     sources = [Path(f) for f in ('../../data/ports.tsv', 'linux-units.json', 'units.json', 'windows-effects.txt',
                                   'shim.h', 'linshim.h', 'lin.py', 'run.py')]
-    for folder in ('src', 'au', 'stl', 'eastl', 'eabase'):
+    for folder in ('src', 'stl', 'eastl', 'eabase'):
         sources.extend(p for p in Path(folder).rglob('*') if p.is_file()
                        and not (p.parent == Path('src') and p.name.startswith('_')))
     return {p: p.stat().st_mtime_ns for p in sources}

@@ -6,7 +6,6 @@ namespace GameEffects { struct RequirementParameters; }
 namespace GameEffects { class TypeInfo; }
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_SimpleRequirement.h"
 
 namespace GameEffects::Requirements {

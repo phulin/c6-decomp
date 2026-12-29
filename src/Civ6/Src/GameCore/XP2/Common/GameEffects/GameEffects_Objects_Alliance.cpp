@@ -32,7 +32,16 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
-#include "au/Serialization/GameEffects/Objects.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/BehaviorTreePriority.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.inl"
+#include "CivTech/Libs/Types/Types_HashTable.parts/HashMap.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.parts/Vertex.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
+#include "Reconstruction/auto/Serialization/Functions.inl"
 
 #include <cstdint>
 #include <memory>
@@ -42,7 +51,6 @@
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "au/GameEffects/Objects/Alliance.cpp.h"
 #include <sstream>
 
 namespace GameEffects::Objects {

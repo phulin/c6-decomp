@@ -11,10 +11,7 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
@@ -64,5 +61,14 @@ private:
     // XP2 declaration 0x2c983f0
     void FindValidUnits(GameCore::PlayerTypes eActor, GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1> & vCandidates);
 };
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c986e0
+inline const char * TrainUnitType::GetTypeName() const {
+    return "QUEST_TRAIN_UNIT_TYPE";
+}
 
 } // namespace GameCore::Quests::Logic

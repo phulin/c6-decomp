@@ -34,7 +34,15 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h"
-#include "au/GameEffects/Objects/PlotYields.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionCondemnFavor.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/ExpelOptions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/ExpelOptions.auto.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
 #include <sstream>
 
 namespace GameEffects::Objects {

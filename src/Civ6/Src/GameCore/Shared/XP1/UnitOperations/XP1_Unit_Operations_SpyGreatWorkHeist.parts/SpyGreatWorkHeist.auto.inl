@@ -12,12 +12,10 @@
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
@@ -28,7 +26,6 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 namespace GameCore::Unit::Operations::XP1 {
 inline SpyGreatWorkHeist * SpyGreatWorkHeist::Create() {

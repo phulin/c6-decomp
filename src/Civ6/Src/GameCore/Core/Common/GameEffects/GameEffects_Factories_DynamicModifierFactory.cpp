@@ -11,7 +11,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "au/GameEffects/Factories/DynamicModifierFactory.cpp.h"
 #include <algorithm>
 
 namespace GameEffects::Factories {

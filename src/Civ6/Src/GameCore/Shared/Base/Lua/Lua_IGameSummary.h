@@ -42,3 +42,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IGameSummary::GetInstanceName() { return "GameSummary"; }
+}

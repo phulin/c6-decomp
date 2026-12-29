@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerStats.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Lua/XP2/IPlayerStats.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerStats.inl"
 
 namespace GameCore::Lua::XP2 {
 

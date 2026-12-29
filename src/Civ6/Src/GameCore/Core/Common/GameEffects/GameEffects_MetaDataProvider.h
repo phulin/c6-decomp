@@ -6,7 +6,6 @@ namespace GameEffects { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
 namespace GameEffects {
 

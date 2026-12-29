@@ -1,7 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
 namespace GameCore::Cache::Map::Terrain {
@@ -34,7 +33,6 @@ inline void Manager::Uninitialize() {}
 namespace GameCore::Cache::Map::Terrain {
 inline void Manager::Reset() {}
 }
-#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.h"
 namespace GameCore::Cache::Map::Terrain {
 inline void Manager::FillCacheFromSource(CoastalLowlandDataHandler* pkBuffer) const {
     if (pkBuffer) pkBuffer->Update(GameCore::Map::Terrain::Manager::Get().GetCoastalLowlands());

@@ -4,7 +4,6 @@
 
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Unit::Operations {
 

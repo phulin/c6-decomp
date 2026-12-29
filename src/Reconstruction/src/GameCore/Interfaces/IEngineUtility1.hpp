@@ -3,12 +3,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_OwnershipTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 class FAutoArchiveFactory;
 class FGameSyncInterface;

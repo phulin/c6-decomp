@@ -6,7 +6,6 @@ namespace hks { class InternString; }
 struct lua_State;
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
 
 namespace hks {
 

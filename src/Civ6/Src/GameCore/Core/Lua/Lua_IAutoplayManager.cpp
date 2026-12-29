@@ -6,7 +6,8 @@
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IAutoplayManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Autoplay_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/IAutoplayManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
 
 namespace GameCore::Lua {
 

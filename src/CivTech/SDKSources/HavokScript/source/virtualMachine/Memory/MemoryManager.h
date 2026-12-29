@@ -9,7 +9,6 @@ struct lua_State;
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/Memory/MemoryChunk.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/Memory/GarbageCollectorWeights.h"
 #include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
-#include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
 #include "CivTech/SDKSources/HavokScript/source/Platform/Memory/hks_dlmalloc_interface.h"
 
 namespace hks {

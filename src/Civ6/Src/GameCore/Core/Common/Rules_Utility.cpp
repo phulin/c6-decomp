@@ -1,7 +1,11 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/inc/GameCore/Rules/Functions.hpp"
-#include "au/GameCore/Rules/Functions.cpp.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/FixedBuffer.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 
 namespace GameCore::Rules {
 

@@ -17,7 +17,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
@@ -25,7 +24,6 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 namespace GameCore::Unit::Operations::XP1 {

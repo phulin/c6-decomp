@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h"
-#include "CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 
 namespace Data::VariantJSON {

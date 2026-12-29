@@ -18,7 +18,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "au/GameEffects/Requirements/PlayerHasGoldenHordeVictory.cpp.h"
 #include <algorithm>
 
 namespace GameEffects::Requirements {
@@ -261,8 +260,8 @@ void PlayerHasGoldenHordeVictory::PushTextArguments(LocalizedString& str) const 
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasGoldenHordeVictory>> autoregPlayerHasGoldenHordeVictory;
 }

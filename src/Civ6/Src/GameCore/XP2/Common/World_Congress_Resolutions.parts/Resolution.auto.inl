@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.parts/Resolution.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/Resolution.inl"

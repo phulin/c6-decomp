@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace Platform {
 

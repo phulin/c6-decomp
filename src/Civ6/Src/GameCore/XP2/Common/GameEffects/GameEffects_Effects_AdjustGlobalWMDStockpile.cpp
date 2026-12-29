@@ -7,12 +7,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "au/GameEffects/Effects/AdjustGlobalWMDStockpile.cpp.h"
+#include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
 
 namespace GameEffects::Effects {
 
@@ -81,8 +81,8 @@ bool AdjustGlobalWMDStockpile::Remove(GameEffects::PlayerReference object) { ret
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGlobalWMDStockpile>> autoregAdjustGlobalWMDStockpile;
 }

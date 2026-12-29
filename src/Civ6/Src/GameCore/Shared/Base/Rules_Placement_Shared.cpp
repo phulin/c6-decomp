@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Placement_Shared.h"
-#include "au/GameCore/Rules/Placement/Shared/Instance.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Placement_Shared.inl"
 
 namespace GameCore::Rules::Placement::Shared {
 

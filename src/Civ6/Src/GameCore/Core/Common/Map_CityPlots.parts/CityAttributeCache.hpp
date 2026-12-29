@@ -6,7 +6,6 @@ namespace GameCore::Map::Plot { class CityAttributes; }
 
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_SparseVector.h"
-#include "CivTech/Libs/Types/Types_SparseVector.h"
 
 namespace GameCore::Map {
 

@@ -6,7 +6,6 @@ namespace GameCore::Rules::Economic { class Instance; }
 namespace GameCore::Rules { class IInstance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Rules::Economic {
 

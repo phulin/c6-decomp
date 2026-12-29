@@ -1,5 +1,10 @@
 #include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
-#include "au/Lua/Table.cpp.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "Reconstruction/src/String/Base.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Lua/Lua_Types.parts/Table.auto.inl"
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/Lua/Lua_Types.h"

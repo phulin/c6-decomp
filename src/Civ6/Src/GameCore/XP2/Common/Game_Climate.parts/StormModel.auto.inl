@@ -1,7 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 namespace GameCore::Game::Climate {
 inline uint StormModel::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, GameCore::Game::Climate::PlotIndexVector & kPlots) const {

@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
@@ -10,8 +10,10 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.parts/StaticVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IPlayerManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerManager.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.auto.inl"
 
 namespace GameCore::Cache::Lua {
 

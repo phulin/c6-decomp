@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 namespace GameCore::AI {
 inline TargetList::iterator TargetList::begin() { return m_targets.begin(); }
 }

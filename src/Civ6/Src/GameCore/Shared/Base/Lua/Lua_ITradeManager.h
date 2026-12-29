@@ -62,3 +62,11 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * ITradeManager::GetTypeName() { return "TradeManager"; }
+}
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+namespace GameCore::Lua {
+inline void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+}

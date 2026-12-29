@@ -4,7 +4,6 @@
 
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::PlayerStats::Reflection {
 

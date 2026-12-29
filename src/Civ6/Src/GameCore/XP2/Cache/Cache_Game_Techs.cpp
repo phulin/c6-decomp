@@ -9,7 +9,18 @@
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "au/GameCore/Cache/Game/Techs.cpp.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/TechNode.auto.inl"
 
 namespace GameCore::Cache::Game {
 

@@ -6,9 +6,7 @@ namespace GameCore::Cache::GameEras::EventStream { struct Entry; }
 namespace GameCore::Game { class Eras; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Cache::Game {
 

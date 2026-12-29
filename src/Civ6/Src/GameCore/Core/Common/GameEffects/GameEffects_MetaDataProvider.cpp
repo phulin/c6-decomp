@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
-#include "au/GameEffects/MetaDataProvider.cpp.h"
 
 namespace GameEffects {
 

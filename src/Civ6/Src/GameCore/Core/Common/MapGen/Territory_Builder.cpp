@@ -1,7 +1,7 @@
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.parts/Builder.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
@@ -33,25 +33,319 @@
 #include "CivTech/Libs/Math/Common/Math_HexGrid.parts/HexGridData.inl"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.parts/SquareGridIndex.inl"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.parts/SquareGridPolicyX_OptionalWrapX.inl"
-#include "CivTech/Libs/Platform/Common/Platform_dprintf.parts/DebugPrint.inl"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/HeapAllocator.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "au/GameCore/Map/Territory/Builder.cpp.h"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.parts/TFGXInt2.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/InstancePlayers.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstanceIsPlot.inl"
+#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstancePlotXY.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/FeatureAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RiverAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ImprovementOwner.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/UnitContainer.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/ScratchPointers.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/Coordinates.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Shared/Random.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Modifiers.inl"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate4.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.parts/FeatureLayout.auto.inl"
+#include "Reconstruction/auto/GameCore/Map/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Boundaries.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Instance.auto.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.parts/OceanSplitter.hpp"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.h"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
-#include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "au/GameCore/Map/Territory/OceanSplitter.cpp.h"
+#include "CivTech/Libs/Types/Types_Array.parts/DynamicArray.inl"
+inline void GameCore::Map::Territory::OceanSplitter::SetFloodfillSeedLocation(
+    uint nPosition, HEXVec_i hiSeed, MarkGrid& kGrid, uint8 mMark) {
+    m_aStack[nPosition].hiPos = hiSeed;
+    m_aStack[nPosition].iDistance = 0;
+    kGrid.GetValue(hiSeed).mMark = mMark;
+}
+inline uint GameCore::Map::Territory::OceanSplitter::ReplaceMark(
+    MarkGrid& kGrid, uint8 mOldMark, uint8 mNewMark) {
+    const FGXInt2 dimensions = m_pMap->GetGridDimensions();
+    uint count = 0;
+    for (int y = 0; y < dimensions.j; ++y) {
+        for (int x = 0; x < dimensions.i; ++x) {
+            if (kGrid.GetValueFromIndex(x, y).mMark != mOldMark) continue;
+            kGrid.SetValueFromIndex(x, y, MarkData(mNewMark));
+            ++count;
+        }
+    }
+    return count;
+}
+inline GameCore::Map::Territory::OceanSplitter::OceanSplitter(GameCore::Map::Territory::Builder* pBuilder)
+    : m_pBuilder(pBuilder), m_kTerrainGrid(), m_kTempGridA(), m_kTempGridB(),
+      m_aStack(Platform::HeapAllocator<0, 0>()),
+      m_aSingularPoints(Platform::HeapAllocator<0, 0>()) {
+    m_pMap = &pBuilder->EditParent();
+    const FGXInt2 dimensions = m_pMap->GetGridDimensions();
+    const bool wrapX = m_pMap->IsWrapX();
+    m_kTerrainGrid.Resize(dimensions);
+    m_kTerrainGrid.SetWrapX(wrapX);
+    m_kTempGridA.Resize(dimensions);
+    m_kTempGridA.SetWrapX(wrapX);
+    m_kTempGridB.Resize(dimensions);
+    m_kTempGridB.SetWrapX(wrapX);
+    m_aStack.resize(static_cast<size_t>(static_cast<std::int64_t>(dimensions.j) * dimensions.i));
+    m_aSingularPoints.resize(static_cast<size_t>(static_cast<std::int64_t>(dimensions.j) * dimensions.i));
+}
+inline uint GameCore::Map::Territory::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(
+    uint nStartPosition, uint8 mFirstMark, uint8 mSecondMark, MarkGrid& kGrid, uint8 mMark) {
+    const FGXInt2 dimensions = kGrid.GetDims();
+    FGXInt2 position;
+    position.j = 0;
+    for (; position.j < dimensions.j; ++position.j) {
+        position.i = 0;
+        for (; position.i < dimensions.i; ++position.i) {
+            if (kGrid.GetValue(position).mMark != mFirstMark) continue;
+            HEXVec_i hex = kGrid.ToHexFromGrid(position);
+            for (uint direction = 0; direction < 6; ++direction) {
+                const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[direction];
+                HEXVec_i neighbor(hex.i + translation.i, hex.j + translation.j,
+                                  hex.k + translation.k);
+                const FGXInt2 neighborPosition = kGrid.ToGridFromHex(neighbor);
+                if (!kGrid.IsPositionValid(neighborPosition)) continue;
+                if (kGrid.GetValue(neighborPosition).mMark != mSecondMark) continue;
+                m_aStack[nStartPosition].hiPos = hex;
+                m_aStack[nStartPosition].iDistance = 0;
+                ++nStartPosition;
+                kGrid.GetValue(position).mMark = mMark;
+                break;
+            }
+        }
+    }
+    return nStartPosition;
+}
+inline bool GameCore::Map::Territory::OceanSplitter::FindMark(
+    HEXVec_i& hOut, const MarkGrid& kGrid, uint8 mMark) {
+    const FGXInt2 dimensions = kGrid.GetDims();
+    FGXInt2 position;
+    position.j = 0;
+    for (; position.j < dimensions.j; ++position.j) {
+        position.i = 0;
+        for (; position.i < dimensions.i; ++position.i) {
+            if (kGrid.GetValue(position).mMark == mMark) {
+                hOut = kGrid.ToHexFromGrid(position);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+inline uint GameCore::Map::Territory::OceanSplitter::CountMark(const MarkGrid& kGrid, uint mMark) {
+    const FGXInt2 dimensions = kGrid.GetDims();
+    FGXInt2 position;
+    position.j = 0;
+    uint count = 0;
+    for (; position.j < dimensions.j; ++position.j) {
+        position.i = 0;
+        for (; position.i < dimensions.i; ++position.i) {
+            if (kGrid.GetValue(position).mMark == mMark) ++count;
+        }
+    }
+    return count;
+}
+inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(
+    MarkGrid& kGrid, uint nSeedLocations, int iMaxDistance, uint8 mOld) {
+    uint iStart = 0;
+    uint iEnd = nSeedLocations;
+    while (iEnd > iStart) {
+        const FloodFillNode& kCurr = m_aStack[iStart];
+        const HEXVec_i hiCurr = kCurr.hiPos;
+        FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
+        ++iStart;
+        if (kCurr.iDistance + 1 >= iMaxDistance) break;
+        for (uint i = 0; i < 6; ++i) {
+            const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
+            HEXVec_i hiNeighbor(hiCurr.i + translation.i, hiCurr.j + translation.j,
+                                hiCurr.k + translation.k);
+            FGXInt2 i2Neighbor = kGrid.ToGridFromHex(hiNeighbor);
+            if (!kGrid.IsPositionValid(i2Neighbor)) continue;
+            MarkData& kCell = kGrid.GetValue(i2Neighbor);
+            if (kCell.mMark != mOld) continue;
+            kCell.mMark = kGrid.GetValue(i2Curr).mMark;
+            m_aStack[iEnd].hiPos = hiNeighbor;
+            m_aStack[iEnd].iDistance = kCurr.iDistance + 1;
+            ++iEnd;
+        }
+    }
+    return iEnd;
+}
+inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfill(
+    MarkGrid& kGrid, uint nSeedLocations, uint8 mOld) {
+    uint iStart = 0;
+    uint iEnd = nSeedLocations;
+    while (iEnd > iStart) {
+        const FloodFillNode& kCurr = m_aStack[iStart];
+        const HEXVec_i hiCurr = kCurr.hiPos;
+        FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
+        ++iStart;
+        for (uint i = 0; i < 6; ++i) {
+            const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
+            HEXVec_i hiNeighbor(hiCurr.i + translation.i, hiCurr.j + translation.j,
+                                hiCurr.k + translation.k);
+            FGXInt2 i2Neighbor = kGrid.ToGridFromHex(hiNeighbor);
+            if (!kGrid.IsPositionValid(i2Neighbor)) continue;
+            MarkData& kCell = kGrid.GetValue(i2Neighbor);
+            if (kCell.mMark != mOld) continue;
+            kCell.mMark = kGrid.GetValue(i2Curr).mMark;
+            m_aStack[iEnd].hiPos = hiNeighbor;
+            m_aStack[iEnd].iDistance = kCurr.iDistance + 1;
+            ++iEnd;
+        }
+    }
+    return iEnd;
+}
+inline uint GameCore::Map::Territory::OceanSplitter::FindSingularPoints(
+    MarkGrid& kGrid, uint nSeedLocations, uint8 mOld) {
+    uint iSingularPoints = 0;
+    uint iStart = 0;
+    uint iEnd = nSeedLocations;
+    while (iEnd > iStart) {
+        const FloodFillNode& kCurr = m_aStack[iStart];
+        const HEXVec_i hiCurr = kCurr.hiPos;
+        FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
+        ++iStart;
+        uint iAddedNeighbors = 0;
+        for (uint i = 0; i < 6; ++i) {
+            const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
+            HEXVec_i hiNeighbor(hiCurr.i + translation.i, hiCurr.j + translation.j,
+                                hiCurr.k + translation.k);
+            FGXInt2 i2Neighbor = kGrid.ToGridFromHex(hiNeighbor);
+            if (!kGrid.IsPositionValid(i2Neighbor)) continue;
+            MarkData& kCell = kGrid.GetValue(i2Neighbor);
+            if (kCell.mMark != mOld) continue;
+            kCell.mMark = kGrid.GetValue(i2Curr).mMark;
+            m_aStack[iEnd].hiPos = hiNeighbor;
+            m_aStack[iEnd].iDistance = kCurr.iDistance + 1;
+            ++iEnd;
+            ++iAddedNeighbors;
+        }
+        if (!iAddedNeighbors && kCurr.iDistance > 0) {
+            m_aSingularPoints[iSingularPoints] = kCurr;
+            ++iSingularPoints;
+        }
+    }
+    return iSingularPoints;
+}
+inline void GameCore::Map::Territory::OceanSplitter::BuildTerritoryFromMark(
+    const MarkGrid& kGrid, uint8 mMark, bool bIsSea) {
+    const GameCore::TerrainClassTypes terrainClass =
+        GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
+    GameCore::Map::Territory::Container& container =
+        GameCore::Map::Territory::Container::Edit(m_pMap);
+    GameCore::Map::Territory::Instance* territory = container.Add();
+    territory->Initialize(territory->GetID(), terrainClass);
+    territory->SetIsSea(bIsSea);
+    const FGXInt2 dimensions = m_pMap->GetGridDimensions();
+    for (int y = 0; y < dimensions.j; ++y) {
+        for (int x = 0; x < dimensions.i; ++x) {
+            if (kGrid.GetValueFromIndex(x, y).mMark != mMark) continue;
+            GameCore::PlotCoord plot(x, y);
+            m_pBuilder->AddPlotToTerritory(&container, territory, plot);
+        }
+    }
+}
+namespace GameCore::Map::Territory {
+inline OceanSplitter::~OceanSplitter() {}
+}
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/PackedCoord.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/WorkingNode.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/WorkingNodeCacheData.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVec_i.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_HexGrid.parts/GridPolicy_Base.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_HexGrid.parts/SquareGridPolicyX_OptionalWrapX.auto.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.auto.inl"
+#include "Reconstruction/auto/Platform/Functions.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Time.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
 
 // Use the existing instantiation in Platform/StaticHeapAllocator.cpp for the water region vector.
 
@@ -348,8 +642,6 @@ void Builder::AddPlotToTerritory(GameCore::Map::Territory::Container * pContaine
 
 } // namespace GameCore::Map::Territory
 
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-
 namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x3c00594
@@ -376,5 +668,3 @@ void GameCore::Map::Territory::OceanSplitter::CopyMarkGrid(MarkGrid& kDst, MarkG
     const size_t count = static_cast<size_t>(width * height);
     Platform::memcpy(destination, source, count);
 }
-
-#include "CivTech/Libs/Types/Types_Array.parts/DynamicArray.inl"

@@ -1,6 +1,6 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "au/Serialization/IStream.cpp.h"
+#include "Reconstruction/auto/Serialization/IStream.inl"
 
 namespace Serialization {
 
@@ -21,7 +21,10 @@ template IStream& IStream::operator>>(double&);
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityOperations.h"
 #include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
-#include "au/Serialization/OStream.cpp.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/GameSummary_Repository.parts/GameSummaryRepository.inl"
+#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace Serialization {
 

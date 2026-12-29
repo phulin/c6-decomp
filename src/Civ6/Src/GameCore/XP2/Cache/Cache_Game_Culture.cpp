@@ -3,7 +3,21 @@
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "au/GameCore/Cache/Game/Culture.cpp.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/CivicNode.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/GreatWork.auto.inl"
 
 namespace GameCore::Cache::Game {
 

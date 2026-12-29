@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.inl"
 #include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
@@ -13,7 +13,20 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/IHallofFame.cpp.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/InternedString.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 
 namespace GameCore::Lua {
 

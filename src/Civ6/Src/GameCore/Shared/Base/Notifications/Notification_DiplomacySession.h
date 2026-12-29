@@ -7,7 +7,6 @@ namespace GameCore::Diplomacy::Statement { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"

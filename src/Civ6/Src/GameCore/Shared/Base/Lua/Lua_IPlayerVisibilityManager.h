@@ -26,3 +26,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IPlayerVisibilityManager::GetInstanceName() { return "PlayerVisibilityManager"; }
+}

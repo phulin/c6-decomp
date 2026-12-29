@@ -11,7 +11,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"

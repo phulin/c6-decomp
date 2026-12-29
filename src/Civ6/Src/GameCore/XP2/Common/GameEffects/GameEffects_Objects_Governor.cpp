@@ -13,7 +13,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
 #include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "au/GameEffects/Serialization/Functions.cpp.h"
 
 namespace Serialization {
 ::Serialization::OStream& operator<<(::Serialization::OStream&, const GameCore::PlayerTypes&);
@@ -27,7 +26,7 @@ namespace Serialization {
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "au/GameEffects/Objects/Governor.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/GovernorID.auto.inl"
 #include <sstream>
 
 // Linux XP2 RVA 0x23ec5d0

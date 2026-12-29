@@ -3,7 +3,6 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Types/Types_Array.h"
 
 namespace GameCore::AiDiplomatic::Reflection {

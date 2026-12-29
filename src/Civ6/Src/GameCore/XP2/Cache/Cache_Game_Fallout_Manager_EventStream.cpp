@@ -8,7 +8,7 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h"
 #include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
@@ -20,10 +20,11 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/BlockAllocatorEventStreamNodePolicy.inl"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/KeyedBlockContainer.inl"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "au/GameCore/Cache/Game/Fallout/EventStream/Manager.cpp.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
 
 namespace GameCore::Cache::Game::Fallout::EventStream {
 

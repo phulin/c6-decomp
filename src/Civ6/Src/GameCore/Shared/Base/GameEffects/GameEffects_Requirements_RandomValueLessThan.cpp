@@ -13,7 +13,6 @@
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameEffects/Requirements/RandomValueLessThan.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -63,8 +62,8 @@ bool RandomValueLessThan::OnInitialize(const GameEffects::RequirementParameters 
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::RandomValueLessThan>> autoregRandomValueLessThan;
 }

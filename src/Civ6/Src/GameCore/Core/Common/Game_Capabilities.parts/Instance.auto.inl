@@ -1,7 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 namespace GameCore::Game::Capabilities {
 inline Instance::Instance(uint hType) : m_hType(hType), m_pkPlayerAllowances(nullptr) {}
 }

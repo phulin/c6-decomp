@@ -12,7 +12,6 @@ namespace GameCore::Cache::PlayerDiplomacy::EventStream { class Entry; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_AiGrandStrategic_Reflection.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::AI {
 

@@ -19,7 +19,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "au/GameEffects/Effects/AdjustPopulationFromPlot.cpp.h"
 
 // Linux XP2 RVA 0x2353690
 bool GameEffects::Effects::AdjustPopulationFromPlot::SupportsRemove() const {
@@ -59,8 +58,8 @@ bool AdjustPopulationFromPlot::Remove(const GameEffects::ModifierObjectReference
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPopulationFromPlot>> autoregAdjustPopulationFromPlot;
 }

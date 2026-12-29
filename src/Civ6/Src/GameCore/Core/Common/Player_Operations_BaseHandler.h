@@ -8,7 +8,6 @@ namespace Serialization { class OStream; }
 
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
@@ -47,3 +46,13 @@ public:
 };
 
 } // namespace GameCore::Player::Operations
+
+namespace GameCore::Player::Operations {
+}
+inline void GameCore::Player::Operations::BaseHandler::Start() {
+}
+namespace GameCore::Player::Operations {
+inline Types::TypeHash BaseHandler::GetType() const {
+    return m_eOperationType;
+}
+}

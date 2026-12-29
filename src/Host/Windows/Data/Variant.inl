@@ -11,7 +11,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 
-
 namespace Data {
 
 using Flags = ArrayVariant::ElementFlags;

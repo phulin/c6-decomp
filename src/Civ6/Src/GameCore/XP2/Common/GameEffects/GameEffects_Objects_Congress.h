@@ -41,3 +41,8 @@ public:
 };
 
 } // namespace GameEffects::Objects
+
+namespace GameEffects::Objects {
+}
+namespace GameEffects::Objects {
+}

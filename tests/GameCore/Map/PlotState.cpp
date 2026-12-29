@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "CivTech/Libs/Types/Types_SparseVector.parts/SparseVector.inl"
+#include "CivTech/Libs/Types/Types_SparseVector.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"

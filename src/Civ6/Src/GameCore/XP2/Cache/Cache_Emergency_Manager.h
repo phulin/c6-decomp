@@ -6,9 +6,6 @@ namespace GameCore::Cache::Emergency::EventStream { class ManagerEntry; }
 namespace GameCore::Emergency { class Manager; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_EmergencyManager_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_EmergencyManager_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_EmergencyManager_Reflection.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::Emergency {

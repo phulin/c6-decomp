@@ -7,10 +7,6 @@ namespace GameCore::Cache::City { class Instance; }
 namespace GameCore::City { class Power; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityPower_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_CityPower_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_CityPower_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_CityPower_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_CityPower_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"

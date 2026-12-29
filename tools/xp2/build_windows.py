@@ -2,7 +2,6 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -73,10 +72,7 @@ def large_build(key, files, digest):
 
 
 def objects(regular):
-    cache = json.loads((BUILD / 'hash.json').read_text())
     expected = {BUILD / f'{key}.cpp.obj' for key in regular}
-    for key in regular:
-        expected.update(BUILD / f'{name}.cpp.obj' for name in cache[key][1])
     expected.update(BUILD / f'_unit_{key}.cpp.obj' for key in ('def', 'all'))
     missing = [p for p in expected if not p.exists() or not p.stat().st_size]
     if missing:

@@ -34,3 +34,11 @@ protected:
 };
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+inline const char * ICityGold::GetTypeName() { return "CacheCityGold"; }
+}
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+namespace GameCore::Cache::Lua {
+inline void ICityGold::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+}

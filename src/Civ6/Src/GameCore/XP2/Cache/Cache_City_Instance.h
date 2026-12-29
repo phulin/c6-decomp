@@ -25,10 +25,8 @@ namespace GameCore { struct PlotCoord; }
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Trade.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_City_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_City_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Cache::City {

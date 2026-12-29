@@ -4,7 +4,10 @@
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/inc/GameCore/Game/Capabilities/Functions.hpp"
-#include "au/GameCore/Lua/IGameCapabilities.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/Manager.auto.inl"
 
 namespace GameCore::Lua {
 

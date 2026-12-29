@@ -5,7 +5,7 @@
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
-#include "au/GameEffects/Logging/Functions.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include <cstdio>
 #include <sstream>
 
@@ -132,7 +132,6 @@ int GetCurrentGameTurn() {
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
-#include "au/GameEffects/Logging/Messages.cpp.h"
 
 namespace GameEffects::Logging {
 

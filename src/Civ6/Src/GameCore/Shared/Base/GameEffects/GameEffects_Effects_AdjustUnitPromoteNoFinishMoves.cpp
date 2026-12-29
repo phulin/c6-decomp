@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitPromoteNoFinishMoves.h"
-#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
@@ -14,7 +13,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "au/GameEffects/Effects/AdjustUnitPromoteNoFinishMoves.cpp.h"
 
 // Linux XP2 RVA 0x235a920
 bool GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::SupportsRemove() const {
@@ -39,8 +37,8 @@ bool AdjustUnitPromoteNoFinishMoves::Initialize(const GameEffects::EffectParamet
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitPromoteNoFinishMoves>> autoregAdjustUnitPromoteNoFinishMoves;
 }

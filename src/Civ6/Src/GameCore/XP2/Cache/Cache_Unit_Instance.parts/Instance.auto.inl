@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 namespace GameCore::Cache::Unit {
 inline bool Instance::IsDelayedDeath() const {
     return m_kVariants.m_bDelayedDeath;

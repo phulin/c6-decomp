@@ -1,9 +1,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationInstance.parts/INotificationInstance.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/NotificationID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationInstance.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
@@ -11,7 +10,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
@@ -21,7 +20,11 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/INotificationManager.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 
 namespace GameCore::Lua {
 

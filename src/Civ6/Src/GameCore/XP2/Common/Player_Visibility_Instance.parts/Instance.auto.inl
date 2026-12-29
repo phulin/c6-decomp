@@ -120,7 +120,7 @@ inline Instance::Layer::EntryType * Instance::EditLayerEntry(VisibilityGroup eGr
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"

@@ -2,8 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_PillagedDistrict.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/RandomEvent_PillagedDistrict.cpp.h"
-#include "au/GameCore/Definition/RandomEvent_PillagedDistrictCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_PillagedDistrict.inl"
 
 namespace GameCore::Definition {
 

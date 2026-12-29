@@ -32,7 +32,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
-#include "au/Serialization/GameEffects/Objects.cpp.h"
 
 #include <cstdint>
 #include <memory>
@@ -46,7 +45,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "au/GameEffects/Objects/TradeRoute.cpp.h"
 #include <string>
 #include <sstream>
 

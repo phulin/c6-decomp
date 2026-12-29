@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.parts/CivicPrereq.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 inline void GameCore::Definition::CivicPrereq::SetDatabaseRowId(int32 rowId) {

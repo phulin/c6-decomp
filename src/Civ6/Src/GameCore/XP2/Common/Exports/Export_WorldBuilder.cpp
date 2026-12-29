@@ -1,16 +1,15 @@
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_WorldBuilder.parts/WorldBuilder.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_WorldBuilder.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.parts/ICvUnknown.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IWorldBuilder.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_WorldBuilder.h"
-#include "au/GameCore/Exports/WorldBuilder.cpp.h"
 
 namespace GameCore::Exports {
 

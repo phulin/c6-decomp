@@ -14,7 +14,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "au/GameEffects/Requirements/PlayerHasMostReligionFollowers.cpp.h"
 #include <utility>
 
 namespace GameEffects::Requirements {
@@ -102,8 +101,8 @@ void PlayerHasMostReligionFollowers::PushTextArguments(LocalizedString& str) con
 } // namespace GameEffects::Requirements
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasMostReligionFollowers>> autoregPlayerHasMostReligionFollowers;
 }

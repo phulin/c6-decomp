@@ -1,7 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_MODE.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_MODE.h"
 namespace GameCore::Definition {
 inline GameCore::Definition::Unit_MODE * Unit_MODECollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2277230

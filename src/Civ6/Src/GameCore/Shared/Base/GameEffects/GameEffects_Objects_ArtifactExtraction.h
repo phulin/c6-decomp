@@ -9,11 +9,8 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Objects_ModifierObject.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 
 namespace GameEffects::Objects { class ArtifactExtraction; }
@@ -67,3 +64,23 @@ public:
 };
 
 } // namespace GameEffects::Objects
+
+#include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
+#include "CivTech/Libs/Types/Types_GUID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+namespace GameEffects::Objects {
+inline ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
+    m_PlotID = plotId;
+    m_Turn = turn;
+    m_RandNumbers[0] = GameCore::Context::Globals::GetGame()->GetRandNum(
+        100, "Random value for UnitDeath Object");
+}
+}
+namespace GameEffects::Objects {
+}

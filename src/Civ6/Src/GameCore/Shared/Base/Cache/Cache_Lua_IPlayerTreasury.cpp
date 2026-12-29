@@ -6,8 +6,19 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IPlayerTreasury.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTreasury.inl"
 
 namespace GameCore::Cache::Lua {
 

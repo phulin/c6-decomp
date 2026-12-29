@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
@@ -38,7 +37,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 namespace GameCore::AI {
 inline const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::CivicTypes civic) {
     const auto & civicBoosts =

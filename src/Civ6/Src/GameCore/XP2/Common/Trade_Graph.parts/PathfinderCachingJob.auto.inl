@@ -11,7 +11,6 @@ inline void PathfinderCachingJob::Initialize(PathfinderCachingJob::WorkEntryArra
     m_pkWorkInUseEntries = pkInUseEntries;
 }
 }
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
 #include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
 namespace GameCore::Trade {

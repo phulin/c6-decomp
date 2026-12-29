@@ -40,3 +40,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * INotificationManager::GetInstanceName() { return "NotificationManager"; }
+}

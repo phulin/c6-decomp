@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 namespace GameCore::Unit {
 inline const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
     for (uint i = size(); i-- > 0;) {

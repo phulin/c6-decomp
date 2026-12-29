@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Reconstruction/inc/String/Base.hpp"
-#include "CivTech/Libs/Types/Types_ptr64.parts/ptr64.inl"
+#include "CivTech/Libs/Types/Types_ptr64.inl"
 
 #include <cstring>
 

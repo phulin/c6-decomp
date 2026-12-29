@@ -1,8 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/Drought.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 namespace GameCore::Game::Climate {
 inline bool DroughtModel::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDrought, GameCore::PlayerTypes ePlayer) const {

@@ -2,13 +2,12 @@
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
-#include "CivTech/Libs/Platform/Windows/Platform_Math.parts/Math.inl"
+#include "CivTech/Libs/Platform/Windows/Platform_Math.h"
 #include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
 inline FixedPointT<8> TrackedValue::Value() const {
     auto result = m_Value;

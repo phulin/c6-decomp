@@ -280,7 +280,6 @@ const Buffer<Size, E>& Buffer<Size, E>::operator+=(const CharType* text) {
     return *this;
 }
 
-
 using Heap = Platform::StaticHeapAllocator<5, 0>;
 using ByteString = BasicT<Heap, ASCII>;
 using Utf8String = BasicT<Heap, UTF8>;

@@ -5,7 +5,6 @@
 namespace GameCore::Cache::PlayerImprovements::EventStream { class Entry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
 namespace GameCore::Cache::PlayerImprovements::EventStream {
 

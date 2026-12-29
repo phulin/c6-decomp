@@ -25,7 +25,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "au/GameEffects/Effects/KillEmergencyTargetSpyInCity.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.inl"
 #include "Reconstruction/src/GameCore/Unit/ArchivedOwner.inl"
 
 // Linux XP2 RVA 0x23aec70
@@ -79,8 +79,8 @@ bool KillEmergencyTargetSpyInCity::Remove(GameEffects::CityReference object) { r
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::KillEmergencyTargetSpyInCity>> autoregKillEmergencyTargetSpyInCity;
 }

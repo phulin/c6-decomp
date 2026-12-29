@@ -16,8 +16,6 @@
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "au/GameEffects/Modifiers/DynamicModifier.cpp.h"
-#include "au/GameEffects/Modifiers/TrackedSubject.cpp.h"
 #include <utility>
 
 // Linux XP2 RVA 0x2333610
@@ -45,13 +43,13 @@ bool GameEffects::Modifiers::DynamicModifier::WasActivated() const { return m_Wa
 
 // Keep the original getters above this include: their emitted code depends on
 // the same declaration visibility as the existing reconstruction.
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"

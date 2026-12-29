@@ -1,6 +1,6 @@
 #include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.parts/Builder.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.inl"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Instance.h"
@@ -31,8 +31,10 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.parts/ScopedInstance.inl"
-#include "au/GameCore/Lua/IWorldBuilderMapManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
+#include "Reconstruction/src/MSVC2012.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderMapManager.inl"
 
 namespace GameCore::Lua {
 

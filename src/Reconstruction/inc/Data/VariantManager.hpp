@@ -7,10 +7,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.hpp"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include <EASTL/map.h>
 
 namespace Data {

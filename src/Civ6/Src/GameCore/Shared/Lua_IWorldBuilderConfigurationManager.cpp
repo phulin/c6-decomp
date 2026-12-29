@@ -12,8 +12,11 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.parts/ScopedInstance.inl"
-#include "au/GameCore/Lua/IWorldBuilderConfigurationManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
+#include "Reconstruction/inc/value_type.hpp"
+#include "Reconstruction/src/MSVC2012.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderConfigurationManager.inl"
 
 namespace GameCore::Lua {
 

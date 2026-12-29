@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
 
 namespace GameCore::Player {
 

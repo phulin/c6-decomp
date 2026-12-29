@@ -1,5 +1,5 @@
 #include "Reconstruction/inc/FAutoVariableBase.hpp"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.parts/AutoVariableString.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 
 inline AutoVariableString::AutoVariableString(const eastl::string& s) : eastl::string(s) {}

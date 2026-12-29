@@ -3,7 +3,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_FeatureLayout.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "au/GameCore/Exports/FeatureLayout.cpp.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.parts/FeatureLayout.auto.inl"
+#include "Reconstruction/auto/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_FeatureLayout.inl"
 
 namespace GameCore::Exports {
 

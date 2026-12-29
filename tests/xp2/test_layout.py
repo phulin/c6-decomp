@@ -16,6 +16,29 @@ class SourceLayoutTests(unittest.TestCase):
         missing = [name for name in paths if not (ROOT / name).is_file()]
         self.assertFalse(missing, missing[:5])
 
+    def test_original_combined_sources(self):
+        linux = build_linux.groups()
+        windows = winunits.large_units()
+        combined = {name: files for name, files in linux.items() if len(files) > 1}
+        self.assertEqual(set(combined), {'_Definitions_XP2_All', '_GameEffects_XP2_All'})
+        definitions = combined['_Definitions_XP2_All']
+        effects = combined['_GameEffects_XP2_All']
+        self.assertEqual(len(definitions), 326)
+        self.assertEqual(len(effects), 1225)
+        self.assertCountEqual(windows['def'], definitions)
+        separate, = linux['GameEffects_Requirements_PlotImprovedResourceClassTypeMatches']
+        self.assertCountEqual(windows['all'], [*effects, separate])
+        for name, files in winunits.regular_units().items():
+            self.assertEqual(len(files), 1, name)
+
+    def test_no_reconstructed_source_fragments(self):
+        for path in build_linux.sources():
+            self.assertNotIn('.parts/', path)
+            self.assertFalse(path.startswith('Reconstruction/Includes/'), path)
+            source = (ROOT / 'src' / path).read_text()
+            self.assertNotRegex(source, r'(?m)^\s*#\s*include\s*["<].*\.cpp[">]')
+            self.assertNotIn('#include "au/', source)
+
     def test_both_manifests_cover_the_shared_sources_once(self):
         units = build_linux.groups()
         shared = {p for group in units.values() for p in group}

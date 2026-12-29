@@ -5,15 +5,80 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
 #include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.parts/GetGameInitialItemsOverridesArgs.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.parts/GetMapInitDataArgs.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Game { class InitialItemsOverrides; }
+namespace GameCore::Interfaces { class IScriptSystem1; }
+
+namespace GameCore::Map {
+
+struct GetGameInitialItemsOverridesArgs {
+    GameCore::Interfaces::IScriptSystem1 * pkScriptSystem;
+    GameCore::Game::InitialItemsOverrides * pkOverrides;
+    bool bSuccess;
+};
+
+} // namespace GameCore::Map
+
+namespace GameCore::Interfaces { class IScriptSystem1; }
+namespace GameCore::Map { class InitializationParameters; }
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+namespace GameCore::Map {
+
+struct GetMapInitDataArgs {
+    GameCore::Interfaces::IScriptSystem1 * pkScriptSystem;
+    GameCore::Map::InitializationParameters * pkMapInitData;
+    GameCore::MapSizeTypes eMapSize;
+    bool bSuccess;
+};
+
+} // namespace GameCore::Map
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "Reconstruction/src/String/Buffer.inl"
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/Maps/Pangaea.hpp"
-#include "au/GameCore/Map/Generator.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+#include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InitializationParameters.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Random.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate2.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/ClosurePtr.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/DefaultStatic.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.parts/Map.auto.inl"
+#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Random.inl"
+#include "Reconstruction/auto/Platform/Functions.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/DelegateMemento.auto.inl"
 #endif
 
 namespace GameCore::Map {

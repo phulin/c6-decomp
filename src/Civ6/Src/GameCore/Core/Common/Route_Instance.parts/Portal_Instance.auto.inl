@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 namespace GameCore::Map::Route::Portal {
 }

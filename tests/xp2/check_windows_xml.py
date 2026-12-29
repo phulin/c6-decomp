@@ -94,7 +94,7 @@ def run_xml_test():
     with tempfile.TemporaryDirectory() as temp:
         obj = run.w(str(Path(temp)/'xml.obj'))
         exe = Path(temp)/'xml.exe'
-        subprocess.run([run.CL,*run.FL,'/DAU=3','/Fo'+obj,run.w(str(src))],check=True)
+        subprocess.run([run.CL,*run.FL,'/Fo'+obj,run.w(str(src))],check=True)
         subprocess.run([wine,tools/'vc/bin/amd64/link.exe','/nologo','/OPT:REF',
                         '/OUT:'+run.w(str(exe)),obj,*[run.w(str(p)) for p in link_xp2.RUNTIME]],
                        env=env,check=True)

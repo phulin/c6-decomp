@@ -3,7 +3,12 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "au/GameCore/Rules/Buildings/Instance.cpp.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Reconstruction/auto/Serialization/IStream.inl"
+#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Buildings_Shared.inl"
 
 namespace GameCore::Rules::Buildings {
 

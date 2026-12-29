@@ -4,8 +4,6 @@
 
 #include "Reconstruction/inc/Data/VariantManager.hpp"
 
-#include "Reconstruction/inc/Data/VariantManager.hpp"
-
 namespace Data {
 
 class TypedVariant;

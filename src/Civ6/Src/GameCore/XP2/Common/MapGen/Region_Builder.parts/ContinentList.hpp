@@ -5,7 +5,6 @@
 namespace GameCore::Map::Region { struct ContinentMarking; }
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Map::Region {
 

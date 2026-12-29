@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGovernor.h"
@@ -10,8 +10,10 @@
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/XP1/ICity.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_ICityCulturalIdentity.inl"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.inl"
 
 namespace GameCore::Cache::Lua::XP1 {
 

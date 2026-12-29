@@ -28,3 +28,11 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IPlayerResources::GetTypeName() { return "PlayerResources"; }
+}
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+namespace GameCore::Lua {
+inline void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+}

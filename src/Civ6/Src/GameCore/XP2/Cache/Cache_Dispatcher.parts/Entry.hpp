@@ -4,7 +4,6 @@
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
 
 namespace GameCore::Cache {
 

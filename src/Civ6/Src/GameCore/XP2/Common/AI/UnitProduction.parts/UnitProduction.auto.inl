@@ -10,7 +10,6 @@ inline UnitProduction::const_iterator UnitProduction::end() const {
     return m_offenseUnits.end();
 }
 }
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 inline void GameCore::AI::UnitProduction::Init(int numFlavors) {
 }
 namespace GameCore::AI {

@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/RegionEvaluator.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.parts/SparsePlotData.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVec.inl"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"

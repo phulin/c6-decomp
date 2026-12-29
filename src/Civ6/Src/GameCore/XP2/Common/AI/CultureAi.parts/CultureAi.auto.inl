@@ -1,7 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 namespace GameCore::AI {
 inline bool CultureAi::HasAnalyzedCivicTree() const {

@@ -14,7 +14,6 @@
 #include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "au/GameEffects/TextProvider.cpp.h"
 
 namespace GameEffects {
 

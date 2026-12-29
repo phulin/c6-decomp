@@ -1,6 +1,34 @@
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
-#include "au/SerializationHelpers.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/BehaviorTreePriority.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "Reconstruction/src/String/Base.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
+#include "Reconstruction/auto/Serialization/Functions.inl"
+#include "Reconstruction/auto/Serialization/IStream.inl"
+#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
@@ -8,88 +36,181 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "au/Serialization/Localization/String.cpp.h"
 #include <cstdlib>
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/CivicTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicCosts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
+#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "au/Serialization/GameCore/DistrictTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictOnePerCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTravel.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictHolyCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictCapture.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "au/Serialization/GameCore/UnitTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitCombatRange.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitSettlement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMeleeStrength.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitEvangelize.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitPseudoYield.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitProductionTraits.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "au/Serialization/GameCore/UnitPromotionTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.parts/UnitPromotion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.parts/UnitPromotion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "au/Serialization/GameCore/BuildingTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTraits.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingProduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingExclusions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingGrantFortification.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingRegionalRange.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "au/Serialization/GameCore/EraTypes.cpp.h"
+#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/EraReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "au/Serialization/GameCore/ImprovementTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTerritory.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementBuild.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "au/Serialization/GameCore/ResourceTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/ResourceDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "au/Serialization/GameCore/TechTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyCosts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
-#include "au/Serialization/GameCore/MapSizeTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.parts/Map.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
-#include "au/Serialization/GameCore/ContinentTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.parts/Continent.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.parts/Continent.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "au/Serialization/GameCore/TerrainTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
-#include "au/Serialization/GameCore/TerrainClassTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.parts/TerrainClass.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.parts/TerrainClass.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "au/Serialization/GameCore/FeatureTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureRemovalTech.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
-#include "au/Serialization/GameCore/PolicyTypes.cpp.h"
-#include "au/Serialization/GameCore/DomainTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
-#include "au/Serialization/GameCore/UnitAbilityTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbilityPermanent.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "au/Serialization/GameCore/GreatPersonClassTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClassDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClassName.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Quest.h"
-#include "au/Serialization/GameCore/QuestTypes.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "au/Serialization/GameCore/ProjectTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectDistrict.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectSpaceRace.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
-#include "au/Serialization/GameCore/HandicapTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.parts/Difficulty.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
-#include "au/Serialization/GameCore/RouteTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.parts/Route.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.parts/Route.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
-#include "au/Serialization/GameCore/WMDTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.parts/WMD.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.parts/WMDEffects.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.parts/WMD.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/DiplomaticActions.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
-#include "au/Serialization/GameCore/ReligionTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
-#include "au/Serialization/GameCore/BeliefTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.parts/Belief.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.h"
-#include "au/Serialization/GameCore/HappinessTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.parts/Happiness.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
-#include "au/Serialization/GameCore/UnitOperationTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
-#include "au/Serialization/GameCore/DiplomaticVisibilitySources.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.parts/DiplomaticVisibilitySource.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.parts/DiplomaticVisibilitySource.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "au/Serialization/GameCore/CivilizationTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/CivilizationAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/CivilizationHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/CivilizationTraits.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/Civilization.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/Civilization.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnSegment.h"
-#include "au/Serialization/GameCore/TurnSegmentTypes.cpp.h"
-#include "au/Serialization/GameCore/PlunderTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnSegment.parts/TurnSegment.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
-#include "au/Serialization/GameCore/UnitPromotionClassTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.parts/UnitPromotionClass.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.parts/UnitPromotionClass.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_War.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/Hash.inl"
-#include "au/Serialization/GameCore/WarTypes.cpp.h"
-#include "au/Serialization/GameCore/BeliefYieldTypes.cpp.h"
-#include "au/Serialization/GameCore/DiplomaticYieldSources.cpp.h"
-#include "au/Serialization/GameCore/FreePowerSourceTypes.cpp.h"
-#include "au/Serialization/GameCore/GreatWorkListIndex.cpp.h"
-#include "au/Serialization/GameCore/MilitaryFormationTypes.cpp.h"
-#include "au/Serialization/GameCore/OrderTypes.cpp.h"
-#include "au/Serialization/GameCore/PromiseTypes.cpp.h"
 
 // Linux XP2 RVA 0x2d4e340
 ::Serialization::OStream& operator<<(::Serialization::OStream& saveTo, const GameAttribute& readFrom) {
@@ -289,12 +410,9 @@ IStream& operator>>(IStream& loadFrom, Localization::String& writeTo) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/AgendaTypes.cpp.h"
+#include "Reconstruction/src/GameCore/Definition/AgendaAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.parts/Agenda.auto.inl"
 
 namespace Serialization {
 
@@ -510,11 +628,8 @@ IStream& operator>>(IStream& stream, GameCore::FeatureTypes& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/GovernmentTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
 
 namespace Serialization {
 
@@ -591,11 +706,11 @@ IStream& operator>>(IStream& stream, GameCore::GreatPersonClassTypes& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/GreatPersonIndividualTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividualReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividualDistrict.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividual.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividual.auto.inl"
 
 namespace Serialization {
 
@@ -615,11 +730,11 @@ IStream& operator>>(IStream& stream, GameCore::GreatPersonIndividualTypes& value
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/GreatWorkTypes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWork.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWorkHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWorkIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWork.auto.inl"
 
 namespace Serialization {
 
@@ -864,11 +979,8 @@ IStream& operator>>(IStream& stream, GameCore::WarTypes& value) {
 
 } // namespace Serialization
 
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint16.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
-#include "au/Serialization/Array.cpp.h"
 
 namespace Serialization {
 
@@ -945,9 +1057,6 @@ IStream& operator>>(IStream& stream, GameCore::BeliefYieldTypes& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/CityOperationTypes.cpp.h"
-
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d50050
@@ -966,9 +1075,6 @@ IStream& operator>>(IStream& stream, GameCore::CityOperationTypes& value) {
 }
 
 } // namespace Serialization
-
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/CityTransferTypes.cpp.h"
 
 namespace Serialization {
 
@@ -1004,9 +1110,6 @@ IStream& operator>>(IStream& stream, GameCore::DiplomaticYieldSources& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/DirectionTypes.cpp.h"
-
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d4fcf0
@@ -1040,9 +1143,6 @@ IStream& operator>>(IStream& stream, GameCore::FreePowerSourceTypes& value) {
 }
 
 } // namespace Serialization
-
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/GossipTypes.cpp.h"
 
 namespace Serialization {
 
@@ -1078,9 +1178,6 @@ IStream& operator>>(IStream& stream, GameCore::GreatWorkListIndex& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/GreatWorkObjectTypes.cpp.h"
-
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d4ff90
@@ -1100,9 +1197,6 @@ IStream& operator>>(IStream& stream, GameCore::GreatWorkObjectTypes& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/GreatWorkSlotTypes.cpp.h"
-
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d4ff30
@@ -1121,9 +1215,6 @@ IStream& operator>>(IStream& stream, GameCore::GreatWorkSlotTypes& value) {
 }
 
 } // namespace Serialization
-
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/HiddenVisibilityTypes.cpp.h"
 
 namespace Serialization {
 
@@ -1189,9 +1280,6 @@ IStream& operator>>(IStream& stream, GameCore::PromiseTypes& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/UnitAITypes.cpp.h"
-
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d4fc30
@@ -1210,9 +1298,6 @@ IStream& operator>>(IStream& stream, GameCore::UnitAITypes& value) {
 }
 
 } // namespace Serialization
-
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/UnitActivityTypes.cpp.h"
 
 namespace Serialization {
 
@@ -1233,9 +1318,6 @@ IStream& operator>>(IStream& stream, GameCore::UnitActivityTypes& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/UnitAutomateTypes.cpp.h"
-
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d4fe10
@@ -1255,9 +1337,6 @@ IStream& operator>>(IStream& stream, GameCore::UnitAutomateTypes& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/UnitOperationDirective.cpp.h"
-
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d4fed0
@@ -1276,9 +1355,6 @@ IStream& operator>>(IStream& stream, GameCore::UnitOperationDirective& value) {
 }
 
 } // namespace Serialization
-
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "au/Serialization/GameCore/YieldTypes.cpp.h"
 
 namespace Serialization {
 

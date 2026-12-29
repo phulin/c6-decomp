@@ -10,8 +10,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.parts/StaticVirtualInstance.inl"
-#include "au/GameCore/Lua/XP1/ICityManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
 
 namespace GameCore::Lua::XP1 {
 

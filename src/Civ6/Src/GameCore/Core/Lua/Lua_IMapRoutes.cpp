@@ -4,9 +4,20 @@
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapRoutes.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.parts/SparseAttributeTable.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.inl"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/IMapRoutes.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/AreaInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
 
 namespace GameCore::Lua {
 

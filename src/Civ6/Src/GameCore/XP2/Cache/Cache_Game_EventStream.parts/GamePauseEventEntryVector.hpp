@@ -5,7 +5,6 @@
 namespace GameCore::Cache::Game::EventStream { class GamePauseEntry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
 namespace GameCore::Cache::Game::EventStream {
 

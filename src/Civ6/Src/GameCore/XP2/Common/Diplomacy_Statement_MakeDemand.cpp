@@ -2,7 +2,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/MakeDemand.cpp.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.parts/MakeDeal.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.parts/MakeDeal.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.inl"
 
 namespace GameCore::Diplomacy::Statement {
 

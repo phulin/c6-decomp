@@ -7,11 +7,9 @@ namespace GameCore::Unit { class Instance; }
 namespace GameCore::Unit::Operations { struct Operation; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyStealTechBoost.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitOperations.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Unit::Operations::XP1 {
 

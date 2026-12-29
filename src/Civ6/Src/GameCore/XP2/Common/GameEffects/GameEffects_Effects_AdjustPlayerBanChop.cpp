@@ -22,10 +22,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerBanChop.h"
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.parts/HeroesManager.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.inl"
 #endif
-#include "au/GameEffects/Effects/PlayerModifiers.cpp.h"
 
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
@@ -41,7 +40,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "au/GameEffects/Effects/AdjustPlayerBanChop.cpp.h"
 
 // Linux XP2 RVA 0x23d27f0
 bool GameEffects::Effects::AdjustPlayerBanChop::SupportsRemove() const {
@@ -67,8 +65,8 @@ bool AdjustPlayerBanChop::Initialize(const GameEffects::EffectParameters & param
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerBanChop>> autoregAdjustPlayerBanChop;
 }

@@ -5,10 +5,8 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/GreatWorkObjectType.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.parts/PseudoYield.inl"
-#include "au/GameCore/Definition/PseudoYield.cpp.h"
-#include "au/GameCore/Definition/PseudoYieldCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.parts/PseudoYieldCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

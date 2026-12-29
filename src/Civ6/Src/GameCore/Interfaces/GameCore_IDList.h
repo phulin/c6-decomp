@@ -3,7 +3,6 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore {
 

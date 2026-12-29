@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Improvement_Shared.h"
-#include "au/GameCore/Rules/Improvements/Shared/Instance.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Improvement_Shared.inl"
 
 namespace GameCore::Rules::Improvements::Shared {
 

@@ -7,9 +7,19 @@
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.parts/MethodWrapper.inl"
-#include "au/GameCore/Cache/Lua/ICityBuildings.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
 
 namespace GameCore::Cache::Lua {
 

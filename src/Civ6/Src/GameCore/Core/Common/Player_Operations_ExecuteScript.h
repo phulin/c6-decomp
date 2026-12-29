@@ -8,7 +8,6 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Player::Operations {

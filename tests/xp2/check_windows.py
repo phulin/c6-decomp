@@ -44,7 +44,7 @@ def check_library(build):
 
     def compile_object(name):
         target = build / (name.replace('/', '_') + '.obj')
-        _, rc, log, _ = run.run(name, str(target), ('/DAU=0',))
+        _, rc, log, _ = run.run(name, str(target))
         if rc != 0:
             raise RuntimeError(log)
         return target

@@ -1,2 +1,2 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Team_Attributes.h"
-#include "au/GameCore/Map/Team/Attributes.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Team_Attributes.inl"

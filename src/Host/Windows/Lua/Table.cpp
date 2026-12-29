@@ -26,7 +26,6 @@ bool Table::Valid() const {
     return valid;
 }
 
-
 // Linux Civ6 VA 0x3bf3710
 int Table::GetRef() const { return m_kLuaVal.GetRef(); }
 

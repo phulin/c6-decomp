@@ -60,3 +60,45 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::LeaderTrait::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::LeaderTrait::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void LeaderTrait::SetLeaderType(const char * leaderType) {
+    if (leaderType) {
+        m_LeaderType = leaderType;
+    } else {
+        m_LeaderType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void LeaderTrait::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+}
+
+namespace GameCore::Definition {
+inline const char * LeaderTraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from LeaderTraits";
+}
+}
+namespace GameCore::Definition {
+inline const char * LeaderTraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, LeaderType, TraitType FROM LeaderTraits ORDER BY rowid";
+}
+}

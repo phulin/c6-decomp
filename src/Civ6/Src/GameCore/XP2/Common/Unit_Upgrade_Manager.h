@@ -10,7 +10,6 @@ namespace GameCore::Unit { class Instance; }
 #include "Civ6/Src/GameCore/Core/Common/Game_ComponentAccessor.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Unit::Upgrade {

@@ -7,10 +7,6 @@
 #include "Reconstruction/inc/Data/VariantContainer.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
-#include "Reconstruction/inc/Data/VariantContainer.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/Variant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include <EASTL/map.h>
 
 namespace Serialization { class OStream; }

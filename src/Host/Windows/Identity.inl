@@ -3,9 +3,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Reconstruction/src/Localization/Functions.hpp"
 
 namespace GameCore::Cache::Lua {

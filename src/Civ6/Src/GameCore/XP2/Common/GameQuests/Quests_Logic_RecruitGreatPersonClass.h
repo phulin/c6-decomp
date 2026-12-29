@@ -8,12 +8,9 @@ namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
 namespace GameCore::Quests::Logic {
@@ -56,3 +53,22 @@ private:
 };
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c97060
+inline const char * RecruitGreatPersonClass::GetTypeName() const {
+    return "QUEST_RECRUIT_GREAT_PERSON_CLASS";
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+inline RecruitGreatPersonClass::~RecruitGreatPersonClass() {
+    m_OnGreatPersonCreated.Unsubscribe();
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
+namespace GameCore::Quests::Logic {
+inline void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+}

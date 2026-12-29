@@ -30,3 +30,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IMapRouteBuilder::GetInstanceName() { return "RouteBuilder"; }
+}

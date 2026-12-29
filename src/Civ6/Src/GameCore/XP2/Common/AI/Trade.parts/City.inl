@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 
 namespace GameCore::AI::Trade {

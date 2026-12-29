@@ -7,7 +7,6 @@ namespace GameCore::Cache::PlayerImprovements::EventStream { class Entry; }
 namespace GameCore::Player { class Improvements; }
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::Player {
 

@@ -1,6 +1,6 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/Buffer.inl"
-#include "au/String/BasicT.cpp.h"
+#include "Reconstruction/src/String/TempT.inl"
 
 namespace String {
 

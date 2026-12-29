@@ -9,10 +9,7 @@ namespace GameCore::Player { class ComponentID; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityReligion_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_CityReligion_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_CityReligion_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Cache::City {
 

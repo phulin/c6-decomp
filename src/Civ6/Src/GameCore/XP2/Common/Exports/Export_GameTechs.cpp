@@ -1,6 +1,6 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.parts/GameTechs.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.inl"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.parts/ICvUnknown.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameTechs.h"

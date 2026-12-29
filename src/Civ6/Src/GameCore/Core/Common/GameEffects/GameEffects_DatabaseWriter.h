@@ -41,3 +41,9 @@ private:
 };
 
 } // namespace GameEffects
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+
+namespace GameEffects {
+
+} // namespace GameEffects

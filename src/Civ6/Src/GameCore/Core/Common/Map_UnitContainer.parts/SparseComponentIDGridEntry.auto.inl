@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 inline uint GameCore::Map::SparseComponentIDGridEntry::GetID() const {
     return m_uiID;
 }

@@ -1,6 +1,7 @@
 """Build all non-host XP2 sources with Clang 6. Use a fixed compilation unit manifest."""
 import argparse
 import json
+import re
 from pathlib import Path
 import shlex
 import subprocess
@@ -26,6 +27,10 @@ def groups():
         name = filename.removesuffix('.cpp').replace('/', '_')
         if not members or name in units or not name.replace('_', '').isalnum():
             raise ValueError(f'invalid unit: {filename}')
+        if len(members) > 1:
+            combined = ROOT / 'src/Aspyr/Public/Mac/GameCore/AutoGen' / filename
+            if re.findall(r'^#include "(.+\.cpp)"$', combined.read_text(), re.M) != members:
+                raise ValueError(f'compiled members differ from linux-units.json: {filename}')
         for source in members:
             if source not in files:
                 raise ValueError(f'missing or duplicate source in linux-units.json: {source}')
@@ -59,11 +64,9 @@ def build(jobs, selected=(), *, common_text=False):
         '  description = Clang 6 $in',
     ]
     for name, members in sorted(units.items(), key=lambda item: -len(item[1])):
-        # Top-level sources may share the wrapper's basename. Skip the
-        # wrapper directory when looking these up.
-        includes = [f'#include "{p}"\n' if '/' in p else f'#include <{p}>\n' for p in members]
-        update(output / (name + '.cpp'), ''.join(includes))
-        lines.append(f'build {name}.o: clang6 {name}.cpp | {lin.B[0]}')
+        source = (members[0] if len(members) == 1 else
+                  f'Aspyr/Public/Mac/GameCore/AutoGen/{name}.cpp')
+        lines.append(f'build {name}.o: clang6 {ROOT / "src" / source} | {lin.B[0]}')
     update(output / 'build.ninja', '\n'.join(lines) + '\n')
     subprocess.run(['ninja', '-k', '0', '-j', str(jobs), *(n + '.o' for n in selected)], cwd=output, check=True)
     return units

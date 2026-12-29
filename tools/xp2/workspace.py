@@ -34,7 +34,7 @@ def prepare():
         (WORK / name).mkdir(exist_ok=True, parents=True)
     flags = eastl_flags()
     links = {
-        'src': ROOT / 'src', 'au': ROOT / 'src/au', 'tests': ROOT / 'tests/xp2',
+        'src': ROOT / 'src', 'tests': ROOT / 'tests/xp2',
         'shim.h': ROOT / 'src/Reconstruction/shim.h',
         'linshim.h': ROOT / 'src/Reconstruction/linshim.h',
         'eastl': ROOT / 'third_party/eastl',

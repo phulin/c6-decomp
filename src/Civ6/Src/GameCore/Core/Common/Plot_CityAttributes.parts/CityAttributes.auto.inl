@@ -1,7 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 namespace GameCore::Map {
 inline bool Plot::CityAttributes::IsValid() const {
     return m_kValues.m_ePlayer != -1;

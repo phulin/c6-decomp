@@ -13,11 +13,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
 namespace GameCore::Unit::Commands {
@@ -57,5 +53,14 @@ public:
     static GameCore::Unit::Commands::ExecuteScript::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
     static const GameCore::Unit::Commands::ExecuteScript::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef);
 };
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+// Linux XP2 RVA 0x2702e90
+inline ExecuteScript::ClassParameters * ExecuteScript::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    return static_cast<ClassParameters *>(pkParameters.get());
+}
 
 } // namespace GameCore::Unit::Commands

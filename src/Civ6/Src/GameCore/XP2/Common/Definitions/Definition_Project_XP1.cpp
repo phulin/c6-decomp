@@ -2,8 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP1.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Project_XP1.cpp.h"
-#include "au/GameCore/Definition/Project_XP1CollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP1.parts/Project_XP1CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

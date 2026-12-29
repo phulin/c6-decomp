@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 
 namespace GameCore::Governor::Detail {
 

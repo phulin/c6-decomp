@@ -10,9 +10,6 @@ namespace GameCore::Player { class ComponentID; }
 namespace GameCore::Unit { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 

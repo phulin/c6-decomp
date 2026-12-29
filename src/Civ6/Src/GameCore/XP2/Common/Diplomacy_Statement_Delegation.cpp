@@ -2,7 +2,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDelegation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/Delegation.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Delegation.inl"
 
 namespace GameCore::Diplomacy::Statement {
 

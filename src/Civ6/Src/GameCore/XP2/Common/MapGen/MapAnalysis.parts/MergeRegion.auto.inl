@@ -4,8 +4,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"

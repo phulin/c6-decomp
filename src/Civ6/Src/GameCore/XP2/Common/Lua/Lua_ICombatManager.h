@@ -41,3 +41,7 @@ private:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * ICombatManager::GetInstanceName() { return "CombatManager"; }
+}

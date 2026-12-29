@@ -1,5 +1,5 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnSegment.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
@@ -40,9 +40,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "au/GameCore/Definition/TurnSegment.cpp.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/TurnSegmentCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 

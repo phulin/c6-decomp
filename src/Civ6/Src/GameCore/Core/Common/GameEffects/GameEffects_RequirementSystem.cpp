@@ -1,8 +1,23 @@
 #include "Reconstruction/src/MSVC2012.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.parts/TrimWeakList.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+
+#include <algorithm>
+#include <vector>
+
+// Linux XP2 RVA 0x241dd20
+// Linux XP2 RVA 0x241dd50
+template<class Weak>
+void RequirementSystem_TrimWeakList(std::vector<Weak>& list, bool force) {
+    if (!force && list.size() != list.capacity()) return;
+    const auto end = std::remove_if(list.begin(), list.end(),
+        // Linux XP2 RVA 0x244e1f0
+        // Linux XP2 RVA 0x244e370
+        [](Weak& item) { return item.expired(); });
+    list.erase(end, list.end());
+}
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.parts/RequirementLibrary.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
@@ -12,7 +27,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "au/GameEffects/RequirementSystem.cpp.h"
 
 namespace GameEffects {
 

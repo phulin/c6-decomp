@@ -4,7 +4,8 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/IEnums.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

@@ -8,7 +8,6 @@ namespace GameCore::WorldBuilder::Rivers { struct RiverLocation; }
 namespace GameCore::WorldBuilder::Rivers { class RiverVisitedFlags; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverExitEntryVector.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverManagerIDs.hpp"
 

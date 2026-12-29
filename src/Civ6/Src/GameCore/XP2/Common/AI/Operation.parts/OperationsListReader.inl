@@ -4,9 +4,7 @@
 
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetTargetTypeDefinitions.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"

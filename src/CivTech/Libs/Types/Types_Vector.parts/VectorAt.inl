@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_ptr64.parts/ptr64.inl"
+#include "CivTech/Libs/Types/Types_ptr64.inl"
 
 namespace Types {
 

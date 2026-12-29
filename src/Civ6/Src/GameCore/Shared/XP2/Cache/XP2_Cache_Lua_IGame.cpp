@@ -6,8 +6,8 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.parts/StaticVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/XP2/IGame.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.inl"
 
 namespace GameCore::Cache::Lua::XP2 {
 

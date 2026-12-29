@@ -10,15 +10,8 @@
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/word.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int16.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int64.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uchar.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/word.hpp"
 #include <cstddef>
 #include <type_traits>
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Platform { class MemoryBuffer; }
 

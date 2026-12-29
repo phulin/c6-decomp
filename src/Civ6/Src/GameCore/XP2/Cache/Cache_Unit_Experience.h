@@ -11,7 +11,6 @@ namespace GameCore::UnitExperience::Reflection { struct Constants1; }
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitExperience_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::Unit {
 

@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 namespace GameCore::Game::Climate {
 inline float Manager::GetTemperatureChange() const {
     return m_kValues.GetTemperatureChange();
@@ -75,7 +74,6 @@ inline void Manager::PostUnserialize() {
 }
 }
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 inline void GameCore::Game::Climate::Manager::Uninitialize() {
 }
 namespace GameCore::Game::Climate {

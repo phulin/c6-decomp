@@ -7,7 +7,6 @@ namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Map {

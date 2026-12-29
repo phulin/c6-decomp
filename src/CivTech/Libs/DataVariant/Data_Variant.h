@@ -8,10 +8,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
 #include <cstddef>
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include <EASTL/map.h>
 
 namespace Serialization { class OStream; }

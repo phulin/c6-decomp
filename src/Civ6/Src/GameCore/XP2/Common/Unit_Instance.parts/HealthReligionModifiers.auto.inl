@@ -1,5 +1,5 @@
 #pragma once
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 namespace GameCore::Unit {
 inline int HealthReligionModifiers::GetExtraFriendlyHealReligion() const {
     return m_iExtraFriendlyHealReligion;

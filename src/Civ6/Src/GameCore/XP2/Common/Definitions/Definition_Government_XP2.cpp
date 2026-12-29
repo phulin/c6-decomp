@@ -2,8 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Government_XP2.cpp.h"
-#include "au/GameCore/Definition/Government_XP2CollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_XP2.parts/Government_XP2CollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

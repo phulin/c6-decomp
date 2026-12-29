@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CoastalLowland.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/CoastalLowland.cpp.h"
-#include "au/GameCore/Definition/CoastalLowlandCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CoastalLowland.parts/CoastalLowland.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CoastalLowland.parts/CoastalLowlandCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

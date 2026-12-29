@@ -5,8 +5,6 @@
 
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "CivTech/Libs/Lua/Lua_Types.h"
-#include "CivTech/Libs/Lua/Lua_Types.h"
-#include "CivTech/Libs/Lua/Lua_Types.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 
 int luaL_ref(lua_State* L, int table);

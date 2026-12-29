@@ -2,8 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness_XP1.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Happiness_XP1.cpp.h"
-#include "au/GameCore/Definition/Happiness_XP1CollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness_XP1.inl"
 
 namespace GameCore::Definition {
 

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 
 namespace GameCore::AI::Control {
 

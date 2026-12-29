@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_YieldsOutsideTerritory.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Improvement_YieldsOutsideTerritory.cpp.h"
-#include "au/GameCore/Definition/Improvement_YieldsOutsideTerritoryCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_YieldsOutsideTerritory.parts/Improvement_YieldsOutsideTerritory.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_YieldsOutsideTerritory.parts/Improvement_YieldsOutsideTerritoryCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

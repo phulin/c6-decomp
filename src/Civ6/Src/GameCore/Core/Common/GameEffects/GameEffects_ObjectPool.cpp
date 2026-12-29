@@ -1,20 +1,27 @@
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameEffects { class IModifierObject; }
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.h"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "au/GameEffects/ObjectPool.cpp.h"
+#include "Reconstruction/auto/Types/Functions.inl"
 #include <algorithm>
 #include <cstdlib>
 #include <tuple>
 
-struct ObjectPoolComparer {
-    using Entry = std::tuple<int, std::weak_ptr<GameEffects::IModifierObject>>;
+class ObjectPoolComparer {
+    using IndexedObject = std::tuple<int, std::weak_ptr<GameEffects::IModifierObject>>;
+
+public:
+    bool operator()(const IndexedObject&, const IndexedObject&) const;
 
     // Linux XP2 RVA 0x2449040
-    bool operator()(const Entry& entry, int id) const { return std::get<0>(entry) < id; }
+    bool operator()(const IndexedObject& entry, int id) const { return std::get<0>(entry) < id; }
 
     // Linux XP2 RVA 0x2449050
-    bool operator()(int id, const Entry& entry) const { return id < std::get<0>(entry); }
+    bool operator()(int id, const IndexedObject& entry) const { return id < std::get<0>(entry); }
 };
 
 static GameEffects::ObjectPool s_ObjectPool;

@@ -120,3 +120,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IGameClimate::GetInstanceName() { return "GameClimate"; }
+}

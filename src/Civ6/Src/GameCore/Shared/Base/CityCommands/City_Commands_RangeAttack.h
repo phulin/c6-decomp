@@ -15,8 +15,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 
 namespace GameCore::City::Commands {
 

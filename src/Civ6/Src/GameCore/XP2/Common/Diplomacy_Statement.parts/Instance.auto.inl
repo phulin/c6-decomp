@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 namespace GameCore::Diplomacy::Statement {
 inline void Instance::SetSubType(SubTypes::Type eSubType) { m_eSubType = eSubType; }

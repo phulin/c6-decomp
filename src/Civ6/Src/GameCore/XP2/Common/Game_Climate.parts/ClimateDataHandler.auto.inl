@@ -3,12 +3,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/ClimateDataModel.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 namespace GameCore::Game::Climate {
 inline ClimateDataHandler::ClimateDataHandler(FAutoArchive & kParentArchive)

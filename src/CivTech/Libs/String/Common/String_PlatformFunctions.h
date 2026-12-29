@@ -4,7 +4,6 @@
 
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/String/Common/String_Encoding.h"
-#include "CivTech/Libs/String/Common/String_Encoding.h"
 
 namespace String::Translator::Details {
 

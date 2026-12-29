@@ -5,7 +5,9 @@
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
-#include "au/GameCore/Cache/Game/VictoryManager.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.inl"
 
 namespace GameCore::Cache::Game {
 

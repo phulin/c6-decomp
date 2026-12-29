@@ -12,8 +12,169 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/CityDistrictProductionEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/CollectionIndexData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/GameEffectAnalysis.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.parts/City.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities.parts/CachedValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/CultureTourism.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/GrowthCity.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstanceID.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceYieldAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/UrbanDefenses.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Population.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceLiberator.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.inl"
+#include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictOnePerCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTravel.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictHolyCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictCapture.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/Districts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/TreasuryAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditReligion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditTreasury.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditEspionage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/BoostSupportAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ErasAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ScoringAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceScratch.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Modifiers.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "Reconstruction/src/String/Base.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityBuild.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityEvaluationJob.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.inl"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictAndBuildingsCreateUnitWithAbilityByClass.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictCreateUnit.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictCreateYield.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictUnlockCivic.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/DistrictUnlockTech.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/Districts.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.auto.inl"
+#include "Reconstruction/auto/Platform/Job.inl"
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -22,294 +183,422 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "au/GameCore/AI/AttachModifierEffect.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.parts/BoostSupport.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAiCongressSupport.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAiUnitEfficiency.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAiProjectModifiers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.parts/TriggeredTreeInfo.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/TradeParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/WaterDamageParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GrievanceParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GarrisonParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/EconomicParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/EraParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersTrade.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/BombardParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/BarbarianCampParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/TreasuryParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersGoodyHut.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/RiverDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersStrategy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersCapture.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersTourism.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/CombatParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersUnitProduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/CostEscalation.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/InstancePlayers.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
+#include "Civ6/Src/GameCore/Shared/Random.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.inl"
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.inl"
+#include "CivTech/Libs/Types/Types_BitField.parts/DynamicBitField.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/CitySiteEvaluation.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/MayhemTracker.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyManager.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "au/GameCore/AI/AddReligiousBuildingEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "au/GameCore/AI/AddReligiousBuildingMultEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
-#include "au/GameCore/AI/AddReligiousUnitEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTraits.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingProduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingGrantFortification.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/UrbanDefenses.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/CitiesOwner.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
+#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
+#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitCombatRange.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitSettlement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMeleeStrength.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitEvangelize.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitPseudoYield.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitProductionTraits.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPrerequisites.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "au/GameCore/AI/AdjustBuildingProductionEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CultureAiAnalyzers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicCosts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyCosts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CivicAnalyzer.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CultureAi.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/PolicyAnalyzer.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/Research.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/ResolutionAnalyzer.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/RockBandAnalyzer.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.parts/TechAnalyzer.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
-#include "au/GameCore/AI/AdjustBuildingPurchaseCostEffect.cpp.h"
-#include "au/GameCore/AI/AdjustBuildingYieldEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/Treasury.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/TreasuryUnitMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/Treasury.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.h"
-#include "au/GameCore/AI/AdjustBuildingYieldForDistrictEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplaceBase.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/InstanceLocation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.parts/Building_YieldChange.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplace.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "au/GameCore/AI/AdjustCityAirDefenseEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivArmyKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetsIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetListAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/ArmyKnowledge.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityTradeInfo.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/Targets.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "au/GameCore/AI/AdjustCityUnitProductionEffect.cpp.h"
+#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/EraReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/AliveIDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerTeams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerLocalPlayer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerMinorIDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/AdjustCityUnitDomainProductionEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "au/GameCore/AI/AdjustCityAmenetiesEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityCombatBonusEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityBorderEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityEntertainmentEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityProductionBuilding.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstanceIsPlot.inl"
+#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstancePlotXY.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/FeatureAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ImprovementOwner.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
+#include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.parts/GreatWorkObjectType.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.inl"
-#include "au/GameCore/AI/AdjustCityTourismEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTerritory.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.parts/GreatWorkObjectType.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "au/GameCore/AI/AdjustCityTourismImprovementsEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityTourismInEraEffect.cpp.h"
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "au/GameCore/AI/AdjustCityTourismPerFeatureEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityYieldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityYieldModifierEffect.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.inl"
-#include "au/GameCore/AI/AdjustBanCityProductionEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "au/GameCore/AI/AdjustBanResourceEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityDistrictYieldEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectDistrict.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectSpaceRace.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/DiplomacyPlayerAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/GrievanceDecay.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/ResourcesAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.parts/DiplomacyBlackboard.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/Resources.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "au/GameCore/AI/AdjustBlockUnitEntryEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityPopulationYieldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityPopulationGoldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustCityYieldPerTerrainClassEffect.cpp.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/CultureBombTrigger.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/FeatureUnlock.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/GreatWorkObjectTourismModifier.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/PolicyFavor.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/TourismIntoFavor.auto.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "au/GameCore/AI/AdjustCivicBoostEffect.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "au/GameCore/AI/AdjustTechBoostEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDiplomacyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDistrictAmenityEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
-#include "au/GameCore/AI/AdjustDistrictGreatPersonEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDistrictHousingEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDistrictYieldAppealEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDistrictBaseYieldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustGamePropertyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustGreatPersonPtsEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClassDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClassName.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.parts/PseudoYield.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.parts/PseudoYield.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "au/GameCore/AI/AdjustGreatPersonPtsPercentEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.parts/GreatPeoplePoints.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.parts/YieldChangePerEarnedGreatPersonClassOnResourceType.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.parts/GovernmentSlot.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
-#include "au/GameCore/AI/AdjustGovernmentSlotsAllPlayersEffect.cpp.h"
-#include "au/GameCore/AI/AdjustImprovementAmenityEffect.cpp.h"
-#include "au/GameCore/AI/AdjustImprovementPropertyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustImprovementHousingEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.parts/GovernmentSlot.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "au/GameCore/AI/AdjustDistrictCreationEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDiplomaticBuildingFavorPerTurnEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDiplomaticFavorEffect.cpp.h"
-#include "au/GameCore/AI/AdjustFaithDispersalEffect.cpp.h"
-#include "au/GameCore/AI/AdjustGovernmentSlotsEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
-#include "au/GameCore/AI/AdjustGovernorPointsEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorAnalysis.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorAnalyzer.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/GovernorPromotionAnalysis.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "au/GameCore/AI/AdjustGrievanceGenerationEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ActionEvalVector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.parts/DiplomaticEvaluators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/DiplomaticActionHandler.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/DiplomaticState.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/StateVector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelationship.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ActionEvalVector.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.parts/Diplomatic.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/DiplomaticActionHandler.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/DiplomaticState.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/DiplomaticTransition.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/StateVector.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.parts/TriggeredTransition.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelations.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "au/GameCore/AI/AdjustGreatPersonBonusEffect.cpp.h"
-#include "au/GameCore/AI/AdjustHappinessEffect.cpp.h"
-#include "au/GameCore/AI/AdjustInfluencePointsPerTurnEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/ReligionBuildingYieldModifier.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "au/GameCore/AI/AdjustPlayerReligiousTourismEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerPropertyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPolicyAmenityEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "au/GameCore/AI/PlayerUnitStrengthEffect.cpp.h"
-#include "au/GameCore/AI/PlayerSuzerainFavorMultiplierEffect.cpp.h"
-#include "au/GameCore/AI/PlayerTokenForTradeRouteEffect.cpp.h"
-#include "au/GameCore/AI/PlayerTourismEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlotYieldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustProjectProductionEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ConductRaid.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WallAttack.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WMDBlastResistance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/DamageReduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ForceRetreat.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperationEnd.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscape.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscaping.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceType.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceCoordinates.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/GreatPersonAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BarbarianTribeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BuildCharges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/IgnoreRivers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionInitiation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/PlunderFaith.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionHealCharges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Node.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.h"
-#include "au/GameCore/AI/AdjustResourcePowerGovernorEffect.cpp.h"
+#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/ResourceDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.parts/Resource_Consumption.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "au/GameCore/AI/AdjustSpaceRaceProductionEffect.cpp.h"
-#include "au/GameCore/AI/AdjustTradeRouteCapacityEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "au/GameCore/AI/AdjustTradeRouteYieldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustTradeRouteYieldOtherEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "au/GameCore/AI/AdjustUnitXpEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "au/GameCore/AI/AdjustUnitChargesEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitBypassWallEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategicUnitProduction.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "au/GameCore/AI/AdjustUnitExtraMovesEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitLoyaltyDamageEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitAttackWallEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategicRegions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/CityPlanner.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategic.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitProduction.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.parts/VictoryStrategy.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.parts/UnitPromotionClass.inl"
-#include "au/GameCore/AI/AdjustUnitAttackWallWholeGamePromotionClassEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitGrantExperienceEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/GameEffectAnalysis.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.parts/UnitPromotionClass.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "au/GameCore/AI/AdjustUnitTerrainEffect.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Boundaries.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "au/GameCore/AI/AdjustUnitMovement.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
-#include "au/GameCore/AI/AdjustUnitUpgradeDiscountEffect.cpp.h"
-#include "au/GameCore/AI/AdjustSeeThroughEffect.cpp.h"
-#include "au/GameCore/AI/AdjustIgnoreZocEffect.cpp.h"
-#include "au/GameCore/AI/AdjustParadropEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitMaintenanceDiscount.cpp.h"
-#include "au/GameCore/AI/AdjustMoveAndAttackEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.inl"
-#include "au/GameCore/AI/AdjustInvalidTerrainEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitProductionEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitPurchaseCostEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitPropertyEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
-#include "au/GameCore/AI/AdjustUnitRockBandTourismBomValuePeaceEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.parts/WMD.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
-#include "au/GameCore/AI/AdjustWmdCountEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.parts/WMDEffects.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.parts/WMD.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.inl"
-#include "au/GameCore/AI/AdjustDistrictFeaturesEffect.cpp.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "au/GameCore/AI/AssignCityPropertyEffect.cpp.h"
-#include "au/GameCore/AI/DisableGrievanceDecayEffect.cpp.h"
-#include "au/GameCore/AI/EnableUnitFaithPurchaseEffect.cpp.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureRemovalTech.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/EnumerateNeighborhood.inl"
-#include "au/GameCore/AI/FeatureAdjacencyEffect.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Hexspace_Functions.inl"
+#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVec_i.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.inl"
-#include "au/GameCore/AI/GovernorCopyStrategicsEffect.cpp.h"
-#include "au/GameCore/AI/GovernorGrantEnvoysEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbilityModifier.h"
-#include "au/GameCore/AI/GrantAbilityEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbilityPermanent.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
-#include "au/GameCore/AI/GrantAllTechBoostByEra.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.inl"
-#include "au/GameCore/AI/AdjustBarbarianCombatEffect.cpp.h"
-#include "au/GameCore/AI/AdjustBuildingHousingEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerBuffUnitProductionYieldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustEraScoreCivicBoostEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerResourceStockpileCapEffect.cpp.h"
-#include "au/GameCore/AI/AdjustExtraUnitEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.inl"
-#include "au/GameCore/AI/GrantBuildingEffect.cpp.h"
-#include "au/GameCore/AI/GrantInfluenceWonderEffect.cpp.h"
-#include "au/GameCore/AI/GrantCityYieldEffect.cpp.h"
-#include "au/GameCore/AI/GrantCombatAdjacencyEffect.cpp.h"
-#include "au/GameCore/AI/GrantGreatPersonEffect.cpp.h"
-#include "au/GameCore/AI/GrantFreeResourceExtractionEffect.cpp.h"
-#include "au/GameCore/AI/GrantInfluenceTokenEffect.cpp.h"
-#include "au/GameCore/AI/GrantFaithFromHarvest.cpp.h"
-#include "au/GameCore/AI/GrantFaithFromFeature.cpp.h"
-#include "au/GameCore/AI/GrantRandomTechBoostEffect.cpp.h"
-#include "au/GameCore/AI/GrantRandomCivicBoostEffect.cpp.h"
-#include "au/GameCore/AI/GrantSpyEffect.cpp.h"
-#include "au/GameCore/AI/GrantYieldEffect.cpp.h"
-#include "au/GameCore/AI/GrantYieldFromYieldRateEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPurchasePlotEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.parts/UnitEfficiencyInfo.auto.inl"
 #include <cmath>
-#include "au/GameCore/AI/AdjustResourceAccumulationEffect.cpp.h"
-#include "au/GameCore/AI/AdjustScienceVictoryPointsEffect.cpp.h"
-#include "au/GameCore/AI/TerrainAdjacencyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerYieldEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerYieldPerTributaryEffect.cpp.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
-#include "au/GameCore/AI/AdjustCityTradeYieldPerDestLuxuryInternational.cpp.h"
-#include "au/GameCore/AI/AdjustDistrictProductionEffect.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "au/GameCore/AI/AdjustDuplicateFirstInfluenceTokenEffect.cpp.h"
-#include "au/GameCore/AI/AdjustFullAccessStrategicEffect.cpp.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "au/GameCore/AI/AdjustSpyBonusEffect.cpp.h"
-#include "au/GameCore/AI/AdjustNumberStolenTechsEffect.cpp.h"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
-#include "au/GameCore/AI/AdjustTradeRouteTourismEffect.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
+#include "CivTech/Libs/Types/Types_HashTable.parts/HashMap.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/FixedBuffer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.parts/Vertex.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "au/GameCore/AI/AdjustTradeRouteDestinationAllyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustTradeRouteOriginAllyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerYieldPerToken.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerYieldPerTributaryModEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerDistrictPilliageModEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityKnowledge.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "au/GameCore/AI/AdjustUnitNoForeignSpreadEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerTradeRouteDomesticEffect.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
-#include "au/GameCore/AI/AdjustPillageImprovementModEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
-#include "au/GameCore/AI/AdjustUnitSpyOperationTimeEffect.cpp.h"
-#include "au/GameCore/AI/AdjustUnitStrengthReductionEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "au/GameCore/AI/AdjustCityEraTagUnitProductionEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerWarWearinessModEffect.cpp.h"
-#include "au/GameCore/AI/AdjustAllianceEnvoysEffect.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
-#include "au/GameCore/AI/AdjustUnitCannotAttackEffect.cpp.h"
-#include "au/GameCore/AI/AdjustDistrictPropertyEffect.cpp.h"
-#include "au/GameCore/AI/AdjustNoCapResourceEffect.cpp.h"
-#include "au/GameCore/AI/ExploreMapEffect.cpp.h"
-#include "au/GameCore/AI/GovernorCopyLuxuriesEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/AiTarget.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.parts/BeliefAnalysisJob.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.parts/Religious.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.parts/TargetType.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
-#include "au/GameCore/AI/MountainTunnelEffect.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.inl"
+#include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Portal_Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "au/GameCore/AI/RecommissionReactorEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerValidBuildingEffect.cpp.h"
-#include "au/GameCore/AI/AdjustPlayerYieldPerGreatPersonEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionCondemnFavor.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "au/GameCore/AI/GrantFreeResourceVisibilityEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.inl"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.parts/GrantHeroEffect.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/GameEffectAnalysis.inl"
 #include "Reconstruction/auto/GameCore/AI/GameEffectAnalysis.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.parts/AdjustGreatPersonPatronageEffect.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.parts/AdjustCitySpyYieldEffect.auto.inl"
 
 namespace GameCore::AI {
 
@@ -690,16 +979,6 @@ bool AdjustBuildingYieldEffect::Analyze(GameModifierAnalysis& analysis, const An
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustBuildingYieldModifier.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bea50
@@ -959,11 +1238,6 @@ bool AdjustCityAmenetiesEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityAmenetiesGovEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bfab0
@@ -995,17 +1269,7 @@ bool AdjustCityAmenetiesGovEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityAttacksEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1086,14 +1350,9 @@ bool AdjustCityCombatBonusEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Units/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityCorpsArmyProductionEffect.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
 
 namespace GameCore::AI {
 
@@ -1212,16 +1471,6 @@ bool AdjustCityEntertainmentEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityExtraAccumulationEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c0830
@@ -1265,12 +1514,6 @@ bool AdjustCityExtraAccumulationEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityExtraAmenityForLuxuryDiversityEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c0a90
@@ -1303,12 +1546,6 @@ bool AdjustCityExtraAmenityForLuxuryDiversityEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityFreePowerEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c0c50
@@ -1340,15 +1577,7 @@ bool AdjustCityFreePowerEffect::Analyze(GameModifierAnalysis& analysis, const An
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityGreatPersonEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1390,11 +1619,7 @@ bool AdjustCityGreatPersonEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityGrowthEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;
@@ -1442,16 +1667,6 @@ bool AdjustCityGrowthEffect::Analyze(GameModifierAnalysis& analysis, const Analy
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityIgnoreStrategicsEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;
@@ -1502,17 +1717,13 @@ bool AdjustCityIgnoreStrategicsEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityInnerDefenseEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/CampLocation.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/UniqueUnitClaimData.auto.inl"
 
 namespace GameCore::AI {
 
@@ -1542,11 +1753,6 @@ bool AdjustCityInnerDefenseEffect::Analyze(GameCore::AI::GameModifierAnalysis & 
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityOuterDefenseEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c1720
@@ -1575,12 +1781,8 @@ bool AdjustCityOuterDefenseEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityPopulationEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;
@@ -1657,11 +1859,6 @@ bool AdjustCityProductionBuilding::Analyze(GameModifierAnalysis& analysis, const
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityProductionDistrict.cpp.h"
-
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;
 }
@@ -1696,11 +1893,6 @@ bool AdjustCityProductionDistrict::Analyze(GameModifierAnalysis& analysis, const
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityProductionUnit.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;
@@ -1737,12 +1929,6 @@ bool AdjustCityProductionUnit::Analyze(GameModifierAnalysis& analysis, const Ana
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityPropertyEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c1f80
@@ -1767,13 +1953,6 @@ bool AdjustCityPropertyEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityRangeStrikeEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1806,13 +1985,6 @@ bool AdjustCityRangeStrikeEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "au/GameCore/AI/AdjustCityReligiousPressureEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1848,14 +2020,6 @@ bool AdjustCityReligiousPressureEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCitySiegeProtectionEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1893,12 +2057,6 @@ bool AdjustCitySiegeProtectionEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCitySpyDefenseEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -2766,15 +2924,6 @@ bool AdjustDistrictBaseYieldEffect::Analyze(GameModifierAnalysis& analysis, cons
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustDistrictYieldChangeEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c5c50
@@ -2808,16 +2957,6 @@ bool AdjustDistrictYieldChangeEffect::Analyze(GameModifierAnalysis& analysis, co
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustDistrictYieldModifierEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -3206,11 +3345,6 @@ bool AdjustDiplomaticFavorEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustDiplomaticFavorPerTurnEffect.cpp.h"
-
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
 }
@@ -3249,19 +3383,13 @@ bool AdjustDiplomaticFavorPerTurnEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustDiplomaticPointsEffect.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceState.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.parts/EmergencyReference.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Manager.auto.inl"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;
@@ -3526,8 +3654,6 @@ bool AdjustGrievanceGenerationEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;
 extern YieldTypes YIELD_PRODUCTION;
@@ -3731,12 +3857,6 @@ bool AdjustHappinessEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustHealingFromDispersalEffect.cpp.h"
 #include <algorithm>
 
 namespace GameCore {
@@ -3865,13 +3985,6 @@ bool AdjustPlayerReligiousTourismEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPlayerTradeRouteFavorEffect.cpp.h"
-
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
 }
@@ -3915,13 +4028,6 @@ bool AdjustPlayerTradeRouteFavorEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPlayerTradeRoutePlunderFavorEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
@@ -4011,12 +4117,6 @@ bool AdjustPolicyAmenityEffect::Analyze(GameModifierAnalysis& analysis, const An
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPolicyHousingEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -4348,17 +4448,6 @@ bool AdjustResourcePowerGovernorEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustRiverDistrictEffect.cpp.h"
-
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;
 }
@@ -4406,16 +4495,6 @@ bool AdjustRiverDistrictEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustRiverWonderEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;
@@ -5447,16 +5526,6 @@ bool AdjustUnitRockBandTourismBomValuePeaceEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustUnitSeaMovesEffect.cpp.h"
-
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;
 }
@@ -5499,11 +5568,6 @@ bool AdjustUnitSeaMovesEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustUnitSightEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;
@@ -5623,16 +5687,6 @@ bool AdjustDistrictFeaturesEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustWonderFeaturesEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d08d0
@@ -5692,12 +5746,6 @@ bool AssignCityPropertyEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AssignDistrictPropertyEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d0c90
@@ -5726,12 +5774,6 @@ bool AssignDistrictPropertyEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AssignGamePropertyEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -5763,12 +5805,6 @@ bool AssignGamePropertyEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AssignPlayerPropertyEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d1110
@@ -5797,12 +5833,6 @@ bool AssignPlayerPropertyEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AssignUnitPropertyEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -6032,12 +6062,6 @@ bool GovernorGrantEnvoysEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/GovernorIncreaseEnvoysEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -6355,14 +6379,6 @@ bool AdjustEraScoreCivicBoostEffect::Analyze(GameCore::AI::GameModifierAnalysis 
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustEraScoreTechBoostEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -6994,18 +7010,6 @@ bool GrantSpyEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/GrantUnitEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d6420
@@ -7433,18 +7437,6 @@ bool AdjustCityTradeYieldPerDestLuxuryInternational::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityTradeYieldPerDestStrategicInternational.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d83d0
@@ -7582,12 +7574,6 @@ bool AdjustDuplicateFirstInfluenceTokenEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustDuplicateInfluenceTokenRivalEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
@@ -8104,15 +8090,6 @@ bool AdjustPlayerTradeRouteDomesticEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPlayerTradeRouteForeignEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20daaa0
@@ -8436,16 +8413,6 @@ bool AdjustAllianceEnvoysEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustAlliancePlayerStrengthEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20dbdb0
@@ -8487,15 +8454,6 @@ bool AdjustAlliancePlayerStrengthEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustAllianceResearchAgreementEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20dbfe0
@@ -8535,11 +8493,6 @@ bool AdjustAllianceResearchAgreementEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustAllianceScienceEffect.cpp.h"
-
 namespace GameCore {
 extern YieldTypes YIELD_SCIENCE;
 }
@@ -8575,12 +8528,6 @@ bool AdjustAllianceScienceEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "au/GameCore/AI/AdjustAllianceTourismEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
@@ -8624,15 +8571,7 @@ bool AdjustAllianceTourismEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustAllianceYieldFromReligionEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;
@@ -8771,14 +8710,6 @@ bool AdjustNoCapResourceEffect::Analyze(
 
 } // namespace GameCore::AI
 
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "au/GameCore/AI/AdjustNoGreatPersonPtsEffect.cpp.h"
-
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;
 }
@@ -8819,11 +8750,6 @@ bool AdjustNoGreatPersonPtsEffect::Analyze(GameModifierAnalysis & analysis,
 
 } // namespace GameCore::AI
 
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "au/GameCore/AI/AdjustOpenBordersInfluenceEffect.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d8ef0
@@ -8846,11 +8772,6 @@ bool AdjustOpenBordersInfluenceEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "au/GameCore/AI/AdjustTradeRouteImmunityEffect.cpp.h"
 
 namespace GameCore::AI {
 
@@ -8983,5 +8904,3 @@ bool RecommissionReactorEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"

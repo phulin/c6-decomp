@@ -10,7 +10,8 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "au/GameEffects/Effects/DiplomacyAgendaBullMoose.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Functions.inl"
+#include "Reconstruction/auto/GameCore/Map/Functions.inl"
 
 // Linux XP2 RVA 0x235f790
 bool GameEffects::Effects::DiplomacyAgendaBullMoose::SupportsRemove() const {
@@ -85,8 +86,8 @@ void DiplomacyAgendaBullMoose::PushTextArguments(LocalizedString& str, int modif
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaBullMoose>> autoregDiplomacyAgendaBullMoose;
 }

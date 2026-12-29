@@ -2,8 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/NodeDefinition.cpp.h"
-#include "au/GameCore/Definition/NodeDefinitionCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.inl"
 
 namespace GameCore::Definition {
 

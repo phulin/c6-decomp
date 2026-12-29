@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IEmergencyManager.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameEras.h"
@@ -7,8 +7,9 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.parts/StaticVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/XP1/IGame.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.inl"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IGame.inl"
 
 namespace GameCore::Cache::Lua::XP1 {
 

@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
 namespace GameCore::Cache::Unit {
 inline const GameCore::Cache::Unit::MovementNode * MovementNodeArray::GetTurnDest(int iTurn) const {
     for (uint i = size(); i-- > 0;) {

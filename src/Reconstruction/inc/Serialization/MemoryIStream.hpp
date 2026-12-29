@@ -5,9 +5,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 
-#include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-
 namespace Serialization {
 
 // Civ6 VA 0x3c5405c installs the vptr and constructs MemoryBuffer at

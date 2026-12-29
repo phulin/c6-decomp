@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Objects_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.parts/MakeHash.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
@@ -8,7 +8,6 @@
 #include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Reconstruction/src/MSVC2012.inl"
-#include "au/GameEffects/Objects/ModifierObject.cpp.h"
 #include <algorithm>
 #include <cstdint>
 #include <functional>

@@ -121,11 +121,9 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         units = json.loads((ROOT / "data/xp2/linux-units.json").read_text())
         source_paths = set()
         for name, members in units.items():
-            wrapper_name = name.replace("/", "_")
-            path = work / "units" / wrapper_name
-            path.parent.mkdir(exist_ok=True)
-            update(path, "".join(f'#include "{source_dir / f}"\n' for f in members))
-            obj = "reconstruction/units/" + path.stem + ".o"
+            path = (source_dir / members[0] if len(members) == 1 else
+                    source_dir / "Aspyr/Public/Mac/GameCore/AutoGen" / name)
+            obj = "reconstruction/units/" + name.replace("/", "_")[:-4] + ".o"
             objects.append(quote(obj))
             ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
             source_paths.update("src/" + f for f in members)

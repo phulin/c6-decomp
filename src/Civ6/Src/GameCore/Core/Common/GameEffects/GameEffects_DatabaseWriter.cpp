@@ -1,10 +1,9 @@
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_DatabaseWriter.parts/DatabaseWriter.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_DatabaseWriter.h"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "au/GameEffects/DatabaseWriter.cpp.h"
 
 namespace GameEffects {
 

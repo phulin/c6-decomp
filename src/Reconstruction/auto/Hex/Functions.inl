@@ -1,8 +1,6 @@
 #pragma once
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
-#include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "Reconstruction/inc/Math/Functions.hpp"
 namespace Hex {
 inline HEXVec_i RoundToInt(const HEXVec& input) {

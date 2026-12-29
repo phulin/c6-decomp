@@ -2,7 +2,6 @@
 
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 #include "CivTech/Libs/Types/Types_HashTable.parts/uint64ToIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 
 // Linux XP2 RVA 0x2bfed20
 inline uint32 VertexToIndex::Hash(const GameCore::Trade::Vertex& kVert) {

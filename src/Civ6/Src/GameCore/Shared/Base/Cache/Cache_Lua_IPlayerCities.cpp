@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.parts/Cities.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.inl"
 #include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
@@ -11,8 +11,8 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IPlayerCities.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCities.inl"
 
 namespace GameCore::Cache::Lua {
 

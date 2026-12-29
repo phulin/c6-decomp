@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
-#include "au/GameEffects/ArgumentFunctions.cpp.h"
 
 // The functions a modifier argument can name. Each registers itself on startup.
 namespace {

@@ -27,7 +27,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "au/GameEffects/Requirements/AttackerPlotRequirement.cpp.h"
 
 namespace GameEffects::Requirements {
 

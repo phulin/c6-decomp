@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.parts/NodeDefinition.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.inl"
 
 #include <cassert>
 #include <utility>

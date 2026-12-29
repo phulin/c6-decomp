@@ -1,7 +1,7 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.parts/Handler.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.parts/BoostSupport.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"

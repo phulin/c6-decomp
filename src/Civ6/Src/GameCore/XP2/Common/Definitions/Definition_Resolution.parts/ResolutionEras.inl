@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/src/String/Base.inl"
 
 namespace GameCore::Definition {

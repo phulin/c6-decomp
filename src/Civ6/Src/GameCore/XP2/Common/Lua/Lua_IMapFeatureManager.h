@@ -56,3 +56,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IMapFeatureManager::GetInstanceName() { return "MapFeatureManager"; }
+}

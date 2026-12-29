@@ -20,7 +20,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Core/Common/Game_ComponentAccessor.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Game { class Stats; }

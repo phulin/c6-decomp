@@ -18,7 +18,7 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/Telemetry/src/Telemetry.parts/TagData.inl"
+#include "CivTech/Libs/Telemetry/src/Telemetry.inl"
 namespace GameCore::Analysis {
 inline void Manager::UnsubscribeFromSignals() {
     if (auto* game = Context::Globals::EditGame())

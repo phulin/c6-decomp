@@ -27,7 +27,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"

@@ -45,3 +45,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * ICityManager::GetInstanceName() { return "CityManager"; }
+}

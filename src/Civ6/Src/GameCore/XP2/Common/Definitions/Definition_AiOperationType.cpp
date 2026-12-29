@@ -2,9 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiOperationType.parts/AiOperationType.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/AiOperationType.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiOperationType.parts/AiOperationType.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiOperationType.h"
-#include "au/GameCore/Definition/AiOperationTypeCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiOperationType.parts/AiOperationTypeCollectionBuilder.auto.inl"
 
 // Linux XP2 RVA 0x21143b0
 int32 GameCore::Definition::AiOperationType::GetDatabaseRowId() const noexcept {

@@ -8,8 +8,6 @@ struct hksInstruction;
 struct lua_State;
 
 #include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
-#include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
-#include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
 
 namespace hks {
 

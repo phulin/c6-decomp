@@ -1,6 +1,6 @@
 #include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.inl"
 #include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.auto.inl"
@@ -11,7 +11,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.parts/CInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
 #include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
@@ -22,7 +22,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_ICombatManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/ICombatManager.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
 
 namespace GameCore::Lua {
 

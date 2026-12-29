@@ -5,13 +5,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.inl"
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/Repository.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.parts/Stats.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/Treasury.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
@@ -46,7 +46,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameSummary_BaseSharedDataProviders.h"
-#include "au/GameCore/GameSummary/GeneralPlayerDataProvider.cpp.h"
 
 #ifdef _MSC_VER
 #include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"

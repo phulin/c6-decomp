@@ -7,8 +7,6 @@ namespace GameCore::Map::Plot { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h"
 
 namespace GameCore::WorldBuilder::Terrain {
 

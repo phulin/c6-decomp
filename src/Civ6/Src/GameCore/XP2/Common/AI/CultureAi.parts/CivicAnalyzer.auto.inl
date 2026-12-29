@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 inline void GameCore::AI::CivicAnalyzer::ResetTurn() {
     this->m_isUpdated = false;
 }

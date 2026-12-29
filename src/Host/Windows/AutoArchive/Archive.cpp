@@ -1,5 +1,5 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.parts/AutoVariableString.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "Reconstruction/inc/FAutoVariableBase.hpp"
 #include "Reconstruction/inc/FGameSyncInterface.hpp"
 #include "Reconstruction/src/Platform/Logging.hpp"

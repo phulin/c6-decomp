@@ -1,5 +1,5 @@
 #pragma once
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 namespace GameCore::Unit {
 inline int HealthModifiers::GetExtraFriendlyHeal() const {
     return m_iExtraFriendlyHeal;

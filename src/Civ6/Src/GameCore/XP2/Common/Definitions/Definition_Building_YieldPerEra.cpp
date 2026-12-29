@@ -2,8 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldPerEra.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Building_YieldPerEra.cpp.h"
-#include "au/GameCore/Definition/Building_YieldPerEraCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldPerEra.parts/Building_YieldPerEraCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

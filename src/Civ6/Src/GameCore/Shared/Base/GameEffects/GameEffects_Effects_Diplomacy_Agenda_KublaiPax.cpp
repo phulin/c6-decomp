@@ -10,7 +10,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
-#include "au/GameEffects/Effects/DiplomacyAgendaKublaiPax.cpp.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
 
 // Linux XP2 RVA 0x2362d70
 bool GameEffects::Effects::DiplomacyAgendaKublaiPax::SupportsRemove() const {
@@ -97,8 +97,8 @@ void DiplomacyAgendaKublaiPax::PushTextArguments(LocalizedString& str, int modif
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaKublaiPax>> autoregDiplomacyAgendaKublaiPax;
 }

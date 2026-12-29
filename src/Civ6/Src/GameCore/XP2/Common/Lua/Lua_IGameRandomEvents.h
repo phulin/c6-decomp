@@ -32,3 +32,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IGameRandomEvents::GetInstanceName() { return "GameRandomEvents"; }
+}

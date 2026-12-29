@@ -6,7 +6,6 @@ namespace GameCore::Message { class Handle; }
 namespace GameCore::Unit { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Game::History::OnGreatPersonCreated {
 

@@ -1,8 +1,7 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Duration.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/GameSpeed_Duration.cpp.h"
-#include "au/GameCore/Definition/GameSpeed_DurationCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Duration.inl"
 
 namespace GameCore::Definition {
 

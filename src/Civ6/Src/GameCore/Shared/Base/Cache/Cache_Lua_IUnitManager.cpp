@@ -1,8 +1,18 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
-#include "au/GameCore/Cache/Unit/MovementNodeArray.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.parts/MovementNode.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/ResultNode.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.parts/MovementNodeArray.auto.inl"
 #include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/ResultNode.auto.inl"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
 #include "CivTech/Libs/Lua/Lua_Types.h"
@@ -28,15 +38,21 @@
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.parts/IUnit.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.inl"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.parts/StaticVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IUnitManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.inl"
+#include "Reconstruction/src/String/Base.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -320,7 +336,7 @@ int32 IUnitManager::lGetUnit(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.inl"
 
 namespace GameCore::Cache::Lua {
 

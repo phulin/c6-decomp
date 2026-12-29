@@ -15,7 +15,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameEffects/Effects/GrantFreeUnitByDomain.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.auto.inl"
 
 // Linux XP2 RVA 0x236b370
 bool GameEffects::Effects::GrantFreeUnitByDomain::SupportsRemove() const {
@@ -72,8 +72,8 @@ bool GrantFreeUnitByDomain::Remove(GameEffects::UnitReference object) { return f
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantFreeUnitByDomain>> autoregGrantFreeUnitByDomain;
 }

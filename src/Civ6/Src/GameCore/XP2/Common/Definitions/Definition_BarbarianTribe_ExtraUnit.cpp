@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_ExtraUnit.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/BarbarianTribe_ExtraUnit.cpp.h"
-#include "au/GameCore/Definition/BarbarianTribe_ExtraUnitCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_ExtraUnit.parts/BarbarianTribe_ExtraUnit.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_ExtraUnit.parts/BarbarianTribe_ExtraUnitCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

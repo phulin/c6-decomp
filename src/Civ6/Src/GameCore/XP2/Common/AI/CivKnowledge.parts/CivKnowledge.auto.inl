@@ -53,7 +53,6 @@ inline const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() co
     return m_tradeKnowledge;
 }
 }
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Reconstruction/src/AutoVariable/ToString.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivArmyKnowledge.inl"
@@ -67,8 +66,6 @@ inline const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() co
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/BarbarianKnowledge.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityKnowledge.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityKnowledgeOwner.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/WarKnowledgeOpponent.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
@@ -98,8 +95,7 @@ inline const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() co
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/ElementArray.inl"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::AI {

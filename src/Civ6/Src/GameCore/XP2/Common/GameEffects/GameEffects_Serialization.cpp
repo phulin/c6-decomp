@@ -1,11 +1,10 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleModifierDefinition.h"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
-#include "au/Serialization/GameEffects/ModifierDefinitionReference.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include <utility>
 #include <vector>
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -33,28 +32,24 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
-#include "au/Serialization/GameEffects/ModifierObjectReference.cpp.h"
 #include <cstdint>
 #include <memory>
-#include "au/Serialization/GameEffects/ArgumentDefinition.cpp.h"
 #include "Reconstruction/src/MSVC2012.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.h"
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
-#include "au/Serialization/GameEffects/ModifierSystem.cpp.h"
 #include <algorithm>
 #include <functional>
 #include <iterator>
 #include "Civ6/Src/GameCore/Shared/Stopwatch.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
-#include "au/Serialization/GameEffects/Instance.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Stopwatch.inl"
 #include <string>
 #include <tuple>
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
-#include "au/Serialization/GameEffects/RequirementSystem.cpp.h"
 
 static unsigned char ModifierDefinition_CurrentVersion = 3;
 

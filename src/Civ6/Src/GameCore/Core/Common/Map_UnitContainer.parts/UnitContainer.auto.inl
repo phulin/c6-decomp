@@ -6,10 +6,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 namespace GameCore::Map {

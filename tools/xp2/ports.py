@@ -161,18 +161,10 @@ def coff_functions(path):
 
 
 def windows_units():
-    import json
     import winunits
     regular = winunits.regular_units()
     units = {k + '.cpp.obj': members for k, members in regular.items()}
     units.update({'_unit_' + k + '.cpp.obj': v for k, v in winunits.large_units().items()})
-    # The compiler driver can split a conflicting member out of a group.
-    splits = json.loads(Path('obj6/hash.json').read_text())
-    for key, members in regular.items():
-        for name in splits[key][1]:
-            path, = [p for p in members if 'S_' + p[:-4].replace('/', '_') == name]
-            units[key + '.cpp.obj'].remove(path)
-            units[name + '.cpp.obj'] = [path]
     return units
 
 

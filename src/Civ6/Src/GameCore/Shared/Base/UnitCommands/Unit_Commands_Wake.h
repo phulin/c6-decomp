@@ -6,7 +6,6 @@ namespace GameCore::Unit::Commands { struct Command; }
 namespace GameCore::Unit { class Instance; }
 
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
 
 namespace GameCore::Unit::Commands {
 

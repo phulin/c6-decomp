@@ -1,7 +1,9 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
-#include "au/GameCore/Messages/BaseMessage.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.inl"
+#include "Reconstruction/auto/Serialization/IStream.inl"
+#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace Platform {
 int snprintf(char * buffer, size_t size, const char * format, ...);

@@ -8,8 +8,6 @@ namespace GameCore::Unit { class GreatPerson; }
 
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Unit_PlotList.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitGreatPerson_Reflection.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"

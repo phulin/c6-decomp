@@ -1,12 +1,31 @@
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Cache::PlayerAi::EventStream { class Entry; }
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::PlayerAi::EventStream {
+
+using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerAi::EventStream::Entry>;
+
+} // namespace GameCore::Cache::PlayerAi::EventStream
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/BlockAllocatorEventStreamNodePolicy.inl"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/KeyedBlockContainer.inl"
-#include "au/GameCore/Cache/PlayerAi/EventStream/Manager.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.inl"
 
 namespace GameCore::Cache::PlayerAi::EventStream {
 

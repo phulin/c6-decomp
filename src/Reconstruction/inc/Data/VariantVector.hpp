@@ -5,8 +5,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/Variant.hpp"
 #include "Reconstruction/inc/Data/VariantContainer.hpp"
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/Variant.hpp"
-#include "Reconstruction/inc/Data/VariantContainer.hpp"
 #include <EASTL/vector.h>
 
 namespace Data {

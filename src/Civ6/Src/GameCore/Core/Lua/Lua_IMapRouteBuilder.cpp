@@ -8,7 +8,8 @@
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapRouteBuilder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/IMapRouteBuilder.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
 
 namespace GameCore::Lua {
 

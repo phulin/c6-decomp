@@ -68,7 +68,6 @@ inline ReligionTypes Religion::GetLastRealReligion() const {
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 inline void GameCore::City::Religion::Uninitialize() {
 }

@@ -1,5 +1,5 @@
 #include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
@@ -10,8 +10,40 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IPlayerCulture.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/Culture.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/CultureBombTrigger.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/FeatureUnlock.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/GreatWorkObjectTourismModifier.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/PolicyFavor.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/TourismIntoFavor.auto.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCulture.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -394,7 +426,7 @@ int32 IPlayerCulture::lGetGreatWorksInCity(lua_State* L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.parts/SlotValuePair.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.inl"
 namespace GameCore::Cache::Lua {
 
 int32 IPlayerCulture::lRequestPolicyChanges(lua_State* L) {

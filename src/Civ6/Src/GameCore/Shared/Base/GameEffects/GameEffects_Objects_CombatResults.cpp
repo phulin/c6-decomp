@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include <sstream>
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "au/GameEffects/Objects/CombatResults.cpp.h"
 
 // Linux XP2 RVA 0x2434eb0
 bool GameEffects::Objects::CombatResults::IsFixedLocation() const {

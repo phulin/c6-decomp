@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
-#include "au/GameCore/Cache/Barbarian/Manager.cpp.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.inl"
 
 namespace GameCore::Cache::Barbarian {
 

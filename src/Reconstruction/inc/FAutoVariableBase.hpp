@@ -5,8 +5,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableTypes.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 
-#include "CivTech/Libs/AutoVariable/FAutoVariableTypes.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include <cstddef>
 #include <cstdint>
 

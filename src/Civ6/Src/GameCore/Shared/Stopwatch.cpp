@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
@@ -8,7 +8,25 @@
 #include "Civ6/Src/GameCore/Shared/Stopwatch.h"
 
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
-#include "au/GameCore/Stopwatch.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.parts/Value.inl"
+#include "Civ6/Src/GameCore/Shared/Stopwatch.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Time.inl"
 
 namespace GameCore {
 

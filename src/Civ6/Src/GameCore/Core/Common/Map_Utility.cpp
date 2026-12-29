@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "au/GameCore/Map/Hexspace/Direction.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Direction.auto.inl"
 
 namespace GameCore::Map::Hexspace {
 

@@ -5,7 +5,6 @@
 namespace GameCore::Interfaces { class IFeatureLayout1; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapFeature.h"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
 #include "CivTech/Libs/Types/Types_GUID.h"

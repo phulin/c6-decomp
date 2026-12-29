@@ -9,8 +9,8 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_PlayerReference.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IPlayerVisibility.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerVisibility.parts/IPlayerVisibility.auto.inl"
 
 namespace GameCore::Cache::Lua {
 

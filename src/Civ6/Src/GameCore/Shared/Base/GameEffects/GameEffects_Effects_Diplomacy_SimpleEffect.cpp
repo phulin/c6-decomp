@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_SimpleEffect.h"
-#include "au/GameEffects/Effects/DiplomacyModifiers.cpp.h"
 #include <iterator>
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -27,7 +26,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "au/GameEffects/Effects/DiplomacySimpleEffect.cpp.h"
 
 // Linux XP2 RVA 0x2368150
 bool GameEffects::Effects::DiplomacySimpleEffect::SupportsRemove() const {
@@ -128,8 +126,8 @@ void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacySimpleEffect>> autoregDiplomacySimpleEffect;
 }

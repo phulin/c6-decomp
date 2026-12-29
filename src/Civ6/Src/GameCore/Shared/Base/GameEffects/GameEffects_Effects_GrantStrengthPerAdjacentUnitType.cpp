@@ -24,7 +24,6 @@
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "au/GameEffects/Effects/GrantStrengthPerAdjacentUnitType.cpp.h"
 
 // Linux XP2 RVA 0x236d3e0
 void GameEffects::Effects::GrantStrengthPerAdjacentUnitType::AttachModifier(int modifierId) {
@@ -132,8 +131,7 @@ void GrantStrengthPerAdjacentUnitType::PushTextArguments(LocalizedString& str, i
 } // namespace GameEffects::Effects
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantStrengthPerAdjacentUnitType>> autoregGrantStrengthPerAdjacentUnitType;
 }

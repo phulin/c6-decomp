@@ -1,5 +1,5 @@
 #include "Host/Windows/PlotProperties.inl"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.parts/PlotPropertiesEntry.auto.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.inl"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
@@ -16,9 +16,9 @@
 #include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/Buffer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.parts/AutoVariableString.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "CivTech/Libs/Platform/Common/Platform_IO.parts/FileData.auto.inl"
+#include "CivTech/Libs/Platform/Common/Platform_IO.inl"
 #include <cassert>
 #include <cstdio>
 #include <cwchar>

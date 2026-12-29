@@ -6,8 +6,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IPlayerTrade.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTrade.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.inl"
 
 namespace GameCore::Cache::Lua {
 

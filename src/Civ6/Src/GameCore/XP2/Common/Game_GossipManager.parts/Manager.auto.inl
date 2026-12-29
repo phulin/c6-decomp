@@ -1,7 +1,7 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.parts/Gossip.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.inl"
 namespace GameCore::Game::Gossip {

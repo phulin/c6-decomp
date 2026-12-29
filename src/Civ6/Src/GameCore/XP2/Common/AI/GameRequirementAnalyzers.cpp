@@ -9,94 +9,354 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "au/GameCore/AI/PlotAdjacentToDistrictRequirement.cpp.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/CollectionIndexData.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+#include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictOnePerCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTravel.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictHolyCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictCapture.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstanceIsPlot.inl"
+#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstancePlotXY.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesWonder.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesWorking.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/FeatureAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RiverAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ImprovementOwner.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/UnitContainer.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "Reconstruction/src/MSVC2012.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include <algorithm>
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "au/GameCore/AI/PlotAdjacentToWonderRequirement.cpp.h"
 #include <functional>
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/EnumerateNeighborhood.inl"
-#include "au/GameCore/AI/PlotAdjacentToResourceRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/ResourceDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVec_i.auto.inl"
 #include <cstring>
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/CityHasDistrictRequirement.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities.parts/CachedValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/CultureTourism.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/GrowthCity.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstanceID.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceYieldAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/UrbanDefenses.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Population.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceLiberator.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplaceBase.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Modifiers.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.inl"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplace.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
+#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.auto.inl"
 #include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
-#include "au/GameCore/AI/CityHasDistrictsRequirement.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "au/GameCore/AI/CityHasGovernorRequirement.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
-#include "au/GameCore/AI/CityHasGoodDistrictRequirement.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "au/GameCore/AI/CityHasReligionRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/InstanceLocation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/CombatTypeMatchesRequirement.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitCombatRange.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitSettlement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMeleeStrength.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitEvangelize.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitPseudoYield.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitProductionTraits.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "au/GameCore/AI/HadFriendlyMeetingRequirement.cpp.h"
-#include "au/GameCore/AI/DistrictMatchesRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/DiplomacyPlayerAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/GrievanceDecay.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/TreasuryAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditReligion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditTreasury.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditEspionage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/BoostSupportAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ErasAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ScoringAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceScratch.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.parts/DiplomacyBlackboard.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "au/GameCore/AI/NearCultureBorderRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivArmyKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetsIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetListAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/ArmyKnowledge.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityTradeInfo.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/Targets.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.auto.inl"
 #include "CivTech/Libs/String/Common/String_Base.h"
-#include "au/GameCore/AI/OpponentPromotionClassRequirement.cpp.h"
-#include "au/GameCore/AI/OpponentUnitTypeRequirement.cpp.h"
-#include "au/GameCore/AI/OpponentUnitDomainRequirement.cpp.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
-#include "au/GameCore/AI/PlotDistrictTagRequirement.cpp.h"
-#include "au/GameCore/AI/PlotDistrictTypeRequirement.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
-#include "au/GameCore/AI/PlotFeatureRequirement.cpp.h"
-#include "au/GameCore/AI/PlotHasImprovement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureRemovalTech.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Feature_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetImprovementDefinitions.hpp"
-#include "au/GameCore/AI/PlotImprovementTagRequirement.cpp.h"
-#include "au/GameCore/AI/PlotImprovementTypeRequirement.cpp.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "au/GameCore/AI/PlotResourceClassRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTerritory.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
 #include "Reconstruction/inc/GameCore/Definitions/GetResourceDefinitions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "au/GameCore/AI/PlotImprovedResourceClassRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/ResourcesAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.parts/Resources.auto.inl"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "au/GameCore/AI/PlotResourceTypeRequirement.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "au/GameCore/AI/PlotTerrainMatchRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "au/GameCore/AI/UnitPromotionClassMatchesRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/EnvironmentalResistance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ConductRaid.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WallAttack.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WMDBlastResistance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/DamageReduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ForceRetreat.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperationEnd.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscape.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscaping.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.inl"
+#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceID.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceType.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceComponentID.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceCoordinates.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/GreatPersonAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BarbarianTribeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BuildCharges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/IgnoreRivers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionInitiation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/PlunderFaith.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionHealCharges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Node.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
 #include "CivTech/Libs/Types/Types_ptr64.h"
-#include "au/String/Functions.cpp.h"
-#include "Reconstruction/src/MSVC2012.inl"
-#include "au/GameCore/AI/GameRequirementAnalysis.cpp.h"
-#include "au/GameCore/AI/AlwaysMetRequirement.cpp.h"
-#include "au/GameCore/AI/IsMetRequirement.cpp.h"
-#include "au/GameCore/AI/IsNotMetRequirement.cpp.h"
-#include "au/GameCore/AI/NeverMetRequirement.cpp.h"
-#include "au/GameCore/AI/SetIsMetRequirement.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.parts/City.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "au/GameCore/AI/AllianceTradeRouteRequirement.cpp.h"
-#include "au/GameCore/AI/CityHasGarrisonRequirement.cpp.h"
-#include "au/GameCore/AI/CityHasPantheonRequirement.cpp.h"
-#include "au/GameCore/AI/DeclaredFriendRequirement.cpp.h"
-#include "au/GameCore/AI/HasDelegationRequirement.cpp.h"
-#include "au/GameCore/AI/OpponentIsBarbarianRequirement.cpp.h"
-#include "au/GameCore/AI/PlotHasDistrict.cpp.h"
-#include "au/GameCore/AI/PlotIsCoastRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/UrbanDefenses.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/CitiesOwner.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityBuild.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityEvaluationJob.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.parts/CityTradeConnection.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
+#include "Reconstruction/auto/Platform/Job.inl"
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
 
 namespace GameCore::AI {
 
@@ -163,13 +423,7 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::clone(DataPt
 
 } // namespace GameCore::AI
 
-#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "au/GameCore/AI/PlotAdjacentToFeatureRequirement.cpp.h"
 
 #include <algorithm>
 
@@ -225,12 +479,6 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToFeatureRequirement::clone(DataPtr
 }
 
 } // namespace GameCore::AI
-
-#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetImprovementDefinitions.hpp"
-#include "au/GameCore/AI/PlotAdjacentToImprovementRequirement.cpp.h"
 
 #include <algorithm>
 
@@ -385,12 +633,15 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToResourceRequirement::clone(DataPt
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/CityHasBuildingRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingProduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingGrantFortification.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 
 namespace GameCore::AI {
 
@@ -571,11 +822,6 @@ bool CityHasGoodDistrictRequirement::MeetsRequirement(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/CityHasPopulationRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20eee50
@@ -625,11 +871,12 @@ bool CityHasReligionRequirement::MeetsRequirement(GameModifierAnalysis& analysis
 } // namespace GameCore::AI
 
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "au/GameCore/AI/CityIsOwnerCapitalContinentRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/AliveIDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerTeams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerLocalPlayer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerMinorIDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
 
 namespace GameCore::AI {
 
@@ -1041,12 +1288,8 @@ bool PlotFeatureRequirement::MeetsRequirement(GameModifierAnalysis& analysis, Da
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
-#include "au/GameCore/AI/PlayerGaveInfluenceRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.inl"
 
 namespace GameCore::AI {
 
@@ -1189,11 +1432,6 @@ GameRequirementAnalysis::DataPtr PlotImprovementTypeRequirement::clone(DataPtr d
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.parts/ArgumentProcessor.inl"
-#include "au/GameCore/AI/PlotAppealBetween.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f0f80
@@ -1304,12 +1542,6 @@ GameRequirementAnalysis::DataPtr PlotImprovedResourceClassRequirement::clone(Dat
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetResourceDefinitions.hpp"
-#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
-#include "au/GameCore/AI/PlotResourceTagRequirement.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1479,12 +1711,6 @@ bool UnitPromotionClassMatchesRequirement::MeetsRequirement(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
-#include "au/GameCore/AI/UnitTagRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f21d0
@@ -1525,12 +1751,6 @@ GameRequirementAnalysis::DataPtr UnitTagRequirement::InitializeData(
 }
 
 } // namespace GameCore::AI
-
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "au/GameCore/AI/UnitTypeRequirement.cpp.h"
 
 #include <algorithm>
 
@@ -1745,8 +1965,6 @@ bool HasDelegationRequirement::MeetsRequirement(GameModifierAnalysis& analysis, 
 
 } // namespace GameCore::AI
 
-#include "au/GameCore/AI/HasDenouncedRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ef550
@@ -1776,8 +1994,6 @@ bool OpponentIsBarbarianRequirement::MeetsRequirement(
 
 } // namespace GameCore::AI
 
-#include "au/GameCore/AI/OpponentIsDistrictRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20efa70
@@ -1793,9 +2009,6 @@ bool OpponentIsDistrictRequirement::MeetsRequirement(GameModifierAnalysis& analy
 
 } // namespace GameCore::AI
 
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "au/GameCore/AI/OpponentIsFortifiedRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20efa90
@@ -1810,9 +2023,6 @@ bool OpponentIsFortifiedRequirement::MeetsRequirement(GameModifierAnalysis& anal
 }
 
 } // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "au/GameCore/AI/PlayerAtPeaceRequirement.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1830,8 +2040,6 @@ bool PlayerAtPeaceRequirement::MeetsRequirement(GameModifierAnalysis& analysis, 
 
 } // namespace GameCore::AI
 
-#include "au/GameCore/AI/PlayerAttackingRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20effe0
@@ -1846,10 +2054,6 @@ bool PlayerAttackingRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr
 }
 
 } // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "au/GameCore/AI/PlayerGaveMostInfluenceRequirement.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1871,8 +2075,6 @@ bool PlayerGaveMostInfluenceRequirement::MeetsRequirement(
 
 } // namespace GameCore::AI
 
-#include "au/GameCore/AI/PlayerHasPantheonRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f09b0
@@ -1891,7 +2093,7 @@ bool PlayerHasPantheonRequirement::MeetsRequirement(
 } // namespace GameCore::AI
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "au/GameCore/AI/PlayerInGoldenAgeRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.inl"
 
 namespace GameCore::AI {
 
@@ -1912,8 +2114,6 @@ bool PlayerInGoldenAgeRequirement::MeetsRequirement(
 
 } // namespace GameCore::AI
 
-#include "au/GameCore/AI/PlayerIsBarbarianRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f0040
@@ -1929,8 +2129,6 @@ bool PlayerIsBarbarianRequirement::MeetsRequirement(
 }
 
 } // namespace GameCore::AI
-
-#include "au/GameCore/AI/PlayerIsMinorCivRequirement.cpp.h"
 
 namespace GameCore::AI {
 
@@ -1948,7 +2146,10 @@ bool PlayerIsMinorCivRequirement::MeetsRequirement(GameModifierAnalysis& analysi
 } // namespace GameCore::AI
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "au/GameCore/AI/PlayerIsReligionFounderRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/ReligionBuildingYieldModifier.auto.inl"
 
 namespace GameCore::AI {
 
@@ -1968,11 +2169,6 @@ bool PlayerIsReligionFounderRequirement::MeetsRequirement(
 }
 
 } // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "au/GameCore/AI/PlotAdjacentToCoastRequirement.cpp.h"
 
 #include <functional>
 
@@ -2002,8 +2198,6 @@ bool PlotAdjacentToCoastRequirement::MeetsRequirement(
 }
 
 } // namespace GameCore::AI
-
-#include "au/GameCore/AI/PlotAdjacentToLakeRequirement.cpp.h"
 
 #include <functional>
 
@@ -2036,12 +2230,16 @@ bool PlotAdjacentToLakeRequirement::MeetsRequirement(
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "au/GameCore/AI/PlotAdjacentToOwnerRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.parts/BehaviorTree.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.parts/BehaviorTree.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/StringTable.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
 
 namespace GameCore::AI {
 
@@ -2074,11 +2272,6 @@ bool PlotAdjacentToOwnerRequirement::MeetsRequirement(
 }
 
 } // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "au/GameCore/AI/PlotAdjacentToRiverRequirement.cpp.h"
 
 namespace GameCore::AI {
 
@@ -2138,8 +2331,6 @@ bool PlotIsCoastRequirement::MeetsRequirement(GameModifierAnalysis& analysis, Da
 
 } // namespace GameCore::AI
 
-#include "au/GameCore/AI/PlotIsHillsRequirement.cpp.h"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f11a0
@@ -2155,11 +2346,9 @@ bool PlotIsHillsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, Da
 
 } // namespace GameCore::AI
 
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "au/GameCore/AI/PlotResourceVisibleRequirement.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/VisibilityUpdates.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
 
 namespace GameCore::AI {
 

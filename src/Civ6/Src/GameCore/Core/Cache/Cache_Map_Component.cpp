@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Component.h"
-#include "au/GameCore/Cache/Map/Component/IInstance.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
 
 namespace GameCore::Cache::Map::Component {
 

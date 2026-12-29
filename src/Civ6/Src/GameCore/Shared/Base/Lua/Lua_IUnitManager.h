@@ -62,3 +62,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IUnitManager::GetInstanceName() { return "UnitManager"; }
+}

@@ -7,11 +7,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
-#include "Reconstruction/inc/Data/VariantContainer.hpp"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-
 namespace Serialization { class IStream; class OStream; }
 
 namespace Data {

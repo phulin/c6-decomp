@@ -12,7 +12,6 @@ namespace GameCore::Game { class IInstance; }
 #include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_ComponentAccessor.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::AI::BehaviorTree {

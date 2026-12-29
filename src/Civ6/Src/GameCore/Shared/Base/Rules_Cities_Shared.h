@@ -8,9 +8,6 @@ namespace GameCore::Map::Plot { class Instance; }
 namespace GameCore { struct PlotCoord; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Rules::Cities::Shared {
 

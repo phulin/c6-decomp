@@ -5,8 +5,6 @@
 namespace GameCore::Quests { class Manager; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_QuestsManager_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_QuestsManager_Reflection.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 

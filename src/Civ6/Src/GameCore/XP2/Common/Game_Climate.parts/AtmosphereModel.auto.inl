@@ -1,6 +1,5 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 namespace GameCore::Game::Climate {
 inline float AtmosphereModel::GetTemperatureChange() const { return ClimateData::GetTemperatureChange(); }
 }

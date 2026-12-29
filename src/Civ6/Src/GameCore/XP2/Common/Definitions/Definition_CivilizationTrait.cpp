@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationTrait.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/CivilizationTrait.cpp.h"
-#include "au/GameCore/Definition/CivilizationTraitCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationTrait.parts/CivilizationTrait.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationTrait.parts/CivilizationTraitCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

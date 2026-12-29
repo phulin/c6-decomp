@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 namespace GameCore::Emergency {
 }
 namespace GameCore::Emergency {

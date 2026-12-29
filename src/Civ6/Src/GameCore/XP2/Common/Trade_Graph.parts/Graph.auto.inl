@@ -16,7 +16,6 @@ inline void Graph::WaitForJobs() {
     m_kJobs.Wait(nullptr, 0);
 }
 }
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 namespace GameCore::Trade {
 inline Edge * Graph::AddEdge(Player::CityID fromCity, Player::CityID toCity) {
     return AddEdge(Vertex(fromCity), Vertex(toCity));

@@ -10,7 +10,6 @@ namespace GameCore::City { class Instance; }
 namespace GameCore::District { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::City {
 

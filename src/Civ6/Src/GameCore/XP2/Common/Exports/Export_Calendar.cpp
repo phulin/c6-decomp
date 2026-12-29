@@ -10,7 +10,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Calendar.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "au/GameCore/Exports/Calendar.cpp.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "Reconstruction/auto/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Calendar.inl"
 
 namespace GameCore::Exports {
 

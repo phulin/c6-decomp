@@ -2,8 +2,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiEvent.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/AiEvent.cpp.h"
-#include "au/GameCore/Definition/AiEventCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiEvent.parts/AiEvent.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiEvent.parts/AiEventCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

@@ -33,3 +33,7 @@ protected:
 };
 
 } // namespace GameCore::Messages
+
+inline bool GameCore::Messages::GenericUnitMessage::GetUnreadiesTurn() const {
+    return true;
+}

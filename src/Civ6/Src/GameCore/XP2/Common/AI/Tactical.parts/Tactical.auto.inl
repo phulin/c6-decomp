@@ -15,7 +15,6 @@ inline void Tactical::EstablishPriorities() {
     m_prioritizedMoves.edit().Update();
 }
 }
-#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 namespace GameCore::AI {
 inline void Tactical::ExecuteMoveToPlot(PlotCoord kLocation, bool bSaveMoves) {

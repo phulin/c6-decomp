@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.parts/ICity.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.inl"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -18,7 +18,8 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICities.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/ICities.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
 
 namespace GameCore::Lua {
 

@@ -20,7 +20,8 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "au/GameEffects/Objects/ProposedCombat.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.inl"
 
 // Linux XP2 RVA 0x23ef760
 bool GameEffects::Objects::ProposedCombat::IsFixedLocation() const {

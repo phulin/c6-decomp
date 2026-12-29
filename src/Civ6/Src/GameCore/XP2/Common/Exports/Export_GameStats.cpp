@@ -1,13 +1,13 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.parts/GameStats.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.inl"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.parts/ICvUnknown.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameStats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
-#include "au/GameCore/Exports/GameStats.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.inl"
 
 namespace GameCore::Exports {
 

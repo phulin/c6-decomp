@@ -8,7 +8,6 @@ namespace GameCore::Player { class WMDs; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::Player {
 

@@ -10,7 +10,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -42,3 +41,22 @@ private:
 };
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c96810
+inline const char * ConvertCapitalToReligion::GetTypeName() const {
+    return "QUEST_CONVERT_CAPITAL_TO_RELIGION";
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+inline ConvertCapitalToReligion::~ConvertCapitalToReligion() {
+    m_OnCityChangesReligionHandle.Unsubscribe();
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
+namespace GameCore::Quests::Logic {
+inline void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+}

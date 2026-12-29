@@ -1,12 +1,15 @@
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.parts/Container.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.inl"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritory.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritories.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Lua/IMapTerritories.cpp.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
 
 namespace GameCore::Lua {
 

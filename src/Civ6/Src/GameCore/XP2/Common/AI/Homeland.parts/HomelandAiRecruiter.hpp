@@ -6,7 +6,6 @@ namespace GameCore::Unit { class Instance; }
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::AI {
 

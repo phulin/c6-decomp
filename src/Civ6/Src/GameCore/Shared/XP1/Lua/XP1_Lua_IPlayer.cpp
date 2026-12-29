@@ -6,8 +6,8 @@
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayer.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
-#include "au/GameCore/Lua/XP1/IPlayer.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.inl"
 
 namespace GameCore::Lua::XP1 {
 

@@ -6,7 +6,6 @@ namespace GameCore::Game::Gossip { class Manager; }
 namespace GameCore { struct PlotCoord; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Game::Gossip::NaturalWonderFound {
 

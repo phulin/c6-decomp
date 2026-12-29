@@ -9,7 +9,6 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
@@ -57,3 +56,23 @@ private:
 };
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c99440
+inline const char * TriggerCivicBoost::GetTypeName() const {
+    return "QUEST_TRIGGER_CIVIC_BOOST";
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+inline TriggerCivicBoost::~TriggerCivicBoost() {
+    m_OnCivicCulturevated.Unsubscribe();
+    m_OnCivicBoosted.Unsubscribe();
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
+namespace GameCore::Quests::Logic {
+inline void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+}

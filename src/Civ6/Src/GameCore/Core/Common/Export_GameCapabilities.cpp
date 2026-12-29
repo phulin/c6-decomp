@@ -5,7 +5,12 @@
 #include "Civ6/Src/GameCore/Core/Common/Export_GameCapabilities.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "au/GameCore/Exports/GameCapabilities.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "Reconstruction/auto/Types/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/Export_GameCapabilities.inl"
 
 namespace GameCore::Exports {
 

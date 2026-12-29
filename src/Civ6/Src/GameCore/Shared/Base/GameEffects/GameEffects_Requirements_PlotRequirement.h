@@ -31,3 +31,9 @@ private:
 };
 
 } // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+inline bool PlotRequirement::IsFixedPlot() {
+    return m_bFixedPlot;
+}
+}

@@ -88,7 +88,7 @@ inline GameCore::Scripting::Manager& Instance::GetScripting() {
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_DatabaseWriter.parts/DatabaseWriter.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_DatabaseWriter.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
@@ -98,10 +98,8 @@ inline GameCore::Scripting::Manager& Instance::GetScripting() {
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/String.hpp"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
 #include "Reconstruction/src/String/Buffer.inl"
-#include "CivTech/Libs/String/Common/String_Palette.parts/PaletteT.inl"
-#include "CivTech/Libs/Types/Types_GUID.h"
+#include "CivTech/Libs/String/Common/String_Palette.inl"
 #include "CivTech/Libs/Types/Types_GUID.h"
 namespace GameCore::Context {
 inline GameCore::Tuner::Manager & Instance::GetTuner() {
@@ -110,8 +108,6 @@ inline GameCore::Tuner::Manager & Instance::GetTuner() {
 }
 inline void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoading = value; }
 inline void GameCore::Context::Instance::RegisterComponents(uint) {}
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 namespace GameCore::Context {
 inline void Instance::StartupGame() {
     m_pkDefinitions.reset(new (Platform::GetMemBlockType(),

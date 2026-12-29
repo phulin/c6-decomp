@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Diplomacy_Shared.h"
-#include "au/GameCore/Rules/Diplomacy/Shared/Instance.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Diplomacy_Shared.inl"
 
 namespace GameCore::Rules::Diplomacy::Shared {
 

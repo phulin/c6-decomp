@@ -3,9 +3,8 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
-#include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
-#include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/hks_debug_map.hpp"
+
+using hks_debug_map = int (*)(const char *, int);
 
 #ifdef _MSC_VER
 #define C6_HKS_EXPORT __declspec(dllexport)

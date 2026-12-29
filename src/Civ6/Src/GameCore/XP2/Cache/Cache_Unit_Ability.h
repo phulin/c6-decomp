@@ -9,7 +9,6 @@ namespace GameCore::Unit { class Instance; }
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitAbility_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::Unit {
 

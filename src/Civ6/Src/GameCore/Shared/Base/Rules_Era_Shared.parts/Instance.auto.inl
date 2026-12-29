@@ -1,3 +1,0 @@
-#pragma once
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"

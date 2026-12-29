@@ -2,8 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TraitModifier.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/TraitModifier.cpp.h"
-#include "au/GameCore/Definition/TraitModifierCollectionBuilder.cpp.h"
 
 // Linux XP2 RVA 0x29156b0
 uint32 GameCore::Definition::TraitModifier::GetModifierIdHash() const {

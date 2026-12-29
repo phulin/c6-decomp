@@ -63,3 +63,8 @@ inline bool Manager::GetDisableAssertsForAutoplay() {
 }
 
 } // namespace GameCore::Game::Autoplay
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+namespace GameCore::Game::Autoplay {
+inline bool Manager::IsActive() { return m_bActive; }
+}

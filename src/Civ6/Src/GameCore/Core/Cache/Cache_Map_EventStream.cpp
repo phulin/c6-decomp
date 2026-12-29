@@ -1,11 +1,45 @@
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Cache::Map::EventStream { class PlotAppealEntry; }
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::Map::EventStream {
+
+using PlotAppealEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotAppealEntry>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream { class PlotPropertiesEntry; }
+
+namespace GameCore::Cache::Map::EventStream {
+
+using PlotPropertiesEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream { class VisibilityEntry; }
+
+namespace GameCore::Cache::Map::EventStream {
+
+using VisibilityEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::VisibilityEntry>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream { class PlotEntry; }
+
+namespace GameCore::Cache::Map::EventStream {
+
+using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotEntry>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
 #include "Reconstruction/inc/Data/VariantContainer.hpp"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
-#include "au/GameCore/Cache/Map/EventStream/PlotPropertiesEntry.cpp.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.inl"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.parts/PlotPropertiesEntry.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
@@ -37,10 +71,17 @@
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/BlockAllocatorEventStreamNodePolicy.inl"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/KeyedBlockContainer.inl"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "au/GameCore/Cache/Map/EventStream/Manager.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 
 namespace GameCore::Cache::Map::EventStream {
 

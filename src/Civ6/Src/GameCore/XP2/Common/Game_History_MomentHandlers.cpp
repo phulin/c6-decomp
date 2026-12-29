@@ -12,50 +12,728 @@
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "au/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ArtifactExtracted.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/BeliefAddedToReligionMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/BuildingConstructedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CityBuiltMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CityChangesReligionMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CityPopulationChangedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CityPowerGeneratedFromResource.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CityTransferredMomentDispatcher.hpp"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.parts/GoodyHut.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.parts/GoodyHutSubType.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/InstancePlayers.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/FeatureAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RiverAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ImprovementOwner.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/TreasuryAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditReligion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditTreasury.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditEspionage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/BoostSupportAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ErasAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ScoringAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceScratch.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
+#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Shared/Random.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate2.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
+#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Pair.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Reconstruction/auto/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.parts/GoodyHut.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.parts/GoodyHutSubType.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.inl"
+#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
+#include "Reconstruction/auto/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
+#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Map::Plot { class Instance; }
+namespace GameCore::Unit { class Instance; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+namespace GameCore::Game::History {
+
+class ArtifactExtracted : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed570
+    virtual ~ArtifactExtracted() = default;
+    // XP2 declaration 0x29e39d0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e3a40
+    virtual void OnSignal(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::GreatWorkTypes eGreatWork);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class BeliefAddedToReligionMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed590
+    virtual ~BeliefAddedToReligionMomentDispatcher() = default;
+    // XP2 declaration 0x29e3b60
+    virtual bool Initialize();
+    // XP2 declaration 0x29e3bd0
+    virtual void OnSignal(GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion, GameCore::BeliefTypes eBelief);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class BuildingConstructedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed5b0
+    virtual ~BuildingConstructedMomentDispatcher() = default;
+    // XP2 declaration 0x29e3ce0
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::City { class Instance; }
+
+namespace GameCore::Game::History {
+
+class CityBuiltMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed5d0
+    virtual ~CityBuiltMomentDispatcher() = default;
+    // XP2 declaration 0x29e3ef0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e3f60
+    virtual void OnSignal(const GameCore::City::Instance * pkCity, bool bCopiedCity);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::City { class Instance; }
+
+namespace GameCore::Game::History {
+
+class CityChangesReligionMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed5f0
+    virtual ~CityChangesReligionMomentDispatcher() = default;
+    // XP2 declaration 0x29e48a0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e4910
+    virtual void OnSignal(const GameCore::City::Instance * pkCity, GameCore::ReligionTypes eOldReligion, GameCore::ReligionTypes eNewReligion);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::City { class Instance; }
+
+namespace GameCore::Game::History {
+
+class CityPopulationChangedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed610
+    virtual ~CityPopulationChangedMomentDispatcher() = default;
+    // XP2 declaration 0x29e4b80
+    virtual bool Initialize();
+    // XP2 declaration 0x29e4bf0
+    virtual void OnSignal(const GameCore::City::Instance * city, int iChange);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::City { class Instance; }
+
+namespace GameCore::Game::History {
+
+class CityPowerGeneratedFromResource : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed630
+    virtual ~CityPowerGeneratedFromResource() = default;
+    // XP2 declaration 0x29e4de0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e4e50
+    virtual void OnSignal(const GameCore::City::Instance * pkCity, GameCore::ResourceTypes eResource);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::City { class Instance; }
+
+namespace GameCore::Game::History {
+
+class CityTransferredMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed650
+    virtual ~CityTransferredMomentDispatcher() = default;
+    // XP2 declaration 0x29e4fa0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e5010
+    virtual void OnSignal(const GameCore::City::Instance * pkCity, GameCore::PlayerTypes eNewOwner, GameCore::CityTransferTypes eTransfer);
+};
+
+} // namespace GameCore::Game::History
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CivicCompletedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CoastalFloodMitigated.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CombatOccurredMomentDispatcher.hpp"
+
+namespace GameCore::Player { class CityID; }
+
+namespace GameCore::Game::History {
+
+class CoastalFloodMitigated : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed690
+    virtual ~CoastalFloodMitigated() = default;
+    // XP2 declaration 0x29e5410
+    virtual bool Initialize();
+    // XP2 declaration 0x29e5480
+    virtual void OnSignal(GameCore::Player::CityID kMitigatingCity, GameCore::CoastalLowlandTypes eCoastalLowland);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class CombatOccurredMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed6b0
+    virtual ~CombatOccurredMomentDispatcher() = default;
+    // XP2 declaration 0x29e5580
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/DiplomaticVPChanged.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/DisloyalCityKeptMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/DistrictConstructedMomentDispatcher.hpp"
+
+namespace GameCore::City { class Instance; }
+
+namespace GameCore::Game::History {
+
+class DisloyalCityKeptMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed6f0
+    virtual ~DisloyalCityKeptMomentDispatcher() = default;
+    // XP2 declaration 0x29e5820
+    virtual bool Initialize();
+    // XP2 declaration 0x29e5890
+    virtual void OnSignal(GameCore::PlayerTypes eNewOwner, const GameCore::City::Instance * pkCity);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class DistrictConstructedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed710
+    virtual ~DistrictConstructedMomentDispatcher() = default;
+    // XP2 declaration 0x29e59a0
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/EmergencyEndedMomentDispatcher.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/GameEraChangedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/GovernmentEnactedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/GovernorAppointedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/GovernorPromotedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/HeroCreated.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/HeroExpired.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ImprovementConstructedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/InquisitionLaunchedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/NationalParkCreatedDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ProjectCompletedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/RandomEventSeaLevelDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ReligionFoundedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ResourceMonopolyGained.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/RiverFloodMitigated.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/RouteChangedDispatched.hpp"
+
+namespace GameCore::Game::History {
+
+class GovernmentEnactedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed770
+    virtual ~GovernmentEnactedMomentDispatcher() = default;
+    // XP2 declaration 0x29e5f90
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Governor { class Instance; }
+
+namespace GameCore::Game::History {
+
+class GovernorAppointedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed7d0
+    virtual ~GovernorAppointedMomentDispatcher() = default;
+    // XP2 declaration 0x29e6340
+    virtual bool Initialize();
+    // XP2 declaration 0x29e63b0
+    virtual void OnSignal(const GameCore::Governor::Instance * guvna);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Governor { class Instance; }
+
+namespace GameCore::Game::History {
+
+class GovernorPromotedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed7b0
+    virtual ~GovernorPromotedMomentDispatcher() = default;
+    // XP2 declaration 0x29e6100
+    virtual bool Initialize();
+    // XP2 declaration 0x29e6170
+    virtual void OnSignal(const GameCore::Governor::Instance * guvna, GameCore::GovernorPromotionTypes ePromotion);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Game::History {
+
+class HeroCreated : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed4d0
+    virtual ~HeroCreated() = default;
+    // XP2 declaration 0x29e34a0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e3510
+    virtual void OnSignal(GameCore::Unit::Instance * pkUnit, GameCore::HeroClassTypes eHeroClass);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Game::History {
+
+class HeroExpired : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed530
+    virtual ~HeroExpired() = default;
+    // XP2 declaration 0x29e3730
+    virtual bool Initialize();
+    // XP2 declaration 0x29e37a0
+    virtual void OnSignal(GameCore::Unit::Instance * pkUnit, GameCore::HeroClassTypes eHeroClass);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class ImprovementConstructedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed7f0
+    virtual ~ImprovementConstructedMomentDispatcher() = default;
+    // XP2 declaration 0x29e6550
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class InquisitionLaunchedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed810
+    virtual ~InquisitionLaunchedMomentDispatcher();
+    // XP2 declaration 0x29e6770
+    virtual bool Initialize();
+    // XP2 declaration 0x29e67e0
+    virtual void OnSignal(GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore { struct PlotCoord; }
+
+namespace GameCore::Game::History {
+
+class NationalParkCreatedDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed830
+    virtual ~NationalParkCreatedDispatcher();
+    // XP2 declaration 0x29e6890
+    virtual bool Initialize();
+    // XP2 declaration 0x29e6900
+    virtual void OnSignal(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class ProjectCompletedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed850
+    virtual ~ProjectCompletedMomentDispatcher() = default;
+    // XP2 declaration 0x29e69a0
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class RandomEventSeaLevelDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed870
+    virtual ~RandomEventSeaLevelDispatcher();
+    // XP2 declaration 0x29e6b80
+    virtual bool Initialize();
+    // XP2 declaration 0x29e6bf0
+    virtual void OnSignal(GameCore::RandomEventTypes eRandomEvent);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class ReligionFoundedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed890
+    virtual ~ReligionFoundedMomentDispatcher();
+    // XP2 declaration 0x29e6cb0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e6d20
+    virtual void OnSignal(GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class ResourceMonopolyGained : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed550
+    virtual ~ResourceMonopolyGained();
+    // XP2 declaration 0x29e3890
+    virtual bool Initialize();
+    // XP2 declaration 0x29e3900
+    virtual void OnSignal(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class RiverFloodMitigated : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed8b0
+    virtual ~RiverFloodMitigated();
+    // XP2 declaration 0x29e6e00
+    virtual bool Initialize();
+    // XP2 declaration 0x29e6e70
+    virtual void OnSignal(GameCore::PlayerTypes eMitigatingPlayer, GameCore::NamedRiverTypes eFloodingRiver, GameCore::RandomEventTypes eRandomEvent);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class RouteChangedDispatched : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed8d0
+    virtual ~RouteChangedDispatched() = default;
+    // XP2 declaration 0x29e6f00
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/TechCompletedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/TradingPostChangedDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/UnitArmyFormedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/UnitCorpsFormedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/UnitCreatedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/UnitPromotedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/UnitTourismBombMomentDispatcher.hpp"
+
+namespace GameCore::City { class Instance; }
+
+namespace GameCore::Game::History {
+
+class TradingPostChangedDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed910
+    virtual ~TradingPostChangedDispatcher();
+    // XP2 declaration 0x29e7240
+    virtual bool Initialize();
+    // XP2 declaration 0x29e72b0
+    virtual void OnSignal(const GameCore::City::Instance & kTradingPostCity, GameCore::PlayerTypes eTradingPostOwner, bool bTradingPostConstructed);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Game::History {
+
+class UnitArmyFormedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed950
+    virtual ~UnitArmyFormedMomentDispatcher();
+    // XP2 declaration 0x29e7740
+    virtual bool Initialize();
+    // XP2 declaration 0x29e77b0
+    virtual void OnSignal(const GameCore::Unit::Instance * unit);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Game::History {
+
+class UnitCorpsFormedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed970
+    virtual ~UnitCorpsFormedMomentDispatcher();
+    // XP2 declaration 0x29e78d0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e7940
+    virtual void OnSignal(const GameCore::Unit::Instance * unit);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::City { class Instance; }
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Game::History {
+
+class UnitCreatedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed990
+    virtual ~UnitCreatedMomentDispatcher();
+    // XP2 declaration 0x29e7a60
+    virtual bool Initialize();
+    // XP2 declaration 0x29e7ad0
+    virtual void OnSignal(const GameCore::Unit::Instance * pkUnit, const GameCore::City::Instance * pkCity);
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+class UnitPromotedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed930
+    virtual ~UnitPromotedMomentDispatcher() = default;
+    // XP2 declaration 0x29e7650
+    virtual bool Initialize();
+};
+
+} // namespace GameCore::Game::History
+
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Game::History {
+
+class UnitTourismBombMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed9b0
+    virtual ~UnitTourismBombMomentDispatcher();
+    // XP2 declaration 0x29e7f90
+    virtual bool Initialize();
+    // XP2 declaration 0x29e8000
+    virtual void OnSignal(const GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation, int iTourism, GameCore::RockBandResultTypes eResult);
+};
+
+} // namespace GameCore::Game::History
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/WorldCongressResolutionBidSuccessful.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/WorldCongressResolutionVoteSuccessful.hpp"
+
+namespace GameCore::Congress { class Manager; }
+namespace GameCore::Congress { class Resolution; }
+
+namespace GameCore::Game::History {
+
+class WorldCongressResolutionVoteSuccessful : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed9f0
+    virtual ~WorldCongressResolutionVoteSuccessful();
+    // XP2 declaration 0x29e82b0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e8320
+    virtual void OnSignal(GameCore::Congress::Manager & kCongress, const GameCore::Congress::Resolution & kResolution);
+};
+
+} // namespace GameCore::Game::History
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "au/GameCore/Game/History/IHistoricMomentDispatcher.cpp.h"
+
+namespace GameCore::Game::History {
+inline InquisitionLaunchedMomentDispatcher::~InquisitionLaunchedMomentDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline ReligionFoundedMomentDispatcher::~ReligionFoundedMomentDispatcher() = default;
+}
+
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.inl"
+namespace GameCore::Game::History {
+inline ResourceMonopolyGained::~ResourceMonopolyGained() = default;
+}
+namespace GameCore::Game::History {
+inline bool ResourceMonopolyGained::Initialize() {
+    if (auto* game = Context::Globals::EditGame()) {
+        Listen(game->GetSignals().OnResourceMonopolyGained,
+               Message::Slot(this, &ResourceMonopolyGained::OnSignal));
+    }
+    return true;
+}
+}
+namespace GameCore::Game::History {
+inline void ResourceMonopolyGained::OnSignal(PlayerTypes ePlayer, ResourceTypes eResource) {
+    if (ePlayer == PlayerTypes::NO_PLAYER || eResource == ResourceTypes::NO_RESOURCE)
+        return;
+
+    MomentTypes moment_type = MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY_IN_WORLD;
+    if (HasMoment(moment_type, PlayerTypes::NO_PLAYER)) {
+        if (HasMoment(moment_type, ePlayer) ||
+            HasMoment(MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY, ePlayer))
+            return;
+        moment_type = MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY;
+    }
+
+    Moment moment(moment_type, ePlayer, PlotCoord());
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_RESOURCE, static_cast<int>(eResource));
+    HandleMoment(moment);
+}
+}
+
+namespace GameCore::Game::History {
+inline RiverFloodMitigated::~RiverFloodMitigated() = default;
+}
+
+namespace GameCore::Game::History {
+inline TechCompletedMomentDispatcher::~TechCompletedMomentDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline TradingPostChangedDispatcher::~TradingPostChangedDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline UnitArmyFormedMomentDispatcher::~UnitArmyFormedMomentDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline UnitCorpsFormedMomentDispatcher::~UnitCorpsFormedMomentDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline UnitCreatedMomentDispatcher::~UnitCreatedMomentDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline UnitTourismBombMomentDispatcher::~UnitTourismBombMomentDispatcher() = default;
+}
+
+namespace GameCore::Game::History {
+inline WorldCongressResolutionBidSuccessful::~WorldCongressResolutionBidSuccessful() = default;
+}
+
+namespace GameCore::Game::History {
+inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSuccessful() = default;
+}
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividual.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnGreatPersonCreated/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
@@ -66,114 +744,410 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "au/GameCore/Game/History/OnGreatPersonCreated/Functions.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/EraReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClassDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClassName.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividualReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividualDistrict.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/EnvironmentalResistance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ConductRaid.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WallAttack.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WMDBlastResistance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/DamageReduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ForceRetreat.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperationEnd.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscape.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscaping.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.inl"
+#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceID.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceType.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceComponentID.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceCoordinates.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/FormationAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/GreatPersonAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BarbarianTribeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BuildCharges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/IgnoreRivers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionInitiation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/PlunderFaith.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionHealCharges.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
+#include "CivTech/Libs/Types/Types_HashTable.parts/ConstHashTableForwardIterator.inl"
+#include "CivTech/Libs/Types/Types_HashTable.parts/HashTable.inl"
+#include "CivTech/Libs/Types/Types_HashTable.parts/HashTableForwardIterator.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.parts/GreatPersonClass.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividual.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Node.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
+#include "Reconstruction/auto/GameCore/Game/History/OnGreatPersonCreated/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnFindNewContinent/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "au/GameCore/Game/History/OnFindNewContinent/Functions.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/AliveIDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerTeams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerLocalPlayer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerMinorIDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
+#include "Reconstruction/auto/GameCore/Game/History/OnFindNewContinent/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnFindWonder/Functions.hpp"
-#include "au/GameCore/Game/History/OnFindWonder/Functions.cpp.h"
+#include "Reconstruction/auto/GameCore/Game/History/OnFindWonder/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnPantheonFounded/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "au/GameCore/Game/History/OnPantheonFounded/Functions.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/ReligionBuildingYieldModifier.auto.inl"
+#include "Reconstruction/auto/GameCore/Game/History/OnPantheonFounded/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "au/GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.inl"
+#include "Reconstruction/auto/GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnPlayerLevyMilitary/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "au/GameCore/Game/History/OnPlayerLevyMilitary/Functions.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.parts/CachedValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/CultureTourism.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/GrowthCity.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstanceID.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceYieldAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/UrbanDefenses.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Population.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstanceIsPlot.inl"
+#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstancePlotXY.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/UnitContainer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/UrbanDefenses.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/CitiesOwner.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Modifiers.inl"
+#include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.inl"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
+#include "Reconstruction/auto/GameCore/Game/History/OnPlayerLevyMilitary/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnPlayersMet/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "au/GameCore/Game/History/OnPlayersMet/Functions.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/DiplomacyPlayerAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/GrievanceDecay.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.inl"
+#include "Reconstruction/src/MSVC2012.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/CasusBelliData.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/Diplomacy.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.parts/DiplomacyBlackboard.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjects.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/CommonData.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MapSettings.auto.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.parts/MetaData.auto.inl"
+#include "Reconstruction/auto/GameCore/Game/History/OnPlayersMet/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.hpp"
-#include "au/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.cpp.h"
+#include "Reconstruction/auto/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnWarDeclared/Functions.hpp"
-#include "au/GameCore/Game/History/OnWarDeclared/Functions.cpp.h"
+#include "Reconstruction/auto/GameCore/Game/History/OnWarDeclared/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnWorldCircumnavigated/Functions.hpp"
-#include "au/GameCore/Game/History/OnWorldCircumnavigated/Functions.cpp.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "au/GameCore/Game/History/ArtifactExtracted.cpp.h"
+#include "Reconstruction/auto/GameCore/Game/History/OnWorldCircumnavigated/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "au/GameCore/Game/History/BeliefAddedToReligionMomentDispatcher.cpp.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/IHistoricMomentDispatcher.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionCondemnFavor.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
 #include "Reconstruction/inc/GameCore/Rules/Buildings/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "au/GameCore/Game/History/BuildingConstructedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.parts/PlayerID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingProduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingGrantFortification.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/CivilizationAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/CivilizationHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/Civilization.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/LeaderCivilizations.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/Civilization.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.parts/Leader.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "au/GameCore/Game/History/CityBuiltMomentDispatcher.cpp.h"
-#include "au/GameCore/Game/History/CityChangesReligionMomentDispatcher.cpp.h"
-#include "au/GameCore/Game/History/CityPopulationChangedMomentDispatcher.cpp.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Volcano.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesWonder.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesWorking.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Eruption.auto.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/IVolcano.auto.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Ice.auto.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/IRiverDataModel.auto.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/RiverDataModel.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "au/GameCore/Game/History/CombatOccurredMomentDispatcher.cpp.h"
-#include "au/GameCore/Game/History/DiplomaticVPChanged.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Member.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/MemberDamage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/ResultsFinalDamage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/AttackType.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/ResultsDamage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Member.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "au/GameCore/Game/History/DistrictConstructedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPlacement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictOnePerCity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTravel.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTypeHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictCapture.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/InstanceLocation.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "au/GameCore/Game/History/EmergencyEndedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAlliance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAllianceText.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.parts/EmergencyAlliance_XP2.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.parts/EmergencyAlliance_XP2Scores.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceState.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.parts/EmergencyReference.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAlliance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.parts/EmergencyAlliance_XP2.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Game/History/GovernmentEnactedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "au/GameCore/Game/History/GovernorPromotedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.parts/Governor.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.parts/GovernorPromotion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.parts/Governor.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.parts/GovernorCannotAssign.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.parts/GovernorPromotion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "au/GameCore/Game/History/GovernorAppointedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "au/GameCore/Game/History/ImprovementConstructedMomentDispatcher.cpp.h"
-#include "au/GameCore/Game/History/InquisitionLaunchedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTerritory.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementHash.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementDefense.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTypeHash.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/ImprovementInitializationParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/ImprovementInitializationParameters.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "au/GameCore/Game/History/ProjectCompletedMomentDispatcher.cpp.h"
-#include "au/GameCore/Game/History/RandomEventSeaLevelDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "au/GameCore/Game/History/TechCompletedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/GameValues.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/PlayerAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/MapAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyCosts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
-#include "au/GameCore/Game/History/UnitPromotedMomentDispatcher.cpp.h"
-#include "au/GameCore/Game/History/UnitArmyFormedMomentDispatcher.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "au/GameCore/Game/History/UnitCreatedMomentDispatcher.cpp.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "au/GameCore/Game/History/UnitTourismBombMomentDispatcher.cpp.h"
+#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/ResourceDistrictValue.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitCombatRange.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitSettlement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitEvangelize.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMaintenance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitPseudoYield.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitProductionTraits.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.parts/Resolution.inl"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "au/GameCore/Game/History/WorldCongressResolutionBidSuccessful.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "au/GameCore/Game/History/HeroCreated.cpp.h"
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
-#include "au/GameCore/Game/History/HeroExpired.cpp.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.auto.inl"
+
+namespace GameCore::Game::History {
+inline void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
+                           GameCore::HeroClassTypes eHeroClass) {
+    if (!pkUnit) return;
+
+    const auto* heroClass =
+        Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
+    if (!heroClass) return;
+
+    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const Player::Stats& stats = player.GetStats();
+    const int numConstructed = stats.GetNumUnitsConstructed(
+        static_cast<UnitTypes>(heroClass->GetUnitReference()->GetCollectionIndex()));
+
+    {
+        MomentTypes momentType;
+        if (numConstructed > 0) {
+            const MomentTypes firstMoment = static_cast<MomentTypes>(0x29e380a0);
+            momentType = HasMoment(firstMoment, player.GetID())
+                             ? static_cast<MomentTypes>(0xf2084e48)
+                             : firstMoment;
+        } else {
+            const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_CREATED_FIRST;
+            momentType = HasMoment(firstMoment, player.GetID())
+                             ? MomentTypes::MOMENT_HERO_CREATED
+                             : firstMoment;
+        }
+
+        Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
+        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
+                            static_cast<int>(eHeroClass));
+        HandleMoment(moment);
+    }
+
+    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) return;
+
+    const MomentTypes firstSeaMoment = static_cast<MomentTypes>(0x1269d6e0);
+    MomentTypes seaMomentType = firstSeaMoment;
+    if (HasMoment(firstSeaMoment, PlayerTypes::NO_PLAYER)) {
+        if (HasMoment(firstSeaMoment, player.GetID())) return;
+
+        seaMomentType = static_cast<MomentTypes>(0x08ac7f62);
+        if (HasMoment(seaMomentType, player.GetID())) return;
+    }
+
+    Moment seaMoment(seaMomentType, player.GetID(), pkUnit->GetLocation());
+    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
+                           static_cast<int>(pkUnit->GetType()));
+    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
+                           static_cast<int>(player.GetEra()));
+    HandleMoment(seaMoment);
+}
+}
+
+namespace GameCore::Game::History {
+inline void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
+                           GameCore::HeroClassTypes eHeroClass) {
+    if (!pkUnit) return;
+
+    if (!Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass)))
+        return;
+
+    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_EXPIRED_FIRST;
+    const MomentTypes momentType =
+        HasMoment(firstMoment, player.GetID()) ? MomentTypes::MOMENT_HERO_EXPIRED : firstMoment;
+
+    Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
+                        static_cast<int>(eHeroClass));
+    HandleMoment(moment);
+}
+}
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "au/GameCore/Game/History/Listen.cpp.h"
-#include "au/GameCore/Game/History/ResourceMonopolyGained.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.parts/Manager.auto.inl"
 
 namespace GameCore::Game::History {
 
@@ -297,7 +1271,7 @@ Message::Handle SubscribeToSignal() {
 
 #include "Reconstruction/inc/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.hpp"
 
-#include "au/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.cpp.h"
+#include "Reconstruction/auto/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.inl"
 
 namespace GameCore::Game::History::OnImprovementDestroyedByUnit {
 
@@ -1091,7 +2065,6 @@ GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameC
 }
 
 #include "Reconstruction/inc/GameCore/Definitions/GetResourceDefinitions.hpp"
-#include "au/GameCore/Game/History/CityPowerGeneratedFromResource.cpp.h"
 
 namespace GameCore::Game::History {
 
@@ -1130,8 +2103,6 @@ void CityPowerGeneratedFromResource::OnSignal(const GameCore::City::Instance* pk
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityPowerGeneratedFromResource> autoregCityPowerGeneratedFromResource;
 }
-
-#include "au/GameCore/Game/History/CityTransferredMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 
@@ -1189,7 +2160,10 @@ GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameC
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
-#include "au/GameCore/Game/History/CivicCompletedMomentDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicCosts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicReferences.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
 
 namespace GameCore::Game::History {
 
@@ -1255,8 +2229,6 @@ void CivicCompletedMomentDispatcher::OnSignal(Player::Instance* player, CivicTyp
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CivicCompletedMomentDispatcher> autoregCivicCompletedMomentDispatcher;
 }
-
-#include "au/GameCore/Game/History/CoastalFloodMitigated.cpp.h"
 
 namespace GameCore::Game::History {
 
@@ -1491,8 +2463,6 @@ namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DiplomaticVPChanged> autoregDiplomaticVPChanged;
 }
 
-#include "au/GameCore/Game/History/DisloyalCityKeptMomentDispatcher.cpp.h"
-
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e5820
@@ -1685,7 +2655,7 @@ GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameC
 }
 
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "au/GameCore/Game/History/GameEraChangedMomentDispatcher.cpp.h"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
 
 namespace GameCore::Game::History {
 
@@ -2121,8 +3091,6 @@ namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::InquisitionLaunchedMomentDispatcher> autoregInquisitionLaunchedMomentDispatcher;
 }
 
-#include "au/GameCore/Game/History/NationalParkCreatedDispatcher.cpp.h"
-
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e6890
@@ -2274,8 +3242,6 @@ namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::RandomEventSeaLevelDispatcher> autoregRandomEventSeaLevelDispatcher;
 }
 
-#include "au/GameCore/Game/History/ReligionFoundedMomentDispatcher.cpp.h"
-
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e6cb0
@@ -2313,8 +3279,6 @@ void ReligionFoundedMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ReligionFoundedMomentDispatcher> autoregReligionFoundedMomentDispatcher;
 }
-
-#include "au/GameCore/Game/History/RiverFloodMitigated.cpp.h"
 
 namespace GameCore::Game::History {
 
@@ -2355,7 +3319,7 @@ GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameC
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.parts/Route.inl"
 #endif
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "au/GameCore/Game/History/RouteChangedDispatched.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
 
 namespace GameCore::Game::History {
 
@@ -2478,7 +3442,7 @@ GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameC
 }
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "au/GameCore/Game/History/TradingPostChangedDispatcher.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.inl"
 
 namespace GameCore::Game::History {
 
@@ -2650,8 +3614,6 @@ void UnitArmyFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* un
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitArmyFormedMomentDispatcher> autoregUnitArmyFormedMomentDispatcher;
 }
-
-#include "au/GameCore/Game/History/UnitCorpsFormedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 
@@ -2906,8 +3868,6 @@ void WorldCongressResolutionBidSuccessful::OnSignal(
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::WorldCongressResolutionBidSuccessful> autoregWorldCongressResolutionBidSuccessful;
 }
-
-#include "au/GameCore/Game/History/WorldCongressResolutionVoteSuccessful.cpp.h"
 
 namespace GameCore::Game::History {
 

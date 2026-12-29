@@ -22,7 +22,16 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlot.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUnit.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "au/GameCore/Exports/ScriptSystemUtility.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICity.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IDistrict.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IPlot.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUnit.parts/IUnit1.auto.inl"
+#include "Reconstruction/auto/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_ScriptSystemUtility.inl"
 
 namespace GameCore::Exports {
 

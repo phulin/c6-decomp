@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 
 // Linux XP2 RVA 0x289a380
 template<class T, class Owner>

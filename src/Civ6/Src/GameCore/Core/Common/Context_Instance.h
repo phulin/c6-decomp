@@ -20,7 +20,6 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Tuner_Manager.h"
 #include "CivTech/Libs/Types/Types_GUID.h"

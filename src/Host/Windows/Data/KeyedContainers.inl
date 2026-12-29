@@ -7,7 +7,6 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 
-
 namespace Data {
 
 // Linux Civ6 VA 0x3961fd0

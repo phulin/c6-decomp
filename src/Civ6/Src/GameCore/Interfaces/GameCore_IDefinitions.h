@@ -223,3 +223,19 @@ public:
 };
 
 } // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+inline ::Types::GUID IDefinitions1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x9157dce6, 0x2688, 0x4137,
+            {0x88, 0x84, 0xc5, 0x24, 0xf5, 0xac, 0xff, 0xdd}};
+    return id;
+}
+}
+
+namespace GameCore::Interfaces {
+inline ::Types::GUID IDefinitions2::GetInterfaceId() {
+    static const ::Types::GUID id = {0x53a1c1f0, 0x4f86, 0x4b0d,
+            {0xa6, 0xd6, 0x9d, 0xff, 0xba, 0x0a, 0xf3, 0x22}};
+    return id;
+}
+}

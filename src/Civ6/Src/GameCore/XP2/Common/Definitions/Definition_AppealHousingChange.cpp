@@ -1,8 +1,8 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AppealHousingChange.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/AppealHousingChange.cpp.h"
-#include "au/GameCore/Definition/AppealHousingChangeCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AppealHousingChange.parts/AppealHousingChange.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AppealHousingChange.parts/AppealHousingChangeCollectionBuilder.auto.inl"
 
 namespace GameCore::Definition {
 

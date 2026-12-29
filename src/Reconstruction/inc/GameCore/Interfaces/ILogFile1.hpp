@@ -4,8 +4,6 @@
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-
 namespace GameCore::Interfaces {
 
 // Civ6 LogFile vtable 0x53a5ed0. XP2 calls Message at +0x10 (0x2c6993a)

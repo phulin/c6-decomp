@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 inline void GameCore::AI::Control::Instance::MarkForDestroy() {
     this->m_destroy = true;
 }

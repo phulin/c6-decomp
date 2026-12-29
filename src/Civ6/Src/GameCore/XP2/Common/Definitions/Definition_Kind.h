@@ -60,3 +60,39 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::Kind::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Kind::SetHash(int32 hash) {
+    this->m_Hash = hash;
+}
+inline void GameCore::Definition::Kind::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void Kind::SetKind(const char * kind) {
+    if (kind) {
+        m_Kind = kind;
+    } else {
+        m_Kind.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Kind::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+}
+
+namespace GameCore::Definition {
+inline const char * KindCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Kinds";
+}
+}
+namespace GameCore::Definition {
+inline const char * KindCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Hash, Kind FROM Kinds ORDER BY rowid";
+}
+}

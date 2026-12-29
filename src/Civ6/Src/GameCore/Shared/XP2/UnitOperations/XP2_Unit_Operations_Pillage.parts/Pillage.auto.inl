@@ -18,7 +18,6 @@
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/src/Localization/Functions.hpp"

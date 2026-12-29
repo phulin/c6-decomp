@@ -5,7 +5,7 @@
 #include "CivTech/Libs/Types/Types_HashTable.parts/HashTableView.inl"
 #include "CivTech/Libs/Types/Types_HashTable.parts/Functions.inl"
 #include "CivTech/Libs/Types/Types_HashTable.parts/NullSelector.inl"
-#include "CivTech/Libs/Platform/Windows/Platform_Math.parts/Math.inl"
+#include "CivTech/Libs/Platform/Windows/Platform_Math.h"
 
 #include <utility>
 

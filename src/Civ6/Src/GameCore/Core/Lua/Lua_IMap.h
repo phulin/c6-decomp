@@ -84,3 +84,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IMap::GetInstanceName() { return "Map"; }
+}

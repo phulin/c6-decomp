@@ -2,7 +2,7 @@
 
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "CivTech/Libs/Lua/Lua_Types.parts/Value.inl"
-#include "CivTech/Libs/Lua/Lua_Common.parts/Push.inl"
+#include "CivTech/Libs/Lua/Lua_Common.inl"
 
 namespace Lua {
 

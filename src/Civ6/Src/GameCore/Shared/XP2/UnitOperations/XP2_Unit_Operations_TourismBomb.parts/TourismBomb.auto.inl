@@ -18,7 +18,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"

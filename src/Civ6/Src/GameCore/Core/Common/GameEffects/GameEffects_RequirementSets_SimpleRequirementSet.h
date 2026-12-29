@@ -9,11 +9,6 @@ namespace GameEffects { struct RequirementSetParameters; }
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
 namespace GameEffects::RequirementSets {
 
@@ -91,3 +86,13 @@ protected:
 };
 
 } // namespace GameEffects::RequirementSets
+
+namespace GameEffects::RequirementSets {
+inline void SimpleRequirementSet::SetState(RequirementState state, bool bDispatchIfChanged) {
+    const auto old = std::exchange(m_State, state);
+    if (old != m_State && bDispatchIfChanged) {
+        const auto keep_alive = shared_from_this();
+        m_OnStateChanged.Dispatch(this, old, m_State);
+    }
+}
+}

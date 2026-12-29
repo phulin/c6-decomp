@@ -26,3 +26,7 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+inline const char * IMapAreaBuilder::GetInstanceName() { return "AreaBuilder"; }
+}

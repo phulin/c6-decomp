@@ -1,7 +1,11 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Tree.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "au/GameCore/Player/TreeManagement.cpp.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Tree.inl"
 
 namespace GameCore::Player {
 

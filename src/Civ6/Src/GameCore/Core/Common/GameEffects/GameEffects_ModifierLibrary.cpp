@@ -1,5 +1,5 @@
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.parts/FactoryRepository.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
@@ -9,7 +9,6 @@
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "au/GameEffects/ModifierLibrary.cpp.h"
 #include <algorithm>
 #include <memory>
 

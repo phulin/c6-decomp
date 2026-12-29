@@ -1,6 +1,11 @@
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.h"
-#include "au/GameCore/Cache/Quests/Manager.cpp.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "Reconstruction/src/String/Base.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.inl"
 
 namespace GameCore::Cache::Quests {
 
