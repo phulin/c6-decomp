@@ -878,12 +878,11 @@ bool Instance::IsAdjacent(const GameCore::Map::Plot::Instance* pPlot) const {
 
 // Linux XP2 RVA 0x2bc9990
 bool Instance::IsAdjacentToLand() const {
-    for (int iI = 0; 6 > iI; ++iI) {
-        const auto* pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
+    const auto* pkMap = Context::Globals::GetMap();
+    for (int iI = 0; iI < 6; ++iI) {
+        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
             m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
-        if (pAdjacentPlot) {
-            if (!pAdjacentPlot->IsWater()) return true;
-        }
+        if (pAdjacentPlot && !pAdjacentPlot->IsWater()) return true;
     }
     return false;
 }
@@ -891,10 +890,10 @@ bool Instance::IsAdjacentToLand() const {
 // Linux XP2 RVA 0x2bc9a70
 bool Instance::IsAdjacentToShallowWater() const {
     const auto* pkMap = Context::Globals::GetMap();
-    for (int iI = 0; iI <= 5; ++iI) {
-        if (pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI)) && pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI))->IsShallowWater()) return true;
+    for (int iI = 0; iI < 6; ++iI) {
+        const auto* plot = pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
+        if (plot && plot->IsShallowWater()) return true;
     }
     return false;
 }
@@ -1008,8 +1007,9 @@ bool Instance::IsAdjacentPlayer(GameCore::PlayerTypes ePlayer, bool bLandOnly) c
 
 // Linux XP2 RVA 0x2bca4a0
 bool Instance::IsAdjacentNotOwnedByPlayer(GameCore::PlayerTypes ePlayer) const {
+    const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
-        const auto* pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
+        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
             m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && pAdjacentPlot->GetOwner() != ePlayer) return true;
     }
@@ -1041,9 +1041,9 @@ int Instance::GetCountImprovementsAdjacent(GameCore::ImprovementTypes eImproveme
     int iReturnValue = 0;
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
-        if (pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI)) && pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI))->GetImprovementType() == eImprovement) ++iReturnValue;
+        const auto* plot = pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
+        if (plot && plot->GetImprovementType() == eImprovement) ++iReturnValue;
     }
     return iReturnValue;
 }
