@@ -1052,7 +1052,9 @@ inline int GameCore::Unit::CombatModifiers::GetPostCombatHeal() const { return m
 inline void GameCore::Unit::CombatModifiers::ChangePostCombatHeal(int value) { this->m_iPostCombatHeal += value; }
 inline void GameCore::Unit::CombatModifiers::SetNoReductionForDamage(bool value) { this->m_bNoReductionForDamage = value; }
 inline void GameCore::Unit::CombatModifiers::ChangeStrengthReductionForDamageModifier(int iDelta) {
-    m_iStrengthReductionForDamageModifier = std::clamp(m_iStrengthReductionForDamageModifier + iDelta, 0, 100);
+    m_iStrengthReductionForDamageModifier += iDelta;
+    const int value = m_iStrengthReductionForDamageModifier;
+    m_iStrengthReductionForDamageModifier = value < 0 ? 0 : (100 < value ? 100 : value);
 }
 inline void GameCore::Unit::CombatModifiers::SetForceRetreat(bool value) { this->m_bCanForceRetreat = value; }
 inline bool GameCore::Unit::CombatModifiers::CanCaptureCombatUnits() const { return m_bCaptureCombatUnits; }

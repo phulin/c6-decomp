@@ -86,19 +86,15 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d50b0
 bool AdjustPlayerSkipFreeCityStepModifier::Apply(GameEffects::PlayerReference object) {
-    const bool skip = m_Skip;
-    auto& identity = object->EditCulturalIdentity();
-    if (skip) identity.ChangeGetSkipFreeCityStep(1);
-    else identity.ChangeGetSkipFreeCityStep(-1);
+    if (m_Skip) object->EditCulturalIdentity().ChangeGetSkipFreeCityStep(1);
+    else object->EditCulturalIdentity().ChangeGetSkipFreeCityStep(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d50e0
 bool AdjustPlayerSkipFreeCityStepModifier::Remove(GameEffects::PlayerReference object) {
-    const bool skip = m_Skip;
-    auto& identity = object->EditCulturalIdentity();
-    if (skip) identity.ChangeGetSkipFreeCityStep(-1);
-    else identity.ChangeGetSkipFreeCityStep(1);
+    if (m_Skip) object->EditCulturalIdentity().ChangeGetSkipFreeCityStep(-1);
+    else object->EditCulturalIdentity().ChangeGetSkipFreeCityStep(1);
     return true;
 }
 

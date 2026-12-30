@@ -37,19 +37,21 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d7670
 bool AdjustUnitAdvancedCoastalRaid::Apply(GameEffects::UnitReference object) {
-    const bool useAdvancedCoastalRaid = m_UseAdvancedCoastalRaid;
-    auto& modifiers = object->EditCombatModifiers();
-    if (useAdvancedCoastalRaid) modifiers.ChangeAdvancedCoastalRaid(1);
-    else modifiers.ChangeAdvancedCoastalRaid(-1);
+    if (m_UseAdvancedCoastalRaid == true) {
+        object->EditCombatModifiers().ChangeAdvancedCoastalRaid(1);
+        return true;
+    }
+    object->EditCombatModifiers().ChangeAdvancedCoastalRaid(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d76a0
 bool AdjustUnitAdvancedCoastalRaid::Remove(GameEffects::UnitReference object) {
-    const bool useAdvancedCoastalRaid = m_UseAdvancedCoastalRaid;
-    auto& modifiers = object->EditCombatModifiers();
-    if (useAdvancedCoastalRaid) modifiers.ChangeAdvancedCoastalRaid(-1);
-    else modifiers.ChangeAdvancedCoastalRaid(1);
+    if (m_UseAdvancedCoastalRaid == true) {
+        object->EditCombatModifiers().ChangeAdvancedCoastalRaid(-1);
+        return true;
+    }
+    object->EditCombatModifiers().ChangeAdvancedCoastalRaid(1);
     return true;
 }
 

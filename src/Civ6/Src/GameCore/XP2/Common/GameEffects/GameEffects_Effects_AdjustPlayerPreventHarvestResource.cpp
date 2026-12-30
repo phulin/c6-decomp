@@ -90,19 +90,15 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d41c0
 bool AdjustPlayerPreventHarvestResource::Apply(GameEffects::PlayerReference object) {
-    const bool enable = m_bEnable;
-    auto& resources = object->EditResources();
-    if (enable) resources.ChangePreventHarvestResource(1);
-    else resources.ChangePreventHarvestResource(-1);
+    if (m_bEnable == true) object->EditResources().ChangePreventHarvestResource(1);
+    else object->EditResources().ChangePreventHarvestResource(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d41f0
 bool AdjustPlayerPreventHarvestResource::Remove(GameEffects::PlayerReference object) {
-    const bool enable = m_bEnable;
-    auto& resources = object->EditResources();
-    if (enable) resources.ChangePreventHarvestResource(-1);
-    else resources.ChangePreventHarvestResource(1);
+    if (m_bEnable == true) object->EditResources().ChangePreventHarvestResource(-1);
+    else object->EditResources().ChangePreventHarvestResource(1);
     return true;
 }
 

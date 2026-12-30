@@ -47,19 +47,21 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23448b0
 bool AdjustAddAmenityPerAdjacentLuxury::Apply(GameEffects::CityReference object) {
-    const bool addAmenity = m_AddAmenity;
-    auto& growth = object->EditGrowth();
-    if (addAmenity) growth.ChangeAddAmenityPerAdjacentLuxury(1);
-    else growth.ChangeAddAmenityPerAdjacentLuxury(-1);
+    if (m_AddAmenity) {
+        object->EditGrowth().ChangeAddAmenityPerAdjacentLuxury(1);
+        return true;
+    }
+    object->EditGrowth().ChangeAddAmenityPerAdjacentLuxury(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23448e0
 bool AdjustAddAmenityPerAdjacentLuxury::Remove(GameEffects::CityReference object) {
-    const bool addAmenity = m_AddAmenity;
-    auto& growth = object->EditGrowth();
-    if (addAmenity) growth.ChangeAddAmenityPerAdjacentLuxury(-1);
-    else growth.ChangeAddAmenityPerAdjacentLuxury(1);
+    if (m_AddAmenity) {
+        object->EditGrowth().ChangeAddAmenityPerAdjacentLuxury(-1);
+        return true;
+    }
+    object->EditGrowth().ChangeAddAmenityPerAdjacentLuxury(1);
     return true;
 }
 
