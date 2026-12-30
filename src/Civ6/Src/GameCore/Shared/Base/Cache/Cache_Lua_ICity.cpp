@@ -345,13 +345,15 @@ int32 ICity::lGetBuildingPotentialYield(lua_State* L) {
 
 // Linux XP2 RVA 0x2771c10
 int32 ICity::lGetAmenityAdvice(lua_State* L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetAmenityAdvice().c_str());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetAmenityAdvice().c_str());
     return 1;
 }
 
 // Linux XP2 RVA 0x2771c80
 int32 ICity::lGetHousingAdvice(lua_State* L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetHousingAdvice().c_str());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetHousingAdvice().c_str());
     return 1;
 }
 

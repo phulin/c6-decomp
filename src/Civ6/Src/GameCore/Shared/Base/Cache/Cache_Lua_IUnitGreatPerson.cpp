@@ -63,13 +63,15 @@ void IUnitGreatPerson::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x27b0c90
 int32 IUnitGreatPerson::lGetPassiveNameText(lua_State* L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetPassiveNameText().c_str());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetPassiveNameText().c_str());
     return 1;
 }
 
 // Linux XP2 RVA 0x27b0cf0
 int32 IUnitGreatPerson::lGetPassiveEffectText(lua_State* L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetPassiveEffectText().c_str());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetPassiveEffectText().c_str());
     return 1;
 }
 

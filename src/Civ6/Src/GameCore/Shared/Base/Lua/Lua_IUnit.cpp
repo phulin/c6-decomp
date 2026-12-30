@@ -579,13 +579,15 @@ int32 IUnit::lGetMovesRemaining(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce24f0
 int32 IUnit::lGetMovementMovesRemaining(lua_State* L) {
-    lua_pushnumber(L, GetInstance(L, 1, true)->GetMovementMovesRemaining().AsFloat());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushnumber(L, instance->GetMovementMovesRemaining().AsFloat());
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce2540
 int32 IUnit::lGetFormationMovesRemaining(lua_State* L) {
-    lua_pushnumber(L, GetInstance(L, 1, true)->GetFormationMovesRemaining().AsFloat());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushnumber(L, instance->GetFormationMovesRemaining().AsFloat());
     return 1;
 }
 

@@ -280,13 +280,15 @@ int32 IUnit::lGetProperties(lua_State* L) {
 
 // Linux XP2 RVA 0x27adc60
 int32 IUnit::lGetLootName(lua_State* L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetLootName().toUTF8());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetLootName().toUTF8());
     return 1;
 }
 
 // Linux XP2 RVA 0x27adcd0
 int32 IUnit::lGetPursuingSpyName(lua_State* L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetPursuingSpyName().toUTF8());
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetPursuingSpyName().toUTF8());
     return 1;
 }
 

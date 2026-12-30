@@ -63,7 +63,8 @@ int32 IPlayerReligion::lCanAfford(lua_State * L) {
 
 // Linux XP2 RVA 0x27a6960
 int32 IPlayerReligion::lGetHolyCityID(lua_State * L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetHolyCityID());
+    auto* instance = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, instance->GetHolyCityID());
     return 1;
 }
 

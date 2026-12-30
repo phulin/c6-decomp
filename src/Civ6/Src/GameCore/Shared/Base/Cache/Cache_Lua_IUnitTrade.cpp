@@ -32,13 +32,15 @@ void IUnitTrade::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x27b49f0
 int32 IUnitTrade::lGetLastOriginTradeCityComponentID(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLastOriginTradeCityComponentID());
+    auto* instance = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, instance->GetLastOriginTradeCityComponentID());
     return 1;
 }
 
 // Linux XP2 RVA 0x27b4a30
 int32 IUnitTrade::lGetLastDestinationTradeCityComponentID(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLastDestinationTradeCityComponentID());
+    auto* instance = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, instance->GetLastDestinationTradeCityComponentID());
     return 1;
 }
 

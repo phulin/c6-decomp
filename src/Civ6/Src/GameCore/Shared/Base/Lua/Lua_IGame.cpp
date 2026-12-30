@@ -254,7 +254,7 @@ int32 IGame::lSetWinningTeam(lua_State* L) {
 int32 IGame::lGetProperty(lua_State* L) {
     const auto& properties = GetInstance(L, 1)->GetDynamicProperties();
     const int top = lua_gettop(L);
-    if (top >= 1) return Utility::GetProperty(L, top == 1 ? 1 : 2, properties);
+    if (top >= 1) return Utility::GetProperty(L, top > 1 ? 2 : 1, properties);
     return 0;
 }
 
@@ -264,7 +264,7 @@ int32 IGame::lSetProperty(lua_State* L) {
     const int top = lua_gettop(L);
     if (top < 2) return 0;
     uint key;
-    const auto result = Utility::SetProperty(L, top == 2 ? 1 : 2, properties, &key);
+    const auto result = Utility::SetProperty(L, top > 2 ? 2 : 1, properties, &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
         Reporting::Event::Send(0x4082a91eu, int(key));
     return 0;

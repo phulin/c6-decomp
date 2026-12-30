@@ -57,31 +57,36 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x2cdc820
 int32 IPlayerStats::lGetNumCitiesFollowingReligion(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumCitiesFollowingReligion(true));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetNumCitiesFollowingReligion(true));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdc860
 int32 IPlayerStats::lGetNumFollowers(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumFollowers(true, false));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetNumFollowers(true, false));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdc8a0
 int32 IPlayerStats::lGetNumForeignCitiesFollowingReligion(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumForeignCitiesFollowingReligion(true));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetNumForeignCitiesFollowingReligion(true));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdc8e0
 int32 IPlayerStats::lGetNumForeignFollowers(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumForeignFollowers(true));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetNumForeignFollowers(true));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdc970
 int32 IPlayerStats::lGetNumCitiesFollowingReligionWithWonder(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumCitiesFollowingReligionWithWonder(true));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetNumCitiesFollowingReligionWithWonder(true));
     return 1;
 }
 
