@@ -125,11 +125,11 @@ OStream& operator<<(OStream& stream, const GameCore::Congress::Resolution& value
 IStream& operator>>(IStream& stream, GameCore::Congress::Resolution& value) {
     int iVersion;
     stream >> iVersion;
-    if (iVersion <= 3) {
+    if (iVersion < 4) {
         int dummy;
         stream >> dummy;
     }
-    if (iVersion <= 2) {
+    if (iVersion < 3) {
         ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> dummyVar;
         stream >> dummyVar;
     }
@@ -138,7 +138,7 @@ IStream& operator>>(IStream& stream, GameCore::Congress::Resolution& value) {
     stream >> value.eResolution;
     unsigned targetHash;
     ReadVersioned(stream, targetHash, iVersion, 7, ~0u);
-    if ((iVersion & ~1) == 2) {
+    if (iVersion >= 2 && iVersion < 4) {
         int dummy;
         stream >> dummy;
     }

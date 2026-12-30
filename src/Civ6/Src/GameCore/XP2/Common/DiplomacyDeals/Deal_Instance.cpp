@@ -74,7 +74,7 @@ OStream& operator<<(OStream& stream, const GameCore::Diplomacy::Deal::Instance& 
 IStream& operator>>(IStream& stream, GameCore::Diplomacy::Deal::Instance& value) {
     int version;
     stream >> version;
-    if ((version & ~1) == 2) {
+    if (version >= 2 && version < 4) {
         unsigned int ignored;
         stream >> ignored;
     }

@@ -346,7 +346,7 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Climate::Storm& value
 IStream& operator>>(IStream& stream, GameCore::Game::Climate::Storm& value) {
     int version;
     stream >> version;
-    if (version >= 16) stream >> value.m_eStormType;
+    if (version > 15) stream >> value.m_eStormType;
     else EnumFromStream(stream, value.m_eStormType);
     EnumFromStream(stream, value.m_eSeverity);
     stream >> value.m_bActive;
@@ -379,7 +379,7 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Climate::Drought& val
 IStream& operator>>(IStream& stream, GameCore::Game::Climate::Drought& value) {
     int version;
     stream >> version;
-    if (version >= 16) stream >> value.m_eDroughtType;
+    if (version > 15) stream >> value.m_eDroughtType;
     else EnumFromStream(stream, value.m_eDroughtType);
     EnumFromStream(stream, value.m_eSeverity);
     stream >> value.m_bActive;
@@ -434,7 +434,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Climate::ResourceConsumed& 
     int version;
     stream >> version;
     EnumFromStream(stream, value.m_ePlayer);
-    if (version >= 16) stream >> value.m_eResource;
+    if (version > 15) stream >> value.m_eResource;
     else EnumFromStream(stream, value.m_eResource);
     if (version >= 23) {
         stream >> value.m_xAmount;

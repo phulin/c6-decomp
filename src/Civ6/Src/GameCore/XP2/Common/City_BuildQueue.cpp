@@ -364,7 +364,7 @@ IStream& operator>>(IStream& stream, GameCore::City::BuildQueue& value) {
     ReadVersioned(stream, value.m_xWonderProductionMultiplier, version, 2, 0);
     stream >> value.m_xRiverDistrictProductionMultiplier;
     stream >> value.m_xRiverWonderProductionMultiplier;
-    if (version > 9) {
+    if (version >= 10) {
         stream >> value.m_xBuildingProductionModifier;
         ReadVersioned(stream, value.m_xBuildingNonWonderProductionModifier, version, 15, 1);
         stream >> value.m_xCityUnitProductionModifier;

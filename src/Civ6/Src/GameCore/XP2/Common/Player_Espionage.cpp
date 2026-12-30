@@ -347,7 +347,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::OffMapSpy& value) {
     stream >> value.m_iNameIndex;
     stream >> value.m_iLevel;
     ReadVersioned(stream, value.m_iExperiencePoints, version, 12, 0);
-    if (version <= 12) {
+    if (version < 13) {
         GameCore::UnitPromotionTypes discarded;
         stream >> discarded;
     }

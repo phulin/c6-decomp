@@ -212,7 +212,7 @@ IStream& operator>>(IStream& stream, GameCore::Emergency::Instance& value) {
     ReadVersioned(stream, value.iEndingTurn, iVersion, 4, value.iStartingTurn);
     stream >> value.bComplete;
     stream >> value.bExpired;
-    if (iVersion <= 4) {
+    if (iVersion < 5) {
         bool randomBool;
         stream >> randomBool;
     }
@@ -230,7 +230,7 @@ IStream& operator>>(IStream& stream, GameCore::Emergency::Instance& value) {
     ReadVersioned(stream, value.m_InviteesLooked, iVersion, 3, value.m_InviteesLooked);
     value.m_sStringData.clear();
     ReadVersioned(stream, value.m_sStringData, iVersion, 6, value.m_sStringData);
-    if (iVersion >= 7 && iVersion <= 8) {
+    if (iVersion > 6 && iVersion < 9) {
         int tempInt;
         ReadVersioned(stream, tempInt, iVersion, 7, 0);
     }

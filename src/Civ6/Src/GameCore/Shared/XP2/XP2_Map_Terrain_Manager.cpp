@@ -124,7 +124,7 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Terrain::CoastalLowlan
 IStream& operator>>(IStream& stream, GameCore::Map::Terrain::CoastalLowland& value) {
     int version;
     stream >> version;
-    if (version >= 7)
+    if (version > 6)
         stream >> value.m_eLowland;
     else
         EnumFromStream(stream, value.m_eLowland);
@@ -187,7 +187,7 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Terrain::Desert& value
 IStream& operator>>(IStream& stream, GameCore::Map::Terrain::Desert& value) {
     int version;
     stream >> version;
-    if (version >= 6)
+    if (version > 5)
         stream >> value.m_eDesert;
     else
         EnumFromStream(stream, value.m_eDesert);
@@ -213,7 +213,7 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Terrain::MountainRange
 IStream& operator>>(IStream& stream, GameCore::Map::Terrain::MountainRange& value) {
     int version;
     stream >> version;
-    if (version >= 6)
+    if (version > 5)
         stream >> value.m_eMountainRange;
     else
         EnumFromStream(stream, value.m_eMountainRange);

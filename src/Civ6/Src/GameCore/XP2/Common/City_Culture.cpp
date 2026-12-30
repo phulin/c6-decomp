@@ -186,7 +186,7 @@ IStream& operator>>(IStream& stream, GameCore::City::Culture& value) {
     stream >> value.m_xCulture;
     stream >> value.m_iPlotsAcquired;
     stream >> value.m_iBorderExpansionModifier;
-    if (version <= 2) {
+    if (version < 3) {
         int legacyValue;
         ReadVersioned(stream, legacyValue, version, 2, 0);
         bool legacyFlag;

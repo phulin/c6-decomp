@@ -68,7 +68,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::History::Moment& value) {
     stream >> value.m_kActionPlot;
     stream >> value.m_eActingPlayerID;
 
-    if (iVersion <= 3) {
+    if (iVersion < 4) {
         stream >> eOldActingPlayerEra;
         stream >> eOldTargetPlayer;
         stream >> eOldTargetPlayerEra;
@@ -96,7 +96,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::History::Moment& value) {
         value.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_TARGET_PLAYER_ERA,
                            static_cast<int>(eOldTargetPlayerEra));
 
-    if (iVersion <= 7) {
+    if (iVersion < 8) {
         const GameCore::Definition::Moment* const pkMomentInfo =
             GameCore::Definitions::GetMomentDefinitions().Find(
                 static_cast<unsigned int>(value.m_eTypeHash));

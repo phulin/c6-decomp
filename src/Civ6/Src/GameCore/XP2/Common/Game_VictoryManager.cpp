@@ -173,7 +173,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::VictoryManager& value) {
     int iVersion;
     stream >> iVersion;
 
-    if (iVersion >= 2) {
+    if (iVersion > 1) {
         int32_t winningTeam = -1;
         stream >> winningTeam;
         value.m_WinningTeam = static_cast<GameCore::TeamTypes>(winningTeam);

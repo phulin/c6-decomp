@@ -345,7 +345,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Quests::Manager& writeTo) {
     loadFrom >> writeTo.m_vCurrentQuestData;
     loadFrom >> writeTo.m_vCompletedQuestData;
 
-    if (iVersion >= CurrentVersion) {
+    if (iVersion > 1) {
         for (auto& currentData : writeTo.m_vCurrentQuestData.edit()) {
             if (currentData.m_eType != GameCore::QuestTypes(-1)) {
                 writeTo.m_vpQuestLogic[static_cast<int>(currentData.m_eType)]->ReadParameterData(

@@ -189,7 +189,7 @@ IStream& operator>>(IStream& stream, GameCore::Congress::Discussion& value) {
     int version;
     stream >> version;
     ReadVersioned(stream, value.eTargetItem, version, 1, static_cast<GameCore::PlayerTypes>(-1));
-    if (version <= 2) {
+    if (version < 3) {
         ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> oldDiscussions;
         stream >> oldDiscussions;
     }
@@ -198,7 +198,7 @@ IStream& operator>>(IStream& stream, GameCore::Congress::Discussion& value) {
     ReadVersioned(stream, value.eDiscussionPoint, version, 1, static_cast<GameCore::DiscussionTypes>(-1));
     value.vPossibleDiscussions.clear();
     ReadVersioned(stream, value.vPossibleDiscussions, version, 1, value.vPossibleDiscussions);
-    if ((version | 1) == 5) {
+    if (version == 4 || version == 5) {
         bool passed;
         stream >> passed;
         value.ePassed = passed ? 1 : -1;

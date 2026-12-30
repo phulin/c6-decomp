@@ -118,7 +118,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople& value) {
     stream >> value.m_vPastTimeline;
     ReadIndexHashArray(stream, value.m_vPresentTimeline.edit().begin(),
                        GameCore::Definitions::GetGreatPersonClassDefinitions());
-    if (iVersion <= 3) {
+    if (iVersion < 4) {
         uint uiNumGreatPersonClasses =
             GameCore::Definitions::GetGreatPersonClassDefinitions().GetCount();
         GameCore::Game::GreatPeople::Timeline vUnused;
