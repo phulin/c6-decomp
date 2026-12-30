@@ -248,7 +248,7 @@ inline bool Instance::IsValid(int iX, int iY) const {
 
 // Linux XP2 RVA 0x2c91900
 inline bool Instance::IsValid(uint uiPlotIndex) const {
-    return (m_uiGridHeight * m_uiGridWidth) > uiPlotIndex;
+    return uiPlotIndex < m_uiGridHeight * m_uiGridWidth;
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
