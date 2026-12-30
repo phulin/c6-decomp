@@ -316,10 +316,17 @@ void GeneralPlayerDataProvider::OnWarDeclared(const GameCore::Player::Instance *
     auto& gameSummary = GetGameSummary();
     auto& repository = gameSummary.EditRepository();
     const auto currentGameTurn = GetCurrentGameTurn();
-    if (attacker) {
-        if (IsValidPlayer(attacker->GetID())) repository.AdjustDataSetValue("WarsDeclared", gameSummary.GetPlayerObjectId(attacker->GetID()), currentGameTurn, 1);
+    const int delta = 1;
+    const char* declaredSet = "WarsDeclared";
+    const char* receivedSet = "WarsReceived";
+    if (attacker && IsValidPlayer(attacker->GetID())) {
+        const auto playerObjectId = gameSummary.GetPlayerObjectId(attacker->GetID());
+        repository.AdjustDataSetValue(declaredSet, playerObjectId, currentGameTurn, delta);
     }
-    if (defender && IsValidPlayer(defender->GetID())) repository.AdjustDataSetValue("WarsReceived", gameSummary.GetPlayerObjectId(defender->GetID()), currentGameTurn, 1);
+    if (defender && IsValidPlayer(defender->GetID())) {
+        const auto playerObjectId = gameSummary.GetPlayerObjectId(defender->GetID());
+        repository.AdjustDataSetValue(receivedSet, playerObjectId, currentGameTurn, delta);
+    }
 }
 
 } // namespace GameCore::GameSummary

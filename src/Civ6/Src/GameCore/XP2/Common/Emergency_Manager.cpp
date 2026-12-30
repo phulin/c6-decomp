@@ -1881,8 +1881,8 @@ void Manager::ScoreOnCO2PerTurn(const Definition::EmergencyScoreSourceReference 
 // Linux XP2 RVA 0x2932dd0
 void Manager::ScoreOnBadCO2PerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
     for (auto * pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
-        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID());
-        iDelta -= Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
+        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID()) -
+            Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
         iDelta -= Game::Climate::Manager::Get().GetLastTurnAverageCO2();
         if (iDelta <= 0) continue;
         const auto playerID = pkPlayer->GetID();

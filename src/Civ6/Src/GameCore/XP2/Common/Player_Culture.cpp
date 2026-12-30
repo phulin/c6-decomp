@@ -2747,17 +2747,14 @@ void Culture::Initialize(GameCore::Player::Instance * pPlayer) {
 int Culture::EstimateTurnsTo(GameCore::CivicTypes eCivic) const {
     const auto& kCivicDefs = GameCore::Definitions::GetCivicDefinitions();
     const auto& kGameCulture = GameCore::Game::Culture::Get();
+    if (eCivic == GameCore::CivicTypes(-1) || HasCivic(eCivic)
+        || !kCivicDefs.At(static_cast<unsigned int>(eCivic)) || !kGameCulture.HasCivic(eCivic)) return 0;
     int totalTurns = 0;
-    if (eCivic != GameCore::CivicTypes(-1) && !HasCivic(eCivic)
-        && kCivicDefs.At(static_cast<unsigned int>(eCivic)) && kGameCulture.HasCivic(eCivic)) {
-        for (const auto ePrereqCivic : kGameCulture.GetCivicPrerequisites(eCivic)) {
-            totalTurns += EstimateTurnsTo(ePrereqCivic);
-        }
-        int turnsLeft = GetTurnsLeft(eCivic);
-        if (turnsLeft < 0) turnsLeft = GetCultureCost(eCivic) * 10;
-        totalTurns += turnsLeft;
-    }
-    return totalTurns;
+    for (const auto ePrereqCivic : kGameCulture.GetCivicPrerequisites(eCivic))
+        totalTurns += EstimateTurnsTo(ePrereqCivic);
+    int turnsLeft = GetTurnsLeft(eCivic);
+    if (turnsLeft < 0) turnsLeft = GetCultureCost(eCivic) * 10;
+    return totalTurns + turnsLeft;
 }
 
 // Linux XP2 RVA 0x2a745e0

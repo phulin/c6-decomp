@@ -107,9 +107,12 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
 // Linux XP2 RVA 0x2cd8e80
 int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State* L) {
     auto* instance = GetInstance(L, 1, true);
-    const auto other = lua_isnumber(L, 2) ? PlayerTypes(lua_tointeger(L, 2)) : PlayerTypes::NO_PLAYER;
-    const bool ignore = lua_isboolean(L, 3) && lua_toboolean(L, 3);
-    lua_pushboolean(L, instance->CanMakePeaceWith(other, ignore, nullptr));
+    PlayerTypes other = PlayerTypes::NO_PLAYER;
+    if (lua_isnumber(L, 2)) other = PlayerTypes(lua_tointeger(L, 2));
+    bool ignore = false;
+    if (lua_isboolean(L, 3)) ignore = lua_toboolean(L, 3) != 0;
+    const bool result = instance->CanMakePeaceWith(other, ignore, nullptr);
+    lua_pushboolean(L, result);
     return 1;
 }
 
