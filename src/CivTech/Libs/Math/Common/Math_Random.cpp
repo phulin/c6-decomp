@@ -7,7 +7,7 @@ constexpr std::uint64_t Multiplier = 0x5851f42d4c957f2dULL;
 constexpr std::uint64_t Increment = 3;
 
 std::uint32_t Rotate(std::uint32_t bits, std::uint32_t turn) {
-    const std::uint32_t back = (-turn) & 31;
+    const std::uint32_t back = (~turn + 1) & 31;
     return (bits >> turn) | (bits << back);
 }
 

@@ -88,8 +88,7 @@ bool CityBuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
 
 // Linux XP2 RVA 0x2c7a670
 bool CityBuildQueue::CanProduce(GameCore::HashID eProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, GameCore::City::Operations::ResultsType * pkResults) const {
-    if (!m_pkBuildQueue) return m_pkCacheBuildQueue->CanProduce(eProductionHash, bIsExclusionTest, kLocation, pkResults);
-    return m_pkBuildQueue->CanProduce(eProductionHash, bIsExclusionTest, kLocation, pkResults);
+    return m_pkBuildQueue ? m_pkBuildQueue->CanProduce(eProductionHash, bIsExclusionTest, kLocation, pkResults) : m_pkCacheBuildQueue->CanProduce(eProductionHash, bIsExclusionTest, kLocation, pkResults);
 }
 
 // Linux XP2 RVA 0x2c7a6e0

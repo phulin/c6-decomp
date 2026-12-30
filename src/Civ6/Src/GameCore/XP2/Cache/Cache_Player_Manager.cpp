@@ -191,7 +191,7 @@ void Manager::UpdateLists() {
 
 // Linux XP2 RVA 0x27e3d80
 void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache::Player::Instance * pkInstance) {
-    if (ePlayer == PlayerTypes::NO_PLAYER || !pkInstance) return;
+    if (!pkInstance || ePlayer == PlayerTypes::NO_PLAYER) return;
     const int iIndex = m_aIDToIndex[static_cast<unsigned int>(ePlayer)];
     if (iIndex >= 0) {
         m_aIndexToPlayer[iIndex] = nullptr;

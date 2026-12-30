@@ -1247,7 +1247,7 @@ FixedPoint Instance::GetEspionageCombatBonus(
                 pkCombatUnit->GetCombatModifiers().GetEachDiploVizCombatModifier();
             const int iHigherDiploVizCombatModifier =
                 pkCombatUnit->GetCombatModifiers().GetHigherDiploVizCombatModifier();
-            if ((iEachDiploVizCombatModifier | iHigherDiploVizCombatModifier) != 0) {
+            if (iEachDiploVizCombatModifier != 0 || iHigherDiploVizCombatModifier != 0) {
                 const int iOwnerVisibility = static_cast<int>(
                     Context::Globals::GetPlayer(eOwner).GetDiplomacy().GetVisibilityOn(eOpponent));
                 const int iOpponentVisibility = static_cast<int>(
@@ -1440,7 +1440,7 @@ FixedPoint Instance::GetCityFriendlyCombatBonus(
                 Context::Globals::GetPlayer(pkCity->GetOwner());
             const PlayerTypes eSuzerain = kCityOwner.GetInfluence().GetSuzerain();
             if (pkCity->GetOwner() == pkCombatant->GetOwner() ||
-                kCityOwner.GetDiplomacy().AreTeamsFriendly(pkCombatant->GetOwner()) ||
+                kCityOwner.GetDiplomacy().AreTeamsFriendly(pkCombatant->GetOwner()) == true ||
                 pkCombatant->GetOwner() == eSuzerain) {
                 const int iCityFriendlyCombatBonus =
                     pkCity->GetCombat().GetCityFriendlyCombatBonus();

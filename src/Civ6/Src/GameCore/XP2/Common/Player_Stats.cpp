@@ -971,11 +971,9 @@ int Stats::GetNumUnitsConstructed(UnitTypes eUnit) const {
 // Linux XP2 RVA 0x2b82740
 int Stats::GetNumProjectsAdvanced(ProjectTypes eProject) const {
     const int index = static_cast<int>(eProject);
-    int count = 0;
-    if (index >= 0) {
-        if (index < static_cast<int>(m_aiNumProjectsAdvanced.get().size())) count = m_aiNumProjectsAdvanced.get()[static_cast<uint>(index)];
-    }
-    return count;
+    if (index < 0) return 0;
+    if (index >= static_cast<int>(m_aiNumProjectsAdvanced.get().size())) return 0;
+    return m_aiNumProjectsAdvanced.get()[static_cast<uint>(index)];
 }
 
 // Linux XP2 RVA 0x2b80880
