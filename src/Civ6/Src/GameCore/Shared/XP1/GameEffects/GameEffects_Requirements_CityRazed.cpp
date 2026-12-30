@@ -67,7 +67,7 @@ void CityRazed::OnCityRazed(GameCore::PlayerTypes eOwnerBeforeOccupation,
         const auto subjectPlayerId = subject->GetPlayerId();
         if (subjectPlayerId == city->GetOwner()) {
             if (m_onlyOwnersCity) {
-                if (owner->GetID() != eOwnerBeforeOccupation) return;
+                if (eOwnerBeforeOccupation != owner->GetID()) return;
             }
             Invalidate();
         }

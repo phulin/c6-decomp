@@ -22,7 +22,7 @@ void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes p
     auto* alliance = context->QueryInterface<IAllianceInterface>();
     if (!alliance) return;
     const auto  c6b36 = alliance->GetAlliance(); auto& first = std::get<0>(c6b36); (void)first; auto& second = std::get<1>(c6b36); (void)second; auto& type = std::get<2>(c6b36); (void)type;
-    if (player == first || player == second) Invalidate();
+    if (first == player || second == player) Invalidate();
 }
 
 // Linux XP2 RVA 0x23aff70
