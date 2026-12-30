@@ -1192,67 +1192,71 @@ SPY_GOSSIP(SPY_BREACH_DAM, SPY_DAM_BREACHED)
 SPY_GOSSIP(SPY_RECRUIT_PARTISANS, SPY_RECRUIT_PARTISANS)
 SPY_GOSSIP(SPY_GREAT_WORK_HEIST, SPY_GREAT_WORK_HEIST)
 #undef SPY_GOSSIP
-static bool DescribeAgenda(const AgendaData& data, Localization::String& text, const char* key) {
-    const auto& leaders = Definitions::GetLeaderDefinitions();
-    const auto* first = leaders.Find(static_cast<uint>(data.eAgendaLeader));
-    const auto* second = leaders.Find(static_cast<uint>(data.eOtherLeader));
-    const auto* modifier = Diplomacy::Manager::GetKeyName(data.uiModifierHash);
-    const auto* agenda = Rules::Players::Get().GetAgendaName(modifier);
-    if (!first || !second || !modifier || !agenda) return false;
-    text = Localization::Lookup(key);
-    text << first->GetName() << second->GetName() << agenda;
-    return true;
-}
 
-GOSSIP_DESCRIPTION(AgendaData, AGENDA_KUDOS) {
-    return DescribeAgenda(data, text, "LOC_GOSSIP_AGENDA_KUDOS");
-}
+#define AGENDA_DESCRIPTION(Event) \
+    GOSSIP_DESCRIPTION(AgendaData, Event) { \
+        const auto& leaders = Definitions::GetLeaderDefinitions(); \
+        const auto* first = leaders.Find(static_cast<uint>(data.eAgendaLeader)); \
+        const auto* second = leaders.Find(static_cast<uint>(data.eOtherLeader)); \
+        const auto* modifier = Diplomacy::Manager::GetKeyName(data.uiModifierHash); \
+        const auto* agenda = Rules::Players::Get().GetAgendaName(modifier); \
+        if (!first || !second || !modifier || !agenda) return false; \
+        text = Localization::Lookup("LOC_GOSSIP_" #Event); \
+        text << first->GetName(); \
+        text << second->GetName(); \
+        text << agenda; \
+        return true; \
+    }
 
-GOSSIP_DESCRIPTION(AgendaData, AGENDA_WARNING) {
-    return DescribeAgenda(data, text, "LOC_GOSSIP_AGENDA_WARNING");
-}
+AGENDA_DESCRIPTION(AGENDA_KUDOS)
+AGENDA_DESCRIPTION(AGENDA_WARNING)
+#undef AGENDA_DESCRIPTION
 
 GOSSIP_DESCRIPTION(ConquerCityData, CONQUER_CITY) {
     const auto* city = player.GetCities().Find(data.newCityID);
-    const char* name = city ? city->GetName() : "LOC_GOSSIP_LOST_CITY";
-    if (city && city->IsOriginalCapital()) {
+    const char* name;
+    if (city) {
+        name = city->GetName();
+        const bool capital = city->IsOriginalCapital();
         const char* adjective = Context::Globals::GetPlayer(data.eOldOwner).GetCivilizationAdjective();
-        text = Localization::Lookup("LOC_GOSSIP_CONQUER_CAPITAL_CITY");
-        text << civ << adjective;
+        if (capital) {
+            text = Localization::Lookup("LOC_GOSSIP_CONQUER_CAPITAL_CITY");
+            text << civ << adjective;
+            return true;
+        }
     } else {
-        text = Localization::Lookup("LOC_GOSSIP_CONQUER_CITY");
-        text << civ << name;
+        name = "LOC_GOSSIP_LOST_CITY";
     }
+    text = Localization::Lookup("LOC_GOSSIP_CONQUER_CITY");
+    text << civ << name;
     return true;
 }
 
 GOSSIP_DESCRIPTION(ConquerCityData, CITY_LIBERATED) {
     const auto& owner = Context::Globals::GetPlayer(data.eOldOwner);
-    const char* name = GossipCityName(owner, data.newCityID);
+    const auto* city = owner.GetCities().Find(data.newCityID);
+    const char* name = city ? city->GetName() : "LOC_GOSSIP_LOST_CITY";
     text = Localization::Lookup("LOC_GOSSIP_CITY_LIBERATED");
     text << civ << name << owner.GetConfiguration().GetCivilizationShortDescription();
     return true;
 }
 
-static bool DescribeAttack(PlayerTypes other, Localization::String& text, Localization::String& civ,
-                           const char* key) {
-    const auto& config = Context::Globals::GetContext()->GetConfiguration();
-    const auto& definitions = Definitions::GetCivilizationDefinitions();
-    const auto type = config.GetPlayerConfiguration(static_cast<uint>(other)).GetCivilizationTypeID();
-    const auto* info = definitions.Find(static_cast<uint>(type));
-    if (!info) return false;
-    text = Localization::Lookup(key);
-    text << civ << info->GetName();
-    return true;
-}
+#define ATTACK_DESCRIPTION(Event, Key) \
+    GOSSIP_DESCRIPTION(OtherPlayerData, Event) { \
+        const auto& config = Context::Globals::GetContext()->GetConfiguration(); \
+        const auto& definitions = Definitions::GetCivilizationDefinitions(); \
+        const auto type = config.GetPlayerConfiguration(static_cast<uint>(data.eOtherPlayer)).GetCivilizationTypeID(); \
+        const auto* info = definitions.Find(static_cast<uint>(type)); \
+        if (!info) return false; \
+        text = Localization::Lookup(Key); \
+        text << civ; \
+        text << info->GetName(); \
+        return true; \
+    }
 
-GOSSIP_DESCRIPTION(OtherPlayerData, WAR_PREPARATION) {
-    return DescribeAttack(data.eOtherPlayer, text, civ, "LOC_GOSSIP_WAR_PREPARATION");
-}
-
-GOSSIP_DESCRIPTION(OtherPlayerData, ATTACK_LAUNCHED) {
-    return DescribeAttack(data.eOtherPlayer, text, civ, "LOC_GOSSIP_LAUNCHING_ATTACK");
-}
+ATTACK_DESCRIPTION(WAR_PREPARATION, "LOC_GOSSIP_WAR_PREPARATION")
+ATTACK_DESCRIPTION(ATTACK_LAUNCHED, "LOC_GOSSIP_LAUNCHING_ATTACK")
+#undef ATTACK_DESCRIPTION
 
 GOSSIP_DESCRIPTION(OtherPlayerData, TRADE_RENEGE) {
     const auto& other = Context::Globals::GetPlayer(data.eOtherPlayer);
@@ -1284,17 +1288,18 @@ GOSSIP_DESCRIPTION(PlayerReligionData, NEW_RELIGIOUS_MAJORITY) {
 GOSSIP_DESCRIPTION(PlotData, NATIONAL_PARK_CREATED) {
     auto name = NationalParks::Get().GetNationalParkName(data.kCoord);
     text = Localization::Lookup("LOC_GOSSIP_NATIONAL_PARK_CREATED");
-    text << civ << name;
+    text << civ;
+    text << name;
     return true;
 }
 
 GOSSIP_DESCRIPTION(PlotData, BEACH_RESORT_CREATED) {
-    const char* name = "LOC_GOSSIP_LOST_CITY";
+    const City::Instance* city = nullptr;
     if (Context::Globals::GetMap()->GetPlot(data.kCoord)) {
-        const auto& attributes = City::CManager::GetAttributes(data.kCoord);
-        const auto* city = City::CManager::GetCity(attributes.GetOwningCity());
-        if (city) name = city->GetName();
+        const auto attributes = City::CManager::GetAttributes(data.kCoord);
+        city = City::CManager::GetCity(attributes.GetOwningCity());
     }
+    const char* name = city ? city->GetName() : "LOC_GOSSIP_LOST_CITY";
     text = Localization::Lookup("LOC_GOSSIP_BEACH_RESORT_CREATED");
     text << civ << name;
     return true;
@@ -1315,7 +1320,8 @@ GOSSIP_DESCRIPTION(PolicyData, POLICY_ENACTED) {
 
 #define DEFINITION_DESCRIPTION(DataType, Event, Collection, Field) \
     GOSSIP_DESCRIPTION(DataType, Event) { \
-        const auto* info = Definitions::Collection().At(static_cast<uint>(data.Field)); \
+        const auto& definitions = Definitions::Collection(); \
+        const auto* info = definitions.At(static_cast<uint>(data.Field)); \
         if (!info) return false; \
         const char* name = info->GetName(); \
         text = Localization::Lookup("LOC_GOSSIP_" #Event); \
@@ -1329,11 +1335,14 @@ DEFINITION_DESCRIPTION(RandomEventData, RANDOM_EVENT, GetRandomEventDefinitions,
 #undef DEFINITION_DESCRIPTION
 
 GOSSIP_DESCRIPTION(RockConcertData, ROCK_CONCERT) {
-    const auto* result = Definitions::GetUnit_RockbandResult_XP2Definitions().At(static_cast<uint>(data.eResult));
+    const auto& results = Definitions::GetUnit_RockbandResult_XP2Definitions();
+    const auto* result = results.At(static_cast<uint>(data.eResult));
     if (!result) return false;
     const auto* city = GossipCityName(player, data.cityID);
     text = Localization::Lookup("LOC_GOSSIP_ROCK_CONCERT");
-    text << city << result->GetName() << data.szBandName.c_str();
+    text << city;
+    text << result->GetName();
+    text << data.szBandName.c_str();
     return true;
 }
 
@@ -1372,21 +1381,32 @@ GOSSIP_DESCRIPTION(StrategyData, VICTORY_STRATEGY_CHANGED) {
 }
 
 GOSSIP_DESCRIPTION(UnitData, TRAIN_UNIT) {
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(data.eUnit));
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto* unit = units.At(static_cast<uint>(data.eUnit));
     if (!unit) return false;
     const char* name = unit->GetName();
-    text = Localization::Lookup(unit->GetTraitType() ? "LOC_GOSSIP_TRAIN_UNIQUE_UNIT" : "LOC_GOSSIP_TRAIN_UNIT");
-    text << civ << name;
+    if (unit->GetTraitType()) {
+        text = Localization::Lookup("LOC_GOSSIP_TRAIN_UNIQUE_UNIT");
+        text << civ << name;
+    } else {
+        text = Localization::Lookup("LOC_GOSSIP_TRAIN_UNIT");
+        text << civ << name;
+    }
     return true;
 }
 
 GOSSIP_DESCRIPTION(UnitImprovementBuildingData, PILLAGE) {
     const char* unit = Types::GetDisplayName(data.eUnit);
-    const char* target = data.eImprovement != ImprovementTypes(-1) ? Types::GetDisplayName(data.eImprovement) :
-                         data.eBuilding != BuildingTypes(-1) ? Types::GetDisplayName(data.eBuilding) :
-                         Types::GetDisplayName(data.eDistrict);
-    text = Localization::Lookup("LOC_GOSSIP_PILLAGE");
-    text << civ << target << unit;
+    if (data.eImprovement != ImprovementTypes(-1)) {
+        const char* target = Types::GetDisplayName(data.eImprovement);
+        text = Localization::Lookup("LOC_GOSSIP_PILLAGE");
+        text << civ << target << unit;
+    } else {
+        const char* target = data.eBuilding != BuildingTypes(-1) ? Types::GetDisplayName(data.eBuilding) :
+                             Types::GetDisplayName(data.eDistrict);
+        text = Localization::Lookup("LOC_GOSSIP_PILLAGE");
+        text << civ << target << unit;
+    }
     return true;
 }
 
@@ -1397,17 +1417,20 @@ GOSSIP_DESCRIPTION(WMDData, WMD_BUILT) {
 }
 
 GOSSIP_DESCRIPTION(UnitData, WMD_STRIKE) {
-    const int index = static_cast<int>(data.eUnit);
-    const auto* wmd = Definitions::GetWMDDefinitions().At(index <= 1 ? index : 0);
+    int index = static_cast<int>(data.eUnit);
+    if (index > 1) index = 0;
+    const auto* wmd = Definitions::GetWMDDefinitions().At(index);
     text = Localization::Lookup("LOC_GOSSIP_WMD_STRIKE");
-    text << civ << wmd->GetName();
+    text << civ;
+    text << wmd->GetName();
     return true;
 }
 
 GOSSIP_DESCRIPTION(WMDStrikeData, WMD_CITY_STRIKE) {
     const auto* wmd = Definitions::GetWMDDefinitions().At(data.eWMD);
     text = Localization::Lookup("LOC_GOSSIP_WMD_STRIKE");
-    text << civ << wmd->GetName();
+    text << civ;
+    text << wmd->GetName();
     return true;
 }
 #undef GOSSIP_DESCRIPTION
