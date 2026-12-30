@@ -200,6 +200,34 @@ class CoverageTests(unittest.TestCase):
         wb.body_addresses(g+g,None,mapping,funcs,{'x':{}},names,known,set())
         self.assertNotIn('observer',known)
 
+    def test_layout_only_method_needs_unique_body_and_independent_targets(self):
+        # No direct calls to this method. Only its second copy calls the
+        # known helper. An identical excluded copy must rule out uniqueness.
+        code = bytes.fromhex('48 83 ec 28 48 89 ca e8 00 00 00 00 48 83 c4 28 c3')
+        funcs = {'method': {(code, ((8, 4, 'helper', 0, False),)): 'obj'}}
+        def body(start, target):
+            return code[:8] + struct.pack('<i', target-start-12) + code[12:]
+
+        def resolve(first=88, helper=96, predicted=False):
+            mapping = {0: ('', '', 'UI', 17), 17: ('', '', '', 17)}
+            image = body(0, first) + body(17, 96) + bytes(80)
+            known = {'method': 0}
+            layout = {'method'}
+            if helper is not None:
+                known['helper'] = helper
+            if predicted:
+                layout.add('helper')
+            names = {0: {'method'}, 17: set()}
+            wb.body_addresses(image, None, mapping, funcs, {'obj': {}}, names,
+                              known, layout, verify_layout=True)
+            return known['method'], 'method' in names[17], 'method' in layout
+
+        self.assertEqual(resolve(), (17, True, False))
+        self.assertEqual(resolve(first=96), (0, False, True))
+        self.assertEqual(resolve(helper=None), (0, False, True))
+        self.assertEqual(resolve(predicted=True), (0, False, True))
+        self.assertEqual(resolve(helper=72), (0, False, True))
+
     def test_getter_with_many_candidates_needs_a_unique_full_literal(self):
         data = b'Ability modifiers\0'
         end = 257 * 8

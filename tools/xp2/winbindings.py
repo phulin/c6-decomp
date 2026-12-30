@@ -179,7 +179,7 @@ def reviewed_methods(mapping, funcs, names):
             names[a].add(n)
 
 
-def body_addresses(image, tls, mapping, funcs, literals, names, known, layout):
+def body_addresses(image, tls, mapping, funcs, literals, names, known, layout, *, verify_layout=False):
     """Locate callees using their code, without reading the caller's displacement.
 
     Many instantiations of vector<T*>::_Reallocate, for example, share one
@@ -209,14 +209,19 @@ def body_addresses(image, tls, mapping, funcs, literals, names, known, layout):
                                   and cmp.mask(image[a:a+length],rs) == mask)
         return patterns[key]
 
-    # A callback can have a unique compiled destination even when the
-    # generated lambda ID changed and the callback itself has no name yet.
-    requested = {r[2] for n,bodies in funcs.items() if n.startswith('?_Do_call@?$_Func_impl@')
-                 for _,rs in bodies for r in rs}
-    for a in mapping:
-        for n in names.get(a, ()):
-            for c,rs in funcs.get(n, ()):
-                requested.update(r[2] for r in rs)
+    if verify_layout:
+        # Virtual and folded methods can have no direct callers. Recheck
+        # predictions against every start, including excluded addresses.
+        requested = set(layout)
+    else:
+        # A callback can have a unique compiled destination even when the
+        # generated lambda ID changed and the callback itself has no name yet.
+        requested = {r[2] for n,bodies in funcs.items() if n.startswith('?_Do_call@?$_Func_impl@')
+                     for _,rs in bodies for r in rs}
+        for a in mapping:
+            for n in names.get(a, ()):
+                for c,rs in funcs.get(n, ()):
+                    requested.update(r[2] for r in rs)
     pending = {}
     # A caller can require an entire chain of folded template bodies.
     # Follow only dependencies of callees with an actual candidate in XP2.
@@ -245,7 +250,7 @@ def body_addresses(image, tls, mapping, funcs, literals, names, known, layout):
             continue
         pending[n] = code,rs,literals[obj],loc
         for _,_,dep,_,_ in rs:
-            if dep in funcs and dep not in requested:
+            if not verify_layout and dep in funcs and dep not in requested:
                 requested.add(dep)
                 queue.append(dep)
 
@@ -282,6 +287,10 @@ def body_addresses(image, tls, mapping, funcs, literals, names, known, layout):
             if len(candidates)!=1:
                 continue
             a, missing = candidates[0]
+            # Replacing a layout estimate requires the complete linked
+            # body. No prediction may serve as evidence for another.
+            if verify_layout and (missing or len(code)-4*len(rs)<12):
+                continue
             supported = n in names.get(a,())
             if missing and (not supported or len(code)-4*len(rs)<16 or known.get(n,a)!=a):
                 continue
