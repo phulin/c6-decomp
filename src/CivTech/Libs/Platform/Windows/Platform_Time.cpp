@@ -2,6 +2,7 @@
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include <ctime>
 
 // The local VS2015 kit lacks the Windows SDK headers.
@@ -52,7 +53,8 @@ int64 GetTime(bool unixMilliseconds, bool utc) {
     int64 time = 0;
     ::GetSystemTimeAsFileTime(&time);
     if (!utc) {
-        TimeZoneInformation zone{};
+        TimeZoneInformation zone;
+        Platform::memset(&zone, 0, sizeof(zone));
         int64 offset = 0;
         constexpr unsigned standardTime = 1, daylightTime = 2;
         const auto mode = ::GetTimeZoneInformation(&zone);
