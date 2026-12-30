@@ -408,9 +408,10 @@ void Resources::GetUnitResourceDemandsPerTurn(::Types::Vector<int, ::Types::Line
     amounts.clear();
     amounts.resize(GameCore::Definitions::GetResourceDefinitions().GetCount(), 0);
     const auto & resources = GameCore::Definitions::GetResourceDefinitions();
+    const auto & units = GetPlayer().GetUnits();
     for (const auto * const pkResourceInfo : resources) {
         const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
-        amounts[static_cast<int>(resource)] = GetPlayer().GetUnits().GetResourceDemandPerTurn(resource);
+        amounts[static_cast<int>(resource)] = units.GetResourceDemandPerTurn(resource);
     }
 }
 
