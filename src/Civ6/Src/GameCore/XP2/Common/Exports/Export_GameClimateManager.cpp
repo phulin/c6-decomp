@@ -236,14 +236,8 @@ GameCore::FixedPoint GameClimateManager::GetCurrentAverageTemperature() const {
 
 // Linux XP2 RVA 0x2c87970
 uint GameClimateManager::GetDroughtPlots(const GameCore::DroughtID kDrought, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const {
-    if (m_pkInstance) {
-        auto& droughtModel = m_pkInstance->GetDroughtModel();
-        return droughtModel.GetDroughtPlots(kDrought, kPlots);
-    }
-    if (m_pkCacheInstance) {
-        auto& droughtModel2 = m_pkCacheInstance->GetDroughtModel();
-        return droughtModel2.GetDroughtPlots(kDrought, kPlots);
-    }
+    if (m_pkInstance) return m_pkInstance->GetDroughtModel().GetDroughtPlots(kDrought, kPlots);
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetDroughtModel().GetDroughtPlots(kDrought, kPlots);
     return 0;
 }
 
@@ -336,14 +330,8 @@ bool GameClimateManager::GetStormDataByID(const GameCore::StormID kStorm, GameCo
 
 // Linux XP2 RVA 0x2c87710
 uint GameClimateManager::GetStormPlots(const GameCore::StormID kStorm, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const {
-    if (m_pkInstance) {
-        auto& stormModel = m_pkInstance->GetStormModel();
-        return stormModel.GetStormPlots(kStorm, kPlots);
-    }
-    if (m_pkCacheInstance) {
-        auto& stormModel2 = m_pkCacheInstance->GetStormModel();
-        return stormModel2.GetStormPlots(kStorm, kPlots);
-    }
+    if (m_pkInstance) return m_pkInstance->GetStormModel().GetStormPlots(kStorm, kPlots);
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetStormModel().GetStormPlots(kStorm, kPlots);
     return 0;
 }
 
@@ -363,14 +351,8 @@ int GameClimateManager::GetTilesSubmerged() const {
 
 // Linux XP2 RVA 0x2c877c0
 bool GameClimateManager::IsStormRevealed(const GameCore::StormID kStorm, GameCore::PlayerTypes ePlayer) const {
-    if (m_pkInstance) {
-        auto& stormModel = m_pkInstance->GetStormModel();
-        return stormModel.IsStormRevealed(kStorm, ePlayer);
-    }
-    if (m_pkCacheInstance) {
-        auto& stormModel2 = m_pkCacheInstance->GetStormModel();
-        return stormModel2.IsStormRevealed(kStorm, ePlayer);
-    }
+    if (m_pkInstance) return m_pkInstance->GetStormModel().IsStormRevealed(kStorm, ePlayer);
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetStormModel().IsStormRevealed(kStorm, ePlayer);
     return false;
 }
 
