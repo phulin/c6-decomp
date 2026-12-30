@@ -213,6 +213,17 @@ is in range, and the conversion preserves the intended width. Check zero,
 the last valid value, the limit and negative sentinels. A signed jump by
 itself does not establish the declared type of a variable.
 
+### Try equivalent signed sentinel spellings
+
+Equivalent boundaries on a signed integral can lower to different branches in
+VS2015 x64. In verified cases, `x < 0` / `x >= 0` used `test reg, reg` with a
+sign jump, while `x <= -1` / `x > -1` used `cmp reg, 0xffffffff` with a signed
+jump. Try the alternate spelling only when the operand remains the same signed
+integral type and the conditions are mathematically equivalent. Check integer
+promotions, width, sign extension and both branch destinations; do not change
+an enum's or unsigned value's type to force this shape. Compare the complete
+function and recheck Linux.
+
 ### Separate layout and ABI differences from local optimization
 
 - Unexpected copy calls, destructor calls, temporary storage or shifted
