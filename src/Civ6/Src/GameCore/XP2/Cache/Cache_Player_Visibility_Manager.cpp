@@ -139,7 +139,7 @@ void Manager::InitializePlayer(PlayerTypes player, bool initializeChildren) {
     const uint layers = live.GetLayerCount();
     const int index = GetPlayerToIndex()[int(player)];
     if (index < 0) return;
-    if (m_aAllocatedPlayerVisibility.size() <= std::size_t(index))
+    if (std::size_t(index) >= m_aAllocatedPlayerVisibility.size())
         m_aAllocatedPlayerVisibility.resize(std::size_t(index) + 1);
     auto* visibility = new (Platform::GetMemBlockType(),
                             kSourceFile,

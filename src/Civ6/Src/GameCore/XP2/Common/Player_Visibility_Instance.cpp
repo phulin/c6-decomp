@@ -388,8 +388,8 @@ bool Instance::Initialize(GameCore::Map::Player::Visibility::Manager * pkParent,
     m_pkParent = pkParent;
     m_ePlayer = ePlayer;
 #ifndef _WIN32
-    m_bCachedNumRevealedHexesOld = false;
     m_uiCachedNumRevealedHexes = 0;
+    m_bCachedNumRevealedHexesOld = false;
 #endif
     CopyAssignment(m_uiPlotCount, uiPlotCount);
     CopyAssignment(m_uiGridWidth, uiGridWidth);
@@ -559,7 +559,7 @@ bool Instance::RemoveOutgoingVisibility(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2bbbcd0
 bool Instance::HasOutgoingVisibilityTo(PlayerTypes ePlayer) const {
     if (!m_pkParent->IsValid(ePlayer)) return false;
-    if (GetPlayerID() == ePlayer) return true;
+    if (ePlayer == GetPlayerID()) return true;
     for (const auto& entry : m_aOutgoingVisibility.get())
         if (entry.ePlayer == ePlayer) return true;
     return false;
@@ -597,7 +597,7 @@ bool Instance::RemoveOutgoingVisibilityBlocker(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2bbbe40
 bool Instance::HasOutgoingVisibilityBlocker(PlayerTypes ePlayer) const {
     if (!m_pkParent->IsValid(ePlayer)) return false;
-    if (GetPlayerID() == ePlayer) return false;
+    if (ePlayer == GetPlayerID()) return false;
     for (const auto& entry : m_aOutgoingVisibilityBlockers.get())
         if (entry.ePlayer == ePlayer) return true;
     return false;
@@ -670,7 +670,7 @@ AutoVariableString Instance::Layer::toString() const {
     text += ", GridWidth=";
     text << m_uiGridWidth;
     text += ", VisibilityCount={";
-    for (size_t i = 0; i < m_uiCount; ++i) {
+    for (uint i = 0; i < m_uiCount; ++i) {
         if (i != 0) text += ", ";
         text << m_pCount[i];
     }

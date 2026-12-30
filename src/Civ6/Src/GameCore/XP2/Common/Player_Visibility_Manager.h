@@ -188,8 +188,7 @@ inline uint Player::Visibility::Manager::GetPlayerCount() const {
 namespace GameCore::Map {
 inline bool Player::Visibility::Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<uint>(ePlayer);
-    const bool hasIndex = m_pPlayerToIndex != nullptr;
-    return index < 64 && hasIndex && m_pPlayerToIndex[static_cast<int>(ePlayer)] != -1;
+    return m_pPlayerToIndex && index < 64 && m_pPlayerToIndex[static_cast<int>(ePlayer)] != -1;
 }
 }
 namespace GameCore::Map {

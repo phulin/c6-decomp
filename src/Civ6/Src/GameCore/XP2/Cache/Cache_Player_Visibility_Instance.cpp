@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
@@ -136,10 +137,10 @@ const GameCore::Cache::Map::Player::Visibility::Instance::Layer * Instance::Find
 
 // Linux XP2 RVA 0x27f4aa0
 void Instance::FillRevealedCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, bool * pkBuffer, uint uiBufferElementSize) {
-    uint count = pkVisibility->m_uiPlotCount.get();
-    if (count >= uiBufferElementSize) count = uiBufferElementSize;
+    const uint count = pkVisibility->m_uiPlotCount.get();
+    uiBufferElementSize = std::min(uiBufferElementSize, count);
     const auto& revealed = pkVisibility->GetGroupRevealedStateArray(eGroup);
-    std::memcpy(pkBuffer, revealed.data(), count);
+    std::memcpy(pkBuffer, revealed.data(), uiBufferElementSize);
 }
 
 // Linux XP2 RVA 0x27f4a10
