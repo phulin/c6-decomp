@@ -600,33 +600,6 @@ inline ReligionFoundedMomentDispatcher::~ReligionFoundedMomentDispatcher() = def
 namespace GameCore::Game::History {
 inline ResourceMonopolyGained::~ResourceMonopolyGained() = default;
 }
-namespace GameCore::Game::History {
-inline bool ResourceMonopolyGained::Initialize() {
-    if (auto* game = Context::Globals::EditGame()) {
-        Listen(game->GetSignals().OnResourceMonopolyGained,
-               Message::Slot(this, &ResourceMonopolyGained::OnSignal));
-    }
-    return true;
-}
-}
-namespace GameCore::Game::History {
-inline void ResourceMonopolyGained::OnSignal(PlayerTypes ePlayer, ResourceTypes eResource) {
-    if (ePlayer == PlayerTypes::NO_PLAYER || eResource == ResourceTypes::NO_RESOURCE)
-        return;
-
-    MomentTypes moment_type = MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY_IN_WORLD;
-    if (HasMoment(moment_type, PlayerTypes::NO_PLAYER)) {
-        if (HasMoment(moment_type, ePlayer) ||
-            HasMoment(MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY, ePlayer))
-            return;
-        moment_type = MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY;
-    }
-
-    Moment moment(moment_type, ePlayer, PlotCoord());
-    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_RESOURCE, static_cast<int>(eResource));
-    HandleMoment(moment);
-}
-}
 
 namespace GameCore::Game::History {
 inline RiverFloodMitigated::~RiverFloodMitigated() = default;
@@ -766,79 +739,7 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
 
-namespace GameCore::Game::History {
-inline void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
-                           GameCore::HeroClassTypes eHeroClass) {
-    if (!pkUnit) return;
 
-    const auto* heroClass =
-        Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
-    if (!heroClass) return;
-
-    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const Player::Stats& stats = player.GetStats();
-    const int numConstructed = stats.GetNumUnitsConstructed(
-        static_cast<UnitTypes>(heroClass->GetUnitReference()->GetCollectionIndex()));
-
-    {
-        MomentTypes momentType;
-        if (numConstructed > 0) {
-            const MomentTypes firstMoment = static_cast<MomentTypes>(0x29e380a0);
-            momentType = HasMoment(firstMoment, player.GetID())
-                             ? static_cast<MomentTypes>(0xf2084e48)
-                             : firstMoment;
-        } else {
-            const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_CREATED_FIRST;
-            momentType = HasMoment(firstMoment, player.GetID())
-                             ? MomentTypes::MOMENT_HERO_CREATED
-                             : firstMoment;
-        }
-
-        Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
-                            static_cast<int>(eHeroClass));
-        HandleMoment(moment);
-    }
-
-    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) return;
-
-    const MomentTypes firstSeaMoment = static_cast<MomentTypes>(0x1269d6e0);
-    MomentTypes seaMomentType = firstSeaMoment;
-    if (HasMoment(firstSeaMoment, PlayerTypes::NO_PLAYER)) {
-        if (HasMoment(firstSeaMoment, player.GetID())) return;
-
-        seaMomentType = static_cast<MomentTypes>(0x08ac7f62);
-        if (HasMoment(seaMomentType, player.GetID())) return;
-    }
-
-    Moment seaMoment(seaMomentType, player.GetID(), pkUnit->GetLocation());
-    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
-                           static_cast<int>(pkUnit->GetType()));
-    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
-                           static_cast<int>(player.GetEra()));
-    HandleMoment(seaMoment);
-}
-}
-
-namespace GameCore::Game::History {
-inline void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
-                           GameCore::HeroClassTypes eHeroClass) {
-    if (!pkUnit) return;
-
-    if (!Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass)))
-        return;
-
-    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_EXPIRED_FIRST;
-    const MomentTypes momentType =
-        HasMoment(firstMoment, player.GetID()) ? MomentTypes::MOMENT_HERO_EXPIRED : firstMoment;
-
-    Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
-    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
-                        static_cast<int>(eHeroClass));
-    HandleMoment(moment);
-}
-}
 
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 
@@ -1250,6 +1151,31 @@ void HandleSignal(PlayerTypes ePlayer, const PlotCoord& kLocation) {
 } // namespace GameCore::Game::History::OnWorldCircumnavigated
 
 namespace GameCore::Game::History {
+
+bool ResourceMonopolyGained::Initialize() {
+    if (auto* game = Context::Globals::EditGame()) {
+        Listen(game->GetSignals().OnResourceMonopolyGained,
+               Message::Slot(this, &ResourceMonopolyGained::OnSignal));
+    }
+    return true;
+}
+
+void ResourceMonopolyGained::OnSignal(PlayerTypes ePlayer, ResourceTypes eResource) {
+    if (ePlayer == PlayerTypes::NO_PLAYER || eResource == ResourceTypes::NO_RESOURCE)
+        return;
+
+    MomentTypes moment_type = MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY_IN_WORLD;
+    if (HasMoment(moment_type, PlayerTypes::NO_PLAYER)) {
+        if (HasMoment(moment_type, ePlayer) ||
+            HasMoment(MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY, ePlayer))
+            return;
+        moment_type = MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY;
+    }
+
+    Moment moment(moment_type, ePlayer, PlotCoord());
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_RESOURCE, static_cast<int>(eResource));
+    HandleMoment(moment);
+}
 
 // Linux XP2 RVA 0x29e39d0
 bool ArtifactExtracted::Initialize() {
@@ -3601,6 +3527,58 @@ bool HeroCreated::Initialize() {
     return true;
 }
 
+void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
+                           GameCore::HeroClassTypes eHeroClass) {
+    if (!pkUnit) return;
+
+    const auto* heroClass =
+        Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
+    if (!heroClass) return;
+
+    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const Player::Stats& stats = player.GetStats();
+    const int numConstructed = stats.GetNumUnitsConstructed(
+        static_cast<UnitTypes>(heroClass->GetUnitReference()->GetCollectionIndex()));
+
+    {
+        MomentTypes momentType;
+        if (numConstructed > 0) {
+            const MomentTypes firstMoment = static_cast<MomentTypes>(0x29e380a0);
+            momentType = HasMoment(firstMoment, player.GetID())
+                             ? static_cast<MomentTypes>(0xf2084e48)
+                             : firstMoment;
+        } else {
+            const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_CREATED_FIRST;
+            momentType = HasMoment(firstMoment, player.GetID())
+                             ? MomentTypes::MOMENT_HERO_CREATED
+                             : firstMoment;
+        }
+
+        Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
+        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
+                            static_cast<int>(eHeroClass));
+        HandleMoment(moment);
+    }
+
+    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) return;
+
+    const MomentTypes firstSeaMoment = static_cast<MomentTypes>(0x1269d6e0);
+    MomentTypes seaMomentType = firstSeaMoment;
+    if (HasMoment(firstSeaMoment, PlayerTypes::NO_PLAYER)) {
+        if (HasMoment(firstSeaMoment, player.GetID())) return;
+
+        seaMomentType = static_cast<MomentTypes>(0x08ac7f62);
+        if (HasMoment(seaMomentType, player.GetID())) return;
+    }
+
+    Moment seaMoment(seaMomentType, player.GetID(), pkUnit->GetLocation());
+    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
+                           static_cast<int>(pkUnit->GetType()));
+    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
+                           static_cast<int>(player.GetEra()));
+    HandleMoment(seaMoment);
+}
+
 } // namespace GameCore::Game::History
 
 namespace {
@@ -3615,6 +3593,24 @@ bool HeroExpired::Initialize() {
                Message::Slot(this, &HeroExpired::OnSignal));
     }
     return true;
+}
+
+void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
+                           GameCore::HeroClassTypes eHeroClass) {
+    if (!pkUnit) return;
+
+    if (!Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass)))
+        return;
+
+    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_EXPIRED_FIRST;
+    const MomentTypes momentType =
+        HasMoment(firstMoment, player.GetID()) ? MomentTypes::MOMENT_HERO_EXPIRED : firstMoment;
+
+    Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
+                        static_cast<int>(eHeroClass));
+    HandleMoment(moment);
 }
 
 using DefaultCollector = Message::SignalBase::CollectorDefault<void>;

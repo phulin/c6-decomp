@@ -271,7 +271,7 @@ namespace GameCore::AI {
 inline DealItemEval::DealItemEval() : DealItemIndex(0), DealItemValue(0), NumItems(0) {}
 }
 namespace GameCore::AI {
-inline GameCore::AI::DealItemEval DealItemEval::operator+(const GameCore::AI::DealItemEval & rhs) const {
+GameCore::AI::DealItemEval DealItemEval::operator+(const GameCore::AI::DealItemEval & rhs) const {
     DealItemEval total;
     if (DealItemValue + rhs.DealItemValue <= FixedPoint{100}) {
         total.DealItemValue = DealItemValue + rhs.DealItemValue;
@@ -289,7 +289,7 @@ inline GameCore::AI::DealItemEval DealItemEval::operator+(const GameCore::AI::De
 }
 }
 namespace GameCore::AI {
-inline bool DealItemEval::operator>(const GameCore::AI::DealItemEval & rhs) const {
+bool DealItemEval::operator>(const GameCore::AI::DealItemEval & rhs) const {
     if (NumItems >= 3) {
         if (rhs.NumItems < 3) return false;
     } else if (rhs.NumItems >= 3) {

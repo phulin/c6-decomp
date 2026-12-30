@@ -150,13 +150,13 @@
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace GameCore::AI::Control {
-inline Serialization::OStream& operator<<(Serialization::OStream& out, const Contract::ContractProgress& status) {
+Serialization::OStream& operator<<(Serialization::OStream& out, const Contract::ContractProgress& status) {
     out << static_cast<int>(status);
     return out;
 }
 }
 namespace GameCore::AI::Control {
-inline Serialization::IStream& operator>>(Serialization::IStream& in, Contract::ContractProgress& status) {
+Serialization::IStream& operator>>(Serialization::IStream& in, Contract::ContractProgress& status) {
     int value;
     in >> value;
     status = static_cast<Contract::ContractProgress>(value);

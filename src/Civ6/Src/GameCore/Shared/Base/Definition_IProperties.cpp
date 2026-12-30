@@ -32,7 +32,7 @@ namespace GameCore::Definition {
 inline PropertyManagerAccessor::PropertyManagerAccessor() : m_pkPropertyManager(nullptr) {}
 }
 namespace GameCore::Definition {
-inline PropertyManagerAccessor::~PropertyManagerAccessor() { delete m_pkPropertyManager; }
+PropertyManagerAccessor::~PropertyManagerAccessor() { delete m_pkPropertyManager; }
 }
 
 #include <cstring>

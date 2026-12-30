@@ -346,7 +346,7 @@ namespace GameCore { extern YieldTypes YIELD_FOOD; }
 namespace GameCore::Barbarian {
 
 // Linux XP2 RVA 0x2825de0
-inline void Instance::RecalculateLocalFoodYield() {
+void Instance::RecalculateLocalFoodYield() {
     m_iLocalFoodYield = 0;
     Context::Globals::GetMap()->IterateNeighbors(m_campLocation, 1,
         // Linux XP2 RVA 0x2828f20

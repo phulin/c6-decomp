@@ -499,7 +499,7 @@ inline void DefensivePactEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void DefensivePactEvaluator::TakeAction(
+void DefensivePactEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -515,7 +515,7 @@ inline void DemandTributeEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void DemandTributeEvaluator::TakeAction(
+void DemandTributeEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -555,7 +555,7 @@ inline void MakeAllianceEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void MakeAllianceEvaluator::TakeAction(
+void MakeAllianceEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -571,7 +571,7 @@ inline void OpenBordersEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void OpenBordersEvaluator::TakeAction(
+void OpenBordersEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -587,7 +587,7 @@ inline void ResearchAgreementEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void ResearchAgreementEvaluator::TakeAction(
+void ResearchAgreementEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 
@@ -831,7 +831,7 @@ inline GameCore::FixedPoint SurpriseWarEvaluator::Cost(const GameCore::Player::I
 
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.h"
 namespace GameCore::AI {
-inline void DeclareWarEvaluator::TakeAction(
+void DeclareWarEvaluator::TakeAction(
     GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & opponent,
     GameCore::WarTypes warType) {
@@ -854,7 +854,7 @@ inline GameCore::FixedPoint DeclareWarEvaluator::EvaluateDeal(
 }
 
 namespace GameCore::AI {
-inline void SurpriseWarEvaluator::TakeAction(
+void SurpriseWarEvaluator::TakeAction(
     GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & opponent,
     GameCore::WarTypes) {
@@ -907,7 +907,7 @@ inline GameCore::FixedPoint GrantInfluenceEvaluator::Cost(const GameCore::Player
 }
 }
 namespace GameCore::AI {
-inline void GrantInfluenceEvaluator::PrepareAction(
+void GrantInfluenceEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -919,7 +919,7 @@ inline GameCore::FixedPoint GrantInfluenceEvaluator::EvaluateDeal(
 }
 
 namespace GameCore::AI {
-inline GameCore::FixedPoint JointWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
+GameCore::FixedPoint JointWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
     return 0;
 }
 }
@@ -928,7 +928,7 @@ inline void JointWarEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void JointWarEvaluator::TakeAction(
+void JointWarEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 
@@ -942,7 +942,7 @@ inline void KeepPromiseDontConvertEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void KeepPromiseDontConvertEvaluator::TakeAction(
+void KeepPromiseDontConvertEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -963,7 +963,7 @@ inline void KeepPromiseDontDigArtifactsEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void KeepPromiseDontDigArtifactsEvaluator::TakeAction(
+void KeepPromiseDontDigArtifactsEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -984,7 +984,7 @@ inline void KeepPromiseDontSettleTooNearEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void KeepPromiseDontSettleTooNearEvaluator::TakeAction(
+void KeepPromiseDontSettleTooNearEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -1005,7 +1005,7 @@ inline void KeepPromiseDontSpyEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void KeepPromiseDontSpyEvaluator::TakeAction(
+void KeepPromiseDontSpyEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -1032,7 +1032,7 @@ inline GameCore::FixedPoint MinorCivWarEvaluator::EvaluateDeal(
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 namespace GameCore::AI {
-inline bool ProposeAllianceEvaluator::IsReady(const Player::Instance &,
+bool ProposeAllianceEvaluator::IsReady(const Player::Instance &,
                                        const Player::Instance &,
                                        bool,
                                        AllianceTypes) {
@@ -1085,7 +1085,7 @@ inline void RequestAssistanceEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void RequestAssistanceEvaluator::TakeAction(
+void RequestAssistanceEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
@@ -1097,7 +1097,7 @@ inline GameCore::FixedPoint RequestAssistanceEvaluator::EvaluateDeal(
 }
 
 namespace GameCore::AI {
-inline GameCore::FixedPoint ThirdPartyWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
+GameCore::FixedPoint ThirdPartyWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
     return 0;
 }
 }
@@ -1106,7 +1106,7 @@ inline void ThirdPartyWarEvaluator::PrepareAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 namespace GameCore::AI {
-inline void ThirdPartyWarEvaluator::TakeAction(
+void ThirdPartyWarEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 }
 

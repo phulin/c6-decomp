@@ -162,7 +162,7 @@ struct SimpleScoring {
 inline SimpleScoring::SimpleScoring()
     : Plot(nullptr), NumFood(0), NumDesiredYields(0), NumOtherYields(0) {}
 
-inline GameCore::City::SimpleScoring SimpleScoring::operator+(
+GameCore::City::SimpleScoring SimpleScoring::operator+(
     const GameCore::City::SimpleScoring& rhs) const {
     SimpleScoring newScore;
     newScore.NumFood = NumFood + rhs.NumFood;
@@ -172,7 +172,7 @@ inline GameCore::City::SimpleScoring SimpleScoring::operator+(
 }
 }
 namespace GameCore::City {
-inline bool SimpleScoring::operator>(const GameCore::City::SimpleScoring& rhs) const {
+bool SimpleScoring::operator>(const GameCore::City::SimpleScoring& rhs) const {
     if (NumDesiredYields != rhs.NumDesiredYields)
         return NumDesiredYields > rhs.NumDesiredYields;
     return NumOtherYields > rhs.NumOtherYields;
