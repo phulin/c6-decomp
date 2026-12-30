@@ -201,7 +201,12 @@ void Instance::AddModifiedGrievancePoints(int iDelta, int iTurns) {
 
 // Linux XP2 RVA 0x2a37610
 void Instance::RemoveModifiedGrievancePoints(int iDelta, int iTurns) {
-    Detail::RemoveGrievances(m_aGrievanceScore, iDelta, iTurns);
+    auto original = m_aGrievanceScore;
+    m_aGrievanceScore.clear();
+    for (const auto& entry : original) {
+        if (entry.m_iScore != iDelta || entry.m_iTurns != iTurns)
+            m_aGrievanceScore.push_back(entry);
+    }
 }
 
 // Linux XP2 RVA 0x2a375b0
