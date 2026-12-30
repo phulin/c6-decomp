@@ -75,10 +75,11 @@ GameEffects::RequirementState PlotHasAnyResource::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
     if (plot && plot->GetResourceType() != GameCore::ResourceTypes::NO_RESOURCE) {
         const auto owner = plot->GetOwner();
-        if (owner != GameCore::PlayerTypes::NO_PLAYER &&
-            GameCore::Context::Globals::GetPlayer(owner).GetResources().IsResourceVisible(
-                plot->GetResourceType()))
-            return GameEffects::RequirementState::Met;
+        if (owner != GameCore::PlayerTypes::NO_PLAYER) {
+            const auto& resources = GameCore::Context::Globals::GetPlayer(owner).GetResources();
+            if (resources.IsResourceVisible(plot->GetResourceType()))
+                return GameEffects::RequirementState::Met;
+        }
     }
     return GameEffects::RequirementState::NotMet;
 }
