@@ -125,8 +125,8 @@ bool PlayerCulture::GovernmentChangeMade() const {
 
 // Linux XP2 RVA 0x2c8eb60
 bool PlayerCulture::HasCivic(GameCore::CivicTypes eCivic) const {
-    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->HasCivic(eCivic);
-    return m_pkPlayerCulture->HasCivic(eCivic);
+    return m_pkCachePlayerCulture ? m_pkCachePlayerCulture->HasCivic(eCivic) :
+        m_pkPlayerCulture->HasCivic(eCivic);
 }
 
 // Linux XP2 RVA 0x2c8e3c0

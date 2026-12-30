@@ -107,11 +107,9 @@ GameCore::PlayerTypes Instance::GetOwner() const {
 
 // Linux XP2 RVA 0x2728320
 int Instance::GetDamage(GameCore::DefenseTypes eDefenseType) const {
-    switch (static_cast<unsigned int>(eDefenseType)) {
-    case 0x5e97d629: return m_kVariants.m_iGarrisonDamage;
-    case 0x6da56a3d: return m_kVariants.m_iOuterDefensesDamage;
-    default: return -1;
-    }
+    if (eDefenseType == static_cast<GameCore::DefenseTypes>(0x5e97d629)) return m_kVariants.m_iGarrisonDamage;
+    if (eDefenseType == static_cast<GameCore::DefenseTypes>(0x6da56a3d)) return m_kVariants.m_iOuterDefensesDamage;
+    return -1;
 }
 
 // Linux XP2 RVA 0x2728610

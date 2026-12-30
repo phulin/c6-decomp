@@ -46,9 +46,11 @@ int32 INotificationManager::lFind(lua_State* L) {
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 1));
     const auto id = lua_tointeger(L, 2);
     auto* entry = Reporting::Notification::Manager::Edit().Find(Player::NotificationID(player, id));
-    if (!entry) return 0;
-    INotificationInstance::Push(L, entry);
-    return 1;
+    if (entry) {
+        INotificationInstance::Push(L, entry);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd07e0
@@ -56,9 +58,11 @@ int32 INotificationManager::lFindEndTurnBlocking(lua_State* L) {
     const auto type = static_cast<EndTurnBlockingTypes>(lua_tointeger(L, 1));
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
     auto* entry = Reporting::Notification::Manager::Edit().FindEndTurnBlocking(type, player);
-    if (!entry) return 0;
-    INotificationInstance::Push(L, entry);
-    return 1;
+    if (entry) {
+        INotificationInstance::Push(L, entry);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd0850
@@ -66,9 +70,11 @@ int32 INotificationManager::lFindType(lua_State* L) {
     const auto type = static_cast<Notifications::Types>(lua_tointeger(L, 1));
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
     auto* entry = Reporting::Notification::Manager::Edit().FindType(type, player);
-    if (!entry) return 0;
-    INotificationInstance::Push(L, entry);
-    return 1;
+    if (entry) {
+        INotificationInstance::Push(L, entry);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd08c0

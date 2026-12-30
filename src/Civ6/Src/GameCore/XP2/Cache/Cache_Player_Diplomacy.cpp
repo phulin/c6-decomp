@@ -260,8 +260,8 @@ const GameCore::Player::CapturedSpy * Diplomacy::GetNthCapturedSpy(int iIndex) {
 
 // Linux XP2 RVA 0x27cef70
 const GameCore::Player::MissionHistoryRecord * Diplomacy::GetNthSpyMission(int iIndex) const {
-    if (GetCountSpyMissions() > iIndex) return &GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetMissionHistories()[iIndex];
-    return nullptr;
+    if (iIndex >= GetCountSpyMissions()) return nullptr;
+    return &GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetMissionHistories()[iIndex];
 }
 
 // Linux XP2 RVA 0x27cee40

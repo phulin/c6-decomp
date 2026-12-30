@@ -44,8 +44,7 @@ int32 IQuestsManager::lGetActiveQuestName(lua_State* L) {
     const auto actor = static_cast<PlayerTypes>(lua_tointeger(L, 2));
     const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 3));
     const auto quest = static_cast<QuestTypes>(lua_tointeger(L, 4));
-    const auto text = manager->GetActiveQuestName(actor, from, quest);
-    lua_pushstring(L, text.c_str());
+    lua_pushstring(L, manager->GetActiveQuestName(actor, from, quest).c_str());
     return 1;
 }
 
@@ -54,8 +53,7 @@ int32 IQuestsManager::lGetActiveQuestDescription(lua_State* L) {
     const auto actor = static_cast<PlayerTypes>(lua_tointeger(L, 2));
     const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 3));
     const auto quest = static_cast<QuestTypes>(lua_tointeger(L, 4));
-    const auto text = manager->GetActiveQuestDescription(actor, from, quest);
-    lua_pushstring(L, text.c_str());
+    lua_pushstring(L, manager->GetActiveQuestDescription(actor, from, quest).c_str());
     return 1;
 }
 
@@ -64,8 +62,7 @@ int32 IQuestsManager::lGetActiveQuestReward(lua_State* L) {
     const auto actor = static_cast<PlayerTypes>(lua_tointeger(L, 2));
     const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 3));
     const auto quest = static_cast<QuestTypes>(lua_tointeger(L, 4));
-    const auto text = manager->GetActiveQuestReward(actor, from, quest);
-    lua_pushstring(L, text.c_str());
+    lua_pushstring(L, manager->GetActiveQuestReward(actor, from, quest).c_str());
     return 1;
 }
 

@@ -55,7 +55,9 @@ int32 IPlayerGreatPeoplePoints::lSetPointsTotal(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     const auto value = lua_tointeger(L, 2);
     const auto value2 = lua_tointeger(L, 3);
-    instance->ChangePointsTotal(static_cast<GameCore::GreatPersonClassTypes>(value), FixedPointT<8u>(value2) - instance->GetPointsTotal(static_cast<GameCore::GreatPersonClassTypes>(value)));
+    const FixedPointT<8u> desired(value2);
+    const auto current = instance->GetPointsTotal(static_cast<GameCore::GreatPersonClassTypes>(value));
+    instance->ChangePointsTotal(static_cast<GameCore::GreatPersonClassTypes>(value), desired - current);
     return 0;
 }
 

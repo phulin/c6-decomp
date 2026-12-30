@@ -472,8 +472,8 @@ int GameCore::Barbarian::ClansManager::GetHireClanGoldCost(
 // Linux XP2 RVA 0x263ad80
 int GameCore::Barbarian::ClansManager::GetRansomClanGoldCost(
     int, GameCore::PlayerTypes ePlayer, GameCore::Unit::Instance * pkTargetUnit) const {
-    const int iProductionCost = GameCore::Context::Globals::GetPlayer(ePlayer).GetUnits()
-        .GetCost(pkTargetUnit->GetType());
+    const auto& units = GameCore::Context::Globals::GetPlayer(ePlayer).GetUnits();
+    const int iProductionCost = units.GetCost(pkTargetUnit->GetType());
     GameCore::FixedPoint xCost(GameCore::Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
         iProductionCost, GameCore::YIELD_GOLD));
     const GameCore::FixedPoint xScalar(GameCore::Context::Globals::GetParameters()

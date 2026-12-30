@@ -48,7 +48,8 @@ void IDiplomacyManager::Register(lua_State* L) {
 
 // Linux XP2 RVA 0x2780fd0
 int32 IDiplomacyManager::lCloseSession(lua_State * L) {
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::CloseSession(lua_tointeger(L, 1)));
+    const bool closed = GameCore::Cache::Diplomacy::Manager::CloseSession(lua_tointeger(L, 1));
+    lua_pushboolean(L, closed);
     return 1;
 }
 

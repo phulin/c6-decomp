@@ -77,8 +77,8 @@ int PlayerTechs::GetTurnsLeft(GameCore::TechTypes eTech) const {
 
 // Linux XP2 RVA 0x2c90850
 bool PlayerTechs::HasTech(GameCore::TechTypes eType) const {
-    if (m_pkPlayerTechs) return m_pkPlayerTechs->HasTech(eType);
-    return m_pkCachePlayerTechs->HasTech(eType);
+    return m_pkPlayerTechs ? m_pkPlayerTechs->HasTech(eType) :
+        m_pkCachePlayerTechs->HasTech(eType);
 }
 
 // Linux XP2 RVA 0x2c90790

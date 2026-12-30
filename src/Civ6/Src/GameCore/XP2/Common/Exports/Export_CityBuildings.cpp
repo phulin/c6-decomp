@@ -133,11 +133,11 @@ unsigned int CityBuildings::GetBuildingLocationList(short * pkBuffer, unsigned i
 
 // Linux XP2 RVA 0x2c7af20
 unsigned int CityBuildings::GetWonderCount() const {
+    unsigned int uiCount = 0;
     const auto & aiLocations = m_pkBuildings ? m_pkBuildings->m_aiBuildingLoc
         : m_pkCacheBuildings->m_kValues.m_aiBuildingLoc;
     const auto & definitions = GameCore::Definitions::GetBuildingDefinitions();
     definitions.GetCount();
-    unsigned int uiCount = 0;
     for (const auto & definition : definitions) {
         if (aiLocations[definition->GetCollectionIndex()] >= 0) if (definition->IsIsWonder()) ++uiCount;
     }
