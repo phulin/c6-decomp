@@ -740,7 +740,7 @@ GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(
     int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
         pkFromCity->GetLocation(), pkToCity->GetLocation());
     if (iDistance <= iSpreadDistance &&
-        pkFromCity->GetReligion().GetMajorityReligion() == eReligion)
+        eReligion == pkFromCity->GetReligion().GetMajorityReligion())
         xPressure += pkFromCity->GetReligion().GetPressureFromCity();
 
     auto& kTrade = GameCore::Trade::Manager::Get();

@@ -215,8 +215,10 @@ static void GetEventData(const Data::TypedVariantMap & parameters, Events::Event
                 data.iData2 = static_cast<int>((*iterator).second.GetValue());
             break;
         case 0xc4d568d1:
-            if ((*iterator).second.GetType() == Data::VariantValueType::dvt_char8 && (*iterator).second.GetElementCount())
-                data.pszMessage = static_cast<const char *>((*iterator).second.GetValue());
+            if ((*iterator).second.GetType() != Data::VariantValueType::dvt_char8 ||
+                (*iterator).second.GetElementCount() <= 0u)
+                break;
+            data.pszMessage = static_cast<const char *>((*iterator).second.GetValue());
             break;
         case 0x8c468e3c:
             data.kLocation = *(*iterator).second.GetValue().GetAs<GameCore::PlotCoord>();

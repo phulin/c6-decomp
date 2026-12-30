@@ -262,8 +262,9 @@ int Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield,
     const auto matchesBuilding = [&itemHash](const Definition::Building* building) {
         return building->GetTypeHash() == itemHash;
     };
-    const auto building = std::find_if(Definitions::GetBuildingDefinitions().begin(), Definitions::GetBuildingDefinitions().end(), matchesBuilding);
-    if (building != Definitions::GetBuildingDefinitions().end())
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    const auto building = std::find_if(buildings.begin(), buildings.end(), matchesBuilding);
+    if (building != buildings.end())
         return GetBuildingPurchaseCost(ePurchaseYield,
             GameCore::BuildingTypes((*building)->GetCollectionIndex()));
 
@@ -281,8 +282,9 @@ int Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield,
     const auto matchesDistrict = [&itemHash](const Definition::District* district) {
         return district->GetTypeHash() == itemHash;
     };
-    const auto district = std::find_if(Definitions::GetDistrictDefinitions().begin(), Definitions::GetDistrictDefinitions().end(), matchesDistrict);
-    if (district != Definitions::GetDistrictDefinitions().end())
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    const auto district = std::find_if(districts.begin(), districts.end(), matchesDistrict);
+    if (district != districts.end())
         return GetDistrictPurchaseCost(ePurchaseYield,
             GameCore::DistrictTypes((*district)->GetCollectionIndex()));
     return 0;

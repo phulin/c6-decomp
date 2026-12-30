@@ -184,8 +184,10 @@ void GeneralPlayerDataProvider::OnCityBuilt(const GameCore::City::Instance * cit
     if (currentGameTurn == city->GetTurnCityFounded() && IsValidPlayer(city->GetOwner())) {
         auto& gameSummary = GetGameSummary();
         auto& repository = gameSummary.EditRepository();
-        repository.AdjustDataSetValue("CitiesFounded", gameSummary.GetPlayerObjectId(city->GetOwner()), currentGameTurn, 1);
-        repository.SetDataPoint("TurnFounded", gameSummary.GetCityObjectId(*city), currentGameTurn);
+        const auto playerObjectId = gameSummary.GetPlayerObjectId(city->GetOwner());
+        repository.AdjustDataSetValue("CitiesFounded", playerObjectId, currentGameTurn, 1);
+        const auto cityObjectId = gameSummary.GetCityObjectId(*city);
+        repository.SetDataPoint("TurnFounded", cityObjectId, currentGameTurn);
     }
 }
 
@@ -194,8 +196,14 @@ void GeneralPlayerDataProvider::OnCityConquered(GameCore::PlayerTypes previousOw
     auto& gameSummary = GetGameSummary();
     auto& repository = gameSummary.EditRepository();
     const auto currentGameTurn = GetCurrentGameTurn();
-    if (IsValidPlayer(city->GetOwner())) repository.AdjustDataSetValue("CitiesConquered", gameSummary.GetPlayerObjectId(city->GetOwner()), currentGameTurn, 1);
-    if (IsValidPlayer(previousOwner)) repository.AdjustDataSetValue("CitiesLost", gameSummary.GetPlayerObjectId(previousOwner), currentGameTurn, 1);
+    if (IsValidPlayer(city->GetOwner())) {
+        const auto playerObjectId = gameSummary.GetPlayerObjectId(city->GetOwner());
+        repository.AdjustDataSetValue("CitiesConquered", playerObjectId, currentGameTurn, 1);
+    }
+    if (IsValidPlayer(previousOwner)) {
+        const auto playerObjectId = gameSummary.GetPlayerObjectId(previousOwner);
+        repository.AdjustDataSetValue("CitiesLost", playerObjectId, currentGameTurn, 1);
+    }
 }
 
 // Linux XP2 RVA 0x26440d0
@@ -203,7 +211,9 @@ void GeneralPlayerDataProvider::OnCityLiberated(GameCore::PlayerTypes liberator,
     if (IsValidPlayer(city->GetOwner())) {
         auto& gameSummary = GetGameSummary();
         auto& repository = gameSummary.EditRepository();
-        repository.AdjustDataSetValue("CitiesLost", gameSummary.GetPlayerObjectId(city->GetOwner()), GetCurrentGameTurn(), -1);
+        const auto currentGameTurn = GetCurrentGameTurn();
+        const auto playerObjectId = gameSummary.GetPlayerObjectId(city->GetOwner());
+        repository.AdjustDataSetValue("CitiesLost", playerObjectId, currentGameTurn, -1);
     }
 }
 
@@ -212,7 +222,8 @@ void GeneralPlayerDataProvider::OnCityRazed(GameCore::PlayerTypes previousOwner,
     if (IsValidPlayer(city->GetOwner())) {
         auto& gameSummary = GetGameSummary();
         auto& repository = gameSummary.EditRepository();
-        repository.AdjustDataSetValue("CitiesRazed", gameSummary.GetPlayerObjectId(city->GetOwner()), GetCurrentGameTurn(), 1);
+        const auto playerObjectId = gameSummary.GetPlayerObjectId(city->GetOwner());
+        repository.AdjustDataSetValue("CitiesRazed", playerObjectId, GetCurrentGameTurn(), 1);
     }
 }
 
