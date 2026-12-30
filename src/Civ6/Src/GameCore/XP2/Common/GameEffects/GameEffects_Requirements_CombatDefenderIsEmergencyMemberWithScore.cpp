@@ -23,20 +23,19 @@ void CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo
 // Linux XP2 RVA 0x23f2440
 bool CombatDefenderIsEmergencyMemberWithScore::OnInitialize(const RequirementParameters &) {
     auto & manager = GameCore::Emergency::Manager::Edit();
+    RequirementState state = RequirementState::NeverMet;
     const auto * emergencyInterface = GetContext()->QueryInterface<IEmergencyInterface>();
     const auto * combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    RequirementState state = RequirementState::NeverMet;
     if (emergencyInterface && combatInterface) {
-        const auto * emergency = manager.EditEmergency(emergencyInterface->GetEmergency());
+        const auto& emergencyRef = emergencyInterface->GetEmergency();
+        const auto * emergency = manager.EditEmergency(emergencyRef);
         const auto * combat = combatInterface->GetCombat();
         if (emergency && combat && (combat->DefendingUnit || combat->DefendingDistrict)) {
             const auto player = combat->DefendingUnit
                 ? combat->DefendingUnit->GetOwner()
                 : combat->DefendingDistrict->GetOwner();
             if (emergency->ContainsPlayerID(player) && emergency->GetTarget() != player) {
-                state = emergency->GetPlayerScore(player) == 0
-                    ? RequirementState::NeverMet
-                    : RequirementState::AlwaysMet;
+                if (emergency->GetPlayerScore(player) != 0) state = RequirementState::AlwaysMet;
             }
         }
     }

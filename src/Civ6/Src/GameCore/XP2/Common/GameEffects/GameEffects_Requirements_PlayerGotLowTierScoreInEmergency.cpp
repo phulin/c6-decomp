@@ -24,13 +24,15 @@ bool PlayerGotLowTierScoreInEmergency::OnInitialize(const RequirementParameters&
     auto& manager = GameCore::Emergency::Manager::Edit();
     const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    bool met = false;
+    auto state = RequirementState::NeverMet;
     if (context && subject) {
-        const auto* event = manager.EditEmergency(context->GetEmergency());
+        const auto& emergencyRef = context->GetEmergency();
+        const auto* event = manager.EditEmergency(emergencyRef);
         const auto player = subject->GetPlayerId();
-        met = event && event->IsPlayerInBottomScoreBracket(player);
+        if (event && event->IsPlayerInBottomScoreBracket(player))
+            state = RequirementState::AlwaysMet;
     }
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

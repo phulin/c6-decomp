@@ -44,9 +44,7 @@ bool PlayerIsEmergencyTarget::OnInitialize(const RequirementParameters&) {
                 GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
             if (playerInterface) {
                 const GameCore::PlayerTypes playerID = playerInterface->GetPlayerId();
-                state = playerID == pInstance->GetTarget()
-                    ? GameEffects::RequirementState::AlwaysMet
-                    : GameEffects::RequirementState::NeverMet;
+                if (playerID == pInstance->GetTarget()) state = GameEffects::RequirementState::AlwaysMet;
             }
         }
     }

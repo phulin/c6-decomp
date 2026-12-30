@@ -21,11 +21,12 @@ void TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo(GameEffects::TypeInf
 // Linux XP2 RVA 0x23c99c0
 bool TradeRouteBetweenEmergencyMemberAndTarget::OnInitialize(const GameEffects::RequirementParameters &) {
     auto & emergencies = GameCore::Emergency::Manager::Edit();
+    auto state = GameEffects::RequirementState::NeverMet;
     const auto * emergencyInterface = GetContext()->QueryInterface<GameEffects::IEmergencyInterface>();
     const auto * route = GetSubject()->QueryInterface<GameEffects::ITradeRouteInterface>();
-    auto state = GameEffects::RequirementState::NeverMet;
     if (emergencyInterface && route) {
-        auto * emergency = emergencies.EditEmergency(emergencyInterface->GetEmergency());
+        const auto& emergencyRef = emergencyInterface->GetEmergency();
+        auto * emergency = emergencies.EditEmergency(emergencyRef);
         const auto originOwner = route->GetOriginCity().GetOwner();
         const auto destinationOwner = route->GetDestinationCity().GetOwner();
         if (originOwner != destinationOwner && emergency->ContainsPlayerID(originOwner) &&

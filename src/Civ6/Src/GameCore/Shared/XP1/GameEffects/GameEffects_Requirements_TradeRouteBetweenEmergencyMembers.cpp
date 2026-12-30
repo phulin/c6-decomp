@@ -20,18 +20,17 @@ void TradeRouteBetweenEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23c9ae0
 bool TradeRouteBetweenEmergencyMembers::OnInitialize(const GameEffects::RequirementParameters &) {
     auto & manager = GameCore::Emergency::Manager::Edit();
+    auto state = GameEffects::RequirementState::NeverMet;
     const auto * emergencyInterface = GetContext()->QueryInterface<GameEffects::IEmergencyInterface>();
     const auto * tradeRoute = GetSubject()->QueryInterface<GameEffects::ITradeRouteInterface>();
-    auto state = GameEffects::RequirementState::NeverMet;
     if (emergencyInterface && tradeRoute) {
-        const auto * emergency = manager.EditEmergency(emergencyInterface->GetEmergency());
+        const auto& emergencyRef = emergencyInterface->GetEmergency();
+        const auto * emergency = manager.EditEmergency(emergencyRef);
         const auto origin = tradeRoute->GetOriginCity().GetOwner();
         const auto destination = tradeRoute->GetDestinationCity().GetOwner();
         if (origin != destination && emergency->GetTarget() != origin &&
             emergency->GetTarget() != destination && emergency->ContainsPlayerID(origin)) {
-            state = emergency->ContainsPlayerID(destination)
-                ? GameEffects::RequirementState::AlwaysMet
-                : GameEffects::RequirementState::NeverMet;
+            if (emergency->ContainsPlayerID(destination)) state = GameEffects::RequirementState::AlwaysMet;
         }
     }
     SetState(state);

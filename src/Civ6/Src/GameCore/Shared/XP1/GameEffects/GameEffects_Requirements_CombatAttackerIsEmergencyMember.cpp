@@ -24,20 +24,19 @@ void CombatAttackerIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b4590
 bool CombatAttackerIsEmergencyMember::OnInitialize(const RequirementParameters &) {
     auto & manager = GameCore::Emergency::Manager::Edit();
+    RequirementState state = RequirementState::NeverMet;
     const auto * context = GetContext()->QueryInterface<IEmergencyInterface>();
     const auto * subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    RequirementState state = RequirementState::NeverMet;
     if (context && subject) {
-        const auto * emergency = manager.EditEmergency(context->GetEmergency());
+        const auto& emergencyRef = context->GetEmergency();
+        const auto * emergency = manager.EditEmergency(emergencyRef);
         const auto * combat = subject->GetCombat();
         if (emergency && combat && (combat->AttackingUnit || combat->AttackingDistrict)) {
             const auto attacker = combat->AttackingUnit
                 ? combat->AttackingUnit->GetOwner()
                 : combat->AttackingDistrict->GetOwner();
             if (emergency->ContainsPlayerID(attacker)) {
-                state = emergency->GetTarget() == attacker
-                    ? RequirementState::NeverMet
-                    : RequirementState::AlwaysMet;
+                if (emergency->GetTarget() != attacker) state = RequirementState::AlwaysMet;
             }
         }
     }
