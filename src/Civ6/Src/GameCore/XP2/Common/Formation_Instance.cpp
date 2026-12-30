@@ -586,7 +586,12 @@ GameCore::Unit::Instance * Instance::EditCombatUnit() {
 bool Instance::IncludesUnitOfDomain(GameCore::DomainTypes eDomain) const {
     for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
         auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+#if defined(_WIN32)
+        // Windows skips stale unit IDs before reading the unit domain.
+        if (pCurrentUnit && pCurrentUnit->GetDomain() == eDomain) return true;
+#else
         if (pCurrentUnit->GetDomain() == eDomain) return true;
+#endif
     }
     return false;
 }
