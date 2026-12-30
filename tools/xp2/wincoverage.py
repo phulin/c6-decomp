@@ -269,6 +269,7 @@ def measure(focus=None):
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
     winbindings.other_references(image, fields, mapping, funcs, literals, names, known, layout, local_tables)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout, verify_layout=True)
+    winbindings.mutual_calls(image, tls, mapping, funcs, literals, names, known, layout, check_body)
     confirmed = winbindings.private_references(image, tls, sections, mapping, funcs, literals,
                                               names, known, layout, private, local_tables, check_body)
     teardown = winbindings.private_cleanups(image, tls, mapping, paths, literals, known, layout,

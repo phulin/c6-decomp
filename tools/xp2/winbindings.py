@@ -441,6 +441,50 @@ def forwarding_aliases(image, mapping, funcs, names, known):
     return result
 
 
+def mutual_calls(image, tls, mapping, funcs, literals, names, known, layout, check_body):
+    """Identify an inline variant by a pair of reciprocal direct calls.
+
+    An independently identified caller and its callee must come from the
+    same object. Locate the callee by its own complete body, including its
+    call back, before reading the caller's displacement.
+    """
+    from collections import ChainMap
+
+    def calls(code, refs):
+        return {n for off, kind, n, _, local in refs if not local and kind == 4
+                and off and code[off-1] == 0xe8 and code[off:off+4] == bytes(4)}
+
+    reliable = {n:a for n,a in known.items() if n not in layout}
+    ends = dict(zip(mapping, list(mapping)[1:]+[len(image)]))
+    starts = defaultdict(list)
+    for a in mapping:
+        starts[image[a:a+3]].append(a)
+    proposals = defaultdict(set)
+    for n, bodies in funcs.items():
+        if n in known or len(bodies) < 2:
+            continue
+        for (code, refs), obj in bodies.items():
+            for caller in calls(code, refs):
+                a = reliable.get(caller)
+                if a not in mapping or mapping[a][2] or len(funcs.get(caller, ())) != 1:
+                    continue
+                (outer, operands), owner = next(iter(funcs[caller].items()))
+                if owner != obj or n not in calls(outer, operands):
+                    continue
+                candidates = starts[code[:3]] if all(r[0] >= 3 for r in refs) else mapping
+                for b in candidates:
+                    if check_body(image, b, mapping[b][-1], ends[b], n, code, refs,
+                                  literals[obj], reliable, tls)[0] == 'match':
+                        proposals[n].add((b, caller))
+    for n, (b, caller) in unique(proposals).items():
+        a = reliable[caller]
+        (code, refs), obj = next(iter(funcs[caller].items()))
+        if a != b and n in names.get(b, ()) and check_body(
+                image, a, mapping[a][-1], ends[a], caller, code, refs, literals[obj],
+                ChainMap({n:b}, reliable), tls)[0] == 'match':
+            known[n] = b
+
+
 def shared_references(image, tls, mapping, funcs, literals, names, known):
     """Require agreement from different DLL bodies. One vote per caller address."""
     import cmp

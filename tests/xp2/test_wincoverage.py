@@ -304,6 +304,24 @@ class CoverageTests(unittest.TestCase):
         self.assertIsNone(resolve(bytes(17), target=40))
         self.assertIsNone(resolve(bytes(17), other=b'\xc3'))
 
+    def test_reciprocal_calls_identify_a_same_object_variant(self):
+        def find(second=64, dest=16, layout=(), owner='a', helper=64):
+            image = call(dest, 0)+bytes(10)+call(0, 16)+call(helper, 22)+bytes(4)+call(second, 32)+call(64, 38)
+            mapping = {0: ('', '', '', 6), 16: ('', '', '', 12), 32: ('', '', 'UI', 12)}
+            refs = ((1, 4, 'caller', 0, False), (7, 4, 'helper', 0, False))
+            funcs = {'caller':{(call(5, 0), ((1, 4, 'f', 0, False),)):owner},
+                     'f':{(call(5, 0)*2, refs):'a', (bytes(12), ()):'b'}}
+            known = {'caller':0, 'helper':64}
+            wb.mutual_calls(image, None, mapping, funcs, {'a':{}, 'b':{}}, {16:{'f'}},
+                            known, set(layout), wc.check_body)
+            return known.get('f')
+        self.assertEqual(find(), 16)
+        self.assertIsNone(find(second=0))
+        self.assertIsNone(find(dest=32))
+        self.assertIsNone(find(layout=['caller']))
+        self.assertIsNone(find(owner='b'))
+        self.assertIsNone(find(helper=72))
+
     def test_getter_with_many_candidates_needs_a_unique_full_literal(self):
         data = b'Ability modifiers\0'
         end = 257 * 8
