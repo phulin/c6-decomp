@@ -812,7 +812,7 @@ uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, G
                             if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
                         }
                     } else if (iHexes == 19) {
-                        for (uint iDX = -2; iDX < 3; ++iDX) {
+                        for (int iDX = -2; iDX < 3; ++iDX) {
                             for (int iDY = -2; iDY < 3; ++iDY) {
                                 const auto * pPlot = GameCore::Context::Globals::GetMap()->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, 2);
                                 if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
