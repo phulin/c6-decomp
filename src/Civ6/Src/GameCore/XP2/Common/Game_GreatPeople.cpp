@@ -1479,25 +1479,25 @@ bool GreatPeople::CreatePerson(GameCore::PlayerTypes eRecipient,
         static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
     const int iActionCharges = pIndividualInfo->GetActionCharges();
     pUnit->EditGreatPerson().Set(eIndividual, eClass, iActionCharges);
-    if (!GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0)) {
-        GameCore::Unit::Manager::Edit().DestroyUnit(pUnit, false);
-        return false;
+    if (GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0)) {
+        GameCore::AI::GameModifierAnalysis treeTrigger;
+        treeTrigger.UnitList.push_back(pUnit->GetID());
+        GameCore::Game::Signals& kSignals = GameCore::Context::Globals::GetGame()->GetSignals();
+        kSignals.OnUnitInitialized.Dispatch(pUnit, nullptr);
+        kSignals.OnGreatPersonCreated.Dispatch(pUnit, eIndividual, GameCore::YieldTypes::NO_YIELD, 0);
+        if (!(pUnit->GetGreatPerson().HasPassiveEffect() &&
+              pUnit->GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes::NO_ERA &&
+              pUnit->GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
+                  static_cast<int>(kPlayer.GetEra()))) {
+            kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
+                GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
+        }
+        GameCore::Reporting::Event::Send(0x8dfa08b7u,
+            pUnit->GetComponentID(), static_cast<int>(eClass), static_cast<int>(eIndividual));
+        return true;
     }
-    GameCore::AI::GameModifierAnalysis treeTrigger;
-    treeTrigger.UnitList.push_back(pUnit->GetID());
-    GameCore::Game::Signals& kSignals = GameCore::Context::Globals::GetGame()->GetSignals();
-    kSignals.OnUnitInitialized.Dispatch(pUnit, nullptr);
-    kSignals.OnGreatPersonCreated.Dispatch(pUnit, eIndividual, GameCore::YieldTypes::NO_YIELD, 0);
-    if (!(pUnit->GetGreatPerson().HasPassiveEffect() &&
-          pUnit->GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes::NO_ERA &&
-          pUnit->GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
-              static_cast<int>(kPlayer.GetEra()))) {
-        kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
-            GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
-    }
-    GameCore::Reporting::Event::Send(0x8dfa08b7u,
-        pUnit->GetComponentID(), static_cast<int>(eClass), static_cast<int>(eIndividual));
-    return true;
+    GameCore::Unit::Manager::Edit().DestroyUnit(pUnit, false);
+    return false;
 }
 
 // Linux XP2 RVA 0x29d2e40
