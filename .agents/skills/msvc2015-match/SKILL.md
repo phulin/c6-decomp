@@ -182,6 +182,23 @@ both versions selected the same constant.
   a time and compare the whole function, including the prologue. Only move
   initializers that have no observable effect or dependency on the call.
 
+### Place aggregate return construction on the selected path
+
+For a nontrivial aggregate returned by value, compare where each path constructs
+its result. In three verified operation-request factories, the target matched
+when the source built and returned the populated result inside the positive
+handler branch, then returned a default result after that branch. The earlier
+shape that initialized a conditional result before the branch did not match;
+an early null return improved one case but still left a substantial difference.
+This suggests VS2015 can construct the selected aggregate directly in the ABI
+return slot when construction is placed in the branch that supplies it.
+
+Try this only when the branch conditions and fallback value are unchanged. Keep
+all field writes and calls on the same path, and compare the entire function,
+including hidden return storage, initialization, cleanup and copy operations.
+The source layout is a candidate compiler-shape clue, not a guarantee; verify
+both the exact target match and other methods in the object.
+
 ### Reconstruct a comparison from its flags
 
 In Intel syntax, `cmp a, b` sets flags for `a - b`. For equality, swapping
