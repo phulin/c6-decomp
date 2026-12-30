@@ -68,9 +68,7 @@ void CityHasNationalPark::OnNationalParkBuilt(GameCore::PlayerTypes, GameCore::P
     const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
     if (!city || !plot) return;
 
-    const auto cityId = city->GetComponentID();
-    const auto owningCity = plot->GetCityAttributes().GetOwningCity();
-    if (cityId == owningCity) Invalidate();
+    if (city->GetComponentID() == plot->GetCityAttributes().GetOwningCity()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
