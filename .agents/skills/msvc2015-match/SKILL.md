@@ -37,64 +37,110 @@ references to the wrong global and wrong string literals. Count a win only
 after the normal comparator accepts the addresses. A smaller difference in
 an unmatched function is still a mismatch.
 
-## Choose an edit from the instructions
+## Work backwards from the first difference
 
-These are observed patterns in this project. Try them where the source and
-the observed data flow support them.
+The same assembly can come from many source expressions. Use the first
+difference to choose a small experiment. Check the resulting instructions
+before attributing a change to a particular optimization. The observations
+below apply to this project's optimized VS2015 x64 build.
 
-| Observation | Source experiment |
-| --- | --- |
-| After a getter call, the moves into edx and rcx are reversed | Bind the getter result to a local reference before calling the member. Try the reverse for an existing local. This fixed GetDiplomaticActionCost at 0x370fb0 and SetStartEra at 0x165b70. |
-| A member is loaded before the definitions getter but the game loads it afterwards | Retrieve the collection in a separate statement before reading the lookup key. See Belief::GetName at 0x952f90 and Improvement::GetName at 0x953450. |
-| A signal dispatch moves the argument out of rax too early | Give the result of the nested call a named local before Dispatch. See Buildings::CheckForThemedBuilding at 0x10a2c0. |
-| Extra test al,al and a branch selecting 0 or 1 | Try guard clauses followed by a direct bool return. In the opposite direction, branch on the predicate and return true or false explicitly. Inlining can expose this difference in callers even when the helper itself matches. |
-| The game branches directly after cmp while the object emits seta, test and a branch | Express the last validity condition as a failing guard and return true at the end. Both HashTable and HashMap CanSet use this shape. |
-| Same comparison with reversed registers or a different signed jump | Check operand order, the original signedness, and whether the bound is inclusive. For equality and pure comparisons a reversal may suffice. Preserve negative sentinels and bounds. |
-| Two zeroing instructions or constant loads appear in different places | Check where the locals first become live relative to the intervening call. In GetBestFakePlayer the assignment order inside the best-score branch changed register allocation. |
-| Switch-like code differs only in case order | Recover the order of independent enum tests from the original jumps. GetMilitaryStrength at 0x32bb70 tests land, sea, then air. Preserve the fallback. |
-| The ratio is equivalent but multiplication and division constants differ | Recover the actual units and operations. GreatPeople::GetRejectCost uses cost times 20 divided by 100. Check overflow and truncation in the original type. |
+### Decide whether a boolean is used as a value or a branch
 
-## Patterns observed across independent batches
+A callee returning a C++ bool already supplies the result in `al`. When the
+caller just returns that result, MSVC can leave it there or tail-call the
+callee. In a short-circuit condition it can instead test `al`, branch, and
+construct a fresh true or false value at a shared exit.
 
-- When several event subscriptions differ at their first receiver load,
-  bind `auto& signals = Context::Globals::GetGame()->GetSignals();`
-  before subscribing. This recovered five quest handlers, including
-  ClearBarbarianCamp at 0x5a4650 and SendTradeRoute at 0x5a55d0.
-- When a string emptiness check has a scan loop in the DLL and a single
-  byte load in the object, try `std::strlen(name) == 0` on a known
-  null-terminated string. Both FormArmy and FormCorps use the scan in Start
-  at 0x658ab0 and 0x659510.
-- If a reset has a different set of stores, compare individual member
-  assignments with aggregate initialization. The same explicit field
-  assignments restored Archaeology::Initialize and Reset at 0x394f30 and
-  0x394fc0. Check every member, including defaults, before changing a reset.
-- In a loop selecting a best candidate, inspect the assignment order for the
-  score and the selected item. Two conditional expressions may have come
-  from a single update block. Check whether ties replace the incumbent.
-- When a Windows edit loses a Linux match, split the experiment by source
-  change. In GetTurnsSinceOpenBordersEnded at 0x2a6790, guard clauses and a
-  cached end turn matched Windows. Keeping the guards and repeating the
-  original read also preserved the Linux match at 0x2aaa550.
+- If the rebuild has an extra `test al, al` and a constant return after the
+  last call, try returning that call directly after the failure checks.
+  Preserve which paths actually make the call.
+- For a comparison, `cmp` sets flags. A conditional jump can consume them
+  immediately. A `setcc` followed by a test first converts them to a byte.
+  If the target jumps directly but the rebuild converts to a byte, try
+  making the comparison a separate failure check with a constant success
+  return. Try a single predicate for the reverse difference.
+- Inlining can turn a returned boolean into a branch in the caller. Check
+  both the helper and its callers before keeping this change.
 
-Keep side effects and null safety intact. Avoid swapping calls to mutating
-getters, introducing an invalid dereference or changing signed bounds purely
-to get a shorter diff. A difference in compiler output alone does not justify
-a platform conditional.
+### Follow each successor of a branch
 
-## Look beyond one body
+In an optimized build, MSVC can merge identical returns and move a block
+out of line. An inverted jump alone rarely identifies a reversed source
+comparison. First label the destination and the fall-through path by what
+they do. Compare the location of the common exit and register restores.
 
-- Check declarations when copies or destructors differ. Importing a whole
-  polymorphic class can change the virtual table MSVC installs on a copy.
-  Localization::String imports its public methods individually.
-- An empty user-provided destructor can change how a class is passed by value
-  compared with a defaulted destructor. HeroDiscoverySourceData affected the
-  discovery methods, Lua bindings and the combined game effects unit.
-- If a standalone body is absent, inspect inline callers and linkage. An
-  inline definition in a source file may disappear when unreferenced.
-  Confirm whether the original symbol was strong or weak before moving it.
+When a null or range test skips a loop or several calls, changing an early
+return into a positive conditional block with a common return can alter
+block layout and the lifetime of the value used inside. Try this when both builds
+perform the same operations but differ in jumps, saved registers or the
+epilogue. Preserve the fallback value,
+scope of destructors, and any side effects on the skipped path.
+
+### Trace values across calls before changing local variables
+
+For ordinary integer and pointer arguments, the Windows x64 calling
+convention uses `rcx`, `rdx`, `r8` and `r9` for the first four positions.
+A member receiver normally occupies `rcx`. Account for hidden return
+storage first. A returned pointer arrives in `rax`. These registers are
+volatile across calls.
+
+- If the target loads an argument after a getter call, but the rebuild
+  saves it before the call and carries it in a nonvolatile register, try
+  evaluating the getter in its own statement before reading the argument.
+  This shortens the interval for which the argument must survive. It can
+  also remove a push and pop far from the first differing load.
+- If the only difference is the order of moves into `rcx` and `edx`, try
+  binding the receiver to a reference before the member call, or folding
+  an existing reference into the expression. A local can separate two
+  evaluations without occupying a stack slot. Move order alone does not
+  establish source evaluation order.
+- When a sequence of calls repeatedly obtains the same receiver, check
+  whether the target retains one pointer across those calls. An intervening
+  call can modify memory, so MSVC may have to reload a global or member.
+  Only reuse a reference if the receiver stays valid and repeated retrieval
+  has no observable effect.
+- If a nested call returns a value that is immediately passed onward, try
+  naming the result before the outer call. A different lifetime can change
+  which argument is prepared first. Never reorder side effects to reproduce
+  a register choice.
+
+### Reconstruct a comparison from its flags
+
+In Intel syntax, `cmp a, b` sets flags for `a - b`. For equality, swapping
+pure operands preserves the zero flag but can change the encoding. For an
+ordered comparison, track which operand is on the left and which successor
+is taken. Signed jumps such as `jl` and unsigned jumps such as `jb` use
+different flags. Check operand width and sign extension before editing types.
+
+An unsigned upper-bound check can also reject negative indices in a single
+branch. Use this form only when every negative value must fail, the limit
+is in range, and the conversion preserves the intended width. Check zero,
+the last valid value, the limit and negative sentinels. A signed jump by
+itself does not establish the declared type of a variable.
+
+### Separate layout and ABI differences from local optimization
+
+- Unexpected copy calls, destructor calls, temporary storage or shifted
+  arguments can come from a nontrivial parameter type. An empty user-provided
+  destructor can make a type nontrivial. Compare the original declarations
+  and by-value call sites before changing the body.
+- If a copy installs a different virtual table or references a different
+  import symbol, check whether the class or individual methods were declared
+  with `dllimport`. A class-level declaration also applies to generated
+  members. Check the actual import and ownership of each affected symbol.
+- If a standalone body is absent, inspect inline callers and linkage.
+  An unreferenced inline definition may have no emitted copy. Confirm the
+  original symbol binding and source ownership before moving it.
+
+## Keep changes that survive integration
+
 - Recheck other methods in the object, especially callers of small helpers.
   Check affected instantiations for templates. Compare the tracked Linux
   functions as well as Windows. Keep existing scope exclusions.
 - For cumulative Windows totals, supply winfocus one version of every changed
   object since the last full coverage report. A focused snapshot starts from
   that report each time. Compare address sets for losses as well as net gains.
+- If Linux loses a match, split expression changes from changes to evaluation
+  order or caching and test each separately. Clang and MSVC can make different
+  choices about whether a repeated read is redundant. Reserve platform
+  conditionals for demonstrated differences in game behavior between patches.
