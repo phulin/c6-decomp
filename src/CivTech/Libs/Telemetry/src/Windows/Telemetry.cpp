@@ -99,3 +99,8 @@ std::uint64_t GetSessionHash() {
 }
 
 } // namespace Telemetry
+
+// Other modules can read the current cached value without querying the host.
+extern "C" std::uint64_t EXP_GetTelemetrySessionHash() {
+    return Telemetry::sessionHash.load(std::memory_order_relaxed);
+}

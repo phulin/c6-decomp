@@ -33,7 +33,12 @@ __declspec(dllexport) void EXP_GetLoggingOptions(std::uint64_t& enabled, std::ui
 }
 __declspec(dllexport) decltype(&record) EXP_GetLogEventCallback() { return record; }
 
-__declspec(dllexport) std::uint64_t EXP_GetTelemetrySessionHash() {
+// The EXE and GameCore both export the same name. Route host lookups
+// to the fake EXE provider while directly testing the GameCore getter.
+#pragma comment(linker, "/export:EXP_GetTelemetrySessionHash=HostSessionHash")
+std::uint64_t EXP_GetTelemetrySessionHash();
+
+std::uint64_t HostSessionHash() {
     ++hashes;
     return hashes == 1 ? 0 : handle;
 }
@@ -104,7 +109,10 @@ int main() {
         assert(calls == 6);
     }
     assert(logged == 2);
+    assert(EXP_GetTelemetrySessionHash() == 0 && hashes == 0);
     assert(Telemetry::GetSessionHash() == 0);
+    assert(EXP_GetTelemetrySessionHash() == 0 && hashes == 1);
     assert(Telemetry::GetSessionHash() == handle);
     assert(Telemetry::GetSessionHash() == handle && hashes == 2);
+    assert(EXP_GetTelemetrySessionHash() == handle && hashes == 2);
 }

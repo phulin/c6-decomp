@@ -78,7 +78,8 @@ def windows(paths):
     # Keep even unused compiled code in this audit. Let the /MD objects
     # select VS2015's normal DLL startup, C runtime and C++ libraries.
     result = invoke('link', '/DLL', '/MACHINE:X64', '/OPT:NOREF',
-                    '/OUT:' + library.name, 'kernel32.lib', 'ole32.lib',
+                    '/OUT:' + library.name, '/EXPORT:EXP_GetTelemetrySessionHash',
+                    'kernel32.lib', 'ole32.lib',
                     *(imports(p, folder) for p in DEPENDENCIES))
     log = (folder / 'link.log').read_text(encoding='latin1')
     missing = set(re.findall(r'unresolved external symbol (.*?)(?: referenced in function |$)', log, re.M))
