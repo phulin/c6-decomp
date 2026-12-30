@@ -1539,7 +1539,7 @@ void HeroesManager::SetHeroClaimPlayer(const HeroClassTypes eHeroClassType, cons
     if (static_cast<int>(eHeroClassType) < 0)
         return;
     const auto& oldClaimPlayers = m_abHeroClaimPlayers.get();
-    if (static_cast<int>(oldClaimPlayers.size()) <= static_cast<int>(eHeroClassType))
+    if (static_cast<int>(eHeroClassType) >= static_cast<int>(oldClaimPlayers.size()))
         return;
     auto& claimPlayers = m_abHeroClaimPlayers.edit();
     claimPlayers[static_cast<uint>(eHeroClassType)] = static_cast<int>(ePlayerType);

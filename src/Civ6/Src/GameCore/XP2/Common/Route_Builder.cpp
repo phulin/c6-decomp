@@ -160,7 +160,7 @@ void Builder::SetRouteType(const GameCore::PlotCoord& kLocation,
 // Linux XP2 RVA 0x2bcd600
 void Builder::SetRoutePillaged(GameCore::Map::Plot::Instance* pkPlot, bool bPillaged) {
     const bool bWasPillaged = pkPlot->IsRoutePillaged();
-    if (bWasPillaged != bPillaged) {
+    if (bPillaged != bWasPillaged) {
         pkPlot->m_kVariants.m_bRoutePillaged = bPillaged;
         RouteConnectivity nConnectivityMask = CalculateRouteConnectivity(pkPlot, 0x3f);
         auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();

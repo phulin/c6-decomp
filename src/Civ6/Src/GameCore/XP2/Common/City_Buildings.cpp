@@ -550,7 +550,7 @@ void Buildings::InitializePostLoad() {
 
 // Linux XP2 RVA 0x2863f50
 void Buildings::SetBuildingLocation(GameCore::BuildingTypes eBuilding, int iPlotIndex) {
-    if (m_aiBuildingLoc.size() <= static_cast<uint>(eBuilding)) return;
+    if (static_cast<uint>(eBuilding) >= m_aiBuildingLoc.size()) return;
     const auto index = static_cast<int>(eBuilding);
     const short prevPlotIndex = m_aiBuildingLoc[index];
     if (prevPlotIndex == static_cast<short>(iPlotIndex)) return;
@@ -827,7 +827,7 @@ void Buildings::GetGreatWorks(GameCore::City::GreatWorkListIndexArray& kList,
             const auto eGreatWorkObjectType = Definition::Utility::NameToGreatWorkObjectType(
                 static_cast<int>(pkGreatWorkInfo->GetGreatWorkObjectTypeHash()));
             if (eGreatWorkObjectTypeFilter != GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE &&
-                eGreatWorkObjectType != eGreatWorkObjectTypeFilter) continue;
+                eGreatWorkObjectTypeFilter != eGreatWorkObjectType) continue;
             kList.push_back(eIndex);
         }
     }
@@ -1089,7 +1089,7 @@ bool Buildings::HasGovernmentTierBuilding(uint32_t iTier) const {
         const auto buildingInfo = Definitions::GetBuildingDefinitions().Find(iI);
         if (!buildingInfo) continue;
         if (buildingInfo->GetGovernmentTierRequirement() &&
-            Utilities::MakeHash(buildingInfo->GetGovernmentTierRequirement()) == iTier) return true;
+            iTier == Utilities::MakeHash(buildingInfo->GetGovernmentTierRequirement())) return true;
     }
     return false;
 }
@@ -1175,7 +1175,7 @@ void Buildings::RecordTourismFromWonders() {
         const auto eBuilding = static_cast<BuildingTypes>(iI);
         if (!HasBuilding(eBuilding) || IsPillaged(eBuilding) || !buildingDef->IsIsWonder()) continue;
         int iTourism = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
-        if (Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER()) {
+        if (Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER() == true) {
             int iEraIndex = 1;
             if (const auto* civic = buildingDef->GetPrereqCivicReference())
                 iEraIndex = civic->GetEraReference()->GetChronologyIndex();

@@ -775,7 +775,7 @@ void SecretSocietyManager::OnFindWonder(GameCore::PlayerTypes ePlayer,
 void SecretSocietyManager::OnImprovementDestroyedByUnit(
     GameCore::ImprovementTypes eImprovement, const GameCore::Unit::Instance * pkUnit) {
     if (!pkUnit || !Player::Manager::Get().IsMajor(pkUnit->GetOwner())) return;
-    if (Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement() != eImprovement)
+    if (eImprovement != Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement())
         return;
     for (const GameCore::Definition::SecretSociety * const pkSocietyInfo :
          Definitions::GetSecretSocietyDefinitions()) {

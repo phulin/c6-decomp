@@ -214,7 +214,7 @@ void Builder::SetImprovementPillaged(GameCore::Map::Plot::Instance* pkPlot, bool
                                      GameCore::PlayerTypes ePillagingPlayer) {
     if (!pkPlot) return;
     const bool oldPillaged = pkPlot->IsImprovementPillaged();
-    if (oldPillaged == bPillaged || pkPlot->IsImpassable()) return;
+    if (bPillaged == oldPillaged || pkPlot->IsImpassable()) return;
     GameCore::Game::Instance* game = Context::Globals::GetGame();
     GameCore::Game::Signals& gameSignals = game->GetSignals();
     pkPlot->m_kVariants.m_bImprovementPillaged = bPillaged;

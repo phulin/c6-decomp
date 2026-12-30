@@ -1404,7 +1404,7 @@ void Manager::AvoidsRandomEventNotification(int iPlotIndex,
         for (GameCore::Player::Instance * const & kPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (kPlayer->GetID() != pkPlot->GetOwner()) continue;
-            if (!kPlayer->GetAvoidedRandomEvents(eEvent)) continue;
+            if (kPlayer->GetAvoidedRandomEvents(eEvent) != true) continue;
             Localization::String szMessage;
             Localization::String szSummary;
             szMessage = static_cast<const Localization::String &>(

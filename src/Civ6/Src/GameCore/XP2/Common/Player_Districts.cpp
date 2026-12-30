@@ -605,7 +605,7 @@ int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes distric
     const auto improvement = plot->GetImprovementType();
     yield = YieldTypes::NO_YIELD;
     for (auto it = m_aCreationYields.get().begin(); it != m_aCreationYields.get().end(); ++it) {
-        if (district != it->m_eDistrict ||
+        if (it->m_eDistrict != district ||
             (it->m_bMustReplaceImprovement && improvement != it->m_eImprovement)) continue;
         int scale = 1;
         if (it->m_bYieldBasedOnAppeal) scale = plot->GetAppeal();

@@ -1111,7 +1111,7 @@ void Espionage::RemoveCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, 
     m_aCounterSpyYieldAward.edit().clear();
     bool removed = false;
     for (auto it = aTemp.begin(); it != aTemp.end(); ++it) {
-        if (!removed && (it->m_eYieldType == yield || it->m_iAmount == iAmount ||
+        if (removed != true && (it->m_eYieldType == yield || it->m_iAmount == iAmount ||
                          it->m_iPerXLevel == iPerXAmount)) {
             removed = true;
         } else {

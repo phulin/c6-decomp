@@ -1397,7 +1397,7 @@ void Manager::PlayerResourceCheck(GameCore::Player::Instance* player, ResourceTy
                                   const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetResourceReference() || !kBoost->GetImprovementReference() ||
         kBoost->GetBoostReference()->GetBoostValue() != 11 || plot->GetOwner() != player->GetID() ||
-        static_cast<uint32_t>(resource) != kBoost->GetResourceReference()->GetCollectionIndex()) return;
+        kBoost->GetResourceReference()->GetCollectionIndex() != static_cast<uint32_t>(resource)) return;
     for (const auto* valid : kBoost->GetResourceReference()->GetImprovementCollection()) {
         const auto improvement = valid->GetImprovementReference()->GetCollectionIndex();
         if (static_cast<uint32_t>(plot->GetImprovementType()) == improvement &&

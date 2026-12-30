@@ -1610,7 +1610,7 @@ bool Manager::CityHasResourceCorporation(
                 const GameCore::Map::Improvement::Instance improvement = plot->GetImprovement();
                 if (improvement.GetType() == corporationImprovement) {
                     const GameCore::ResourceTypes plotResource = plot->GetResourceType();
-                    if (resource != GameCore::ResourceTypes::NO_RESOURCE && plotResource == resource) {
+                    if (resource != GameCore::ResourceTypes::NO_RESOURCE && resource == plotResource) {
                         if (finalCheck && improvement.IsPillaged()) {
                             if (results) {
                                 Localization::String message = Localization::Lookup(

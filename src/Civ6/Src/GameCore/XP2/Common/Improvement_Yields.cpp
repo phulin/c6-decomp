@@ -231,7 +231,7 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::Improveme
             currentBonus += GameCore::AI::ValueManager::NormalizeYields(
                 GameCore::FixedPoint(improvementYield->GetYieldChange()),
                 static_cast<GameCore::YieldTypes>(improvementYield->GetYieldReference()->GetCollectionIndex()), nullptr);
-        } else if (improvementYield->GetYieldReference()->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
+        } else if (static_cast<unsigned int>(yield) == improvementYield->GetYieldReference()->GetCollectionIndex()) {
             currentBonus += GameCore::FixedPoint(improvementYield->GetYieldChange());
             break;
         }
