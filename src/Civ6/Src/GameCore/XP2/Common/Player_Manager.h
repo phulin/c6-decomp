@@ -92,12 +92,32 @@ protected:
             editable.push_back(player);
         }
     };
-    static const List& Editable(const PlayerList& list) { return list.editable; }
+public:
+    const List& EditAlive() const { return m_aAlivePlayers.editable; }
+    const List& EditWasEverAlive() const { return m_aWasEverAlivePlayers.editable; }
+    const List& EditAliveMajors() const { return m_aAliveMajorCivs.editable; }
+    const List& EditWasEverAliveMajors() const { return m_aWasEverAliveMajorCivs.editable; }
+    const List& EditAliveMinors() const { return m_aAliveMinorCivs.editable; }
+    const List& EditWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs.editable; }
+    const List& EditAliveFreeCities() const { return m_aAliveFreeCityCivs.editable; }
+    const List& EditAliveBarbarians() const { return m_aAliveBarbarianCivs.editable; }
 #else
     using PlayerList = List;
-    static const List& Editable(const List& list) { return list; }
+
+public:
+    // The Linux release has only the Get accessors. They already return
+    // a list of mutable player pointers.
+    __attribute__((always_inline)) const List& EditAlive() const { return GetAlive(); }
+    __attribute__((always_inline)) const List& EditWasEverAlive() const { return GetWasEverAlive(); }
+    __attribute__((always_inline)) const List& EditAliveMajors() const { return GetAliveMajors(); }
+    __attribute__((always_inline)) const List& EditWasEverAliveMajors() const { return GetWasEverAliveMajors(); }
+    __attribute__((always_inline)) const List& EditAliveMinors() const { return GetAliveMinors(); }
+    __attribute__((always_inline)) const List& EditWasEverAliveMinors() const { return GetWasEverAliveMinors(); }
+    __attribute__((always_inline)) const List& EditAliveFreeCities() const { return GetAliveFreeCities(); }
+    __attribute__((always_inline)) const List& EditAliveBarbarians() const { return GetAliveBarbarians(); }
 #endif
 
+protected:
     PlayerList m_aAlivePlayers;
     GameCore::Player::IDList m_aAlivePlayerIDs;
     PlayerList m_aWasEverAlivePlayers;
@@ -170,40 +190,32 @@ public:
     GameCore::Player::Instance * EditValidPlayer(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x206d900
     const GameCore::Player::List & GetAlive() const;
-    const GameCore::Player::List & EditAlive() const { return Editable(m_aAlivePlayers); }
     // XP2 declaration 0x1fe5640
     const GameCore::Player::IDList & GetAliveIDs() const;
     // XP2 declaration 0x24273f0
     const GameCore::Player::List & GetWasEverAlive() const;
-    const GameCore::Player::List & EditWasEverAlive() const { return Editable(m_aWasEverAlivePlayers); }
     // XP2 declaration 0x26a8ed0
     const GameCore::Player::IDList & GetWasEverAliveIDs() const;
     // XP2 declaration 0x206deb0
     const GameCore::Player::List & GetAliveMajors() const;
-    const GameCore::Player::List & EditAliveMajors() const { return Editable(m_aAliveMajorCivs); }
     // XP2 declaration 0x2004210
     const GameCore::Player::IDList & GetAliveMajorIDs() const;
     // XP2 declaration 0x263d5d0
     const GameCore::Player::List & GetWasEverAliveMajors() const;
-    const GameCore::Player::List & EditWasEverAliveMajors() const { return Editable(m_aWasEverAliveMajorCivs); }
     // XP2 declaration 0x2423740
     const GameCore::Player::IDList & GetWasEverAliveMajorIDs() const;
     // XP2 declaration 0x20a0d40
     const GameCore::Player::List & GetAliveMinors() const;
-    const GameCore::Player::List & EditAliveMinors() const { return Editable(m_aAliveMinorCivs); }
     // XP2 declaration 0x208ea10
     const GameCore::Player::IDList & GetAliveMinorIDs() const;
     // XP2 declaration 0x242d200
     const GameCore::Player::List & GetWasEverAliveMinors() const;
-    const GameCore::Player::List & EditWasEverAliveMinors() const { return Editable(m_aWasEverAliveMinorCivs); }
     // XP2 declaration 0x20b9e20
     const GameCore::Player::List & GetAliveFreeCities() const;
-    const GameCore::Player::List & EditAliveFreeCities() const { return Editable(m_aAliveFreeCityCivs); }
     // XP2 declaration 0x28205f0
     const GameCore::Player::IDList & GetAliveFreeCityIDs() const;
     // XP2 declaration 0x20b9e30
     const GameCore::Player::List & GetAliveBarbarians() const;
-    const GameCore::Player::List & EditAliveBarbarians() const { return Editable(m_aAliveBarbarianCivs); }
     // XP2 declaration 0x20dfd50
     const GameCore::Player::IDList & GetAliveBarbarianIDs() const;
     // XP2 declaration 0x2b52940
