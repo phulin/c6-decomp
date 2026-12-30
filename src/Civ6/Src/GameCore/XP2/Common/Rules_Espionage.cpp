@@ -440,7 +440,8 @@ void Instance::JumpToDistrict(Unit::Instance* spy, DistrictTypes districtType) {
 // Linux XP2 RVA 0x2be7bd0
 bool Instance::IsCityCenterContaminated(const City::Instance* city) {
     if (city) {
-        const auto* center = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(DistrictTypes::DISTRICT_CITY_CENTER));
+        const auto& definitions = Definitions::GetDistrictDefinitions();
+        const auto* center = definitions.Find(static_cast<uint>(DistrictTypes::DISTRICT_CITY_CENTER));
         if (center && city->GetDistricts().IsContaminated(static_cast<DistrictTypes>(center->GetCollectionIndex())))
             return true;
     }

@@ -221,7 +221,8 @@ bool SpyGainSources::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
 Localization::String SpyGainSources::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     const GameCore::UnitOperationTypes eOperation = static_cast<GameCore::UnitOperationTypes>(GetHash());
     const int iTurns = Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
-    if (const auto * pkDefinition = Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(eOperation))) {
+    const auto& definitions = Definitions::GetUnitOperationDefinitions();
+    if (const auto* pkDefinition = definitions.Find(static_cast<uint>(eOperation))) {
         const int iBaseDuration = pkDefinition->GetTurns() * Context::Globals::GetParameters()->ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER();
         const int iDuration = Rules::Economic::Get().AdjustForGameSpeed(iBaseDuration);
         Localization::String text = Localization::Lookup("LOC_ESPIONAGE_GAIN_SOURCES");

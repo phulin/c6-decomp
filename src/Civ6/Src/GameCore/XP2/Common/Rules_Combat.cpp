@@ -755,7 +755,7 @@ bool Instance::CanAttackTarget(const Unit::Instance* pkAttacker,
 
 // Linux XP2 RVA 0x2be11f0
 bool Instance::CanFightWhileEmbarked(const Unit::Instance* pkUnit, CombatTypes eCombat) {
-    if ((eCombat == CombatTypes::COMBAT_BOMBARD || eCombat == CombatTypes::COMBAT_RANGED) &&
+    if ((eCombat == CombatTypes::COMBAT_RANGED || eCombat == CombatTypes::COMBAT_BOMBARD) &&
         pkUnit->GetDomain() == DomainTypes::DOMAIN_LAND && pkUnit->IsEmbarked() && pkUnit->IsEmbarked()) {
         if (!pkUnit->GetCombatModifiers().CanFightWhileEmbarked()) return false;
     }

@@ -264,7 +264,8 @@ GameCore::EraTypes Instance::GetStartEra() const {
 
 // Linux XP2 RVA 0x28e49c0
 void Instance::SetStartEra(GameCore::EraTypes era) {
-    const auto* startEra = GameCore::Definitions::GetStartEraDefinitions().Find(uint(era));
+    const auto& definitions = GameCore::Definitions::GetStartEraDefinitions();
+    const auto* startEra = definitions.Find(uint(era));
     if (startEra) m_pkGameVariants->SetVariant(Key_StartEra, int(startEra->GetEraTypeHash()));
 }
 

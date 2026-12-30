@@ -1233,7 +1233,8 @@ const UnitHashCountHashMap* Units::GetAddOnDistrictFounding(
         if (foundDistrictHash) *foundDistrictHash = districtHash;
         return &found->second;
     }
-    const auto* districtReplace = Definitions::GetDistrictReplaceDefinitions().Find(districtHash);
+    const auto& districtReplacements = Definitions::GetDistrictReplaceDefinitions();
+    const auto* districtReplace = districtReplacements.Find(districtHash);
     if (districtReplace) {
         const uint baseDistrictHash = Utilities::MakeHash(districtReplace->GetReplacesDistrictType());
         found = m_aiAddOnDistrictFounding.get().find(baseDistrictHash);

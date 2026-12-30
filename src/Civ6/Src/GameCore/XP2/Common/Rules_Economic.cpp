@@ -359,7 +359,8 @@ bool Instance::IsSpecialtyDistrict(DistrictTypes type) {
 
 // Linux XP2 RVA 0x2be38f0
 int Instance::GetDiplomaticActionCost(uint actionHash) {
-    const int cost = AdjustForGameSpeed(Definitions::GetDiplomaticActionDefinitions().Find(actionHash)->GetCost());
+    const auto& definitions = Definitions::GetDiplomaticActionDefinitions();
+    const int cost = AdjustForGameSpeed(definitions.Find(actionHash)->GetCost());
     return cost - cost % Context::Globals::GetParameters()->PURCHASE_DIVISOR();
 }
 

@@ -892,7 +892,8 @@ void GreatPeoplePoints::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResour
             if (kYieldChangePerEarned.m_eYield == eYield &&
                 kYieldChangePerEarned.m_eGreatPersonClass == eClass &&
                 kYieldChangePerEarned.m_eResource == eResource &&
-                static_cast<unsigned>(kYieldChangePerEarned.m_iAmount) == 0u - static_cast<unsigned>(iChange)) {
+                0u - static_cast<unsigned>(iChange) ==
+                    static_cast<unsigned>(kYieldChangePerEarned.m_iAmount)) {
                 bRemoved = true;
             } else {
                 kYields.push_back(kYieldChangePerEarned);

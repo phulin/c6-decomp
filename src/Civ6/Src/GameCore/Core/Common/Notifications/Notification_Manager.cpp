@@ -183,7 +183,8 @@ Player::ComponentID Manager::Send(PlayerTypes ePlayer, Instance* pkEntry) {
 
 // Linux XP2 RVA 0x2d2f1f0
 Player::ComponentID Manager::Send(PlayerTypes ePlayer, Notifications::Types eType, uint) {
-    if (!Definitions::GetNotificationDefinitions().Find(uint(eType)) || !AcceptsNotifications(ePlayer))
+    const auto& definitions = Definitions::GetNotificationDefinitions();
+    if (!definitions.Find(uint(eType)) || !AcceptsNotifications(ePlayer))
         return {};
     return Send(ePlayer, Create(eType, PlayerTypes::NO_PLAYER, false, nullptr));
 }

@@ -931,16 +931,10 @@ int Stats::GetNumTechsResearched() const {
 
 // Linux XP2 RVA 0x2b81ab0
 int Stats::GetMilitaryStrength(DomainTypes eDomain, bool includeGold) const {
-    if (eDomain == DomainTypes::DOMAIN_SEA) {
-        return m_iNavalMilitaryStrength.get();
-    } else {
-        if (eDomain == DomainTypes::DOMAIN_AIR) {
-            return m_iAirMilitaryStrength.get();
-        } else {
-            if (eDomain == DomainTypes::DOMAIN_LAND) return m_iLandMilitaryStrength.get();
-        }
-    }
-    uint strengthFromGold = (!includeGold) ? static_cast<uint>(m_iMilitaryStrengthFromGold.get()) : 0;
+    if (eDomain == DomainTypes::DOMAIN_LAND) return m_iLandMilitaryStrength.get();
+    if (eDomain == DomainTypes::DOMAIN_SEA) return m_iNavalMilitaryStrength.get();
+    if (eDomain == DomainTypes::DOMAIN_AIR) return m_iAirMilitaryStrength.get();
+    const uint strengthFromGold = (!includeGold) ? static_cast<uint>(m_iMilitaryStrengthFromGold.get()) : 0;
     return static_cast<int>(static_cast<uint>(m_iMilitaryStrength.get()) - strengthFromGold);
 }
 

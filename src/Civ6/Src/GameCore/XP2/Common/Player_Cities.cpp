@@ -408,8 +408,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a5a1d0
 void Cities::ChangeExtraStartingPopulationOffHomeContinent(int iChange) {
-    if (iChange) m_iExtraStartingPopulationOffHomeContinent = static_cast<int>(
-        static_cast<uint>(m_iExtraStartingPopulationOffHomeContinent.get()) + iChange);
+    if (iChange) m_iExtraStartingPopulationOffHomeContinent += iChange;
 }
 
 // Linux XP2 RVA 0x2a5a200

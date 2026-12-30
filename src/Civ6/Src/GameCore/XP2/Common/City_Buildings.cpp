@@ -785,7 +785,8 @@ void Buildings::CheckForThemedBuilding(GameCore::BuildingTypes eBuilding) const 
     if (!IsBuildingThemedCorrectly(eBuilding)) return;
     auto& signal = Context::Globals::GetGame()->GetSignals().OnBuildingThemed;
     const auto cityID = GetCity().GetComponentID();
-    signal.Dispatch(CManager::EditCity(cityID), eBuilding);
+    auto* city = CManager::EditCity(cityID);
+    signal.Dispatch(city, eBuilding);
 }
 
 // Linux XP2 RVA 0x2866360

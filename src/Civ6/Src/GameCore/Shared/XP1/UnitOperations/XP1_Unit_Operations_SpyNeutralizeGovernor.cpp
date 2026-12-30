@@ -293,7 +293,8 @@ const Governor::Instance *SpyNeutralizeGovernor::NeutralizeGovernor(const City::
 // Linux XP2 RVA 0x2dbf8c0
 const Governor::Instance *SpyNeutralizeGovernor::GetEnemyGovernor(const City::Instance *pkCity) const {
     if (!pkCity) return nullptr;
-    return Player::Governors::Edit(pkCity->GetOwner()).GetAssignedGovernor(pkCity);
+    auto& governors = Player::Governors::Edit(pkCity->GetOwner());
+    return governors.GetAssignedGovernor(pkCity);
 }
 
 // Linux XP2 RVA 0x2dbf8f0

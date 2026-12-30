@@ -376,8 +376,7 @@ void Processor::GetPlayersToDeactivate(GameCore::Game::PlayerArray & kPlayersToP
 
 // Linux XP2 RVA 0x2a0c430
 bool Processor::IsNewTurn() {
-    if (ms_bTurnComplete && ms_bAdvanceTurn) return true;
-    return ms_bNewGame;
+    return (ms_bTurnComplete && ms_bAdvanceTurn) || ms_bNewGame;
 }
 
 // Linux XP2 RVA 0x2a0c460

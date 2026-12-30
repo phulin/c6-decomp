@@ -201,9 +201,9 @@ bool Instance::IsRiverCrossing(const GameCore::Map::Plot::Instance* from,
     if (!from || !to || from->IsWater() || to->IsWater() || from->IsCity() || to->IsCity()) return false;
     auto* map = GameCore::Context::Globals::GetMap();
     if (!map) return false;
-    const auto source = from->GetLocation();
-    const auto destination = to->GetLocation();
-    return from->IsRiverCrossing(map->GetDirectionToPlot(source, destination));
+    if (from->IsRiverCrossing(map->GetDirectionToPlot(
+            from->GetLocation(), to->GetLocation()))) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bed460

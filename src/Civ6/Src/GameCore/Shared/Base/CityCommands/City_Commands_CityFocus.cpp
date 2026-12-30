@@ -99,7 +99,7 @@ bool SetFocus::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) 
     if (const auto* yield = parameters.FindVariant(0x2b8aba02u))
         eYield = static_cast<YieldTypes>(yield->GetValue().m_iValue);
     if (const auto* favor = parameters.FindVariant(0xd6fcf3e4u))
-        bIsFavor = favor->GetValue().m_bValue;
+        bIsFavor = favor->GetValue().m_bValue == 1;
     return true;
 }
 
@@ -156,7 +156,7 @@ AutoVariableString SetFocus::ClassParameters::toString() const {
     AutoVariableString result;
     result.reserve(128);
     result.sprintf("uiModifiers: %u, eDirective: %u, eYield: %d, bIsFavor: %d",
-        uiModifiers, eDirective, static_cast<int>(eYield), bIsFavor);
+        uiModifiers, eDirective, static_cast<int>(eYield), bIsFavor ? 1 : 0);
     return result;
 }
 

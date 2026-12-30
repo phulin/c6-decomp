@@ -402,7 +402,7 @@ void Religion::UpdatePlayerCities(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2a16650
 void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const char * szCustomName) {
     eReligion = Types::GetIndex(eReligion);
-    if (ePlayer == PlayerTypes(-1) || eReligion == ReligionTypes(-1)) return;
+    if (eReligion == ReligionTypes(-1) || ePlayer == PlayerTypes(-1)) return;
 
     auto & player = Context::Globals::GetPlayer(ePlayer);
     auto * game = Context::Globals::GetGame();
