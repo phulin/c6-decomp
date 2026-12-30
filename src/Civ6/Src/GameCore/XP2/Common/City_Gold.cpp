@@ -699,13 +699,11 @@ namespace GameCore::City {
 
 void Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType, bool bNewValue) {
     if (buildingType == GameCore::BuildingTypes::NO_BUILDING) return;
-    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    const auto* building = buildings.Find(static_cast<uint>(buildingType));
     const int index = static_cast<int>(building->GetCollectionIndex());
-    int& count = m_aiBuildingFaithPurchaseEnabled[index];
-    int value = count;
-    if (bNewValue) value += 1;
-    else value -= 1;
-    count = value;
+    if (bNewValue) ++m_aiBuildingFaithPurchaseEnabled[index];
+    else --m_aiBuildingFaithPurchaseEnabled[index];
 }
 
 bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
