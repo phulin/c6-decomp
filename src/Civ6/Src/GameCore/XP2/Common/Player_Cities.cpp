@@ -512,7 +512,12 @@ int Cities::GetNumOriginalCapitalsCaptured() const {
     const auto end = m_kCities.end();
     for (; it != end; ++it) {
         const auto& city = *it;
+#ifdef _WIN32
+        if (city.GetOwner() != city.GetOriginalOwner() && city.IsOriginalCapital() &&
+            Context::Globals::GetPlayer(city.GetOriginalOwner()).IsMajor()) ++count;
+#else
         if (city.GetOwner() != city.GetOriginalOwner() && city.IsOriginalCapital()) ++count;
+#endif
     }
     return count;
 }
