@@ -671,11 +671,12 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units,
     bool pretendEmbarked) {
     const auto owner = formation->GetOwner();
+    auto& player = GameCore::Context::Globals::GetPlayer(owner);
     const uint count = formation->GetUnitCount();
     uint best = 0;
     for (uint index = 0; index < count; ++index) {
         const uint unitID = formation->GetUnitID(index);
-        const auto* unit = GameCore::Context::Globals::GetPlayer(owner).GetUnits().Find(unitID);
+        const auto* unit = player.GetUnits().Find(unitID);
         if (unit && !unit->IsDelayedDeath()) {
             const uint current = GetFriendlyUnitsOfTypeCount(unit, units, pretendEmbarked);
             if (current > best) best = current;
@@ -771,8 +772,8 @@ bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
 // Linux XP2 RVA 0x2c438f0
 void GameCore::Unit::Placement::CompleteMovement(GameCore::Formation::Instance* formation) {
     const auto owner = formation->GetOwner();
-    const uint count = formation->GetUnitCount();
     auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    const uint count = formation->GetUnitCount();
     for (uint index = 0; index < count; ++index) {
         auto* unit = player.GetUnits().Find(formation->GetUnitID(index));
         if (unit) CompleteMovement(unit);
