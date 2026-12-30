@@ -3094,17 +3094,17 @@ bool Culture::SlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) {
 bool Culture::ClearPolicySlot(int iSlotIndex) {
     if (iSlotIndex < static_cast<int>(m_aActivePolicies.get().size())) {
         const auto ePolicy = m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_ePolicyType;
-        if (ePolicy == GameCore::PolicyTypes(-1)) return false;
-        SetPolicyActive(ePolicy, false);
-        m_aActivePolicies.edit()[static_cast<size_t>(iSlotIndex)].m_ePolicyType =
-            GameCore::PolicyTypes(-1);
-        auto&& v_ = GameCore::Context::Globals::GetGame();
-        v_->GetSignals().OnPolicyRetracted.Dispatch(
-            m_pPlayer.edit(), ePolicy);
-        GameCore::Reporting::Event::Send(
-            0x44855c91u, static_cast<int>(GetPlayer().GetID()),
-            static_cast<int>(ePolicy));
-        return true;
+        if (ePolicy != GameCore::PolicyTypes(-1)) {
+            SetPolicyActive(ePolicy, false);
+            m_aActivePolicies.edit()[static_cast<size_t>(iSlotIndex)].m_ePolicyType =
+                GameCore::PolicyTypes(-1);
+            auto&& v_ = GameCore::Context::Globals::GetGame();
+            v_->GetSignals().OnPolicyRetracted.Dispatch(m_pPlayer.edit(), ePolicy);
+            GameCore::Reporting::Event::Send(
+                0x44855c91u, static_cast<int>(GetPlayer().GetID()),
+                static_cast<int>(ePolicy));
+            return true;
+        }
     }
     return false;
 }
