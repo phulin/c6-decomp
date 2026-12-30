@@ -192,7 +192,9 @@ Player::ComponentID Manager::Send(PlayerTypes ePlayer, Notifications::Types eTyp
 // Linux XP2 RVA 0x2d2f270
 bool Manager::Activate(const Player::ComponentID& kID) {
     if (!kID.IsValid() || kID.GetType() != Player::ComponentID::PLAYER_NOTIFICATION) return false;
-    return EditPlayerNotifications(kID.GetPlayer()).Activate(kID.GetID(), false);
+    auto& notifications = EditPlayerNotifications(kID.GetPlayer());
+    const auto notificationID = kID.GetID();
+    return notifications.Activate(notificationID, false);
 }
 
 // Linux XP2 RVA 0x2d2f2d0
