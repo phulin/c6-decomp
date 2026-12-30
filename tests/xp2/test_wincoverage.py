@@ -103,6 +103,26 @@ class CoverageTests(unittest.TestCase):
         image[33] ^= 1
         self.assertFalse(find())
 
+    def test_known_destructor_slot_is_independent_of_its_own_body(self):
+        table, method = '??_7Base@@6B@', '??_GBase@@UEAAPEAXI@Z'
+        code = bytes.fromhex('48 8d 05 00 00 00 00 e9 00 00 00 00')
+        refs = ((3, 4, table, 0, False), (8, 4, 'helper', 0, False))
+        image = code[:3]+struct.pack('<i', 121)+code[7:8]+struct.pack('<i', 52)+bytes(116)
+        image += struct.pack('<QQ', 0, 64)
+        mapping = {0:('', '', '', 12), 64:('', '', '', 8)}
+        known = {method:0, 'g':64}
+        def find(layout):
+            with patch.object(wb, 'relocated_pointers', return_value={0:{128}, 64:{136}}):
+                return wb.interface_tables(image, 0, None, [], mapping, {method:{(code,refs):'obj'}},
+                                           {'obj':{}}, {table:[(0,method), (8,'g')]}, {},
+                                           {0:{method}}, known, layout, wc.check_body)
+        self.assertFalse(find({method}))
+        self.assertFalse(find({'g'}))
+        found = find(set())
+        self.assertEqual(found, {table:128})
+        self.assertEqual(wc.check_body(image, 0, 12, 64, method, code, refs, {}, found, None),
+                         ('unknown target', 'helper'))
+
     def test_deleting_destructor_links_back_to_its_unique_table(self):
         table = '??_7Base@Game@@6B@'
         method = '??_GBase@Game@@UEAAPEAXI@Z'

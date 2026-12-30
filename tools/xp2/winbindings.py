@@ -1606,6 +1606,11 @@ def interface_tables(image, base, tls, sections, mapping, funcs, literals, table
 
     def pointers(slot, table):
         n = aliases.get(slot,slot)
+        # An independently identified slot is sufficient even for a
+        # destructor. Its own body is compared separately against the
+        # resulting table, just like any other virtual method.
+        if n in reliable:
+            return sites.get(reliable[n],())
         # A deleting destructor can write its own table. In that case
         # try each relocated pointer to the method and link the body
         # back to the very same pointer. Check every other slot too.
@@ -1626,8 +1631,6 @@ def interface_tables(image, base, tls, sections, mapping, funcs, literals, table
                                       literals[obj], targets, tls)[0] == 'match':
                             possible.add(p)
                 return possible
-        if n in reliable:
-            return sites.get(reliable[n],())
         if len(funcs.get(n,()))!=1:
             return ()
         (c,rs),obj = next(iter(funcs[n].items()))
