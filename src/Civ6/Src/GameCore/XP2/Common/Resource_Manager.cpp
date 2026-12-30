@@ -240,7 +240,7 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForProjectProduction(
     if (kPlayer.GetResources().HasResource(eResource,
             GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)) return true;
     return kPlayer.GetResources().HasResource(eResource,
-        GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED);
+        GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED) ? true : false;
 }
 
 // Linux XP2 RVA 0x2bcc450

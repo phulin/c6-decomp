@@ -89,7 +89,9 @@ int32 IPlayerReligion::lChangeNumBeliefsEarned(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdbe90
 int32 IPlayerReligion::lSetHolyCity(lua_State* L) {
-    GetInstance(L, 1, true)->SetHolyCity(Utility::GetCityInstance(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    auto* city = Utility::GetCityInstance(L, 2);
+    instance->SetHolyCity(city);
     return 0;
 }
 

@@ -172,7 +172,7 @@ void Manager::Destroy(GameCore::Cache::Emergency::EventStream::Type eType, uint 
 
 // Linux XP2 RVA 0x2728ed0
 void Manager::PublishManagerCacheUpdate(uint hEvent) {
-    const auto addManager = AddManager(false);
+    const auto addManager = AddManager(true);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x14a2329c, addManager));
 }
