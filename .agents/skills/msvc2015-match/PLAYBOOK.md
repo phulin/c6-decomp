@@ -113,6 +113,18 @@ Preserve conversions and grouping. Avoid reordering
 interacting calls, overloaded operations with side effects or floating-point
 arithmetic on the assumption that it behaves like integer multiplication.
 
+### Independent pointer stores in inline templates
+
+Equivalent pointer clears can still be emitted in source order. When both
+originals show the same independent stores in a different order, reorder only
+those stores and confirm they have no intervening use or side effect. For an
+inline template header, enumerate concrete instantiations and their callers,
+then compare every affected function on both platforms; one recovered
+instantiation does not establish the others. Use existing dependency evidence
+to check whether the header is part of a PCH, and verify inlined instances by
+their enclosing function bodies and call/reference sites rather than expecting
+a standalone callee. Keep the full scoped match set checked for losses.
+
 ## Shorten the time a value must survive
 
 If both originals need the collection first, but the rebuild saves a hash
