@@ -561,7 +561,8 @@ bool Instance::HasOutgoingVisibilityTo(PlayerTypes ePlayer) const {
     if (!m_pkParent->IsValid(ePlayer)) return false;
     if (GetPlayerID() == ePlayer) return true;
     for (const auto& entry : m_aOutgoingVisibility.get())
-        return entry.ePlayer != ePlayer ? false : true;
+        if (entry.ePlayer == ePlayer) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bbbd40
