@@ -130,6 +130,17 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(winports.infer_source(index, '?Create@?$RequirementFactory@VMet@@', ''),
                          'Met.cpp')
 
+    @patch('winsymbols.demangle', return_value={'f':'void __cdecl A::f()', 'g':'void __cdecl B::g()'})
+    def test_folded_registration_follows_only_its_own_strong_definition(self, _):
+        rows = [['0x10', 'match', '', '', '', 'b', 'f']]
+        defs = {'f': {'b': False}, 'g': {'c': False}}
+        def candidates(previous):
+            return list(ports.windows_rows(rows, {16:{'f', 'g'}}, {}, defs, self.units, {}, previous))
+        self.assertFalse(candidates([]))
+        self.assertEqual(candidates([self.row]), [dict(self.row, output='src/b.cpp')])
+        rows[0][6] = 'g'
+        self.assertFalse(candidates([self.row]))
+
     def test_windows_uses_registered_symbol_and_object(self):
         rows = [['0x10', 'match', '', '', '', 'a', 'f']]
         def matched(hits, selected):

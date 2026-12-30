@@ -257,6 +257,11 @@ def windows_rows(rows, names, known, definitions, units, sources, previous=()):
     for row in rows:
         choices = by_address[int(row[0], 16)]
         ordinary = [c for c in choices if c[3] == 'native']
+        # A folded address can have several strong definitions under
+        # different names. Follow an existing registration to its unique
+        # defining file only when the DLL report also identifies that name.
+        if ordinary and row[6] == registered.get(row[0]):
+            ordinary = [c for c in ordinary if c[1] == row[6]]
         selected = ordinary or choices
         if len(selected) != 1:
             continue

@@ -160,6 +160,16 @@ class CoverageTests(unittest.TestCase):
         mapping[16] = ('Game::Base deleting destructor', 'reviewed helper', '', len(code))
         self.assertEqual(find(), ({table:128}, 16, False))
 
+    def test_folded_source_identity_is_only_a_tiebreaker_for_matches(self):
+        alias = (0, '', 'a.obj', 'alias', 12, 1)
+        source = (0, '', 'b.obj', 'source', 12, 1)
+        unknown = (1, 'unresolved', *source[2:])
+        for a, b in ((alias, source), (source, alias)):
+            self.assertEqual(wc.representative(a, b, 'source'), source)
+            self.assertEqual(wc.representative(a, b, None), alias)
+        self.assertEqual(wc.representative(alias, unknown, 'source'), alias)
+        self.assertEqual(wc.representative(unknown, alias, 'source'), alias)
+
     def test_full_extent(self):
         check = lambda n,code: wc.check_body(
             b'\x90\xc3\xcc\xcc',0,n,4,'f',code,[],{}, {}, None)[0]

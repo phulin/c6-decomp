@@ -154,6 +154,18 @@ def reviewed():
     return methods
 
 
+def representative(best, candidate, registered):
+    """Choose the registered C++ name only between equally verified matches.
+
+    Several names can share one DLL address. Preserve the verified source
+    identity in coverage.csv, which is also the input to focused comparisons.
+    """
+    if best[0] == candidate[0] == 0 and registered:
+        if (best[3] == registered) != (candidate[3] == registered):
+            return best if best[3] == registered else candidate
+    return min(best, candidate)
+
+
 def measure(focus=None):
     dll, digest, paths = inputs()
     image, _, sections = winevidence.reg.pd.load(dll)
@@ -283,6 +295,8 @@ def measure(focus=None):
     cleanups = winbindings.cleanup_registrations(image,tls,mapping,funcs,literals,names,known,check_body)
     print('Additional verified cleanup registrations',len(cleanups.keys()-initializers.keys()))
     rows = []
+    registered = {int(r['rva'], 16):r['linkage'] for r in ports.read(ports.WINDOWS)
+                  if r['evidence'] in ports.SOURCE_ROWS}
     ranks = ['match', 'unknown target', 'source path differs', 'different target',
              'different literal', 'generated type name', 'different code', 'no compiled candidate']
     for a, end in zip(mapping, list(mapping)[1:]+[stop]):
@@ -301,7 +315,8 @@ def measure(focus=None):
                 targets = ChainMap(known,local_tables[a,n])
             for (code,rs), obj in funcs.get(n, {}).items():
                 status, reason = check_body(image, a, size, end, n, code, rs, literals[obj], targets, tls)
-                best = min(best, (ranks.index(status), reason, obj, n, len(code), len(rs)))
+                candidate = ranks.index(status), reason, obj, n, len(code), len(rs)
+                best = representative(best, candidate, registered.get(a))
         rank, issue, obj, n, length, fields = best
         if rank and a in typed:
             obj, n, length, fields = typed[a][:4]
