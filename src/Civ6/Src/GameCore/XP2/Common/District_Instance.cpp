@@ -601,7 +601,8 @@ int Instance::GetAirSlots() const {
 
 // Linux XP2 RVA 0x291f5c0
 GameCore::Definition::DistrictReference Instance::GetDefinition() const {
-    return Definitions::GetDistrictDefinitions().At(uint(m_eDistrictType.get()));
+    const auto& definitions = Definitions::GetDistrictDefinitions();
+    return definitions.At(uint(m_eDistrictType.get()));
 }
 
 // Linux XP2 RVA 0x291f660
@@ -842,7 +843,7 @@ int Instance::GetAdjacencyYield(GameCore::YieldTypes eYield, bool bIncludeMultip
     value += GetAppealYield(eYield);
     if (bIncludeMultipliers) {
         const int modifier = GetAdjacencyYieldModifier(eYield);
-        if (modifier) return static_cast<int>(value * (100u + modifier)) / 100;
+        if (modifier) value = static_cast<int>(value * (100u + modifier)) / 100;
     }
     return static_cast<int>(value);
 }
@@ -919,33 +920,41 @@ int Instance::CalculateTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield
 
 // Linux XP2 RVA 0x291f5e0
 GameCore::DomainTypes Instance::GetMilitaryDomain() const {
+    DomainTypes domain = DomainTypes::NO_DOMAIN;
     const auto* def = GetDefinition();
-    if (!def) return DomainTypes::NO_DOMAIN;
-    if (!std::strcmp(def->GetMilitaryDomain(), "DOMAIN_LAND")) return DomainTypes::DOMAIN_LAND;
-    if (!std::strcmp(def->GetMilitaryDomain(), "DOMAIN_SEA")) return DomainTypes::DOMAIN_SEA;
-    if (!std::strcmp(def->GetMilitaryDomain(), "DOMAIN_AIR")) return DomainTypes::DOMAIN_AIR;
-    return DomainTypes::NO_DOMAIN;
+    if (def) {
+        if (!std::strcmp(def->GetMilitaryDomain(), "DOMAIN_LAND")) domain = DomainTypes::DOMAIN_LAND;
+        else if (!std::strcmp(def->GetMilitaryDomain(), "DOMAIN_SEA")) domain = DomainTypes::DOMAIN_SEA;
+        else if (!std::strcmp(def->GetMilitaryDomain(), "DOMAIN_AIR")) domain = DomainTypes::DOMAIN_AIR;
+    }
+    return domain;
 }
 
 // Linux XP2 RVA 0x291f6b0
 int Instance::GetMaxDamage(GameCore::DefenseTypes eDefenseType) const {
     const auto* def = GetDefinition();
     if (!def) return 0;
-    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON) {
-        if (!def->GetHitPoints().IsValid()) return 0;
-        return def->GetHitPoints().Get();
+    switch (eDefenseType) {
+    case DefenseTypes::DISTRICT_DEFENSE_GARRISON:
+        if (def->GetHitPoints().IsValid()) return def->GetHitPoints().Get();
+        break;
+    case DefenseTypes::DISTRICT_DEFENSE_OUTER:
+        if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0)
+            return GetCity()->GetCombat().GetOuterDefenseHitPoints();
+        break;
+    default:
+        break;
     }
-    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_OUTER &&
-        GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0)
-        return GetCity()->GetCombat().GetOuterDefenseHitPoints();
     return 0;
 }
 
 // Linux XP2 RVA 0x291f760
 int Instance::GetDamage(GameCore::DefenseTypes eDefenseType) const {
-    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_OUTER) return m_iOuterDefensesDamage.get();
-    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON) return m_iGarrisonDamage.get();
-    return 0;
+    switch (eDefenseType) {
+    case DefenseTypes::DISTRICT_DEFENSE_OUTER: return m_iOuterDefensesDamage.get();
+    case DefenseTypes::DISTRICT_DEFENSE_GARRISON: return m_iGarrisonDamage.get();
+    default: return 0;
+    }
 }
 
 // Linux XP2 RVA 0x291f790
