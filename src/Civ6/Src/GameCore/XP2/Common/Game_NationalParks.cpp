@@ -501,20 +501,21 @@ bool NationalParks::HasPassableTile(int iBasePlotIndex) const {
 
 // Linux XP2 RVA 0x2a06230
 NationalParks::PlotArray NationalParks::GetPossibleParkTiles(PlayerTypes ePlayer) const {
-    PlotArray aReturnValue;
     Map::Instance * pkMap = Context::Globals::EditMap();
+    PlotArray aReturnValue;
     PlotArray aPossibleParks = GetPossibleParks(ePlayer);
     for (const int & iParkIndex : aPossibleParks) {
-        if (!pkMap->GetPlot(iParkIndex)) continue;
+        const Map::Plot::Instance * const basePlot = pkMap->GetPlot(iParkIndex);
+        if (!basePlot) continue;
         const Map::Plot::Instance * nwPlot =
-            pkMap->GetAdjacentPlot(pkMap->GetPlot(iParkIndex)->GetLocation(), static_cast<DirectionTypes>(5));
+            pkMap->GetAdjacentPlot(basePlot->GetLocation(), static_cast<DirectionTypes>(5));
         const Map::Plot::Instance * nePlot =
-            pkMap->GetAdjacentPlot(pkMap->GetPlot(iParkIndex)->GetLocation(), static_cast<DirectionTypes>(0));
+            pkMap->GetAdjacentPlot(basePlot->GetLocation(), static_cast<DirectionTypes>(0));
         if (!nwPlot || !nePlot) continue;
         const Map::Plot::Instance * topPlot =
             pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
         if (!topPlot) continue;
-        aReturnValue.push_back(pkMap->GetPlot(iParkIndex)->GetIndex());
+        aReturnValue.push_back(basePlot->GetIndex());
         aReturnValue.push_back(nwPlot->GetIndex());
         aReturnValue.push_back(nePlot->GetIndex());
         aReturnValue.push_back(topPlot->GetIndex());
