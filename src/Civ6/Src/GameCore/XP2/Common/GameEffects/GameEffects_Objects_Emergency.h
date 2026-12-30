@@ -23,7 +23,7 @@ public:
     // XP2 declaration 0x23eaba0
     Emergency(const GameEffects::EmergencyReference & emergency);
     // XP2 declaration 0x23eac60
-    virtual ~Emergency() = default;
+    virtual ~Emergency() {}
     // XP2 declaration 0x23eac80
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23eae80
