@@ -249,7 +249,7 @@ inline uint Cities::GetCount() const {
 }
 namespace GameCore::Player {
 inline bool Cities::HasEverBuiltACity() const {
-    return m_uiPeakCities != 0;
+    return m_uiPeakCities > 0;
 }
 }
 namespace GameCore::Player {

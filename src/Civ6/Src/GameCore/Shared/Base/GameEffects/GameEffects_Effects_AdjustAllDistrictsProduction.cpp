@@ -61,7 +61,13 @@ bool AdjustAllDistrictsProduction::Remove(GameEffects::CityReference object) {
     const auto end = districts.end();
     while (it != end) {
         const auto* district = *it;
+        // The 2024 release removes the bonus from the same districts as Apply.
+        // The 2022 release used the opposite population test during removal.
+#ifdef _WIN32
+        if (district && (!m_NotSpecialty || !district->IsRequiresPopulation())) {
+#else
         if (district && (!m_NotSpecialty || district->IsRequiresPopulation())) {
+#endif
             const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
             object->EditBuildQueue().ChangeProductionModifier(
                 districtType, static_cast<int>(0u - static_cast<unsigned>(m_Amount)));
