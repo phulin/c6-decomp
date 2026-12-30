@@ -186,6 +186,23 @@ class CoverageTests(unittest.TestCase):
         self.assertIsNone(resolve(True,40))
         self.assertEqual(resolve(True),32)
 
+    def test_only_an_unambiguous_caller_variant_supplies_a_reference(self):
+        code = call(5, 0)
+        refs = ((1, 4, 'value', 0, False),)
+        mapping = {a: ('', '', '', 6) for a in (0, 6)}
+        names = {0: {'f'}, 6: {'g'}}
+        image = call(20, 0) + call(20, 6) + bytes(12)
+
+        def resolve(other):
+            known = {'f': 0, 'g': 6}
+            funcs = {'f': {(code, refs): 'x'}, 'g': {(code, refs): 'x', other: 'y'}}
+            wb.shared_references(image, None, mapping, funcs, {'x': {}, 'y': {}}, names, known)
+            return known.get('value')
+
+        self.assertEqual(resolve((code[:-1] + b'\x90', refs)), 20)
+        self.assertIsNone(resolve((code, ((1, 4, 'other', 0, False),))))
+        self.assertIsNone(resolve((image[6:12], ())))
+
     def test_disambiguate_getters_with_same_size(self):
         g = bytes.fromhex('8b81fc160000c3')
         h = bytes.fromhex('8b81f8160000c3')

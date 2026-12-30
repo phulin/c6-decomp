@@ -395,13 +395,17 @@ def shared_references(image, tls, mapping, funcs, literals, names, known):
     sites = defaultdict(lambda:defaultdict(set))
     for a, end in zip(mapping, list(mapping)[1:]+[len(image)]):
         for n in names.get(a, ()):
-            if known.get(n)!=a or len(funcs.get(n, ()))!=1:
+            if known.get(n) != a or n not in funcs:
                 continue
-            (code,rs),obj = next(iter(funcs[n].items()))
-            if not rs or not mapping[a][-1] <= len(code) <= end-a:
+            # A template may have different inline expansions across objects.
+            # Select the caller by its instructions alone, before examining
+            # any target. Two plausible variants cannot supply evidence.
+            fits = [(code, refs, obj) for (code, refs), obj in funcs[n].items()
+                    if mapping[a][-1] <= len(code) <= end-a
+                    and cmp.mask(code, refs) == cmp.mask(image[a:a+len(code)], refs)]
+            if len(fits) != 1:
                 continue
-            if cmp.mask(code,rs)!=cmp.mask(image[a:a+len(code)],rs):
-                continue
+            code, rs, obj = fits[0]
             proposed = {}
             for r in rs:
                 op = winsymbols.decode(image,a,code,r,tls)
