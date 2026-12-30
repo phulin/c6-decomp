@@ -125,7 +125,7 @@ void SimpleRequirementSet::RemoveRequirement(const RequirementReference& require
         return;
     }
 
-    if (m_RequirementHandles.end() != m_RequirementHandles.begin()) {
+    if (m_RequirementHandles.size() > 0) {
         const auto index = static_cast<std::size_t>(found - m_Requirements.begin());
         requirement->GetOnStateChanged().Unsubscribe(m_RequirementHandles[index]);
         m_RequirementHandles[index] = std::move(m_RequirementHandles.back());

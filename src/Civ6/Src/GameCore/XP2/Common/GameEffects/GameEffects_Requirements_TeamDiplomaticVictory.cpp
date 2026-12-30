@@ -87,14 +87,15 @@ void TeamDiplomaticVictory::OnDiplomaticVPEarned(GameCore::PlayerTypes ePlayer) 
 RequirementState TeamDiplomaticVictory::Test() {
     if (m_Team == GameCore::TeamTypes::NO_TEAM) return RequirementState::NeverMet;
     const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
-    if (!members) return RequirementState::NotMet;
-    const int required = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
-    auto player = members->begin();
-    const auto end = members->end();
-    for (; player != end; ++player) {
-        if (*player && (*player)->IsAlive() &&
-            (*player)->GetStats().GetDiplomaticVictoryPoints().Value().AsInt() >= required)
-            return RequirementState::AlwaysMet;
+    if (members) {
+        const int required = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
+        auto player = members->begin();
+        const auto end = members->end();
+        for (; player != end; ++player) {
+            if (*player && (*player)->IsAlive() &&
+                (*player)->GetStats().GetDiplomaticVictoryPoints().Value().AsInt() >= required)
+                return RequirementState::AlwaysMet;
+        }
     }
     return RequirementState::NotMet;
 }

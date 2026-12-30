@@ -47,10 +47,11 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235a8c0
 bool AdjustUnitPromoteNoFinishMoves::Apply(GameEffects::UnitReference object) {
-    const bool noFinishMoves = m_NoFinishMoves;
-    auto& experience = object->EditExperience();
-    if (noFinishMoves) experience.ChangePromoteNoFinishMoves(1);
-    else experience.ChangePromoteNoFinishMoves(-1);
+    if (m_NoFinishMoves) {
+        object->EditExperience().ChangePromoteNoFinishMoves(1);
+        return true;
+    }
+    object->EditExperience().ChangePromoteNoFinishMoves(-1);
     return true;
 }
 

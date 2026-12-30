@@ -49,13 +49,14 @@ bool CityLiberated::OnInitialize(const RequirementParameters& parameters) {
 RequirementState CityLiberated::Test() {
     auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto& history = subject->EditPlayer()->GetDiplomacy();
-    if (m_onlyOwnersCity && history.GetNumCitiesLiberated(context->GetPlayerId()) > 0)
-        return RequirementState::AlwaysMet;
-    const auto& observer = context->EditPlayer()->GetDiplomacy();
-    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
-        if (observer.HasMet(id) && history.GetNumCitiesLiberated(id) > 0) return RequirementState::AlwaysMet;
+    if (context && subject) {
+        const auto& history = subject->EditPlayer()->GetDiplomacy();
+        if (m_onlyOwnersCity && history.GetNumCitiesLiberated(context->GetPlayerId()) > 0)
+            return RequirementState::AlwaysMet;
+        const auto& observer = context->EditPlayer()->GetDiplomacy();
+        for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+            if (observer.HasMet(id) && history.GetNumCitiesLiberated(id) > 0) return RequirementState::AlwaysMet;
+        }
     }
     return RequirementState::NotMet;
 }

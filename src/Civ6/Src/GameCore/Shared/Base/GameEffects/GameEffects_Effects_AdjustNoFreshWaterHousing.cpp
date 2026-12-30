@@ -47,10 +47,11 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234ddb0
 bool AdjustNoFreshWaterHousing::Apply(GameEffects::CityReference object) {
-    const bool noHousing = m_NoHousing;
-    auto& growth = object->EditGrowth();
-    if (noHousing) growth.ChangeNoFreshWaterHousing(1);
-    else growth.ChangeNoFreshWaterHousing(-1);
+    if (m_NoHousing) {
+        object->EditGrowth().ChangeNoFreshWaterHousing(1);
+        return true;
+    }
+    object->EditGrowth().ChangeNoFreshWaterHousing(-1);
     return true;
 }
 

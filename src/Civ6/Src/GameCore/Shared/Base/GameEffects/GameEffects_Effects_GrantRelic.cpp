@@ -46,14 +46,14 @@ bool GrantRelic::Initialize(const GameEffects::EffectParameters & parameters) {
 
 // Linux XP2 RVA 0x236d0b0
 bool GrantRelic::Apply(GameEffects::PlayerReference object) {
-    if (!object) return false;
-
-    GameCore::City::Instance * capital = object->GetCities().GetCapitalCity();
-    if (!capital) return false;
-
-    const GameCore::PlotCoord location(capital->GetLocation());
-    for (int i = 0; i < m_Amount; ++i) {
-        object->EditReligion().CreateRelic(GameCore::PlotCoord(location), m_eRelicSource);
+    if (object) {
+        GameCore::City::Instance * capital = object->GetCities().GetCapitalCity();
+        if (capital) {
+            const GameCore::PlotCoord location(capital->GetLocation());
+            for (int i = 0; i < m_Amount; ++i) {
+                object->EditReligion().CreateRelic(GameCore::PlotCoord(location), m_eRelicSource);
+            }
+        }
     }
     return false;
 }

@@ -111,7 +111,7 @@ void Validation::PostInit_CheckCachedModifierDefinitions() {
             Logging::ModifierIsInvalid(definition, reason);
         }
     }
-    if (static_cast<int>(Logging::GetLogPriority()) > 1)
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Normal)
         Logging::LogMessage("Finished Checking.");
 }
 

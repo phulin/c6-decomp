@@ -55,12 +55,14 @@ bool PlayerReligionReceived::OnInitialize(const RequirementParameters& parameter
 RequirementState PlayerReligionReceived::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto type = subject->GetPlayer()->GetReligion().GetReligionTypeCreated();
-    if (type <= GameCore::ReligionTypes::RELIGION_PANTHEON) return RequirementState::NotMet;
-    const auto& player = GameCore::Context::Globals::GetPlayer(context->GetPlayerId());
-    for (const auto& city : player.GetCities()) {
-        if (city.GetReligion().GetMajorityReligion() == type) return RequirementState::Met;
+    if (context && subject) {
+        const auto type = subject->GetPlayer()->GetReligion().GetReligionTypeCreated();
+        if (type > GameCore::ReligionTypes::RELIGION_PANTHEON) {
+            const auto& player = GameCore::Context::Globals::GetPlayer(context->GetPlayerId());
+            for (const auto& city : player.GetCities()) {
+                if (city.GetReligion().GetMajorityReligion() == type) return RequirementState::Met;
+            }
+        }
     }
     return RequirementState::NotMet;
 }

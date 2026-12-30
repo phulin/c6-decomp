@@ -51,10 +51,12 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2357530
 bool AdjustUnitExperienceLevel::Apply(GameEffects::UnitReference object) {
-    if (!object) return false;
-    const int level = object->GetExperience().GetLevel();
-    object->EditExperience().SetLevel(level + m_Amount);
-    return true;
+    if (object) {
+        const int level = object->GetExperience().GetLevel();
+        object->EditExperience().SetLevel(level + m_Amount);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects
