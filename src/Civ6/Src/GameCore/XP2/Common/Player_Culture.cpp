@@ -2912,7 +2912,7 @@ void Culture::RemoveGovernmentTypeSlotModifier(GameCore::GovernmentTypes eGovern
     auto modifier = m_aGovernmentTypeModifiedSlots.edit().begin();
     for (; modifier != m_aGovernmentTypeModifiedSlots.edit().end(); ++modifier) {
         if (modifier->m_eGovernmentType != eGovernmentType || modifier->m_eSlotType != eSlotType) continue;
-        modifier->m_iDelta += static_cast<int>(!bAddSlot) * 2 - 1;
+        modifier->m_iDelta += bAddSlot ? -1 : 1;
         break;
     }
     if (GetCurrentGovernment() == eGovernmentType) {
