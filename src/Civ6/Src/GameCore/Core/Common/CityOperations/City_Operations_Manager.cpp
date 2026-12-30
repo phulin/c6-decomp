@@ -249,7 +249,7 @@ bool Manager::MakeRequest(Types::TypeHash hOperation, const ::Data::TypedVariant
 // Linux XP2 RVA 0x2823070
 bool Manager::MakeParameters(Operation * pkOperation) const {
     if (pkOperation->eOperation != CityOperationTypes::NO_CITY_OPERATION) {
-        const auto *handler = GetHandler(pkOperation->eOperation);
+        const auto *const handler = GetHandler(pkOperation->eOperation);
         if (handler) {
             pkOperation->pkParameters = handler->MakeParameters();
             return true;
