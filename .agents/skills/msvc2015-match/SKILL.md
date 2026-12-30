@@ -54,6 +54,28 @@ the observed data flow support them.
 | Switch-like code differs only in case order | Recover the order of independent enum tests from the original jumps. GetMilitaryStrength at 0x32bb70 tests land, sea, then air. Preserve the fallback. |
 | The ratio is equivalent but multiplication and division constants differ | Recover the actual units and operations. GreatPeople::GetRejectCost uses cost times 20 divided by 100. Check overflow and truncation in the original type. |
 
+## Patterns observed across independent batches
+
+- When several event subscriptions differ at their first receiver load,
+  bind `auto& signals = Context::Globals::GetGame()->GetSignals();`
+  before subscribing. This recovered five quest handlers, including
+  ClearBarbarianCamp at 0x5a4650 and SendTradeRoute at 0x5a55d0.
+- When a string emptiness check has a scan loop in the DLL and a single
+  byte load in the object, try `std::strlen(name) == 0` on a known
+  null-terminated string. Both FormArmy and FormCorps use the scan in Start
+  at 0x658ab0 and 0x659510.
+- If a reset has a different set of stores, compare individual member
+  assignments with aggregate initialization. The same explicit field
+  assignments restored Archaeology::Initialize and Reset at 0x394f30 and
+  0x394fc0. Check every member, including defaults, before changing a reset.
+- In a loop selecting a best candidate, inspect the assignment order for the
+  score and the selected item. Two conditional expressions may have come
+  from a single update block. Check whether ties replace the incumbent.
+- When a Windows edit loses a Linux match, split the experiment by source
+  change. In GetTurnsSinceOpenBordersEnded at 0x2a6790, guard clauses and a
+  cached end turn matched Windows. Keeping the guards and repeating the
+  original read also preserved the Linux match at 0x2aaa550.
+
 Keep side effects and null safety intact. Avoid swapping calls to mutating
 getters, introducing an invalid dereference or changing signed bounds purely
 to get a shorter diff. A difference in compiler output alone does not justify
