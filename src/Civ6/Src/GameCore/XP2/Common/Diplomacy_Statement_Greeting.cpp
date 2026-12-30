@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

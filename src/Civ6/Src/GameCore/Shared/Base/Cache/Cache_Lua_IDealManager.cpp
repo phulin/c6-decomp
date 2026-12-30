@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"

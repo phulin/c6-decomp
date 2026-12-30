@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"

@@ -100,7 +100,7 @@ using CityAttributeCache = ::Types::SparseVector<::Types::SparseVectorNodePolicy
 
 namespace GameCore::Cache::Map {
 
-static GameCore::Map::CityAttributeCache ms_kCityAttributeCache;
+static CityAttributeCache ms_kCityAttributeCache;
 
 // Linux XP2 RVA 0x27bb230
 CityPlots::CityPlots(GameCore::Cache::Map::Instance * pkParent)

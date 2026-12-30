@@ -2,27 +2,9 @@ namespace GameCore::Cache::Player::EventStream { class PlayerEntry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
-namespace GameCore::Cache::Player::EventStream {
-
-using EventPlayerEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerEntry>, 2944>;
-
-} // namespace GameCore::Cache::Player::EventStream
-
 namespace GameCore::Cache::Player::EventStream { class PlayerManagerEntry; }
 
-namespace GameCore::Cache::Player::EventStream {
-
-using EventPlayerManagerEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerManagerEntry>, 384>;
-
-} // namespace GameCore::Cache::Player::EventStream
-
 namespace GameCore::Cache::Player::EventStream { class PlayerInitializationEntry; }
-
-namespace GameCore::Cache::Player::EventStream {
-
-using EventPlayerInitializationEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerInitializationEntry>, 384>;
-
-} // namespace GameCore::Cache::Player::EventStream
 
 namespace GameCore::Cache::Player::EventStream { class PlayerInitializationEntry; }
 

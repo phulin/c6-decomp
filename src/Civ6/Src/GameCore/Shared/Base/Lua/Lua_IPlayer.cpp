@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 #include "CivTech/Libs/Lua/Lua_Common.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiDiplomacy.h"

@@ -434,3 +434,10 @@ inline int ShiftAgeThreshold(int base, const eastl::vector<int>& shifts) {
 }
 
 } // namespace GameCore::Game
+
+// XP2 declaration 0x299adf0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Eras::PlayerScores & readFrom);
+// XP2 declaration 0x299ae40
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Eras::PlayerChoices & readFrom);
+// XP2 declaration 0x299ae90
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Eras::PlayerThresholds & readFrom);

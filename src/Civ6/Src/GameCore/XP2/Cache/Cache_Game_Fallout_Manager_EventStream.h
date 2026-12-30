@@ -76,3 +76,13 @@ protected:
 };
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+using FalloutEventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Fallout::EventStream::FalloutEntry>, 512>;
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+using ReactorEventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Fallout::EventStream::ReactorEntry>, 384>;
+} // namespace GameCore::Cache::Game::Fallout::EventStream

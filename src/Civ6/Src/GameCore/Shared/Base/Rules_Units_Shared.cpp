@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"

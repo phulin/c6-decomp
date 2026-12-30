@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Notifications/Notification_PrideMomentRecorded.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"

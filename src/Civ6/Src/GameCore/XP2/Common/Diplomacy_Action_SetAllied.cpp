@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"

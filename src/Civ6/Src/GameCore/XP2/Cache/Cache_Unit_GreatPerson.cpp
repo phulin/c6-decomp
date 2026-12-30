@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h"
@@ -154,7 +155,6 @@ void GreatPerson::Fill(const GameCore::Unit::GreatPerson* pkSource, GameCore::Un
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 

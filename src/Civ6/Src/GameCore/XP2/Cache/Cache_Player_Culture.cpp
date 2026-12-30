@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Common/Player_Bonuses.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"

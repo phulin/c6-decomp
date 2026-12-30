@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDistrict.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDistricts.h"

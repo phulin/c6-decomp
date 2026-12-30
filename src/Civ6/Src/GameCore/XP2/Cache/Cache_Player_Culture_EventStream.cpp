@@ -81,7 +81,6 @@ namespace GameCore::Cache::PlayerCulture::EventStream { class Entry; }
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
 
-using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerCulture::EventStream::Entry>, 5888>;
 
 // Linux XP2 RVA 0x27cbd50
 void Manager::Initialize() {

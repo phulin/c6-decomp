@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IBarbarians.h"
@@ -544,7 +545,6 @@ int32 IGame::lGetComponentID(lua_State* L) {
 #endif
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
 
 namespace GameCore::Cache::Lua {

@@ -13,6 +13,8 @@ def main():
     header.write_text(
         '#include "CivTech/SDKSources/HavokScript/source/lua.h"\n'
         '#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"\n'
+        '#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"\n'
+        '#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"\n'
     )
     digest = winunits.dh([str(header)])
     if (stamp.is_file() and stamp.read_text() == digest

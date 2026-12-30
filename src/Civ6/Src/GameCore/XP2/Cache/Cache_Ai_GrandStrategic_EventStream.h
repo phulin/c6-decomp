@@ -67,3 +67,9 @@ public:
  inline Manager::Manager() = default;
 
 } // namespace GameCore::Cache::AiGrandStrategic::EventStream
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::AiGrandStrategic::EventStream {
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::AiGrandStrategic::EventStream::Entry>, 2688>;
+} // namespace GameCore::Cache::AiGrandStrategic::EventStream

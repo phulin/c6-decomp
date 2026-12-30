@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Embassy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"

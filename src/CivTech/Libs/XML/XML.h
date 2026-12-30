@@ -31,10 +31,8 @@ class Document {
     char* m_pText;                              // 0x30
     ParseResult m_kParseResult;                 // 0x38
 
-#ifdef _MSC_VER
     static void* RapidXmlAllocate(size_t, void*);
     static void RapidXmlDeallocate(void*, void*);
-#endif
 
 public:
     Document();
@@ -42,9 +40,7 @@ public:
     Document(const Document&);
     virtual ~Document();
 
-#ifdef _MSC_VER
     bool GetRootElement(Element&) const;
-#endif
     bool Parse(char*);
     bool Parse(char*, int);
 };

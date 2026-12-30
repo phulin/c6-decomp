@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.h"

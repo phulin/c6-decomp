@@ -2,12 +2,6 @@ namespace GameCore::Cache::GameVictory::EventStream { class Entry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
-namespace GameCore::Cache::GameVictory::EventStream {
-
-using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameVictory::EventStream::Entry>, 640>;
-
-} // namespace GameCore::Cache::GameVictory::EventStream
-
 namespace GameCore::Cache::GameVictory::EventStream { class Entry; }
 
 namespace GameCore::Cache::GameVictory::EventStream {

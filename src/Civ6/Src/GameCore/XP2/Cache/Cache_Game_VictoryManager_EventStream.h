@@ -58,3 +58,9 @@ protected:
 };
 
 } // namespace GameCore::Cache::GameVictory::EventStream
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::GameVictory::EventStream {
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameVictory::EventStream::Entry>, 640>;
+} // namespace GameCore::Cache::GameVictory::EventStream

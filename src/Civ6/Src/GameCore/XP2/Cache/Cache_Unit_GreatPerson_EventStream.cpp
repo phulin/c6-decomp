@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
@@ -57,7 +58,6 @@ namespace GameCore::Cache::UnitGreatPerson::EventStream { class Entry; }
 
 namespace GameCore::Cache::UnitGreatPerson::EventStream {
 
-using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::UnitGreatPerson::EventStream::Entry>, 896>;
 
 // Linux XP2 RVA 0x2803560
 void Manager::Initialize() {

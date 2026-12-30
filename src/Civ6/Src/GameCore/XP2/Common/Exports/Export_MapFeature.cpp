@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"

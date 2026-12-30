@@ -97,7 +97,6 @@ namespace GameCore::Cache::CityCitizens::EventStream { class Entry; }
 
 namespace GameCore::Cache::CityCitizens::EventStream {
 
-using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::CityCitizens::EventStream::Entry>, 1920>;
 
 // Linux XP2 RVA 0x2710770
 void Manager::Initialize() {

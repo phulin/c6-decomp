@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUnitRockBand.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitRockBand_Reflection.h"
 #include "CivTech/Libs/Types/Types_GUID.h"

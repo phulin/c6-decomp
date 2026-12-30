@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"

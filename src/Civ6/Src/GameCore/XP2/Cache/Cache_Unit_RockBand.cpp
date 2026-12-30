@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Unit_PlotList.h"
@@ -114,7 +115,6 @@ void RockBand::Fill(const GameCore::Unit::RockBand* pkSource, GameCore::UnitRock
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 

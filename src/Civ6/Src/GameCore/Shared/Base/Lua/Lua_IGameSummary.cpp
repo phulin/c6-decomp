@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameSummary.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

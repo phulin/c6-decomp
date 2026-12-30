@@ -1,3 +1,5 @@
+#include "Civ6/Src/GameCore/Shared/Fractal_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Fractal {
 
@@ -19,7 +21,7 @@ GameCore::DirectionTypes EstimateDirection(int iDX, int iDY) {
 
 } // namespace GameCore::Fractal
 
-#include "Civ6/Src/GameCore/Shared/Fractal_Instance.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 
 namespace GameCore::Fractal {

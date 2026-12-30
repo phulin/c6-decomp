@@ -1,3 +1,4 @@
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -287,7 +288,6 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "EASTL/sort.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include "CivTech/Libs/Types/Types_Vector.h"

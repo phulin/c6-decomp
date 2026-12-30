@@ -130,3 +130,29 @@ protected:
 };
 
 } // namespace GameCore::Cache::Game::Climate::EventStream
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::Game::Climate::EventStream {
+using EventClimateEventVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ClimateEventEntry>, 1152>;
+} // namespace GameCore::Cache::Game::Climate::EventStream
+
+namespace GameCore::Cache::Game::Climate::EventStream {
+using EventResourceConsumedEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ResourceConsumedEntry>, 768>;
+} // namespace GameCore::Cache::Game::Climate::EventStream
+
+namespace GameCore::Cache::Game::Climate::EventStream {
+using EventStormEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::StormEntry>, 2176>;
+} // namespace GameCore::Cache::Game::Climate::EventStream
+
+namespace GameCore::Cache::Game::Climate::EventStream {
+using EventDroughtEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::DroughtEntry>, 1664>;
+} // namespace GameCore::Cache::Game::Climate::EventStream
+
+namespace GameCore::Cache::Game::Climate::EventStream {
+using EventCarbonSequesteredEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::CarbonSequesteredEntry>, 512>;
+} // namespace GameCore::Cache::Game::Climate::EventStream
+
+namespace GameCore::Cache::Game::Climate::EventStream {
+using EventOneOffEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::OneOffEntry>, 1408>;
+} // namespace GameCore::Cache::Game::Climate::EventStream

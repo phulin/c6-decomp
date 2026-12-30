@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 #include <cstddef>
 #include <utility>
 #include <EASTL/algorithm.h>

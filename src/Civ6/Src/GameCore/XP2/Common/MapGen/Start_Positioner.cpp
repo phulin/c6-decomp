@@ -1,3 +1,5 @@
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
 #include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -24,7 +26,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
@@ -988,7 +989,6 @@ GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 

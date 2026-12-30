@@ -26,49 +26,18 @@
 
 namespace GameCore::Cache::Game::Climate::EventStream { class ClimateEventEntry; }
 
-namespace GameCore::Cache::Game::Climate::EventStream {
-
-using EventClimateEventVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ClimateEventEntry>, 1152>;
-
-} // namespace GameCore::Cache::Game::Climate::EventStream
-
 namespace GameCore::Cache::Game::Climate::EventStream { class ResourceConsumedEntry; }
-
-namespace GameCore::Cache::Game::Climate::EventStream {
-
-using EventResourceConsumedEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ResourceConsumedEntry>, 768>;
-
-} // namespace GameCore::Cache::Game::Climate::EventStream
 
 namespace GameCore::Cache::Game::Climate::EventStream { class StormEntry; }
 
-namespace GameCore::Cache::Game::Climate::EventStream {
-
-using EventStormEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::StormEntry>, 2176>;
-
-} // namespace GameCore::Cache::Game::Climate::EventStream
-
 namespace GameCore::Cache::Game::Climate::EventStream { class DroughtEntry; }
 
-namespace GameCore::Cache::Game::Climate::EventStream {
-
-using EventDroughtEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::DroughtEntry>, 1664>;
-
-} // namespace GameCore::Cache::Game::Climate::EventStream
-
 namespace GameCore::Cache::Game::Climate::EventStream { class CarbonSequesteredEntry; }
-
-namespace GameCore::Cache::Game::Climate::EventStream {
-
-using EventCarbonSequesteredEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::CarbonSequesteredEntry>, 512>;
-
-} // namespace GameCore::Cache::Game::Climate::EventStream
 
 namespace GameCore::Cache::Game::Climate::EventStream { class OneOffEntry; }
 
 namespace GameCore::Cache::Game::Climate::EventStream {
 
-using EventOneOffEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::OneOffEntry>, 1408>;
 
 // Linux XP2 RVA 0x273cbc0
 void Manager::Initialize() {

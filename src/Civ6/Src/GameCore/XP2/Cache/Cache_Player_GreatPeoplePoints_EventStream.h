@@ -62,3 +62,9 @@ protected:
 };
 
 } // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry>, 1152>;
+} // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream

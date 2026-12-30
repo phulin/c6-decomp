@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Diplomacy.h"

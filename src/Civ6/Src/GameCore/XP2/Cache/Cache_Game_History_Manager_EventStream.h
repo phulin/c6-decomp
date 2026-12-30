@@ -72,3 +72,13 @@ protected:
 };
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream
+
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::GameHistoryManager::EventStream {
+using RebuildEventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::RebuildEntry>, 768>;
+} // namespace GameCore::Cache::GameHistoryManager::EventStream
+
+namespace GameCore::Cache::GameHistoryManager::EventStream {
+using MomentEventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::MomentEntry>, 1536>;
+} // namespace GameCore::Cache::GameHistoryManager::EventStream

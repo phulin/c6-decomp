@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/DatabaseLogger.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

@@ -15,35 +15,11 @@ namespace GameCore::Cache::Map::EventStream { class PlotEntry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
-namespace GameCore::Cache::Map::EventStream {
-
-using EventPlotEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotEntry>, 1408>;
-
-} // namespace GameCore::Cache::Map::EventStream
-
 namespace GameCore::Cache::Map::EventStream { class VisibilityEntry; }
-
-namespace GameCore::Cache::Map::EventStream {
-
-using EventVisibilityEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::VisibilityEntry>, 640>;
-
-} // namespace GameCore::Cache::Map::EventStream
 
 namespace GameCore::Cache::Map::EventStream { class PlotPropertiesEntry; }
 
-namespace GameCore::Cache::Map::EventStream {
-
-using EventPlotPropertiesEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>, 768>;
-
-} // namespace GameCore::Cache::Map::EventStream
-
 namespace GameCore::Cache::Map::EventStream { class PlotAppealEntry; }
-
-namespace GameCore::Cache::Map::EventStream {
-
-using EventPlotAppealEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotAppealEntry>, 512>;
-
-} // namespace GameCore::Cache::Map::EventStream
 
 namespace GameCore::Cache::Map::EventStream { class PlotAppealEntry; }
 

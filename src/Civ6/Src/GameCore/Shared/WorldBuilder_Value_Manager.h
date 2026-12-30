@@ -1,5 +1,6 @@
 #pragma once
 
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include <cstdint>
 #include <functional>
 #include <list>
@@ -253,5 +254,4 @@ inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, u
 
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
