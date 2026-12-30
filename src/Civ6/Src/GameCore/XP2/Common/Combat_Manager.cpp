@@ -1299,18 +1299,20 @@ bool Manager::GenerateBombardCombatResults(Results* pkCombatResults, bool bUseAv
 
 // Linux XP2 RVA 0x28cf2f0
 bool Manager::GenerateAirCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    if (!pkCombatResults) return false;
-    switch (pkCombatResults->GetWMDType() != WMDTypes::NO_WMD
-            ? CombatVersusTypes::COMBAT_UNIT_VS_LOCATION : pkCombatResults->GetVersusType()) {
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        return GenerateAirUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        return GenerateAirUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION:
-        GenerateAirUnitVsLocationCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
-    default: return false;
+    if (pkCombatResults) {
+        if (pkCombatResults->GetWMDType() != WMDTypes::NO_WMD)
+            return GenerateAirUnitVsLocationCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        switch (pkCombatResults->GetVersusType()) {
+        case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
+            return GenerateAirUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
+            return GenerateAirUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION:
+            return GenerateAirUnitVsLocationCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        default: break;
+        }
     }
+    return false;
 }
 
 // Linux XP2 RVA 0x28d9280
@@ -2448,7 +2450,7 @@ void Manager::ResolveReligiousUnitVsUnitCombat(const Results& kResults, uint uiP
     Unit::Instance* pkDefender = kResults.GetUnit(CombatMemberTypes::MEMBER_DEFENDER);
     const Map::Plot::Instance* pkTargetPlot =
         Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
-    if (pkDefender && !pkTargetPlot)
+    if (!pkTargetPlot && pkDefender)
         pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
 
     if (pkAttacker && pkDefender && pkTargetPlot &&
