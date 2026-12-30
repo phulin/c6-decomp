@@ -240,6 +240,26 @@ any call that could observe it, and preserve the original integer signedness
 and overflow behavior; this shape is not a safe replacement for defined
 unsigned wraparound arithmetic.
 
+## Preserve a direct member call when MSVC inlines it
+
+When the Windows target has a direct call to a helper but the current MSVC body
+contains that helper's expanded instructions, compare the same call in the Linux
+target first. If Linux is already an exact direct call, try taking the address of
+the member function in the caller and invoking that constant pointer:
+
+```cpp
+const auto check = &BuildQueue::DoNewFrontCheck;
+(this->*check)();
+```
+
+In `PopFront`, this made MSVC emit the Windows target call (distance 134 to 0).
+Clang folded the constant pointer back to its direct call and kept Linux exact.
+Taking the address also changed inlining in sibling MSVC callers, so inspect all
+tracked functions in the object and reject the form if it loses an existing exact
+match or if the helper has observable behavior that differs by call form. Use this
+only when paired target evidence identifies the direct-call versus inline-body
+difference; do not add it as a general style preference.
+
 ## Record the next useful case
 
 Use the [paired workflow](../../../tools/xp2/README.md) on the affected
