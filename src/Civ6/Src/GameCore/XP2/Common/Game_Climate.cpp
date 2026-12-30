@@ -1655,7 +1655,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
         pRandomEvents.Find(static_cast<uint>(kStorm.m_eStormType));
     const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
     const int iCurrentLocation = kStorm.GetTurnEndPlot();
-    if (iCurrentLocation < 0) {
+    if (iCurrentLocation <= -1) {
         return;
     }
     const GameCore::PlotCoord kLocation = pkMap->GetPlot(iCurrentLocation)->GetLocation();
@@ -1868,7 +1868,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::Drought & kDrought
         pRandomEvents.Find(static_cast<uint>(kDrought.m_eDroughtType));
     const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
     const int iCurrentLocation = kDrought.GetTurnEndPlot();
-    if (iCurrentLocation < 0) {
+    if (iCurrentLocation <= -1) {
         return;
     }
     const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iCurrentLocation);
@@ -2538,7 +2538,7 @@ void Manager::CheckForEndingDroughts() {
             const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
             const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(pkDrought->m_eDroughtType));
             const int iCurrentLocation = pkDrought->GetTurnEndPlot();
-            if (iCurrentLocation >= 0 && pkEvent != nullptr) {
+            if (iCurrentLocation > -1 && pkEvent != nullptr) {
                 const GameCore::PlotCoord kLocation =
                     GameCore::Context::Globals::GetMap()->GetPlot(iCurrentLocation)->GetLocation();
                 Localization::String szMessage;
