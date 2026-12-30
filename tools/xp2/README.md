@@ -52,6 +52,11 @@ lookups as unresolved evidence. A symbol absent from one platform is
 version-only only after checking the full original object and the corresponding
 implementation or inline caller there. Run both comparisons again after an edit
 before accepting it.
+Use the newest compiled-object manifest for each affected unit (for example,
+the current `focus` output), not a historical snapshot when the source or PCH
+has moved since it was built. Require an explicit result on both platforms;
+empty filtered output, stale objects and absent or ambiguous lookups are not
+passes.
 
 For compiler-specific investigation, see the [VS2015 matching](../../.agents/skills/msvc2015-match/SKILL.md), [Clang 6 instruction-selection](../../.agents/skills/clang6-isel/SKILL.md), and [Clang 6 register-allocation](../../.agents/skills/clang6-regalloc/SKILL.md) notes.
 
