@@ -191,8 +191,8 @@ bool GameCore::Map::Resource::Manager::CanUnitHarvestResource(
     if (!pkPlot) return false;
     if (!pkUnit) return false;
     if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
-    return CanPlayerHarvestResource(pkPlot, GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()),
-        bIsExclusionTest, false, pkResults);
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    return CanPlayerHarvestResource(pkPlot, player, bIsExclusionTest, false, pkResults);
 }
 
 // Linux XP2 RVA 0x2bcbed0

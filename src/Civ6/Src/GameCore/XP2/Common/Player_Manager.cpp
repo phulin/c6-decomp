@@ -651,7 +651,7 @@ static Manager* ms_pkInstance;
 
 // Linux XP2 RVA 0x2b51640
 Manager::~Manager() {
-    if (ms_pkInstance == this) ms_pkInstance = nullptr;
+    if (this == ms_pkInstance) ms_pkInstance = nullptr;
 }
 
 // Linux XP2 RVA 0x2b52940

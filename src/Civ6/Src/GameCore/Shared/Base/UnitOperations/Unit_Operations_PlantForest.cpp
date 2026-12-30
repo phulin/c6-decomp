@@ -117,11 +117,11 @@ void PlantForest::Start(Unit::Instance * pkUnit, const Node &, StartData & kCall
         static_cast<DirectionTypes>(-1));
 
     pkUnit->ChangeBuildCharges(-1);
-    if (pkUnit->GetBuildCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetBuildCharges() <= 0) {
         Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
     kCallerData.bAction = true;
 }
