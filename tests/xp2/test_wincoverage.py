@@ -265,6 +265,25 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(resolve(predicted=True), (0, False, True))
         self.assertEqual(resolve(helper=72), (0, False, True))
 
+    def test_only_one_emitted_variant_can_fit_anywhere_in_the_dll(self):
+        code = bytes.fromhex('48 83 ec 28 48 89 ca e8 00 00 00 00 48 83 c4 28 c3')
+        refs = ((8, 4, 'helper', 0, False),)
+        alt = code.replace(b'\xca', b'\xcb')
+        mapping = {0: ('', '', '', 17), 17: ('', '', 'UI', 17)}
+
+        def resolve(second, other=alt, target=48):
+            image = code[:8] + struct.pack('<i', 36) + code[12:] + second + bytes(32)
+            funcs = {'f': {(code, refs): 'a', (other, refs): 'b'}}
+            known = {'helper': target}
+            wb.body_addresses(image, None, mapping, funcs, {'a': {}, 'b': {}},
+                              {0: {'f'}, 17: set()}, known, set(), verify_layout=True)
+            return known.get('f')
+
+        self.assertEqual(resolve(bytes(17)), 0)
+        self.assertIsNone(resolve(alt))
+        self.assertIsNone(resolve(bytes(17), target=40))
+        self.assertIsNone(resolve(bytes(17), other=b'\xc3'))
+
     def test_getter_with_many_candidates_needs_a_unique_full_literal(self):
         data = b'Ability modifiers\0'
         end = 257 * 8

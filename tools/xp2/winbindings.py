@@ -233,8 +233,11 @@ def body_addresses(image, tls, mapping, funcs, literals, names, known, layout, *
         by_prefix[image[a:a+3]].append(a)
     patterns = {}
 
+    def searchable(code, rs):
+        return len(code) >= 3 and all(r[0] >= 3 and r[1] in (3,4,5,6,7,8,9,11) for r in rs)
+
     def places(code, rs):
-        if len(code)<3 or any(r[0]<3 or r[1] not in (3,4,5,6,7,8,9,11) for r in rs):
+        if not searchable(code, rs):
             return ()
         mask = cmp.mask(code,rs)
         key = mask, tuple(r[0] for r in rs)
@@ -251,6 +254,8 @@ def body_addresses(image, tls, mapping, funcs, literals, names, known, layout, *
         # Virtual and folded methods can have no direct callers. Recheck
         # predictions against every start, including excluded addresses.
         requested = set(layout)
+        requested.update(n for candidates in names.values() for n in candidates
+                         if len(funcs.get(n, ())) > 1)
     else:
         # A callback can have a unique compiled destination even when the
         # generated lambda ID changed and the callback itself has no name yet.
@@ -266,9 +271,19 @@ def body_addresses(image, tls, mapping, funcs, literals, names, known, layout, *
     queue = list(requested)
     while queue:
         n = queue.pop()
-        if n in known and n not in layout or len(funcs.get(n, ())) != 1:
+        if n in known and n not in layout or n not in funcs:
             continue
-        (code,rs),obj = next(iter(funcs[n].items()))
+        bodies = funcs[n]
+        if len(bodies) > 1 and verify_layout:
+            # Different objects can emit different code for one inline
+            # function. Require that just one variant fits anywhere in the
+            # DLL, then verify all its references as for a single definition.
+            if any(not searchable(c, refs) for c, refs in bodies):
+                continue
+            bodies = {key: obj for key, obj in bodies.items() if places(*key)}
+        if len(bodies) != 1:
+            continue
+        (code,rs),obj = next(iter(bodies.items()))
         loc = places(code,rs)
         if not loc:
             continue
