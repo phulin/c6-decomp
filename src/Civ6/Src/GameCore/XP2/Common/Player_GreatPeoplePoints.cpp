@@ -816,7 +816,7 @@ void GreatPeoplePoints::DoTurn() {
         const auto type = GreatPersonClassTypes(row->GetCollectionIndex());
         const auto points = CalculatePointsPerTurn(type);
         m_axPointsEarnedThisTurn.edit()[static_cast<size_t>(type)] = points;
-        if (FixedPoint(0) != points) ChangePointsTotal(type, points);
+        if (points != FixedPoint(0)) ChangePointsTotal(type, points);
     }
 }
 

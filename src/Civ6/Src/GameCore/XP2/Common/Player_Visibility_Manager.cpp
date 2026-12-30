@@ -495,8 +495,9 @@ VisibilityChangeResult Manager::ChangeVisibilityCount(
     GameCore::Player::ComponentID kOperator) {
     VisibilityChangeResult eResult = VISIBILITY_CHANGE_NONE;
     if (!IsValid(ePlayer)) return eResult;
+    const auto & outgoingVisibility = GetOutgoingVisibility(ePlayer);
     Instance & kPlayerVis = EditVisibility(ePlayer);
-    for (const PlayerTypeCount playerCount : GetOutgoingVisibility(ePlayer)) {
+    for (const PlayerTypeCount playerCount : outgoingVisibility) {
         const GameCore::PlayerTypes eLoopPlayerID = playerCount.ePlayer;
         if (kPlayerVis.HasOutgoingVisibilityBlocker(eLoopPlayerID)) continue;
         Instance & kVisibility = EditVisibility(eLoopPlayerID);
