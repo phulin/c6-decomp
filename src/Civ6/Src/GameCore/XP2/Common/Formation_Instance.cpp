@@ -856,7 +856,11 @@ bool Instance::IncludesReligiousCombatUnits() const {
 int Instance::GetBarbarianTribeIndex() const {
     for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
         auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+#if defined(_WIN32)
+        if (pCurrentUnit && pCurrentUnit->IsBarbarian()) return pCurrentUnit->GetBarbarianTribeIndex();
+#else
         if (pCurrentUnit->IsBarbarian()) return pCurrentUnit->GetBarbarianTribeIndex();
+#endif
     }
     return -1;
 }
