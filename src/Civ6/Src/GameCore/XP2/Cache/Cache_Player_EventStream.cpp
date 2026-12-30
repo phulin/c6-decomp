@@ -296,7 +296,7 @@ void Manager::PublishInitializationCacheUpdate(uint hEvent, GameCore::PlayerType
 
 // Linux XP2 RVA 0x27d2b00
 void Manager::PublishManagerCacheUpdate(uint hEvent) {
-    const auto addManager = AddManager(false);
+    const auto addManager = AddManager(::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x76713d68, addManager));
 }

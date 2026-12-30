@@ -299,9 +299,8 @@ void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChi
     if (m_uiAllocatedGidSize != uint(m_kConstants.m_iGridSize) || !m_aPlots) {
         m_uiAllocatedGidSize = m_kConstants.m_iGridSize;
         delete[] m_aPlots;
-        constexpr const char* source =
-            kSourceFile;
-        m_aPlots = new (Platform::GetMemBlockType(), source, 71, 19, 0) Plot::Instance[m_kConstants.m_iGridSize];
+        m_aPlots = new (Platform::GetMemBlockType(), kSourceFile,
+            C6_SOURCE_LINE(70, 71), 19, 0) Plot::Instance[m_kConstants.m_iGridSize];
     }
     if (!initializeChildren) return;
 

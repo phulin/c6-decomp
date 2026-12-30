@@ -163,7 +163,8 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 
 // Linux XP2 RVA 0x274f310
 void Manager::OnGamePauseChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto addPause = AddPause(GameCore::Context::Globals::GetGame(), pkEventData->iData1 != 0, false);
+    const auto addPause = AddPause(GameCore::Context::Globals::GetGame(), pkEventData->iData1 != 0,
+                                   ::GameCore::Cache::FullCopy);
     if (addPause != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x16650c94, addPause));
