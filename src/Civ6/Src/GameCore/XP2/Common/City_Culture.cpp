@@ -369,10 +369,10 @@ void Culture::OnPlayerGaveInfluenceToken(PlayerTypes, int iTokensReceived) {
         const auto* pCivLevelInfo = Definitions::GetCivilizationLevelDefinitions().Find(
             static_cast<std::uint32_t>(kPlayer.GetLevel()));
         if (pCivLevelInfo != nullptr && pCivLevelInfo->IsCanAnnexTilesWithReceivedInfluence()) {
-            int iHighestInfluenceTokens = kPlayer.GetInfluence().GetMostTokensReceived();
+            const int iHighestInfluenceTokens = kPlayer.GetInfluence().GetMostTokensReceived();
             const int iPlotsAcquiredSoFar = m_iPlotsAcquired - GetNumStartingPlots();
-            iHighestInfluenceTokens = iHighestInfluenceTokens - iPlotsAcquiredSoFar;
-            if (iHighestInfluenceTokens > 0) AcquirePlots(iHighestInfluenceTokens, false);
+            if (iHighestInfluenceTokens > iPlotsAcquiredSoFar)
+                AcquirePlots(iHighestInfluenceTokens - iPlotsAcquiredSoFar, false);
         }
     }
 }
