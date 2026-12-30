@@ -109,7 +109,11 @@ bool PlayerVisibility::IsLayerVisible(uint uiPlotIndex, GameCore::VisibilityLaye
 
 // Linux XP2 RVA 0x2c917e0
 int PlayerVisibility::GetLayerValue(uint uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const {
-    return static_cast<int>((m_pkPlayerVisibility ? m_pkPlayerVisibility->GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)) : static_cast<GameCore::Map::Player::Visibility::Instance::Layer::EntryType>(m_pkCachePlayerVisibility->GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)))));
+    if (m_pkPlayerVisibility)
+        return static_cast<int>(m_pkPlayerVisibility->GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)));
+    const short count = static_cast<short>(m_pkCachePlayerVisibility->GetVisibilityCount(
+        uiPlotIndex, static_cast<unsigned int>(eLayer)));
+    return static_cast<int>(count);
 }
 
 // Linux XP2 RVA 0x2c91680

@@ -506,9 +506,8 @@ bool Culture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const {
 // Linux XP2 RVA 0x27ca890
 bool Culture::IsPolicyBanned(GameCore::HashID ePolicyHash) const {
     const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || !culture.IsPolicyBanned(indexT)) return false;
-    return true;
+    return indexT != static_cast<GameCore::PolicyTypes>(-1) &&
+        GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyBanned(indexT);
 }
 
 // Linux XP2 RVA 0x27ca720

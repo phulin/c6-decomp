@@ -131,18 +131,17 @@ uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObject
 
 // Linux XP2 RVA 0x27d2770
 void Manager::Destroy(GameCore::Cache::Player::EventStream::Type eType, uint uiID) {
-    if (eType != static_cast<GameCore::Cache::Player::EventStream::Type>(1987132776)) {
-        if (eType != static_cast<GameCore::Cache::Player::EventStream::Type>(-249642395)) {
-            if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(-1759624676)) {
-                GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerEntry>, 2944> >(ms_aPlayerEventInstances, uiID);
-                return;
-            }
-            return;
-        }
-        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerInitializationEntry>, 384> >(ms_aPlayerInitializationEventInstances, uiID);
+    if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(-1759624676)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerEntry>, 2944> >(ms_aPlayerEventInstances, uiID);
         return;
     }
-    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerManagerEntry>, 384> >(ms_aPlayerManagerEventInstances, uiID);
+    if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(1987132776)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerManagerEntry>, 384> >(ms_aPlayerManagerEventInstances, uiID);
+        return;
+    }
+    if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(-249642395)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Player::EventStream::PlayerInitializationEntry>, 384> >(ms_aPlayerInitializationEventInstances, uiID);
+    }
 }
 
 // Linux XP2 RVA 0x27d2380

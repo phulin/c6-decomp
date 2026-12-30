@@ -1294,8 +1294,9 @@ GameCore::FixedPoint Instance::GetYieldFromMajorTradePartners(GameCore::YieldTyp
 
 // Linux XP2 RVA 0x2896ff0
 bool Instance::IsAllowIncomingRegionalStacking(GameCore::YieldTypes eYield) const {
-    return eYield != YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES &&
-           m_aAllowIncomingRegionalStackingCounts.get()[int(eYield)] > 0;
+    if (eYield == YieldTypes::NO_YIELD || int(eYield) >= NUM_YIELD_TYPES) return false;
+    const auto& counts = m_aAllowIncomingRegionalStackingCounts.get();
+    return counts[int(eYield)] > 0;
 }
 
 // Linux XP2 RVA 0x2898800
