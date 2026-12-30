@@ -16,6 +16,7 @@ XP2 builds. The compilers can make different choices in another context.
 | A small comparison changes a long stretch of branches | [Related version checks](#reconstruct-the-whole-set-of-version-checks) |
 | A loop differs in the compare or the saved iterators | [Iterator order and lifetime](#separate-three-loop-decisions) |
 | One target keeps a null check and the other drops it | [Short-circuit order](#follow-the-first-use-of-the-pointer) |
+| A mutable accessor is hoisted before a flag branch | [Branch before the selected accessor](#branch-before-the-selected-mutable-accessor) |
 | Copies or zero stores appear on the wrong return path | [Result construction](#construct-the-result-on-the-path-that-returns-it) |
 | The same instructions use different registers | [Work backwards through Clang](#find-the-decision-that-fixed-the-register) |
 
@@ -134,6 +135,28 @@ trace showed why. The compare inputs were already reversed before
 scheduling. The iterators stayed in the same registers, so the final
 `cmp rbx, r15` became `cmp r15, rbx`. Check the comparison again after
 changing how the iterators are initialized.
+
+## Branch before the selected mutable accessor
+
+If each flag branch edits one object field, check whether the target tests the
+flag before loading that field. A shared reference declared before the branch
+can make MSVC hoist the accessor and compute one field address for both paths.
+Keep the accessor in each selected branch when the target loads it there:
+
+```cpp
+if (enabled == true) object.EditResources().Change(1);
+else object.EditResources().Change(-1);
+```
+
+This matched both `Apply` and `Remove` for
+`AdjustPlayerPreventHarvestResource` and
+`AdjustPlayerSkipFreeCityStepModifier` on Windows and preserved all four
+Linux bodies. The targets used different bool tests: `m_bEnable == true`
+matched a compare with 1, while `if (m_Skip)` matched a compare with 0.
+Follow each target's observed spelling; do not add an explicit bool
+comparison by default. The selected branch still calls its accessor once.
+Only move the accessor behind the test when the flag read and accessor have
+no interaction that would change behavior.
 
 ## Follow the first use of the pointer
 
