@@ -97,8 +97,11 @@ Try the observed set together before abandoning the idea.
 These decisions can interact. In a diplomacy loop, calling `begin()` first
 and writing `it != end` matched Linux but moved Windows further away.
 Keeping that call order and writing `end != it` brought Windows closer
-to its starting point and left two Linux bytes different. Check the
-comparison again after changing how the iterators are initialized.
+to its starting point and left two Linux bytes different. The Clang
+trace showed why. The compare inputs were already reversed before
+scheduling. The iterators stayed in the same registers, so the final
+`cmp rbx, r15` became `cmp r15, rbx`. Check the comparison again after
+changing how the iterators are initialized.
 
 ## Follow the first use of the pointer
 
@@ -122,6 +125,14 @@ Check default values and constructor, copy and destructor effects on both paths.
 Identify the target value by its producer and last use. In the rebuilt
 [Clang traces](../../../tools/xp2/README.md), check for a different call order,
 branch or copy **before** allocation. If one is present, start there.
+Include calls hidden in expressions. In `DoTurnActivate`, constructing
+`FixedPoint(0)` was a separate call. Reversing a symmetric comparison
+moved it across a getter and matched the Linux argument setup without
+changing the Windows result, which still differed from its target.
+
+When comparing Clang dumps, strip only the debug annotation after an
+instruction. Dropping every line that contains `; dbg:` can hide the
+very instruction that changed.
 
 Otherwise trace the desired register backwards through the greedy allocator.
 Which other value occupies it at that point? Must this value survive a call?
