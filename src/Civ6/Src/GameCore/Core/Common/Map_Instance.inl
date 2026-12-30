@@ -44,9 +44,9 @@ Plot::Instance * Instance::EditPlotCheckInvalid(int iX, int iY) {
 
 // Linux XP2 RVA 0x2a48ca0 (map), 0x27c3f60 (cache)
 const Plot::Instance * Instance::GetPlotCheckInvalid(int iX, int iY) const {
-    if (iX == PlotCoord::INVALID_COORD) return nullptr;
-    if (iY == PlotCoord::INVALID_COORD) return nullptr;
-    return &GetPlots(m_aPlots)[GetPlotIndex(iX, iY)];
+    if (iX != PlotCoord::INVALID_COORD && iY != PlotCoord::INVALID_COORD)
+        return &GetPlots(m_aPlots)[GetPlotIndex(iX, iY)];
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a48cd0 (map), 0x27c3f90 (cache)
@@ -57,9 +57,9 @@ Plot::Instance * Instance::EditPlotCheckInvalid(const GameCore::PlotCoord & kLoc
 
 // Linux XP2 RVA 0x2a48d20 (map), 0x27c3fd0 (cache)
 const Plot::Instance * Instance::GetPlotCheckInvalid(const GameCore::PlotCoord & kLocation) const {
-    if (kLocation.x == PlotCoord::INVALID_COORD) return nullptr;
-    if (kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
-    return &GetPlots(m_aPlots)[GetPlotIndex(kLocation.x, kLocation.y)];
+    if (kLocation.x != PlotCoord::INVALID_COORD && kLocation.y != PlotCoord::INVALID_COORD)
+        return &GetPlots(m_aPlots)[GetPlotIndex(kLocation.x, kLocation.y)];
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a48d60 (map), 0x27c4010 (cache)

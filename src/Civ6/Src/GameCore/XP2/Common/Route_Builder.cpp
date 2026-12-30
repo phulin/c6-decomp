@@ -475,7 +475,7 @@ void Builder::UpgradePlayerRoutes(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2bce230
 bool Builder::RestoreVisualState() {
     const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
-    for (int iI = 0, n_end = pkMap->GetPlotCount(); iI < n_end; ++iI)
+    for (int iI = 0; iI < pkMap->GetPlotCount(); ++iI)
         RestoreVisualState(pkMap->GetPlotUnchecked(iI), false);
     return true;
 }
