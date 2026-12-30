@@ -12,6 +12,8 @@
 #include <xmllite.h>
 #pragma comment(lib, "xmllite.lib")
 
+namespace Database {
+
 XMLSerializer::XMLSerializer(IDatabaseConnection1& db, bool convert)
     : m_szErrorMessage{}, m_db(db), m_szDebugIdentifier(nullptr), m_bConvertBooleanLiterals(convert) {}
 XMLSerializer::~XMLSerializer() = default;

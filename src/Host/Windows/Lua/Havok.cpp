@@ -1,4 +1,5 @@
 struct lua_State;
+__declspec(dllexport) int lua_equal(lua_State*, int, int);
 __declspec(dllexport) inline void hksi_lua_insert(lua_State*, int);
 
 #include "CivTech/SDKSources/HavokScript/source/lua.h"

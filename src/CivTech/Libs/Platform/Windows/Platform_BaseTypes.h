@@ -5,7 +5,11 @@
 using uint = unsigned int;
 using uchar = unsigned char;
 using BOOL = int;
-using DWORD = unsigned int;
+#ifdef _WIN32
+using DWORD = unsigned long;
+#else
+using DWORD = std::uint32_t;
+#endif
 using HANDLE = void*;
 using LPVOID = void*;
 using byte = unsigned char;

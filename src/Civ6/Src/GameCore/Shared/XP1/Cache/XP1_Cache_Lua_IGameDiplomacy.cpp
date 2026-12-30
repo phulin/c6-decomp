@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IGameDiplomacy.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
