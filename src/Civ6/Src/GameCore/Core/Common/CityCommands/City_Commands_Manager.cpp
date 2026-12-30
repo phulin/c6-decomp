@@ -162,7 +162,7 @@ Types::TypeHash Manager::GetHash(GameCore::CityCommandTypes eCommand) const {
 bool Manager::MakeRequest(Types::TypeHash hCommand, const ::Data::TypedVariantMap& kParameters, Request* pkRequest) const {
     pkRequest->eCommand = GetHandlerIDFromHash(hCommand);
     if (pkRequest->eCommand != CityCommandTypes::NO_CITY_COMMAND) {
-        const auto* const handler = GetHandler(pkRequest->eCommand);
+        const auto* handler = GetHandler(pkRequest->eCommand);
         if (handler) return handler->MakeRequest(kParameters, pkRequest);
         return false;
     }
