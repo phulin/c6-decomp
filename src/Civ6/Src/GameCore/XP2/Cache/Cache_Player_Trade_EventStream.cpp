@@ -99,6 +99,9 @@ void Manager::OnPlayerTradeCacheUpdate(const GameCore::Events::CacheEventData & 
 
 // Linux XP2 RVA 0x27ef150
 uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
+#ifdef _WIN32 // 2024 Windows rejects a missing player
+    if (!pkPlayer) return 0;
+#endif
     GameCore::Cache::PlayerTrade::EventStream::Entry entry;
     entry.m_ePlayer = pkPlayer->GetID();
     GameCore::Cache::Player::Trade::Fill(&pkPlayer->GetTrade(), &entry.m_kVariants);
