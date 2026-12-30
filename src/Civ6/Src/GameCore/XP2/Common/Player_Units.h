@@ -98,6 +98,14 @@ class Units {
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Player::Units &);
     using UnitList = RecycledIDContainer<GameCore::Unit::Instance, 8, 16>;
     using UnitIDArray = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >;
+
+    // The 2024 release ignores modifiers whose definition index is out of range.
+#ifdef _WIN32
+    static constexpr bool CheckModifierIndices = true;
+#else
+    static constexpr bool CheckModifierIndices = false;
+#endif
+
 protected:
     FAutoArchiveClassContainer<GameCore::Player::Units> m_syncArchive;
     GameCore::ParentPtr<GameCore::Player::Instance> m_pkParent;
@@ -436,6 +444,7 @@ inline void Units::SetFavoredProductionYield(YieldTypes eNewYield) {
 }
 namespace GameCore::Player {
 inline void Units::SetBuildDisabled(UnitTypes eUnit, bool bNewValue) {
+    if (CheckModifierIndices && static_cast<uint>(eUnit) >= m_bUnitBuildDisabled.get().size()) return;
     m_bUnitBuildDisabled.edit()[static_cast<int>(eUnit)] = bNewValue;
 }
 }
@@ -476,12 +485,15 @@ inline int Units::GetResourceDemandPerTurn(ResourceTypes eResource) const {
 }
 namespace GameCore::Player {
 inline void Units::ChangeExtraUnitCopy(UnitTypes eUnit, int iChange) {
+    if (CheckModifierIndices && static_cast<uint>(eUnit) >= m_aiExtraUnitCopy.get().size()) return;
     auto& copies = m_aiExtraUnitCopy.edit()[static_cast<int>(eUnit)];
     copies = static_cast<int>(static_cast<uint>(copies) + iChange);
 }
 }
 namespace GameCore::Player {
 inline void Units::ChangeEnableWallAttackWholeGamePromotionClass(UnitPromotionClassTypes ePromotionClass, int iNewValue) {
+    if (CheckModifierIndices &&
+        static_cast<uint>(ePromotionClass) >= m_aiEnableWallAttackWholeGamePromotionClass.get().size()) return;
     auto& count = m_aiEnableWallAttackWholeGamePromotionClass.edit()[static_cast<int>(ePromotionClass)];
     count = static_cast<int>(static_cast<uint>(count) + iNewValue);
 }
@@ -518,20 +530,17 @@ inline RecycledIDContainer<Unit::Instance, 8, 16>::const_iterator Units::End() c
 }
 namespace GameCore::Player {
 inline void Units::ChangeEmbarkedMovementModifier(int iDelta) {
-    m_iEmbarkedMovementModifier = static_cast<int>(
-        static_cast<uint>(m_iEmbarkedMovementModifier.get()) + iDelta);
+    m_iEmbarkedMovementModifier += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Units::ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange) {
-    m_iUpgradeMilitaryFormationOnCityConquestCount = static_cast<int>(
-        static_cast<uint>(m_iUpgradeMilitaryFormationOnCityConquestCount.get()) + iChange);
+    m_iUpgradeMilitaryFormationOnCityConquestCount += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Units::ChangeRockBandAlbumSalesModifier(int iDelta) {
-    m_iRockBandAlbumSalesModifier = static_cast<int>(
-        static_cast<uint>(m_iRockBandAlbumSalesModifier.get()) + iDelta);
+    m_iRockBandAlbumSalesModifier += iDelta;
 }
 }
 namespace GameCore::Player {
@@ -604,6 +613,7 @@ inline void Units::ChangeUpgradeCostModifier(int iDelta) {
 }
 namespace GameCore::Player {
 inline void Units::ChangeProductionModifier(UnitTypes eUnit, int iDelta) {
+    if (CheckModifierIndices && static_cast<uint>(eUnit) >= m_axUnitProductionMultiplier.get().size()) return;
     m_axUnitProductionMultiplier.edit()[static_cast<int>(eUnit)] += FixedPoint(iDelta * 0.01f);
 }
 }
