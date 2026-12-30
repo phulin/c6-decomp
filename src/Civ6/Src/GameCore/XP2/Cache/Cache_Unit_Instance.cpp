@@ -84,7 +84,10 @@ Instance::Instance()
 
 // Linux XP2 RVA 0x2805820
 bool Instance::IsHuman() const {
-    return GetOwner() != PlayerTypes::NO_PLAYER && Context::GetPlayer(GetOwner()).IsHuman();
+    if (GetOwner() != PlayerTypes::NO_PLAYER) {
+        return Context::GetPlayer(GetOwner()).IsHuman();
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2805850
