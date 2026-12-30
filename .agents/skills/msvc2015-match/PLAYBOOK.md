@@ -211,9 +211,12 @@ reference valid. In `CityOwnerAllyIsAtWar::Test`, MSVC retained the target's
 check and matched the Windows body; Clang folded the redundant local-pointer
 test and kept the Linux body exact. Apply this only when the paired original
 targets show the Windows address check and the Clang omission, and the call
-really returns a reference. Compare both original bodies and all affected
-callers before the edit, then verify both candidate objects and check for
-losses to other exact functions afterward.
+really returns a reference. The CityOwnerAllyIsAtWar example matched in its
+isolated subset, but the 2444 full-context Windows focus did not register that
+RVA, so it is not a validated source win. Treat an isolated result as
+provisional until the relevant full-context check confirms it. Compare both
+original bodies and all affected callers before the edit, then verify both
+candidate objects and check for losses to other exact functions afterward.
 
 ## Construct the result on the path that returns it
 
