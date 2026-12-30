@@ -18,6 +18,7 @@ XP2 builds. The compilers can make different choices in another context.
 | One target keeps a null check and the other drops it | [Short-circuit order](#follow-the-first-use-of-the-pointer) |
 | A mutable accessor is hoisted before a flag branch | [Branch before the selected accessor](#branch-before-the-selected-mutable-accessor) |
 | Copies or zero stores appear on the wrong return path | [Result construction](#construct-the-result-on-the-path-that-returns-it) |
+| A clamp spills an update temporary | [Keep clamped field updates in place](#keep-clamped-field-updates-in-place) |
 | The same instructions use different registers | [Work backwards through Clang](#find-the-decision-that-fixed-the-register) |
 
 ## Check the callee
