@@ -897,7 +897,7 @@ bool Manager::CanCreateIndustryAt(
     GameCore::PlayerTypes player, GameCore::ImprovementTypes improvementType,
     const GameCore::Map::Plot::Instance * plot,
     GameCore::Unit::Operations::ResultsType * results) const {
-    if (!IsAllowedToUse(player)) return false;
+    if (IsAllowedToUse(player)) {
     if (player != GameCore::PlayerTypes::NO_PLAYER && plot) {
         if (plot->GetOwner() != player) return false;
         const GameCore::ResourceTypes resource = plot->GetResourceType();
@@ -950,6 +950,7 @@ bool Manager::CanCreateIndustryAt(
                 }
             }
         }
+    }
     }
     return false;
 }
