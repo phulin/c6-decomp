@@ -224,6 +224,15 @@ promotions, width, sign extension and both branch destinations; do not change
 an enum's or unsigned value's type to force this shape. Compare the complete
 function and recheck Linux.
 
+A paired compiler check can explain when this is safe across platforms. For the
+Drought notification at Linux XP2 RVA `0x296f3c0`, Clang 6 represented `x < 0`
+as `icmp slt i32` and `x <= -1` as `icmp sle i32`, then selected the same
+`TEST32rr` / `JS_1` and kept the value in `eax` without a spill. VS2015
+selected different compare forms; the `<= -1` spelling matched its target, and
+the Linux matcher reported no changed status. Prefer this source spelling only
+after confirming the operand is the same signed `int` and both compiled sides
+preserve the intended boundary.
+
 ### Separate layout and ABI differences from local optimization
 
 - Unexpected copy calls, destructor calls, temporary storage or shifted
