@@ -284,7 +284,7 @@ int32 IUnitManager::lGetTypeName(lua_State * L) {
 int32 IUnitManager::lRestoreUnitAttacks(lua_State * L) {
     auto* instance = GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(L, 1, true);
     if (instance) {
-        GameCore::Unit::Manager::Edit().RestoreMovement(instance);
+        GameCore::Unit::Manager::Edit().RestoreAttacksRemaining(instance);
         return 0;
     }
     return 0;
