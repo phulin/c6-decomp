@@ -585,7 +585,7 @@ bool Resources::IsResourceVisible(ResourceTypes resource) const {
 // Linux XP2 RVA 0x2b6c8d0
 void Resources::SetFreeResourceVisibility(ResourceTypes resource) {
     const int index = static_cast<int>(resource);
-    if (index < 0) return;
+    if (resource <= ResourceTypes::NO_RESOURCE) return;
     auto & visibility = m_aFreeResourceVisibility.get();
     if (static_cast<uint>(index) >= visibility.size() || visibility[index]) return;
     m_aFreeResourceVisibility.edit()[index] = true;

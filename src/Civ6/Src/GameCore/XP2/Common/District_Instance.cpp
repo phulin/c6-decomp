@@ -526,14 +526,14 @@ namespace GameCore::District {
 // Linux XP2 RVA 0x291f320
 void Instance::ChangeGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xChange) {
     const int index = static_cast<int>(eClass);
-    if (index < 0 || index >= static_cast<int>(m_aGreatPersonPointChanges.get().size())) return;
+    if (eClass <= GreatPersonClassTypes::NO_GREAT_PERSON_CLASS || index >= static_cast<int>(m_aGreatPersonPointChanges.get().size())) return;
     m_aGreatPersonPointChanges.edit()[index] += xChange;
 }
 
 // Linux XP2 RVA 0x291f370
 GameCore::FixedPoint Instance::GetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass) const {
     const int index = static_cast<int>(eClass);
-    if (index < 0 || index >= static_cast<int>(m_aGreatPersonPointChanges.get().size())) return FixedPoint(0);
+    if (eClass <= GreatPersonClassTypes::NO_GREAT_PERSON_CLASS || index >= static_cast<int>(m_aGreatPersonPointChanges.get().size())) return FixedPoint(0);
     return m_aGreatPersonPointChanges.get()[index];
 }
 
@@ -545,27 +545,27 @@ void Instance::SetExtraRegionalYield(GameCore::YieldTypes eYield, int iValue) {
 
 // Linux XP2 RVA 0x291f400
 void Instance::ChangeExtraRegionalYield(GameCore::YieldTypes eYield, int iDelta) {
-    if (!(int(eYield) >= 0 && int(eYield) < NUM_YIELD_TYPES)) return;
+    if (!(eYield > YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES)) return;
     auto& value = m_aExtraRegionalYields.edit()[int(eYield)];
     value = static_cast<int>(unsigned(value) + iDelta);
 }
 
 // Linux XP2 RVA 0x291f440
 int Instance::GetExtraRegionalYield(GameCore::YieldTypes eYield) const {
-    if (!(int(eYield) >= 0 && int(eYield) < NUM_YIELD_TYPES)) return 0;
+    if (!(eYield > YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES)) return 0;
     return m_aExtraRegionalYields.get()[int(eYield)];
 }
 
 // Linux XP2 RVA 0x291f470
 void Instance::ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
-    if (!(int(eYield) >= 0 && int(eYield) < NUM_YIELD_TYPES)) return;
+    if (!(eYield > YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES)) return;
     auto& value = m_aTourismAdjacencyYieldModifier.edit()[int(eYield)];
     value = static_cast<int>(unsigned(value) + iDelta);
 }
 
 // Linux XP2 RVA 0x291f4b0
 int Instance::GetTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield) const {
-    if (!(int(eYield) >= 0 && int(eYield) < NUM_YIELD_TYPES)) return 0;
+    if (!(eYield > YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES)) return 0;
     return m_aTourismAdjacencyYieldModifier.get()[int(eYield)];
 }
 

@@ -907,7 +907,7 @@ GreatPeople::GreatPeople()
 const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::GreatPersonClassTypes eClass) const {
     const int iIndex = static_cast<int>(eClass);
     if (iIndex < 0) return nullptr;
-    if (static_cast<int>(m_vPresentTimeline.get().size()) <= iIndex) return nullptr;
+    if (iIndex >= static_cast<int>(m_vPresentTimeline.get().size())) return nullptr;
     return &m_vPresentTimeline.get().at(static_cast<uint>(iIndex));
 }
 

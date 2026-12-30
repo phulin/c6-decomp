@@ -5035,7 +5035,7 @@ int BuildQueue::GetTurnsLeft(GameCore::UnitTypes eUnit, GameCore::MilitaryFormat
 // Linux XP2 RVA 0x2854f50
 int BuildQueue::GetTurnsLeft(GameCore::BuildingTypes eBuilding, GameCore::FixedPoint extraProductionModifier,
     GameCore::FeatureTypes eFeature, GameCore::ResourceTypes eResource) const {
-    if (int(eBuilding) < 0) return 0;
+    if (eBuilding <= BuildingTypes::NO_BUILDING) return 0;
     const auto* building = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
     auto rate = GetProductionYield(ProductionKind::BUILDING);
     rate *= GetBuildingProductionMultiplier(eBuilding) + extraProductionModifier;
@@ -5062,7 +5062,7 @@ int BuildQueue::GetTurnsLeft(GameCore::BuildingTypes eBuilding, GameCore::FixedP
 int BuildQueue::GetTurnsLeft(GameCore::DistrictTypes eDistrict, GameCore::FeatureTypes eFeature,
     GameCore::ResourceTypes eResource, GameCore::FixedPoint extraProductionModifier,
     const GameCore::Map::Plot::Instance * forcePlot) const {
-    if (int(eDistrict) < 0) return 0;
+    if (eDistrict <= DistrictTypes::NO_DISTRICT) return 0;
     auto rate = GetProductionYield(ProductionKind::DISTRICT);
     if (IsZoningPlotRiver(eDistrict)) rate *= m_xRiverDistrictProductionMultiplier;
     FixedPoint adjacent = IsZoningPlotValidAdjacentNaturalWonder(eDistrict);
