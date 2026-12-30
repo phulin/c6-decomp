@@ -262,3 +262,18 @@ not generalize to wrappers with state or behavior, explicit conversions,
 different overload sets, or call sites where the wrapper affects lifetime or
 side effects. Confirm the full function match and Linux status for each use;
 similar syntax alone is not evidence of a win.
+
+### Let each compiler schedule independent call arguments
+
+When adjacent argument setup differs, check whether the callee's arguments can
+be supplied directly by independent, side-effect-free getters. C++ does not
+specify the evaluation order of function arguments, so VS2015 and Clang 6 can
+schedule such calls differently while preserving behavior. In verified XP2
+cases, passing two independent getters directly to the call matched Windows
+and retained the Linux match; binding them to locals forced an order that
+matched one target and regressed the other.
+
+Use this only when both expressions are independent and have no side effects.
+Compare the instructions that prepare the argument registers and the actual
+getter call order on both targets; do not infer source evaluation order from
+register moves alone. Never use this to reorder stateful calls or dependencies.
