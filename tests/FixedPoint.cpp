@@ -10,6 +10,13 @@ int main() {
     FP x(-1.5f);
     assert(x.GetRaw() == -384 && x.AsInt() == -2);
     assert(x.Floor() == -2 && x.Ceil() == -1 && x.Round() == -1);
+    FP fraction;
+    for (int whole = -2; whole <= 2; ++whole) {
+        for (int part = 0; part < 256; ++part) {
+            fraction.SetRaw(whole * 256 + part);
+            assert(fraction.Round() == whole + (part >= 128));
+        }
+    }
     assert(FP(-0.1f).GetRaw() == -26);
     assert(FP(0.1f).GetRaw() == 25);
     assert(FP(2147483648.0f).GetRaw() == 0);

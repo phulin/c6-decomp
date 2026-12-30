@@ -288,7 +288,9 @@ int FixedPointT<Precision>::Ceil() const {
 // Linux XP2 RVA 0x206f400
 template<unsigned int Precision>
 int FixedPointT<Precision>::Round() const {
-    return (m_rawValue >> Precision) + ((m_rawValue >> (Precision - 1)) & 1);
+    int rounded = m_rawValue >> Precision;
+    if (m_rawValue & (1u << (Precision - 1))) ++rounded;
+    return rounded;
 }
 
 // Linux XP2 RVA 0x20037b0
