@@ -87,7 +87,8 @@ int32 ICityBuildQueue::lCreateDistrict(lua_State* L) {
     const auto district = DistrictTypes(lua_tointeger(L, 2));
     PlotCoord location;
     Utility::GetPlotLocation(L, &location, 3, 0, nullptr);
-    lua_pushboolean(L, queue->CreateDistrict(district, location, 100));
+    const bool created = queue->CreateDistrict(district, location, 100);
+    lua_pushboolean(L, created);
     return 1;
 }
 
@@ -177,7 +178,8 @@ int32 ICityBuildQueue::lCreateBuilding(lua_State * L) {
     const auto value = lua_tointeger(L, 2);
     GameCore::PlotCoord plotCoord;
     GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 0, nullptr);
-    lua_pushboolean(L, instance->CreateBuilding(static_cast<GameCore::BuildingTypes>(value), plotCoord, 100, false, false));
+    const bool created = instance->CreateBuilding(static_cast<GameCore::BuildingTypes>(value), plotCoord, 100, false, false);
+    lua_pushboolean(L, created);
     return 1;
 }
 
@@ -188,7 +190,9 @@ int32 ICityBuildQueue::lCreateIncompleteBuilding(lua_State * L) {
     GameCore::PlotCoord plotCoord;
     int intValue;
     GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 1, &intValue);
-    lua_pushboolean(L, instance->CreateBuilding(static_cast<GameCore::BuildingTypes>(value), plotCoord, (intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100), false, false));
+    const int cost = intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100;
+    const bool created = instance->CreateBuilding(static_cast<GameCore::BuildingTypes>(value), plotCoord, cost, false, false);
+    lua_pushboolean(L, created);
     return 1;
 }
 
@@ -199,7 +203,9 @@ int32 ICityBuildQueue::lCreateIncompleteDistrict(lua_State * L) {
     GameCore::PlotCoord plotCoord;
     int intValue;
     GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 1, &intValue);
-    lua_pushboolean(L, instance->CreateDistrict(static_cast<GameCore::DistrictTypes>(value), plotCoord, (intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100)));
+    const int cost = intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100;
+    const bool created = instance->CreateDistrict(static_cast<GameCore::DistrictTypes>(value), plotCoord, cost);
+    lua_pushboolean(L, created);
     return 1;
 }
 

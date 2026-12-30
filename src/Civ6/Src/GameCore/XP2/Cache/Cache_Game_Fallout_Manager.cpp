@@ -129,20 +129,20 @@ void Manager::UpdateFallout(const GameCore::Cache::Game::Fallout::EventStream::F
 
 // Linux XP2 RVA 0x2752290
 bool Manager::GetFalloutPreventsWork(int iPlotID) {
-    if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].bPreventWork;
-    return false;
+    if (iPlotID >= static_cast<int>(m_kValues.m_Plots.size())) return false;
+    return m_kValues.m_Plots[iPlotID].bPreventWork;
 }
 
 // Linux XP2 RVA 0x2752220
 int Manager::GetFalloutTurnsRemaining(int iPlotID) {
-    if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].iTurnsRemaining;
-    return 0;
+    if (iPlotID >= static_cast<int>(m_kValues.m_Plots.size())) return 0;
+    return m_kValues.m_Plots[iPlotID].iTurnsRemaining;
 }
 
 // Linux XP2 RVA 0x2752250
 bool Manager::HasFallout(int iPlotID) {
-    if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].iTurnsRemaining > 0;
-    return false;
+    if (iPlotID >= static_cast<int>(m_kValues.m_Plots.size())) return false;
+    return m_kValues.m_Plots[iPlotID].iTurnsRemaining > 0;
 }
 
 // Linux XP2 RVA 0x27521e0
