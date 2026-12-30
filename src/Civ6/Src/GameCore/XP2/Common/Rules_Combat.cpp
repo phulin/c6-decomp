@@ -2385,6 +2385,9 @@ bool Instance::CanBypassOuterDefenses(const District::Instance* pkDistrict,
 bool Instance::CanAttackTarget(const Unit::Instance* pkAttacker,
                                const District::Instance* pkDefender,
                                CombatTypes eCombatType) {
+#if defined(_WIN32)
+    if (!pkAttacker || !pkDefender) return false;
+#endif
     if (!pkAttacker->IsCombat() || pkAttacker->GetOwner() == pkDefender->GetOwner()) return false;
     if (pkAttacker->IsEmbarked() && !pkAttacker->GetCombatModifiers().CanFightWhileEmbarked()) {
         const DomainTypes eAttackerDomain = pkAttacker->GetDomain();
