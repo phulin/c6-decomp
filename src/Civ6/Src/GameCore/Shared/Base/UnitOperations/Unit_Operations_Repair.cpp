@@ -182,8 +182,8 @@ void Repair::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDat
         Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(),
             static_cast<int>(improvement));
         auto * plot = Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation());
-        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
-            plot, false, static_cast<PlayerTypes>(-1));
+        auto& builder = Context::Globals::EditMap()->GetImprovementBuilder();
+        builder.SetImprovementPillaged(plot, false, static_cast<PlayerTypes>(-1));
         if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
             Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x81e30c58u),
                 pkUnit->GetComponentID());

@@ -126,15 +126,9 @@ void SkipTurn::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kC
 // Linux XP2 RVA 0x2dac950
 bool SkipTurn::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
     if (pkUnit->IsHuman()) {
-        if (pkUnit->GetFortifyTurns() > 0) {
-            return false;
-        }
-        if (pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_HOLD) {
-            return false;
-        }
-        if (pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_SLEEP) {
-            return false;
-        }
+        if (pkUnit->GetFortifyTurns() > 0 ||
+            pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_HOLD ||
+            pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_SLEEP) return false;
 
         const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
         const auto * formation = pkUnit->GetFormation();
@@ -143,8 +137,8 @@ bool SkipTurn::CanStart(const Unit::Instance * pkUnit, const Operation & kReques
         }
     }
 
-    if (pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT) return pkUnit->GetEspionage().GetOperation() == UnitOperationTypes::NO_OPERATION;
-    return false;
+    if (pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT) return false;
+    return pkUnit->GetEspionage().GetOperation() == UnitOperationTypes::NO_OPERATION;
 }
 
 // Linux XP2 RVA 0x2dac840

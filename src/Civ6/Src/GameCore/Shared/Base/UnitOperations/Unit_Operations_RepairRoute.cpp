@@ -68,7 +68,8 @@ bool RepairRoute::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
 void RepairRoute::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
     if (pkUnit->GetPlot() != nullptr && pkUnit->GetPlot()->IsRoute()) {
         Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), static_cast<int>(pkUnit->GetPlot()->GetRouteType()));
-        Context::Globals::EditMap()->GetRouteBuilder().SetRoutePillaged(pkUnit->GetLocation(), false);
+        auto& builder = Context::Globals::EditMap()->GetRouteBuilder();
+        builder.SetRoutePillaged(pkUnit->GetLocation(), false);
         pkUnit->FinishMoves();
         kCallerData.bAction = true;
     }

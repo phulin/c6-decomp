@@ -122,8 +122,8 @@ Upgrade::Upgrade() {
 
 // Linux XP2 RVA 0x2d918b0
 bool Upgrade::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
-    return pkUnit && pkUnit->CanMove() &&
-           GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(pkUnit, bIsExclusionTest, pkResults);
+    if (!pkUnit || !pkUnit->CanMove()) return false;
+    return GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(pkUnit, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2d918f0

@@ -141,10 +141,10 @@ bool Manager::MakeRequest(Types::TypeHash hCommand, const ::Data::TypedVariantMa
 // Linux XP2 RVA 0x2d8ba80
 bool Manager::MakeParameters(Request* pkRequest) const {
     if (pkRequest->eCommand != UnitCommandTypes::NO_COMMAND) {
-        const auto* handler = GetHandler(pkRequest->eCommand);
-        if (!handler) return false;
-        pkRequest->pkParameters = handler->MakeParameters();
-        return true;
+        if (const auto* handler = GetHandler(pkRequest->eCommand)) {
+            pkRequest->pkParameters = handler->MakeParameters();
+            return true;
+        }
     }
     return false;
 }

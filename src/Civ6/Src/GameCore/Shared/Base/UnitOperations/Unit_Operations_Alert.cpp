@@ -74,8 +74,8 @@ bool Alert::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map
     if (pkUnit->IsHuman() && pkUnit->GetFortifyTurns() == 0) {
         const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
         const auto * formation = pkUnit->GetFormation();
-        const auto unitCount = Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
-        if (unitCount > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+        if (Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) >
+                Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
             return false;
         }
     }

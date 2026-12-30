@@ -101,26 +101,21 @@ SpyListeningPost::SpyListeningPost() {
 // Linux XP2 RVA 0x2db1480
 bool SpyListeningPost::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const Map::Plot::Instance * pkPlot, bool, ResultsType *) const {
-    bool bCanStart = true;
     if (pkUnit) {
         const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) goto cannot_start;
-        if (!pkUnit->GetLocation().IsValid()) goto cannot_start;
-        if (!pkPlot->GetLocation().IsValid()) goto cannot_start;
-        if (!pkPlot->IsCity()) goto cannot_start;
-        if (pkPlot->GetOwner() == pkUnit->GetOwner()) goto cannot_start;
+        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
         if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-                pkUnit->GetOwner())) goto cannot_start;
+                pkUnit->GetOwner())) return false;
         const auto * pkCity = City::CManager::GetCityAt(pkPlot->GetLocation());
-        if (Rules::Espionage::Get().IsCityCenterContaminated(pkCity)) goto cannot_start;
+        if (Rules::Espionage::Get().IsCityCenterContaminated(pkCity)) return false;
     }
 
-    return bCanStart;
-
-cannot_start:
-    bCanStart = false;
-    return bCanStart;
+    return true;
 }
 
 // Linux XP2 RVA 0x2db1590

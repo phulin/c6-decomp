@@ -86,23 +86,22 @@ bool EvangelizeBelief::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (GameCore::Game::Religion::Get().HasBeliefEachType(
             player.GetReligion().GetReligionTypeCreated(), player.GetID())) return false;
 
-    const bool bCanStart = pkUnit->CanMove();
-    if (!bCanStart) return bCanStart;
-    if (bIsExclusionTest) return bCanStart;
+    if (!pkUnit->CanMove()) return false;
+    if (bIsExclusionTest) return true;
 
     const int requiredSpreadCharges = pkUnitDefinition->GetSpreadCharges();
     if (pkUnit->GetReligion().GetSpreadCharges() < requiredSpreadCharges) {
         if (pkResults) {
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::String("LOC_UNITOPERATION_APOSTLE_REQUIRED_CHARGES"));
+            Localization::String error("LOC_UNITOPERATION_APOSTLE_REQUIRED_CHARGES");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
         }
         return false;
     }
 
     if (pkUnit->GetPlot()->GetOwner() != pkUnit->GetOwner()) {
         if (pkResults) {
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::String("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY"));
+            Localization::String error("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
         }
         return false;
     }

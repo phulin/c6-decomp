@@ -87,10 +87,8 @@ bool Heal::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map:
     if (!pkUnit->IsFortifyable() || pkUnit->IsWaiting()) {
         return false;
     }
-    const bool canStart = !pkUnit->IsEmbarked();
-    if (!canStart || bIsExclusionTest) {
-        return canStart;
-    }
+    if (pkUnit->IsEmbarked()) return false;
+    if (bIsExclusionTest) return true;
     if (CannotHealThisTerritory(pkUnit)) {
         if (pkResults) {
             auto text = Localization::Lookup("LOC_UNITOPERATIONS_CANNOT_REPAIR_BLOCKED_BY_POLICY");

@@ -71,7 +71,8 @@ bool ExecuteScript::CanStart(const Unit::Instance * pkUnit, const Operation &, c
     if (pkUnit->IsHuman() && pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE) {
         return false;
     }
-    return pkUnit->CanMove();
+    if (!pkUnit->CanMove()) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d9d280

@@ -78,13 +78,13 @@ bool Destroy::CanStart(const GameCore::City::Instance* pkCity,
                        bool,
                        GameCore::City::Commands::ResultsType*) {
     const auto* parameters = GetParameters(kRequest.pkParameters.get());
-    if (!pkCity || !parameters || parameters->eDirective != 4) return true;
+    if (!parameters || !pkCity || parameters->eDirective != 4) return true;
     if (pkCity->GetJustRebelledFrom() == GameCore::PlayerTypes(-1)) return false;
 
     const auto& freeCityIDs = GameCore::Player::Manager::GetInstance().GetAliveFreeCityIDs();
     auto city = freeCityIDs.begin();
-    if (city != freeCityIDs.end()) return *city != GameCore::PlayerTypes(-1);
-    return false;
+    if (city == freeCityIDs.end() || *city == GameCore::PlayerTypes(-1)) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2820030

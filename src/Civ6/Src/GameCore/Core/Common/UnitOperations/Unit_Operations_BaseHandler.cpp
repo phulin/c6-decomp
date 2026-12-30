@@ -75,7 +75,7 @@ static const int EmptyParameterVersion = 0;
 // Linux XP2 RVA 0x2d96520
 static bool IsReadyToSelect(Unit::Instance * pkUnit) {
     if (pkUnit->GetOwner() == Context::Globals::GetGame()->GetLocalPlayer() &&
-        !pkUnit->IsAutomated() && pkUnit->CanMove() && pkUnit->GetOperationQueue().GetSize() <= 1 &&
+        !pkUnit->IsAutomated() && pkUnit->CanMove() && pkUnit->GetOperationQueue().GetSize() < 2 &&
         (pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_OPERATION ||
          pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_AWAKE))
         return true;

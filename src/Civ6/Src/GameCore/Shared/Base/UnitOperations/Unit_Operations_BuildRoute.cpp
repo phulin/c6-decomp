@@ -143,7 +143,7 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &, cons
         const auto routeIndex = route->GetCollectionIndex();
         const auto unitType = pkUnit->GetType();
         const bool routeMatches = routeIndex == static_cast<uint32>(type);
-        if (unitIndex == static_cast<uint32>(unitType) && (routeMatches || bIsExclusionTest)) return true;
+        if (unitIndex == static_cast<uint32>(unitType) && (bIsExclusionTest || routeMatches)) return true;
     }
     return false;
 }
