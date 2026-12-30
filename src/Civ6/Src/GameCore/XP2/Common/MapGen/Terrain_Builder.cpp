@@ -437,7 +437,10 @@ bool Builder::CanPlayerRemoveFeature(const Map::Plot::Instance* pkPlot, const Ga
 bool Builder::CanCityRemoveFeature(const Map::Plot::Instance * pkPlot, const City::Instance & kCity, bool bIgnorePlotOwner) const {
     if (!pkPlot) return false;
     if (!bIgnorePlotOwner && kCity.GetComponentID() != pkPlot->GetCityAttributes().GetOwningCity()) return false;
-    return CanPlayerRemoveFeature(pkPlot, Context::Globals::GetPlayer(kCity.GetOwner()), false, nullptr);
+    const auto& player = Context::Globals::GetPlayer(kCity.GetOwner());
+    const bool ignorePlotOwner = false;
+    Unit::Operations::ResultsType* results = nullptr;
+    return CanPlayerRemoveFeature(pkPlot, player, ignorePlotOwner, results);
 }
 // Linux XP2 RVA 0x2d188e0
 bool Builder::CanUnitRemoveFeature(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {

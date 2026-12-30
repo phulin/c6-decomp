@@ -989,7 +989,7 @@ void Espionage::UpdateWithEscapeResult(int iNameIndex, GameCore::UnitOperationTy
                                        int iNewLevel) {
     int iIndex = static_cast<int>(m_MissionHistories.edit().size()) - 1;
     for (GameCore::Player::MissionHistoryList::reverse_iterator itr = m_MissionHistories.edit().rbegin();
-         itr != m_MissionHistories.edit().rend(); ++itr, --iIndex) {
+         itr != m_MissionHistories.edit().rend(); --iIndex, ++itr) {
         if (itr->m_iNameIndex != iNameIndex || itr->m_eOperation != eOperation ||
             itr->m_eTargetPlayer != eTarget || itr->m_uiTargetCityID != cityID) continue;
         itr->m_eEscapeResult = eEscapeResult;

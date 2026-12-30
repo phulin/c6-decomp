@@ -192,7 +192,8 @@ int32 IPlayer::lGetAgendaTypes(lua_State * L) {
 // Linux XP2 RVA 0x279ace0
 int32 IPlayer::lGetCategoryScore(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushinteger(L, (playerInstance ? playerInstance->GetCategoryScore(lua_tointeger(L, 2)) : 0));
+    const auto category = lua_tointeger(L, 2);
+    lua_pushinteger(L, (playerInstance ? playerInstance->GetCategoryScore(category) : 0));
     return 1;
 }
 

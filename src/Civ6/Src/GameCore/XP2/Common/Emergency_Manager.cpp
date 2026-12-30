@@ -1849,9 +1849,8 @@ void Manager::ScoreOnGoldFromDeal(PlayerTypes, PlayerTypes,
     for (const auto & dealItem : pDeal.GetItems()) {
         if (dealItem->GetType() != static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD)) continue;
         if (dealItem->GetDuration() != 0) continue;
-        const auto fromPlayer = dealItem->GetFromPlayer();
-        const auto toPlayer = dealItem->GetToPlayer();
-        ChangePlayerScore(fromPlayer, toPlayer, static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+        ChangePlayerScore(dealItem->GetFromPlayer(), dealItem->GetToPlayer(),
+            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
             dealItem->GetAmount() * kScoreSource->GetScoreAmount());
     }
 }
