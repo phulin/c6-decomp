@@ -283,7 +283,8 @@ GameCore::HeroClassTypes Instance::GetHeroClassType() const {
 namespace GameCore::Cache {
 
 Definition::UnitReference Unit::Instance::GetDefinition() const {
-    return Definitions::GetUnitDefinitions().At(static_cast<uint>(m_kConstants.m_eTypeIndex));
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    return definitions.At(static_cast<uint>(m_kConstants.m_eTypeIndex));
 }
 
 } // namespace GameCore::Cache

@@ -192,7 +192,8 @@ Hero::Hero() : m_pUnit(nullptr), m_eClass(HeroClassTypes::NO_HERO_CLASS) {
 
 // Linux XP2 RVA 0x2c1bd10
 GameCore::Definition::HeroClassReference Hero::GetClassDefinition() const {
-    return GameCore::Definitions::GetHeroClassDefinitions().At(static_cast<uint32_t>(GetClass()));
+    const auto& definitions = GameCore::Definitions::GetHeroClassDefinitions();
+    return definitions.At(static_cast<uint32_t>(GetClass()));
 }
 
 // Linux XP2 RVA 0x2c1bd40

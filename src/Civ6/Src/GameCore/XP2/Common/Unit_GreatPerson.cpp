@@ -190,13 +190,14 @@ void GreatPerson::Set(GreatPersonIndividualTypes eIndividual, GreatPersonClassTy
 
 // Linux XP2 RVA 0x2c19650
 GameCore::Definition::GreatPersonIndividualReference GreatPerson::GetIndividualDefinition() const {
-    return GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(
-        static_cast<unsigned int>(GetIndividual()));
+    const auto& definitions = GameCore::Definitions::GetGreatPersonIndividualDefinitions();
+    return definitions.At(static_cast<unsigned int>(GetIndividual()));
 }
 
 // Linux XP2 RVA 0x2c19680
 GameCore::Definition::GreatPersonClassReference GreatPerson::GetClassDefinition() const {
-    return GameCore::Definitions::GetGreatPersonClassDefinitions().At(static_cast<unsigned int>(GetClass()));
+    const auto& definitions = GameCore::Definitions::GetGreatPersonClassDefinitions();
+    return definitions.At(static_cast<unsigned int>(GetClass()));
 }
 
 // Linux XP2 RVA 0x2c196b0
