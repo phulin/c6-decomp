@@ -352,7 +352,7 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
         for (int& candidate : candidates) {
             bool clear = true;
             for (int x = -radius; x <= radius && clear; ++x) {
-                for (uint y = -radius; y <= radius && clear; ++y) {
+                for (int y = -radius; y <= radius && clear; ++y) {
                     const auto* neighbor = map.GetPlotFromDeltaWithRangeCheck(
                         map.GetPlot(candidate)->GetLocation(), x, y, radius);
                     if (neighbor && (neighbor->GetTerrainType() != static_cast<TerrainTypes>(16) ||
