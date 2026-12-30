@@ -156,7 +156,26 @@ void Manager::CheckStateChange() {
     const bool starting = m_bPendingState;
     if (starting == m_bActive) return;
 
-    if (starting) {
+    if (!starting) {
+        if (Player::Manager::GetInstance().IsAlive(m_eLocalPlayerResumeAs)) {
+            Player::Manager::GetInstance().SetAsHuman(m_eLocalPlayerResumeAs);
+            Player::Manager::GetInstance().SetLocalPlayerTo(m_eLocalPlayerResumeAs);
+        } else if (Player::Manager::GetInstance().GetLocalObserver() ==
+                   static_cast<GameCore::PlayerTypes>(-1)) {
+            // XP2 reads the configured observer before GetInstance(), then may read it again.
+            auto& observer = m_eLocalObserveAs;
+            if (observer == static_cast<GameCore::PlayerTypes>(-1))
+                Player::Manager::GetInstance().SetLocalObserverTo(
+                    static_cast<GameCore::PlayerTypes>(1000));
+            else
+                Player::Manager::GetInstance().SetLocalObserverTo(observer);
+        }
+        if (m_bDisableAssertsWhileActive) Platform::AssertEnable(true);
+        Lua::Utility::SendLuaEvent(
+            Context::Globals::GetScriptSystem(),
+            GameCore::Interfaces::IScriptSystem1::EventTarget::UI,
+            "AutoPlayEnd", nullptr);
+    } else {
         const auto local_player = Game::GetInstance().GetLocalPlayer();
         if (local_player != static_cast<GameCore::PlayerTypes>(-1)) {
             Player::Manager::GetInstance().SetAsAI(local_player);
@@ -173,25 +192,6 @@ void Manager::CheckStateChange() {
             Context::Globals::GetScriptSystem(),
             GameCore::Interfaces::IScriptSystem1::EventTarget::UI,
             "AutoPlayStart", nullptr);
-    } else {
-        if (Player::Manager::GetInstance().IsAlive(m_eLocalPlayerResumeAs)) {
-            Player::Manager::GetInstance().SetAsHuman(m_eLocalPlayerResumeAs);
-            Player::Manager::GetInstance().SetLocalPlayerTo(m_eLocalPlayerResumeAs);
-        } else if (Player::Manager::GetInstance().GetLocalObserver() ==
-                   static_cast<GameCore::PlayerTypes>(-1)) {
-            // XP2 reads the configured observer before GetInstance(), then may read it again.
-            auto& observer = m_eLocalObserveAs;
-            auto& players = Player::Manager::GetInstance();
-            if (observer == static_cast<GameCore::PlayerTypes>(-1))
-                players.SetLocalObserverTo(static_cast<GameCore::PlayerTypes>(1000));
-            else
-                players.SetLocalObserverTo(observer);
-        }
-        if (m_bDisableAssertsWhileActive) Platform::AssertEnable(true);
-        Lua::Utility::SendLuaEvent(
-            Context::Globals::GetScriptSystem(),
-            GameCore::Interfaces::IScriptSystem1::EventTarget::UI,
-            "AutoPlayEnd", nullptr);
     }
 
     m_bActive = m_bPendingState;
