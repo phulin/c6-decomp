@@ -104,14 +104,10 @@ bool Manager::CanStart(const GameCore::City::Instance* city,
                        const Command& command, bool isExclusionTest,
                        ResultsType* results) {
     const auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    if (!isExclusionTest) {
-        if (!player.IsTurnActive() ||
-            !Phase::Processor::IsAllowStrategicCommands(city->GetOwner())) return false;
-        auto* game = &Game::GetInstance();
-        if (player.IsHuman() && game->IsPaused()) return false;
-    } else {
-        Game::GetInstance();
-    }
+    if (!isExclusionTest && (!player.IsTurnActive() ||
+        !Phase::Processor::IsAllowStrategicCommands(city->GetOwner()))) return false;
+    auto* game = &Game::GetInstance();
+    if (!isExclusionTest && player.IsHuman() && game->IsPaused()) return false;
     auto* handler = GetHandler(command.eCommand);
     return handler && handler->CanStart(city, district, command, isExclusionTest, results);
 }

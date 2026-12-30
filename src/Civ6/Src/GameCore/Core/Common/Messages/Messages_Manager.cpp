@@ -453,9 +453,8 @@ void Manager::ProcessMessages() {
 
 // Linux XP2 RVA 0x2d24980
 bool Manager::HasPendingMessages() {
-    if (ms_kMessageQueue.size()) return true;
-    if (ms_bPlayback) return ms_kMessageRecordQueue.size();
-    return false;
+    return ms_kMessageQueue.size() != 0 ||
+           (ms_bPlayback && ms_kMessageRecordQueue.size() != 0);
 }
 
 // Linux XP2 RVA 0x2d249c0
