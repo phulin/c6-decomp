@@ -616,7 +616,10 @@ inline bool PlotCoord::IsValid() const {
 }
 
 // Linux XP2 RVA 0x1fe5510
-inline void PlotCoord::SetInvalid() { x = y = INVALID_COORD; }
+inline void PlotCoord::SetInvalid() {
+    x = INVALID_COORD;
+    y = INVALID_COORD;
+}
 
 inline LayeredPlotCoord::LayeredPlotCoord(const PlotCoord& plotCoord, uint layerID)
     : PlotCoord(plotCoord), hLayerID(layerID) {}
