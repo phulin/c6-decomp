@@ -125,7 +125,7 @@ uint Instance::GetParentType() const {
 }
 
 // Linux XP2 RVA 0x2c71dc0
-PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return m_eFromPlayer == ePlayer ? m_eToPlayer : m_eFromPlayer; }
+PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return ePlayer == m_eFromPlayer ? m_eToPlayer : m_eFromPlayer; }
 
 // Linux XP2 RVA 0x2c72010
 void Instance::Enact(uint dealId) { m_iEnactTurn = Game::GetInstance().GetCurrentGameTurn(); }

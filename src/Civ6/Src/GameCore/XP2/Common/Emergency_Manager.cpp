@@ -2081,7 +2081,7 @@ const Game::Instance * Manager::GetParent() const {
 
 // Linux XP2 RVA 0x292f240
 bool Instance::HasPlayerExamined(PlayerTypes playerID) const {
-    if (eTarget == playerID) return m_InviteesLooked[m_InviteesLooked.size() - 1];
+    if (playerID == eTarget) return m_InviteesLooked[m_InviteesLooked.size() - 1];
     unsigned i = 0;
     for (auto member : m_Members) {
         if (member == playerID) return m_InviteesLooked[i];

@@ -1938,7 +1938,7 @@ void Achievements::OnDiplomaticVisibilityChanged(const Player::Instance* pkViewi
     if (!CanUnlockAchievements()) return;
     int secret = 0;
     for (const auto id : Globals::GetPlayerManager().GetWasEverAliveMajorIDs()) {
-        if (id != pkViewingPlayer->GetID() && pkViewingPlayer->GetDiplomacy().GetVisibilityOn(id) > DiplomaticVisibilityTypes::VISIBILITY_SECRET) ++secret;
+        if (id != pkViewingPlayer->GetID() && pkViewingPlayer->GetDiplomacy().GetVisibilityOn(id) >= DiplomaticVisibilityTypes::VISIBILITY_TOP_SECRET) ++secret;
     }
     if (secret >= 5) UnlockAchievement(pkViewingPlayer->GetID(), "NEW_ACHIEVEMENT_4_21");
 }

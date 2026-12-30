@@ -174,7 +174,7 @@ bool Instance::Add(Statement::Instance* pkStatement) {
 // Linux XP2 RVA 0x29177b0
 bool Instance::AddStatement(PlayerTypes eFromPlayer, Statement::Types::Type eType,
                             const Statement::ParameterMap* pkValue) {
-    const PlayerTypes eToPlayer = eFromPlayer == m_eFromPlayer ? m_eToPlayer : m_eFromPlayer;
+    const PlayerTypes eToPlayer = m_eFromPlayer == eFromPlayer ? m_eToPlayer : m_eFromPlayer;
     Statement::Instance* pkStatement = Manager::Create(eType, eFromPlayer, eToPlayer, nullptr);
     if (pkValue) pkStatement->FromVariants(*pkValue);
     return Add(pkStatement);

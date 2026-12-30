@@ -73,7 +73,7 @@ Instance::Instance(Types::Type eType)
       m_eResponseType(ResponseTypes::Type::NONE) {}
 
 // Linux XP2 RVA 0x2918130
-PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return GetFromPlayer() == ePlayer ? GetToPlayer() : GetFromPlayer(); }
+PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return ePlayer == GetFromPlayer() ? GetToPlayer() : GetFromPlayer(); }
 
 // Linux XP2 RVA 0x2918160
 InitiatorTypes::Type Instance::GetInitiatorType() const {

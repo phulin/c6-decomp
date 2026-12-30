@@ -163,7 +163,7 @@ Instance& Instance::operator=(const Instance& rhs) {
 }
 
 // Linux XP2 RVA 0x2c682d0
-PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return m_ePlayer1 == ePlayer ? m_ePlayer2 : m_ePlayer1; }
+PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return ePlayer == m_ePlayer1 ? m_ePlayer2 : m_ePlayer1; }
 
 // Linux XP2 RVA 0x2c67ec0
 Item::Instance* Instance::AddItem(ItemRef& rItem) { return rItem ? AddItem(rItem.release()) : nullptr; }
