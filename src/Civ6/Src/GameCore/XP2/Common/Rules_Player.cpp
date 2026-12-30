@@ -250,7 +250,11 @@ void Instance::PlayerDefeated(GameCore::Player::Instance* pkPlayer, GameCore::Pl
     GameCore::Player::Processor::SetTurnComplete(
         *pkPlayer, true,
         static_cast<GameCore::Events::TurnRequest::RequestSubTypes>(0xb6fa1284));
+#if defined(_WIN32)
+    if (pkPlayer->IsTurnActive() && pkPlayer->IsHuman() == true) GameCore::Game::GetInstance().Update();
+#else
     if (pkPlayer->IsTurnActive()) GameCore::Game::GetInstance().Update();
+#endif
 }
 
 // Linux XP2 RVA 0x2bf1820
