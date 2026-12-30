@@ -260,6 +260,12 @@ match or if the helper has observable behavior that differs by call form. Use th
 only when paired target evidence identifies the direct-call versus inline-body
 difference; do not add it as a general style preference.
 
+Keep this experiment isolated when checking the other compiler. A trial that also
+reordered a separate fixed-point multiplication changed Linux
+`UpdateBuildingProgress` from byte-exact to a different body; the PopFront-only
+edit did not. Check the final combined source, since unrelated edits can change
+inlining and register allocation in the same object.
+
 ## Record the next useful case
 
 Use the [paired workflow](../../../tools/xp2/README.md) on the affected
