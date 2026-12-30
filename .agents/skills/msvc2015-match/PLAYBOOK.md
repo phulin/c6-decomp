@@ -91,6 +91,23 @@ chain can preserve a relocated exact body in one order while the opposite
 order changes its branch layout. Use this only when the target's comparison
 sequence is clear.
 
+## Schedule signal lookup before weak callback closures
+
+For an initializer that creates a `weak_ptr` to itself, builds lambdas capturing
+that weak pointer, and then subscribes through `GetSignals()`, compare when the
+signal object is loaded in both targets. In `PlotHasAnyResource`,
+`PlotAnyAdjacentResource` and `PlotHasAnyFeature`, moving the existing
+`auto& signals = parameters.GameEffects.GetSignals();` before `shared_from_this()`
+and closure construction matched both Windows and Linux. The Windows targets
+loaded the signal manager before the callback closures; Clang 6 accepted the
+same early read while keeping each Linux target exact. Preserve the weak capture
+and the number and order of subscriptions.
+
+This does not transfer to every `OnInitialize` or subscription method. A WMD
+initializer without weak-pointer closure construction did not match from similar
+pre-subscription `GetSignals()` locals. Require the weak-pointer/closure ordering
+in both target bodies before trying this form, then screen both platforms.
+
 ## Leave independent operands together
 
 Two named temporaries can impose one order on both builds. For independent,
