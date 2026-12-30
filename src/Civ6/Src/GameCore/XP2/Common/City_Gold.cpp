@@ -676,13 +676,11 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x2887fa0
 void Gold::SetUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType, bool bNewValue) {
     if (unitType == GameCore::UnitTypes::NO_UNIT) return;
-    const auto* unit = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto* unit = units.Find(static_cast<uint>(unitType));
     const int index = static_cast<int>(unit->GetCollectionIndex());
-    int& count = m_aiUnitFaithPurchaseEnabled[index];
-    int value = count;
-    if (bNewValue) value += 1;
-    else value -= 1;
-    count = value;
+    if (bNewValue) ++m_aiUnitFaithPurchaseEnabled[index];
+    else --m_aiUnitFaithPurchaseEnabled[index];
 }
 
 // Linux XP2 RVA 0x28890c0
