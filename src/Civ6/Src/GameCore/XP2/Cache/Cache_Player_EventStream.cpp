@@ -318,8 +318,13 @@ void Manager::OnPlayerPropertyChanged(uint hEvent, const GameCore::Events::Event
 
 // Linux XP2 RVA 0x27d2a10
 void Manager::OnTeamVictorious(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const int victoriousTeam = pkEventData->iData1;
     for (auto& playerManager : GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
-        if (static_cast<int>(playerManager->GetTeam()) == pkEventData->iData1) PublishCacheUpdate(hEvent, playerManager->GetID());
+        const auto playerTeam = playerManager->GetTeam();
+        if (static_cast<int>(playerTeam) == victoriousTeam) {
+            const auto player = playerManager->GetID();
+            PublishCacheUpdate(hEvent, player);
+        }
     }
 }
 

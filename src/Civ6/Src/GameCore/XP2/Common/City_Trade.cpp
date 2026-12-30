@@ -415,7 +415,8 @@ bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
     const auto playerIndex = static_cast<int>(ePlayer);
     if (playerIndex < 0 || playerIndex >= static_cast<int>(m_vbConstructedTradingPosts.size()))
         return false;
-    return HasActiveTradingPost(ePlayer) ? false : m_vbConstructedTradingPosts[static_cast<std::uint64_t>(playerIndex)];
+    return !HasActiveTradingPost(ePlayer) &&
+        m_vbConstructedTradingPosts[static_cast<std::uint64_t>(playerIndex)];
 }
 
 // Linux XP2 RVA 0x28c86d0
