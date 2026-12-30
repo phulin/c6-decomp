@@ -1262,7 +1262,7 @@ void OperationDiplomacy::Execute(NodeData & data, BehaviorTree & currentTree, Ma
 }
 
 // Linux XP2 RVA 0x2702f30
-bool NavalEscortEvaluator::ChooseUnitsFrom(
+inline bool NavalEscortEvaluator::ChooseUnitsFrom(
     ::Types::Vector<GameCore::Unit::Instance *,
                     ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
     const GameCore::Map::Instance *const map =

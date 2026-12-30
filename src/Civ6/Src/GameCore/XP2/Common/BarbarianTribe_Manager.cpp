@@ -1156,10 +1156,6 @@ void Manager::CreateCamps() {
 
 namespace GameCore::Barbarian {
 
-GameCore::Barbarian::Instance * Manager::GetTribe(int index) {
-    return EditTribe(index);
-}
-
 const Instance * Manager::GetTribe(int iTribeIndex) const {
     if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
     return &m_tribes.get()[iTribeIndex];

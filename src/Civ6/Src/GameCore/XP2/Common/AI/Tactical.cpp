@@ -2951,7 +2951,7 @@ extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21a3d10
-bool TacticalAiRecruiter::ChooseUnitsFrom(
+inline bool TacticalAiRecruiter::ChooseUnitsFrom(
     ::Types::Vector<GameCore::Unit::Instance *,
                     ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
     // XP2 backs up before erase so the loop increment revisits the shifted unit.

@@ -811,15 +811,15 @@ void *memcpy(void *pDestination, const void *pSource, size_t nSize);
 }
 
 // Linux XP2 RVA 0x2d075e0
-GameCore::Map::Region::RegionSplitter::MarkData::MarkData() : mMark(254) {}
+inline GameCore::Map::Region::RegionSplitter::MarkData::MarkData() : mMark(254) {}
 
 // Linux XP2 RVA 0x2d090a0
-GameCore::Map::Region::RegionSplitter::MarkData::MarkData(uint8 mark) : mMark(mark) {}
+inline GameCore::Map::Region::RegionSplitter::MarkData::MarkData(uint8 mark) : mMark(mark) {}
 
 namespace GameCore::Map::Region {
 
 // Linux XP2 RVA 0x2d06de0
-void RegionSplitter::FillRemainingLandTiles(
+inline void RegionSplitter::FillRemainingLandTiles(
     const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
     const FGXInt2 i2Dims = m_kTerrainGrid.GetDims();
     m_kTerrainGrid.SetAll(MarkData(254));
@@ -870,7 +870,7 @@ void RegionSplitter::FillRemainingLandTiles(
 }
 
 // Linux XP2 RVA 0x2d07ce0
-void RegionSplitter::CopyMarkGrid(MarkGrid &kDst, MarkGrid &kSrc) {
+inline void RegionSplitter::CopyMarkGrid(MarkGrid &kDst, MarkGrid &kSrc) {
     MarkData *pDst = kDst.m_pData;
     MarkData *pSrc = kSrc.m_pData;
     Platform::memcpy(pDst, pSrc,
@@ -878,7 +878,7 @@ void RegionSplitter::CopyMarkGrid(MarkGrid &kDst, MarkGrid &kSrc) {
 }
 
 // Linux XP2 RVA 0x2d077a0
-uint RegionSplitter::MarkPassableAreaTiles_Padded(
+inline uint RegionSplitter::MarkPassableAreaTiles_Padded(
     GameCore::IDType nAreaID, MarkGrid &kGrid, uint8 mOutMark) {
     const FGXInt2 i2Dims = kGrid.GetDims();
     uint nMarked = 0;

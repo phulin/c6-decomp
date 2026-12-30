@@ -710,7 +710,7 @@ void UseGreatPersonNode::Execute(NodeData & data, BehaviorTree & currentTree, Ma
 }
 
 // Linux XP2 RVA 0x26d7700
-void NearestCityJob::Execute(const uint32) {
+inline void NearestCityJob::Execute(const uint32) {
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
     const GameCore::Player::Instance & owner = GameCore::Context::Globals::GetPlayer(m_ownerId);
     GameCore::Unit::Instance * const & unit = owner.GetUnits().Find(m_unitId);

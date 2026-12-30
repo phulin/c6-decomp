@@ -111,6 +111,8 @@ namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Map {
 
+inline void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer);
+
 // Linux XP2 RVA 0x2d0f390
 int StartPositioner::GetStartPosition(const GameCore::Map::StartPosInfo& kInfo) const {
     for (const auto& entry : m_StartPositions) {
@@ -904,6 +906,11 @@ void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
     GameCore::Reporting::ConfigurationEvent::Send(kType, ePlayer, kRootValues);
 }
 
+// Linux XP2 RVA 0x2d132f0
+inline void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer) {
+    SetPlayerStartPositionConfig(ePlayer, -1);
+}
+
 // Linux XP2 RVA 0x2d0d540
 void StartPositioner::ComputeNumMajorDivisionsNeeded(int iMajorRegionsNeeded) {
     while (!m_MajorStartRegions.empty() && GetNumDivisionsPlanned(true) < iMajorRegionsNeeded) {
@@ -982,20 +989,6 @@ int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Inst
 GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
     const auto found = m_StartPositions.find(iPlot);
     return found != m_StartPositions.end() ? found->second.m_eType : StartPosType::NONE;
-}
-
-} // namespace GameCore::Map
-
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
-#include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
-
-namespace GameCore::Map {
-
-void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer) {
-    SetPlayerStartPositionConfig(ePlayer, -1);
 }
 
 } // namespace GameCore::Map

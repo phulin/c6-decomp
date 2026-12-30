@@ -313,8 +313,6 @@ struct HEXVec;
 
 namespace GameCore::Map {
 
-// XP2 declaration 0x2d132f0
-void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer);
 // XP2 declaration 0x2d0f1d0
 void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot);
 

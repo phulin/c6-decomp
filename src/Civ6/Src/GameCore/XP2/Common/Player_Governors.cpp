@@ -29,19 +29,16 @@ namespace Serialization {
 
 static const int CurrentVersion = 6;
 
-template<class T>
-void SkipEASTLArrayOf(IStream& stream);
-
 // Linux XP2 RVA 0x2b0cef0
-template<>
-void SkipEASTLArrayOf<GameCore::GovernorTypes>(IStream& stream) {
+template<class T>
+void SkipEASTLArrayOf(IStream& stream) {
     uint size;
     stream >> size;
     if (size) {
         uint index = 0;
-        GameCore::GovernorTypes governor;
+        T value;
         do {
-            stream >> governor;
+            stream >> value;
             ++index;
         } while (index < size);
     }

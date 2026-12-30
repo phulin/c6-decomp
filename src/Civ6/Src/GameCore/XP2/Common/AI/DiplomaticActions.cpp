@@ -3153,7 +3153,7 @@ void GrantInfluenceEvaluator::TakeAction(
 }
 
 // Linux XP2 RVA 0x2092370
-bool DefaultDiplomaticActionEvaluator::IsReady(
+inline bool DefaultDiplomaticActionEvaluator::IsReady(
     const GameCore::Player::Instance &,
     const GameCore::Player::Instance &, bool) {
     return false;

@@ -840,13 +840,13 @@ void* memcpy(void* destination, const void* source, size_t bytes);
 }
 
 // Linux XP2 RVA 0x2d1cf70
-GameCore::Map::Territory::OceanSplitter::MarkData::MarkData() : mMark(0) {}
+inline GameCore::Map::Territory::OceanSplitter::MarkData::MarkData() : mMark(0) {}
 
 // Linux XP2 RVA 0x2d1d090
-GameCore::Map::Territory::OceanSplitter::MarkData::MarkData(uint8 mark) : mMark(mark) {}
+inline GameCore::Map::Territory::OceanSplitter::MarkData::MarkData(uint8 mark) : mMark(mark) {}
 
 // Linux XP2 RVA 0x2d1d160
-void GameCore::Map::Territory::OceanSplitter::CopyMarkGrid(MarkGrid& kDst, MarkGrid& kSrc) {
+inline void GameCore::Map::Territory::OceanSplitter::CopyMarkGrid(MarkGrid& kDst, MarkGrid& kSrc) {
     MarkData* destination = kDst.m_pData;
     MarkData* source = kSrc.m_pData;
     const std::int64_t width = kDst.GetDims().i;

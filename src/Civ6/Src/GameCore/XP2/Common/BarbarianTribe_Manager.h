@@ -327,6 +327,10 @@ inline const TribeInstanceVector & Manager::GetTribes() const {
 }
 }
 namespace GameCore::Barbarian {
+inline Instance* Manager::GetTribe(int index) {
+    return EditTribe(index);
+}
+
 inline Instance* Manager::GetTribeByCampLocation(PlotCoord location) {
     return EditTribeByCampLocation(location);
 }
