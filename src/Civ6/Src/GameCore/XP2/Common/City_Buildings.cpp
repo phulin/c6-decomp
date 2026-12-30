@@ -1613,7 +1613,7 @@ void Buildings::RemoveAllBuildings() {
     const auto begin = m_aiBuildingLoc.begin();
     const auto end = m_aiBuildingLoc.end();
     int index = 0;
-    for (auto it = begin; end != it; ++it, ++index) RemoveBuilding(BuildingTypes(index));
+    for (auto it = begin; it != end; ++it, ++index) RemoveBuilding(BuildingTypes(index));
 }
 
 // Linux XP2 RVA 0x2863c30
