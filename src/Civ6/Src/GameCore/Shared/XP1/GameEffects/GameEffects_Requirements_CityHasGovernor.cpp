@@ -93,10 +93,8 @@ RequirementState CityHasGovernor::Test() {
         if (city) {
             const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
             const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
-            if (governor) {
-                if (governor->IsEstablished()) return RequirementState::Met;
-                if (!m_Established) return RequirementState::Met;
-            }
+            if (governor && (governor->IsEstablished() || !m_Established))
+                return RequirementState::Met;
         }
     }
     return RequirementState::NotMet;

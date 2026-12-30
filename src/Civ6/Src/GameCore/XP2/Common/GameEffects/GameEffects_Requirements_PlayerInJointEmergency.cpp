@@ -85,7 +85,9 @@ void PlayerInJointEmergency::OnEmergencyStartOrEnd(
     const auto * player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (owner->GetID() != target && player->GetID() != target &&
         owner->GetID() != player->GetID()) {
-        m_localEmergencyInstance = GameCore::Emergency::Manager::Get().GetEmergency(target, emergency);
+        auto& manager = GameCore::Emergency::Manager::Get();
+        const auto* emergencyInstance = manager.GetEmergency(target, emergency);
+        m_localEmergencyInstance = emergencyInstance;
         Invalidate();
     }
 }

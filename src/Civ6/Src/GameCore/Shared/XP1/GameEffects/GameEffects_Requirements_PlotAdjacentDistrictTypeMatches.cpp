@@ -71,9 +71,9 @@ bool PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize(
 GameEffects::RequirementState PlotAdjacentDistrictTypeMatches::TestAdjacentPlot(
     const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
     if (GameCore::Rules::Districts::Get().AreSameOrReplacement(
-            plot->GetCityAttributes().GetDistrictType(), m_eDistrictType)
-        && plot->GetCityAttributes().IsDistrictComplete()
-        && !plot->GetCityAttributes().IsDistrictPillaged())
+            plot->GetCityAttributes().GetDistrictType(), m_eDistrictType) == true
+        && plot->GetCityAttributes().IsDistrictComplete() == true
+        && plot->GetCityAttributes().IsDistrictPillaged() == false)
         return GameEffects::RequirementState::Met;
     return GameEffects::RequirementState::NotMet;
 }

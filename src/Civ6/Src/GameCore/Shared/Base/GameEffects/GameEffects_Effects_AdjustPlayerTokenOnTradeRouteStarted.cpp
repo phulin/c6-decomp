@@ -88,16 +88,20 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2350c70
 bool AdjustPlayerTokenOnTradeRouteStarted::Apply(GameEffects::PlayerReference object) {
-    if (!object->GetInfluence().CanGiveInfluence()) return false;
-    object->EditInfluence().ChangeTokensOnTradeRouteStarted(m_Amount);
-    return true;
+    if (object->GetInfluence().CanGiveInfluence()) {
+        object->EditInfluence().ChangeTokensOnTradeRouteStarted(m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2350cb0
 bool AdjustPlayerTokenOnTradeRouteStarted::Remove(GameEffects::PlayerReference object) {
-    if (!object->GetInfluence().CanGiveInfluence()) return false;
-    object->EditInfluence().ChangeTokensOnTradeRouteStarted(-m_Amount);
-    return true;
+    if (object->GetInfluence().CanGiveInfluence()) {
+        object->EditInfluence().ChangeTokensOnTradeRouteStarted(-m_Amount);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects
