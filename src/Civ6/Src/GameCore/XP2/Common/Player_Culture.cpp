@@ -3135,7 +3135,7 @@ int Culture::GetTurnsUntilVictory() const {
         const auto eOtherPlayer = (*player)->GetID();
         if (eTeam != (*player)->GetTeam()) {
             const int iTurnsUntilDominant = GetTurnsUntilDominant(eOtherPlayer);
-            iTurns = std::max(iTurns, iTurnsUntilDominant);
+            iTurns = std::max(iTurnsUntilDominant, iTurns);
             if (iTurnsUntilDominant == -1) return -1;
         }
     }

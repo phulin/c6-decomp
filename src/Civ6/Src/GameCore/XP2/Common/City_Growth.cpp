@@ -616,7 +616,7 @@ int Growth::GetHousingFromWater() const {
     }
     if (HasAqueduct()) {
         iHousing += GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_BOOST();
-        iHousing = std::max(GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_MIN(), iHousing);
+        iHousing = std::max(iHousing, GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_MIN());
     }
     return iHousing + m_iHousingFromWaterModifier;
 }
@@ -792,7 +792,7 @@ int Growth::GetAmenitiesFromEntertainment() const {
                 int iEntertainmentFromRegional = iEntertainment;
                 if (city.operator->()->GetPower().IsFullyPowered()) iEntertainmentFromRegional += iEntertainmentBonusWithPower;
                 if (pkPlotDistrict) iEntertainmentFromRegional += pkPlotDistrict->GetExtraRegionalEntertainment();
-                iBestEntertainmentFromRegional = std::max(iBestEntertainmentFromRegional, iEntertainmentFromRegional);
+                iBestEntertainmentFromRegional = std::max(iEntertainmentFromRegional, iBestEntertainmentFromRegional);
             }
             iTotalEntertainment += iBestEntertainmentFromRegional;
         } else if (GetCity().GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(iI)) &&

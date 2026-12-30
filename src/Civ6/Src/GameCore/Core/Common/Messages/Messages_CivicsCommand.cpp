@@ -145,7 +145,7 @@ void CivicsCommand::PutInBufferBody(Serialization::OStream& kStream) const {
     }
     auto pair = m_kAdd.begin();
     const auto addEnd = m_kAdd.end();
-    for (; addEnd != pair; ++pair) {
+    for (; pair != addEnd; ++pair) {
         uint id = pair->id;
         kStream << id;
         kStream << pair->index;

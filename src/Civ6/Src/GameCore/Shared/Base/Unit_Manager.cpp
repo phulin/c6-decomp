@@ -365,7 +365,7 @@ bool Manager::AreTheSameType(UnitTypes firstType, UnitTypes secondType) const {
     if (AreSameFormationClass(first, second)) return true;
     bool bUnit1Combat = (first->GetCombat() <= 0) ? first->GetRange() > 0 : true;
     bool bUnit2Combat = (second->GetCombat() <= 0) ? second->GetRange() > 0 : true;
-    if (bUnit2Combat == bUnit1Combat && AreSameFormationClass(first, second)) return true;
+    if (bUnit1Combat == bUnit2Combat && AreSameFormationClass(first, second)) return true;
     return false;
 }
 
