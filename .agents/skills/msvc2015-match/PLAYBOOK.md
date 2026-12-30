@@ -248,6 +248,24 @@ any call that could observe it, and preserve the original integer signedness
 and overflow behavior; this shape is not a safe replacement for defined
 unsigned wraparound arithmetic.
 
+## Infer a shared noinline annotation from paired callers
+
+If two or more original callers each make a direct call to the same helper,
+check the current MSVC and Clang bodies for inlining before changing the
+caller. A shared `__declspec(noinline)` on the helper can preserve the direct
+calls in both builds. This is an inference from paired target evidence, not a
+general preference: reject it if either original inlines the helper, or if
+the annotation changes an existing exact caller. Verify the compiler and
+project already support the annotation, then check every tracked caller in
+the affected object on both platforms.
+
+In `Quests::Manager::AttemptNewQuests`, the Windows targets for both era
+callbacks and the Linux targets call the helper directly, while current MSVC
+had expanded it into each callback. Adding the shared annotation matched both
+Windows callbacks and left Linux statuses unchanged (`c1e1a8051b`). This
+changes the helper's inlining policy; unlike the member-pointer technique
+below, it does not alter the call expression at individual sites.
+
 ## Preserve a direct member call when MSVC inlines it
 
 When the Windows target has a direct call to a helper but the current MSVC body
