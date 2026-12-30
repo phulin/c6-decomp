@@ -55,7 +55,6 @@ const char* GetUniversalEmptyBasicString() {
 namespace Platform {
 int strcmp(const char*, const char*);
 int _wcsicmp(const wchar_t*, const wchar_t*);
-int vsnprintf(char*, std::size_t, const char*, va_list);
 }
 
 namespace String {
@@ -123,7 +122,7 @@ inline void BasicT<A, E>::FormatV(const CharType* format, va_list arguments) {
             }
             this->m_sz = data;
         }
-        Platform::vsnprintf(const_cast<CharType*>(static_cast<const CharType*>(this->m_sz)), length + 1, format, arguments);
+        FormatBufferV(const_cast<CharType*>(static_cast<const CharType*>(this->m_sz)), length + 1, format, arguments);
         UpdateLength(length);
     } else if (this->m_sz != GetEmptyString()) {
         const_cast<CharType*>(static_cast<const CharType*>(this->m_sz))[0] = 0;

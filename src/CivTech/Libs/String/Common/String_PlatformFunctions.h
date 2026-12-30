@@ -51,6 +51,7 @@ static int Compare(const char * left, const char * right) {
 static bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
 
 std::size_t GetFormatedLength(const char* format, va_list arguments);
+void FormatBufferV(char* buffer, std::size_t size, const char* format, va_list arguments);
 
 // XP2 0x2c6a040 in Deal_Instance.cpp. Each translation unit has a
 // local copy of the character-count helper.

@@ -3,6 +3,7 @@
 #include <EASTL/utility.h>
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
@@ -656,13 +657,18 @@ namespace Data {
 AutoVariableString TypedVariantMap::toString() const {
     AutoVariableString text;
     for (auto it = variants.begin(); it != variants.end(); ++it) {
+        const VariantType* type = nullptr;
         const char* name = nullptr;
-        if (manager) manager->FindKey(it->first, nullptr, &name);
+        String::Buffer<64, String::ASCII> fallback;
+        if (manager) manager->FindKey(it->first, &type, &name);
+        if (!name) {
+            fallback.Format("Unknown Variant Key(%u)", it->first);
+            name = fallback.c_str();
+        }
         if (it != variants.begin()) text += ", ";
-        if (name) text += name;
-        else text.append_sprintf("Unknown Variant Key(%u)", it->first);
-        text += '=';
-        text += it->second.toString();
+        text += name;
+        text += "=";
+        text << it->second;
     }
     return text;
 }

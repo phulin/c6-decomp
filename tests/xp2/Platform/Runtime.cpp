@@ -3,6 +3,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 #include <cassert>
 #include <cerrno>
 #include <cstring>
@@ -98,6 +99,14 @@ int main() {
     checkTime();
     assert(Platform::memhash(nullptr, 0) == 0x811c9dc5u);
     assert(Platform::memhash("hello", 5) == 0x4f9f2cabu);
+    String::Buffer<6, String::ASCII> buffer;
+    assert(buffer.Format("%d %s", 42, "ok"));
+    assert(buffer.GetLength() == 5 && std::strcmp(buffer.c_str(), "42 ok") == 0);
+    assert(!buffer.Format("%s", "123456"));
+    assert(buffer.GetLength() == 5 && std::strcmp(buffer.c_str(), "42 ok") == 0);
+    assert(buffer.Format("%s", ""));
+    assert(buffer.GetLength() == 0 && buffer.c_str()[0] == 0);
+
     char text[8]{};
     assert(Platform::memcpy(text, "hello", 6) == text);
     assert(Platform::memmove(text + 1, text, 6) == text + 1);

@@ -368,7 +368,7 @@ const bool Buffer<Size, E>::FormatV(const CharType* format, va_list arguments) {
     const size_t length = GetFormatedLength(format, copy);
     va_end(copy);
     if (length < Size) {
-        Platform::vsnprintf(m_szBuffer, Size, format, arguments);
+        FormatBufferV(m_szBuffer, Size, format, arguments);
         m_uiLength = static_cast<uint32>(length);
         return true;
     }

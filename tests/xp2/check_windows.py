@@ -100,10 +100,11 @@ def check_dll(build):
 
 if __name__ == '__main__':
     platform = ['src/CivTech/Libs/Platform/Windows/Platform_' + name + '.cpp'
-                for name in ('CriticalSection', 'GUID', 'System', 'Log')]
+                for name in ('CriticalSection', 'GUID', 'WinGUID', 'System', 'Log')]
     cases = [
         ['tests/Platform/AlignedAllocation.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp'],
         ['tests/Platform/Runtime.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
+         'src/CivTech/Libs/String/Common/String_PlatformFunctions.cpp',
          'src/CivTech/Libs/Platform/Windows/Platform_Time.cpp', *platform],
         ['tests/Platform/Host.cpp', *platform, 'src/CivTech/Libs/Platform/Common/Platform_JobManager.cpp',
          'src/CivTech/Libs/Platform/Common/Platform_String.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Telemetry/src/Windows/Telemetry.cpp'],
