@@ -2298,8 +2298,9 @@ void Manager::ApplyDroughtEffects(GameCore::Game::Climate::Drought & kDrought, i
                                   int & iPopLost, int & iUnitsLost, int & iFertilityAdded) {
     GameCore::Game::RandomEvents & kRandomEvents = GameCore::Game::RandomEvents::Edit();
     GameCore::Map::Feature::Manager & kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+    const auto& randomEventDefinitions = GameCore::Definitions::GetRandomEventDefinitions();
     const GameCore::Definition::RandomEvent * const pkEvent =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kDrought.m_eDroughtType));
+        randomEventDefinitions.Find(static_cast<uint>(kDrought.m_eDroughtType));
     const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (pkEvent == nullptr) {
         return;
