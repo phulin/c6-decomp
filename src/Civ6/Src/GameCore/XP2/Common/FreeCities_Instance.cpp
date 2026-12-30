@@ -79,7 +79,11 @@ IStream& operator>>(IStream& stream, GameCore::FreeCities::Instance& value) {
 
     GameCore::PlayerTypes player;
     stream >> player;
+#ifdef _WIN32
+    value.m_player = GameCore::Player::Manager::GetInstance().EditValidPlayer(player);
+#else
     value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+#endif
 
     stream >> value.m_cityIndex;
     stream >> value.m_cityLocation;
