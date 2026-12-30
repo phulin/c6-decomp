@@ -12,7 +12,7 @@ void AddString(Data::TypedVariantMap& map, Data::VariantKey key, const Localizat
     auto* variant = map.FindVariant(key);
     if (!variant) {
         auto* strings = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Reporting_Strings.cpp",
+            C6_GAME_FILE(R"(Shared\Reporting_Strings.cpp)", "Shared/Reporting_Strings.cpp"),
             39, 1, 0) Data::TypedVariantVector;
         variant = map.SetVariant(key, strings);
     }

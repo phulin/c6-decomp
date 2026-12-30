@@ -386,7 +386,8 @@ int32 IPlayerManager::lSetDefaultProperty(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdb7b0
 int32 IPlayerManager::lSetLocalObserverTo(lua_State * L) {
-    GameCore::Player::Manager::GetInstance().SetLocalObserverTo(GameCore::Lua::IPlayer::GetPlayerID(L, 1));
+    auto& manager = GameCore::Player::Manager::GetInstance();
+    manager.SetLocalObserverTo(GameCore::Lua::IPlayer::GetPlayerID(L, 1));
     return 0;
 }
 

@@ -103,8 +103,6 @@ static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Cache\Cache_Game_
 
 namespace GameCore::Cache::Game {
 
-static const char* const source = kSourceFile;
-
 // Linux XP2 RVA 0x2762b40
 bool Instance::IsKindOf(uint uiType) const { return uiType == 0x49ec56a8u; }
 
@@ -120,7 +118,7 @@ Instance::~Instance() {
 
 // Linux XP2 RVA 0x2763940
 GameCore::Cache::Map::Instance * Instance::CreateMap() {
-    return new (Platform::GetMemBlockType(), source, 0x146, 0x33, 0) GameCore::Cache::Map::Instance(this);
+    return new (Platform::GetMemBlockType(), kSourceFile, 0x146, 0x33, 0) GameCore::Cache::Map::Instance(this);
 }
 
 // Linux XP2 RVA 0x27639c0
