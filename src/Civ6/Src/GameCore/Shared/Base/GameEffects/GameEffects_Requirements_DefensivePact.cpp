@@ -65,11 +65,7 @@ bool DefensivePact::OnInitialize(const RequirementParameters& parameters) {
     };
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnEstablishedEventHandle = signals.OnDefensivePactDeclared.Subscribe(changed);
-#ifdef _MSC_VER
     auto& endSignals = parameters.GameEffects.GetSignals();
-#else
-    auto& endSignals = signals;
-#endif
     m_OnEndedEventHandle = endSignals.OnDefensivePactEnded.Subscribe(changed);
     return true;
 }
