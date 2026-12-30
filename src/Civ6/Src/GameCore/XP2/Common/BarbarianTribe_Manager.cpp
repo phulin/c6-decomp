@@ -355,10 +355,15 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Manager& value) {
     stream >> version;
     int playerId;
     stream >> playerId;
+#ifdef _WIN32
+    value.m_player = GameCore::Player::Manager::GetInstance().EditValidPlayer(
+        static_cast<GameCore::PlayerTypes>(playerId));
+#else
     if (playerId != -1) {
         value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(
             static_cast<GameCore::PlayerTypes>(playerId));
     }
+#endif
     stream >> value.m_desiredCamps;
     stream >> value.m_numCamps;
     stream >> value.m_totalCampsPlaced;
