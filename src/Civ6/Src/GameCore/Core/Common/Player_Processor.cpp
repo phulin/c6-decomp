@@ -701,7 +701,10 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
 // Linux XP2 RVA 0x2b5bb00
 bool Processor::RequestTurnUnready(Instance & kPlayer, Events::TurnRequest::RequestSubTypes eRequestType) {
     if (!GameCore::Phase::Processor::IsAllowTurnUnready(kPlayer.GetID())) return false;
-    return GameCore::Context::Globals::GetEngineUtility()->RequestTurnUnready(kPlayer.GetID(), eRequestType);
+    const bool requestAccepted =
+        GameCore::Context::Globals::GetEngineUtility()->RequestTurnUnready(kPlayer.GetID(), eRequestType);
+    if (requestAccepted) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2b5bd70
