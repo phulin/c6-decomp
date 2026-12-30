@@ -471,7 +471,7 @@ void Culture::BuildCivics() {
         Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
         for (auto * const pkCivicRandomCostInfo : Definitions::GetCivicRandomCostDefinitions()) {
             if (!pkCivicRandomCostInfo || !pkCivicRandomCostInfo->GetCivicReference()) continue;
-            if (!pkCivicInfo->GetCivicTypeHash() !=
+            if (pkCivicInfo->GetCivicTypeHash() ==
                 pkCivicRandomCostInfo->GetCivicReference()->GetCivicTypeHash()) {
                 FixedPoint xRandomCost(pkCivicRandomCostInfo->GetCost());
                 auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
