@@ -49,18 +49,16 @@ int GameClimateManager::GetCumulativeDeforestationPoints() const {
 
 // Linux XP2 RVA 0x2c87830
 int GameClimateManager::GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
-    const auto* model = m_pkInstance
-        ? &m_pkInstance->GetDroughtModel()
-        : m_pkCacheInstance ? &m_pkCacheInstance->GetDroughtModel() : nullptr;
-    return model ? model->GetNumDroughts(eEvent, eSeverity) : 0;
+    if (m_pkInstance) return m_pkInstance->GetDroughtModel().GetNumDroughts(eEvent, eSeverity);
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetDroughtModel().GetNumDroughts(eEvent, eSeverity);
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c87880
 int GameClimateManager::GetNumDroughts() const {
-    const auto* model = m_pkInstance
-        ? &m_pkInstance->GetDroughtModel()
-        : m_pkCacheInstance ? &m_pkCacheInstance->GetDroughtModel() : nullptr;
-    return model ? model->GetNumDroughts() : 0;
+    if (m_pkInstance) return m_pkInstance->GetDroughtModel().GetNumDroughts();
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetDroughtModel().GetNumDroughts();
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c878b0
@@ -72,10 +70,9 @@ int GameClimateManager::GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, 
 
 // Linux XP2 RVA 0x2c87900
 int GameClimateManager::GetNumActiveDroughts() const {
-    const auto* model = m_pkInstance
-        ? &m_pkInstance->GetDroughtModel()
-        : m_pkCacheInstance ? &m_pkCacheInstance->GetDroughtModel() : nullptr;
-    return model ? model->GetNumActiveDroughts() : 0;
+    if (m_pkInstance) return m_pkInstance->GetDroughtModel().GetNumActiveDroughts();
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetDroughtModel().GetNumActiveDroughts();
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c87930
