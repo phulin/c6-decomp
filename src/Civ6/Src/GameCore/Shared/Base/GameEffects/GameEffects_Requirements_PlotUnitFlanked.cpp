@@ -86,7 +86,7 @@ RequirementState PlotUnitFlanked::TestPlot(const GameCore::Map::Plot::Instance*)
                         }
                     }
                 }
-                if (enemyCount >= 2) return RequirementState::Met;
+                if (enemyCount > 1) return RequirementState::Met;
             }
         }
     }

@@ -135,7 +135,7 @@ bool CityHasFeature::OnInitialize(const GameEffects::RequirementParameters& para
 void CityHasFeature::OnFeatureChanged(
     GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (plot && view && m_FeatureType == feature) Invalidate();
+    if (view && plot && feature == m_FeatureType) Invalidate();
 }
 
 // Linux XP2 RVA 0x2376470
