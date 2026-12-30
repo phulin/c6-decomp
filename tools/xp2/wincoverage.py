@@ -366,7 +366,8 @@ def measure(focus=None):
     if focus is not None:
         focus.update(dll=digest, names={hex(a):sorted(v) for a,v in names.items() if v},
                      known=known, layout=sorted(layout),
-                     local=[(hex(a),n,v) for (a,n),v in local_tables.items()])
+                     local=[(hex(a),n,v) for (a,n),v in local_tables.items()],
+                     binding_correction_version=1)
     return digest, rows
 
 

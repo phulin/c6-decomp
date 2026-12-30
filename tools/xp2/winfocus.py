@@ -17,6 +17,26 @@ import winsymbols
 from winnames import LAMBDA
 
 ANONYMOUS = re.compile(r'\?A0x[0-9a-f]{8}')
+FOCUS_BINDING_CORRECTION_VERSION = 1
+
+
+def correct_legacy_bindings(state, image, mapping, names):
+    """Migrate a pre-correction focus cache once, then persist the result."""
+    version = state.get('binding_correction_version')
+    if version == FOCUS_BINDING_CORRECTION_VERSION:
+        return state['known'], set(state['layout'])
+    if version is not None:
+        raise ValueError(f'unsupported focus binding correction version: {version}')
+
+    known = dict(state['known'])
+    layout = set(state['layout'])
+    corrected = wb.unchanged_methods(image, mapping, names, known, layout)
+    known.update(corrected)
+    layout.difference_update(corrected)
+    state.update(known=known, layout=sorted(layout),
+                 binding_correction_version=FOCUS_BINDING_CORRECTION_VERSION)
+    track.save(wc.REPORT/'focus.json.gz', state, replace=True)
+    return known, layout
 
 
 def load():
@@ -38,10 +58,7 @@ def load():
             r[5:] = ['', '', '0', '0', '']
         if r[6]:
             names[a].add(r[6])
-    # prepare-focus stores the corrected bindings and layout in focus.json;
-    # re-running the historical-image check here would make focused builds
-    # depend on the old DLL and map even though this snapshot is current.
-    known, layout = state['known'], set(state['layout'])
+    known, layout = correct_legacy_bindings(state, image, mapping, names)
     return image,tls,mapping,rows,names,known,layout,local
 
 

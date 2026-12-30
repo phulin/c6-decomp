@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 import winbindings as wb
 import wincoverage as wc
+import winfocus
 
 
 def call(target, start):
@@ -13,6 +14,22 @@ def call(target, start):
 
 
 class CoverageTests(unittest.TestCase):
+    def test_legacy_focus_binding_correction_is_persisted_once(self):
+        state = {'known': {'method': 0x6c940}, 'layout': ['method']}
+        corrected = {'method': 0x6c950}
+        with patch.object(winfocus.wb, 'unchanged_methods', return_value=corrected) as resolve, \
+                patch.object(winfocus.track, 'save') as save:
+            known, layout = winfocus.correct_legacy_bindings(state, b'image', {}, {})
+            self.assertEqual((known, layout), ({'method': 0x6c950}, set()))
+            resolve.assert_called_once()
+            save.assert_called_once_with(wc.REPORT/'focus.json.gz', state, replace=True)
+            self.assertEqual(state['binding_correction_version'], 1)
+
+            known, layout = winfocus.correct_legacy_bindings(state, b'image', {}, {})
+            self.assertEqual((known, layout), ({'method': 0x6c950}, set()))
+            resolve.assert_called_once()
+            save.assert_called_once()
+
     def test_layout_correction_needs_a_unique_body_between_independent_neighbours(self):
         # An extra function before the group displaced the layout estimate
         # by one entry. The two releases still share the middle function.
