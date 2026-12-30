@@ -31,13 +31,15 @@ PlayerCities::~PlayerCities() {
 // Linux XP2 RVA 0x239eba0
 bool PlayerCities::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
-    if (!owner) return true;
-    const auto* player = owner->GetPlayer();
-    if (!player) return true;
-    const auto& roster = player->GetCities();
-    for (auto it = roster.Begin(); it != roster.End(); ++it) {
-        const auto& city = *it;
-        if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
+    if (owner) {
+        const auto* player = owner->GetPlayer();
+        if (player) {
+            const auto& roster = player->GetCities();
+            for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                const auto& city = *it;
+                if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
+            }
+        }
     }
     return true;
 }

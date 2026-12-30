@@ -39,17 +39,13 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x23cfea0
 bool AdjustDistrictAttackRange::Apply(GameEffects::DistrictReference object) {
     auto* city = object->EditCity();
-    if (!city) return false;
-    city->EditCombat().ChangeAttackRangeModifier(m_Amount);
-    return true;
+    return city ? (city->EditCombat().ChangeAttackRangeModifier(m_Amount), true) : false;
 }
 
 // Linux XP2 RVA 0x23cfed0
 bool AdjustDistrictAttackRange::Remove(GameEffects::DistrictReference object) {
     auto* city = object->EditCity();
-    if (!city) return false;
-    city->EditCombat().ChangeAttackRangeModifier(-m_Amount);
-    return true;
+    return city ? (city->EditCombat().ChangeAttackRangeModifier(-m_Amount), true) : false;
 }
 
 } // namespace GameEffects::Effects

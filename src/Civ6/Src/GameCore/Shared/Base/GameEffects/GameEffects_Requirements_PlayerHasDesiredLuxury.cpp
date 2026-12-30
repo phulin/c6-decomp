@@ -83,8 +83,8 @@ void PlayerHasDesiredLuxury::OnTradeDealChanged(GameCore::PlayerTypes first, Gam
     const auto * context = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
     const auto * subject = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
     if (context && subject &&
-        (context->GetID() == first || context->GetID() == second ||
-         subject->GetID() == first || subject->GetID() == second))
+        (first == context->GetID() || second == context->GetID() ||
+         first == subject->GetID() || second == subject->GetID()))
         Invalidate();
 }
 

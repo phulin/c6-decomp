@@ -20,10 +20,12 @@ const char* OwnerCity::GetTypeName() { return "COLLECTION_OWNER_CITY"; }
 
 // Linux XP2 RVA 0x2340c30
 bool OwnerCity::GetItems(ModifierObjectReferenceList& items) {
-    if (!m_Object) return false;
-    items.reserve(1);
-    items.push_back(m_Object);
-    return true;
+    if (m_Object) {
+        items.reserve(1);
+        items.push_back(m_Object);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2340c90

@@ -72,7 +72,7 @@ int PlayerMeetsScoreThreshold::GetRequiredScoreThisDifficulty(GameCore::Handicap
     std::uint32_t score = static_cast<std::uint32_t>(m_iIncrementPerDifficulty) *
         static_cast<std::uint32_t>(eHandicap) + static_cast<std::uint32_t>(m_iScoreLowestDifficulty);
     const int highestDifficulty = static_cast<int>(difficultyDefinitions.GetCount()) - 1;
-    if (highestDifficulty == static_cast<int>(eHandicap))
+    if (static_cast<int>(eHandicap) == highestDifficulty)
         score += static_cast<std::uint32_t>(m_iExtraIncrementHighestDifficulty);
     return static_cast<int>(score);
 }

@@ -28,10 +28,11 @@ EmergencyCombats::~EmergencyCombats() {
 
 // Linux XP2 RVA 0x239c3d0
 bool EmergencyCombats::GetItems(ModifierObjectReferenceList& items) {
-    if (!m_CombatProposals) return true;
-    const auto& collection = m_CombatProposals->GetCollection();
-    for (const auto& object : collection)
-        if (object && ObjectRelevant(object)) items.push_back(object);
+    if (m_CombatProposals) {
+        const auto& collection = m_CombatProposals->GetCollection();
+        for (const auto& object : collection)
+            if (object && ObjectRelevant(object)) items.push_back(object);
+    }
     return true;
 }
 

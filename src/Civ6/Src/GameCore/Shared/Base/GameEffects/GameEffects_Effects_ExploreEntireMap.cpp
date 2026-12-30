@@ -57,7 +57,8 @@ void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2369830
 bool ExploreEntireMap::Apply(GameEffects::PlayerReference object) {
-    GameCore::Context::Globals::EditPlayerVisibility().RevealAllPlots(object->GetID());
+    auto& visibility = GameCore::Context::Globals::EditPlayerVisibility();
+    visibility.RevealAllPlots(object->GetID());
     return false;
 }
 

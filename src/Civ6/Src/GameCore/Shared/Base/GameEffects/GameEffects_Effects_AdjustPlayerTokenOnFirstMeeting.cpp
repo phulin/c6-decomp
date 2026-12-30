@@ -88,16 +88,20 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2350b50
 bool AdjustPlayerTokenOnFirstMeeting::Apply(GameEffects::PlayerReference object) {
-    if (!object->GetInfluence().CanGiveInfluence()) return false;
-    object->EditInfluence().ChangeTokensOnFirstToMeet(m_Amount);
-    return true;
+    if (object->GetInfluence().CanGiveInfluence()) {
+        object->EditInfluence().ChangeTokensOnFirstToMeet(m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2350b90
 bool AdjustPlayerTokenOnFirstMeeting::Remove(GameEffects::PlayerReference object) {
-    if (!object->GetInfluence().CanGiveInfluence()) return false;
-    object->EditInfluence().ChangeTokensOnFirstToMeet(-m_Amount);
-    return true;
+    if (object->GetInfluence().CanGiveInfluence()) {
+        object->EditInfluence().ChangeTokensOnFirstToMeet(-m_Amount);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects

@@ -68,8 +68,7 @@ RequirementState PlayerPopulationLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto a = context->GetStats().GetPopulation();
     const auto b = subject->GetStats().GetPopulation();
-    const auto delta = static_cast<unsigned>(a) - b;
-    const int magnitude = static_cast<int>(static_cast<int>(delta) < 0 ? 0u - delta : delta);
+    const int magnitude = std::abs(a - b);
     if (magnitude >= m_MinimumDelta) {
         if (m_PopulationRatio > 0) {
             if (b >= a * m_PopulationRatio) return RequirementState::Met;

@@ -86,9 +86,11 @@ std::string Improvement::GetName() const {
 
 // Linux XP2 RVA 0x23ed000
 const GameEffects::PlotReference Improvement::GetPlot() const {
-    if (m_Improvement.PlotIndex == -1) return nullptr;
-    return const_cast<GameCore::Map::Plot::Instance*>(
-        GameCore::Context::Globals::GetMap()->GetPlot(m_Improvement.PlotIndex));
+    if (m_Improvement.PlotIndex != -1) {
+        return const_cast<GameCore::Map::Plot::Instance*>(
+            GameCore::Context::Globals::GetMap()->GetPlot(m_Improvement.PlotIndex));
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23ed040
