@@ -536,7 +536,7 @@ void Manager::GetActiveQuestReward(PlayerTypes eActor, PlayerTypes eFromPlayer,
 }
 
 // Linux XP2 RVA 0x26a7cb0
-void Manager::AttemptNewQuests(PlayerTypes eClient, PlayerTypes eActor) {
+__declspec(noinline) void Manager::AttemptNewQuests(PlayerTypes eClient, PlayerTypes eActor) {
     int iActiveQuests = CountActiveQuestsFromPlayer(eActor, eClient);
     const int iAllowedQuests = 1;
     int iMissingQuests = iAllowedQuests - iActiveQuests;
