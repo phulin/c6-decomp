@@ -136,6 +136,14 @@ volatile across calls.
   an existing reference into the expression. A local can separate two
   evaluations without occupying a stack slot. Move order alone does not
   establish source evaluation order.
+- For independent, side-effect-free getters used as operands, compare the
+  target's load timing with the current object's timing before editing. Named
+  locals can constrain when a value is materialized; a direct comparison can
+  leave each compiler room to choose its own schedule. In one paired city
+  callback, reversing the direct getter operands matched both MSVC and Clang 6
+  even though reversing the named-local order matched only MSVC. This is not a
+  guaranteed evaluation order: use the direct form only when the getters do not
+  interact or have observable side effects, then check both complete targets.
 - When a sequence of calls repeatedly obtains the same receiver, check
   whether the target retains one pointer across those calls. An intervening
   call can modify memory, so MSVC may have to reload a global or member.
