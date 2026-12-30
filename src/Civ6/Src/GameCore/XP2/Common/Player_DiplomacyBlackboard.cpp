@@ -131,7 +131,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::DiplomacyBlackboard& valu
     ReadVersioned(stream, value.m_warmongerScratchValue, version, 3, FixedPointT<8>(0));
     ReadVersioned(stream, value.m_warmongerScalingMultiplier, version, 4, FixedPointT<8>(1));
 
-    if (version <= 8) {
+    if (version < 9) {
         Types::StaticArray<int, 64> obsolete;
         ReadVersioned(stream, obsolete, version, 5, obsolete);
         ReadVersioned(stream, obsolete, version, 5, obsolete);
@@ -144,14 +144,14 @@ IStream& operator>>(IStream& stream, GameCore::Player::DiplomacyBlackboard& valu
     ReadVersioned(stream, value.m_aiNoPromises, version, 7, value.m_aiNoPromises);
     ReadVersioned(stream, value.m_aiFirstImpressions, version, 13, value.m_aiFirstImpressions);
 
-    if (version <= 12) {
+    if (version < 13) {
         for (std::uint64_t i = 0; i < 64; ++i) {
             value.m_aiFirstImpressions[i] =
                 GameCore::Context::Globals::GetGame()->GetRandNum(100, "Random Diplomatic Value");
         }
     }
 
-    if (version <= 11) {
+    if (version < 12) {
         Types::StaticArray<bool, 64> obsolete;
         ReadVersioned(stream, obsolete, version, 11, obsolete);
     } else {
