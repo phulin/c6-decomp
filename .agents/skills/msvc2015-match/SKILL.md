@@ -104,6 +104,26 @@ volatile across calls.
   which argument is prepared first. Never reorder side effects to reproduce
   a register choice.
 
+### Locate the first assignment that matters
+
+When a call is followed by a conditional choice of constants, look for the
+first instruction that puts either candidate value into a register. In
+several VS2015 builds, moving the default initialization past the call
+changed the saved registers and dozens of later instructions, even though
+both versions selected the same constant.
+
+- If the target loads the constant after the call, compute the predicate
+  into a local boolean first, then initialize the result and apply the
+  conditional update. A value initialized earlier may have to survive the
+  call. Check for a saved register or a stack slot in the rebuild.
+- If the target zeros a register before a sequence of calls and later uses
+  it as a loop counter or accumulator, try initializing the counter before
+  acquiring the inputs. Trace its first use to distinguish an accumulator
+  from a zero argument to the call.
+- A compiler may move a constant load freely. Test one initialization at
+  a time and compare the whole function, including the prologue. Only move
+  initializers that have no observable effect or dependency on the call.
+
 ### Reconstruct a comparison from its flags
 
 In Intel syntax, `cmp a, b` sets flags for `a - b`. For equality, swapping
