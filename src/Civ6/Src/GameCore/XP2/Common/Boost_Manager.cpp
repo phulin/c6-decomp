@@ -1144,7 +1144,7 @@ void Manager::CheckDistrictMinAppeal(const GameCore::District::Instance* distric
     if (!kBoost->GetDistrictReference()) return;
     auto& player = Context::Globals::GetPlayer(district->GetOwner());
     const auto actual = district->GetType();
-    if (!Rules::Districts::Get().AreSameOrReplacement(static_cast<DistrictTypes>(kBoost->GetDistrictReference()->GetCollectionIndex()), actual)) return;
+    if (Rules::Districts::Get().AreSameOrReplacement(static_cast<DistrictTypes>(kBoost->GetDistrictReference()->GetCollectionIndex()), actual) != true) return;
     if (district->GetPlot()->GetAppeal() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 
@@ -1194,7 +1194,7 @@ void Manager::CheckWonderPastEra(const GameCore::City::Instance* city, BuildingT
         iMaxEra = buildingInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
     if (buildingInfo->GetPrereqTechReference()) {
         const int iTempMax = buildingInfo->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
-        if (iTempMax >= iMaxEra) iMaxEra = iTempMax;
+        if (iTempMax > iMaxEra) iMaxEra = iTempMax;
     }
     if (iMaxEra >= kBoost->GetNumItems() && buildingInfo->IsIsWonder()) TriggerBoost(kBoost, &player);
 }
@@ -1438,12 +1438,12 @@ void Manager::HaveAllianceLevelNum(PlayerTypes first, PlayerTypes second,
     const auto& firstPlayerIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
     for (const auto other : firstPlayerIDs) {
         if (player1.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= iLevel &&
-            player1.GetDiplomacy().HasAllied(other)) TriggerBoost(kBoost, &player1);
+            player1.GetDiplomacy().HasAllied(other) == true) TriggerBoost(kBoost, &player1);
     }
     const auto& secondPlayerIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
     for (const auto other : secondPlayerIDs) {
         if (player2.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= iLevel &&
-            player2.GetDiplomacy().HasAllied(other)) TriggerBoost(kBoost, &player2);
+            player2.GetDiplomacy().HasAllied(other) == true) TriggerBoost(kBoost, &player2);
     }
 }
 

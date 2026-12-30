@@ -2227,7 +2227,7 @@ int Culture::GetCostToUnlockPolicies() const {
         const int iTurnsSinceLastChange = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()
             - 1 - m_iTurnLastPolicyChange.get();
         iReturnValue -= iTurnsSinceLastChange * iPerTurnDrop;
-        if (iMinCost >= iReturnValue) iReturnValue = iMinCost;
+        if (iMinCost > iReturnValue) iReturnValue = iMinCost;
     }
     if (GameCore::Context::Globals::GetParameters()->GOVERNMENT_UNLOCK_WITH_FAITH()) {
         const int iGoldEquivalent =

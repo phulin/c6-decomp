@@ -1186,7 +1186,7 @@ int Districts::GetReligionHealRate(const GameCore::Map::Plot::Instance* pkPlot) 
             if (Context::Globals::GetMap()->GetPlotDistance(districtLocation, plotLocation) <= 1) {
                 const int faith = it->GetYieldIncludingBuildings(GameCore::YIELD_FAITH);
                 const int healRate = Context::Globals::GetParameters()->RELIGION_HEALING_MULTIPLIER() * faith;
-                if (healRate >= iBestHealRate) iBestHealRate = healRate;
+                if (healRate > iBestHealRate) iBestHealRate = healRate;
             }
         }
         it++;

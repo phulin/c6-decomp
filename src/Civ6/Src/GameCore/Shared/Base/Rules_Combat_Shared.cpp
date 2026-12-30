@@ -174,7 +174,7 @@ GameCore::FixedPoint Instance::GetNumberMilitaryPoliciesCombatBonus(
                     Localization::String text = Localization::Lookup(
                         "LOC_COMBAT_PREVIEW_NUMBER_MILITARY_POLICIES_BONUS_DESC");
                     text << bonus.AsInt();
-                    if (pkResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER) == pkUnit) {
+                    if (pkUnit == pkResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
                         pkResults->AddPreviewText(GameCore::Combat::MEMBER_ATTACKER,
                             GameCore::Combat::Member::MODIFIER, text);
                     } else {

@@ -1173,7 +1173,7 @@ bool Manager::GetResolutionsToDecideOn(ResolutionVector& output, PlayerTypes pla
     output.clear();
     if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION)) {
         for (const auto& entry : m_Resolutions.get())
-            if (entry.GetWinningPlayer() == player) output.push_back(entry.GetResolutionType());
+            if (player == entry.GetWinningPlayer()) output.push_back(entry.GetResolutionType());
         return true;
     }
     return false;

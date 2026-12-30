@@ -1455,7 +1455,7 @@ void Buildings::ChangeYieldChangeFromFeature(GameCore::FeatureTypes eFeature, Ga
         for (auto& row : m_aYieldChangeFromFeatures) {
             if (!bRemoved) {
                 if (row.m_eFeature == eFeature && row.m_eYield == eYield &&
-                    row.m_iAmount == static_cast<int>(0u - unsigned(iChange)))
+                    static_cast<int>(0u - unsigned(iChange)) == row.m_iAmount)
                     bRemoved = true;
                 else
                     kYields.push_back(row);

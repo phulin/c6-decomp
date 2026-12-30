@@ -1143,7 +1143,7 @@ void Instance::SetConversionEnabled(bool bEnable) {
 // Linux XP2 RVA 0x28282e0
 bool Instance::HasClanTech(TechTypes eTech) const {
     for (auto tech : m_clanTechs)
-        if (tech == eTech) return true;
+        if (eTech == tech) return true;
     return false;
 }
 

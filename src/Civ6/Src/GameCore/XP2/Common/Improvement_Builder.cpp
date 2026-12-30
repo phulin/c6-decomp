@@ -837,7 +837,7 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
                 return candidate->GetTypeHash() == featureHash;
             });
         if (featureDefinition != featureDefinitions.end() &&
-            (*featureDefinition)->GetCollectionIndex() == static_cast<unsigned int>(eFeature)) {
+            static_cast<unsigned int>(eFeature) == (*featureDefinition)->GetCollectionIndex()) {
 
             const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
             uint improvementHash = Utilities::MakeHash(validFeature->GetImprovementType());
@@ -846,7 +846,7 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
                     return candidate->GetTypeHash() == improvementHash;
                 });
             if (improvementDefinition != improvementDefinitions.end() &&
-                (*improvementDefinition)->GetCollectionIndex() == static_cast<unsigned int>(eImprovement)) {
+                static_cast<unsigned int>(eImprovement) == (*improvementDefinition)->GetCollectionIndex()) {
 
                 if (!validFeature->GetPrereqCivicReference()) bCivicValid = true;
                 if (!validFeature->GetPrereqTechReference()) bTechValid = true;

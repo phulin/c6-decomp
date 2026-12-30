@@ -580,7 +580,7 @@ void Instance::ViewUnit(GameCore::PlayerTypes eViewer,
     ViewUnit(eViewer, pkUnit);
 
     GameCore::Player::Instance& kViewer = GameCore::Context::Globals::GetPlayer(eViewer);
-    if (pkUnit->GetOwner() == eViewer || !kViewer.IsBarbarian()) return;
+    if (eViewer == pkUnit->GetOwner() || !kViewer.IsBarbarian()) return;
 
     const GameCore::Barbarian::ClansManager& kClans =
         GameCore::Barbarian::Manager::Get().GetClansManager();

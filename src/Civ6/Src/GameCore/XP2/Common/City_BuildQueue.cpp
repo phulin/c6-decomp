@@ -903,7 +903,7 @@ GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingPro
         GetConstructionPlot(eBuilding));
     const auto* cityPlot = GetCity().GetPlot();
     if (constructionPlot && cityPlot) {
-        if (constructionPlot->IsAdjacent(cityPlot)) {
+        if (constructionPlot->IsAdjacent(cityPlot) == true) {
             const auto* map = GameCore::Context::Globals::GetMap();
             if (cityPlot->IsRiverCrossing(map->GetDirectionToPlot(cityPlot->GetLocation(), constructionPlot->GetLocation()))) return multiplier;
         }
