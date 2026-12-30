@@ -4904,11 +4904,15 @@ bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
 
 // Linux XP2 RVA 0x285ccc0
 void BuildQueue::OnDistrictRemoved(GameCore::District::Instance * pkDistrict) {
-    if (!pkDistrict) return;
-    if (!pkDistrict->IsComplete()) return RemoveDistrict(pkDistrict);
-    RemoveDistrictBuildings(pkDistrict);
-    RemoveDistrictDependentBuildings(pkDistrict->GetType());
-    RemoveDistrictProgress(pkDistrict);
+    if (pkDistrict) {
+        if (pkDistrict->IsComplete()) {
+            RemoveDistrictBuildings(pkDistrict);
+            RemoveDistrictDependentBuildings(pkDistrict->GetType());
+            RemoveDistrictProgress(pkDistrict);
+        } else {
+            RemoveDistrict(pkDistrict);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x285c5b0
