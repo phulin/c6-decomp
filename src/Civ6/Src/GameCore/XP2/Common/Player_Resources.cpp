@@ -1305,7 +1305,7 @@ void Resources::ChangeFreeResources(GameCore::ResourceTypes resource, int amount
 
 // Linux XP2 RVA 0x2b6cf50
 bool Resources::HasResource(GameCore::ResourceTypes resource, GameCore::ResourceOwnershipTypes ownership) const {
-    return GetResourceAmount(resource, ownership, true) != 0;
+    return GetResourceAmount(resource, ownership, true) > 0;
 }
 
 // Linux XP2 RVA 0x2b6eeb0

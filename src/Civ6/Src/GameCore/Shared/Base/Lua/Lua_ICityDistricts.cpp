@@ -109,11 +109,8 @@ int32 ICityDistricts::lRemoveDistrict(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     if (GameCore::Lua::CheckScopedInstanceType(L, 2, GameCore::Lua::IDistrict::GetTypeName())) {
         instance->RemoveDistrict(GameCore::Lua::IDistrict::GetInstance(L, 2, true)->GetType());
-        return 0;
-    }
-    if (lua_isnumber(L, 2) != 0) {
+    } else if (lua_isnumber(L, 2) != 0) {
         instance->RemoveDistrict(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 2)));
-        return 0;
     }
     return 0;
 }
