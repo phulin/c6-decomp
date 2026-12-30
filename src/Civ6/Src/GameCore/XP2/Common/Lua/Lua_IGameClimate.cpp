@@ -377,10 +377,10 @@ int32 IGameClimate::lGetActiveStormAtPlot(lua_State* L) {
     const auto& model = GetSharedData(L);
     int plot;
     if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
-        const auto* site = model.GetActiveStormAtPlot(plot);
-        if (!site) return 0;
-        PushStorm(L, site);
-        return 1;
+        if (const auto* site = model.GetActiveStormAtPlot(plot)) {
+            PushStorm(L, site);
+            return 1;
+        }
     }
     return 0;
 }
@@ -471,10 +471,10 @@ int32 IGameClimate::lGetActiveDroughtAtPlot(lua_State* L) {
     const auto& model = GetSharedData(L);
     int plot;
     if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
-        const auto* site = model.GetActiveDroughtAtPlot(plot);
-        if (!site) return 0;
-        PushDrought(L, site);
-        return 1;
+        if (const auto* site = model.GetActiveDroughtAtPlot(plot)) {
+            PushDrought(L, site);
+            return 1;
+        }
     }
     return 0;
 }

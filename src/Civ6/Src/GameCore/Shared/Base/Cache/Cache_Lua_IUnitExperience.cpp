@@ -82,7 +82,8 @@ int32 IUnitExperience::lGetLevel(lua_State* L) {
 // Linux XP2 RVA 0x27b0780
 int32 IUnitExperience::lHasPromotion(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    lua_pushboolean(L, unit->HasPromotion(static_cast<UnitPromotionTypes>(lua_tointeger(L, 2))));
+    const bool hasPromotion = unit->HasPromotion(static_cast<UnitPromotionTypes>(lua_tointeger(L, 2)));
+    lua_pushboolean(L, hasPromotion);
     return 1;
 }
 

@@ -488,9 +488,9 @@ void GameSignals::Subscribe() {
                 auto* scriptSystem = Context::Globals::GetScriptSystem();
         auto* args = scriptSystem->CreateArgs();
         GameCore::PlayerTypes attackerID = static_cast<GameCore::PlayerTypes>(-1);
+        GameCore::PlayerTypes defenderID = static_cast<GameCore::PlayerTypes>(-1);
         int attackerUnitID = -1;
         int defenderUnitID = -1;
-        GameCore::PlayerTypes defenderID = static_cast<GameCore::PlayerTypes>(-1);
         const Unit::Instance* attackingUnit = results.GetUnit(Combat::MEMBER_ATTACKER);
         if (attackingUnit) {
             attackerID = attackingUnit->GetOwner();

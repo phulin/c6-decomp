@@ -132,7 +132,8 @@ int32 IDistrict::lGetLocation(lua_State * L) {
 
 // Linux XP2 RVA 0x2cabe40
 int32 IDistrict::lGetDefenseStrength(lua_State * L) {
-    GameCore::Lua::Args::pushValue<FixedPointT<8u> >(L, GetInstance(L, 1, true)->GetDefenseStrength(false));
+    auto* district = GetInstance(L, 1, true);
+    GameCore::Lua::Args::pushValue<FixedPointT<8u> >(L, district->GetDefenseStrength(false));
     return 1;
 }
 
