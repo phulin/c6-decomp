@@ -31,7 +31,7 @@ void AddMountainPortal::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23cc9b0
 bool AddMountainPortal::Apply(const ModifierObjectReference & object, int) {
     const auto * plot = object->QueryInterface<IPlotInterface>();
-    if (!plot) return false;
+    if (plot) {
 
     const auto source = plot->GetPlotLocation();
     const auto & map = GameCore::Map::GetInstance();
@@ -44,13 +44,14 @@ bool AddMountainPortal::Apply(const ModifierObjectReference & object, int) {
         routes.AddPortalAtPlot(plot->GetLocation(), source);
     };
     map.IterateNeighbors(plot->GetPlotLocation(), 1, visit);
+    }
     return false;
 }
 
 // Linux XP2 RVA 0x23ccac0
 bool AddMountainPortal::Remove(const ModifierObjectReference & object, int) {
     const auto * plot = object->QueryInterface<IPlotInterface>();
-    if (!plot) return false;
+    if (plot) {
 
     const auto source = plot->GetPlotLocation();
     const auto & map = GameCore::Map::GetInstance();
@@ -63,6 +64,7 @@ bool AddMountainPortal::Remove(const ModifierObjectReference & object, int) {
         routes.RemovePortalAtPlot(plot->GetLocation(), source);
     };
     map.IterateNeighbors(plot->GetPlotLocation(), 1, visit);
+    }
     return false;
 }
 

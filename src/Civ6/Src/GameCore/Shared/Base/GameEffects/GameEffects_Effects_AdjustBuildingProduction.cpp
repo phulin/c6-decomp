@@ -49,7 +49,7 @@ bool AdjustBuildingProduction::Initialize(const GameEffects::EffectParameters & 
     const auto last = args.GetDefinitionIndices("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), districts);
     m_Districts.clear();
     m_Districts.reserve(districts.size());
-    for (auto it = districts.begin(); last != it; ++it)
+    for (auto it = districts.begin(); it != last; ++it)
         m_Districts.push_back(GameCore::DistrictTypes(*it));
     return true;
 }
