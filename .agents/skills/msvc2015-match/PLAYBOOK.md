@@ -14,6 +14,7 @@ XP2 builds. The compilers can make different choices in another context.
 | A value survives a call in a saved register | [Where the value is first needed](#shorten-the-time-a-value-must-survive) |
 | A sign test became a comparison with −1 | [Signed boundary](#recover-the-signed-boundary) |
 | A small comparison changes a long stretch of branches | [Related version checks](#reconstruct-the-whole-set-of-version-checks) |
+| Two loop limits appear in opposite places | [Follow the backward jump](#identify-which-loop-bound-controls-repetition) |
 | A loop differs in the compare or the saved iterators | [Iterator order and lifetime](#separate-three-loop-decisions) |
 | One target keeps a null check and the other drops it | [Short-circuit order](#follow-the-first-use-of-the-pointer) |
 | A mutable accessor is hoisted before a flag branch | [Branch before the selected accessor](#branch-before-the-selected-mutable-accessor) |
@@ -163,6 +164,30 @@ trace showed why. The compare inputs were already reversed before
 scheduling. The iterators stayed in the same registers, so the final
 `cmp rbx, r15` became `cmp r15, rbx`. Check the comparison again after
 changing how the iterators are initialized.
+
+## Identify which loop bound controls repetition
+
+If MSVC keeps a byte offset alongside a counter, follow the backward jump.
+Read the comparison before that jump and the one where it lands. A fixed
+limit in bytes can be an element count multiplied by the stride. Check this
+before changing the iterator type or adding a second pointer.
+
+In `Notification::Manager::Read` (`8d41438ce7`), the original compares the
+offset with `0x200` after each read, then jumps back to test the loaded count.
+That is 64 entries of 8 bytes each. The first reconstruction tested the loaded
+count on the backward jump and checked 64 at the destination. Moving the
+constant comparison first in the source restored both the branch order and
+the byte offset in MSVC 2015. Clang 6 retained the exact Linux method.
+
+```cpp
+for (int i = 0; i < int(PlayerTypes::MAX_PLAYERS) && i < playerCount; ++i)
+    loadFrom >> EditPlayerNotifications(PlayerTypes(i));
+```
+
+Try this only when both tests are independent and safe in either order.
+Keep the loaded bound inside the loop if a call can modify it. Moving a
+comparison out of the loop or caching the array base can change which
+values are read on later iterations.
 
 ## Branch before the selected mutable accessor
 
