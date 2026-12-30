@@ -1135,8 +1135,7 @@ bool Instance::CanCyclePast() const {
 
 // Linux XP2 RVA 0x2c27ff0
 bool Instance::IsReadyToSelect() const {
-    if (!IsReadyToMove() || IsAutomated()) return false;
-    return !CanCyclePast();
+    return IsReadyToMove() && !IsAutomated() && !CanCyclePast();
 }
 
 // Linux XP2 RVA 0x2c289f0
@@ -1162,8 +1161,8 @@ bool Instance::ExertsZOC() const {
 
 // Linux XP2 RVA 0x2c28e30
 bool Instance::HasMovedIntoZOC() const {
-    if (!m_pkFormation) return false;
-    return m_pkFormation->HasMovedIntoZOC();
+    if (m_pkFormation) return m_pkFormation->HasMovedIntoZOC();
+    return false;
 }
 
 // Linux XP2 RVA 0x2c29020

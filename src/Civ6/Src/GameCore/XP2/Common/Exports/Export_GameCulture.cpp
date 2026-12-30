@@ -108,13 +108,15 @@ void* GameCulture::operator new(size_t bytes) { return Context::Allocate(bytes);
 namespace GameCore::Exports {
 
 int GameCulture::GetActiveCivics(Interfaces::CivicList* output) const {
-    if (!m_pkGameCulture) return 0;
-    if (output) {
-        output->clear();
-        output->reserve(m_pkGameCulture->GetNumCivics());
-        for (auto civic : *m_pkGameCulture) output->push_back(civic);
+    if (m_pkGameCulture) {
+        if (output) {
+            output->clear();
+            output->reserve(m_pkGameCulture->GetNumCivics());
+            for (auto civic : *m_pkGameCulture) output->push_back(civic);
+        }
+        return m_pkGameCulture->GetNumCivics();
     }
-    return m_pkGameCulture->GetNumCivics();
+    return 0;
 }
 
 } // namespace GameCore::Exports

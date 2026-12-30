@@ -279,8 +279,11 @@ const GameCore::Cache::Unit::Instance * Manager::GetUnit(const GameCore::Player:
 
 // Linux XP2 RVA 0x2807700
 int Manager::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
-    auto* unit = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner()).GetUnits().Find(pkUnit->GetID());
-    return GameCore::Unit::Operations::Manager::Get().GetTimeToComplete(eOperation, unit);
+    auto& player = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner());
+    auto& units = player.GetUnits();
+    auto* unit = units.Find(pkUnit->GetID());
+    auto& operations = GameCore::Unit::Operations::Manager::Get();
+    return operations.GetTimeToComplete(eOperation, unit);
 }
 
 } // namespace GameCore::Cache::Unit
