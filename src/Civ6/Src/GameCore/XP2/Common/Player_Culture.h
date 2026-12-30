@@ -1036,7 +1036,7 @@ inline bool Culture::DoesCultureBombConvertsCity() const {
 }
 namespace GameCore::Player {
 inline void Culture::SetAlwaysFullReligiousTourism(bool bNewValue) {
-    m_bAlwaysFullReligiousTourism = static_cast<int>(bNewValue);
+    m_bAlwaysFullReligiousTourism = bNewValue;
 }
 }
 inline int GameCore::Player::Culture::GetAnarchyEndTurn() const { return m_iAnarchyEndTurn.get(); }

@@ -1120,22 +1120,22 @@ GameCore::City::Instance * Religion::GetHolyCity() const {
 
 // Linux XP2 RVA 0x2b612a0
 void Religion::SetLaunchedInquisition(bool bNewValue) {
-    m_bInquisition = static_cast<int>(bNewValue);
+    m_bInquisition = bNewValue;
 }
 
 // Linux XP2 RVA 0x2b61630
 void Religion::SetTreatHolySitesAsHolyCities(bool bValue) {
-    m_bTreatHolySitesAsHolyCity = static_cast<int>(bValue);
+    m_bTreatHolySitesAsHolyCity = bValue;
 }
 
 // Linux XP2 RVA 0x2b61650
 void Religion::SetAdoptsAllyFoundedReligions(bool bshouldAdopt) {
-    m_bAdoptsAllyFoundedReligions = static_cast<int>(bshouldAdopt);
+    m_bAdoptsAllyFoundedReligions = bshouldAdopt;
 }
 
 // Linux XP2 RVA 0x2b61670
 void Religion::SetTreatAllyCapitalAsHolyCity(bool bValue) {
-    m_bTreatAllyCapitalAsHolyCity = static_cast<int>(bValue);
+    m_bTreatAllyCapitalAsHolyCity = bValue;
 }
 
 } // namespace GameCore::Player
