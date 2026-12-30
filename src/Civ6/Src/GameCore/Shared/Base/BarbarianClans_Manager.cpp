@@ -1035,7 +1035,7 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
                     if (pkNeighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) &&
                         pkNeighbor->GetTerrainType() == eTerrain)
-                        bValidTerrain = true;
+                        bValidTerrain |= true;
                 };
                 pkMap->IterateNeighbors(pkPlot, iRange, fTerrainCheck);
             } else {
@@ -1055,7 +1055,7 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
                     if (pkNeighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) &&
                         pkNeighbor->GetFeatureType() == eFeature)
-                        bValidFeature = true;
+                        bValidFeature |= true;
                 };
                 pkMap->IterateNeighbors(pkPlot, iRange, fFeatureCheck);
             } else {
@@ -1075,7 +1075,7 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
                     if (pkNeighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) &&
                         pkNeighbor->GetResourceType() == eResource)
-                        bValidResource = true;
+                        bValidResource |= true;
                 };
                 pkMap->IterateNeighbors(pkPlot, iRange, fResourceCheck);
             } else {
