@@ -60,9 +60,8 @@ GameCore::Diplomacy::Deal::ValidationResult Favor::IsValid(
         GetMaxAmount() < m_iAmount) {
         result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
         if (results) {
-            GameCore::Reporting::AddString(
-                *results, 0x87150719,
-                Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY"));
+            const auto message = Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY");
+            GameCore::Reporting::AddString(*results, 0x87150719, message);
         }
     }
     return result;

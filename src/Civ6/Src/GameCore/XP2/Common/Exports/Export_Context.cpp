@@ -233,7 +233,8 @@ bool Context::IsWorldBuilderActive() {
 
 // Linux XP2 RVA 0x2c7d490
 void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes eRequester) {
-    Context::RequestAction(eAction, eRequester, Interfaces::VariantParameters());
+    const Interfaces::VariantParameters parameters;
+    Context::RequestAction(eAction, eRequester, parameters);
 }
 
 // Linux XP2 RVA 0x2c7d4f0

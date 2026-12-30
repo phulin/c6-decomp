@@ -218,9 +218,10 @@ GameCore::Diplomacy::Deal::ValidationResult Instance::IsValid(
         Player::Manager::GetInstance().IsAlive(m_eToPlayer) &&
         m_eToPlayer != m_eFromPlayer)
         return GameCore::Diplomacy::Deal::ValidationResult::VALID;
-    if (pkResults)
-        Reporting::AddString(*pkResults, 0x87150719u,
-                             Localization::Lookup("LOC_DEAL_INVALID_PLAYER"));
+    if (pkResults) {
+        const auto message = Localization::Lookup("LOC_DEAL_INVALID_PLAYER");
+        Reporting::AddString(*pkResults, 0x87150719u, message);
+    }
     return GameCore::Diplomacy::Deal::ValidationResult::INVALID;
 }
 

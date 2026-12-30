@@ -93,16 +93,16 @@ bool LaunchInquisition::CanStart(const GameCore::Unit::Instance * pkUnit,
         if (player.GetReligion().GetStartInquisitionCharges() == -1 &&
             pkUnit->GetReligion().GetSpreadCharges() < requiredSpreadCharges) {
             if (pkResults) {
-                GameCore::Reporting::AddString(*pkResults, 0x87150719u,
-                    Localization::String("LOC_UNITOPERATION_APOSTLE_REQUIRED_CHARGES"));
+                const Localization::String message("LOC_UNITOPERATION_APOSTLE_REQUIRED_CHARGES");
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, message);
             }
             return false;
         }
 
         if (pkUnit->GetPlot()->GetOwner() == pkUnit->GetOwner()) return true;
         if (pkResults) {
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::String("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY"));
+            const Localization::String message("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, message);
         }
         return false;
     }
