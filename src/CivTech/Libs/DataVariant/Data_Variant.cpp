@@ -152,7 +152,8 @@ bool VariantManager::FindKey(VariantKey key, const VariantType** type, const cha
         if (type) *type = &(*entry).second;
         if (name) {
             auto text = names.find(key);
-            *name = text != names.end() ? (*text).second : nullptr;
+            if (text != names.end()) *name = (*text).second;
+            else *name = 0;
         }
         return true;
     }

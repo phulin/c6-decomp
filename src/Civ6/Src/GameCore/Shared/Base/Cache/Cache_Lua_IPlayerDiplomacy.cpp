@@ -227,7 +227,10 @@ int32 IPlayerDiplomacy::lGetNthOffMapSpy(lua_State * L) {
 // Linux XP2 RVA 0x27a2970
 int32 IPlayerDiplomacy::lGetSourceTurnsRemaining(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, instance->GetSourceTurnsRemaining(GameCore::City::CManager::EditCity(GameCore::Cache::Lua::ICity::GetInstance(L, 2, false)->GetComponentID())));
+    const auto* cityInstance = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+    auto* city = GameCore::City::CManager::EditCity(cityInstance->GetComponentID());
+    const auto turns = instance->GetSourceTurnsRemaining(city);
+    lua_pushinteger(L, turns);
     return 1;
 }
 
