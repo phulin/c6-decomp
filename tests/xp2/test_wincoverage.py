@@ -822,6 +822,45 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(resolve(layout=['8']), {16:80, 24:80})
         self.assertFalse(resolve(owners='abab'))
 
+    def test_notification_pool_corrects_order_only_with_complete_lifetime(self):
+        pool = '?ms_InstancePool@Notification@Reporting@GameCore@@3VPoolType@123@A'
+        cleanup = '??__Fms_InstancePool@Notification@Reporting@GameCore@@YAXXZ'
+        init = '??__Ems_InstancePool@Notification@Reporting@GameCore@@YAXXZ'
+        factory = '?Create@Example@Notification@Reporting@GameCore@@'
+        clear = '?Unregister@Example@Notification@Reporting@GameCore@@'
+        path = Path('Notification_Example.cpp.obj')
+        code = bytes.fromhex('488d0d 00000000 e8 00000000 c3')
+        def body(name, first, second):
+            return name, code, ((3,4,first,0,False), (8,4,second,0,False)), 0
+        methods = [body(factory, pool, 'allocate'), body(clear, pool, 'clear'),
+                   body(cleanup, pool, 'release'), body(init, cleanup, 'atexit')]
+        names = {0:{factory}, 16:{factory}, 32:{clear}, 48:{clear}}
+        mapping = {a:('', '', '', len(code)) for a in range(0,96,16)}
+
+        def resolve(allocated=160, cleared=128, destroyed=128, registered=64, estimate=True):
+            image = bytearray(192)
+            for a, first, second in [(0,136,168), (16,128,allocated), (32,136,172),
+                                     (48,cleared,172), (64,destroyed,176), (80,registered,180)]:
+                image[a:a+len(code)] = code
+                struct.pack_into('<i', image, a+3, first-a-7)
+                struct.pack_into('<i', image, a+8, second-a-12)
+            known = {factory:0, clear:32, 'allocate':160, 'clear':172, 'release':176, 'atexit':180}
+            layout = {factory,clear} if estimate else set()
+            with patch('cmp.objfuncs', return_value=(None, methods)):
+                hits = wb.notification_pools(image, None, mapping, [path], names, known,
+                                             {path.name:{}}, wc.check_body, layout)
+            self.assertFalse({pool, cleanup, init}.intersection(known))
+            if hits:
+                self.assertEqual((known[factory], known[clear], layout), (16,48,set()))
+            return set(hits)
+
+        self.assertEqual(resolve(), {16,48,64,80})
+        self.assertFalse(resolve(allocated=168))
+        self.assertFalse(resolve(cleared=136))
+        self.assertFalse(resolve(destroyed=136))
+        self.assertFalse(resolve(registered=48))
+        self.assertFalse(resolve(estimate=False))
+
     def test_host_cache_requires_private_storage_and_all_uses(self):
         lookup = '?GetProcAddress@Platform@@YAP6AXXZPEBD@Z'
         code = bytes.fromhex('488b05 00000000 488d0d 00000000 e8 00000000 488905 00000000 c3')

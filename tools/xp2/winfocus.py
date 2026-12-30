@@ -293,9 +293,14 @@ def main():
     wb.host_caches(image, fields, sections, args.objects, mapping, funcs, pools, known, layout,
                    local, wc.check_body)
     wb.other_references(image, fields, mapping, funcs, pools, names, known, layout, local)
+    notifications = wb.notification_pools(image, tls, mapping, args.objects, names, known,
+                                          pools, wc.check_body, layout)
     preferred = {(int(r['rva'], 16), r['linkage']):r['object'] for r in ports.read(ports.WINDOWS)}
     verified_objects = defaultdict(set)
     hits = check(*data,funcs,pools,verified_objects,copies,preferred)
+    for a, hit in notifications.items():
+        hits[a] = hit
+        verified_objects[a, hit[1]].add(hit[0])
     if callbacks:
         predicted = wintypes.predict(image, sections, base, mapping, fields, known, layout, local)
         typed = wintypes.resolve(image, tls, mapping, funcs, pools, tables, known, layout,

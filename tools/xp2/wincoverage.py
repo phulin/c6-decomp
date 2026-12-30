@@ -242,7 +242,7 @@ def measure(focus=None):
     known.update(locals_)
     winbindings.closure_candidates(mapping, funcs, names, known, layout)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
-    pools = winbindings.notification_pools(image, tls, mapping, paths, names, known, literals, check_body)
+    pools = winbindings.notification_pools(image, tls, mapping, paths, names, known, literals, check_body, layout)
     known.update(winbindings.folded_stubs(image,mapping,funcs,names,known,layout))
     getters = {a for a,(_,_,_,size) in mapping.items() if size in (4,7)
                and any(known.get(n)==a and n not in layout and (image[a:a+size],()) in funcs.get(n,{})

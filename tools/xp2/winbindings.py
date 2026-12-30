@@ -627,13 +627,14 @@ def control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, kno
     return found
 
 
-def notification_pools(image, tls, mapping, paths, names, known, literals, check_body):
+def notification_pools(image, tls, mapping, paths, names, known, literals, check_body, layout):
     """Resolve file-local notification pools without merging identical COFF names.
 
     Require the factory and unregister routine in the same object to agree.
     Recover cleanup from its references to this pool, then the initializer
     from its call to atexit. Keep each comparison tied to the original object.
     """
+    from collections import ChainMap
     import cmp
     import winreplay
     import winsymbols
@@ -641,10 +642,16 @@ def notification_pools(image, tls, mapping, paths, names, known, literals, check
     pool = '?ms_InstancePool@Notification@Reporting@GameCore@@3VPoolType@123@A'
     cleanup = '??__Fms_InstancePool@Notification@Reporting@GameCore@@YAXXZ'
     init = '??__Ems_InstancePool@Notification@Reporting@GameCore@@YAXXZ'
+    # A proposed address based on object order can be one notification
+    # off. Verify the factory's own allocation callback and all other
+    # targets without using any of those estimates to establish the pool.
+    reliable = {n:a for n,a in known.items() if n not in layout}
     bounds = dict(zip(mapping, list(mapping)[1:]+[len(image)]))
     by_symbol = defaultdict(set)
     by_size = defaultdict(set)
     for a, (_, _, _, length) in mapping.items():
+        if mapping[a][2]:
+            continue
         by_size[length].add(a)
         for n in names.get(a, ()):
             if n.startswith(('?Create@','?Unregister@','?UnregisterDefault@')) and '@Notification@Reporting@' in n:
@@ -663,7 +670,7 @@ def notification_pools(image, tls, mapping, paths, names, known, literals, check
             if not refs or n not in by_symbol:
                 continue
             for a in by_symbol[n]:
-                if known.get(n,a) != a or not mapping[a][-1] <= len(c) <= bounds[a]-a:
+                if reliable.get(n,a) != a or not mapping[a][-1] <= len(c) <= bounds[a]-a:
                     continue
                 p = winsymbols.decode(image,a,c,refs[0],tls).address
                 if p % 8 or not 0 < p < len(image):
@@ -671,19 +678,25 @@ def notification_pools(image, tls, mapping, paths, names, known, literals, check
                 # The default factory also references its source path.
                 # Verify it in the same object as the pool and the teardown.
                 if check_body(image, a, mapping[a][-1], bounds[a], n, c, rs,
-                              literals[path.name], {**known, pool:p}, tls)[0] == 'match':
+                              literals[path.name], ChainMap({pool:p}, reliable), tls)[0] == 'match':
                     sites[p].add((a,n,len(c),len(rs)))
-        if len(sites) == 1 and cleanup in records and init in records:
-            p, = sites
-            roles = {n.split('@',1)[0] for _,n,_,_ in sites[p]}
-            if '?Create' in roles and roles & {'?Unregister','?UnregisterDefault'}:
-                proposals[p].append((path.name, sites[p], records))
+        # An unregister routine only clears the pool. Several estimates
+        # can fit its instructions, but only one can share the factory's
+        # pool. Require exactly one complete pair in the defining object.
+        pairs = []
+        for p, matches in sites.items():
+            roles = {n.split('@',1)[0] for _,n,_,_ in matches}
+            if len(matches) == 2 and '?Create' in roles and roles & {'?Unregister','?UnregisterDefault'}:
+                pairs.append(p)
+        if len(pairs) == 1 and cleanup in records and init in records:
+            p, = pairs
+            proposals[p].append((path.name, sites[p], records))
     results = {}
     for p, options in proposals.items():
         if len(options) != 1:
             continue
         obj, matches, records = options[0]
-        targets = {**known, pool:p}
+        targets = ChainMap({pool:p}, reliable)
         for n in (cleanup, init):
             c, rs = records[n]
             valid = [a for a in by_size[len(c)]
@@ -692,11 +705,16 @@ def notification_pools(image, tls, mapping, paths, names, known, literals, check
                 break
             targets[n] = valid[0]
             matches.add((valid[0],n,len(c),len(rs)))
-        if cleanup in targets and any(n == cleanup for _,n,_,_ in matches):
+        if any(n == init for _,n,_,_ in matches):
+            # Only the methods have external linkage. The pool, initializer
+            # and cleanup symbols are spelled identically across objects.
             for a,n,length,fields in matches:
                 if a in results:
                     raise ValueError(f'ambiguous notification pool at {a:#x}')
                 results[a] = obj,n,length,fields
+                if n not in (cleanup,init):
+                    known[n] = a
+                    layout.discard(n)
     return results
 
 
