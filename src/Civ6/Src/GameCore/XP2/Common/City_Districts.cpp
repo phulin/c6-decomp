@@ -526,8 +526,8 @@ bool Districts::AreAllPillaged(GameCore::DistrictTypes eDistrictType) const {
     for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
         auto* district = owner.Find(*it);
         if (district && district->GetCityID() == GetCity().GetID() && district->GetType() == eDistrictType) {
-            found = true;
             if (!district->IsPillaged()) return false;
+            found = true;
         }
     }
     return found;

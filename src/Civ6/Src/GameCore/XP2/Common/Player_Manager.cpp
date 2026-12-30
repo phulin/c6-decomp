@@ -675,7 +675,7 @@ bool Manager::SetLocalPlayerTo(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2b52d60
 void Manager::InitializeLocalPlayer(PlayerTypes ePlayer) {
     m_eLocalPlayer = ePlayer;
-    m_eLocalObserver = ePlayer == PlayerTypes::NO_PLAYER ? PlayerTypes::OBSERVER_ID : ePlayer;
+    m_eLocalObserver = ePlayer != PlayerTypes::NO_PLAYER ? ePlayer : PlayerTypes::OBSERVER_ID;
 }
 
 // Linux XP2 RVA 0x2b52d90

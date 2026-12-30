@@ -412,11 +412,13 @@ const Interfaces::IPlot1::PropertyMap& Plot::GetCachedProperties(uint key) const
 }
 
 GameCore::Player::CityID Plot::GetCityID() const {
-    return (m_pkPlot ? m_pkPlot->GetCityAttributes() : m_pkCachePlot->GetCityAttributes()).GetOwningCity();
+    const auto* plot = m_pkPlot ? m_pkPlot : m_pkCachePlot;
+    return plot->GetCityAttributes().GetOwningCity();
 }
 
 GameCore::Player::DistrictID Plot::GetDistrictID() const {
-    return (m_pkPlot ? m_pkPlot->GetCityAttributes() : m_pkCachePlot->GetCityAttributes()).GetDistrict();
+    const auto* plot = m_pkPlot ? m_pkPlot : m_pkCachePlot;
+    return plot->GetCityAttributes().GetDistrict();
 }
 
 const Interfaces::IPlot1::PropertyMap& Plot::GetDynamicProperties() const {

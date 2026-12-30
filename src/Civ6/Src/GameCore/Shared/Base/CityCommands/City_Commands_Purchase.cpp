@@ -411,11 +411,13 @@ bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryForm
 // Linux XP2 RVA 0x281d9f0
 bool Purchase::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
     const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
-    return true;
+    if (handler) {
+        pkRequest->eCommand = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->SetParameters(kLocation, pkRequest->pkParameters.get());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281cbd0
