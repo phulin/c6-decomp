@@ -305,14 +305,15 @@ bool MoveTo::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
 // Linux XP2 RVA 0x2da4b70
 Request MoveTo::MakeRequest(int iX, int iY, int iFlags) {
     const auto * pkHandler = static_cast<const MoveTo *>(Manager::Get().GetHandlerFromHash(Types::TypeHash::MOVE_TO));
-    Request kRequest = pkHandler ? Request(GetOperationType()) : Request();
     if (pkHandler) {
+        Request kRequest(GetOperationType());
         kRequest.pkParameters = pkHandler->MakeParameters();
         pkHandler->EditParameters(kRequest.pkParameters.get())->SetAsLocation(iX, iY);
         kRequest.pkParameters->uiModifiers = iFlags;
         kRequest.iFlags = iFlags;
+        return kRequest;
     }
-    return kRequest;
+    return Request();
 }
 
 // Linux XP2 RVA 0x2da4c70

@@ -109,14 +109,15 @@ void SwapUnits::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & k
 Request SwapUnits::MakeRequest(int iX, int iY, int iFlags) {
     const auto * pkHandler = static_cast<const SwapUnits *>(
         Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    Request request = pkHandler ? Request(pkHandler->GetType()) : Request();
     if (pkHandler) {
+        Request request(pkHandler->GetType());
         request.pkParameters = pkHandler->MakeParameters();
         pkHandler->EditParameters(request.pkParameters.get())->SetAsLocation(iX, iY);
         request.pkParameters->uiModifiers = iFlags;
         request.iFlags = iFlags;
+        return request;
     }
-    return request;
+    return Request();
 }
 
 // Linux XP2 RVA 0x2db7bc0

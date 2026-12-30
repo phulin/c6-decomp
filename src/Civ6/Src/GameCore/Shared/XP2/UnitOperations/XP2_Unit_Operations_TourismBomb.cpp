@@ -217,15 +217,14 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dca7f0
 GameCore::Unit::Operations::Request TourismBomb::MakeRequest(const GameCore::PlotCoord & dest) {
     auto * handler = Manager::Get().GetHandlerFromHash(Types::TypeHash::TOURISM_BOMB);
-    GameCore::Unit::Operations::Request request = handler
-        ? GameCore::Unit::Operations::Request(GetOperationType())
-        : GameCore::Unit::Operations::Request();
     if (handler) {
+        GameCore::Unit::Operations::Request request(GetOperationType());
         request.pkParameters = handler->MakeParameters();
         static_cast<GameCore::SharedParameters::SingleLocation *>(
             handler->EditParameters(request.pkParameters.get()))->SetAsLocation(dest.x, dest.y);
+        return request;
     }
-    return request;
+    return GameCore::Unit::Operations::Request();
 }
 
 // Linux XP2 RVA 0x2dc9f40
