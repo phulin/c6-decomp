@@ -53,12 +53,11 @@ void PlayerCityStateProtector::OnTurnStarted(const GameEffects::PlayerReference 
 RequirementState PlayerCityStateProtector::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (context->GetID() != subject->GetID()) {
-        const int count = context->GetStats().GetMetCityStateWarCounts(subject->GetID());
-        if (m_bNoLowerBound || count >= m_iLowerBound) {
-            if (m_bNoUpperBound || count <= m_iUpperBound)
-                return RequirementState::Met;
-        }
+    if (context->GetID() == subject->GetID()) return RequirementState::NotMet;
+    const int count = context->GetStats().GetMetCityStateWarCounts(subject->GetID());
+    if (m_bNoLowerBound || count >= m_iLowerBound) {
+        if (m_bNoUpperBound || count <= m_iUpperBound)
+            return RequirementState::Met;
     }
     return RequirementState::NotMet;
 }

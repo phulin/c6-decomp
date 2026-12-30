@@ -50,8 +50,8 @@ const std::string& ConstRequirement::ToString() const {
 
 // Linux XP2 RVA 0x233a640
 bool ConstRequirement::GetProgress(int & current, int & total) const {
-    total = ConstRequirement::IsMet();
-    current = ConstRequirement::IsMet();
+    total = ConstRequirement::IsMet() ? 1 : 0;
+    current = ConstRequirement::IsMet() ? 1 : 0;
     return true;
 }
 

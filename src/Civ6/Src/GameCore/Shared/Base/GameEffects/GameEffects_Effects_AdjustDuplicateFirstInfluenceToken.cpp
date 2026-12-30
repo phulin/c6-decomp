@@ -88,16 +88,20 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234b2a0
 bool AdjustDuplicateFirstInfluenceToken::Apply(GameEffects::PlayerReference object) {
-    if (!object->GetInfluence().CanGiveInfluence()) return false;
-    object->EditInfluence().ChangeDuplicateFirstTokens(m_Amount);
-    return true;
+    if (object->GetInfluence().CanGiveInfluence()) {
+        object->EditInfluence().ChangeDuplicateFirstTokens(m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x234b2e0
 bool AdjustDuplicateFirstInfluenceToken::Remove(GameEffects::PlayerReference object) {
-    if (!object->GetInfluence().CanGiveInfluence()) return false;
-    object->EditInfluence().ChangeDuplicateFirstTokens(-m_Amount);
-    return true;
+    if (object->GetInfluence().CanGiveInfluence()) {
+        object->EditInfluence().ChangeDuplicateFirstTokens(-m_Amount);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects

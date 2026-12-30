@@ -65,11 +65,10 @@ void SimpleRequirementSet::Attach() {
 
 // Linux XP2 RVA 0x2337080
 void SimpleRequirementSet::Detach() {
-    if (m_RequirementHandles.end() == m_RequirementHandles.begin()) {
-        return;
-    }
-    for (std::size_t i = 0; i < m_Requirements.size(); ++i) {
-        m_Requirements[i]->GetOnStateChanged().Unsubscribe(m_RequirementHandles[i]);
+    if (m_RequirementHandles.size() > 0) {
+        for (std::size_t i = 0; i < m_Requirements.size(); ++i) {
+            m_Requirements[i]->GetOnStateChanged().Unsubscribe(m_RequirementHandles[i]);
+        }
     }
 }
 
