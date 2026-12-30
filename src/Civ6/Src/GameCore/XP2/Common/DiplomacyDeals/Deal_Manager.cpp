@@ -711,7 +711,7 @@ bool Manager::Read(Serialization::IStream& loadFrom) {
     uint uiVersion;
     loadFrom >> uiVersion;
     if (uiVersion <= 2) {
-        if (uiVersion == 2) loadFrom >> ms_uiNextEnactedDealID;
+        if (uiVersion >= 2) loadFrom >> ms_uiNextEnactedDealID;
         uint uiSize;
         loadFrom >> uiSize;
         ms_aDeals.reserve(uiSize);

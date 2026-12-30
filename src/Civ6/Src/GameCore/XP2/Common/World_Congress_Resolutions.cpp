@@ -294,7 +294,8 @@ bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
 
 // Linux XP2 RVA 0x2c58340
 bool Resolution::IsVotingAllowed() const {
-    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1);
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c58440

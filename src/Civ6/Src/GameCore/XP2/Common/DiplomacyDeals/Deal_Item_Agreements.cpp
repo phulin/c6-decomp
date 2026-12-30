@@ -883,7 +883,7 @@ uint Agreements::TranslateValueType(uint uiForSubType, uint eValueType) {
 
 // Linux XP2 RVA 0x2c6bf20
 Instance& Agreements::operator=(const Instance& rhs) {
-    if (this != &rhs && GetType() == rhs.GetType()) {
+    if (&rhs != this && GetType() == rhs.GetType()) {
         Instance::operator=(rhs);
     }
     return *this;

@@ -2766,16 +2766,10 @@ int Diplomacy::GetCityWarWeariness(const City::Instance* city) const {
 
 // Linux XP2 RVA 0x2aaa550
 int Diplomacy::GetTurnsSinceOpenBordersEnded(PlayerTypes otherPlayer) const {
-    int turnsSince = 0;
-    if (m_iOpenBordersFromCount.get().at(static_cast<size_t>(otherPlayer)) == 0) {
-        if (m_iOpenBordersEndedTurn.get().at(static_cast<size_t>(otherPlayer)) < 0) {
-            turnsSince = -1;
-        } else {
-            turnsSince = Context::Globals::GetGame()->GetCurrentGameTurn() -
-                         m_iOpenBordersEndedTurn.get().at(static_cast<size_t>(otherPlayer));
-        }
-    }
-    return turnsSince;
+    if (m_iOpenBordersFromCount.get().at(static_cast<size_t>(otherPlayer)) != 0) return 0;
+    if (m_iOpenBordersEndedTurn.get().at(static_cast<size_t>(otherPlayer)) < 0) return -1;
+    return Context::Globals::GetGame()->GetCurrentGameTurn() -
+           m_iOpenBordersEndedTurn.get().at(static_cast<size_t>(otherPlayer));
 }
 
 // Linux XP2 RVA 0x2aab250

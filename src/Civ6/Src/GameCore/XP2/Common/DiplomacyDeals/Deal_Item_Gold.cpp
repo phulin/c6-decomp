@@ -117,22 +117,19 @@ GameCore::Diplomacy::Deal::ValidationResult Gold::IsValid(
         GameCore::Diplomacy::Deal::ValidationResult::VALID) {
         const int maxAmount = GetMaxAmount();
         const int duration = GetDuration();
-        if (duration) {
+        if (!duration) {
             if (maxAmount < m_iAmount) {
                 result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
                 if (results) {
-                    GameCore::Reporting::AddString(
-                        *results, 0x87150719,
-                        Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_YIELD"));
+                    const auto label = Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY");
+                    GameCore::Reporting::AddString(*results, 0x87150719, label);
                 }
             }
         } else if (maxAmount < m_iAmount) {
             result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
             if (results) {
-                GameCore::Reporting::AddString(
-                    *results, 0x87150719,
-                    Localization::Lookup(
-                        "LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY"));
+                const auto label = Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_YIELD");
+                GameCore::Reporting::AddString(*results, 0x87150719, label);
             }
         }
     }

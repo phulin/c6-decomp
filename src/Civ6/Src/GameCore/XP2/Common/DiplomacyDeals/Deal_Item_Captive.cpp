@@ -218,7 +218,6 @@ const char* Captive::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
                                    owner.GetNameManager().GetCitizenNameFromIndex(nameIndex));
             }
         }
-        return pszBuffer;
     }
     return pszBuffer;
 }
