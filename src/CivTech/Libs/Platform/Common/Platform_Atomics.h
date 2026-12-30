@@ -26,15 +26,5 @@ inline Platform::ReadWriteLock::ReadWriteLock() : m_iLock(0) {}
 
 #ifndef _WIN32
 // XP2 imports the 32-bit operation from the Linux host.
-extern "C" int _InterlockedCompareExchange(volatile int*, int, int);
+extern "C" LONG _InterlockedCompareExchange(volatile LONG*, LONG, LONG);
 #endif
-
-namespace Platform {
-__forceinline int CompareExchange(volatile int* destination, int exchange, int comparand) {
-#ifdef _WIN32
-    return ::_InterlockedCompareExchange(reinterpret_cast<volatile long*>(destination), exchange, comparand);
-#else
-    return ::_InterlockedCompareExchange(destination, exchange, comparand);
-#endif
-}
-}

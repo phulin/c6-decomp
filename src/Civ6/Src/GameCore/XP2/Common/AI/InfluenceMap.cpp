@@ -34,7 +34,7 @@ namespace Platform { class CriticalSection; }
 
 namespace GameCore::AI {
 
-using AvailableUnitsVector = ::Types::Vector<std::int64_t, ::Types::LinearAlloc::Default<1, 0> >;
+using AvailableUnitsVector = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0> >;
 
 using InfluenceVector = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0> >;
 
@@ -646,11 +646,10 @@ const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* un
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21434c0
-void UnitInfluenceJob::Execute(const uint32) {
+inline void UnitInfluenceJob::Execute(const uint32) {
     const uint uiCount = m_paAvailableUnits->size();
     for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
-        if (Platform::CompareExchange(
-                reinterpret_cast<volatile int *>(&m_paAvailableUnits->at(uiIndex)), 1, 0) == 0)
+        if (_InterlockedCompareExchange(reinterpret_cast<volatile LONG *>(&m_paAvailableUnits->at(uiIndex)), 1, 0) == 0)
             ExecuteIndex(uiIndex);
     }
 }

@@ -3032,7 +3032,7 @@ rva	output	evidence	linkage
 0x21433e0	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	included	_ZNK8GameCore8District8Instance9CanAttackEv
 0x2143420	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	included	_ZNK8GameCore10Definition7Feature14GetDangerValueEv
 0x2143460	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	included	_ZNK8GameCore3Map4Plot14CityAttributes14GetWorkingCityEv
-0x21434c0	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	native	_ZN8GameCore2AI16UnitInfluenceJob7ExecuteEj
+0x21434c0	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	inline	_ZN8GameCore2AI16UnitInfluenceJob7ExecuteEj
 0x2143560	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	included	_ZNK8GameCore3Map9IInstance35GetPlotIndexFromDeltaWithRangeCheckENS_9PlotCoordEiii
 0x21435d0	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	included	_ZNK8GameCore4Unit15CombatModifiers14CanConductRaidEv
 0x2143600	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	included	_ZNK8GameCore3Map9IInstance21GetPlotIndexFromDeltaENS_9PlotCoordEii
@@ -3705,7 +3705,7 @@ rva	output	evidence	linkage
 0x21b9d90	src/Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.cpp	included	_ZNK8GameCore2AI8Planning8Instance4sizeEv
 0x21b9e20	src/Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.cpp	included	_ZN8GameCore4Unit8Instance12SetAiPlannerEPNS_2AI8Planning8InstanceE
 0x21bc630	src/Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.cpp	source-inline	_ZN8GameCore2AI8Planning15UnitPlanningJobC2Ev
-0x21bc710	src/Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.cpp	native	_ZN8GameCore2AI8Planning15UnitPlanningJob7ExecuteEj
+0x21bc710	src/Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.cpp	inline	_ZN8GameCore2AI8Planning15UnitPlanningJob7ExecuteEj
 0x21bc9e0	src/Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.cpp	native	_ZN13SerializationlsERNS_7OStreamERKN8GameCore2AI18UnitEfficiencyInfoE
 0x21bcb20	src/Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.cpp	native	_ZN13SerializationrsERNS_7IStreamERN8GameCore2AI18UnitEfficiencyInfoE
 0x21bcce0	src/Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.cpp	native	_ZN13SerializationlsERNS_7OStreamERKN8GameCore2AI14UnitProductionE

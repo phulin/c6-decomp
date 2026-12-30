@@ -748,7 +748,7 @@ void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
     Movement & kTradeMovement = Movement::Edit();
     uint uiPathFinderCount = kTradeMovement.GetMaxPathFinders();
     using WorkEntryArray = ::Types::Vector<PathfinderCachingJob::WorkEntry, ::Types::LinearAlloc::Default<1, 0>>;
-    using WorkEntryInUseArray = ::Types::Vector<std::int64_t, ::Types::LinearAlloc::Default<1, 0>>;
+    using WorkEntryInUseArray = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0>>;
     using PathfinderCachingJobVector = ::Types::Vector<PathfinderCachingJob, ::Types::LinearAlloc::Default<1, 0>>;
     WorkEntryArray aWorkEntries;
     WorkEntryInUseArray aAvailableEntries;
@@ -1236,9 +1236,8 @@ void PathfinderCachingJob::Execute(const uint32 threadID) {
     MovementPathFinder * pkPathfinder = Movement::Edit().AcquirePathFinder();
     if (pkPathfinder) {
         const unsigned int uiCount = m_pkWorkInUseEntries->size();
-        for (std::uint64_t i = 0; i < uiCount; ++i) {
-            if (Platform::CompareExchange(
-                    reinterpret_cast<volatile int *>(&m_pkWorkInUseEntries->at(i)), 1, 0) == 0)
+        for (uint i = 0; i < uiCount; ++i) {
+            if (_InterlockedCompareExchange(reinterpret_cast<volatile LONG *>(&m_pkWorkInUseEntries->at(i)), 1, 0) == 0)
                 Execute(pkPathfinder, m_pkWorkEntries->at(i));
         }
         pkPathfinder->ReleaseLock();

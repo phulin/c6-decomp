@@ -159,7 +159,7 @@ public:
     struct WorkEntry;
 private:
     using WorkEntryArray = ::Types::Vector<GameCore::Trade::PathfinderCachingJob::WorkEntry, ::Types::LinearAlloc::Default<1, 0> >;
-    using WorkEntryInUseArray = ::Types::Vector<std::int64_t, ::Types::LinearAlloc::Default<1, 0> >;
+    using WorkEntryInUseArray = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0> >;
 public:
     struct WorkEntry {
         GameCore::PlayerTypes m_eOriginPlayer;

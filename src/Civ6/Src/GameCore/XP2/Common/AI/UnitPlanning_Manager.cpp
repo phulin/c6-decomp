@@ -57,7 +57,7 @@ namespace GameCore::AI::Planning {
 Instance::Instance() : m_unit(nullptr), m_kUnitLocation(), m_hasKill(false) {
 }
 
-using PlannerInUseVector = ::Types::Vector<std::int64_t, ::Types::LinearAlloc::Default<1, 0> >;
+using PlannerInUseVector = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0> >;
 
 } // namespace GameCore::AI::Planning
 
@@ -799,11 +799,10 @@ Manager::~Manager() = default;
 namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x21bc710
-void UnitPlanningJob::Execute(const uint32) {
+inline void UnitPlanningJob::Execute(const uint32) {
     const uint uiPlannerCount = m_availablePlanners->size();
     for (uint uiIndex = 0; uiIndex < uiPlannerCount; ++uiIndex) {
-        if (Platform::CompareExchange(
-                reinterpret_cast<volatile int *>(&m_availablePlanners->at(uiIndex)), 1, 0) == 0)
+        if (_InterlockedCompareExchange(reinterpret_cast<volatile LONG *>(&m_availablePlanners->at(uiIndex)), 1, 0) == 0)
             m_planners->at(uiIndex).Execute();
     }
 }

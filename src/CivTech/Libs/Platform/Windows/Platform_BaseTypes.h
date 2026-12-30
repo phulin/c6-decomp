@@ -7,8 +7,10 @@ using uchar = unsigned char;
 using BOOL = int;
 #ifdef _WIN32
 using DWORD = unsigned long;
+using LONG = long;
 #else
 using DWORD = std::uint32_t;
+using LONG = std::int32_t;
 #endif
 using HANDLE = void*;
 using LPVOID = void*;
