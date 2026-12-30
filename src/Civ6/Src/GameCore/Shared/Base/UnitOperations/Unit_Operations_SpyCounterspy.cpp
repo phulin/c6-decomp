@@ -231,7 +231,7 @@ void SpyCounterspy::ResolveOperation(Unit::Instance * pkUnit) {
 
 // Linux XP2 RVA 0x2dae370
 bool SpyCounterspy::TurnStartCheck(Unit::Instance * pkUnit) {
-    if (!pkUnit->GetEspionage().GetOperationEndTurn() >
+    if (pkUnit->GetEspionage().GetOperationEndTurn() <=
         Context::Globals::GetGame()->GetCurrentGameTurn()) {
         ResolveOperation(pkUnit);
         return true;
