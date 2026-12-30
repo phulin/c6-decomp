@@ -531,6 +531,9 @@ void Instance::UpdateAttributes() {
     const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
     for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
         const auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
+#if defined(_WIN32)
+        if (!pkUnit) continue;
+#endif
         m_bIsEmbarked.edit() |= pkUnit->IsEmbarked();
         m_bCanEmbark.edit() |= pkUnit->CanEmbark();
         m_bCanAttack.edit() |= pkUnit->CanAttack();
