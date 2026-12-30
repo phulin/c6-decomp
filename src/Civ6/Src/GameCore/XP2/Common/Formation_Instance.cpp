@@ -362,24 +362,24 @@ T GetFormationsMoves(const GameCore::Player::Units & kUnits, const UnitIDList & 
 
 // Linux XP2 RVA 0x293b6f0
 Instance::Instance()
-    : m_syncArchive(*this, AutoVariableString("Formation"), AutoVariable::GetSyncManager()),
-      m_id(AutoVariableString("m_id"), m_syncArchive, GameCore::INVALID_ID, false),
-      m_kLocation(AutoVariableString("m_kLocation"), m_syncArchive),
-      m_eOwner(AutoVariableString("m_eOwner"), m_syncArchive),
-      m_xMovesRemaining(AutoVariableString("m_xMovesRemaining"), m_syncArchive),
-      m_eDomain(AutoVariableString("m_eDomain"), m_syncArchive),
-      m_bIsEmbarked(AutoVariableString("m_bIsEmbarked"), m_syncArchive, false, false),
-      m_bCanEmbark(AutoVariableString("m_bCanEmbark"), m_syncArchive, false, false),
-      m_bCanAttack(AutoVariableString("m_bCanAttack"), m_syncArchive, false, false),
-      m_bIsRangedCombat(AutoVariableString("m_bIsRangedCombat"), m_syncArchive),
-      m_bCanCapture(AutoVariableString("m_bCanCapture"), m_syncArchive),
-      m_bHasMoved(AutoVariableString("m_bHasMoved"), m_syncArchive),
-      m_bHasMovedIntoZOC(AutoVariableString("m_bHasMovedIntoZOC"), m_syncArchive, false, true),
-      m_bIgnoresZOC(AutoVariableString("m_bIgnoresZOC"), m_syncArchive, false, true),
-      m_bEvaluatingOperation(AutoVariableString("m_bEvaluatingOperation"), m_syncArchive, false, true),
-      m_kLastPath(AutoVariableString("m_kLastPath"), m_syncArchive, true),
-      m_kLastPathCacheLocation(AutoVariableString("m_kLastPathCacheLocation"), m_syncArchive),
-      m_kUnitIDList(AutoVariableString("m_kUnitIDList"), m_syncArchive) {
+    : m_syncArchive(*this, "Formation", AutoVariable::GetSyncManager()),
+      m_id("m_id", m_syncArchive, GameCore::INVALID_ID, false),
+      m_kLocation("m_kLocation", m_syncArchive),
+      m_eOwner("m_eOwner", m_syncArchive),
+      m_xMovesRemaining("m_xMovesRemaining", m_syncArchive),
+      m_eDomain("m_eDomain", m_syncArchive),
+      m_bIsEmbarked("m_bIsEmbarked", m_syncArchive, false, false),
+      m_bCanEmbark("m_bCanEmbark", m_syncArchive, false, false),
+      m_bCanAttack("m_bCanAttack", m_syncArchive, false, false),
+      m_bIsRangedCombat("m_bIsRangedCombat", m_syncArchive),
+      m_bCanCapture("m_bCanCapture", m_syncArchive),
+      m_bHasMoved("m_bHasMoved", m_syncArchive),
+      m_bHasMovedIntoZOC("m_bHasMovedIntoZOC", m_syncArchive, false, true),
+      m_bIgnoresZOC("m_bIgnoresZOC", m_syncArchive, false, true),
+      m_bEvaluatingOperation("m_bEvaluatingOperation", m_syncArchive, false, true),
+      m_kLastPath("m_kLastPath", m_syncArchive, true),
+      m_kLastPathCacheLocation("m_kLastPathCacheLocation", m_syncArchive),
+      m_kUnitIDList("m_kUnitIDList", m_syncArchive) {
     m_syncArchive.getHeader().SetPriority(0);
 }
 

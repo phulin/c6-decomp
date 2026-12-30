@@ -420,12 +420,12 @@ Manager * Manager::CreateComponent() {
 
 // Linux XP2 RVA 0x2646590
 Manager::Manager()
-    : m_syncArchive(*this, AutoVariableString("Game::Economic::Manager"),
+    : m_syncArchive(*this, "Game::Economic::Manager",
                     AutoVariable::GetSyncManager()),
-      m_aResourceMonopolies(AutoVariableString("m_aResourceMonopolies"), m_syncArchive),
-      m_aPlayerControlledResources(AutoVariableString("m_aPlayerControlledResources"), m_syncArchive),
-      m_aPlayerIndustries(AutoVariableString("m_aPlayerIndustries"), m_syncArchive),
-      m_aPlayerCorporations(AutoVariableString("m_aPlayerCorporations"), m_syncArchive) {
+      m_aResourceMonopolies("m_aResourceMonopolies", m_syncArchive),
+      m_aPlayerControlledResources("m_aPlayerControlledResources", m_syncArchive),
+      m_aPlayerIndustries("m_aPlayerIndustries", m_syncArchive),
+      m_aPlayerCorporations("m_aPlayerCorporations", m_syncArchive) {
     m_syncArchive.SetID(GameCore::Player::ComponentID(
         GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_ECONOMIC).GetBits());
 }

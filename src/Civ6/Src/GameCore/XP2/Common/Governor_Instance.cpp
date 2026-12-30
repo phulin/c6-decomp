@@ -207,9 +207,8 @@ void Instance::RemoveModifiedGrievancePoints(int iDelta, int iTurns) {
 // Linux XP2 RVA 0x2a375b0
 void Instance::ChangeIdentityPerTitle(int iDelta) {
     m_iIdentityPerTitle += iDelta;
-    const int owner = static_cast<int>(GetOwner());
-    const int type = static_cast<int>(GetType());
-    Reporting::Event::Send(0xcb6c9e05u, owner, type);
+    Reporting::Event::Send(0xcb6c9e05u, static_cast<int>(GetOwner()),
+                           static_cast<int>(GetType()));
 }
 
 // Linux XP2 RVA 0x2a36b30

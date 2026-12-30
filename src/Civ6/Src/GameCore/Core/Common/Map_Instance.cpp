@@ -430,7 +430,7 @@ int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
     int count = 0;
     if (featureType != GameCore::FeatureTypes(-1)) {
         const int plotCount = GetPlotCount();
-        if (plotCount <= 0) return count;
+        if (plotCount == 0) return count;
         for (int plotIndex = 0; plotIndex != plotCount; ++plotIndex) {
             const Feature::Instance feature = GetPlotUnchecked(plotIndex)->GetFeature();
             if (feature.GetType() != featureType) continue;
