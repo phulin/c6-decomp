@@ -4492,10 +4492,12 @@ bool Manager::TestAttackInto(const Unit::Instance* pkAttacker, const PlotCoord& 
                                                       pkAttacker, CAN_BE_NON_COMBAT))
             return Rules::Combat::Get().CanAttackTarget(pkAttacker, religious, CombatTypes::COMBAT_RELIGIOUS);
     }
-    if (GetEnemyDistrict(kLocation, pkAttacker->GetOwner()) && GetEnemyDistrict(kLocation, pkAttacker->GetOwner())->IsDefensible())
-        return Rules::Combat::Get().CanAttackTarget(pkAttacker, GetEnemyDistrict(kLocation, pkAttacker->GetOwner()), CombatTypes::COMBAT_MELEE);
-    auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, ((!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
-                         MUST_BE_AT_WAR | CAN_BE_NON_COMBAT));
+    auto* district = GetEnemyDistrict(kLocation, pkAttacker->GetOwner());
+    if (district && district->IsDefensible())
+        return Rules::Combat::Get().CanAttackTarget(pkAttacker, district, CombatTypes::COMBAT_MELEE);
+    const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
+                         MUST_BE_AT_WAR | CAN_BE_NON_COMBAT;
+    auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, options);
     if (defender) return Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, CombatTypes::COMBAT_MELEE);
     return false;
 }
