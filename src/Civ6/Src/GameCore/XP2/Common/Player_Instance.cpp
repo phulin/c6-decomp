@@ -401,9 +401,9 @@ static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Player_Ins
 // Linux XP2 RVA 0x2b2c810
 void GameCore::Player::StartingValues::SetLocation(GameCore::Player::Instance & kParent,
                                                     const GameCore::PlotCoord & kLocation) {
-    const auto startingPosition = GameCore::Context::Globals::GetConfiguration()
-                                      ->GetPlayerConfiguration(static_cast<uint>(kParent.GetID()))
-                                      .GetStartingPosition();
+    const auto& playerConfiguration = GameCore::Context::Globals::GetConfiguration()
+        ->GetPlayerConfiguration(static_cast<uint>(kParent.GetID()));
+    const auto startingPosition = playerConfiguration.GetStartingPosition();
     if (startingPosition != kLocation) {
         auto & map = GameCore::Map::EditInstance();
         if (kLocation.IsValid()) {

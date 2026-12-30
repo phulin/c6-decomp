@@ -974,7 +974,7 @@ bool Manager::CanCreateNewProduct(
             mappings.Find(greatWork->GetTypeHash());
         if (!mapping) continue;
         mapping->GetResourceTypeHash();
-        matchingProducts += mapping->GetResourceTypeHash() == resourceTypeHash;
+        if (mapping->GetResourceTypeHash() == resourceTypeHash) ++matchingProducts;
     }
     return matchingProducts > 0;
 }
