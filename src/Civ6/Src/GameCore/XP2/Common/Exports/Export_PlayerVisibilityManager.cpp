@@ -84,7 +84,12 @@ int PlayerVisibilityManager::ChangeVisibilityCount(GameCore::PlayerTypes ePlayer
 
 // Linux XP2 RVA 0x2c91d70
 int PlayerVisibilityManager::GetLayerValue(GameCore::PlayerTypes ePlayer, uint uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const {
-    return static_cast<int>((m_pkPlayerVisibilityManager ? m_pkPlayerVisibilityManager->GetVisibility(ePlayer).GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)) : static_cast<GameCore::Map::Player::Visibility::Instance::Layer::EntryType>(m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer).GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)))));
+    if (m_pkPlayerVisibilityManager)
+        return static_cast<int>(m_pkPlayerVisibilityManager->GetVisibility(ePlayer).GetVisibilityCount(
+            uiPlotIndex, static_cast<unsigned int>(eLayer)));
+    const auto count = m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer).GetVisibilityCount(
+        uiPlotIndex, static_cast<unsigned int>(eLayer));
+    return static_cast<int>(static_cast<GameCore::Map::Player::Visibility::Instance::Layer::EntryType>(count));
 }
 
 // Linux XP2 RVA 0x2c91ba0

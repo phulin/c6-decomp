@@ -92,30 +92,20 @@ bool NationalParks::IsNationalPark(GameCore::PlotCoord kLocation) const {
 
 // Linux XP2 RVA 0x2764390
 const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::FindPark(GameCore::PlotCoord kLocation) const {
-    if (kLocation.IsValid()) {
-        const auto plotIndex = GameCore::Cache::Map::GetInstance().GetPlotIndex(kLocation);
-        if (plotIndex >= 0) {
-            auto* begin2 = m_kValues.m_kParks.begin();
-            auto* end2 = m_kValues.m_kParks.end();
-            for (GameCore::GameNationalParks::Reflection::ParkData1 * it2 = const_cast<GameCore::GameNationalParks::Reflection::ParkData1 *>(begin2); end2 != it2; ++it2) {
-                if (eastl::find<int const*, int>(it2->m_aPlotIndices.begin(), it2->m_aPlotIndices.end(), plotIndex) != it2->m_aPlotIndices.end()) return it2;
-            }
-            return nullptr;
-        }
-        return nullptr;
+    if (!kLocation.IsValid()) return nullptr;
+    const auto plotIndex = GameCore::Cache::Map::GetInstance().GetPlotIndex(kLocation);
+    if (plotIndex < 0) return nullptr;
+    for (const auto& park : m_kValues.m_kParks) {
+        if (eastl::find<int const*, int>(park.m_aPlotIndices.begin(), park.m_aPlotIndices.end(), plotIndex) != park.m_aPlotIndices.end()) return &park;
     }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2764550
 const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::FindParkID(GameCore::NationalParkID kID) const {
-    if (kID.IsValid()) {
-        auto* begin2 = m_kValues.m_kParks.begin();
-        auto* end2 = m_kValues.m_kParks.end();
-        for (GameCore::GameNationalParks::Reflection::ParkData1 * it2 = const_cast<GameCore::GameNationalParks::Reflection::ParkData1 *>(begin2); end2 != it2; ++it2) {
-            if (it2->m_kID == kID) return it2;
-        }
-        return nullptr;
+    if (!kID.IsValid()) return nullptr;
+    for (const auto& park : m_kValues.m_kParks) {
+        if (park.m_kID == kID) return &park;
     }
     return nullptr;
 }
