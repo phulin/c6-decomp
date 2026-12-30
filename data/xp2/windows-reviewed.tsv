@@ -237,7 +237,7 @@ RVA	Name	Source	Evidence
 0x2defc0	GameCore::Player::Governors::HaveIdleGovernors	Civ6/Src/GameCore/XP2/Common/Player_Governors.cpp	GovernorIdleNotification::IsExpired checks this method. Inspects the assigned city and neutralization turns.
 0x2e3de0	GameCore::Player::GreatPeoplePoints::OnProjectAdvanced	Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.cpp	Called by the corresponding player event manager. Reads project definitions and the district plot.
 0x33c520	GameCore::Player::Trade::ChangeExtraWaterRangeRefuel	Civ6/Src/GameCore/XP2/Common/Player_Trade.cpp	AdjustTradeRouteWaterRange calls this setter. It sends event 0x39a17bf7. Capacity changes instead send 0xa5423bfe.
-0x368690	GameCore::Rules::Combat::Instance::GetAntiAirSupportBonus	Civ6/Src/GameCore/XP2/Common/Rules_Combat.cpp	Called by the defense strength calculation. Scans map layers and uses LOC_COMBAT_PREVIEW_AIR_SUPPORT_BONUS_DESC.
+0x368690	GameCore::Rules::Combat::Instance::GetAirSupportBonus	Civ6/Src/GameCore/XP2/Common/Rules_Combat.cpp	Called by the defense strength calculation. Scans map layers and uses LOC_COMBAT_PREVIEW_AIR_SUPPORT_BONUS_DESC.
 0x3731a0	GameCore::Rules::Espionage::Instance::DisplacePlayerSpiesFromCity	Civ6/Src/GameCore/XP2/Common/Rules_Espionage.cpp	Spy displacement has the two LOC_NOTIFICATION_SPY_FLED_CITY strings and precedes the city capture method.
 0x385b80	GameCore::Trade::PathfinderCachingJob::Execute(unsigned int)	Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	The virtual job acquires and releases the pathfinder. Its loop claims four-byte flags and processes 32-byte work entries. The single-entry overload is inlined.
 0x3a3830	GameCore::Unit::Instance::GetEraStrengthModifier	Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	Used by GetAntiAirCombat. Retrieves the owner's era and its era definition.
@@ -295,7 +295,7 @@ RVA	Name	Source	Evidence
 0x1b04f0	GameCore::Types::GetIndex(DiplomaticActionTypes)	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	The action validity check uses this lookup. It calls GetDiplomaticActionDefinitions then Find.
 0x1b09a0	GameCore::Types::GetIndex(HeroClassTypes)	Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	Used by hero discovery and printing discovery order. It calls GetHeroClassDefinitions then Find.
 0x25e190	Adjacency plot index search	Civ6/Src/GameCore/XP2/Common/Improvement_Yields.cpp	The adjacency yield calculation calls this plot search which uses Plot::Instance::GetIndex.
-0x265480	GameCore::Player::Cities::EditOriginalCapitalCity (shared lookup)	Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	MoveCapital calls this to clear the original capital. Scans the cities of all players, comparing original owner at 0xf0 and original capital flag at 0x298.
+0x265480	GameCore::Player::Cities::EditOriginalCapitalCity	Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	MoveCapital calls this mutable lookup. It walks the editable player list at offset 0x7f8. The const getter at 0x265a10 walks the list at 0x5d0.
 0x2710c0	std::any_of predicate loop for Player::Culture::MoreCivics	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Checks civic definitions and the culture tree for MoreCivics.
 0x27b790	GameCore::Player::Culture::CanFillAllPolicySlots	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	FillCivicSlot::IsExpired calls this search over government slots and unlocked policies.
 0x284060	GameCore::Player::Culture::SetAllCivicsByPreviousEra	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Called during player initialization. Checks the era definitions and enumerates the civic tree.
