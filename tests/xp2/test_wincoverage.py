@@ -527,6 +527,24 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(find(32,{'alloc':32}))
         self.assertFalse(find(64,{}))
 
+    def test_forwarder_can_replace_only_a_layout_prediction(self):
+        image = b'\xe9' + struct.pack('<i', 27) + bytes(11)
+        mapping = {0: ('', '', '', 5), 8: ('', '', '', 8)}
+        body = (b'\xe9' + bytes(4), ((1, 4, 'target', 0, False),))
+        funcs = {n: {body: n} for n in ('wrapper', 'alias')}
+        names = {0: {'wrapper'}, 8: {'alias'}}
+        known = {'target': 32, 'wrapper': 0, 'alias': 8}
+
+        def find(*predictions):
+            return wb.forwarding_aliases(image, mapping, funcs, names, known, set(predictions))
+
+        self.assertEqual(find('alias'), {'alias': 0})
+        self.assertFalse(find())
+        self.assertFalse(find('alias', 'target'))
+        self.assertFalse(find('alias', 'wrapper'))
+        del known['wrapper']
+        self.assertFalse(find('alias'))
+
     def test_reviewed_method_is_only_a_candidate_for_its_own_class(self):
         methods = ['?Read@Foo@GameCore@@QEAAHXZ','?Read@Foo@GameCore@@QEAAHH@Z',
                    '?Read@Bar@GameCore@@QEAAHXZ','??1Foo@GameCore@@QEAA@XZ']

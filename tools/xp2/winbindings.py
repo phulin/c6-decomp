@@ -413,12 +413,13 @@ def getter_aliases(image, mapping, funcs, known, verified):
     return result
 
 
-def forwarding_aliases(image, mapping, funcs, names, known):
+def forwarding_aliases(image, mapping, funcs, names, known, layout=()):
     """Identify folded tail jumps from the independently resolved destination.
 
     Require a single jump to the target in the image and a named implementation
     with exactly the same COFF body and relocation. Never infer a destination
-    from the caller that needs the alias.
+    from the caller that needs the alias. A layout prediction can be
+    replaced only with a separately identified, identical forwarder.
     """
     sites = defaultdict(set)
     for a,(_,_,_,length) in mapping.items():
@@ -427,7 +428,7 @@ def forwarding_aliases(image, mapping, funcs, names, known):
     jumps = unique(sites)
     result = {}
     for n,variants in funcs.items():
-        if n in known or len(variants)!=1:
+        if (n in known and n not in layout) or len(variants)!=1:
             continue
         c,rs = next(iter(variants))
         if c!=b'\xe9\0\0\0\0' or len(rs)!=1:
@@ -435,9 +436,18 @@ def forwarding_aliases(image, mapping, funcs, names, known):
         target = rs[0][2]
         if rs[0]!=(1,4,target,0,False):
             continue
+        if target in layout:
+            continue
         a = jumps.get(known.get(target))
-        if a is not None and any((c,rs) in funcs.get(other,()) for other in names.get(a,())):
+        if a is None:
+            continue
+        for other in names.get(a, ()):
+            if other == n or other in layout or (c,rs) not in funcs.get(other, ()):
+                continue
+            if n in layout and (known.get(other) != a or len(funcs[other]) != 1):
+                continue
             result[n] = a
+            break
     return result
 
 

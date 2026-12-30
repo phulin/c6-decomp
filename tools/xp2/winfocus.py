@@ -159,6 +159,9 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools,
     verified = {a for a,r in rows.items() if r[1]=='match' and r[6] and r[8]=='0' and r[4]==r[7]}
     wb.reviewed_methods(mapping,funcs,names)
     known.update(wb.getter_aliases(image,mapping,funcs,known,verified))
+    forwarders = wb.forwarding_aliases(image, mapping, funcs, names, known, layout)
+    known.update(forwarders)
+    layout.difference_update(forwarders)
     wb.body_addresses(image,tls,mapping,funcs,pools,names,known,layout)
     # Use the same two-independent-caller check as the whole DLL.
     wb.shared_references(image,tls,mapping,funcs,pools,names,known)

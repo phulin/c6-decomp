@@ -248,7 +248,9 @@ def measure(focus=None):
                and any(known.get(n)==a and n not in layout and (image[a:a+size],()) in funcs.get(n,{})
                        for n in names.get(a,()))}
     known.update(winbindings.getter_aliases(image,mapping,funcs,known,getters))
-    known.update(winbindings.forwarding_aliases(image, mapping, funcs, names, known))
+    forwarders = winbindings.forwarding_aliases(image, mapping, funcs, names, known, layout)
+    known.update(forwarders)
+    layout.difference_update(forwarders)
     known.update(winbindings.lua_tables(image, base, sections, tables, known))
     interfaces = winbindings.interface_tables(image, base, tls, sections, mapping, funcs, literals,
                                                tables, aliases, names, known, layout, check_body)
