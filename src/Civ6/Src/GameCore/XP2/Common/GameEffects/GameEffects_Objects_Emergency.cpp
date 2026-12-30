@@ -207,9 +207,3 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
-
-namespace GameEffects::Objects {
-
-Emergency::~Emergency() {}
-
-} // namespace GameEffects::Objects

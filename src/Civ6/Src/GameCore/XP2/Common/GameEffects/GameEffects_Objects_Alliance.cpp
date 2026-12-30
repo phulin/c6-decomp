@@ -167,9 +167,3 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
-
-namespace GameEffects::Objects {
-
-Alliance::~Alliance() = default;
-
-} // namespace GameEffects::Objects

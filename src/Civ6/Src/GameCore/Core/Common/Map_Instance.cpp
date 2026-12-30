@@ -662,7 +662,7 @@ const GameCore::Map::Improvement::Yields & Instance::GetImprovementYields() cons
     return m_pkValues->m_kImprovementYields;
 }
 
-static PlotVector& EditPlots(FAutoVariable<PlotVector, void>& plots) { return plots.edit(); }
+static __attribute__((always_inline)) PlotVector& EditPlots(FAutoVariable<PlotVector, void>& plots) { return plots.edit(); }
 static const PlotVector& GetPlots(const FAutoVariable<PlotVector, void>& plots) { return plots.get(); }
 
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.inl"

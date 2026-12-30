@@ -174,8 +174,6 @@ IStream& operator>>(IStream& loadFrom,
 
 namespace GameEffects::Objects {
 
-ArtifactExtraction::~ArtifactExtraction() {}
-
 ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
     m_PlotID = plotId;
     m_Turn = turn;

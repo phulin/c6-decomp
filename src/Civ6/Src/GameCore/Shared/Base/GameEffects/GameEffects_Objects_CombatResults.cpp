@@ -97,9 +97,3 @@ CombatResults::CombatResults(const GameCore::Combat::Results * results)
 }
 
 } // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-
-CombatResults::~CombatResults() {}
-
-} // namespace GameEffects::Objects

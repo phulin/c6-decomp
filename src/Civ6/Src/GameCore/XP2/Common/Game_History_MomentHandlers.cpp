@@ -194,7 +194,7 @@ namespace GameCore::Game::History {
 class CivicCompletedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed670
-    virtual ~CivicCompletedMomentDispatcher();
+    virtual ~CivicCompletedMomentDispatcher() = default;
     // XP2 declaration 0x29e51c0
     virtual bool Initialize();
     // XP2 declaration 0x29e5230
@@ -228,7 +228,7 @@ public:
 class DiplomaticVPChanged : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed6d0
-    virtual ~DiplomaticVPChanged();
+    virtual ~DiplomaticVPChanged() = default;
     // XP2 declaration 0x29e5740
     virtual bool Initialize();
     // XP2 declaration 0x29e57b0
@@ -262,7 +262,7 @@ public:
 class EmergencyEndedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed730
-    virtual ~EmergencyEndedMomentDispatcher();
+    virtual ~EmergencyEndedMomentDispatcher() = default;
     // XP2 declaration 0x29e5ba0
     virtual bool Initialize();
     // XP2 declaration 0x29e5c10
@@ -272,7 +272,7 @@ public:
 class GameEraChangedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed750
-    virtual ~GameEraChangedMomentDispatcher();
+    virtual ~GameEraChangedMomentDispatcher() = default;
     // XP2 declaration 0x29e5dd0
     virtual bool Initialize();
     // XP2 declaration 0x29e5e40
@@ -959,7 +959,6 @@ Message::Handle SubscribeToSignal() {
 }
 
 } // namespace GameCore::Game::History::OnFindWonder
-
 
 namespace GameCore::Game::History::OnImprovementDestroyedByUnit {
 
@@ -1751,7 +1750,6 @@ void CityPopulationChangedMomentDispatcher::OnSignal(const City::Instance* city,
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityPopulationChangedMomentDispatcher> autoregCityPopulationChangedMomentDispatcher;
 }
-
 
 namespace GameCore::Game::History {
 
@@ -3887,15 +3885,3 @@ void UnsubscribeFromSignal(Message::Handle handle) {
 }
 
 } // namespace GameCore::Game::History::OnWorldCircumnavigated
-
-namespace GameCore::Game::History {
-
-CivicCompletedMomentDispatcher::~CivicCompletedMomentDispatcher() = default;
-
-DiplomaticVPChanged::~DiplomaticVPChanged() = default;
-
-EmergencyEndedMomentDispatcher::~EmergencyEndedMomentDispatcher() = default;
-
-GameEraChangedMomentDispatcher::~GameEraChangedMomentDispatcher() = default;
-
-} // namespace GameCore::Game::History

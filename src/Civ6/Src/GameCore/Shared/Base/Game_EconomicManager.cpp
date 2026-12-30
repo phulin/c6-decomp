@@ -1,6 +1,6 @@
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include <EASTL/vector.h>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"

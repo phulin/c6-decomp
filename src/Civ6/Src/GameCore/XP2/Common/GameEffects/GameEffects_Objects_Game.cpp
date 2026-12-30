@@ -142,8 +142,6 @@ IStream& operator>>(IStream& loadFrom,
 
 namespace GameEffects::Objects {
 
-Game::~Game() {}
-
 Game::Game(GameEffects::GameSubType subType, int32_t subValue)
     : m_SubType(subType), m_SubValue(subValue) {}
 

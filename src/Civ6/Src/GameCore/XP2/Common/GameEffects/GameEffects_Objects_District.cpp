@@ -292,8 +292,6 @@ IStream& operator>>(IStream& loadFrom,
 
 namespace GameEffects::Objects {
 
-District::~District() {}
-
 int32_t District::GetDistrictSubValue() const {
     return m_SubValue;
 }

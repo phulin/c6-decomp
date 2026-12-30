@@ -250,8 +250,6 @@ bool Save(::Serialization::OStream& saveTo, const GameEffects::ModifierObjectRef
 
 namespace GameEffects::Objects {
 
-City::~City() {}
-
 int32_t City::GetCitySubValue() const {
     return m_SubValue;
 }

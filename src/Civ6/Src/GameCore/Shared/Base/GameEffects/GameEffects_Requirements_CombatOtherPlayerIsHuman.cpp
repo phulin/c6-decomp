@@ -59,9 +59,3 @@ RequirementState CombatOtherPlayerIsHuman::Test() {
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CombatOtherPlayerIsHuman>> autoregCombatOtherPlayerIsHuman;
 }
-
-namespace GameEffects::Requirements {
-
-CombatOtherPlayerIsHuman::~CombatOtherPlayerIsHuman() {}
-
-} // namespace GameEffects::Requirements

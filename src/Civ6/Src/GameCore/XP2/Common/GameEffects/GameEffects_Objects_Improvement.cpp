@@ -279,9 +279,3 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
-
-namespace GameEffects::Objects {
-
-Improvement::~Improvement() {}
-
-} // namespace GameEffects::Objects

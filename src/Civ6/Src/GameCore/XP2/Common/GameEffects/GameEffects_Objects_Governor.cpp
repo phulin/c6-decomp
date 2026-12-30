@@ -268,8 +268,6 @@ bool Save(::Serialization::OStream& saveTo, const GameEffects::ModifierObjectRef
 
 namespace GameEffects::Objects {
 
-Governor::~Governor() {}
-
 int32_t Governor::GetGovernorSubValue() const {
     return m_SubValue;
 }
