@@ -4809,6 +4809,9 @@
 "Platform_String.cpp": [
 "CivTech/Libs/Platform/Common/Platform_String.cpp"
 ],
+"Platform_StringCommon.cpp": [
+"CivTech/Libs/Platform/Common/Platform_StringCommon.cpp"
+],
 "Crypto_Crc32.cpp": [
 "CivTech/Libs/Crypto/Common/Crypto_Crc32.cpp"
 ],

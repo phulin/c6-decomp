@@ -27,6 +27,9 @@ int Platform::_strnicmp(const char* left, const char* right, std::size_t count) 
 #include <cstdlib>
 #include <cwchar>
 
+extern "C" __declspec(dllimport) int __stdcall WideCharToMultiByte(
+    unsigned, unsigned long, const wchar_t*, int, char*, int, const char*, int*);
+
 namespace Platform {
 
 int strcmp(const char* a, const char* b) { return std::strcmp(a, b); }
@@ -49,6 +52,12 @@ int strncpy_s(char* dest, std::size_t size, const char* source, std::size_t n) {
 const char* strstr(const char* text, const char* pattern) { return std::strstr(text, pattern); }
 double strtod(const char* text, char** end) { return std::strtod(text, end); }
 long strtol(const char* text, char** end, int base) { return std::strtol(text, end, base); }
+
+std::size_t wchar_to_multibyte(char* dest, const wchar_t* source, std::size_t size) {
+    constexpr unsigned utf8Page = 65001;
+    return WideCharToMultiByte(utf8Page, 0, source, -1, dest, static_cast<int>(size), nullptr, nullptr);
+}
+
 int wcscmp(const wchar_t* a, const wchar_t* b) { return std::wcscmp(a, b); }
 int _wcsicmp(const wchar_t* a, const wchar_t* b) { return ::_wcsicmp(a, b); }
 int wcscpy_s(wchar_t* dest, std::size_t size, const wchar_t* source) {
@@ -83,102 +92,6 @@ int snprintf(char* dest, std::size_t size, const char* format, ...) {
 
 } // namespace Platform
 
-#include <cerrno>
-
-namespace Platform::Details {
-
-template<class T>
-std::size_t impl_strlen(const T* s) {
-    std::size_t length = 0;
-    while (*s) {
-        ++length;
-        ++s;
-    }
-    return length;
-}
-
-template<class T>
-int impl_strcmp(const T* a, const T* b) {
-    do {
-        if (*a != *b) return *a > *b ? 1 : -1;
-        ++a;
-    } while (*b++);
-    return 0;
-}
-
-template<class T>
-T* impl_strcpy(T* dest, const T* source) {
-    std::size_t count = impl_strlen(source) + 1;
-    if (source < dest && dest < source + count) {
-        T* out = dest + count;
-        source += count;
-        while (count--) *--out = *--source;
-    } else {
-        T* out = dest;
-        while (count--) *out++ = *source++;
-    }
-    return dest;
-}
-
-template<class T>
-int impl_strcpy_s(T* dest, std::size_t size, const T* source) {
-    if (!dest || !source || !size) return errno = EINVAL;
-    T* out = dest;
-    while (*source && --size) *out++ = *source++;
-    if (!size) {
-        *dest = 0;
-        return errno = ERANGE;
-    }
-    *out = 0;
-    return 0;
-}
-
-template<class T>
-int impl_strncpy_s(T* dest, std::size_t size, const T* source, std::size_t count) {
-    if (!count) {
-        if (!dest && !size) return 0;
-        if (!dest || !size) return errno = EINVAL;
-        *dest = 0;
-        return 0;
-    }
-    if (!dest || !source || !size) return errno = EINVAL;
-    T* out = dest;
-    int result = 0;
-    if (count == _TRUNCATE) {
-        while (*source && --size) *out++ = *source++;
-        if (!size) result = STRUNCATE;
-    } else {
-        while (*source && count-- && --size) *out++ = *source++;
-        if (!size) {
-            *dest = 0;
-            return errno = ERANGE;
-        }
-    }
-    *out = 0;
-    return result;
-}
-
-template<class T>
-const T* impl_strrchr(const T* s, T value) {
-    const T* last = nullptr;
-    while (*s) {
-        if (*s == value) last = s;
-        ++s;
-    }
-    return last;
-}
-
-template std::size_t impl_strlen(const char16_t*);
-template int impl_strcmp(const char16_t*, const char16_t*);
-template char16_t* impl_strcpy(char16_t*, const char16_t*);
-template int impl_strcpy_s(char16_t*, std::size_t, const char16_t*);
-template int impl_strncpy_s(char16_t*, std::size_t, const char16_t*, std::size_t);
-template const char16_t* impl_strrchr(const char16_t*, char16_t);
-
-} // namespace Platform::Details
-#endif
-
-#ifdef _MSC_VER
 // The Windows EASTL formatting hook delegates to Platform at XP2 0x9949a0.
 namespace EA::StdC {
 int Vsnprintf(char* __restrict dest, std::size_t size,

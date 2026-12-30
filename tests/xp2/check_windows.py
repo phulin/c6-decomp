@@ -39,6 +39,7 @@ def check_library(build):
              'CivTech/Libs/FileSystem/Common/Path_Builder.cpp',
              'CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp',
              'CivTech/Libs/Platform/Common/Platform_String.cpp',
+             'CivTech/Libs/Platform/Common/Platform_StringCommon.cpp',
              'CivTech/Libs/Platform/Common/Platform_Memory.cpp',
              'CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp']
     for folder in ('DataVariant', 'Math/Common', 'AutoVariable', 'Platform/Windows', 'String/Common'):
@@ -104,6 +105,7 @@ if __name__ == '__main__':
     cases = [
         ['tests/Platform/AlignedAllocation.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp'],
         ['tests/Platform/Runtime.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
+         'src/CivTech/Libs/Platform/Common/Platform_StringCommon.cpp',
          'src/CivTech/Libs/String/Common/String_PlatformFunctions.cpp',
          'src/CivTech/Libs/Platform/Windows/Platform_Time.cpp', *platform],
         ['tests/Platform/Host.cpp', *platform, 'src/CivTech/Libs/Platform/Common/Platform_JobManager.cpp',

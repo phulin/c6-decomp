@@ -3255,6 +3255,9 @@
 "Platform_4DLLs:Platform_String.obj": [
 "CivTech/Libs/Platform/Common/Platform_String.cpp"
 ],
+"Platform_4DLLs:Platform_StringCommon.obj": [
+"CivTech/Libs/Platform/Common/Platform_StringCommon.cpp"
+],
 "Crypto:Crypto_Crc32.obj": [
 "CivTech/Libs/Crypto/Common/Crypto_Crc32.cpp"
 ],

@@ -17,18 +17,19 @@ int stricmp(const char*, const char*);
 int strnicmp(const char*, const char*, std::size_t);
 }
 
-namespace Platform::Details {
-template<class T> int impl_strcmp(const T*, const T*);
-template<class T> T* impl_strcpy(T*, const T*);
-template<class T> int impl_strcpy_s(T*, std::size_t, const T*);
-template<class T> int impl_strncpy_s(T*, std::size_t, const T*, std::size_t);
-template<class T> const T* impl_strrchr(const T*, T);
-}
-
 static void checkUTF16() {
     using namespace Platform::Details;
     char16_t text[8] = u"hello";
     assert(Platform::strlen(text) == 5);
+    assert(impl_tolower(u'A') == u'a');
+    assert(impl_stricmp(text, u"HeLLo") == 0);
+    assert(impl_stricmp(u"abc", u"AB") == 1);
+    assert(impl_stricmp(u"A", u"b") == -1);
+    char utf8[4]{};
+    assert(Platform::wchar_to_multibyte(nullptr, L"\u20ac", 0) == sizeof(utf8));
+    assert(Platform::wchar_to_multibyte(utf8, L"\u20ac", 3) == 0);
+    assert(Platform::wchar_to_multibyte(utf8, L"\u20ac", sizeof(utf8)) == sizeof(utf8));
+    assert(std::strcmp(utf8, "\xe2\x82\xac") == 0);
     assert(impl_strrchr(text, u'l') == text + 3);
     assert(impl_strrchr(text, u'z') == nullptr);
     assert(impl_strcpy(text + 1, text) == text + 1);

@@ -8,8 +8,16 @@ namespace Platform {
 
 namespace Details {
 template<class T> std::size_t impl_strlen(const T*);
+template<class T> T impl_tolower(T);
+template<class T> int impl_strcmp(const T*, const T*);
+template<class T> int impl_stricmp(const T*, const T*);
+template<class T> T* impl_strcpy(T*, const T*);
+template<class T> int impl_strcpy_s(T*, std::size_t, const T*);
+template<class T> int impl_strncpy_s(T*, std::size_t, const T*, std::size_t);
+template<class T> const T* impl_strrchr(const T*, T);
 }
 
+std::size_t wchar_to_multibyte(char* dest, const wchar_t* source, std::size_t size);
 int strcmp(const char* left, const char* right);
 int sprintf(char* destination, const char* format, ...);
 int vscprintf_dargs(const char* format, ...);

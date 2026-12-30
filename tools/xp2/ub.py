@@ -14,7 +14,9 @@ def uses_game_pch(source):
     # DataVariant sets its floating-point mode before its inline definitions.
     # The game PCH would have compiled them already, using the default mode.
     path = Path(source)
-    return 'Windows' not in path.parts and 'DataVariant' not in path.parts
+    # The Platform library uses the SDK's locale definitions independently
+    # of GameCore, including the char16_t ctype specialization.
+    return not {'Windows', 'DataVariant', 'Platform'}.intersection(path.parts)
 
 
 def compile_unit(directory, name, source):
