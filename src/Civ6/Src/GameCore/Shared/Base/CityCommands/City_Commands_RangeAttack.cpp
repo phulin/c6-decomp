@@ -97,7 +97,7 @@ void RangeAttack::Register() {
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         kSourceFile,
-        197, 51, 0) ClassParameters());
+        197, 51, 0) ClassParameters);
 }
 
 // Linux XP2 RVA 0x281e4f0

@@ -116,12 +116,12 @@ void HarvestWonder::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
     }
 
     pkUnit->ChangeBuildCharges(-1);
-    if (pkUnit->GetBuildCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetBuildCharges() <= 0) {
         GameCore::Reporting::Event::Send(
             0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
     GameCore::Unit::Commands::BaseHandler::Start(pkUnit, kCommand);
 }

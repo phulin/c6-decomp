@@ -423,7 +423,8 @@ uint UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & id, int x, 
 // Linux XP2 RVA 0x2a4eb20
 bool UnitContainer::ChangeUnitLayer(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p,
                                     uint from, uint to) {
-    if (RemoveUnit(id, p, from) == 0)
+    const bool removedFromDefaultLayer = RemoveUnit(id, p, from) == 0;
+    if (removedFromDefaultLayer)
         --GameCore::Map::EditInstance().EditPlot(p)->m_kVariants.m_cUnitCount;
     AddUnit(id, p, to);
     if (to == 0)
