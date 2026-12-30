@@ -67,7 +67,10 @@ int32 IUnits::lGetLayerCount(lua_State * L) {
 // Linux XP2 RVA 0x27b4e70
 int32 IUnits::lGetUnitCountInPlot(lua_State * L) {
     GameCore::PlotCoord plotCoord;
-    lua_pushinteger(L, (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr) ? GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(plotCoord) : 0));
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr))
+        lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(plotCoord));
+    else
+        lua_pushinteger(L, 0);
     return 1;
 }
 
