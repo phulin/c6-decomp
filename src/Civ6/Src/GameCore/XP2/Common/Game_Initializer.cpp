@@ -791,9 +791,9 @@ int Initializer::GetStartYear(const GameCore::Configuration::Game::Instance& kCo
 
 // Linux XP2 RVA 0x29f5680
 int Initializer::GetStartTurn(const GameCore::Configuration::Game::Instance& kConfig) {
-    const GameCore::CalendarTypes eCalendar = kConfig.GetCalendarType();
-    const GameCore::EraTypes eStartEra = kConfig.GetStartEra();
-    return GameCore::Game::Calendar::GetTurnFromDate(eCalendar, GetStartYear(kConfig), 0, kConfig.GetGameSpeedType(), eStartEra);
+    const int iStartYear = GetStartYear(kConfig);
+    return GameCore::Game::Calendar::GetTurnFromDate(
+        kConfig.GetCalendarType(), iStartYear, 0, kConfig.GetGameSpeedType(), kConfig.GetStartEra());
 }
 
 // Linux XP2 RVA 0x29f56d0
