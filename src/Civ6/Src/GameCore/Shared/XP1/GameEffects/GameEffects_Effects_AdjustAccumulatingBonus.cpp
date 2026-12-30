@@ -20,7 +20,8 @@ bool AdjustAccumulatingBonus::Initialize(const GameEffects::EffectParameters & p
     m_iInterval = args.GetNumericValue("Interval", 10).AsInt();
     const auto bonusType = args.GetStringValue("BonusType", nullptr);
     const auto hash = GameCore::Utilities::MakeHash(bonusType.c_str());
-    m_eBonus = GameCore::GovernmentBonusTypes(hash == UINT32_MAX ? 0xc819e0a3u : hash);
+    m_eBonus = GameCore::GovernmentBonusTypes(hash);
+    if (hash == UINT32_MAX) m_eBonus = GameCore::GovernmentBonusTypes(0xc819e0a3u);
     return true;
 }
 

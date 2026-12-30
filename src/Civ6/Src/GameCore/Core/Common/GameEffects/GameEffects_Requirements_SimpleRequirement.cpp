@@ -53,7 +53,7 @@ const std::string& SimpleRequirement::ToString() const {
 // Linux XP2 RVA 0x233adc0
 bool SimpleRequirement::GetProgress(int & current, int & total) const {
     total = 1;
-    current = SimpleRequirement::IsMet();
+    current = SimpleRequirement::IsMet() ? 1 : 0;
     return true;
 }
 

@@ -46,8 +46,9 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2358100
 bool AdjustUnitHeal::Apply(GameEffects::UnitReference object) {
     if (object->GetDamage() > 0) {
-        const int damage = object->GetDamage() - m_Amount;
-        object->SetDamage(damage < 0 ? 0 : damage);
+        int damage = object->GetDamage() - m_Amount;
+        if (damage < 0) damage = 0;
+        object->SetDamage(damage);
     }
     return false;
 }

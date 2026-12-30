@@ -51,7 +51,6 @@ void PlayerAtWarWithEmergencyPlayer::OnPlayerTurnStart(const GameEffects::Player
 // Linux XP2 RVA 0x23b7a30
 RequirementState PlayerAtWarWithEmergencyPlayer::Test() {
     auto& emergencyManager = GameCore::Emergency::Manager::Edit();
-    RequirementState state = RequirementState::NotMet;
     ModifierObjectReferenceList list;
     const auto* emergencyInterface = GetContext()->QueryInterface<IEmergencyInterface>();
     const auto* opponentPlayerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
@@ -62,14 +61,12 @@ RequirementState PlayerAtWarWithEmergencyPlayer::Test() {
         if (pInstance && playerOpponent) {
             for (const auto* playerID = pInstance->GetMemberPlayers();
                  playerID != pInstance->GetMemberPlayersEnd(); ++playerID) {
-                if (playerOpponent->GetDiplomacy().IsAtWarWith(*playerID)) {
-                    state = RequirementState::Met;
-                    break;
-                }
+                if (playerOpponent->GetDiplomacy().IsAtWarWith(*playerID))
+                    return RequirementState::Met;
             }
         }
     }
-    return state;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

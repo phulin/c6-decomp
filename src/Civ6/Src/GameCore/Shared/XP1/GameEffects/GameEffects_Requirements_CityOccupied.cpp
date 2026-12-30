@@ -92,8 +92,8 @@ void CityOccupied::OnCityOccupied(GameCore::PlayerTypes oldOwner,
         player->GetDiplomacy();
         const auto subjectId = subject->GetPlayerId();
         const auto cityOwner = city->GetOwner();
-        if ((subjectId == oldOwner || subjectId == cityOwner) &&
-            (!m_onlyOwnersCity || player->GetID() == oldOwner)) {
+        if ((subjectId == cityOwner || subjectId == oldOwner) &&
+            (!m_onlyOwnersCity || oldOwner == player->GetID())) {
             Invalidate();
         }
     }

@@ -48,7 +48,11 @@ void PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 // Linux XP2 RVA 0x23c6620
 void PlotDistrictTagMatches::OnDistrictUpdated(const GameEffects::DistrictReference & district) {
     const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
-    if (view && view->GetPlotLocation() == district->GetLocation()) Invalidate();
+    if (view) {
+        const auto plotLocation = view->GetPlotLocation();
+        const auto& districtLocation = district->GetLocation();
+        if (plotLocation == districtLocation) Invalidate();
+    }
 }
 
 // Linux XP2 RVA 0x23c6130

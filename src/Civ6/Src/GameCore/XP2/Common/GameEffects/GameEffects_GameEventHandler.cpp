@@ -750,7 +750,8 @@ void GameEventHandler::OnBuildingConstructed_AttachGameEffects(const GameCore::C
     if (!city || building == GameCore::BuildingTypes(-1)) return;
     const auto& buildings = city->GetBuildings();
     const auto& districts = city->GetDistricts();
-    const auto* district = districts.GetDistrictAt(buildings.GetBuildingLocation(building));
+    const auto location = buildings.GetBuildingLocation(building);
+    const auto* district = districts.GetDistrictAt(location);
     const auto* definition = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
     if (!definition) return;
 
@@ -776,7 +777,8 @@ void GameEventHandler::OnBuildingDestroyed_DetachGameEffects(const GameCore::Cit
     if (!city || building == GameCore::BuildingTypes(-1)) return;
     const auto& buildings = city->GetBuildings();
     const auto& districts = city->GetDistricts();
-    const auto* district = districts.GetDistrictAt(buildings.GetBuildingLocation(building));
+    const auto location = buildings.GetBuildingLocation(building);
+    const auto* district = districts.GetDistrictAt(location);
 
     auto object = MakeObject(district, building);
     auto& system = m_GameEffects.GetModifierSystem();

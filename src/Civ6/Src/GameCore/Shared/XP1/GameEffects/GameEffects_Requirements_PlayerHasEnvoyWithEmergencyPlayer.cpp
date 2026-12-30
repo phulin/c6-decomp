@@ -55,7 +55,8 @@ RequirementState PlayerHasEnvoyWithEmergencyPlayer::Test() {
     const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
     if (!context || !subject) return RequirementState::NotMet;
-    const auto* emergency = emergencies.EditEmergency(context->GetEmergency());
+    const auto emergencyReference = context->GetEmergency();
+    const auto* emergency = emergencies.EditEmergency(emergencyReference);
     if (!emergency) return RequirementState::NotMet;
     for (auto it = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
          it != emergency->GetDataEnd(); ++it) {

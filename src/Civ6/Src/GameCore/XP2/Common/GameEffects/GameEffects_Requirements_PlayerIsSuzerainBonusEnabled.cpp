@@ -53,11 +53,9 @@ RequirementState PlayerIsSuzerainBonusEnabled::Test() {
 void PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged(
     const GameEffects::PlayerReference& affectedMinorPlayer, bool) {
     const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
-    if (view && affectedMinorPlayer) {
+    if (affectedMinorPlayer && view) {
         const auto affectedMinorPlayerId = affectedMinorPlayer->GetID();
-        if (affectedMinorPlayerId == view->GetPlayerId()) {
-            Invalidate();
-        }
+        if (affectedMinorPlayerId == view->GetPlayerId()) Invalidate();
     }
 }
 
