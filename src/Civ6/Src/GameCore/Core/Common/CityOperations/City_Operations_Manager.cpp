@@ -250,9 +250,11 @@ bool Manager::MakeRequest(Types::TypeHash hOperation, const ::Data::TypedVariant
 bool Manager::MakeParameters(Operation * pkOperation) const {
     if (pkOperation->eOperation != CityOperationTypes::NO_CITY_OPERATION) {
         const auto *handler = GetHandler(pkOperation->eOperation);
-        if (!handler) return false;
-        pkOperation->pkParameters = handler->MakeParameters();
-        return true;
+        if (handler) {
+            pkOperation->pkParameters = handler->MakeParameters();
+            return true;
+        }
+        return false;
     }
     return false;
 }
