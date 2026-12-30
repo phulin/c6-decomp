@@ -26,6 +26,8 @@ namespace Platform {
 int GetMemBlockType();
 unsigned int strhash(const char* text, std::size_t length, bool ignoreCase);
 unsigned int memhash(const void* data, std::size_t bytes);
+void memclear_local(void* dest, std::size_t bytes);
+void* memcpy(void* dest, const void* source, std::size_t bytes);
 void* memset(void* dest, int value, std::size_t bytes);
 void* Malloc(std::size_t bytes, const char* file, int line, int pool, int tag);
 void Free(void* data);

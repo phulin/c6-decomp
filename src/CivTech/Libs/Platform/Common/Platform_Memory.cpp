@@ -25,7 +25,124 @@ void* Platform::memset(void* dest, int value, std::size_t bytes) {
 }
 
 #ifdef _MSC_VER
+#include <emmintrin.h>
+
 namespace Platform {
+
+// XP2 0x990940. Each switch falls through to cover exactly the requested
+// range. The middle loop clears four cache lines per iteration.
+void memclear_local(void* dest, std::size_t bytes) {
+    auto* p = static_cast<unsigned char*>(dest);
+    auto* end = p + bytes;
+    switch (bytes) {
+    case 16: end[-16] = 0;
+    case 15: end[-15] = 0;
+    case 14: end[-14] = 0;
+    case 13: end[-13] = 0;
+    case 12: end[-12] = 0;
+    case 11: end[-11] = 0;
+    case 10: end[-10] = 0;
+    case 9: end[-9] = 0;
+    case 8: end[-8] = 0;
+    case 7: end[-7] = 0;
+    case 6: end[-6] = 0;
+    case 5: end[-5] = 0;
+    case 4: end[-4] = 0;
+    case 3: end[-3] = 0;
+    case 2: end[-2] = 0;
+    case 1: end[-1] = 0;
+    case 0: return;
+    }
+
+    // Consume one full vector when the starting address is already aligned.
+    const __m128i zero = _mm_setzero_si128();
+    const int head = 16 - (reinterpret_cast<std::uintptr_t>(p) & 15);
+    p += head;
+    switch (head) {
+    case 16: _mm_store_si128(reinterpret_cast<__m128i*>(p - 16), zero); break;
+    case 15: p[-15] = 0;
+    case 14: p[-14] = 0;
+    case 13: p[-13] = 0;
+    case 12: p[-12] = 0;
+    case 11: p[-11] = 0;
+    case 10: p[-10] = 0;
+    case 9: p[-9] = 0;
+    case 8: p[-8] = 0;
+    case 7: p[-7] = 0;
+    case 6: p[-6] = 0;
+    case 5: p[-5] = 0;
+    case 4: p[-4] = 0;
+    case 3: p[-3] = 0;
+    case 2: p[-2] = 0;
+    case 1: p[-1] = 0;
+    }
+    bytes -= head;
+
+    auto* out = reinterpret_cast<__m128i*>(p);
+    int blocks = static_cast<int>(bytes >> 4);
+    while (blocks >= 16) {
+        const auto line = (reinterpret_cast<std::uintptr_t>(out) + 63) & ~std::uintptr_t(63);
+        auto* chunk = out;
+        out += 16;
+        _mm_prefetch(reinterpret_cast<const char*>(line + 64), _MM_HINT_T0);
+        _mm_prefetch(reinterpret_cast<const char*>(line + 128), _MM_HINT_T0);
+        _mm_prefetch(reinterpret_cast<const char*>(line + 192), _MM_HINT_T0);
+        _mm_store_si128(chunk + 0, zero);
+        _mm_store_si128(chunk + 1, zero);
+        _mm_store_si128(chunk + 2, zero);
+        _mm_store_si128(chunk + 3, zero);
+        _mm_store_si128(chunk + 4, zero);
+        _mm_store_si128(chunk + 5, zero);
+        _mm_store_si128(chunk + 6, zero);
+        _mm_store_si128(chunk + 7, zero);
+        _mm_store_si128(chunk + 8, zero);
+        _mm_store_si128(chunk + 9, zero);
+        _mm_store_si128(chunk + 10, zero);
+        _mm_store_si128(chunk + 11, zero);
+        _mm_store_si128(chunk + 12, zero);
+        _mm_store_si128(chunk + 13, zero);
+        _mm_store_si128(chunk + 14, zero);
+        _mm_store_si128(chunk + 15, zero);
+        blocks -= 16;
+    }
+    auto* stop = out + blocks;
+    switch (blocks) {
+    case 15: _mm_store_si128(stop - 15, zero);
+    case 14: _mm_store_si128(stop - 14, zero);
+    case 13: _mm_store_si128(stop - 13, zero);
+    case 12: _mm_store_si128(stop - 12, zero);
+    case 11: _mm_store_si128(stop - 11, zero);
+    case 10: _mm_store_si128(stop - 10, zero);
+    case 9: _mm_store_si128(stop - 9, zero);
+    case 8: _mm_store_si128(stop - 8, zero);
+    case 7: _mm_store_si128(stop - 7, zero);
+    case 6: _mm_store_si128(stop - 6, zero);
+    case 5: _mm_store_si128(stop - 5, zero);
+    case 4: _mm_store_si128(stop - 4, zero);
+    case 3: _mm_store_si128(stop - 3, zero);
+    case 2: _mm_store_si128(stop - 2, zero);
+    case 1: _mm_store_si128(stop - 1, zero);
+    }
+    const int tail = static_cast<int>(bytes & 15);
+    p = reinterpret_cast<unsigned char*>(stop) + tail;
+    switch (tail) {
+    case 15: p[-15] = 0;
+    case 14: p[-14] = 0;
+    case 13: p[-13] = 0;
+    case 12: p[-12] = 0;
+    case 11: p[-11] = 0;
+    case 10: p[-10] = 0;
+    case 9: p[-9] = 0;
+    case 8: p[-8] = 0;
+    case 7: p[-7] = 0;
+    case 6: p[-6] = 0;
+    case 5: p[-5] = 0;
+    case 4: p[-4] = 0;
+    case 3: p[-3] = 0;
+    case 2: p[-2] = 0;
+    case 1: p[-1] = 0;
+    }
+}
 
 int memcmp(const void* a, const void* b, std::size_t bytes) {
     return std::memcmp(a, b, bytes);

@@ -5,19 +5,20 @@
 
 namespace Platform {
 
-void* memcpy(void*, const void*, std::size_t);
-
 // Windows XP2 0x991940..0x9919f6. A null allocator marks borrowed storage.
 MemoryBuffer::MemoryBuffer()
     : m_pBytes(nullptr), m_nOffset(0), m_nCapacity(0), m_pAlloc(nullptr) {}
 
 MemoryBuffer::MemoryBuffer(void* bytes, size_t size)
     : m_pBytes(static_cast<byte*>(bytes)), m_nOffset(0),
-      m_nCapacity(bytes ? size : 0), m_pAlloc(nullptr) {}
+      m_nCapacity(size), m_pAlloc(nullptr) {
+    if (!m_pBytes) m_nCapacity = 0;
+}
 
 MemoryBuffer::MemoryBuffer(Allocator* alloc, size_t size)
     : m_nOffset(0), m_nCapacity(size), m_pAlloc(alloc) {
-    m_pBytes = size ? static_cast<byte*>(alloc->Allocate(size, 16)) : nullptr;
+    if (size) m_pBytes = static_cast<byte*>(alloc->Allocate(size, 16));
+    else m_pBytes = nullptr;
     if (!m_pBytes) m_nCapacity = 0;
 }
 
@@ -34,49 +35,56 @@ void MemoryBuffer::Init(Allocator* alloc, size_t size) {
         m_pBytes = nullptr;
         m_nCapacity = 0;
     }
-    m_pAlloc = alloc;
     m_nOffset = 0;
+    m_pAlloc = alloc;
 }
 
 // XP2 leaves the original allocation intact when a grow fails.
 bool MemoryBuffer::GrowToFit(size_t size) {
     if (size <= m_nCapacity) return true;
-    if (!m_pAlloc || m_nOffset > m_nCapacity) return false;
-    auto* bytes = static_cast<byte*>(m_pAlloc->Allocate(size, 16));
-    if (!bytes) return false;
-    if (m_pBytes) {
-        Platform::memcpy(bytes, m_pBytes, m_nOffset);
-        m_pAlloc->Free(m_pBytes);
+    if (m_pAlloc) {
+        auto* bytes = static_cast<byte*>(m_pAlloc->Allocate(size, 16));
+        if (!bytes) return false;
+        if (m_pBytes) {
+            Platform::memcpy(bytes, m_pBytes, m_nOffset);
+            m_pAlloc->Free(m_pBytes);
+        }
+        m_pBytes = bytes;
+        m_nCapacity = size;
+        return true;
     }
-    m_pBytes = bytes;
-    m_nCapacity = size;
-    return true;
+    return false;
 }
 
 bool MemoryBuffer::GrowToFit(size_t size, size_t alignment) {
     if (!alignment) return GrowToFit(size);
     if (size <= m_nCapacity && reinterpret_cast<uintptr_t>(m_pBytes) % alignment == 0)
         return true;
-    if (!m_pAlloc || m_nOffset > m_nCapacity || size < m_nOffset) return false;
-    auto* bytes = static_cast<byte*>(m_pAlloc->Allocate(size, alignment));
-    if (!bytes) return false;
-    if (m_nOffset) Platform::memcpy(bytes, m_pBytes, m_nOffset);
-    m_pAlloc->Free(m_pBytes);
-    m_pBytes = bytes;
-    m_nCapacity = size;
-    return true;
+    if (m_pAlloc) {
+        auto* bytes = static_cast<byte*>(m_pAlloc->Allocate(size, alignment));
+        if (bytes) {
+            Platform::memcpy(bytes, m_pBytes, m_nOffset);
+            m_pAlloc->Free(m_pBytes);
+            m_pBytes = bytes;
+            m_nCapacity = size;
+            return true;
+        } else {
+            return false;
+        }
+    }
+    return false;
 }
 
 void MemoryBuffer::Append(const void* source, size_t size) {
-    if (size && m_nOffset <= m_nCapacity && size <= m_nCapacity - m_nOffset) {
+    if (m_nOffset + size <= m_nCapacity) {
         Platform::memcpy(m_pBytes + m_nOffset, source, size);
         m_nOffset += size;
     }
 }
 
 void MemoryBuffer::AppendZeros(size_t size) {
-    if (size && m_nOffset <= m_nCapacity && size <= m_nCapacity - m_nOffset) {
-        std::memset(m_pBytes + m_nOffset, 0, size);
+    if (m_nOffset + size <= m_nCapacity) {
+        Platform::memclear_local(m_pBytes + m_nOffset, size);
         m_nOffset += size;
     }
 }

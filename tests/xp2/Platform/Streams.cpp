@@ -28,7 +28,20 @@ void received(Platform::MemoryBuffer& buffer) {
 }
 }
 
+static void checkClear() {
+    alignas(16) unsigned char data[576];
+    for (size_t start = 16; start < 32; ++start) {
+        for (size_t size = 0; size <= 528; ++size) {
+            std::memset(data, 0xa5, sizeof(data));
+            Platform::memclear_local(data + start, size);
+            for (size_t i = 0; i < sizeof(data); ++i)
+                assert(data[i] == (i >= start && i < start + size ? 0 : 0xa5));
+        }
+    }
+}
+
 int main() {
+    checkClear();
     TestAllocator alloc;
     {
         Platform::MemoryBuffer bytes(&alloc, 2);
@@ -37,6 +50,15 @@ int main() {
         assert(bytes.GetOffset() == 2);
         assert(bytes.GrowToFit(8));
         bytes.AppendZeros(2);
+        assert(bytes.GetOffset() == 4 && !std::memcmp(bytes.GetBytes(), "ab\0", 4));
+
+        auto* before = bytes.GetBytes();
+        alloc.fail = true;
+        assert(!bytes.GrowToFit(16) && !bytes.GrowToFit(16, 32));
+        assert(bytes.GetBytes() == before && bytes.GetOffset() == 4);
+        alloc.fail = false;
+        assert(bytes.GrowToFit(16, 32));
+        assert(reinterpret_cast<uintptr_t>(bytes.GetBytes()) % 32 == 0);
         assert(bytes.GetOffset() == 4 && !std::memcmp(bytes.GetBytes(), "ab\0", 4));
 
         Serialization::MemoryOStream out(alloc, 1);

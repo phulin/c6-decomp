@@ -29,9 +29,12 @@ public:
     void InitWithOffset(::Platform::Allocator *, size_t);
     void InitAndTakeOwnership(::Platform::Allocator *, void *, size_t, size_t);
     void Release();
+    // The offset must be within the allocation and offset + size must fit in size_t.
     void Append(const void *, size_t);
     void AppendZeros(size_t);
     bool Reallocate(size_t);
+    // Reallocation preserves the first m_nOffset bytes. The requested
+    // allocation must accommodate them even when only changing alignment.
     bool GrowToFit(size_t);
     bool GrowToFit(size_t, size_t);
     void Move(::Platform::MemoryBuffer *);
