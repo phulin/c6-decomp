@@ -352,14 +352,14 @@ int Citizens::GetPlotForcedWorkers(const GameCore::Map::Plot::Instance* pPlot) c
 
 // Linux XP2 RVA 0x286f530
 void Citizens::ForceWorkerToPlot(const GameCore::Map::Plot::Instance* pPlot) {
-    int maxPop = m_pCity->GetPopulation();
     int iIndex = CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot);
+    int maxPop = m_pCity->GetPopulation();
     const GameCore::Map::Plot::Instance* loopPlot;
     for (uint i = 0; i < CityHexspace::GetNumPlots() && maxPop > 0; ++i) {
         loopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (loopPlot) {
-            int forcedWorkersOnOtherPlot = (static_cast<int>(i) == iIndex) ? 0 : GetPlotForcedWorkers(loopPlot);
-            maxPop -= forcedWorkersOnOtherPlot;
+            const int forcedWorkersOnOtherPlot = GetPlotForcedWorkers(loopPlot);
+            maxPop -= static_cast<int>(i) == iIndex ? 0 : forcedWorkersOnOtherPlot;
         }
     }
     const bool hasPopulation = maxPop > 0;

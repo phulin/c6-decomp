@@ -216,7 +216,8 @@ void Cities::Initialize(const GameCore::Player::Cities* pkSource, bool bInitiali
     const auto itEnd = pkSource->End();
     for (auto it = pkSource->Begin(); it != itEnd; ++it) {
         const auto& kCity = *it;
-        m_kCities.AddAt(kCity.GetID())->Initialize(&kCity, bInitializeChildObjects);
+        auto* cachedCity = m_kCities.AddAt(kCity.GetID());
+        cachedCity->Initialize(&kCity, bInitializeChildObjects);
     }
 }
 

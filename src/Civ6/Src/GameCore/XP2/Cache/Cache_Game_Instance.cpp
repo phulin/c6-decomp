@@ -253,7 +253,7 @@ void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry &
 
 // Linux XP2 RVA 0x2763820
 void Instance::Update(const GameCore::Cache::Game::EventStream::GameEntry & kEntry) {
-    m_kValues.m_kConstants.m_eLocalPlayer = kEntry.m_kValues.m_kConstants.m_eLocalPlayer;
+    m_kValues = kEntry.m_kValues;
     m_kProperties = kEntry.m_kProperties;
 }
 

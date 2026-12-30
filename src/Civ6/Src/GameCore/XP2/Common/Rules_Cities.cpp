@@ -454,9 +454,10 @@ GameCore::DistrictTypes Instance::GetCanalDistrict() {
 
 // Linux XP2 RVA 0x2bd6560
 void Instance::MarkAdjacentCitiesNavigable(GameCore::Map::Plot::Instance* pkPlot) {
+    auto* editMap = GameCore::Context::Globals::EditMap();
     for (int dir = 0; dir < 6; ++dir) {
         const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-        auto* neighbor = GameCore::Context::Globals::EditMap()->EditAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(dir));
+        auto* neighbor = editMap->EditAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(dir));
         if (!neighbor || !neighbor->IsCity()) continue;
         if (!neighbor->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
             neighbor->EditCityAttributes().SetDomainValid(static_cast<GameCore::DomainMask>(1), true);

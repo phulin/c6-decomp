@@ -620,8 +620,9 @@ bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
 bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
     switch (id.GetType()) {
     case GameCore::Player::ComponentID::UNIT: {
-        if (!GameCore::Unit::CManager::EditUnit(id)) return false;
-        IUnit::Push(L, GameCore::Unit::CManager::EditUnit(id));
+        GameCore::Unit::Instance* unit = GameCore::Unit::CManager::EditUnit(id);
+        if (!unit) return false;
+        IUnit::Push(L, unit);
         return true;
     }
     case GameCore::Player::ComponentID::CITY: {
@@ -640,8 +641,9 @@ bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
         IPlayer::PushPlayer(L, id.GetPlayer());
         return true;
     case GameCore::Player::ComponentID::MAP_PLOT: {
-        if (!GameCore::Map::EditInstance().EditPlot(id.GetID())) return false;
-        IMapPlot::Push(L, GameCore::Map::EditInstance().EditPlot(id.GetID()));
+        GameCore::Map::Plot::Instance* plot = GameCore::Map::EditInstance().EditPlot(id.GetID());
+        if (!plot) return false;
+        IMapPlot::Push(L, plot);
         return true;
     }
     default:

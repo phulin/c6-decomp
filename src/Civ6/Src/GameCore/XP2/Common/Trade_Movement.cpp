@@ -459,10 +459,10 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * pkPar
 // Linux XP2 RVA 0x2c10500
 GameCore::City::Instance * Movement::GetNearestPlayerCity(GameCore::PlayerTypes ePlayer,
                                                           GameCore::PlotCoord kLocation, int iMaxDistance) {
-    if (!Player::Manager::Edit().EditValidPlayer(ePlayer))
-        return nullptr;
+    auto* player = Player::Manager::Edit().EditValidPlayer(ePlayer);
+    if (!player) return nullptr;
     const auto & kMap = GameCore::Map::Get();
-    auto & playerCities = Player::Manager::Edit().EditValidPlayer(ePlayer)->EditCities();
+    auto & playerCities = player->EditCities();
     auto city = playerCities.Begin();
     GameCore::City::Instance * pkNearestCity = nullptr;
     if (city != playerCities.End()) {

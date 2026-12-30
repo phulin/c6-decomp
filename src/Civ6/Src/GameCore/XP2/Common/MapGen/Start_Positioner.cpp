@@ -893,7 +893,8 @@ namespace GameCore::Map {
 void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
     GameCore::Player::Manager& kManager = GameCore::Player::Manager::GetInstance();
     if (!kManager.IsValidRange(ePlayer)) return;
-    const GameCore::PlotCoord kLocation = GetInstance().IsPlot(iPlot) ? GetInstance().GetPlotXY(iPlot) : GameCore::PlotCoord();
+    auto& map = GetInstance();
+    const GameCore::PlotCoord kLocation = map.IsPlot(iPlot) ? map.GetPlotXY(iPlot) : GameCore::PlotCoord();
     auto& kConfig = GameCore::Context::Globals::EditContext()->EditConfiguration()
         .EditPlayerConfiguration(static_cast<uint>(ePlayer));
     kConfig.SetStartingPosition(kLocation);
