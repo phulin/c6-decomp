@@ -158,9 +158,8 @@ Results::Results()
 // Linux XP2 RVA 0x28e31d0
 void Results::SetUnit(CombatMemberTypes memberType, Unit::Instance* pkUnit) {
     m_pUnits[memberType] = pkUnit;
-    auto& member = m_kCombatMembers[memberType];
-    member.SetID(pkUnit ? Player::ComponentID(pkUnit->GetComponentID()) : Player::ComponentID());
-    member.SetLocation(pkUnit ? pkUnit->GetLocation() : PlotCoord());
+    m_kCombatMembers[memberType].SetID(pkUnit ? Player::ComponentID(pkUnit->GetComponentID()) : Player::ComponentID());
+    m_kCombatMembers[memberType].SetLocation(pkUnit ? pkUnit->GetLocation() : PlotCoord());
 }
 
 // Linux XP2 RVA 0x28e3280
@@ -169,9 +168,8 @@ District::Instance* Results::GetDistrict(CombatMemberTypes memberType) const { r
 // Linux XP2 RVA 0x28e3910
 void Results::SetDistrict(CombatMemberTypes memberType, District::Instance* pkDistrict) {
     m_pDistricts[memberType] = pkDistrict;
-    auto& member = m_kCombatMembers[memberType];
-    member.SetID(pkDistrict ? Player::ComponentID(pkDistrict->GetComponentID()) : Player::ComponentID());
-    member.SetLocation(pkDistrict ? pkDistrict->GetLocation() : PlotCoord());
+    m_kCombatMembers[memberType].SetID(pkDistrict ? Player::ComponentID(pkDistrict->GetComponentID()) : Player::ComponentID());
+    m_kCombatMembers[memberType].SetLocation(pkDistrict ? pkDistrict->GetLocation() : PlotCoord());
 }
 
 // Linux XP2 RVA 0x28e31b0
