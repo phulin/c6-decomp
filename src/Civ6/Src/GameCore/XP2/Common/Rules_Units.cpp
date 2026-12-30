@@ -290,10 +290,10 @@ void Instance::Uninitialize() {
 static GameCore::UnitTypes GetNextUpgrade(
     const GameCore::Definition::UnitReference& pkUnit,
     const GameCore::Player::Instance* pkPlayer) {
-    auto kUpgrade = pkUnit->GetUpgradeUnitCollection().begin();
+    const auto& upgrades = pkUnit->GetUpgradeUnitCollection();
     GameCore::UnitTypes eUpgrade = static_cast<GameCore::UnitTypes>(-1);
-    for (; kUpgrade != pkUnit->GetUpgradeUnitCollection().end(); ++kUpgrade) {
-        const auto* pkUpgradeUnit = (*kUpgrade)->GetUpgradeUnitReference();
+    for (const auto& upgrade : upgrades) {
+        const auto* pkUpgradeUnit = upgrade->GetUpgradeUnitReference();
         if (!pkUpgradeUnit) continue;
         const GameCore::UnitTypes eUpgradeUnit =
             static_cast<GameCore::UnitTypes>(pkUpgradeUnit->GetCollectionIndex());
@@ -322,7 +322,7 @@ static bool CheckForUnitUpgradeCycle(
     GameCore::UnitTypes eFast = GetNextUpgrade(eSlow, pkPlayer);
     while (eSlow != static_cast<GameCore::UnitTypes>(-1) &&
            eFast != static_cast<GameCore::UnitTypes>(-1)) {
-        if (eFast == eSlow) return true;
+        if (eSlow == eFast) return true;
         eSlow = GetNextUpgrade(eSlow, pkPlayer);
         eFast = GetNextUpgrade(GetNextUpgrade(eFast, pkPlayer), pkPlayer);
     }

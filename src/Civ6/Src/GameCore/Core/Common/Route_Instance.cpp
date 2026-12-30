@@ -292,6 +292,11 @@ bool Route::Manager::WritePortals(Serialization::OStream & saveTo) const {
     return true;
 }
 
+// Linux XP2 RVA 0x2bd0420
+const GameCore::Map::Route::Portal::Instance * Route::Manager::GetPortalAtPlot(int iPlotIndex) const {
+    return m_kMapAreaPortals.GetAt(iPlotIndex);
+}
+
 // Linux XP2 RVA 0x2bd0480
 const GameCore::Map::Route::Portal::Instance * Route::Manager::GetPortalAtPlot(int iX, int iY) const {
     return m_kMapAreaPortals.GetAt(iX, iY);
@@ -579,10 +584,6 @@ GameCore::Map::Route::Manager & Route::Manager::Edit(GameCore::Map::IInstance & 
 
 const GameCore::Map::Route::Manager & Route::Manager::Get(const GameCore::Map::IInstance * pkParent) {
     return *static_cast<const Route::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
-
-const GameCore::Map::Route::Portal::Instance * Route::Manager::GetPortalAtPlot(int iPlotIndex) const {
-    return m_kMapAreaPortals.GetAt(iPlotIndex);
 }
 
 } // namespace GameCore::Map

@@ -51,9 +51,9 @@ static PropertyManagerAccessor ms_kProperyManagerAccessor;
 
 // Linux XP2 RVA 0x2641480
 static bool IsNumber(const char* text, bool* isFloat) {
-    const std::size_t length = String::Length(text);
+    const uint length = String::Length(text);
     bool point = false;
-    for (std::size_t i = 0; i < length; ++i) {
+    for (uint i = 0; i < length; ++i) {
         const char c = text[i];
         if (!point && c == '.') point = true;
         else if (i == 0 && (c == '+' || c == '-')) continue;
