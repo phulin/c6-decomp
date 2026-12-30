@@ -38,7 +38,11 @@ def load():
             r[5:] = ['', '', '0', '0', '']
         if r[6]:
             names[a].add(r[6])
-    return image,tls,mapping,rows,names,state['known'],set(state['layout']),local
+    # prepare-focus stores the corrected bindings and layout in focus.json;
+    # re-running the historical-image check here would make focused builds
+    # depend on the old DLL and map even though this snapshot is current.
+    known, layout = state['known'], set(state['layout'])
+    return image,tls,mapping,rows,names,known,layout,local
 
 
 def lambda_ids(before, after):

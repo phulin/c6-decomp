@@ -285,6 +285,9 @@ def measure(focus=None):
                             local_tables, check_body)
     winbindings.other_references(image, fields, mapping, funcs, literals, names, known, layout, local_tables)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout, verify_layout=True)
+    unchanged = winbindings.unchanged_methods(image, mapping, names, known, layout)
+    known.update(unchanged)
+    layout.difference_update(unchanged)
     winbindings.mutual_calls(image, tls, mapping, funcs, literals, names, known, layout, check_body)
     # The destructor may depend on an allocator or a folded method
     # that was unresolved when we first visited the initializer.

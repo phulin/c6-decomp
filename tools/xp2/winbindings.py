@@ -106,6 +106,66 @@ def additional(folder, digest, funcs, tables):
     return result
 
 
+def unchanged_methods(image, mapping, names, known, layout):
+    """Correct a displaced layout estimate without consulting callers.
+
+    Require the same two independently located neighbours in the map and
+    current DLL, a unique unchanged body in both DLLs and a second existing
+    nomination at the corrected address. Never promote one result into a
+    witness for another.
+    """
+    import cmp
+
+    competing = {n for a, candidates in names.items() for n in candidates
+                 if n in layout and n in known and known[n] != a}
+    if not competing:
+        return {}
+    _, strong, _, old, starts = cmp.locate('old')
+    addresses, _, records = cmp.loadmap()
+    keys = sorted(records)
+    current = sorted(mapping)
+    result = {}
+    for i, key in enumerate(keys[1:-1], 1):
+        if len(records[key]) != 1 or records[key][0][0] not in competing:
+            continue
+        left, right = keys[i-1], keys[i+1]
+        if len(records[left]) != 1 or len(records[right]) != 1:
+            continue
+        (first, owner), (name, middle), (last, end) = (
+            records[k][0] for k in (left, key, right))
+        if owner != middle or owner != end or first in layout or last in layout:
+            continue
+        if any(len(addresses[n]) != 1 for n in (first, name, last)):
+            continue
+        a, c = known.get(first), known.get(last)
+        if a is None or c is None or c-a != right-left:
+            continue
+        b = a + (key-left)
+        j = bisect_left(current, a)
+        if current[j:j+3] != [a,b,c] or any(mapping[k][2] for k in (a,b,c)):
+            continue
+        if name not in names.get(b, ()) or known[name] == b:
+            continue
+        p = strong.get(left)
+        if p is None:
+            continue
+        q, r = p + (key-left), p + (right-left)
+        j = bisect_left(starts, p)
+        if (strong.get(key) != q or strong.get(right) != r
+                or starts[j:j+3] != [p,q,r]):
+            continue
+        # Check the whole interval including padding. Require a unique
+        # occurrence of the unpadded body even at non-entry offsets.
+        code = image[b:c].rstrip(b'\xcc')
+        if len(code) < 16 or old[q:r] != image[b:c]:
+            continue
+        if any(buf.find(code) != pos or buf.find(code, pos+1) != -1
+               for buf, pos in ((old,q), (image,b))):
+            continue
+        result[name] = b
+    return result
+
+
 def direction_tables(image):
     """Identify the two six-element coordinate tables used by the map.
 

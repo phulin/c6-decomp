@@ -13,6 +13,38 @@ def call(target, start):
 
 
 class CoverageTests(unittest.TestCase):
+    def test_layout_correction_needs_a_unique_body_between_independent_neighbours(self):
+        # An extra function before the group displaced the layout estimate
+        # by one entry. The two releases still share the middle function.
+        code = bytes(range(24))
+        old = bytes(16) + code + bytes(8)
+        image = bytes(32) + code + bytes(8)
+        mapping = {a:('', '', '', 8) for a in (0, 24, 32, 56)}
+        mapping[32] = ('middle', 'manual review', '', 24)
+        records = {a:[(n, 'x.obj')] for a, n in zip((8, 16, 40), 'abc')}
+        addresses = {n:{a} for a, n in zip((8, 16, 40), 'abc')}
+        strong = {8:8, 16:16, 40:40}
+        known = {'a':24, 'b':24, 'c':56}
+
+        def resolve(current=image, previous=old, starts=(8,16,40), layout=('b',)):
+            with patch('cmp.locate', return_value=([],strong,{},previous,list(starts))), \
+                    patch('cmp.loadmap', return_value=(addresses,{},records)):
+                return wb.unchanged_methods(current, mapping, {32:{'b'}}, known, set(layout))
+
+        self.assertEqual(resolve(), {'b':32})
+        self.assertEqual(known['b'], 24)
+        self.assertFalse(resolve(layout=()))
+        self.assertFalse(resolve(layout=('a','b')))
+        self.assertFalse(resolve(current=image + code))
+        self.assertFalse(resolve(previous=old + code))
+        self.assertFalse(resolve(previous=old[:20] + b'X' + old[21:]))
+        self.assertFalse(resolve(starts=(8,16,32,40)))
+        mapping[48] = ('', '', 'UI', 8)
+        self.assertFalse(resolve())
+        del mapping[48]
+        records[16].append(('alias','x.obj'))
+        self.assertFalse(resolve())
+
     def test_direction_tables_need_both_the_offsets_and_their_use(self):
         image = bytearray(0xb616a0)
         struct.pack_into('<12i', image, 0xb61670, 0, 1, 1, 0, -1, -1, 1, 0, -1, -1, 0, 1)
