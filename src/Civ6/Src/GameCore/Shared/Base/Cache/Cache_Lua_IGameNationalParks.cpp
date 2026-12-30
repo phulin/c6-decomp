@@ -59,7 +59,8 @@ int32 IGameNationalParks::lGetNationalParkName(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     GameCore::PlotCoord plotCoord;
     if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
-        lua_pushstring(L, instance->GetNationalParkName(plotCoord).toUTF8());
+        auto name = instance->GetNationalParkName(plotCoord);
+        lua_pushstring(L, name.toUTF8());
         return 1;
     }
     lua_pushstring(L, "");

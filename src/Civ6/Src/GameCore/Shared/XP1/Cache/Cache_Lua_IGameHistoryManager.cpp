@@ -48,7 +48,8 @@ void IGameHistoryManager::PushMethods(lua_State* L, int t) {
 // Linux XP2 RVA 0x27901f0
 int32 IGameHistoryManager::lGetMomentData(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    ExposeMomentData(L, instance->GetMoment(lua_tointeger(L, 2))).Push();
+    auto data = ExposeMomentData(L, instance->GetMoment(lua_tointeger(L, 2)));
+    data.Push();
     return 1;
 }
 

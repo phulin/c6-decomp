@@ -140,7 +140,8 @@ int32 IMapTerritory::lSetName(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     const auto value = lua_tostring(L, 1);
     if (value) {
-        instance->SetName(Localization::String(value));
+        const Localization::String name(value);
+        instance->SetName(name);
         return 0;
     }
     return 0;

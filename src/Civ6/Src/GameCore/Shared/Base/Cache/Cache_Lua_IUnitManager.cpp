@@ -147,7 +147,9 @@ int32 IUnitManager::lGetOperationConfirmationText(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
     auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 2, true);
     if (instance) {
-        lua_pushstring(L, GameCore::Cache::Unit::Manager::GetOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(value), instance).toUTF8());
+        auto text = GameCore::Cache::Unit::Manager::GetOperationConfirmationText(
+            static_cast<GameCore::UnitOperationTypes>(value), instance);
+        lua_pushstring(L, text.toUTF8());
         return 1;
     }
     return 0;
