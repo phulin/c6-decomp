@@ -225,3 +225,22 @@ itself does not establish the declared type of a variable.
   order or caching and test each separately. Clang and MSVC can make different
   choices about whether a repeated read is redundant. Reserve platform
   conditionals for demonstrated differences in game behavior between patches.
+
+
+### Check bool-return tail calls before matching a wrapper
+
+A direct `return otherBoolCall(...);` can be emitted as a tail jump, while a
+VS2015 target may call the function, canonicalize the result in `AL`, then run
+its epilogue. A useful target cue is `test al, al; setne al` before the
+stack cleanup and `ret`, where the rebuild ends in `jmp`. This is a compiler
+shape difference; do not infer a behavior change from it.
+
+For a call whose declared result is `bool`, both
+`return call(...) ? true : false;` and `return !!call(...);` produced the
+caller-side bool normalization in tested cases. Prefer the conditional form
+when it reads more clearly. A `static_cast<bool>` did not produce the same
+shape in one checked case, so verify the emitted code. Try this only when the
+call already returns `bool` and the target shows the normalization pattern;
+other return types, proxy conversions, or targets that tail-call may need a
+different explanation. Check the whole function and Linux status after the
+edit.
