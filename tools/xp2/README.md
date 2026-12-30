@@ -58,6 +58,15 @@ has moved since it was built. Require an explicit result on both platforms;
 empty filtered output, stale objects and absent or ambiguous lookups are not
 passes.
 
+Solve both targets backwards for one shared C++ source. Before editing, write
+down what Clang 6 needs to emit the Linux target and what MSVC needs to emit the
+Windows target, then choose a source form in their intersection and predict
+both results. Explain why any existing match should remain stable. For
+example, in climate notification bounds, spelling the signed check as
+`iCurrentLocation <= -1` instead of `< 0` gives MSVC the DLL predicate while
+Clang 6 canonicalizes both forms to the same Linux code. If both platforms
+miss, use their two target differences to predict one shared change.
+
 For compiler-specific investigation, see the [VS2015 matching](../../.agents/skills/msvc2015-match/SKILL.md), [Clang 6 instruction-selection](../../.agents/skills/clang6-isel/SKILL.md), and [Clang 6 register-allocation](../../.agents/skills/clang6-regalloc/SKILL.md) notes.
 
 To capture Clang stages for a source trial, run from `target/xp2` and use
