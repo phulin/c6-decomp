@@ -166,7 +166,11 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
 
     GameCore::PlayerTypes player;
     stream >> player;
+#ifdef _WIN32
+    value.m_player = GameCore::Player::Manager::GetInstance().EditValidPlayer(player);
+#else
     value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+#endif
     value.m_tribeName = static_cast<GameCore::BarbarianNameTypes>(
         ReadHashToIndex(stream, GameCore::Definitions::GetBarbarianTribeNameDefinitions()));
     stream >> value.m_tribeIndex;
