@@ -22,8 +22,6 @@ void CRC::InitTable(unsigned int polynomial) {
         m_magic = (m_magic >> 8) ^ m_table[m_magic & 255];
 }
 
-// Linux Civ6 VA 0x39508c8
-
 // Linux Civ6 VA 0x39508ee
 unsigned int CRC::CalcString(const char* text, unsigned int seed) const {
     while (*text)
@@ -31,17 +29,23 @@ unsigned int CRC::CalcString(const char* text, unsigned int seed) const {
     return seed;
 }
 
-} // namespace Crypto
-
-#include <cstdint>
-
-namespace Crypto {
-
 // Linux Civ6 VA 0x39508ca
 unsigned int CRC::Calc(const void* data, int length, unsigned int crc) const {
     const unsigned char* bytes = static_cast<const unsigned char*>(data);
     while (length-- != 0) crc = (crc >> 8) ^ m_table[(crc ^ *bytes++) & 0xff];
     return crc;
+}
+
+// Linux Civ6 VA 0x3950968
+unsigned int CRC::CalcString(const unsigned short* text, unsigned int seed) const {
+    while (*text) seed = Calc(text++, sizeof(*text), seed);
+    return seed;
+}
+
+// Linux Civ6 VA 0x39509a4
+unsigned int CRC::CalcString(const uint32_t* text, unsigned int seed) const {
+    while (*text) seed = Calc(text++, sizeof(*text), seed);
+    return seed;
 }
 
 } // namespace Crypto

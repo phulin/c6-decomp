@@ -79,6 +79,35 @@ void* Platform::Malloc(std::size_t bytes, const char*, int, int, int) {
 
 void Platform::Free(void* data) { std::free(data); }
 
+namespace Platform {
+
+// Temporary strings use the ordinary temporary heap, independent of alignment.
+// Linux Civ6 VA 0x3c429c8
+void* MallocTemp(std::size_t bytes, const char* file, int line, int pool, int tag) {
+    return Malloc(bytes, file, line, pool, tag);
+}
+
+// Linux Civ6 VA 0x3c42c28
+void FreeTemp(void* data) { std::free(data); }
+
+// Linux XP2 RVA 0x2d47d90
+template<int Pool, int Tag>
+void* StaticTempAllocator<Pool, Tag>::StaticAlloc(std::size_t bytes, std::size_t) {
+    return MallocTemp(bytes,
+        C6_SOURCE_FILE(R"(CivTech\Libs\Platform\Common\Platform_Allocators.h)", "CivTech/Libs/Platform/Common/Platform_Allocators.h"), 194, Pool, Tag);
+}
+
+// Linux XP2 RVA 0x2d47c10
+template<int Pool, int Tag>
+void StaticTempAllocator<Pool, Tag>::StaticFree(void* data) {
+    FreeTemp(data);
+}
+
+template void* StaticTempAllocator<5, 0>::StaticAlloc(std::size_t, std::size_t);
+template void StaticTempAllocator<5, 0>::StaticFree(void*);
+
+} // namespace Platform
+
 void* Platform::MallocAligned(std::size_t bytes, std::size_t alignment, const char*, int, int, int) {
     void* data;
     alignment = std::max(alignment, sizeof(void*));

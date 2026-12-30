@@ -197,7 +197,9 @@ uint MakeHash(const char16 * pszString) {
 }
 
 uint MakeHash(const wchar_t * pszString) {
-    return GetLazyHasher().CalcString(reinterpret_cast<const uint32_t *>(pszString), UINT32_MAX);
+    // The host hashes the bytes of each native wide character.
+    using CodeUnit = std::conditional_t<sizeof(wchar_t) == 2, unsigned short, uint32_t>;
+    return GetLazyHasher().CalcString(reinterpret_cast<const CodeUnit*>(pszString), UINT32_MAX);
 }
 
 const Data::TypedVariant * FindVariant(const Data::TypedVariantKeyedContainer & kParameters,

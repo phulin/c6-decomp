@@ -231,6 +231,7 @@ template const ByteString& ByteString::operator+=<Heap>(const ByteString&);
 template void ByteString::Reserve(size_t);
 template void ByteString::Format(const char*, ...);
 template void ByteString::Replace(const char*, const char*);
+template const bool ByteString::operator!=(const ByteString&) const;
 template const bool ByteString::operator!=(const char*) const;
 template const bool Utf8String::operator!=(const Utf8String&) const;
 template const bool Utf8String::operator!=(const char*) const;

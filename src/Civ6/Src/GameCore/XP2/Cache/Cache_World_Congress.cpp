@@ -95,6 +95,13 @@
 
 namespace Localization { String Lookup(const char* key); }
 
+// The string overload is specialized in World_Congress.cpp.
+namespace GameCore::Congress {
+template<>
+void Manager::GetPossibleResolutionTargets<::String::Basic>(
+    PlayerTypes, ResolutionTypes, ::Types::Vector<::String::Basic, ::Types::LinearAlloc::Default<1, 0>>&) const;
+}
+
 namespace GameCore::Cache::Congress {
 
 uint Manager::ms_uiComponentIndex = ~0u;

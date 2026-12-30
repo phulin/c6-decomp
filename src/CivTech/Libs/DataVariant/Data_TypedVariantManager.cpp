@@ -172,8 +172,23 @@ void TypedVariantManager::DestroyVariant(TypedVariant& variant) { variant.Destro
 // Linux Civ6 VA 0x395ec10
 TypedVariantManager& TypedVariantManager::GetDefault() { return ms_DefaultTypedManager; }
 
+TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& value, const int* data, unsigned count) {
+    return CreateVariant(value, VariantValueType::dvt_Int32, data, sizeof(*data), count,
+                         static_cast<unsigned>(Flags::OwnsMemory));
+}
+
 TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& value, const unsigned* data, unsigned count) {
     return CreateVariant(value, VariantValueType::dvt_UInt32, data, sizeof(*data), count,
+                         static_cast<unsigned>(Flags::OwnsMemory));
+}
+
+TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& value, const std::int64_t* data, unsigned count) {
+    return CreateVariant(value, VariantValueType::dvt_Int64, data, sizeof(*data), count,
+                         static_cast<unsigned>(Flags::OwnsMemory));
+}
+
+TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& value, const std::uint64_t* data, unsigned count) {
+    return CreateVariant(value, VariantValueType::dvt_UInt64, data, sizeof(*data), count,
                          static_cast<unsigned>(Flags::OwnsMemory));
 }
 
