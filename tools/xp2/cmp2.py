@@ -17,7 +17,7 @@ JSON_PREFIXES = tuple(JSON_TABLES)
 
 
 def lits(f):
-    # contents of string and floating-point literals in an object
+    """Read literal bytes from this object, including file-local constants."""
     with open(f,'rb') as stream:
         d=stream.read()
     big=d[:4]==b'\0\0\xff\xff'
@@ -30,7 +30,14 @@ def lits(f):
         if e[:4]==b'\0\0\0\0':
             o=st+struct.unpack_from('<I',e,4)[0]
             standard=d.startswith((b'??_C',b'__real@'),o)
-            if standard or d.startswith(JSON_PREFIXES,o) or d.startswith((b'?table@?$lookup@',b'?id@?1',b'?CurrentVersion',b'?RecycledIDContainerVersion_Current@@'),o):
+            # MSVC encodes file-local const int and const unsigned with
+            # storage class STATIC and a 3HB or 3IB suffix. Their source
+            # names are arbitrary and can repeat across objects.
+            integer = False
+            if e[ss-2] == 3 and d.startswith(b'?', o):
+                end = d.index(b'\0', o)
+                integer = d[o:end].endswith((b'@@3HB', b'@@3IB'))
+            if standard or integer or d.startswith(JSON_PREFIXES,o) or d.startswith((b'?table@?$lookup@',b'?id@?1'),o):
                 v=struct.unpack_from('<I',e,8)[0];sc=struct.unpack_from('<i' if big else '<h',e,12)[0]
                 if sc>0:
                     h=sh+40*(sc-1);z=struct.unpack_from('<IIIIIIHHI',d,h+8)
@@ -38,10 +45,9 @@ def lits(f):
                     if standard:
                         out[n]=d[z[3]+v:z[3]+z[2]]
                     elif d[h:h+6]==b'.rdata':
-                        # CurrentVersion is a const int, even when MSVC packs
-                        # other constants and pointers in the same section.
-                        if (n.startswith(('?CurrentVersion','?RecycledIDContainerVersion_Current@@'))
-                                and n.endswith(('@@3HB','@@3IB')) and v+4<=z[2] and z[6]!=0xffff):
+                        # A single section can mix constants with pointers.
+                        if (integer and z[8] & 0xc0000000 == 0x40000000
+                                and z[3] and v+4<=z[2] and z[6]!=0xffff):
                             for k in range(z[6]):
                                 off,_,kind=struct.unpack_from('<IIH',d,z[4]+10*k)
                                 if off<v+4 and off+cmp.RS.get(kind,8)>v:

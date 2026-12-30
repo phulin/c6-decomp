@@ -387,21 +387,55 @@ class CoverageTests(unittest.TestCase):
         import cmp2
         from tempfile import TemporaryDirectory
 
-        name = b'?CurrentVersion_City_Instance@Serialization@@3HB'
         data = bytearray(200)
         struct.pack_into('<HHIIIHH',data,0,0x8664,1,0,96,1,0,0)
-        struct.pack_into('<8sIIIIIIHHI',data,20,b'.rdata',0,0,16,60,76,0,1,0,0)
+        struct.pack_into('<8sIIIIIIHHI',data,20,b'.rdata',0,0,16,60,76,0,1,0,0x40000040)
         struct.pack_into('<I',data,64,51)
         struct.pack_into('<IIH',data,76,8,0,1)
-        struct.pack_into('<IIIhHBB',data,96,0,4,4,1,0,2,0)
-        data[118:118+len(name)] = name
+        struct.pack_into('<IIIhHBB',data,96,0,4,4,1,0,3,0)
         with TemporaryDirectory() as folder:
             path = Path(folder)/'test.obj'
-            path.write_bytes(data)
-            self.assertEqual(cmp2.lits(path),{name.decode():struct.pack('<I',51)})
-            struct.pack_into('<I',data,76,3)
-            path.write_bytes(data)
-            self.assertEqual(cmp2.lits(path),{})
+
+            def extract(name, contents=data):
+                path.write_bytes(contents[:118] + name.encode() + b'\0')
+                return cmp2.lits(path)
+
+            for name in ('?CurrentVersion@Serialization@@3HB',
+                         '?UnitContainer_CurrentVersion@Serialization@@3HB',
+                         '?RouteManager_CurrentVersion@Route@Map@GameCore@@3IB'):
+                self.assertEqual(extract(name), {name:struct.pack('<I',51)})
+            self.assertEqual(extract('?CurrentVersion@@3IA'), {})
+            for reason, offset, value in (
+                    ('overlapping relocation', 76, 3),
+                    ('past section end', 104, 13),
+                    ('external symbol', 112, 2),
+                    ('writable section', 59, 0xc0)):
+                with self.subTest(reason=reason):
+                    changed = data.copy()
+                    changed[offset] = value
+                    self.assertEqual(extract('?CurrentVersion@@3HB', changed), {})
+
+    def test_replay_uses_the_defining_objects_integer_and_requires_a_unique_address(self):
+        from winreplay import Inputs
+
+        target = '?InstanceCurrentVersion@Serialization@@3HB'
+        code = bytes.fromhex('48 8d 15 00 00 00 00 c3')
+        refs = ((3, 4, target, 0, False),)
+        version = struct.pack('<I', 10)
+        inputs = Inputs.__new__(Inputs)
+        inputs.direct = inputs.fixed = {}
+        inputs.tls = None
+        inputs.rdata = (16, 24)
+        inputs.literals = {'a': {target: version}, 'b': {target: struct.pack('<I', 3)}}
+        inputs.funcs = {obj: {(code, refs): obj} for obj in inputs.literals}
+        inputs.index = Mock()
+        inputs.index.locations.return_value = (0,)
+        for other, expected in ((bytes(4), {'a'}), (version, set())):
+            inputs.image = bytes.fromhex('48 8d 15 09 00 00 00 c3') + bytes(8) + version + other
+            inputs.values = {}
+            inputs.replayed = {}
+            inputs.replay()
+            self.assertEqual(set(inputs.replayed), expected)
 
     def test_control_table_needs_unique_four_slot_fit(self):
         image = bytearray(256)

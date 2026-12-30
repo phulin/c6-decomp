@@ -96,9 +96,8 @@ class Inputs:
             (code, relocs), obj = next(iter(defs.items()))
             if not relocs and len(code) < 3:
                 continue
-            if any(not same and t not in self.fixed and not t.startswith(
-                    ('??_C', '__real@', '__xmm@', '?id@?1', '?CurrentVersion'))
-                   for _,_,t,_,same in relocs):
+            if any(not same and t not in self.fixed and t not in self.literals[obj]
+                   and not t.startswith('__xmm@') for _,_,t,_,same in relocs):
                 continue
             places = self.index.locations(code, relocs)
             if not places or (not relocs and len(places) > 1):
