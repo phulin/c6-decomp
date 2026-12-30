@@ -69,6 +69,9 @@ District::District(const GameCore::District::Instance* district, GameEffects::Di
     m_SubValue = district ? subValue : 0;
 }
 
+// Linux XP2 RVA 0x23e9f80
+District::~District() {}
+
 // Linux XP2 RVA 0x23e9fc0
 GameEffects::ModifierObjectReference District::GetPrimaryObject() {
     return GameEffects::MakeObject(District::GetDistrict());

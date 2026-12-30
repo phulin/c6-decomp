@@ -69,7 +69,7 @@ struct ArgumentDefinition {
     GameEffects::ArgumentString Extra;
     GameEffects::ArgumentString SecondExtra;
     // XP2 declaration 0x2325d50
-    ArgumentDefinition() = default;
+    ArgumentDefinition();
     // XP2 declaration 0x2325d80
     ArgumentDefinition(GameEffects::ArgumentString name, GameEffects::ArgumentString value);
     // XP2 declaration 0x2325dd0

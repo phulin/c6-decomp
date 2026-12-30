@@ -145,6 +145,9 @@ namespace GameEffects::Objects {
 Game::Game(GameEffects::GameSubType subType, int32_t subValue)
     : m_SubType(subType), m_SubValue(subValue) {}
 
+// Linux XP2 RVA 0x23eb660
+Game::~Game() {}
+
 int32_t Game::GetGameSubValue() const {
     return m_SubValue;
 }

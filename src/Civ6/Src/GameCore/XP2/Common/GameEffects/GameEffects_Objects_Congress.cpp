@@ -131,4 +131,7 @@ namespace GameEffects::Objects {
 
 Congress::Congress() = default;
 
+// Linux XP2 RVA 0x23e9a00
+Congress::~Congress() {}
+
 } // namespace GameEffects::Objects

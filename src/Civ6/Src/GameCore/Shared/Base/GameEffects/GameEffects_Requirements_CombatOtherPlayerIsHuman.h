@@ -11,7 +11,7 @@ namespace GameEffects::Requirements {
 class CombatOtherPlayerIsHuman final : public GameEffects::Requirements::SimpleRequirement {
 public:
     // XP2 declaration 0x2377d40
-    virtual ~CombatOtherPlayerIsHuman() {}
+    virtual ~CombatOtherPlayerIsHuman();
     // XP2 declaration 0x2377d10
     static const char * GetTypeName();
     // XP2 declaration 0x2377d20

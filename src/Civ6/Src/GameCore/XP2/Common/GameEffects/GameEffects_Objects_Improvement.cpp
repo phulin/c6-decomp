@@ -67,6 +67,9 @@ namespace GameEffects::Objects {
 Improvement::Improvement(const GameEffects::ImprovementReference& improvement)
     : m_Improvement(improvement) {}
 
+// Linux XP2 RVA 0x23ec980
+Improvement::~Improvement() {}
+
 // Linux XP2 RVA 0x23ec9c0
 std::string Improvement::GetTypeName() const {
     return "LOC_MODIFIER_OBJECT_IMPROVEMENT";

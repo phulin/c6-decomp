@@ -53,6 +53,9 @@ Emergency::Emergency(const GameEffects::EmergencyReference& emergency) {
     m_Emergency = emergency;
 }
 
+// Linux XP2 RVA 0x23eac60
+Emergency::~Emergency() {}
+
 // Linux XP2 RVA 0x23eaca0
 std::string Emergency::GetTypeName() const {
     return "LOC_MODIFIER_OBJECT_EMERGENCY";

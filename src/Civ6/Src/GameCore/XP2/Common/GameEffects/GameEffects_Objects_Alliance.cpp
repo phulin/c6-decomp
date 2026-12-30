@@ -58,6 +58,9 @@ Alliance::Alliance(const GameEffects::AllianceReference& alliance) {
     }
 }
 
+// Linux XP2 RVA 0x23e7f00
+Alliance::~Alliance() {}
+
 // Linux XP2 RVA 0x23e8480
 GameCore::Game::Instance * Alliance::EditGame() { return GameCore::Context::Globals::EditGame(); }
 

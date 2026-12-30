@@ -96,4 +96,7 @@ CombatResults::CombatResults(const GameCore::Combat::Results * results)
     }
 }
 
+// Linux XP2 RVA 0x2372c40
+CombatResults::~CombatResults() {}
+
 } // namespace GameEffects::Objects

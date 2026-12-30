@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x2372b80
     CombatResults(const GameCore::Combat::Results * results);
     // XP2 declaration 0x2372c40
-    virtual ~CombatResults() {}
+    virtual ~CombatResults();
     // XP2 declaration 0x2372c60
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x2372d00

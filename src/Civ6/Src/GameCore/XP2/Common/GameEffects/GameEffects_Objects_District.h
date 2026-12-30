@@ -29,7 +29,7 @@ public:
     // XP2 declaration 0x23e9e40
     District(const GameCore::District::Instance * district, GameEffects::DistrictSubType subType, int32_t subValue);
     // XP2 declaration 0x23e9f80
-    virtual ~District() {}
+    virtual ~District();
     // XP2 declaration 0x23e9fa0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23e9fc0

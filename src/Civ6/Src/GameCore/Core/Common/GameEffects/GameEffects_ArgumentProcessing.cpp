@@ -11,6 +11,9 @@
 
 namespace GameEffects {
 
+// Linux XP2 RVA 0x2325d50
+ArgumentDefinition::ArgumentDefinition() = default;
+
 // Linux XP2 RVA 0x2325d80
 ArgumentDefinition::ArgumentDefinition(ArgumentString name, ArgumentString value)
     : Name(std::move(name)), Value(std::move(value)) {}

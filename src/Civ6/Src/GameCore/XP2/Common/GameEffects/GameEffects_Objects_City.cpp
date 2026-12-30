@@ -50,6 +50,9 @@ City::City(const GameCore::City::Instance* city, GameEffects::CitySubType subTyp
     m_SubValue = city ? subValue : 0;
 }
 
+// Linux XP2 RVA 0x23e8ea0
+City::~City() {}
+
 // Linux XP2 RVA 0x23e8ee0
 GameEffects::ModifierObjectReference City::GetPrimaryObject() {
     return GameEffects::MakeObject(City::GetCity());

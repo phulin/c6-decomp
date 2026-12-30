@@ -17,6 +17,9 @@ const char * CombatOtherPlayerIsHuman::GetTypeName() { return "REQUIREMENT_COMBA
 // Linux XP2 RVA 0x2377d20
 void CombatOtherPlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2377d40
+CombatOtherPlayerIsHuman::~CombatOtherPlayerIsHuman() {}
+
 // Linux XP2 RVA 0x2377d30
 bool CombatOtherPlayerIsHuman::OnInitialize(const GameEffects::RequirementParameters &) {
     return true;

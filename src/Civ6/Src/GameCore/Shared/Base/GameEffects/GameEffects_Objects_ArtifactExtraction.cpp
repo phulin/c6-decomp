@@ -181,4 +181,7 @@ ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
         100, "Random value for UnitDeath Object");
 }
 
+// Linux XP2 RVA 0x23724a0
+ArtifactExtraction::~ArtifactExtraction() {}
+
 } // namespace GameEffects::Objects

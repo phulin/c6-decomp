@@ -21,7 +21,7 @@ public:
     // XP2 declaration 0x23eb610
     Game(GameEffects::GameSubType subType, int32_t subValue);
     // XP2 declaration 0x23eb660
-    virtual ~Game() {}
+    virtual ~Game();
     // XP2 declaration 0x23eb680
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23eb6a0

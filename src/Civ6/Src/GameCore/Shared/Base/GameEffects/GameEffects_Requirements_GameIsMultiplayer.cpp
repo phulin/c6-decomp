@@ -15,6 +15,9 @@ const char * GameIsMultiplayer::GetTypeName() { return "REQUIREMENT_GAME_IS_MULT
 // Linux XP2 RVA 0x237a330
 void GameIsMultiplayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237a350
+GameIsMultiplayer::~GameIsMultiplayer() {}
+
 // Linux XP2 RVA 0x237a340
 bool GameIsMultiplayer::OnInitialize(const GameEffects::RequirementParameters &) {
     return true;

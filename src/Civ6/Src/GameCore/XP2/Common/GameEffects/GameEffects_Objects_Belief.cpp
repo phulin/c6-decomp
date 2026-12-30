@@ -60,6 +60,9 @@ namespace GameEffects::Objects {
 // Linux XP2 RVA 0x23e8620
 Belief::Belief(const GameEffects::BeliefReference& belief) : m_Belief(belief) {}
 
+// Linux XP2 RVA 0x23e86b0
+Belief::~Belief() {}
+
 // Linux XP2 RVA 0x23e86f0
 std::string Belief::GetTypeName() const {
     return "LOC_MODIFIER_OBJECT_BELIEF";

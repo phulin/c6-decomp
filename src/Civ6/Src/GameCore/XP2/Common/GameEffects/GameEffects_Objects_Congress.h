@@ -17,7 +17,7 @@ public:
     // XP2 declaration 0x23e99c0
     Congress();
     // XP2 declaration 0x23e9a00
-    virtual ~Congress() {}
+    virtual ~Congress();
     // XP2 declaration 0x23e9a20
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23e9ac0

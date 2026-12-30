@@ -175,6 +175,9 @@ Governor::Governor(const GameCore::Governor::Instance * governor,
     m_SubValue = governor ? subValue : 0;
 }
 
+// Linux XP2 RVA 0x23ebc00
+Governor::~Governor() {}
+
 // Linux XP2 RVA 0x23ebc40
 std::string Governor::GetTypeName() const {
     return "LOC_MODIFIER_OBJECT_GOVERNOR";
