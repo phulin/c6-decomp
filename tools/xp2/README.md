@@ -71,6 +71,14 @@ move and call methods. It looks up the 2020 type name in the 2024 DLL before
 reading the getter. Some consecutive tables have their type names in
 reverse order. Between two known tables the comparison can predict further
 names if every intervening table and descriptor is present and unclaimed.
+
+MSVC also sorts adjacent lambda type getters by their generated names.
+The comparison partitions the descriptors between fully identified groups.
+It uses a partition only if every slot is needed or the independently
+identified callback tables leave exactly enough slots for those descriptors.
+A conflict with a 2020 prediction requires at least two agreeing names on
+each side within the same group. This prediction uses no getter instructions.
+
 Each name must be unique and the five other methods must match, including
 their references. The comparison then applies the
 compiled relocation and checks every byte of the getter. This counts the

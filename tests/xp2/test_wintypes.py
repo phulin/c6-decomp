@@ -43,6 +43,38 @@ class ClosureTests(unittest.TestCase):
         anchors.update({p: ((), 'right', 192) for p in (96, 336)})
         self.assertFalse(wintypes.bracketed(slots, {'shared': 256}, anchors))
 
+    def test_getter_names_sorted_within_each_group_only(self):
+        slots = {p: (0, 0, 0, a) for p, a in enumerate((16, 32, 80, 96))}
+        types = {'z': 64, 'd': 128, 'c': 192, 'a': 256}
+        expected = {p:(slots[p], tag, types[tag]) for p, tag in enumerate('dzac')}
+        self.assertEqual(wintypes.ordered_getters(slots, types, {}, set()), expected)
+        self.assertFalse(wintypes.ordered_getters(slots, dict(types, extra=320), {}, set()))
+        self.assertFalse(wintypes.ordered_getters(slots, dict(types, extra=64), {}, set()))
+
+    def test_type_interval_must_have_exactly_one_partition(self):
+        slots = {p: (0, 0, 0, a) for p, a in enumerate((16, 64, 80, 96, 112, 160))}
+        types = {'left': 64, 'b': 128, 'a': 192, 'right': 256}
+        fixed = {0:(slots[0], 'left', 64), 5:(slots[5], 'right', 256)}
+        def resolve(*installed):
+            return wintypes.ordered_getters(slots, types, fixed, set(installed))
+        self.assertFalse(resolve(2))
+        self.assertFalse(resolve(1, 3))
+        self.assertEqual(resolve(2, 3), {2:(slots[2], 'a', 192), 3:(slots[3], 'b', 128)})
+        slots[6] = slots[3]
+        self.assertEqual(resolve(2, 3), {2:(slots[2], 'a', 192)})
+
+    def test_shifted_old_name_requires_agreement_on_both_sides(self):
+        types = {tag: 64*i for i, tag in enumerate('abcdef')}
+        slots = {p:(0, 0, 0, 16*p) for p in range(6)}
+        fixed = {p:(slots[p], tag, types[tag]) for p, tag in enumerate('abdcef')}
+        self.assertEqual(wintypes.ordered_getters(slots, types, fixed, set()), {
+            2:(slots[2], 'c', 128), 3:(slots[3], 'd', 192)})
+        del fixed[0]
+        self.assertFalse(wintypes.ordered_getters(slots, types, fixed, set()))
+        fixed[6] = ((0, 0, 0, 256), 'b', 64)
+        slots[6] = slots[0]
+        self.assertFalse(wintypes.ordered_getters(slots, types, fixed, set()))
+
     def setUp(self):
         self.image = bytearray(512)
         self.slots = (16, 32, 48, 64, 80, 96)

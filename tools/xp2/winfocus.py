@@ -262,7 +262,7 @@ def main():
     verified_objects = defaultdict(set)
     hits = check(*data,funcs,pools,verified_objects,copies,preferred)
     if callbacks:
-        predicted = wintypes.predict(image, sections, base, mapping, fields)
+        predicted = wintypes.predict(image, sections, base, mapping, fields, known, layout, local)
         typed = wintypes.resolve(image, tls, mapping, funcs, pools, tables, known, layout,
                                  local, predicted, wc.check_body)
         for a, hit in typed.items():

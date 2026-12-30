@@ -75,7 +75,95 @@ def bracketed(current, descriptors, anchors):
     return {p: (current[p], names[d], d) for p, d in proposals.items() if uses[d] == 1}
 
 
-def predict(image, headers, base, mapping, fields):
+def ordered_getters(current, descriptors, anchors, installed):
+    """Predict closure names without reading any type getter instructions.
+
+    MSVC groups type getters at 16-byte intervals. Within each group the
+    lambda getters form a contiguous subsequence in lexical symbol order.
+    Descriptor groups have the same order in .data, but names within each
+    group can be permuted. Use complete groups as boundaries.
+    """
+    tables = defaultdict(set)
+    for p, slots in current.items():
+        tables[slots[3]].add(p)
+    groups = []
+    for a in sorted(tables):
+        if not groups or a != groups[-1][-1] + 16:
+            groups.append([])
+        groups[-1].append(a)
+    types = sorted((d, name) for name, d in descriptors.items())
+    indices = {d:i for i,(d, _) in enumerate(types)}
+    if len(indices) != len(types):
+        return {}
+    fixed = {}
+    for a, places in tables.items():
+        claimed = {anchors[p][2] for p in places if p in anchors}
+        if len(claimed) == 1:
+            fixed[a], = claimed
+        elif claimed:
+            return {}
+    bounds = [(-1, 0, 0)]
+    for i, group in enumerate(groups):
+        if not all(fixed.get(a) in indices for a in group):
+            continue
+        pos = [indices[fixed[a]] for a in group]
+        if sorted(pos) != list(range(min(pos), min(pos)+len(group))):
+            continue
+        tags = [types[j][1] for j in pos]
+        if tags == sorted(tags):
+            bounds.append((i, min(pos), max(pos)+1))
+    bounds.append((len(groups), len(types), len(types)))
+
+    claimed_by = defaultdict(set)
+    for a, d in fixed.items():
+        claimed_by[d].add(a)
+    result = {}
+    used = Counter()
+    for (left, _, lo), (right, hi, _) in zip(bounds, bounds[1:]):
+        if right == left+1 or hi <= lo:
+            continue
+        gap = groups[left+1:right]
+        if sum(map(len, gap)) == hi-lo:
+            # Every getter in the interval must be a lambda.
+            blocks = gap
+        else:
+            # Named or independently installed callback tables give the
+            # smallest possible contiguous blocks. Reject any spare names.
+            blocks = []
+            for group in gap:
+                positions = [i for i,a in enumerate(group) if a in fixed or tables[a] & installed]
+                if positions:
+                    blocks.append(group[positions[0]:positions[-1]+1])
+            if sum(map(len, blocks)) != hi-lo:
+                continue
+        proposed = {}
+        for block in blocks:
+            for a, (d, tag) in zip(block, sorted(types[lo:lo+len(block)], key=lambda item:item[1])):
+                proposed[a] = tag, d
+            lo += len(block)
+        if any(not claimed_by[d].issubset(proposed) for _, d in proposed.values()):
+            continue
+        # A previously aligned 2020 name can be shifted by an insertion.
+        # Correct a conflict only between two agreeing anchors on each
+        # side in the same group. Never use the getter as a tiebreaker.
+        for block in blocks:
+            conflicts = [a for a in block if a in fixed and fixed[a] != proposed[a][1]]
+            if conflicts:
+                stable = [a for a in block if fixed.get(a) == proposed[a][1]]
+                if (sum(a < conflicts[0] for a in stable) < 2 or
+                        sum(a > conflicts[-1] for a in stable) < 2):
+                    proposed.clear()
+                    break
+        for a, (tag, d) in proposed.items():
+            used[d] += 1
+            if len(tables[a]) == 1:
+                p, = tables[a]
+                if p not in anchors or anchors[p][2] != d:
+                    result[p] = current[p], tag, d
+    return {p:v for p,v in result.items() if used[v[2]] == 1}
+
+
+def predict(image, headers, base, mapping, fields, known, layout, local):
     """Predict a type descriptor by its original name before reading the getter.
 
     The historical DLL identifies the closure types by name. Table order
@@ -107,6 +195,12 @@ def predict(image, headers, base, mapping, fields):
         if counts[tag] == 1 and tag in descriptors:
             result[p] = current[p], tag, descriptors[tag]
     result.update(bracketed(current, descriptors, result))
+    # The table writes establish which slots implement lambdas, independent
+    # of the original name and descriptor address being predicted.
+    installed = {p for n, p in known.items() if n.startswith(winnames.FUNC) and n not in layout}
+    installed.update(p for (_, n), refs in local.items() if n.startswith('?_Move@')
+                     for t, p in refs.items() if t.startswith(winnames.FUNC))
+    result.update(ordered_getters(current, descriptors, result, installed))
     return result
 
 

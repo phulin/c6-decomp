@@ -286,7 +286,7 @@ def measure(focus=None):
                                               names, known, layout, private, local_tables, check_body)
     teardown = winbindings.private_cleanups(image, tls, mapping, paths, literals, known, layout,
                                             confirmed, check_body)
-    predicted = wintypes.predict(image, sections, base, mapping, fields)
+    predicted = wintypes.predict(image, sections, base, mapping, fields, known, layout, local_tables)
     typed = wintypes.resolve(image, tls, mapping, funcs, literals, tables, known, layout,
                              local_tables, predicted, check_body)
     print('Closure type references resolved', len(typed))
