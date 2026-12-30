@@ -398,11 +398,8 @@ Session::Instance * Manager::GetOpenSession(uint uiIndex) {
 
 // Linux XP2 RVA 0x29118b0
 Session::Instance * Manager::FindClosedSession(SessionID id) {
-    auto it = ms_kClosedSessions.begin();
-    const auto end = ms_kClosedSessions.end();
-    while (it != end) {
+    for (auto it = ms_kClosedSessions.begin(); it != ms_kClosedSessions.end(); ++it) {
         if ((*it)->GetID() == id) return it->get();
-        ++it;
     }
     return nullptr;
 }

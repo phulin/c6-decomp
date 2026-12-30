@@ -360,8 +360,7 @@ Manager::ReviewItemReturn Manager::GetSingleReviewItem(GameCore::ResolutionTypes
 int Manager::GetTurnsUntilSpecialMeeting() const {
     const int turnsBetween = GameCore::Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSpecialSessions();
     const int turns = GameCore::Congress::Manager::Get().GetLastSpecialCongressTurn() - GameCore::Game::GetInstance().GetCurrentGameTurn() + turnsBetween;
-    if (turns >= 0) return turns;
-    return 0;
+    return std::max(0, turns);
 }
 
 // Linux XP2 RVA 0x280cba0

@@ -63,9 +63,11 @@ const Instance* CManager::GetUnit(const Player::ComponentID& kUnitID) {
 
 // Linux XP2 RVA 0x2c15870
 Instance* CManager::EditUnit(const Player::ComponentID& kUnitID) {
-    if (!kUnitID.IsValid()) return nullptr;
-    auto* player = Player::Manager::Edit().EditValidPlayer(kUnitID.GetPlayer());
-    return player ? player->GetUnits().Find(kUnitID.GetID()) : nullptr;
+    if (kUnitID.IsValid()) {
+        auto* player = Player::Manager::Edit().EditValidPlayer(kUnitID.GetPlayer());
+        if (player) return player->GetUnits().Find(kUnitID.GetID());
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2c15a00

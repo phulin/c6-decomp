@@ -213,9 +213,9 @@ int32 IMapStartPositioner::lGetMajorCivStartPlots(lua_State* L) {
         const int iTotalPlots = (boundaries.m_iNorthEdge + 1 - boundaries.m_iSouthEdge)
             * (boundaries.m_iEastEdge + 1 - boundaries.m_iWestEdge);
         lua_createtable(L, iTotalPlots, 0);
+        int i = 1;
 
         const auto* pkMap = Context::Globals::GetMap();
-        int i = 1;
         for (int iY = boundaries.m_iSouthEdge; iY <= boundaries.m_iNorthEdge; ++iY) {
             for (int iX = boundaries.m_iWestEdge; iX <= boundaries.m_iEastEdge; ++iX) {
                 const auto* pkPlot = pkMap->GetPlot(iX, iY);
@@ -245,9 +245,9 @@ int32 IMapStartPositioner::lGetMinorCivStartPlots(lua_State* L) {
         const int iTotalPlots = (boundaries.m_iNorthEdge + 1 - boundaries.m_iSouthEdge)
             * (boundaries.m_iEastEdge + 1 - boundaries.m_iWestEdge);
         lua_createtable(L, iTotalPlots, 0);
+        int i = 1;
 
         const auto* pkMap = Context::Globals::GetMap();
-        int i = 1;
         for (int iY = boundaries.m_iSouthEdge; iY <= boundaries.m_iNorthEdge; ++iY) {
             for (int iX = boundaries.m_iWestEdge; iX <= boundaries.m_iEastEdge; ++iX) {
                 const auto* pkPlot = pkMap->GetPlot(iX, iY);
