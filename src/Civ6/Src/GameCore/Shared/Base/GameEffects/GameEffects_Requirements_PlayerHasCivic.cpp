@@ -74,7 +74,7 @@ bool PlayerHasCivic::OnInitialize(const GameEffects::RequirementParameters & par
     m_PlayerId = view->GetPlayerId();
     m_eCivic = GameCore::CivicTypes(args.GetDefinitionIndex(
         "CivicType", GameCore::Definitions::GetCivicDefinitions(), UINT32_MAX));
-    if (m_eCivic != GameCore::CivicTypes::NO_CIVIC && m_PlayerId != GameCore::PlayerTypes::NO_PLAYER) {
+    if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER && m_eCivic != GameCore::CivicTypes::NO_CIVIC) {
         auto& signals = parameters.GameEffects.GetSignals();
         m_OnCivicCompletedEventHandle = signals.OnCivicCulturevated.Subscribe(
             // Linux XP2 RVA 0x2401310

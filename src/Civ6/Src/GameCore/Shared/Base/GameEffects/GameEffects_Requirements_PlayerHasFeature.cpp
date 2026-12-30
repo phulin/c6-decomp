@@ -50,7 +50,7 @@ bool PlayerHasFeature::OnInitialize(const GameEffects::RequirementParameters& pa
     m_Feature = static_cast<GameCore::FeatureTypes>(processor.GetDefinitionIndex(
         "FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
 
-    if (m_Feature != GameCore::FeatureTypes::NO_FEATURE && m_PlayerId != GameCore::PlayerTypes::NO_PLAYER) {
+    if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER && m_Feature != GameCore::FeatureTypes::NO_FEATURE) {
         {
         auto& signals_ = parameters.GameEffects.GetSignals();
         m_OnFeaturePlacedHandle = signals_.OnFeaturePlaced.Subscribe(

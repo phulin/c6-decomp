@@ -29,9 +29,7 @@ bool TradeRouteDestinationIsCityState::OnInitialize(const GameEffects::Requireme
     if (routeInterface) {
         const GameCore::PlayerTypes player2 = routeInterface->GetDestinationCity().GetOwner();
         const GameCore::Player::Instance* pPlayer2 = playerManager.GetValidPlayer(player2);
-        if (pPlayer2)
-            state = pPlayer2->IsMinor() ? GameEffects::RequirementState::AlwaysMet
-                                        : GameEffects::RequirementState::NeverMet;
+        if (pPlayer2 && pPlayer2->IsMinor()) state = GameEffects::RequirementState::AlwaysMet;
     }
     SetState(state);
     return true;

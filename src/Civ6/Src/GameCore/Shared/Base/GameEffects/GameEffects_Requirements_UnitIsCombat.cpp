@@ -29,9 +29,13 @@ void UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23979d0
 bool UnitIsCombat::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
-    const auto* unit = view ? view->GetUnit() : nullptr;
-    SetState(unit && unit->IsCombat() ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    if (view) {
+        const auto* unit = view->GetUnit();
+        if (unit && unit->IsCombat()) state = RequirementState::AlwaysMet;
+    }
+    SetState(state);
     return true;
 }
 

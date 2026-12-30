@@ -21,14 +21,15 @@ bool RequirementSetIsMet::OnInitialize(const RequirementParameters& parameters) 
     const auto requirementSetId = arguments.GetStringValue("RequirementSetId", "");
     m_RequirementSet = parameters.GameEffects.GetRequirementSystem().GetRequirementSet(
         GetContext(), GetSubject(), requirementSetId);
-    if (!m_RequirementSet)
-        return false;
-    m_OnRequirementSetStateChangedHandle = m_RequirementSet->GetOnStateChanged().Subscribe(
-        [this](const IRequirementSet*, RequirementState, RequirementState state) {
-            if (SimpleRequirement::GetState() != state || state == RequirementState::MetOnce)
-                Invalidate();
-        });
-    return true;
+    if (m_RequirementSet) {
+        m_OnRequirementSetStateChangedHandle = m_RequirementSet->GetOnStateChanged().Subscribe(
+            [this](const IRequirementSet*, RequirementState, RequirementState state) {
+                if (SimpleRequirement::GetState() != state || state == RequirementState::MetOnce)
+                    Invalidate();
+            });
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23913a0

@@ -23,10 +23,10 @@ void PlayerLeaderTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x2387290
 bool PlayerLeaderTypeMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     GameEffects::ArgumentProcessor args(parameters);
     const std::string leaderType = args.GetStringValue("LeaderType", "");
 
-    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     if (!leaderType.empty()) {
         GameEffects::IPlayerInterface* playerInterface =
             GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();

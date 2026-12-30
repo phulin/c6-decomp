@@ -33,16 +33,17 @@ void OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x237b8d0
 bool OpponentIsWounded::OnInitialize(const RequirementParameters& parameters) {
     const ArgumentProcessor args(parameters);
-    bool met = false;
+    auto state = RequirementState::NeverMet;
     const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
     if (owner && subject) {
         const auto* player = owner->GetPlayer();
         const auto* combat = subject->GetCombat();
-        met = combat->PlayerIsAttacking(player->GetID()) &&
-            combat->DefendingUnit && combat->DefendingUnit->GetDamage() > 0;
+        if (combat->PlayerIsAttacking(player->GetID()) &&
+            combat->DefendingUnit && combat->DefendingUnit->GetDamage() > 0)
+            state = RequirementState::AlwaysMet;
     }
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

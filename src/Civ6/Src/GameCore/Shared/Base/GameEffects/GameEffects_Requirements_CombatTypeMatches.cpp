@@ -38,9 +38,8 @@ bool CombatTypeMatches::OnInitialize(const RequirementParameters & parameters) {
         GameCore::Utilities::MakeHash(arguments.GetStringValue("CombatType", "").c_str()));
     RequirementState state = RequirementState::NeverMet;
     if (const auto * subject = GetSubject()->QueryInterface<IProposedCombatInterface>()) {
-        state = subject->GetCombat()->CombatType == combatType
-            ? RequirementState::AlwaysMet
-            : RequirementState::NeverMet;
+        if (subject->GetCombat()->CombatType == combatType)
+            state = RequirementState::AlwaysMet;
     }
     SetState(state);
     return true;

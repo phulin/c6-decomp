@@ -17,11 +17,12 @@ void UnitDeathKilledByUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23963c0
 bool UnitDeathKilledByUnit::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     GameEffects::ArgumentProcessor argumentProcessor(parameters);
+    auto state = RequirementState::NeverMet;
     const auto* death = GetSubject()->TryQueryInterface<GameEffects::IUnitDeathInterface>();
     if (death) {
-        SetState(death->GetKillerUnitType() == GameCore::UnitTypes::NO_UNIT
-            ? GameEffects::RequirementState::NeverMet
-            : GameEffects::RequirementState::AlwaysMet);
+        if (death->GetKillerUnitType() != GameCore::UnitTypes::NO_UNIT)
+            state = RequirementState::AlwaysMet;
+        SetState(state);
         return true;
     }
     return false;

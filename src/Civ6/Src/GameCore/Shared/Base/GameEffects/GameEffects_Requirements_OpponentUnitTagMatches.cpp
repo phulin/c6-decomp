@@ -52,9 +52,7 @@ bool OpponentUnitTagMatches::OnInitialize(const GameEffects::RequirementParamete
             if (definition) {
                 const auto typeHash = definition->GetTypeHash();
                 const auto * tags = GameCore::Context::Globals::GetTags();
-                state = tags->HasTag(typeHash, tag)
-                    ? GameEffects::RequirementState::AlwaysMet
-                    : GameEffects::RequirementState::NeverMet;
+                if (tags->HasTag(typeHash, tag)) state = GameEffects::RequirementState::AlwaysMet;
             }
         }
     }

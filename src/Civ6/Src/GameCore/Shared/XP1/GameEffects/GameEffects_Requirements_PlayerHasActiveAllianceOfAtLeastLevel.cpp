@@ -69,7 +69,7 @@ RequirementState PlayerHasActiveAllianceOfAtLeastLevel::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     for (auto id : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
         if (subject->GetDiplomacy().GetAllianceLevelWithPlayer(id) >= m_Level) {
-            if (subject->GetDiplomacy().HasAllied(id)) return RequirementState::Met;
+            if (subject->GetDiplomacy().HasAllied(id) == true) return RequirementState::Met;
         }
     }
     return RequirementState::NotMet;

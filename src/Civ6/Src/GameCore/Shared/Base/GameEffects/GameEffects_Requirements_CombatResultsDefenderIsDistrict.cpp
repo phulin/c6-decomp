@@ -20,9 +20,8 @@ bool CombatResultsDefenderIsDistrict::OnInitialize(const RequirementParameters& 
     RequirementState state = RequirementState::NeverMet;
     if (const auto* combatResults = GetSubject()->QueryInterface<ICombatResultsInterface>()) {
         const auto* results = combatResults->GetCombatResults();
-        state = results->GetDistrict(GameCore::Combat::MEMBER_DEFENDER)
-            ? RequirementState::AlwaysMet
-            : RequirementState::NeverMet;
+        if (results->GetDistrict(GameCore::Combat::MEMBER_DEFENDER))
+            state = RequirementState::AlwaysMet;
     }
     SetState(state);
     return true;

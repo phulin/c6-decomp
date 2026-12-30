@@ -17,11 +17,14 @@ void CityIsOriginalCapital::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23771e0
 bool CityIsOriginalCapital::OnInitialize(const RequirementParameters& parameters) {
     ArgumentProcessor arguments(parameters);
+    auto state = RequirementState::NeverMet;
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    SetState(city && city->IsOriginalCapital()
-        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city && city->IsOriginalCapital()) state = RequirementState::AlwaysMet;
+    }
+    SetState(state);
     return true;
 }
 

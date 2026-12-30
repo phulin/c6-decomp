@@ -22,13 +22,14 @@ void GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool GameVictoryEnabled::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     ArgumentProcessor args(parameters);
     const auto hash = args.GetDefinitionHash("VictoryType", GameCore::Definitions::GetVictoryDefinitions(), 0);
-    bool enabled = false;
+    auto state = RequirementState::NeverMet;
     if (hash) {
         if (auto* game = GameCore::Context::Globals::GetGame()) {
-            enabled = game->GetVictoryManager().IsVictoryEnabled(GameCore::VictoryTypes(hash));
+            state = game->GetVictoryManager().IsVictoryEnabled(GameCore::VictoryTypes(hash))
+                ? RequirementState::AlwaysMet : RequirementState::NeverMet;
         }
     }
-    SetState(enabled ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

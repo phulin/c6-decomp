@@ -51,19 +51,20 @@ bool GameEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& para
     GameEffects::ArgumentProcessor arguments(parameters);
     m_eraDefIndex = static_cast<GameCore::EraTypes>(arguments.GetDefinitionIndex(
         "MinGameEra", GameCore::Definitions::GetEraDefinitions(), 0xffffffff));
-    if (m_eraDefIndex == static_cast<GameCore::EraTypes>(-1)) return false;
+    if (m_eraDefIndex != static_cast<GameCore::EraTypes>(-1)) {
+        const auto* era = GameCore::Definitions::GetEraDefinitions().At(
+            static_cast<unsigned>(m_eraDefIndex));
+        if (era) m_minGameEraChronIndex = era->GetChronologyIndex();
 
-    const auto* era = GameCore::Definitions::GetEraDefinitions().At(
-        static_cast<unsigned>(m_eraDefIndex));
-    if (era) m_minGameEraChronIndex = era->GetChronologyIndex();
-
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnPlayerChangeEraEventHandle = signals.OnPlayerChangeEra.Subscribe(
-        // Linux XP2 RVA 0x23ffad0
-        [this](GameCore::PlayerTypes player, GameCore::EraTypes oldEra, GameCore::EraTypes era) {
-            OnPlayerChangeEra(player, oldEra, era);
-        });
-    return true;
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnPlayerChangeEraEventHandle = signals.OnPlayerChangeEra.Subscribe(
+            // Linux XP2 RVA 0x23ffad0
+            [this](GameCore::PlayerTypes player, GameCore::EraTypes oldEra, GameCore::EraTypes era) {
+                OnPlayerChangeEra(player, oldEra, era);
+            });
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2379ff0

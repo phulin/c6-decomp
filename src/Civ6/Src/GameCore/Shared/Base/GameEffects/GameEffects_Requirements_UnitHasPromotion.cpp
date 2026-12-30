@@ -23,15 +23,15 @@ bool UnitHasPromotion::OnInitialize(const GameEffects::RequirementParameters & p
     GameEffects::ArgumentProcessor argumentProcessor(parameters);
     const auto promotion = argumentProcessor.GetDefinitionIndex(
         "UnitPromotionType", GameCore::Definitions::GetUnitPromotionDefinitions(), UINT32_MAX);
-    bool hasPromotion = false;
+    auto state = RequirementState::NeverMet;
     const auto * view = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
     if (view) {
         const auto* unit = view->GetUnit();
-        hasPromotion = unit &&
-            unit->GetExperience().HasPromotion(GameCore::UnitPromotionTypes(promotion));
+        if (unit &&
+            unit->GetExperience().HasPromotion(GameCore::UnitPromotionTypes(promotion)))
+            state = RequirementState::AlwaysMet;
     }
-    SetState(hasPromotion ? GameEffects::RequirementState::AlwaysMet
-                          : GameEffects::RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

@@ -48,15 +48,16 @@ bool TeamDiplomaticVictory::OnInitialize(const GameEffects::RequirementParameter
         const auto* subject = subjectReference->QueryInterface<GameEffects::ITeamInterface>();
         if (subject) m_Team = subject->GetTeam();
     }
-    if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
-
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnDiplomaticVPEarnedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
-        // Linux XP2 RVA 0x241aa60
-        [this](GameCore::Player::Instance* player) {
-            OnDiplomaticVPEarned(player->GetID());
-        });
-    return true;
+    if (m_Team != GameCore::TeamTypes::NO_TEAM) {
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnDiplomaticVPEarnedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
+            // Linux XP2 RVA 0x241aa60
+            [this](GameCore::Player::Instance* player) {
+                OnDiplomaticVPEarned(player->GetID());
+            });
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23f3e80
