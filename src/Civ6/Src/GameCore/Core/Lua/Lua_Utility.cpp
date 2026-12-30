@@ -175,7 +175,9 @@
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace GameCore::Lua::Utility {
-inline bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
+
+// Linux XP2 RVA 0x2ce7ab0
+bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
                      const char* szName,
                      GameCore::Interfaces::IScriptSystemArgs1* args,
                      int& value) {
@@ -187,9 +189,9 @@ inline bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem
         GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
     return result;
 }
-}
-namespace GameCore::Lua::Utility {
-inline bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
+
+// Linux XP2 RVA 0x2ce7b30
+bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
                      const char* szName,
                      GameCore::Interfaces::IScriptSystemArgs1* args,
                      float& value) {

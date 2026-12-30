@@ -31,7 +31,10 @@ using BlockTypes = eastl::vector<unsigned int, eastl::allocator>;
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
 namespace GameCore::Reporting::Event {
-inline int Send(Type kEvent, const Player::ComponentID& kID1, const Player::ComponentID& kID2, int iData1, int iData2, int iData3) {
+
+// Linux XP2 RVA 0x2d49b90
+int Send(Type kEvent, const Player::ComponentID& kID1, const Player::ComponentID& kID2,
+         int iData1, int iData2, int iData3) {
     if (!IsEnabled() || IsSuspended()) return -1;
     ParameterMap kParameters;
     kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
@@ -42,9 +45,10 @@ inline int Send(Type kEvent, const Player::ComponentID& kID1, const Player::Comp
     Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
     return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
 }
-}
-namespace GameCore::Reporting::Event {
-inline int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition, Localization::String& szMessage, int iData1, int iData2) {
+
+// Linux XP2 RVA 0x2d4a680
+int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition,
+         Localization::String& szMessage, int iData1, int iData2) {
     if (!IsEnabled() || IsSuspended()) return -1;
     ParameterMap kParameters;
     kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);

@@ -13,12 +13,11 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
 namespace GameCore::LocalOptions {
-inline const MapType& GetLocalOptions() {
+
+// Linux XP2 RVA 0x2a415b0
+const MapType& GetLocalOptions() {
     return Context::Globals::GetEngineUtility()->GetLocalOptions();
 }
-}
-
-namespace GameCore::LocalOptions {
 
 // Linux XP2 RVA 0x2a415d0
 const MapType& GetLocalOptions(uint uiKey) {
