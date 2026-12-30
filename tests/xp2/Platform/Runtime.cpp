@@ -45,6 +45,37 @@ static void checkUTF16() {
     assert(impl_strncpy_s(text, 3, u"abc", 2) == 0 && impl_strcmp(text, u"ab") == 0);
 }
 
+static void checkConversions() {
+    using namespace Platform;
+    constexpr char narrow[] = "A\xc3\xa9\xe2\x82\xac\xf0\x9f\x8c\x8d";
+    constexpr char16_t wide[] = u"A\u00e9\u20ac\U0001f30d";
+    char bytes[11]{};
+    char16_t units[6]{};
+    std::size_t length = 0;
+
+    assert(ConvertString(static_cast<char*>(nullptr), 0, wide, 5, &length) == ConvertString_CalcLength);
+    assert(length == 10);
+    assert(ConvertString(bytes, 11, wide, 5, &length) == ConvertString_OK);
+    assert(length == 10 && std::memcmp(bytes, narrow, sizeof(narrow)) == 0);
+    assert(ConvertString(bytes, 10, wide, 5, &length) == ConvertString_Partial);
+    assert(length == 6 && !bytes[length] && std::memcmp(bytes, narrow, length) == 0);
+
+    assert(ConvertString(static_cast<char16_t*>(nullptr), 0, narrow, 10, &length) == ConvertString_CalcLength);
+    assert(length == 4);
+    assert(ConvertString(units, 6, narrow, 10, &length) == ConvertString_OK);
+    assert(length == 5 && std::memcmp(units, wide, sizeof(wide)) == 0);
+    assert(ConvertString(units, 5, narrow, 10, &length) == ConvertString_Partial);
+    assert(length == 3 && !units[length] && std::memcmp(units, wide, length * sizeof(char16_t)) == 0);
+    assert(ConvertString(units, 6, "A\xf0", 2, &length) == ConvertString_InvalidChar);
+    assert(length == 1 && units[0] == u'A' && !units[1]);
+
+    assert(ConvertString(bytes, 0, wide, 5, &length) == ConvertString_Partial);
+    assert(length == 0 && bytes[0] == 'A');
+    assert(ConvertString(bytes, 11, wide, 5, nullptr) == ConvertString_InvalidArg && !bytes[0]);
+    assert(ConvertString(units, 6, static_cast<const char*>(nullptr), 0, &length) == ConvertString_InvalidArg);
+    assert(length == 0 && !units[0]);
+}
+
 static void checkGUIDs() {
     Types::guid_t id{};
     assert(Platform::IsEmptyGUID(id));
@@ -96,6 +127,7 @@ static void checkTime() {
 
 int main() {
     checkUTF16();
+    checkConversions();
     checkGUIDs();
     checkTime();
     assert(Platform::memhash(nullptr, 0) == 0x811c9dc5u);

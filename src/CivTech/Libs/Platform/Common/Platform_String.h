@@ -30,6 +30,12 @@ int _strnicmp(const char* left, const char* right, std::size_t count);
 
 enum ConvertStringResult { ConvertString_OK = 0, ConvertString_CalcLength = 1, ConvertString_Partial = 2, ConvertString_InvalidChar = 3, ConvertString_InvalidArg = 4, ConvertString_UnknownError = 5, };
 
+// Source is a terminated string. Count excludes the terminator and capacity
+// includes it. Pass a null destination to query the converted length.
+template<class Dest, class Source>
+ConvertStringResult ConvertString(Dest* dest, std::size_t capacity, const Source* source,
+                                  std::size_t count, std::size_t* length);
+
 inline std::size_t strlen(const char* text) { return std::strlen(text); }
 
 inline std::size_t strlen(const char16_t* text) { return Details::impl_strlen(text); }

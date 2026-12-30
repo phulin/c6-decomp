@@ -15,6 +15,15 @@ JSON_TABLES = {
 }
 JSON_PREFIXES = tuple(JSON_TABLES)
 
+# These three lookup tables have external linkage. MSVC places them in
+# one .data section with alignment padding between arrays.
+UTF_TABLES = {
+    b'?offsetsFromFUTF8@UTF@Platform@@3PA_UA': 6 * 4,
+    b'?firstByteMark@UTF@Platform@@3PAEA': 7,
+    b'?bytesFromFUTF8@UTF@Platform@@3PADA': 256,
+}
+UTF_PREFIXES = tuple(UTF_TABLES)
+
 
 def lits(f):
     """Read literal bytes from this object, including file-local constants."""
@@ -37,13 +46,18 @@ def lits(f):
             if e[ss-2] == 3 and d.startswith(b'?', o):
                 end = d.index(b'\0', o)
                 integer = d[o:end].endswith((b'@@3HB', b'@@3IB'))
-            if standard or integer or d.startswith(JSON_PREFIXES,o) or d.startswith((b'?table@?$lookup@',b'?id@?1'),o):
+            utf = e[ss-2] == 2 and d.startswith(UTF_PREFIXES, o)
+            if standard or integer or utf or d.startswith(JSON_PREFIXES,o) or d.startswith((b'?table@?$lookup@',b'?id@?1'),o):
                 v=struct.unpack_from('<I',e,8)[0];sc=struct.unpack_from('<i' if big else '<h',e,12)[0]
                 if sc>0:
                     h=sh+40*(sc-1);z=struct.unpack_from('<IIIIIIHHI',d,h+8)
                     n=d[o:d.index(b'\0',o)].decode('latin1')
                     if standard:
                         out[n]=d[z[3]+v:z[3]+z[2]]
+                    elif utf and d[h:h+8] == b'.data\0\0\0' and z[3] and not z[6]:
+                        size = UTF_TABLES.get(n.encode('latin1'))
+                        if size and v + size <= z[2] and z[3] + z[2] <= len(d):
+                            out[n] = d[z[3]+v:z[3]+v+size]
                     elif d[h:h+6]==b'.rdata':
                         # A single section can mix constants with pointers.
                         if (integer and z[8] & 0xc0000000 == 0x40000000
