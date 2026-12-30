@@ -178,24 +178,21 @@ SpreadDissent::SpreadDissent() {
 // Linux XP2 RVA 0x2d90db0
 bool SpreadDissent::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
                              bool bIsExclusionTest, ResultsType* pkResults) {
-    bool canStart = false;
     GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     GameCore::Context::Globals::GetMap();
     const auto* command = GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash());
-    if (!pkUnit || !command) return canStart;
+    if (!pkUnit || !command) return false;
 
     const auto ability = static_cast<GameCore::UnitAbilityTypes>(
         GameCore::Definitions::GetUnitAbilityDefinitions().FindIndex("ABILITY_SPREAD_DISSENT"));
-    if (!pkUnit->HasAbility(ability)) return canStart;
-    if (pkUnit->GetActionCharges() <= 0) return canStart;
-    canStart = pkUnit->CanMove();
-    if (!canStart) return canStart;
-    if (bIsExclusionTest) return canStart;
+    if (!pkUnit->HasAbility(ability)) return false;
+    if (pkUnit->GetActionCharges() <= 0) return false;
+    if (!pkUnit->CanMove()) return false;
+    if (bIsExclusionTest) return true;
 
     const GameCore::PlotCoord location(pkUnit->GetLocation());
     if (!location.IsValid()) {
-        canStart = false;
-        return canStart;
+        return false;
     }
 
     const auto* map = GameCore::Context::Globals::GetMap();
@@ -208,16 +205,15 @@ bool SpreadDissent::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
     };
     map->IterateNeighbors(location, 1, inspectPlot);
 
-    canStart = true;
     if (!found) {
         if (pkResults) {
             Localization::String failure(
                 "LOC_UNITCOMMAND_SPREAD_DISSENT_FAILURE_REQUIRES_ENEMY_CITY");
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, failure);
         }
-        canStart = false;
+        return false;
     }
-    return canStart;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d91300
