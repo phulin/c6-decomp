@@ -15,6 +15,45 @@ class FocusTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             winfocus.snapshot('dll', rows, {32})
 
+    def test_changed_object_deltas_skips_unchanged_matches_and_reports_exact_gain(self):
+        image = bytes(64)
+        mapping = {0: ('', '', '', 8), 16: ('', '', '', 8), 32: ('', '', '', 32)}
+        rows = {0: ['', '', '', '', 8, 'unit.cpp.obj', 'old'],
+                16: ['', '', '', '', 8, 'unit.cpp.obj', 'new']}
+        body = (b'old', ())
+        calls = []
+
+        def check(*args):
+            calls.append(args[4])
+            return 'match', ''
+
+        result = winfocus.changed_object_deltas(
+            image, None, mapping, rows, {}, {}, {0}, 'unit.cpp.obj',
+            {'old': [(body[0], body[1], {})]},
+            {'old': [(body[0], body[1], {})], 'new': [(b'new', (), {})]}, check)
+        self.assertEqual(result['unchanged'], 1)
+        self.assertEqual(result['checked'], 1)
+        self.assertEqual(set(result['gains']), {16})
+        self.assertFalse(result['losses'])
+        self.assertFalse(result['uncertain'])
+        self.assertEqual(calls, ['new'])
+
+    def test_changed_object_deltas_separates_losses_from_unresolved_targets(self):
+        image = bytes(64)
+        mapping = {0: ('', '', '', 8), 16: ('', '', '', 8), 32: ('', '', '', 32)}
+        rows = {0: ['', '', '', '', 8, 'unit.cpp.obj', 'old'],
+                16: ['', '', '', '', 8, 'unit.cpp.obj', 'new']}
+
+        def check(*args):
+            return ('different code', 'bytes differ') if args[4] == 'old' else ('unknown target X', '')
+
+        result = winfocus.changed_object_deltas(
+            image, None, mapping, rows, {}, {}, {0}, 'unit.cpp.obj',
+            {'old': [(b'old', (), {})]},
+            {'old': [(b'changed', (), {})], 'new': [(b'new', (), {})]}, check)
+        self.assertEqual(set(result['losses']), {0})
+        self.assertEqual(set(result['uncertain']), {16})
+
     def test_focus_keeps_competing_callback_calls_in_other_files(self):
         old, new, other = ('??R<lambda_' + x*32 + '>' for x in 'abc')
         code = b'\xe8\0\0\0\0' * 3

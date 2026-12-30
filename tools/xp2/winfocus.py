@@ -5,6 +5,7 @@ from collections import ChainMap, Counter, defaultdict
 from pathlib import Path
 
 import cmp
+import cmp2
 import track
 import ports
 import xp2scope
@@ -293,6 +294,76 @@ def complete_tables(full_owners, selected_owners, objects):
             if len(variants) == 1}
 
 
+def changed_object_deltas(image, tls, mapping, rows, known, local, previous,
+                          object_name, baseline, selected, body_check=wc.check_body):
+    """Check only changed bodies in one built object against the mapped image."""
+    ends = dict(zip(mapping, list(mapping)[1:] + [len(image)]))
+    gains, losses, uncertain = {}, {}, {}
+    checked = unchanged = 0
+    for address, row in rows.items():
+        if row[5] != object_name:
+            continue
+        symbol = row[6]
+        had_match = address in previous
+        current = selected.get(symbol, ())
+        if len(current) != 1:
+            if had_match:
+                uncertain[address] = ('missing or ambiguous linkage', symbol)
+            continue
+        code, refs, pool = current[0]
+        old = baseline.get(symbol, ())
+        if had_match and len(old) == 1 and old[0][:2] == (code, refs):
+            unchanged += 1
+            continue
+        if not had_match and not old and not current:
+            continue
+        checked += 1
+        status, why = body_check(
+            image, address, int(row[4]), ends[address], symbol, code, refs, pool,
+            ChainMap(known, local.get((address, symbol), {})), tls)
+        if status == 'match':
+            if not had_match:
+                gains[address] = (object_name, symbol, len(code), len(refs))
+        elif status.startswith(('unknown target', 'unresolved')):
+            uncertain[address] = (status, why)
+        elif had_match:
+            losses[address] = (status, why)
+    return dict(gains=gains, losses=losses, uncertain=uncertain,
+                checked=checked, unchanged=unchanged)
+
+
+def object_body_index(path):
+    pool = cmp2.lits(path)
+    result = defaultdict(list)
+    for name, code, refs, _ in cmp.objfuncs(path)[1]:
+        result[name].append((code, tuple(refs), pool))
+    return result
+
+
+def delta_only(objects, baseline_snapshot=None, baseline_objects=None):
+    image, tls, mapping, rows, names, known, layout, local = load()
+    previous = ({int(address, 16) for address in track.read(baseline_snapshot)['matches']}
+                if baseline_snapshot else
+                {address for address, row in rows.items() if row[1] == 'match'})
+    baseline_objects = baseline_objects or {}
+    for path in objects:
+        baseline_path = baseline_objects.get(path.name, Path('obj6') / path.name)
+        if not baseline_path.is_file():
+            raise ValueError(f'missing baseline object {baseline_path}')
+        result = changed_object_deltas(
+            image, tls, mapping, rows, known, local, previous, path.name,
+            object_body_index(baseline_path), object_body_index(path))
+        print(f'{path.name}: checked={result["checked"]} unchanged={result["unchanged"]} '
+              f'gains={len(result["gains"])} losses={len(result["losses"])} '
+              f'uncertain={len(result["uncertain"])}')
+        for address, (obj, symbol, _, _) in sorted(result['gains'].items()):
+            print('+', hex(address), obj, symbol)
+        for address, detail in sorted(result['losses'].items()):
+            print('-', hex(address), *detail)
+        for address, detail in sorted(result['uncertain'].items()):
+            print('?', hex(address), *detail)
+
+
 def snapshot(digest, rows, hits):
     """Keep the last full result for untouched objects and add verified gains."""
     previous = {a for a, row in rows.items() if row[1] == 'match'}
@@ -308,9 +379,24 @@ def main():
     parser.add_argument('--save', type=Path, help='save new matches and replacement symbols to a CSV')
     parser.add_argument('--snapshot', type=Path,
                         help='save the full count including these objects if no matches were lost')
+    parser.add_argument('--delta-only', action='store_true',
+                        help='check only these built objects against the mapped image')
+    parser.add_argument('--delta-baseline', type=Path,
+                        help='previous Windows snapshot for changed-object gain/loss deltas')
+    parser.add_argument('--baseline-object', action='append', default=[], metavar='OBJECT=PATH',
+                        help='prior object path for one changed object; repeat as needed')
     args = parser.parse_args()
     if len(set(p.name for p in args.objects)) != len(args.objects):
         parser.error('provide only one version of each object')
+    if args.delta_only:
+        baseline_objects = {}
+        for pair in args.baseline_object:
+            object_name, separator, object_path = pair.partition('=')
+            if not separator or not object_name or not object_path:
+                parser.error('--baseline-object must be OBJECT=PATH')
+            baseline_objects[object_name] = Path(object_path)
+        delta_only(args.objects, args.delta_baseline, baseline_objects)
+        return
     data = load()
     image, tls, mapping, rows, names, known, layout, local = data
     dll = Path(cmp.DLL['new'])
