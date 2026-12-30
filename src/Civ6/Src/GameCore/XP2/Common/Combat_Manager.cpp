@@ -5215,16 +5215,17 @@ CombatTypes Manager::GetCombatType(const Unit::Instance* pkAttacker, const Distr
 
 // Linux XP2 RVA 0x28ceba0
 uint Manager::GetDefenderCount(const PlotCoord& kLocation, PlayerTypes eDefendingPlayer, bool bIncludeReligious) {
-    if (!kLocation.IsValid()) return 0;
     uint count = 0;
-    const auto& units = Map::GetInstance().GetUnits();
-    for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
-        const auto& ids = units.GetUnitsByIndex(kLocation, layer);
-        for (auto it = ids.begin(); it != ids.end(); ++it) {
-            const auto* unit = Unit::CManager::GetUnit(*it);
-            if (unit && !unit->IsDelayedDeath() &&
-                (unit->IsCombat() || (bIncludeReligious && unit->GetReligion().GetReligiousStrength() > 0)))
-                ++count;
+    if (kLocation.IsValid()) {
+        const auto& units = Map::GetInstance().GetUnits();
+        for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+            const auto& ids = units.GetUnitsByIndex(kLocation, layer);
+            for (auto it = ids.begin(); it != ids.end(); ++it) {
+                const auto* unit = Unit::CManager::GetUnit(*it);
+                if (unit && !unit->IsDelayedDeath() &&
+                    (unit->IsCombat() || (bIncludeReligious && unit->GetReligion().GetReligiousStrength() > 0)))
+                    ++count;
+            }
         }
     }
     return count;
