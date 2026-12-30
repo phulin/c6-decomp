@@ -810,34 +810,42 @@ int GameCore::City::BuildQueue::GetProjectProductionCost(GameCore::ProjectTypes 
         return -1;
     }
 
-    int cost;
     if (project->IsOuterDefenseRepair()) {
         const int healPerTurn = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_CITY_OUTER_DEFENSES();
-        const int damage = GetCity().GetCombat().GetHighestOuterDefenseDamage();
-        cost = healPerTurn > 0 ? damage / healPerTurn : damage;
-    } else {
-        cost = project->GetCost();
-        const auto model = GameCore::Definition::Utility::NameToCostProgressionModel(
-            project->GetCostProgressionModelHash());
-        if (model == GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS) {
+        int cost = GetCity().GetCombat().GetHighestOuterDefenseDamage();
+        if (healPerTurn > 0) cost /= healPerTurn;
+        return GameCore::Rules::Economic::Get().AdjustForGameSpeed(cost);
+    }
+
+    using Model = GameCore::CostProgressionModels;
+    int cost = project->GetCost();
+    const auto model = GameCore::Definition::Utility::NameToCostProgressionModel(
+        project->GetCostProgressionModelHash());
+    if (model != Model::NO_COST_PROGRESSION) {
+        switch (model) {
+        case Model::COST_PROGRESSION_GAME_PROGRESS: {
             const int parameter = project->GetCostProgressionParam1();
-            const int techProgress = player.GetTechs().GetPercentCompleteAllTechs();
-            const int civicProgress = player.GetCulture().GetPercentCompleteAllCivics();
-            const int progress = techProgress > civicProgress
+            const int progress = player.GetTechs().GetPercentCompleteAllTechs() >
+                player.GetCulture().GetPercentCompleteAllCivics()
                 ? player.GetTechs().GetPercentCompleteAllTechs()
                 : player.GetCulture().GetPercentCompleteAllCivics();
             cost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
                 model, cost, parameter, progress, &player);
-        } else if (model == GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES) {
-            const int parameter = project->GetCostProgressionParam1();
-            const uint group = GameCore::Rules::Economic::Shared::Instance::GetProjectCostGroup(eProject);
-            if (group) {
-                const int completed = player.GetDynamicProperties().GetVariant(group);
-                if (completed > 0) {
-                    cost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
-                        model, cost, parameter, completed, &player);
+            break;
+        }
+        default:
+            if (model == Model::COST_PROGRESSION_PREVIOUS_GROUP_COPIES) {
+                const int parameter = project->GetCostProgressionParam1();
+                const uint group = GameCore::Rules::Economic::Shared::Instance::GetProjectCostGroup(eProject);
+                if (group) {
+                    const int completed = player.GetDynamicProperties().GetVariant(group);
+                    if (completed > 0) {
+                        cost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+                            model, cost, parameter, completed, &player);
+                    }
                 }
             }
+            break;
         }
     }
     return GameCore::Rules::Economic::Get().AdjustForGameSpeed(cost);
@@ -4945,11 +4953,12 @@ int BuildQueue::OnDistrictPillagedStateChanged(GameCore::District::Instance * pk
 
 // Linux XP2 RVA 0x285d2a0
 uint BuildQueue::GetConstructionLocationList(short * pkBuffer, uint uiBufferSize) const {
-    const uint size = m_aiConstructionPlot.size();
-    if (!pkBuffer) return size;
-    if (size <= uiBufferSize) uiBufferSize = m_aiConstructionPlot.size();
-    if (uiBufferSize) std::memcpy(pkBuffer, m_aiConstructionPlot.data(), uiBufferSize * sizeof(short));
-    return uiBufferSize;
+    if (pkBuffer) {
+        const uint count = uiBufferSize < m_aiConstructionPlot.size() ? uiBufferSize : m_aiConstructionPlot.size();
+        if (count) std::memcpy(pkBuffer, m_aiConstructionPlot.data(), count * sizeof(short));
+        return count;
+    }
+    return m_aiConstructionPlot.size();
 }
 
 // Linux XP2 RVA 0x285e0a0
