@@ -85,6 +85,8 @@ class RegistrationTests(unittest.TestCase):
     def test_fix_estimated_signatures_only_after_matching(self, _):
         row = ['0x10', 'match', 'void __cdecl A::g(int)', 'estimate', 8, 'a', 'f']
         self.assertEqual(winports.matched_names({16:row}), {16:'void __cdecl A::f(int)'})
+        row[3] = 'two DLLs'
+        self.assertEqual(winports.matched_names({16:row}), {16:'void __cdecl A::f(int)'})
         row[1] = 'different code'
         self.assertFalse(winports.matched_names({16:row}))
         row[1], row[3] = 'match', 'manual review'

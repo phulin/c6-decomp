@@ -165,13 +165,14 @@ def related_sources(entries, objects, units, index, creators):
 def matched_names(rows):
     """Replace an estimated C++ signature with the symbol that actually linked.
 
-    Keep hand-reviewed names, DLL exports, and original lambda IDs. A
-    matched symbol can be one of several aliases for the same address.
+    The older DLL can share a body between functions that are distinct in
+    the current DLL. Display the matched 2024 symbol in those cases too.
+    Keep hand-reviewed names, DLL exports, and original lambda IDs.
     """
     import winsymbols
 
     pending = {a:r[6] for a,r in rows.items()
-               if r[1] == 'match' and r[3] in ('estimate', 'regional estimate', 'archive slot agreement')
+               if r[1] == 'match' and r[3] in ('estimate', 'regional estimate', 'archive slot agreement', 'two DLLs')
                and '__cdecl ' in r[2] and '<lambda_' not in r[2] and '<lambda_' not in r[6]}
     signatures = winsymbols.demangle(set(pending.values()))
     return {a:signatures[n] for a,n in pending.items()
