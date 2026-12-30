@@ -244,3 +244,21 @@ call already returns `bool` and the target shows the normalization pattern;
 other return types, proxy conversions, or targets that tail-call may need a
 different explanation. Check the whole function and Linux status after the
 edit.
+
+### Check implicit wrapper conversions around constructor arguments
+
+When an `FAutoVariable` constructor receives a small wrapper object built only
+from a string literal, compare passing the wrapper with passing the literal
+directly. If the wrapper has a non-explicit converting constructor and the
+callee accepts the wrapper by `const&`, the direct literal can select the same
+conversion and preserve the runtime value while changing how VS2015 lowers the
+argument. In verified XP2 constructor cases, replacing `AutoVariableString("name")`
+with `"name"` changed scale-1 address formation (including a one-byte LEA
+encoding difference) and matched the target. The source change also matched
+other constructors using the same wrapper pattern.
+
+Use this only after checking the exact overload and conversion path. It does
+not generalize to wrappers with state or behavior, explicit conversions,
+different overload sets, or call sites where the wrapper affects lifetime or
+side effects. Confirm the full function match and Linux status for each use;
+similar syntax alone is not evidence of a win.
