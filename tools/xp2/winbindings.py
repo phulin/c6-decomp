@@ -1863,13 +1863,70 @@ def private_references(image, tls, sections, mapping, funcs, literals, names, kn
                               literals[obj], addresses, tls)[0] == 'match':
                     sites[obj, target][dest].add((a, n))
                 break
-    for (_, target), choices in sites.items():
+    confirmed = defaultdict(dict)
+    for (obj, target), choices in sites.items():
         if len(choices) != 1:
             continue
         (dest, methods), = choices.items()
         if len({a for a, n in methods}) >= 2:
+            confirmed[obj][target] = dest
             for key in methods:
                 local.setdefault(key, {}).setdefault(target, dest)
+    return confirmed
+
+
+def private_cleanups(image, tls, mapping, paths, literals, known, layout, confirmed, check_body):
+    """Pair a private object's teardown with the initializer registering it.
+
+    Identical names and unlinked instructions can occur in several objects.
+    Read both definitions from the object that proved the storage address.
+    Require unique linked bodies across the entire DLL, including exclusions.
+    """
+    from collections import ChainMap
+    import cmp
+
+    reliable = {n:a for n,a in known.items() if n not in layout}
+    by_size = defaultdict(list)
+    for a in mapping:
+        by_size[mapping[a][-1]].append(a)
+
+    def locate(n, code, refs, targets):
+        fits = [a for a in by_size[len(code)]
+                if check_body(image, a, len(code), a+len(code), n, code, refs,
+                              literals[obj], targets, tls)[0] == 'match']
+        if len(fits) == 1 and reliable.get(n, fits[0]) == fits[0]:
+            return fits[0]
+
+    pairs = defaultdict(set)
+    for path in paths:
+        obj = path.name
+        if obj not in confirmed:
+            continue
+        targets = ChainMap(confirmed[obj], reliable)
+        records = defaultdict(list)
+        for n, code, refs, _ in cmp.objfuncs(path)[1]:
+            if n.startswith(('??__E', '??__F')):
+                records[n].append((code, refs))
+        for cleanup, bodies in records.items():
+            if not cleanup.startswith('??__F') or len(bodies) != 1:
+                continue
+            init = '??__E' + cleanup[5:]
+            if len(records.get(init, ())) != 1:
+                continue
+            code, refs = bodies[0]
+            wrapper, calls = records[init][0]
+            if ([r[2] for r in calls] != [cleanup, 'atexit']
+                    or not any(r[2] in confirmed[obj] and not r[4] for r in refs)):
+                continue
+            a = locate(cleanup, code, refs, targets)
+            if a is None:
+                continue
+            b = locate(init, wrapper, calls, targets.new_child({cleanup:a}))
+            if b is None or b == a:
+                continue
+            pairs[a].add((obj, cleanup, len(code), len(refs)))
+            pairs[b].add((obj, init, len(wrapper), len(calls)))
+    return unique(pairs)
 
 
 def key_initializers(mapping, funcs, literals, names):

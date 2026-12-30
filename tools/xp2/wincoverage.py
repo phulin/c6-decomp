@@ -269,8 +269,10 @@ def measure(focus=None):
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
     winbindings.other_references(image, fields, mapping, funcs, literals, names, known, layout, local_tables)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout, verify_layout=True)
-    winbindings.private_references(image, tls, sections, mapping, funcs, literals, names,
-                                   known, layout, private, local_tables, check_body)
+    confirmed = winbindings.private_references(image, tls, sections, mapping, funcs, literals,
+                                              names, known, layout, private, local_tables, check_body)
+    teardown = winbindings.private_cleanups(image, tls, mapping, paths, literals, known, layout,
+                                            confirmed, check_body)
     predicted = wintypes.predict(image, sections, base, mapping, fields)
     typed = wintypes.resolve(image, tls, mapping, funcs, literals, tables, known, layout,
                              local_tables, predicted, check_body)
@@ -312,6 +314,9 @@ def measure(focus=None):
         if a in cleanups and rank:
             obj, n, length, fields = cleanups[a]
             rank, issue, source = 0, '', 'verified cleanup registration'
+        if rank and a in teardown:
+            obj, n, length, fields = teardown[a]
+            rank, issue, source = 0, '', 'file-local cleanup'
         if a in pools:
             obj, n, length, fields = pools[a]
             rank, issue, source = 0, '', 'file-local notification pool'

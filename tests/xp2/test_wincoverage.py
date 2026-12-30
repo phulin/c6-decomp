@@ -722,6 +722,32 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(resolve(layout=['8']), {16:80, 24:80})
         self.assertFalse(resolve(owners='abab'))
 
+    def test_private_cleanup_requires_both_bodies_in_the_defining_object(self):
+        code = bytes.fromhex('48 8d 0d 00 00 00 00 e9 00 00 00 00')
+        def body(a, var, target):
+            return code[:3]+struct.pack('<i', var-a-7)+code[7:8]+struct.pack('<i', target-a-12)
+
+        def record(name, var, target):
+            return name, code, [(3, 4, var, 0, False), (8, 4, target, 0, False)], 1
+
+        init = record('??__Ex', '??__Fx', 'atexit')
+        cleanup = record('??__Fx', 'x', 'destroy')
+        mapping = {a: ('', '', 'UI' if a == 24 else '', 12) for a in (0, 12, 24)}
+        known = {'destroy': 48, 'atexit': 56}
+
+        def find(dest=0, other=80, records=(init, cleanup), layout=()):
+            image = body(0, 64, 48)+body(12, dest, 56)+body(24, other, 48)+bytes(64)
+            with patch('cmp.objfuncs', return_value=(None, records)):
+                return wb.private_cleanups(image, None, mapping, [Path('file')], {'file': {}},
+                                           known, set(layout), {'file': {'x':64}}, wc.check_body)
+
+        self.assertEqual(find(), {0:('file', '??__Fx', 12, 2), 12:('file', '??__Ex', 12, 2)})
+        self.assertFalse(find(dest=24))
+        self.assertFalse(find(other=64))
+        self.assertFalse(find(records=(cleanup,)))
+        self.assertFalse(find(layout=('destroy',)))
+        self.assertNotIn('x', known)
+
     def test_independent_comdats_have_no_shared_offset(self):
         for big,header,width in [(False,20,18),(True,56,20)]:
             start = header+40
