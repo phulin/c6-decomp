@@ -299,8 +299,7 @@ bool Builder::SetMultiTiledFeatureType(Map::Plot::Instance * pkPlot, Builder::Fe
 // Linux XP2 RVA 0x2d17390
 int Builder::GetFractalFlags() const {
     const auto* map = Context::Globals::GetMap();
-    const int flags = map->IsWrapX();
-    return flags + 2 * map->IsWrapY();
+    return map->IsWrapX() + 2 * map->IsWrapY();
 }
 
 // Linux XP2 RVA 0x2d173c0
@@ -440,7 +439,6 @@ bool Builder::CanCityRemoveFeature(const Map::Plot::Instance * pkPlot, const Cit
     if (!bIgnorePlotOwner && kCity.GetComponentID() != pkPlot->GetCityAttributes().GetOwningCity()) return false;
     return CanPlayerRemoveFeature(pkPlot, Context::Globals::GetPlayer(kCity.GetOwner()), false, nullptr);
 }
-
 // Linux XP2 RVA 0x2d188e0
 bool Builder::CanUnitRemoveFeature(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
     if (!pkPlot || !pkUnit || pkPlot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1) ||
@@ -912,7 +910,7 @@ void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) 
     const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eOldFeature));
     if (!pkFeature) return;
     const auto* pkLayout = pkPlot->GetFeatureLayout();
-    if (!uiMultiTileIndex && pkLayout) {
+    if (pkLayout && !uiMultiTileIndex) {
         const uint uiFeatureLayoutIndex = pkPlot->GetFeatureLayoutIndex();
         uint uiPlotLayoutIndex = 1;
         for (const auto iPlot : pkLayout->GetPlots()) {

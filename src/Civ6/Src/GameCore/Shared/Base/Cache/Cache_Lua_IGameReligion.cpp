@@ -51,11 +51,11 @@ void IGameReligion::PushMethods(lua_State* L, int t) {
 int32 IGameReligion::lGetName(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     const auto value = lua_tointeger(L, 2);
-    if (value != -1) {
-        lua_pushstring(L, instance->GetName(static_cast<GameCore::ReligionTypes>(value)).toUTF8());
+    if (value == -1) {
+        lua_pushstring(L, "");
         return 1;
     }
-    lua_pushstring(L, "");
+    lua_pushstring(L, instance->GetName(static_cast<GameCore::ReligionTypes>(value)).toUTF8());
     return 1;
 }
 
