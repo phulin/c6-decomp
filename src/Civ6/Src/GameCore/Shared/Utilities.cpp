@@ -45,6 +45,12 @@ using AliasMap = eastl::hash_map<unsigned int, eastl::vector<unsigned int, eastl
 
 namespace GameCore::Utilities {
 
+#if defined(_WIN32)
+// Windows XP2 uses a static CRC object; Linux XP2 keeps the lazy allocation.
+static Crypto::CRC ms_Hasher(0xedb88320u);
+
+Crypto::CRC& GetLazyHasher() { return ms_Hasher; }
+#else
 static Crypto::CRC* s_hasher;
 
 // Linux XP2 RVA 0x2d57760
@@ -53,6 +59,7 @@ Crypto::CRC& GetLazyHasher() {
         s_hasher = new Crypto::CRC(0xedb88320u);
     return *s_hasher;
 }
+#endif
 
 // Linux XP2 RVA 0x2d577c0
 unsigned int MakeHash(const char* name) {
