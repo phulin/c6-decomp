@@ -463,8 +463,8 @@ int Eras::GetPlayerCurrentScore(GameCore::PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2996920
 bool Eras::HasActiveCommemoration(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTypes eCommemoration) const {
     const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer == -1) return false;
     if (eCommemoration == static_cast<GameCore::CommemorationTypes>(-1)) return false;
+    if (iPlayer == -1) return false;
     if (iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return false;
     const auto& vActive = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
     for (GameCore::CommemorationTypes eActiveCommemoration : vActive) {
@@ -1179,7 +1179,8 @@ int Eras::GetCurrentEraMinimumEndTurn() const {
         if (era) {
             const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
             if (xp1 && xp1->GetGameEraMinimumTurns().IsValid()) {
-                return GetCurrentEraStartTurn() + Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
+                const int turns = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
+                return GetCurrentEraStartTurn() + turns;
             }
         }
     }

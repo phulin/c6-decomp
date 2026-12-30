@@ -761,9 +761,10 @@ const GreatPeople::TimelineEntry GreatPeople::RollNewPerson(
 
 // Linux XP2 RVA 0x29d2bb0
 int GreatPeople::CalculatePersonCost(GameCore::GreatPersonClassTypes, GameCore::EraTypes eEra) const {
+    int iCost = 0x7fffffff;
     const GameCore::Definition::Era *const pEraInfo =
         GameCore::Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
-    int iCost = pEraInfo ? pEraInfo->GetGreatPersonBaseCost() : 0x7fffffff;
+    if (pEraInfo) iCost = pEraInfo->GetGreatPersonBaseCost();
     GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
     const GameCore::Configuration::Game::Instance & kGameConfig =
         GameCore::Context::Globals::GetContext()->GetConfiguration();
@@ -922,8 +923,7 @@ const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::Gre
 // Linux XP2 RVA 0x29d0530
 GreatPeople::TimelineEntry * GreatPeople::EditAvailablePerson(GameCore::GreatPersonClassTypes eClass) {
     const int iIndex = static_cast<int>(eClass);
-    if (iIndex < 0) return nullptr;
-    if (static_cast<int>(m_vPresentTimeline.get().size()) <= iIndex) return nullptr;
+    if (iIndex < 0 || iIndex >= static_cast<int>(m_vPresentTimeline.get().size())) return nullptr;
     return &m_vPresentTimeline.edit().at(static_cast<uint>(iIndex));
 }
 
@@ -970,7 +970,8 @@ bool GreatPeople::CanClaimPerson(GameCore::PlayerTypes ePlayer,
                                  GameCore::GreatPersonIndividualTypes eIndividual) const {
     const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
     if (!pEntry || !pEntry->IsValid() || !CanRecruitPerson(ePlayer, eIndividual)) return false;
-    return pEntry->m_eClaimant == GameCore::PlayerTypes::NO_PLAYER;
+    if (pEntry->m_eClaimant != GameCore::PlayerTypes::NO_PLAYER) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x29cf040
@@ -1007,7 +1008,7 @@ int GreatPeople::GetRejectCost(GameCore::PlayerTypes ePlayer,
     if (!CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) return 0x7fffffff;
     const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
     if (!pEntry || !pEntry->IsValid()) return 0x7fffffff;
-    return pEntry->m_iCost / 5;
+    return pEntry->m_iCost * 20 / 100;
 }
 
 // Linux XP2 RVA 0x29cf0e0
@@ -1043,7 +1044,7 @@ int GreatPeople::GetPatronizeCost(GameCore::PlayerTypes ePlayer,
              GameCore::FixedPoint(100));
         iPatronageCost -= xDiscount.Floor();
     }
-    return iPatronageCost > 0 ? iPatronageCost : 1;
+    return iPatronageCost > 1 ? iPatronageCost : 1;
 }
 
 // Linux XP2 RVA 0x29cf310
@@ -1792,7 +1793,7 @@ namespace GameCore::Game {
 
 GreatPeople::TimelineEntry * GreatPeople::EditAvailablePerson(GameCore::GreatPersonIndividualTypes eIndividual) {
     for (TimelineEntry & kTimelineEntry : m_vPresentTimeline.edit()) {
-        if (kTimelineEntry.m_eIndividual == eIndividual) return &kTimelineEntry;
+        if (eIndividual == kTimelineEntry.m_eIndividual) return &kTimelineEntry;
     }
     return nullptr;
 }
