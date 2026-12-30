@@ -81,16 +81,19 @@ void PlayerHasGreatPerson::OnUnitChanged(GameCore::Unit::Instance * unit) {
 // Linux XP2 RVA 0x23bdb50
 RequirementState PlayerHasGreatPerson::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    if (!context) return RequirementState::NotMet;
-    const auto* player = context->GetPlayer();
-    if (!player) return RequirementState::NotMet;
-    for (auto unit = player->GetUnits().Begin(); unit != player->GetUnits().End(); ++unit) {
-        if (!unit->IsGreatPerson() || unit->IsDelayedDeath()) continue;
-        const auto person = unit->GetGreatPerson();
-        const auto* type = GameCore::Definitions::GetGreatPersonClassDefinitions().Find(
-            static_cast<unsigned>(m_eGreatPerson));
-        const auto individual = person.GetIndividual();
-        if (static_cast<unsigned>(individual) == type->GetCollectionIndex()) return RequirementState::Met;
+    if (context) {
+        const auto* player = context->GetPlayer();
+        if (player) {
+            for (auto unit = player->GetUnits().Begin(); unit != player->GetUnits().End(); ++unit) {
+                if (!unit->IsGreatPerson() || unit->IsDelayedDeath()) continue;
+                const auto person = unit->GetGreatPerson();
+                const auto* type = GameCore::Definitions::GetGreatPersonClassDefinitions().Find(
+                    static_cast<unsigned>(m_eGreatPerson));
+                const auto individual = person.GetIndividual();
+                if (static_cast<unsigned>(individual) == type->GetCollectionIndex())
+                    return RequirementState::Met;
+            }
+        }
     }
     return RequirementState::NotMet;
 }
