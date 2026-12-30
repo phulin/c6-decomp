@@ -51,7 +51,8 @@ void * CityPower::QueryInterface(::Types::GUID guidInterface) {
 
 // Linux XP2 RVA 0x2c7c290
 GameCore::FixedPoint CityPower::GetFreePower() const {
-    return m_pkPower ? m_pkPower->GetFreePower() : m_pkCachePower->GetFreePower();
+    if (m_pkPower) return m_pkPower->GetFreePower();
+    return m_pkCachePower->GetFreePower();
 }
 
 // Linux XP2 RVA 0x2c7c2c0

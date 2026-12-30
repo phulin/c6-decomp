@@ -468,7 +468,7 @@ const City::Instance * Cities::GetOriginalCapitalCity() const {
 // Linux XP2 RVA 0x2a59ba0
 City::Instance * Cities::EditOriginalCapitalCity() {
     const auto owner = m_pPlayer->GetID();
-    for (auto* player : Manager::GetInstance().GetWasEverAlive()) {
+    for (auto* player : Manager::GetInstance().EditWasEverAlive()) {
         auto& cities = player->EditCities();
         CityList::iterator it;
         it = cities.Begin();

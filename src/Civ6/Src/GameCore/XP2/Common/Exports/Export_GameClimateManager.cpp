@@ -65,10 +65,9 @@ int GameClimateManager::GetNumDroughts() const {
 
 // Linux XP2 RVA 0x2c878b0
 int GameClimateManager::GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
-    const auto* model = m_pkInstance
-        ? &m_pkInstance->GetDroughtModel()
-        : m_pkCacheInstance ? &m_pkCacheInstance->GetDroughtModel() : nullptr;
-    return model ? model->GetNumActiveDroughts(eEvent, eSeverity) : 0;
+    if (m_pkInstance) return m_pkInstance->GetDroughtModel().GetNumActiveDroughts(eEvent, eSeverity);
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetDroughtModel().GetNumActiveDroughts(eEvent, eSeverity);
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c87900
