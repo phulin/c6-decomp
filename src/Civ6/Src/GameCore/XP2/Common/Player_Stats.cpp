@@ -1696,7 +1696,7 @@ void Stats::DoTurnActivate() {
     m_iLastTurnFavor = m_iCurrentTurnFavor;
     m_iCurrentTurnFavor = Congress::Get(GetPlayer().GetID()).GetDiplomaticFavor();
     m_iLifetimeFavor.edit() += std::max(0, m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get());
-    if (GameCore::FixedPoint(0) != GetScienceVictoryPointsPerTurn()) {
+    if (GetScienceVictoryPointsPerTurn() != GameCore::FixedPoint(0)) {
         ChangeScienceVictoryPoints(GetScienceVictoryPointsPerTurn());
     }
 }

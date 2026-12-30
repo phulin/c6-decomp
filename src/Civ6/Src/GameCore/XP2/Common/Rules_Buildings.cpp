@@ -8,9 +8,8 @@ namespace GameCore::Rules::Buildings {
 
 // Linux XP2 RVA 0x2bd3f50
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0) return true;
-    if (type != 0x216c57b7) return false;
-    return true;
+    if (type == 0 || type == 0x216c57b7) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bd3f70

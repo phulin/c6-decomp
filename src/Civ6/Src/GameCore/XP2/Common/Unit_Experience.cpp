@@ -386,8 +386,8 @@ int Experience::GetExperienceForNextLevel() const {
 
 // Linux XP2 RVA 0x2c18d80
 int Experience::GetExperienceForLevel(int curLevel) {
-    return 3 * ((static_cast<int>(pow(static_cast<double>(curLevel), 2.0)) + curLevel) / 2 *
-        Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER());
+    return 3 * (Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER() *
+        ((static_cast<int>(pow(static_cast<double>(curLevel), 2.0)) + curLevel) / 2));
 }
 
 // Linux XP2 RVA 0x2c18060
