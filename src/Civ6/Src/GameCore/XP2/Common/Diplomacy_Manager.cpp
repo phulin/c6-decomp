@@ -111,31 +111,24 @@ namespace GameCore::Diplomacy {
 
 struct PendingAction {
     uint m_uiType;
-    GameCore::PlayerTypes m_eFromPlayer;
-    GameCore::PlayerTypes m_eToPlayer;
+    PlayerTypes m_eFromPlayer;
+    PlayerTypes m_eToPlayer;
+
     PendingAction();
-    // XP2 declaration 0x29151b0
-    PendingAction(uint uiType, GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer);
-    // XP2 declaration 0x29151f0
-    GameCore::PlayerTypes GetFromPlayer() const;
-    // XP2 declaration 0x2915200
-    GameCore::PlayerTypes GetToPlayer() const;
-    // XP2 declaration 0x29151e0
-    uint GetType() const;
+    // Linux XP2 RVA 0x29151b0
+    PendingAction(uint uiType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+        : m_uiType(uiType), m_eFromPlayer(eFromPlayer), m_eToPlayer(eToPlayer) {}
+
+    // Linux XP2 RVA 0x29151e0
+    uint GetType() const { return m_uiType; }
+    // Linux XP2 RVA 0x29151f0
+    PlayerTypes GetFromPlayer() const { return m_eFromPlayer; }
+    // Linux XP2 RVA 0x2915200
+    PlayerTypes GetToPlayer() const { return m_eToPlayer; }
 };
 
-PlayerTypes PendingAction::GetFromPlayer() const { return m_eFromPlayer; }
-}
-namespace GameCore::Diplomacy {
-PlayerTypes PendingAction::GetToPlayer() const { return m_eToPlayer; }
-}
-namespace GameCore::Diplomacy {
-uint PendingAction::GetType() const { return m_uiType; }
-}
-namespace GameCore::Diplomacy {
-PendingAction::PendingAction(uint uiType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
-    : m_uiType(uiType), m_eFromPlayer(eFromPlayer), m_eToPlayer(eToPlayer) {}
-}
+} // namespace GameCore::Diplomacy
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"

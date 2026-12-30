@@ -11,103 +11,87 @@
 
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 
-namespace GameCore::Diplomacy::Deal {
-
-struct ItemCreator {
-    GameCore::Diplomacy::Deal::Item::CreateFunc * m_pCreate;
-    GameCore::Diplomacy::Deal::Item::CreatePossibleFunc * m_pCreatePossible;
-    GameCore::Diplomacy::Deal::Item::TranslateValueTypeFunc * m_pGetValueType;
-    ItemCreator();
-    // XP2 declaration 0x2c75f20
-    ItemCreator(GameCore::Diplomacy::Deal::Item::CreateFunc * pCreate, GameCore::Diplomacy::Deal::Item::CreatePossibleFunc * pCreatePossible, GameCore::Diplomacy::Deal::Item::TranslateValueTypeFunc * pGetValueType);
-};
-
-} // namespace GameCore::Diplomacy::Deal
-
-namespace GameCore::Diplomacy::Deal { struct ItemCreator; }
-
-namespace GameCore::Diplomacy::Deal {
-
-using ItemCreatorArray = eastl::vector<GameCore::Diplomacy::Deal::ItemCreator, eastl::allocator>;
-
-using ItemCreatorMap = eastl::hash_map<unsigned int, unsigned int, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>;
-
-} // namespace GameCore::Diplomacy::Deal
-
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::Diplomacy::Deal {
 
-struct PendingDeal {
-    GameCore::PlayerTypes m_eFromPlayer;
-    GameCore::PlayerTypes m_eToPlayer;
-    PendingDeal();
-    // XP2 declaration 0x2c760d0
-    PendingDeal(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer);
-    // XP2 declaration 0x2c760b0
-    GameCore::PlayerTypes GetFromPlayer() const;
-    // XP2 declaration 0x2c760c0
-    GameCore::PlayerTypes GetToPlayer() const;
+struct ItemCreator {
+    Item::CreateFunc* m_pCreate;
+    Item::CreatePossibleFunc* m_pCreatePossible;
+    Item::TranslateValueTypeFunc* m_pGetValueType;
+
+    ItemCreator();
+    // Linux XP2 RVA 0x2c75f20
+    ItemCreator(Item::CreateFunc* pCreate, Item::CreatePossibleFunc* pCreatePossible,
+                Item::TranslateValueTypeFunc* pGetValueType)
+        : m_pCreate(pCreate), m_pCreatePossible(pCreatePossible), m_pGetValueType(pGetValueType) {}
 };
 
-} // namespace GameCore::Diplomacy::Deal
+using ItemCreatorArray = eastl::vector<ItemCreator, eastl::allocator>;
+using ItemCreatorMap = eastl::hash_map<unsigned int, unsigned int, eastl::hash<unsigned int>,
+                                       eastl::equal_to<unsigned int>, eastl::allocator, false>;
 
-namespace GameCore::Diplomacy::Deal { struct PendingDeal; }
+struct PendingDeal {
+    PlayerTypes m_eFromPlayer;
+    PlayerTypes m_eToPlayer;
 
-namespace GameCore::Diplomacy::Deal {
+    PendingDeal();
+    // Linux XP2 RVA 0x2c760d0
+    PendingDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+        : m_eFromPlayer(eFromPlayer), m_eToPlayer(eToPlayer) {}
 
-using PendingDealList = eastl::vector<GameCore::Diplomacy::Deal::PendingDeal, eastl::allocator>;
+    // Linux XP2 RVA 0x2c760b0
+    PlayerTypes GetFromPlayer() const { return m_eFromPlayer; }
+    // Linux XP2 RVA 0x2c760c0
+    PlayerTypes GetToPlayer() const { return m_eToPlayer; }
+};
+
+using PendingDealList = eastl::vector<PendingDeal, eastl::allocator>;
 
 struct PlayerDeals {
-    GameCore::PlayerTypes m_ePlayer;
-    GameCore::Diplomacy::Deal::DealArray m_aDeals;
-    // XP2 declaration 0x2c75cb0
-    PlayerDeals();
+    PlayerTypes m_ePlayer;
+    DealArray m_aDeals;
+
+    // Linux XP2 RVA 0x2c75cb0
+    PlayerDeals() : m_ePlayer(PlayerTypes::NO_PLAYER) {}
 };
 
-} // namespace GameCore::Diplomacy::Deal
-
-namespace GameCore::Diplomacy::Deal { struct PlayerDeals; }
-
-namespace GameCore::Diplomacy::Deal {
-
-using PlayerDealsArray = eastl::vector<GameCore::Diplomacy::Deal::PlayerDeals, eastl::allocator>;
+using PlayerDealsArray = eastl::vector<PlayerDeals, eastl::allocator>;
 
 struct WorkingDeal {
-    GameCore::PlayerTypes m_eOtherPlayer;
-    GameCore::Diplomacy::Deal::DealRef m_pDeal[2];
-    // XP2 declaration 0x2c76320
-    WorkingDeal();
-    WorkingDeal(const GameCore::Diplomacy::Deal::WorkingDeal &);
-    // XP2 declaration 0x2c76ab0
-    WorkingDeal(GameCore::Diplomacy::Deal::WorkingDeal && rhs);
-    // XP2 declaration 0x2c76940
-    GameCore::Diplomacy::Deal::WorkingDeal & operator=(GameCore::Diplomacy::Deal::WorkingDeal && rhs);
-    GameCore::Diplomacy::Deal::WorkingDeal & operator=(const GameCore::Diplomacy::Deal::WorkingDeal &);
+    PlayerTypes m_eOtherPlayer;
+    DealRef m_pDeal[2];
+
+    // Linux XP2 RVA 0x2c76320
+    WorkingDeal() : m_eOtherPlayer(PlayerTypes::NO_PLAYER) {}
+    WorkingDeal(const WorkingDeal&);
+    // Linux XP2 RVA 0x2c76ab0
+    WorkingDeal(WorkingDeal&& rhs) : m_eOtherPlayer(rhs.m_eOtherPlayer) {
+        m_pDeal[0] = std::move(rhs.m_pDeal[0]);
+        m_pDeal[1] = std::move(rhs.m_pDeal[1]);
+    }
+
+    // Linux XP2 RVA 0x2c76940
+    WorkingDeal& operator=(WorkingDeal&& rhs) {
+        m_eOtherPlayer = rhs.m_eOtherPlayer;
+        m_pDeal[0] = std::move(rhs.m_pDeal[0]);
+        m_pDeal[1] = std::move(rhs.m_pDeal[1]);
+        return *this;
+    }
+    WorkingDeal& operator=(const WorkingDeal&);
 };
 
-} // namespace GameCore::Diplomacy::Deal
-
-namespace GameCore::Diplomacy::Deal { struct WorkingDeal; }
-
-namespace GameCore::Diplomacy::Deal {
-
-using WorkingDealArray = eastl::vector<GameCore::Diplomacy::Deal::WorkingDeal, eastl::allocator>;
+using WorkingDealArray = eastl::vector<WorkingDeal, eastl::allocator>;
 
 struct PlayerWorkingDeals {
-    GameCore::PlayerTypes m_ePlayer;
-    GameCore::Diplomacy::Deal::WorkingDealArray m_aDeals;
-    // XP2 declaration 0x2c763d0
-    PlayerWorkingDeals();
+    PlayerTypes m_ePlayer;
+    WorkingDealArray m_aDeals;
+
+    // Linux XP2 RVA 0x2c763d0
+    PlayerWorkingDeals() : m_ePlayer(PlayerTypes::NO_PLAYER) {}
 };
 
-} // namespace GameCore::Diplomacy::Deal
-
-namespace GameCore::Diplomacy::Deal { struct PlayerWorkingDeals; }
-
-namespace GameCore::Diplomacy::Deal {
-
-using PlayerWorkingDealsArray = eastl::vector<GameCore::Diplomacy::Deal::PlayerWorkingDeals, eastl::allocator>;
+using PlayerWorkingDealsArray = eastl::vector<PlayerWorkingDeals, eastl::allocator>;
 
 } // namespace GameCore::Diplomacy::Deal
 
@@ -167,47 +151,6 @@ static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\DiplomacyD
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-namespace GameCore::Diplomacy::Deal {
-ItemCreator::ItemCreator(Item::CreateFunc* pCreate, Item::CreatePossibleFunc* pCreatePossible, Item::TranslateValueTypeFunc* pGetValueType)
-    : m_pCreate(pCreate), m_pCreatePossible(pCreatePossible), m_pGetValueType(pGetValueType) {}
-}
-namespace GameCore::Diplomacy::Deal {
-PlayerTypes PendingDeal::GetFromPlayer() const { return m_eFromPlayer; }
-}
-namespace GameCore::Diplomacy::Deal {
-PlayerTypes PendingDeal::GetToPlayer() const { return m_eToPlayer; }
-}
-namespace GameCore::Diplomacy::Deal {
-PendingDeal::PendingDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
-    : m_eFromPlayer(eFromPlayer), m_eToPlayer(eToPlayer) {}
-}
-namespace GameCore::Diplomacy::Deal {
-PlayerDeals::PlayerDeals()
-    : m_ePlayer(PlayerTypes::NO_PLAYER) {}
-}
-namespace GameCore::Diplomacy::Deal {
-PlayerWorkingDeals::PlayerWorkingDeals()
-    : m_ePlayer(PlayerTypes::NO_PLAYER) {}
-}
-namespace GameCore::Diplomacy::Deal {
-WorkingDeal::WorkingDeal()
-    : m_eOtherPlayer(PlayerTypes::NO_PLAYER) {}
-}
-namespace GameCore::Diplomacy::Deal {
-WorkingDeal::WorkingDeal(WorkingDeal && rhs)
-    : m_eOtherPlayer(rhs.m_eOtherPlayer) {
-    m_pDeal[0] = std::move(rhs.m_pDeal[0]);
-    m_pDeal[1] = std::move(rhs.m_pDeal[1]);
-}
-}
-namespace GameCore::Diplomacy::Deal {
-WorkingDeal& WorkingDeal::operator=(WorkingDeal && rhs) {
-    m_eOtherPlayer = rhs.m_eOtherPlayer;
-    m_pDeal[0] = std::move(rhs.m_pDeal[0]);
-    m_pDeal[1] = std::move(rhs.m_pDeal[1]);
-    return *this;
-}
-}
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
