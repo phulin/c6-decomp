@@ -543,7 +543,9 @@ void Techs::SetResearchingTech(GameCore::TechTypes eTech, InsertMode eWhere) {
     eTech = GameCore::Types::GetIndex(eTech);
     const auto* tech = GameCore::Definitions::GetTechnologyDefinitions().At(
         static_cast<unsigned int>(eTech));
-    if (!tech || !GameCore::Game::Techs::Get().HasTech(eTech)) return;
+    if (!tech) return;
+    const auto& game = GameCore::Game::Techs::Get();
+    if (!game.HasTech(eTech)) return;
 
     bool bFrontChanged = false;
     bool bQueueChanged = false;
@@ -554,7 +556,7 @@ void Techs::SetResearchingTech(GameCore::TechTypes eTech, InsertMode eWhere) {
                 m_kResearchQueue.edit().PushBack(eTech);
                 bFrontChanged = bQueueChanged = true;
             }
-        } else if (eTech == *m_kResearchQueue.get().GetAt(0)) {
+        } else if (*m_kResearchQueue.get().GetAt(0) == eTech) {
             if (m_kResearchQueue.get().GetSize() != 1) {
                 m_kResearchQueue.edit().Clear();
                 m_kResearchQueue.edit().PushBack(eTech);
@@ -657,7 +659,8 @@ bool Techs::HasTech(GameCore::TechTypes eTech) const {
     if (eTech == GameCore::TechTypes::NO_TECH) return false;
     const auto& hasTech = m_abHasTech.get();
     if (static_cast<uint>(eTech) >= hasTech.size()) return false;
-    if (Game::Techs::Get().HasTech(eTech)) return hasTech[static_cast<std::ptrdiff_t>(eTech)];
+    const auto& game = Game::Techs::Get();
+    if (game.HasTech(eTech)) return hasTech[static_cast<std::ptrdiff_t>(eTech)];
     return false;
 }
 
@@ -917,7 +920,8 @@ bool Techs::IsTechRevealed(GameCore::TechTypes eTech) const {
 
 // Linux XP2 RVA 0x2b8cc40
 bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
-    if (!Game::Techs::Get().HasTech(eTech)) return false;
+    const auto& game = Game::Techs::Get();
+    if (!game.HasTech(eTech)) return false;
     const auto& kTechDefinitions = Definitions::GetTechnologyDefinitions();
     for (const auto& kBoost : Definitions::GetBoostDefinitions()) {
         if (!kBoost->GetTechnologyReference()) continue;
@@ -986,7 +990,8 @@ bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
     if (eTech == GameCore::TechTypes::NO_TECH) return false;
     const auto& hasBoost = m_abBoostTriggered.get();
     if (static_cast<uint>(eTech) >= hasBoost.size()) return false;
-    if (Game::Techs::Get().HasTech(eTech)) return hasBoost[static_cast<std::ptrdiff_t>(eTech)];
+    const auto& game = Game::Techs::Get();
+    if (game.HasTech(eTech)) return hasBoost[static_cast<std::ptrdiff_t>(eTech)];
     return false;
 }
 

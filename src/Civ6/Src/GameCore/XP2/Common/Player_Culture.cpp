@@ -996,7 +996,7 @@ int Culture::GetCultureCost(GameCore::CivicTypes eCivic) const {
 // Linux XP2 RVA 0x2a79410
 int Culture::GetTourismModifier() const {
     const int modifier = m_iTourismModifier.get();
-    return modifier < -100 ? -100 : modifier;
+    return modifier > -100 ? modifier : -100;
 }
 
 } // namespace GameCore::Player
@@ -1524,14 +1524,18 @@ FixedPoint Culture::GetCulturalProgress(CivicTypes eCivic) const {
 // Linux XP2 RVA 0x2a73e70
 bool Culture::HasCivic(CivicTypes eCivic) const {
     const auto& values = m_abHasCivic.get();
-    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return false;
+    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size()) return false;
+    const auto& game = Game::Culture::Get();
+    if (!game.HasCivic(eCivic)) return false;
     return values[static_cast<int>(Types::GetIndex(eCivic))];
 }
 
 // Linux XP2 RVA 0x2a76710
 bool Culture::HasBoostBeenTriggered(CivicTypes eCivic) const {
     const auto& values = m_abBoostTriggered.get();
-    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return false;
+    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size()) return false;
+    const auto& game = Game::Culture::Get();
+    if (!game.HasCivic(eCivic)) return false;
     return values[static_cast<int>(Types::GetIndex(eCivic))];
 }
 
@@ -1759,7 +1763,9 @@ void Culture::SetProgressingCivic(GameCore::CivicTypes eCivic, InsertMode eWhere
     eCivic = GameCore::Types::GetIndex(eCivic);
     const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
         static_cast<unsigned int>(eCivic));
-    if (!civic || !GameCore::Game::Culture::Get().HasCivic(eCivic)) return;
+    if (!civic) return;
+    const auto& game = GameCore::Game::Culture::Get();
+    if (!game.HasCivic(eCivic)) return;
 
     bool bFrontChanged = false;
     bool bQueueChanged = false;
@@ -2679,16 +2685,10 @@ bool Culture::CanProgress(GameCore::CivicTypes eCivic) const {
     if (!gameCulture.HasCivic(eCivic) || !IsCivicRevealed(eCivic)) return false;
     if (HasCivic(eCivic) && !civic->IsRepeatable()) return false;
     const auto& prerequisites = gameCulture.GetCivicPrerequisites(eCivic);
-    auto prerequisite = prerequisites.begin();
-    const auto end = prerequisites.end();
-    bool canProgress = true;
-    for (; prerequisite != end; ++prerequisite) {
-        if (!HasCivic(*prerequisite)) {
-            canProgress = false;
-            break;
-        }
+    for (auto prerequisite : prerequisites) {
+        if (!HasCivic(prerequisite)) return false;
     }
-    return canProgress;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a734c0

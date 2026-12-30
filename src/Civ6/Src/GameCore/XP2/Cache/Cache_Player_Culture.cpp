@@ -299,8 +299,10 @@ bool Culture::RequestClearSlot(int iSlotIndex) const {
 // Linux XP2 RVA 0x27cab40
 bool Culture::CanSlotPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) const {
     const auto policy = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    return policy != static_cast<GameCore::PolicyTypes>(-1) &&
-           GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().CanSlotPolicy(policy, iSlotIndex);
+    if (policy != static_cast<GameCore::PolicyTypes>(-1)) {
+        return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().CanSlotPolicy(policy, iSlotIndex);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27cabf0
@@ -316,8 +318,10 @@ int Culture::GetAnarchyEndTurn() const {
 // Linux XP2 RVA 0x27cac80
 bool Culture::CanChangeGovernment(GameCore::HashID governmentHash) const {
     const auto government = GameCore::Types::GetIndexT<GameCore::GovernmentTypes>(governmentHash);
-    return government != static_cast<GameCore::GovernmentTypes>(-1) &&
-           GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().CanChangeGovernment(government);
+    if (government != static_cast<GameCore::GovernmentTypes>(-1)) {
+        return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().CanChangeGovernment(government);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27cacd0
