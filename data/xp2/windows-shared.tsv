@@ -25,7 +25,7 @@ RVA	Evidence	Caller or slot	Source object	Method prefix
 0x3fe610	slot	0x9c1430	Unit_IInstance.cpp.obj	?reset
 0x3fe770	slot	0x9c1f78	Trade_Graph.cpp.obj	?toString
 0x404170	slot	0x9ed388	Player_Instance.cpp.obj	?_Do_call
-0x404190	slot	0xabf088	Host_Windows_Data_TypedVariantMap.cpp.obj	?GetType
+0x404190	slot	0xabf088	DataVariant_Data_TypedVariantMap.cpp.obj	?GetType
 0x404e80	call	0x247440	Game_Stats.cpp.obj	??$ReadIndexHashArray
 0x41af10	slot	0x9f0748	Player_Culture.cpp.obj	?calculateDataHash
 0x41dfd0	slot	0x9bfaa8	City_IInstance.cpp.obj	?loadDelta
