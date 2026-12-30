@@ -377,10 +377,6 @@ inline bool Vertex::operator==(const Vertex & rhs) const {
 
 inline int GameCore::Trade::Edge::GetID() { return m_iID.get(); }
 
-namespace GameCore::Trade {
-inline PathfinderCachingJob::PathfinderCachingJob() : m_pkWorkEntries(nullptr), m_pkWorkInUseEntries(nullptr) {}
-}
-
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
 #include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
 

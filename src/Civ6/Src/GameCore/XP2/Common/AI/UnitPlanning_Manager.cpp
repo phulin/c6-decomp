@@ -54,6 +54,9 @@
 
 namespace GameCore::AI::Planning {
 
+Instance::Instance() : m_unit(nullptr), m_kUnitLocation(), m_hasKill(false) {
+}
+
 using PlannerInUseVector = ::Types::Vector<std::int64_t, ::Types::LinearAlloc::Default<1, 0> >;
 
 } // namespace GameCore::AI::Planning

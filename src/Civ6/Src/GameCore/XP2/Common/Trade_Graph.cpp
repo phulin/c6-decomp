@@ -319,6 +319,8 @@ static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Trade_Grap
 
 namespace GameCore::Trade {
 
+PathfinderCachingJob::PathfinderCachingJob() : m_pkWorkEntries(nullptr), m_pkWorkInUseEntries(nullptr) {}
+
 // Linux XP2 RVA 0x2bf83c0
 void Edge::Read(Serialization::IStream& loadFrom) {
     int iVersion;

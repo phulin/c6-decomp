@@ -150,6 +150,17 @@ namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
 namespace GameCore::City {
 
+ReligionInCity::ReligionInCity() {
+    m_eReligion = ReligionTypes(-1);
+    m_iFollowers = 0;
+    m_xPressure = 0;
+    m_bInitiationBonusPaid = false;
+}
+
+ReligionInCity::ReligionInCity(GameCore::ReligionTypes eReligion, int iFollowers, GameCore::FixedPoint xPressure, bool bInitiationBonusPaid)
+    : m_eReligion(eReligion), m_iFollowers(iFollowers), m_xPressure(xPressure),
+      m_bInitiationBonusPaid(bInitiationBonusPaid) {}
+
 // Linux XP2 RVA 0x28c4e30
 void Religion::SetNextReligionDirty() {
     m_eNextReligion = static_cast<ReligionTypes>(-1);

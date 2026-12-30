@@ -165,6 +165,11 @@ IStream& operator>>(IStream& stream, GameCore::AI::TechTreeAnalysis& value) {
 
 namespace GameCore::AI {
 
+TechTreeAnalysis::TechTreeAnalysis()
+    : m_tech(static_cast<decltype(m_tech)>(-1)), m_nextTech(static_cast<decltype(m_nextTech)>(-1)), m_player(nullptr),
+      m_value(0), m_fullValue(0), m_hasTech(false), m_hasBoost(false),
+      m_turnsToResearch(-1) {}
+
 // Linux XP2 RVA 0x2184190
 void TechTreeAnalysis::Initialize(GameCore::TechTypes tech,
                                   const GameCore::Player::Instance& player) {

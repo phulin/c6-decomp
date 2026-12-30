@@ -203,7 +203,6 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 
-
 namespace GameCore::AI { class RockBandAnalysis; }
 namespace Serialization {
 Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::AI::RockBandAnalysis &);
@@ -531,12 +530,6 @@ inline bool GameCore::AI::CivicAnalysis::IsOwned() const {
     return m_isOwned;
 }
 namespace GameCore::AI {
-inline CivicAnalysis::CivicAnalysis()
-    : m_player(nullptr), m_civic(static_cast<decltype(m_civic)>(-1)), m_isOwned(false),
-    m_isFavored(false), m_hasBoost(false), m_isRepeatable(false), m_soloValue(0), m_fullValue(0),
-    m_turnsToUnlock(-1), m_nextCivicNeeded(static_cast<decltype(m_nextCivicNeeded)>(-1)) {}
-}
-namespace GameCore::AI {
 inline GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const { return m_nextCivicNeeded; }
 }
 namespace GameCore::AI {
@@ -568,18 +561,7 @@ inline bool GameCore::AI::CivicAnalysis::HasBoost() const {
 // Linux XP2 RVA 0x2037960
 inline GameCore::CivicTypes GameCore::AI::CivicAnalysis::GoalCivic() const { return m_civic; }
 
-namespace GameCore::AI {
-inline GreatWorkCollectionAnalysis::GreatWorkCollectionAnalysis()
-    : m_building(static_cast<decltype(m_building)>(-1)), m_collectionType(static_cast<decltype(m_collectionType)>(-1)), m_collectionComplete(false), m_moveToBuilding(static_cast<decltype(m_moveToBuilding)>(-1)),
-      m_neededGreatWork(static_cast<decltype(m_neededGreatWork)>(-1)), m_destinationSlot(-1), m_isInvalid(false) {}
-}
-
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
-namespace GameCore::AI {
-inline PolicyAnalysis::PolicyAnalysis()
-    : m_policy(static_cast<decltype(m_policy)>(-1)), m_darkAgePolicy(false), m_goldenAgePolicy(false),
-      m_minEraChronology(-1), m_maxEraChronology(-1), m_player(nullptr), m_value(-1) {}
-}
 namespace GameCore::AI {
 inline GameCore::PolicyTypes PolicyAnalysis::Policy() const { return m_policy; }
 }
@@ -603,18 +585,8 @@ inline int GameCore::AI::ResolutionAnalysis::BestOption() const {
     return m_bestOption;
 }
 
-namespace GameCore::AI {
-inline ResolutionAnalysis::ResolutionAnalysis()
-    : m_resolution(static_cast<decltype(m_resolution)>(-1)), m_player(nullptr), m_value(-1), m_bestOption(-1),
-      m_optionOneValue(0), m_optionTwoValue(0) {}
-}
-
 inline bool GameCore::AI::RockBandAnalysis::IsNationalPark() const {
     return m_nationalPark;
-}
-namespace GameCore::AI {
-inline RockBandAnalysis::RockBandAnalysis()
-    : m_player(static_cast<decltype(m_player)>(-1)), m_baseValue(static_cast<decltype(m_baseValue)>(0)), m_district(static_cast<decltype(m_district)>(-1)), m_improvement(static_cast<decltype(m_improvement)>(-1)), m_nationalPark(false) {}
 }
 
 namespace GameCore::AI {

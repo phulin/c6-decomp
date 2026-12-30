@@ -25,17 +25,17 @@ namespace GameCore::Player {
 class DiplomaticModifierTracker {
     friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Player::DiplomaticModifierTracker &);
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Player::DiplomaticModifierTracker &);
-    bool m_isActive;
-    GameCore::FixedPoint m_currentValue;
-    int m_accumulationTurnCount;
+    bool m_isActive{false};
+    GameCore::FixedPoint m_currentValue{0};
+    int m_accumulationTurnCount{0};
     ::String::Basic m_modifierName;
-    GameCore::DiplomaticVisibilityTypes m_visibility;
-    GameCore::FixedPoint m_initialValue;
-    GameCore::FixedPoint m_maxValue;
-    GameCore::FixedPoint m_increment;
-    int m_incrementTurns;
-    GameCore::FixedPoint m_reduction;
-    int m_cooldownTurns;
+    GameCore::DiplomaticVisibilityTypes m_visibility{static_cast<DiplomaticVisibilityTypes>(-1)};
+    GameCore::FixedPoint m_initialValue{0};
+    GameCore::FixedPoint m_maxValue{0};
+    GameCore::FixedPoint m_increment{0};
+    int m_incrementTurns{0};
+    GameCore::FixedPoint m_reduction{0};
+    int m_cooldownTurns{0};
 public:
     // XP2 declaration 0x2adaef0
     DiplomaticModifierTracker();
@@ -197,12 +197,6 @@ public:
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 inline bool GameCore::Player::DiplomaticModifierTracker::IsActive() const {
     return m_isActive;
-}
-namespace GameCore::Player {
-inline DiplomaticModifierTracker::DiplomaticModifierTracker()
-    : m_isActive(false), m_currentValue(0), m_accumulationTurnCount(0), m_modifierName("Unknown"),
-      m_visibility(DiplomaticVisibilityTypes(-1)), m_initialValue(0), m_maxValue(0), m_increment(0),
-      m_incrementTurns(0), m_reduction(0), m_cooldownTurns(0) {}
 }
 namespace GameCore::Player {
 inline GameCore::FixedPoint DiplomaticModifierTracker::Value() const {

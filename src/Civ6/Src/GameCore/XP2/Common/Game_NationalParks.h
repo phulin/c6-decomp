@@ -161,7 +161,6 @@ private:
     const GameCore::Game::ParkData * FindPark(GameCore::PlotCoord kLocation) const;
 };
 
-inline ParkData::ParkData() : m_eFounder(static_cast<PlayerTypes>(-1)), m_iTurnFounded(-1) {}
 }
 namespace GameCore::Game {
 inline String::Basic ParkData::GetName() const { return m_szName; }

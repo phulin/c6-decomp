@@ -451,12 +451,6 @@ inline TeamRequirement::TeamRequirement() {
 }
 
 namespace GameCore::AI::Operation {
-inline TeamDefinition::TeamDefinition()
-    : MinUnits(-1), MaxUnits(-1), StrengthAdvantage(0), OngoingStrengthAdvantage(0),
-      SafeRallyPoint(false), ConditionHash(UINT32_MAX) {}
-}
-
-namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x26f4ab0
 inline int OperationTeam::GetStrengthAdvantage() const {

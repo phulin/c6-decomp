@@ -212,6 +212,12 @@ IStream& operator>>(IStream& stream, GameCore::Congress::Discussion& value) {
 
 namespace GameCore::Congress {
 
+Policy::Policy() : iActivatedTurn(-1), eTargetItem(-1), ePassed(-1) {
+    (void)Player::Manager::GetInstance();
+    if (Player::Manager::HasInstance())
+        std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), 0);
+}
+
 // Linux XP2 RVA 0x2c4e3c0
 Discussion::Discussion() {
     eProposingPlayer = PlayerTypes::NO_PLAYER;

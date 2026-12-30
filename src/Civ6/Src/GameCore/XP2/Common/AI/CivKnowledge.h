@@ -655,13 +655,6 @@ inline const GameCore::PlotCoord & BarbarianKnowledge::GetLocation() const {
     return m_campLocation;
 }
 
-inline BarbarianKnowledge::BarbarianKnowledge()
-    : m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
-}
-
-namespace GameCore::AI {
-inline BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot)
-    : m_campLocation(plot.GetLocation()), m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
 }
 
 namespace GameCore::AI {
@@ -669,8 +662,6 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x2003ff0
 inline GameCore::PlayerTypes WarKnowledge::Opponent() const { return m_opponent; }
 
-inline WarKnowledge::WarKnowledge()
-    : m_opponent(static_cast<decltype(m_opponent)>(-1)), m_isActive(false), m_goalScore(static_cast<decltype(m_goalScore)>(0)), m_currentTally(static_cast<decltype(m_currentTally)>(0)) {}
 }
 namespace GameCore::AI {
 inline GameCore::FixedPoint WarKnowledge::CurrentWarScore() const {
@@ -684,10 +675,6 @@ inline GameCore::FixedPoint WarKnowledge::Goal() const {
 }
 }
 
-namespace GameCore::AI {
-inline PlayerKnowledge::PlayerKnowledge()
-    : m_playerId(static_cast<decltype(m_playerId)>(-1)), m_victoryProgress(0) {}
-}
 namespace GameCore::AI {
 inline void PlayerKnowledge::Initialize(GameCore::PlayerTypes player) {
     m_playerId = player;

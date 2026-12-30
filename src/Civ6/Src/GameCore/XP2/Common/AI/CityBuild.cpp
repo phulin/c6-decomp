@@ -243,6 +243,31 @@ OStream& operator<<(OStream& stream, const GameCore::AI::CityPlotEvaluation& val
 
 namespace GameCore::AI {
 
+CityPlotInfo::CityPlotInfo()
+    : Resource(GameCore::ResourceTypes::NO_RESOURCE),
+      Feature(GameCore::FeatureTypes::NO_FEATURE),
+      Location(),
+      Neighbors{},
+      DistrictPresentValue(nullptr),
+      BuildingAdjacencyBonuses(nullptr),
+      ImprovementPresentValue(nullptr),
+      ProjectPresentValue(nullptr),
+      UnitPresentValue(nullptr),
+      Reservation(nullptr),
+      HasImprovement(false),
+      HasPillagedImprovement(false),
+      FeatureRemovable(false),
+      CanBuildImprovement(false),
+      CanBuildDistrict(false),
+      CanPlaceBuilding(false),
+      CanPurchase(false),
+      NeighborCanHaveDistrict(false),
+      Revealed(false),
+      Owned(false),
+      Worked(false) {}
+
+CityPlotEvaluation::CityPlotEvaluation() : m_index(-1) {}
+
 // Linux XP2 RVA 0x1fd5910
 void CityPlotEvaluation::Initialize(const City::Instance * city, int plotIndex, int dataIndex,
     FixedPoint * districtInfo, FixedPoint * buildingInfo, FixedPoint * improvementInfo,

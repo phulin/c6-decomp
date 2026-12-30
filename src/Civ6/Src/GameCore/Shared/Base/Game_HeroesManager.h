@@ -329,30 +329,6 @@ inline HeroesManager::HeroTrackingData::~HeroTrackingData() {}
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 
 namespace GameCore::Game {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-inline HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitType) {
-    if (eUnitType == UnitTypes(-1))
-        return HeroClassTypes(-1);
-    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
-#ifdef _MSC_VER
-    for (const auto* heroClass : heroClasses) {
-#else
-    const auto begin = heroClasses.begin();
-    const auto end = heroClasses.end();
-    for (auto it = begin; it != end; ++it) {
-        const auto* heroClass = *it;
-#endif
-        const auto* unit = heroClass->GetUnitReference();
-        if (unit && unit->GetCollectionIndex() == static_cast<uint>(eUnitType))
-            return HeroClassTypes(heroClass->GetCollectionIndex());
-    }
-    return HeroClassTypes(-1);
-}
-}
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x269edc0
 inline bool HeroesManager::IsHeroClassValid(const HeroClassTypes eHeroClassType) const {

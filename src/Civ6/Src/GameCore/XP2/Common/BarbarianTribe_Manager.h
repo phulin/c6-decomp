@@ -405,14 +405,3 @@ inline const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::G
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-namespace GameCore::Barbarian {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-inline const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) const {
-    if (!kLocation.IsValid()) return nullptr;
-    for (auto& tribe : m_tribes.get())
-        if (tribe.GetCampLocation() == kLocation) return &tribe;
-    return nullptr;
-}
-}

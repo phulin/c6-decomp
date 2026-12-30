@@ -242,6 +242,9 @@ IStream& operator>>(IStream& stream, GameCore::AI::DiplomaticState& value) {
 
 namespace GameCore::AI {
 
+TriggeredTransition::TriggeredTransition()
+    : m_nextStateIndex(-1), m_trigger(static_cast<DiplomaticTriggers>(-1)) {}
+
 // Linux XP2 RVA 0x2094e90
 void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
     const auto* stateDef = Definitions::GetDiplomaticStateDefinitions().At(stateIndex);

@@ -416,6 +416,15 @@ IStream& operator>>(IStream& stream, GameCore::AI::Governors& value) {
 
 namespace GameCore::AI {
 
+GovernorAnalysis::GovernorAnalysis()
+    : m_player(nullptr), m_governor(static_cast<GameCore::GovernorTypes>(-1)) {}
+
+GovernorPromotionAnalysis::GovernorPromotionAnalysis()
+    : m_player(nullptr),
+      m_promotion(static_cast<GameCore::GovernorPromotionTypes>(-1)),
+      m_forGovernors(),
+      m_value(0) {}
+
 // Linux XP2 RVA 0x2116c00
 const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance & player) {
     return static_cast<const Governors &>(*player.GetAIComponentByIndex(ms_uiComponentIndex));

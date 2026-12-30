@@ -261,9 +261,6 @@ private:
     void InitializeSignals();
 };
 
-inline AiTarget::AiTarget()
-    : TargetType(AiTargetType::NO_AI_TARGET), TargetRange(0), TargetPriority(0),
-      RefreshLocation(false), RefreshPriority(false), IsCurrentlyVisible(true) {}
 }
 
 namespace GameCore::AI {

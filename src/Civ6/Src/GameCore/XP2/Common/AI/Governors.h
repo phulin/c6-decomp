@@ -130,7 +130,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include "Civ6/Src/GameCore/Core/Common/AI_PlayerComponentAccessor.h"
 
-
 namespace GameCore::AI { class Governors; }
 namespace Serialization {
 Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::AI::Governors &);
@@ -215,21 +214,9 @@ private:
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
 namespace GameCore::AI {
-inline GovernorAnalysis::GovernorAnalysis()
-    : m_player(nullptr), m_governor(static_cast<GameCore::GovernorTypes>(-1)) {}
-}
-
-namespace GameCore::AI {
 inline GameCore::FixedPoint GovernorPromotionAnalysis::Value() const {
     return m_value;
 }
-}
-namespace GameCore::AI {
-inline GovernorPromotionAnalysis::GovernorPromotionAnalysis()
-    : m_player(nullptr),
-      m_promotion(static_cast<GameCore::GovernorPromotionTypes>(-1)),
-      m_forGovernors(),
-      m_value(0) {}
 }
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 

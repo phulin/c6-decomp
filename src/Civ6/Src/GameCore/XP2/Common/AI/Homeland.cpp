@@ -335,6 +335,10 @@ public:
 #include <utility>
 
 namespace GameCore::AI {
+
+HomelandUnit::HomelandUnit()
+    : m_id(0), m_movesToTarget(0), m_markComplete(true), m_order(static_cast<UnitOperationTypes>(-1)) {}
+
 inline bool HomelandAiRecruiter::ChooseUnitsFrom(
     ::Types::Vector<GameCore::Unit::Instance *,
                     ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {

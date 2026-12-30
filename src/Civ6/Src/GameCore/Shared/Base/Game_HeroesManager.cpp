@@ -339,6 +339,18 @@ namespace GameCore { extern GreatWorkSlotTypes GREATWORKSLOT_HERO; }
 
 namespace GameCore::Game {
 
+HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitType) {
+    if (eUnitType == UnitTypes(-1))
+        return HeroClassTypes(-1);
+    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
+    for (const auto* heroClass : heroClasses) {
+        const auto* unit = heroClass->GetUnitReference();
+        if (unit && unit->GetCollectionIndex() == static_cast<uint>(eUnitType))
+            return HeroClassTypes(heroClass->GetCollectionIndex());
+    }
+    return HeroClassTypes(-1);
+}
+
 // Linux XP2 RVA 0x2656140
 void HeroesManager::DoTurn() {
     eastl::vector<HeroTrackingData, eastl::allocator> vHeroData;

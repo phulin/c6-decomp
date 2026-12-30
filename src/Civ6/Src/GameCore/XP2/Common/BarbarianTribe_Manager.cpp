@@ -383,6 +383,13 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Manager& value) {
 
 namespace GameCore::Barbarian {
 
+const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) const {
+    if (!kLocation.IsValid()) return nullptr;
+    for (auto& tribe : m_tribes.get())
+        if (tribe.GetCampLocation() == kLocation) return &tribe;
+    return nullptr;
+}
+
 uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 

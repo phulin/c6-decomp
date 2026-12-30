@@ -116,6 +116,26 @@
 
 namespace GameCore::AI {
 
+CivicAnalysis::CivicAnalysis()
+    : m_player(nullptr), m_civic(static_cast<decltype(m_civic)>(-1)), m_isOwned(false),
+    m_isFavored(false), m_hasBoost(false), m_isRepeatable(false), m_soloValue(0), m_fullValue(0),
+    m_turnsToUnlock(-1), m_nextCivicNeeded(static_cast<decltype(m_nextCivicNeeded)>(-1)) {}
+
+GreatWorkCollectionAnalysis::GreatWorkCollectionAnalysis()
+    : m_building(static_cast<decltype(m_building)>(-1)), m_collectionType(static_cast<decltype(m_collectionType)>(-1)), m_collectionComplete(false), m_moveToBuilding(static_cast<decltype(m_moveToBuilding)>(-1)),
+      m_neededGreatWork(static_cast<decltype(m_neededGreatWork)>(-1)), m_destinationSlot(-1), m_isInvalid(false) {}
+
+PolicyAnalysis::PolicyAnalysis()
+    : m_policy(static_cast<decltype(m_policy)>(-1)), m_darkAgePolicy(false), m_goldenAgePolicy(false),
+      m_minEraChronology(-1), m_maxEraChronology(-1), m_player(nullptr), m_value(-1) {}
+
+ResolutionAnalysis::ResolutionAnalysis()
+    : m_resolution(static_cast<decltype(m_resolution)>(-1)), m_player(nullptr), m_value(-1), m_bestOption(-1),
+      m_optionOneValue(0), m_optionTwoValue(0) {}
+
+RockBandAnalysis::RockBandAnalysis()
+    : m_player(static_cast<decltype(m_player)>(-1)), m_baseValue(static_cast<decltype(m_baseValue)>(0)), m_district(static_cast<decltype(m_district)>(-1)), m_improvement(static_cast<decltype(m_improvement)>(-1)), m_nationalPark(false) {}
+
 template<class Choice>
 bool TryToSubmitChoiceAndOption(Congress::Manager& congress, PlayerTypes player,
                                 ResolutionTypes resolution, int option, Choice preferredChoice) {

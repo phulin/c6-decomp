@@ -36,7 +36,7 @@ class EspionageCityAnalysis {
     int m_numCaptures;
 public:
     // XP2 declaration 0x20b00a0
-    EspionageCityAnalysis() = default;
+    EspionageCityAnalysis();
     // XP2 declaration 0x20b00e0
     void Initialize(GameCore::Player::CityID cityId, int numCaptures);
     // XP2 declaration 0x20b3da0
@@ -61,7 +61,6 @@ namespace GameCore::AI { class EspionageCityAnalysis; }
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-
 
 namespace GameCore::AI {
 

@@ -168,6 +168,8 @@ IStream& operator>>(IStream& stream, GameCore::Player::DiplomacyBlackboard& valu
 
 namespace GameCore::Player {
 
+DiplomaticModifierTracker::DiplomaticModifierTracker() : m_modifierName("Unknown") {}
+
 // Linux XP2 RVA 0x2ada980
 AutoVariableString DiplomacyBlackboard::toString() const {
     AutoVariableString text;

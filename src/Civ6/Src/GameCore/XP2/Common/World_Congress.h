@@ -331,13 +331,6 @@ inline int GameCore::Congress::Policy::GetTarget() const { return eTargetItem; }
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 namespace GameCore::Congress {
-inline Policy::Policy() : iActivatedTurn(-1), eTargetItem(-1), ePassed(-1) {
-    (void)Player::Manager::GetInstance();
-    if (Player::Manager::HasInstance())
-        std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), 0);
-}
-}
-namespace GameCore::Congress {
 inline int Policy::GetPlayerVotes(PlayerTypes player) const {
     const int index = static_cast<int>(player);
     if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return 0;

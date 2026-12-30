@@ -411,6 +411,10 @@ template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameC
 
 namespace GameCore::AI {
 
+AiTarget::AiTarget()
+    : TargetType(AiTargetType::NO_AI_TARGET), TargetRange(0), TargetPriority(0),
+      RefreshLocation(false), RefreshPriority(false), IsCurrentlyVisible(true) {}
+
 extern GameCore::AI::AiEvent AI_EVENT_UNIT_CAPTURED;
 extern GameCore::AI::AiTargetType TARGET_MY_CITY;
 extern GameCore::AI::AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;

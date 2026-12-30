@@ -215,9 +215,6 @@ namespace GameCore::Game {
 inline GameCore::CivicTypes CivicNode::GetType() const { return m_eType; }
 }
 namespace GameCore::Game {
-inline CivicNode::CivicNode(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost) : m_eType(eType), m_bActive(bActive), m_xCost(xCost) {}
-}
-namespace GameCore::Game {
 inline GameCore::FixedPoint CivicNode::GetCost() const {
     return m_xCost;
 }
@@ -228,31 +225,9 @@ inline const GameCore::Game::CivicList & CivicNode::GetPrereqs() const {
 }
 }
 
-namespace GameCore::Game {
-inline CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost(-1) {}
-}
-
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-namespace GameCore::Game {
-inline GreatWork::GreatWork()
-    : m_eType(static_cast<GameCore::GreatWorkTypes>(-1)),
-      m_ePlayer(static_cast<GameCore::PlayerTypes>(-1)),
-      m_iTurnCreated(-1),
-      m_szGreatPersonName() {}
-}
-namespace GameCore::Game {
-inline GreatWork::GreatWork(GameCore::GreatWorkTypes eType,
-                     GameCore::PlayerTypes ePlayer,
-                     ::String::Basic szGreatPersonName)
-    : m_eType(eType),
-      m_ePlayer(ePlayer),
-      m_iTurnCreated(-1),
-      m_szGreatPersonName(szGreatPersonName) {
-    m_iTurnCreated = Context::Globals::GetGame()->GetCurrentGameTurn();
-}
-}
 
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"

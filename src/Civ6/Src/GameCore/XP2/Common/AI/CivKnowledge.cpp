@@ -426,6 +426,18 @@ template bool& ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>::opera
 
 namespace GameCore::AI {
 
+BarbarianKnowledge::BarbarianKnowledge()
+    : m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
+
+BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot)
+    : m_campLocation(plot.GetLocation()), m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
+
+WarKnowledge::WarKnowledge()
+    : m_opponent(static_cast<decltype(m_opponent)>(-1)), m_isActive(false), m_goalScore(static_cast<decltype(m_goalScore)>(0)), m_currentTally(static_cast<decltype(m_currentTally)>(0)) {}
+
+PlayerKnowledge::PlayerKnowledge()
+    : m_playerId(static_cast<decltype(m_playerId)>(-1)), m_victoryProgress(0) {}
+
 // Linux XP2 RVA 0x1ffeab0
 void CityKnowledge::LogCityKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
     if (!log) return;

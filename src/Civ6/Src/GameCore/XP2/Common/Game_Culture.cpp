@@ -412,6 +412,26 @@ namespace GameCore { extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC; }
 
 namespace GameCore::Game {
 
+CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost(-1) {}
+
+CivicNode::CivicNode(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost) : m_eType(eType), m_bActive(bActive), m_xCost(xCost) {}
+
+GreatWork::GreatWork()
+    : m_eType(static_cast<GameCore::GreatWorkTypes>(-1)),
+      m_ePlayer(static_cast<GameCore::PlayerTypes>(-1)),
+      m_iTurnCreated(-1),
+      m_szGreatPersonName() {}
+
+GreatWork::GreatWork(GameCore::GreatWorkTypes eType,
+                     GameCore::PlayerTypes ePlayer,
+                     ::String::Basic szGreatPersonName)
+    : m_eType(eType),
+      m_ePlayer(ePlayer),
+      m_iTurnCreated(-1),
+      m_szGreatPersonName(szGreatPersonName) {
+    m_iTurnCreated = Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+
 uint Culture::ms_uiComponentIndex = ~0u;
 uint Culture::ms_uiComponentID = 0;
 

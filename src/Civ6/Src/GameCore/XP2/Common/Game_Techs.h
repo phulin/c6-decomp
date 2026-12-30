@@ -149,9 +149,6 @@ namespace GameCore::Game {
 inline GameCore::TechTypes TechNode::GetType() const { return m_eType; }
 }
 namespace GameCore::Game {
-inline TechNode::TechNode(GameCore::TechTypes eType, bool bActive, GameCore::FixedPoint xCost) : m_eType(eType), m_bActive(bActive), m_xCost(xCost) {}
-}
-namespace GameCore::Game {
 inline GameCore::FixedPoint TechNode::GetCost() const {
     return m_xCost;
 }
@@ -160,10 +157,6 @@ namespace GameCore::Game {
 inline const GameCore::Game::TechList & TechNode::GetPrereqs() const {
     return m_vPrereqs;
 }
-}
-
-namespace GameCore::Game {
-inline TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xCost(-1) {}
 }
 
 #include "CivTech/Libs/String/Common/String_Basic.h"

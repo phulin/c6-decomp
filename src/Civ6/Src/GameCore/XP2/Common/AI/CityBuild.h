@@ -417,28 +417,6 @@ private:
     void LogAnalyzedPlots();
 };
 
-inline CityPlotInfo::CityPlotInfo()
-    : Resource(GameCore::ResourceTypes::NO_RESOURCE),
-      Feature(GameCore::FeatureTypes::NO_FEATURE),
-      Location(),
-      Neighbors{},
-      DistrictPresentValue(nullptr),
-      BuildingAdjacencyBonuses(nullptr),
-      ImprovementPresentValue(nullptr),
-      ProjectPresentValue(nullptr),
-      UnitPresentValue(nullptr),
-      Reservation(nullptr),
-      HasImprovement(false),
-      HasPillagedImprovement(false),
-      FeatureRemovable(false),
-      CanBuildImprovement(false),
-      CanBuildDistrict(false),
-      CanPlaceBuilding(false),
-      CanPurchase(false),
-      NeighborCanHaveDistrict(false),
-      Revealed(false),
-      Owned(false),
-      Worked(false) {}
 }
 
 namespace GameCore::AI {
@@ -446,7 +424,6 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1fe5020
 inline const GameCore::AI::CityPlotInfo & CityPlotEvaluation::GetEvaluation() const { return m_evaluation; }
 
-inline CityPlotEvaluation::CityPlotEvaluation() : m_index(-1) {}
 }
 namespace GameCore::AI {
 inline GameCore::AI::CityPlotReservationInfo & CityPlotEvaluation::GetReservation() { return *m_evaluation.Reservation; }

@@ -92,6 +92,10 @@ public:
 
 namespace GameCore::AI::Operation {
 
+TeamDefinition::TeamDefinition()
+    : MinUnits(-1), MaxUnits(-1), StrengthAdvantage(0), OngoingStrengthAdvantage(0),
+      SafeRallyPoint(false), ConditionHash(UINT32_MAX) {}
+
 // Linux XP2 RVA 0x2169380
 inline const char * OperationsListReader::GetListSizeQuery() {
     return "SELECT COUNT(*) AS NumberOfNodes FROM AllowedOperations WHERE ListType = ?";

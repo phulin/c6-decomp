@@ -262,10 +262,6 @@ inline Instance::const_iterator Instance::end() const {
     return m_availablePlots.end();
 }
 }
-namespace GameCore::AI::Planning {
-inline Instance::Instance() : m_unit(nullptr), m_kUnitLocation(), m_hasKill(false) {
-}
-}
 
 inline bool GameCore::AI::Planning::Instance::HasPotentialKill() const {
     return m_hasKill;

@@ -126,7 +126,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-
 namespace GameCore::AI { class Research; }
 namespace Serialization {
 Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::AI::Research &);
@@ -255,12 +254,6 @@ namespace GameCore::AI {
 inline GameCore::FixedPoint TechTreeAnalysis::SoloValue() const {
     return m_value;
 }
-}
-namespace GameCore::AI {
-inline TechTreeAnalysis::TechTreeAnalysis()
-    : m_tech(static_cast<decltype(m_tech)>(-1)), m_nextTech(static_cast<decltype(m_nextTech)>(-1)), m_player(nullptr),
-      m_value(0), m_fullValue(0), m_hasTech(false), m_hasBoost(false),
-      m_turnsToResearch(-1) {}
 }
 namespace GameCore::AI {
 inline GameCore::TechTypes TechTreeAnalysis::NextTech() const { return m_nextTech; }

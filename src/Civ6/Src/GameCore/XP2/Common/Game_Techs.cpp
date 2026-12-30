@@ -372,6 +372,10 @@ IStream& operator>>(IStream& stream, GameCore::Game::Techs& value) {
 
 namespace GameCore::Game {
 
+TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xCost(-1) {}
+
+TechNode::TechNode(GameCore::TechTypes eType, bool bActive, GameCore::FixedPoint xCost) : m_eType(eType), m_bActive(bActive), m_xCost(xCost) {}
+
 // Linux XP2 RVA 0x2a2c4b0
 Techs * Techs::CreateComponent() {
     return new (Platform::GetMemBlockType(),

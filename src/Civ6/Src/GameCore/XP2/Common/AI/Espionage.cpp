@@ -376,6 +376,9 @@ IStream& operator>>(IStream& stream, GameCore::AI::Espionage& value) {
 // (conversion instantiation removed)
 
 namespace GameCore::AI {
+
+EspionageCityAnalysis::EspionageCityAnalysis() = default;
+
 extern AiEvent AI_EVENT_MANAGE_SPY;
 }
 
