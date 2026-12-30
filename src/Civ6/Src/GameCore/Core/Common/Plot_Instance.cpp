@@ -981,7 +981,7 @@ bool Instance::IsRiverAdjacent() const {
 // Linux XP2 RVA 0x2bca1f0
 const GameCore::Map::Plot::Instance* Instance::GetNearestLandPlot(int iDistance) const {
     const auto* pkMap = Context::Globals::GetMap();
-    if (pkMap->GetGridHeight() < iDistance && pkMap->GetGridWidth() < iDistance) return nullptr;
+    if (iDistance > pkMap->GetGridHeight() && iDistance > pkMap->GetGridWidth()) return nullptr;
     for (int iDX = -iDistance; iDX <= iDistance; ++iDX) {
         for (int iDY = -iDistance; iDY <= iDistance; ++iDY) {
             const GameCore::PlotCoord kLoc(m_kConstants.m_iX, m_kConstants.m_iY);

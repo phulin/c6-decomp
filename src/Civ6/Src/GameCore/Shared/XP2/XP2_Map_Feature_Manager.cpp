@@ -1914,8 +1914,8 @@ int Manager::GetPercentVolcanoesActive() const {
 
 // Linux XP2 RVA 0x2dd6490
 int Manager::GetNumActiveVolcanoes() const {
-    Game::GetInstance().GetCurrentGameTurn();
     int count = 0;
+    Game::GetInstance().GetCurrentGameTurn();
     const auto& volcanoes = m_aVolcanoes.get();
     for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) if (it->IsActive()) ++count;
     return count;

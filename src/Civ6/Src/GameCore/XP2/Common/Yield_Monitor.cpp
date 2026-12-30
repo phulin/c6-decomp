@@ -175,9 +175,9 @@ void Instance::CheckForPlotYieldChanges() {
             }
         }
         if (plotChanged) {
+            anyPlotChanged = true;
             GameCore::Reporting::Event::Send(
                 0x1f943311, plot->GetLocation());
-            anyPlotChanged = true;
         }
     }
     if (anyPlotChanged) {

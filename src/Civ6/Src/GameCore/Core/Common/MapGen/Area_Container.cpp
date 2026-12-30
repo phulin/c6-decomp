@@ -209,14 +209,16 @@ Instance* Container::Next(int* pIterIdx, bool bRev) {
 
 // Linux XP2 RVA 0x2cec8b0
 const Instance* Container::FindBiggestArea(bool bWater) const {
-    const Instance* largest = nullptr;
     int size = 0;
+    const Instance* largest = nullptr;
     for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it) {
         const Instance* area = &*it;
         if (area->IsWater() != bWater) continue;
         const int plots = area->GetPlotCount();
-        largest = plots > size ? area : largest;
-        size = plots >= size ? plots : size;
+        if (plots > size) {
+            size = plots;
+            largest = area;
+        }
     }
     return largest;
 }

@@ -604,8 +604,8 @@ GameCore::PlayerTypes Archaeology::GetBestFakePlayer(int iPlotIndex,
             kCoord, pkLoopPlayer->GetStartingValues().GetLocation());
         const int iScore = iDistance + GetPlayerCount(pkLoopPlayer->GetID()) * 2;
         if (iScore < iLowestScore) {
-            eReturnValue = pkLoopPlayer->GetID();
             iLowestScore = iScore;
+            eReturnValue = pkLoopPlayer->GetID();
         }
     }
     return eReturnValue;

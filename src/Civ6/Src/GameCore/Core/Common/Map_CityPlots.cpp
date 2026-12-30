@@ -256,8 +256,9 @@ void CityPlots::Clear(const GameCore::Player::CityID& id) {
 
 // Linux XP2 RVA 0x2a42500
 const Plot::CityAttributes& CityPlots::GetAttributes(uint index) {
-    if (!ms_kCityAttributeCache.is_element_valid(index)) index = 0;
-    return ms_kCityAttributeCache[index].data;
+    if (ms_kCityAttributeCache.is_element_valid(index))
+        return ms_kCityAttributeCache[index].data;
+    return ms_kCityAttributeCache[0].data;
 }
 
 // Linux XP2 RVA 0x2a42540

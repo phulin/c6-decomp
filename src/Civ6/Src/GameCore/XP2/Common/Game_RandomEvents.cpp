@@ -931,8 +931,8 @@ int RandomEvents::PillageSpecifiedImprovement(int iPlotIndex, GameCore::RandomEv
         const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
         if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
             return 0;
-        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
-            pkPlot, true, GameCore::PlayerTypes(-1));
+        auto& builder = Context::Globals::EditMap()->GetImprovementBuilder();
+        builder.SetImprovementPillaged(pkPlot, true, GameCore::PlayerTypes(-1));
         iAffectedPlayer = pkPlot->GetOwner();
         return 1;
     }

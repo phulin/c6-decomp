@@ -222,7 +222,8 @@ void Builder::SetContinentType(Map::Plot::Instance * pkPlot, ContinentTypes eTyp
     }
 
     pkPlot->m_kConstants.m_eContinentType = eType;
-    auto * pkContinent = Context::Globals::EditMap()->AddContinentInUse(eType);
+    auto* map = Context::Globals::EditMap();
+    auto* pkContinent = map->AddContinentInUse(eType);
     if (!pkContinent) return;
 
     auto boundaries = pkContinent->GetBoundaries();

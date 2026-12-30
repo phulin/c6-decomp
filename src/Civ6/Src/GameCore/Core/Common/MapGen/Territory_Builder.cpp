@@ -645,8 +645,8 @@ int Builder::JoinTerritory(GameCore::Pathfinder::WorkingNode *,
 
 // Linux XP2 RVA 0x2d1a8b0
 void Builder::OnMapGenerationComplete(GameCore::Configuration::MapSourceTypes eSourceType) {
-    if (eSourceType != static_cast<GameCore::Configuration::MapSourceTypes>(0x19a71e52) &&
-        eSourceType != static_cast<GameCore::Configuration::MapSourceTypes>(0x1386bf43)) return;
+    if (eSourceType != static_cast<GameCore::Configuration::MapSourceTypes>(0x1386bf43) &&
+        eSourceType != static_cast<GameCore::Configuration::MapSourceTypes>(0x19a71e52)) return;
     GameCore::Map::Territory::Container & kTerritories = Container::Edit(EditParent());
     if (kTerritories.GetCount() == 0) Recalculate();
 }
