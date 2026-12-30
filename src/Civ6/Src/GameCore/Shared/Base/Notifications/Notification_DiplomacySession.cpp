@@ -136,13 +136,13 @@ PlayerTypes DiplomacySession::GetOtherPlayer() const {
 
 // Linux XP2 RVA 0x2d2bed0
 std::unique_ptr<Diplomacy::Statement::Instance> DiplomacySession::CreateStatement() const {
-    if (m_kParameters.FindVariant(0xbaef29be)) {
-        auto* statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*m_kParameters.FindVariant(0xbaef29be))));
-        if (!statement) return {};
-        statement->FromVariants(m_kParameters);
-        return std::unique_ptr<Diplomacy::Statement::Instance>(statement);
-    }
-    return {};
+    const auto* value = m_kParameters.FindVariant(0xbaef29be);
+    if (!value) return {};
+    auto* statement = Diplomacy::Manager::Create(
+        Diplomacy::Statement::Types::Type(uint(*value)));
+    if (!statement) return {};
+    statement->FromVariants(m_kParameters);
+    return std::unique_ptr<Diplomacy::Statement::Instance>(statement);
 }
 
 // Linux XP2 RVA 0x2d2be40

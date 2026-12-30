@@ -205,14 +205,16 @@ void Instance::UnitMoved(const GameCore::Unit::Instance* unit, const GameCore::P
 
 // Linux XP2 RVA 0x2be2ae0
 int Instance::GetWorldCongressTurnsBetweenSessions() {
-    const int turns = Context::Globals::GetParameters()->WORLD_CONGRESS_MAX_TIME_BETWEEN_MEETINGS();
-    return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_HALF);
+    return Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->WORLD_CONGRESS_MAX_TIME_BETWEEN_MEETINGS(),
+        GameSpeed_ScalingTypes::SCALING_HALF);
 }
 
 // Linux XP2 RVA 0x2be2b10
 int Instance::GetWorldCongressTurnsBetweenSpecialSessions() {
-    const int turns = Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS();
-    return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_HALF);
+    return Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS(),
+        GameSpeed_ScalingTypes::SCALING_HALF);
 }
 
 // Linux XP2 RVA 0x2be26b0
