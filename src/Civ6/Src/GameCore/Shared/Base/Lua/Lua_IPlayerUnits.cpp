@@ -124,7 +124,7 @@ int32 IPlayerUnits::lCreate(lua_State* L) {
     kParameters.m_eUnitTypeHash =
         Definitions::GetUnitDefinitions().At(static_cast<uint32>(eUnitType))->GetTypeHash();
     Unit::Instance* pkUnit;
-    if (iPlotX >= 0 && iPlotY >= 0)
+    if (iPlotX > -1 && iPlotY > -1)
         pkUnit = pkInstance->Create(kParameters, iPlotX, iPlotY, nullptr);
     else
         pkUnit = pkInstance->Create(kParameters);

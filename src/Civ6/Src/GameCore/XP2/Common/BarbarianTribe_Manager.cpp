@@ -742,7 +742,7 @@ int Manager::GetPreviousCampDistanceFromPlot(int iPlotIndex) const {
     const auto* map = Context::Globals::GetMap();
     for (const auto& camp : m_aCampLocations.get()) {
         const int index = camp.GetPlotIndex();
-        if (index < 0) continue;
+        if (index <= -1) continue;
         const int distance = map->GetPlotDistance(iPlotIndex, index);
         if (found && distance >= closest) continue;
         closest = distance;

@@ -494,10 +494,10 @@ void Instance::AdjustForceNeeded(uint & numMelee, uint & numRanged, uint & numSi
     numRanged = force->GetNumRangeUnits();
     numSiege = force->GetNumSiegeUnits();
     numSupport = force->GetNumSupportUnits();
-    if (numMelee && !HasUnit(force->GetMeleeTag())) numMelee = 0;
-    if (numRanged && !HasUnit(force->GetRangeTag())) numRanged = 0;
-    if (numSiege && !HasUnit(force->GetSiegeTag())) numSiege = 0;
-    if (numSupport && !HasUnit(force->GetSupportTag())) numSupport = 0;
+    if (numMelee > 0 && !HasUnit(force->GetMeleeTag())) numMelee = 0;
+    if (numRanged > 0 && !HasUnit(force->GetRangeTag())) numRanged = 0;
+    if (numSiege > 0 && !HasUnit(force->GetSiegeTag())) numSiege = 0;
+    if (numSupport > 0 && !HasUnit(force->GetSupportTag())) numSupport = 0;
 }
 
 // Linux XP2 RVA 0x2827830

@@ -777,7 +777,7 @@ int ClimateData::GetPreviousStormDistanceFromPlot(int iPlotIndex) const {
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
     for (const GameCore::Game::Climate::Storm & kStorm : m_aStorms.get()) {
         const int iCurrentIndex = kStorm.GetTurnEndPlot();
-        if (iCurrentIndex >= 0) {
+        if (iCurrentIndex > -1) {
             const int iDistance = pkMap->GetPlotDistance(iPlotIndex, iCurrentIndex);
             if (iDistance < iReturnValue) iReturnValue = iDistance;
         }
@@ -934,7 +934,7 @@ int ClimateData::GetPreviousDroughtDistanceFromPlot(int iPlotIndex) const {
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
     for (const GameCore::Game::Climate::Drought & kDrought : m_aDroughts.get()) {
         const int iCurrentIndex = kDrought.GetTurnEndPlot();
-        if (iCurrentIndex >= 0) {
+        if (iCurrentIndex > -1) {
             const int iDistance = pkMap->GetPlotDistance(iPlotIndex, iCurrentIndex);
             if (iDistance < iReturnValue) iReturnValue = iDistance;
         }

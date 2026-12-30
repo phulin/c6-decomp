@@ -187,7 +187,7 @@ int32 IPlayerCities::lCreate(lua_State* L) {
     auto* cities = GetInstance(L, 1, true);
     const int x = luaL_optinteger(L, 2, -1);
     const int y = luaL_optinteger(L, 3, -1);
-    if (x >= 0 && y >= 0) {
+    if (x > -1 && y > -1) {
         City::InitializationParameters parameters;
         parameters.m_bCapital = cities->GetCount() == 0;
         parameters.m_bOriginalCapital = parameters.m_bCapital &&
