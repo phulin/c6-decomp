@@ -115,8 +115,7 @@ const GameCore::Player::Instance * Player::GetPlayer() const {
 // Linux XP2 RVA 0x23edaf0
 const GameCore::Player::List * Player::GetTeamPlayers() const {
     const auto id = GetTeam();
-    if (id == GameCore::TeamTypes(-1)) return nullptr;
-    return GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+    return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
 }
 
 // Linux XP2 RVA 0x23ed5b0
