@@ -397,21 +397,15 @@ static void ResolveAttackerKilledByAntiAir(Unit::Instance* pkAttacker,
 
     Reporting::Event::Send(0x754cbd1bu,
         pkAttacker->GetComponentID(), pkAntiAir->GetComponentID());
-    Localization::String szStringAntiAir;
     Localization::String szStringAttacker;
-    {
-        const Localization::String szLookup =
-            Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING_ANTI_AIR");
-        szStringAttacker = szLookup;
-    }
+    Localization::String szStringAntiAir;
+    szStringAttacker = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING_ANTI_AIR");
     szStringAttacker << Unit::CManager::GetTypeName(pkAttacker)
         << Unit::CManager::GetTypeName(pkAntiAir);
     Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szStringAttacker);
     SendUnitDeathNotification(pkAttacker, pkAntiAir, kResults.GetLocation(), szStringAttacker);
 
-    {
-        szStringAntiAir = Localization::Lookup("LOC_COMBAT_YOU_KILLED_ENEMY_UNIT");
-    }
+    szStringAntiAir = Localization::Lookup("LOC_COMBAT_YOU_KILLED_ENEMY_UNIT");
     szStringAntiAir << Unit::CManager::GetOwnerCivilizationAdjective(pkAntiAir)
         << Unit::CManager::GetTypeName(pkAntiAir);
     szStringAntiAir << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)

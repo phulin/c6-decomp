@@ -3604,7 +3604,8 @@ void Achievements::OnRandomEventDamage(RandomEventTypes, const Game::PlayerRando
     if (!CanUnlockAchievements()) return;
     const auto* map = Globals::GetMap();
     for (const auto& plot : damages.GetDistrictsPillaged()) {
-        const auto pillaged = m_DistrictsPillagedByRandomEvents.emplace(map->GetCities().GetDistrict(static_cast<uint>(plot)), 1);
+        auto district = map->GetCities().GetDistrict(static_cast<uint>(plot));
+        const auto pillaged = m_DistrictsPillagedByRandomEvents.emplace(district, 1);
         if (!pillaged.second) ++pillaged.first->second;
         if (pillaged.first->second >= 3) UnlockAchievement(pillaged.first->first.GetOwner(), "VSV_ACHIEVEMENT_35");
     }
