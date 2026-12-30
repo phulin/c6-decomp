@@ -2175,6 +2175,55 @@ def static_guards(image, tls, sections, mapping, funcs, names, known, runtime):
                       if len(owners[p])==1 and known.get(n,p)==p}}
 
 
+def guarded_constants(image, tls, sections, mapping, fields, funcs, literals, known,
+                      layout, guards, local, check_body):
+    """Check a private constant stored immediately before its initialization guard.
+
+    Predict its address from the independently checked guard. Require the
+    same function to store the initializer result and compare the constant,
+    and account for every reference to that word in the DLL.
+    """
+    from collections import ChainMap
+    lo, hi = next((a+raw, a+size) for n,a,size,_,raw in sections if n == b'.data')
+    proposals = defaultdict(set)
+    for n, bodies in funcs.items():
+        a = known.get(n)
+        if a not in mapping or n in layout or mapping[a][2] or len(bodies) != 1:
+            continue
+        (code, refs), obj = next(iter(bodies.items()))
+        if len(code) != mapping[a][-1]:
+            continue
+        states = {r[2] for r in refs if r[2].startswith('?$TSS') and r[2] in guards}
+        if len(states) != 1:
+            continue
+        guard, = states
+        slot = guards[guard] - 4
+        if slot % 4 or not lo <= slot <= hi-8 or image[slot:slot+4] != bytes(4):
+            continue
+        scope = guard.partition('@')[2][:-2]
+        variables = {r[2] for r in refs if r[2].partition('@')[2] in (scope+'IB', scope+'HB')}
+        if len(variables) != 1:
+            continue
+        var, = variables
+        uses = [r for r in refs if r[2] == var]
+        if var in known or any(r[1] != 4 or r[4] for r in uses):
+            continue
+        if [code[r[0]-2:r[0]] for r in uses] != [b'\x3b\x05', b'\x89\x05']:
+            continue
+        if check_body(image,a,len(code),a+len(code),n,code,refs,literals[obj],
+                      ChainMap({var:slot}, known),tls)[0] != 'match':
+            continue
+        proposals[slot].add((a,n,var,frozenset(a+r[0] for r in uses)))
+    if proposals:
+        references = defaultdict(set)
+        for off, _, op, dest in fields.values():
+            if op == 'rip' and (dest & ~3) in proposals:
+                references[dest & ~3].add(off)
+        for slot, (a,n,var,uses) in unique(proposals).items():
+            if references[slot] == uses:
+                local.setdefault((a,n), {}).setdefault(var,slot)
+
+
 def cleanup_scope(name):
     """A local static's block number is assigned by the C++ compiler."""
     import re

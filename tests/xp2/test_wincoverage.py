@@ -991,6 +991,34 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(resolve(state=guard.replace('?1??','?2??')))
         self.assertFalse(resolve(owner=False))
 
+    def test_guarded_constant_is_private_and_must_precede_the_guard(self):
+        import winreplay
+        guard = '?$TSS0@?1??Lookup@@YA_NXZ@4HA'
+        var = '?value@?1??Lookup@@YA_NXZ@4IB'
+        code = bytes.fromhex('3b05 00000000 488d0d 00000000 8905 00000000 c3')
+        refs = ((2,4,var,0,False), (9,4,guard,0,False), (15,4,var,0,False))
+        mapping = {0:('', '', '', len(code))}
+        funcs = {'Lookup':{(code,refs):'game'}}
+        sections = [(b'.data',32,64,0,16)]
+        known = {'Lookup':0, guard:68}
+        def resolve(slot=64, extra=False, verified=True, layout=()):
+            image = bytearray(96)
+            image[:len(code)] = winreplay.bind(code, refs, 0, None, {**known, var:slot})
+            fields = {i:(i,4,'rip',slot) for i in (2,15)}
+            if extra:
+                fields[25] = (25,4,'rip',slot+1)
+            local = {}
+            wb.guarded_constants(image, None, sections, mapping, fields, funcs, {'game':{}},
+                                 known, layout, {guard:68} if verified else {}, local, wc.check_body)
+            self.assertNotIn(var, known)
+            return local
+
+        self.assertEqual(resolve(), {(0,'Lookup'):{var:64}})
+        self.assertFalse(resolve(slot=60))
+        self.assertFalse(resolve(extra=True))
+        self.assertFalse(resolve(verified=False))
+        self.assertFalse(resolve(layout={'Lookup'}))
+
     def test_guard_requires_verified_crt_and_consistent_state_transition(self):
         import winreplay
         header = '_Init_thread_header'

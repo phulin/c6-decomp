@@ -290,6 +290,8 @@ def measure(focus=None):
     # that was unresolved when we first visited the initializer.
     known.update(winbindings.local_cleanups(image, tls, sections, mapping, funcs, literals,
                                             names, known, guards, check_body))
+    winbindings.guarded_constants(image, tls, sections, mapping, fields, funcs, literals,
+                                   known, layout, guards, local_tables, check_body)
     confirmed = winbindings.private_references(image, tls, sections, mapping, funcs, literals,
                                               names, known, layout, private, local_tables, check_body)
     teardown = winbindings.private_cleanups(image, tls, mapping, paths, literals, known, layout,

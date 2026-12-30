@@ -301,6 +301,8 @@ def main():
     known.update(guards)
     known.update(wb.local_cleanups(image, tls, sections, mapping, funcs, pools, names,
                                    known, guards, wc.check_body))
+    wb.guarded_constants(image, tls, sections, mapping, fields, funcs, pools, known,
+                         layout, guards, local, wc.check_body)
     notifications = wb.notification_pools(image, tls, mapping, args.objects, names, known,
                                           pools, wc.check_body, layout)
     preferred = {(int(r['rva'], 16), r['linkage']):r['object'] for r in ports.read(ports.WINDOWS)}
