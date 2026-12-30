@@ -57,7 +57,7 @@ namespace GameCore::Game::Capabilities {
 
 // Linux XP2 RVA 0x29656e0
 bool Manager::HasCapability(const char * name) const {
-    return name && HasCapability(GameCore::Utilities::MakeHash(name));
+    return name ? HasCapability(GameCore::Utilities::MakeHash(name)) : false;
 }
 
 // Linux XP2 RVA 0x2965360

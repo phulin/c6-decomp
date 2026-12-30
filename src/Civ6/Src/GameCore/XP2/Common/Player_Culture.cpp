@@ -1170,8 +1170,10 @@ int Culture::GetTurnsLeft(CivicTypes eCivic, FixedPoint xScrollsPerTurn) const {
 
 // Linux XP2 RVA 0x2a743f0
 bool Culture::CanChangeGovernment(GovernmentTypes eGovernment) const {
-    return Definitions::GetGovernmentDefinitions().At(static_cast<uint>(eGovernment)) &&
-           GetCurrentGovernment() != eGovernment && IsGovernmentUnlocked(eGovernment);
+    if (Definitions::GetGovernmentDefinitions().At(static_cast<uint>(eGovernment)) &&
+        GetCurrentGovernment() != eGovernment)
+        return IsGovernmentUnlocked(eGovernment) != false;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a74440

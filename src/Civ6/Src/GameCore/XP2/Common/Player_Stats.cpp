@@ -1716,9 +1716,7 @@ GameCore::UnitTypes Stats::GetBestUnitOfPromotionClass(GameCore::UnitPromotionCl
     UnitTypes eReturnUnit = UnitTypes(-1);
     int iMaxStrength = 0;
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    const auto end = unitDefinitions.end();
-    auto it = unitDefinitions.begin();
-    for (; end != it; ++it) {
+    for (auto it = unitDefinitions.begin(), end = unitDefinitions.end(); it != end; ++it) {
         if (!m_pPlayer->GetUnits().CanEverTrain(
                 static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;
         const auto* promotionClass = (*it)->GetPromotionClassReference();
@@ -1741,9 +1739,7 @@ GameCore::UnitTypes Stats::GetBestUnitOfDomain(GameCore::DomainTypes eDomain) co
     UnitTypes eReturnUnit = UnitTypes(-1);
     int iMaxStrength = 0;
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    const auto end = unitDefinitions.end();
-    auto it = unitDefinitions.begin();
-    for (; end != it; ++it) {
+    for (auto it = unitDefinitions.begin(), end = unitDefinitions.end(); it != end; ++it) {
         if (!m_pPlayer->GetUnits().CanEverTrain(
                 static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;
         if (Definition::Utility::NameToDomainType((*it)->GetDomainHash()) != eDomain) continue;

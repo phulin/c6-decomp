@@ -1389,8 +1389,8 @@ bool Instance::IsSimultaneousTurns() const {
 
 // Linux XP2 RVA 0x2b31700
 bool Instance::CanUnreadyTurn() const {
-    return !IsTurnActive() && IsSimultaneousTurns() && !Processor::NeedsTurnActivate(*this) &&
-           !Game::Processor::IsTurnProcessing();
+    if (IsTurnActive() || !IsSimultaneousTurns() || Processor::NeedsTurnActivate(*this)) return false;
+    return !Game::Processor::IsTurnProcessing();
 }
 
 // Linux XP2 RVA 0x2b31740

@@ -380,7 +380,8 @@ bool Manager::AreSameFormationClass(UnitTypes firstType, UnitTypes secondType) c
 // Linux XP2 RVA 0x26afa40
 bool Manager::AreSameFormationClass(Definition::UnitReference first,
                                     Definition::UnitReference second) const {
-    return first && second && first->GetFormationClassHash() == second->GetFormationClassHash();
+    if (!first || !second) return false;
+    return first->GetFormationClassHash() == second->GetFormationClassHash();
 }
 
 // Linux XP2 RVA 0x26afb70

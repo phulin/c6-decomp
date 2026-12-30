@@ -136,7 +136,8 @@ bool Instance::IsAutoActivate() const {
 
 // Linux XP2 RVA 0x2d2e4d0
 int Instance::GetLock() const {
-    return ++const_cast<Instance*>(this)->m_iLockCount;
+    ++const_cast<Instance*>(this)->m_iLockCount;
+    return m_iLockCount;
 }
 
 // Linux XP2 RVA 0x2d2e4e0
@@ -178,8 +179,9 @@ void Instance::Release() {
 
 // Linux XP2 RVA 0x2d2e250
 bool Instance::IsExpired() const {
-    return AutoExpires() &&
-        Context::Globals::GetGame()->GetCurrentGameTurn() >= m_iAddedOnTurn + m_iExpireOnTurnDelta;
+    if (AutoExpires())
+        return Context::Globals::GetGame()->GetCurrentGameTurn() >= m_iAddedOnTurn + m_iExpireOnTurnDelta;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d2e290
