@@ -71,22 +71,6 @@
 
 namespace GameCore::Player::Detail {
 
-template<class Entries>
-inline __attribute__((always_inline)) void RemoveChopFeatureBehavior(
-    Entries& entries, FeatureTypes feature, bool ban, YieldTypes yield) {
-    auto previous = entries.get();
-    entries.edit().clear();
-    for (const auto& entry : previous) {
-        if (entry.m_eFeatureType == feature) {
-            if (entry.m_bBan != ban && entry.m_eYield != yield)
-                entries.edit().push_back(entry);
-        } else {
-            entries.edit().push_back(entry);
-        }
-    }
-}
-
-
 } // namespace GameCore::Player::Detail
 
 #include "Civ6/Src/GameCore/Shared/Signals.h"
@@ -1458,7 +1442,16 @@ void Instance::RemoveSpecialAllowedProject(ProjectTypes project) {
 
 // Linux XP2 RVA 0x2b32260
 void Instance::RemoveChopFeatureBehavior(FeatureTypes feature, bool ban, YieldTypes yield) {
-    Detail::RemoveChopFeatureBehavior(m_aChopBehaviors, feature, ban, yield);
+    auto previous = m_aChopBehaviors.get();
+    m_aChopBehaviors.edit().clear();
+    for (const auto& entry : previous) {
+        if (entry.m_eFeatureType == feature) {
+            if (entry.m_bBan != ban && entry.m_eYield != yield)
+                m_aChopBehaviors.edit().push_back(entry);
+        } else {
+            m_aChopBehaviors.edit().push_back(entry);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2b32770
