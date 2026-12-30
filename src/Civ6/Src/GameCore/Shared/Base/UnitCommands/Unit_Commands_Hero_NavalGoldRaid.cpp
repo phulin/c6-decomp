@@ -280,4 +280,12 @@ bool HeroNavalGoldRaid::PlotHasValidTarget(const GameCore::Unit::Instance* pkUni
     return false;
 }
 
+// Linux XP2 RVA 0x2d888d0
+bool HeroNavalGoldRaid::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::NAVAL_GOLD_RAID);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+
 } // namespace GameCore::Unit::Commands

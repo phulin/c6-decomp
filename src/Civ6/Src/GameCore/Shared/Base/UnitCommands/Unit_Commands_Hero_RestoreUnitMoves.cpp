@@ -203,4 +203,12 @@ void HeroRestoreUnitMoves::Start(GameCore::Unit::Instance* pkUnit, const Command
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
+// Linux XP2 RVA 0x2d89bb0
+bool HeroRestoreUnitMoves::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::RESTORE_UNIT_MOVES);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+
 } // namespace GameCore::Unit::Commands

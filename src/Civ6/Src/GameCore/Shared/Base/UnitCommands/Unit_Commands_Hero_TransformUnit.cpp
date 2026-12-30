@@ -266,4 +266,12 @@ SharedParameters::InstanceRef HeroTransformUnit::MakeParameters() const {
         203, 51, 0) ClassParameters());
 }
 
+// Linux XP2 RVA 0x2d8a720
+bool HeroTransformUnit::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::TRANSFORM_UNIT);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+
 } // namespace GameCore::Unit::Commands

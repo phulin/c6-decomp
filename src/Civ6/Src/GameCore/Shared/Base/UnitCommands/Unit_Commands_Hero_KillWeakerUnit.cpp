@@ -243,4 +243,12 @@ void HeroKillWeakerUnit::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
+// Linux XP2 RVA 0x2d87d10
+bool HeroKillWeakerUnit::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::KILL_WEAKER_UNIT);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+
 } // namespace GameCore::Unit::Commands
