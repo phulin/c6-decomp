@@ -170,8 +170,8 @@ bool HeroForceLevyMilitary::CanStart(const GameCore::Unit::Instance* pkUnit,
 bool HeroForceLevyMilitary::CanLevyPlayerMilitary(GameCore::PlayerTypes eMyPlayer,
                                                   GameCore::PlayerTypes eSubjectPlayer,
                                                   ResultsType* pkResults) const {
-    if (eMyPlayer == static_cast<GameCore::PlayerTypes>(-1) || eSubjectPlayer == static_cast<GameCore::PlayerTypes>(-1))
-        return false;
+    if (eMyPlayer == static_cast<GameCore::PlayerTypes>(-1)) return false;
+    if (eSubjectPlayer == static_cast<GameCore::PlayerTypes>(-1)) return false;
 
     GameCore::Context::Globals::GetPlayer(eMyPlayer);
     const auto& subjectPlayer = GameCore::Context::Globals::GetPlayer(eSubjectPlayer);

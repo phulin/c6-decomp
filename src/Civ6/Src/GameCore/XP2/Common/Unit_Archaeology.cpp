@@ -153,7 +153,12 @@ Archaeology::~Archaeology() {
 
 // Linux XP2 RVA 0x2c120d0
 void Archaeology::Reset() {
-    m_kVariants = {~0u, BuildingTypes::NO_BUILDING, -1, GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM, false, false};
+    m_kVariants.m_kHomeCityID = ~0u;
+    m_kVariants.m_eHomeBuilding = BuildingTypes::NO_BUILDING;
+    m_kVariants.m_iArtifactIndex = -1;
+    m_kVariants.m_iGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+    m_kVariants.m_bCanExtractSeaArtifacts = false;
+    m_kVariants.m_bChoosingArtifact = false;
     m_homeCityDestroyed.Unsubscribe();
 }
 

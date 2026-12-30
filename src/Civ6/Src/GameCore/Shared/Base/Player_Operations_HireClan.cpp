@@ -259,8 +259,8 @@ const Map::Plot::Instance * HireClan::FindSpawnPlot(
         const int iDistance = kMap.GetPlotDistance(
             pkCandidate->GetLocation(), kTribe.GetCampLocation());
         if (iDistance < iBestDistance) {
-            iBestDistance = iDistance;
             pkBestPlot = pkCandidate;
+            iBestDistance = iDistance;
         }
     }
     return pkBestPlot;

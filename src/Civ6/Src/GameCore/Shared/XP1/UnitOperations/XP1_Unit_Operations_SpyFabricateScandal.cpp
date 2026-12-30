@@ -169,7 +169,10 @@ bool SpyFabricateScandal::TurnStartCheck(Unit::Instance *pkUnit) {
 
 // Linux XP2 RVA 0x2dbbe70
 bool SpyFabricateScandal::HasEnvoysToRemove(const Unit::Instance *pkUnit, const City::Instance *pkCity) const {
-    if (pkCity) return Context::Globals::EditPlayer(pkCity->GetOwner()).GetInfluence().GetEnemyNonVirtualTokensReceived(pkUnit->GetOwner()) > 0;
+    if (pkCity) {
+        Player::Instance & player = Context::Globals::EditPlayer(pkCity->GetOwner());
+        return player.GetInfluence().GetEnemyNonVirtualTokensReceived(pkUnit->GetOwner()) > 0;
+    }
     return false;
 }
 

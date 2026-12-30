@@ -237,10 +237,10 @@ void FormArmy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
 
         const char* veteranName =
             pkUnit->GetExperience().GetVeteranName().c_str();
-        if (!*veteranName) {
+        if (std::strlen(veteranName) == 0) {
             const char* otherVeteranName =
                 pOther->GetExperience().GetVeteranName().c_str();
-            if (*otherVeteranName)
+            if (std::strlen(otherVeteranName) != 0)
                 pkUnit->EditExperience().SetVeteranName(
                     GameCore::Unit::Experience::NameString(otherVeteranName));
         }
