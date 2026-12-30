@@ -253,8 +253,8 @@ bool Manager::AddStatement(SessionID id, PlayerTypes eFromPlayer, Statement::Typ
 // Linux XP2 RVA 0x2912ae0
 bool Manager::AddResponse(SessionID id, PlayerTypes eFromPlayer, uint uiResponseKey, const Statement::ParameterMap* pkValues) {
     auto* session = FindOpenSession(id);
-    if (session && session->AddResponse(eFromPlayer, uiResponseKey, pkValues)) return true;
-    return false;
+    if (!session) return false;
+    return session->AddResponse(eFromPlayer, uiResponseKey, pkValues);
 }
 
 // Linux XP2 RVA 0x2912b10
@@ -266,9 +266,11 @@ bool Manager::AddCommand(SessionID id, Session::CommandTypes::Type eCommand, Pla
 
 // Linux XP2 RVA 0x2913dd0
 bool Manager::SendAction(Action::Instance* pkAction, uint uiOptionFlags) {
-    if (!pkAction) return false;
-    pkAction->SetFlags(pkAction->GetFlags() | uiOptionFlags);
-    return SendAction(pkAction);
+    if (pkAction) {
+        pkAction->SetFlags(pkAction->GetFlags() | uiOptionFlags);
+        return SendAction(pkAction);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2913e10

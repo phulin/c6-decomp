@@ -1222,8 +1222,9 @@ void Instance::ChangeRandomEventNoUnitDamage(int iDelta, GameCore::RandomEventTy
 bool Instance::GetRandomEventNoUnitDamage(GameCore::RandomEventTypes eRandomEvent) const {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return false;
     const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
-    return static_cast<unsigned>(index) < m_aRandomEventNoUnitDamage.get().size() &&
-           m_aRandomEventNoUnitDamage.get()[index] > 0;
+    const auto& values = m_aRandomEventNoUnitDamage.get();
+    if (static_cast<unsigned>(index) >= values.size()) return false;
+    return values[index] > 0;
 }
 
 // Linux XP2 RVA 0x2b325b0

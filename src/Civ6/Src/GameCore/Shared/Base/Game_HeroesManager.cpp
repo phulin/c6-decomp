@@ -1481,7 +1481,7 @@ UnitTypes HeroesManager::GetHeroClassUnitType(const HeroClassTypes eHeroClass) {
 
 // Linux XP2 RVA 0x2658660
 bool HeroesManager::CanResurrectKill(const Unit::Instance* pkHeroUnit, const Unit::Instance* pkVictimUnit) {
-    if (!pkHeroUnit || !pkVictimUnit)
+    if (!pkVictimUnit || !pkHeroUnit)
         return false;
     if (pkHeroUnit->GetDomain() != pkVictimUnit->GetDomain() ||
         pkVictimUnit->IsHero() || pkVictimUnit->IsGreatPerson())
@@ -1491,7 +1491,7 @@ bool HeroesManager::CanResurrectKill(const Unit::Instance* pkHeroUnit, const Uni
         const auto* pkPromotionClass = pkUnitInfo->GetPromotionClassReference();
         if (pkPromotionClass) {
             const uint uiPromotionClassHash = pkPromotionClass->GetTypeHash();
-            if (uiPromotionClassHash == 0xf3d8b4e2u || uiPromotionClassHash == 0x0d3ca786u)
+            if (uiPromotionClassHash == 0x0d3ca786u || uiPromotionClassHash == 0xf3d8b4e2u)
                 return false;
         }
     }
