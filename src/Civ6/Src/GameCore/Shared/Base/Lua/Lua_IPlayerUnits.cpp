@@ -86,7 +86,9 @@ int32 IPlayerUnits::lMembers(lua_State* L) {
 int32 IPlayerUnits::lMembersAux(lua_State* L) {
     auto* collection = GetInstance(L, 1, true);
     int index = lua_tointeger(L, 2);
-    const auto* member = index ? collection->GetList().NextIndex(&index) : collection->GetList().BeginIndex(&index);
+    const Unit::Instance* member;
+    if (index) member = collection->GetList().NextIndex(&index);
+    else member = collection->GetList().BeginIndex(&index);
     if (member) {
         lua_pushinteger(L, index);
         IUnit::Push(L, const_cast<Unit::Instance*>(member));
