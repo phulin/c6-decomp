@@ -1455,8 +1455,8 @@ bool Manager::CanStartRoute(Player::CityID originCity, Player::CityID destinatio
 // Linux XP2 RVA 0x2c0c150
 bool Manager::HasNewPath(Player::CityID originCity, Player::CityID destinationCity) const {
     if (!Context::Globals::GetMap()) return false;
-    const auto* destination = City::CManager::GetCity(destinationCity);
     const auto* origin = City::CManager::GetCity(originCity);
+    const auto* destination = City::CManager::GetCity(destinationCity);
     if (origin) return destination &&
            Movement::TestPath(originCity.GetOwner(), origin->GetLocation(), destination->GetLocation(), 0, nullptr);
     return false;

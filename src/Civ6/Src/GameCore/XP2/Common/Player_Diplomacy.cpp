@@ -3244,11 +3244,10 @@ int Diplomacy::GetCurrentDiplomaticMovementModifier() const {
             break;
         case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
             lastTurn = m_iTurnLastProtectorateWarInitiated.get();
-            if (lastTurn >= 1) {
-                break;
-            default:
-                continue;
-            }
+            if (lastTurn <= 0) continue;
+            break;
+        default:
+            continue;
         }
         if (lastTurn + modifier.m_iTurnsActive >= currentTurn)
             modifierTotal += modifier.m_iExtraMoves;

@@ -793,8 +793,7 @@ void GreatPeoplePoints::Reset() {
     m_axPointsTotal.edit().clear();
     m_axBonusPointsPerTurn.edit().clear();
     m_aiBonusPointsPerTurnPercent.edit().clear();
-    auto&& r_ = m_aiPatronageDiscountPercent.edit();
-    r_.clear();
+    m_aiPatronageDiscountPercent.edit().clear();
     m_axYieldModifierPerEarnedGreatPerson.edit().clear();
 
     const auto classes = Definitions::GetGreatPersonClassDefinitions().GetCount();
@@ -803,7 +802,7 @@ void GreatPeoplePoints::Reset() {
     m_axBonusPointsPerTurn.edit().resize(classes, FixedPoint(0));
     m_aiBonusPointsPerTurnPercent.edit().resize(classes, 0);
     const auto yields = Definitions::GetYieldDefinitions().GetCount();
-    r_.resize(yields, 0);
+    m_aiPatronageDiscountPercent.edit().resize(yields, 0);
     m_axYieldModifierPerEarnedGreatPerson.edit().resize(yields, FixedPoint(0));
     m_aYieldChangePerEarnedGreatPersonClass.edit().clear();
     m_aGreatPersonBoostList.edit().clear();
