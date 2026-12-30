@@ -48,7 +48,8 @@ RequirementState PlayerHasPantheon::Test() {
     const auto* belief = GetContext()->QueryInterface<IBeliefInterface>();
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
     if (belief && view) {
-        const auto type = std::get<0>(belief->GetBelief());
+        const auto beliefReference = belief->GetBelief();
+        const auto type = std::get<0>(beliefReference);
         if (const auto* subject = view->GetPlayer()) {
             if (subject->GetReligion().GetPantheon() == type)
                 return RequirementState::Met;

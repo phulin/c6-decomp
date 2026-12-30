@@ -30,7 +30,8 @@ void PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x237f470
 bool PlayerHandicapAtOrAbove::OnInitialize(const GameEffects::RequirementParameters & params) {
-    m_handicap = GameCore::HandicapTypes(ArgumentProcessor(params).GetDefinitionIndex(
+    ArgumentProcessor arguments(params);
+    m_handicap = GameCore::HandicapTypes(arguments.GetDefinitionIndex(
         "Handicap", GameCore::Definitions::GetDifficultyDefinitions(), UINT32_MAX));
     return true;
 }

@@ -75,23 +75,17 @@ bool DiplomacyBaseEffect::Remove(const GameEffects::ModifierObjectReference & ob
 
 // Linux XP2 RVA 0x2366390
 bool DiplomacyBaseEffect::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    int value;
-    int maxValue;
-    if (!m_accumulates) {
+    int value = m_InitialValue;
+    int maxValue = m_MaxValue;
+    if (m_accumulates || m_AccumulationValueSet) {
         if (!m_AccumulationValueSet) {
-            value = m_InitialValue;
-            maxValue = m_MaxValue;
-            goto value_selected;
+            AccumulateExtraValue(
+                int(unsigned(m_InitialValue) + unsigned(GetCurrentValue(object->GetID()))),
+                object->GetID());
         }
+        value = m_AccumulationValue;
+        maxValue = value;
     }
-    if (!m_AccumulationValueSet) {
-        AccumulateExtraValue(
-            int(unsigned(m_InitialValue) + unsigned(GetCurrentValue(object->GetID()))),
-            object->GetID());
-    }
-    value = m_AccumulationValue;
-    maxValue = value;
-value_selected:
     if (value != GetCurrentValue(object->GetID())) {
         m_playerOwner->EditDiplomacy().EditBlackboard().Activate(
             object->GetID(), modifierId, GameCore::FixedPoint(value), GameCore::FixedPoint(maxValue),

@@ -55,7 +55,8 @@ RequirementState CityFollowsPantheon::Test() {
     const auto* belief = GetContext()->QueryInterface<IBeliefInterface>();
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     if (belief && view) {
-        const auto type = std::get<0>(belief->GetBelief());
+        const auto beliefReference = belief->GetBelief();
+        const auto type = std::get<0>(beliefReference);
         const auto* subject = view->GetCity();
         if (subject && subject->GetReligion().GetActivePantheon() == type) {
             return RequirementState::Met;

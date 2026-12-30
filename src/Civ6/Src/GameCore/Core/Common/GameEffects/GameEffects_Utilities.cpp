@@ -58,8 +58,7 @@ namespace GameEffects {
 
 // Linux XP2 RVA 0x233d560
 std::string StringOrEmpty(const char * value) {
-    if (!value) return {};
-    return std::string(value);
+    return value ? std::string(value) : std::string();
 }
 
 } // namespace GameEffects
