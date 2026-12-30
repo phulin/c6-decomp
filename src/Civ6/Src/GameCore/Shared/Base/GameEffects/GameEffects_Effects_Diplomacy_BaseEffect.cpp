@@ -133,14 +133,16 @@ void DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, 
 bool DiplomacyBaseEffect::GetMetaDataValue(const std::string & fieldName,
                                            GameEffects::ModifierObjectReference subject,
                                            int modifierId, GameCore::FixedPoint & value) const {
-    if (!subject) return false;
-    if (fieldName != "DiplomaticValue") return false;
-    auto * player = subject->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!player) return false;
-    value = m_playerOwner->GetDiplomacy().GetBlackboard().GetDiplomaticModifierFrom(
-        player->GetPlayerId(), GameCore::DiplomaticVisibilityTypes(m_ScoreVisibility),
-        GameCore::IDType(modifierId)).AsInt();
-    return true;
+    if (subject && fieldName == "DiplomaticValue") {
+        auto * player = subject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (player) {
+            value = m_playerOwner->GetDiplomacy().GetBlackboard().GetDiplomaticModifierFrom(
+                player->GetPlayerId(), GameCore::DiplomaticVisibilityTypes(m_ScoreVisibility),
+                GameCore::IDType(modifierId)).AsInt();
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23667e0

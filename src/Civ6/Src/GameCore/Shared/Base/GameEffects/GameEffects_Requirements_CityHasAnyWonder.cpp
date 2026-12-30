@@ -69,11 +69,12 @@ bool CityHasAnyWonder::OnInitialize(const RequirementParameters& parameters) {
 RequirementState CityHasAnyWonder::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
-    for (auto building = buildings.begin(), end = buildings.end(); building != end; ++building) {
-        const auto type = static_cast<GameCore::BuildingTypes>((*building)->GetCollectionIndex());
-        if (city->GetBuildings().HasBuilding(type) && (*building)->IsIsWonder()) return RequirementState::Met;
+    if (city) {
+        const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+        for (auto building = buildings.begin(), end = buildings.end(); building != end; ++building) {
+            const auto type = static_cast<GameCore::BuildingTypes>((*building)->GetCollectionIndex());
+            if (city->GetBuildings().HasBuilding(type) && (*building)->IsIsWonder()) return RequirementState::Met;
+        }
     }
     return RequirementState::NotMet;
 }

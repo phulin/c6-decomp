@@ -74,12 +74,14 @@ std::vector<DatabaseUtility::DynamicModifier> DatabaseUtility::GetDynamicModifie
         "Types as EffectTypes on DynamicModifiers.EffectType = EffectTypes.Type order by "
         "DynamicModifiers.rowid";
     std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(szSQL, -1));
-    while (pQuery && pQuery->Step()) {
-        DynamicModifier dynamicModifier;
-        dynamicModifier.ModifierTypeId = pQuery->GetInt(0);
-        dynamicModifier.CollectionTypeId = pQuery->GetInt(1);
-        dynamicModifier.EffectTypeId = pQuery->GetInt(2);
-        dynamicModifiers.push_back(dynamicModifier);
+    if (pQuery) {
+        while (pQuery->Step()) {
+            DynamicModifier dynamicModifier;
+            dynamicModifier.ModifierTypeId = pQuery->GetInt(0);
+            dynamicModifier.CollectionTypeId = pQuery->GetInt(1);
+            dynamicModifier.EffectTypeId = pQuery->GetInt(2);
+            dynamicModifiers.push_back(dynamicModifier);
+        }
     }
     return dynamicModifiers;
 }

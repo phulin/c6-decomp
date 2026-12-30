@@ -47,8 +47,9 @@ RequirementState TouristsExceedStaycationers::Test() {
         if (!subject->GetPlayer()->IsMajor()) return RequirementState::Met;
         if (context->GetPlayer()->GetID() == subject->GetPlayer()->GetID())
             return RequirementState::Met;
-        if (context->GetPlayer()->GetCulture().GetTouristsTo() >
-            subject->GetPlayer()->GetCulture().GetStaycationers())
+        const auto tourists = context->GetPlayer()->GetCulture().GetTouristsTo();
+        const auto staycationers = subject->GetPlayer()->GetCulture().GetStaycationers();
+        if (tourists > staycationers)
             return RequirementState::Met;
     }
     return RequirementState::NotMet;
