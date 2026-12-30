@@ -37,4 +37,16 @@ int main() {
     check(queue, data.m_aiBuildingCost, &Queue::GetBuildingsCost);
     check(queue, data.m_aiDistrictCost, &Queue::GetDistrictsCost);
     check(queue, data.m_aiProjectCost, &Queue::GetProjectsCost);
+
+    short plots[] = {-1, -1, -1};
+    assert(queue.GetConstructionLocationList(plots, 3) == 0);
+    data.m_aiConstructionLoc.push_back(17);
+    data.m_aiConstructionLoc.push_back(29);
+    assert(queue.GetConstructionLocationList(nullptr, 0) == 2);
+    assert(queue.GetConstructionLocationList(plots, 0) == 0);
+    assert(plots[0] == -1);
+    assert(queue.GetConstructionLocationList(plots, 1) == 1);
+    assert(plots[0] == 17 && plots[1] == -1);
+    assert(queue.GetConstructionLocationList(plots, 3) == 2);
+    assert(plots[0] == 17 && plots[1] == 29 && plots[2] == -1);
 }

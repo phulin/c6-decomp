@@ -228,8 +228,7 @@ uint BuildQueue::GetConstructionLocationListSize() const {
 uint BuildQueue::GetConstructionLocationList(short * pkBuffer, uint uiBufferSize) const {
     const auto& plots = m_kValues.m_aiConstructionLoc;
     if (pkBuffer) {
-        uint count = uiBufferSize;
-        if (plots.size() <= uiBufferSize) count = plots.size();
+        const uint count = uiBufferSize < plots.size() ? uiBufferSize : plots.size();
         if (count) std::memcpy(pkBuffer, plots.data(), count * sizeof(short));
         return count;
     }
@@ -255,7 +254,8 @@ uint BuildQueue::GetProjectListSize() const {
 bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
     const int index = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
     const auto& plots = m_kValues.m_aiConstructionLoc;
-    return index < plots.size() && plots[index] >= 0;
+    if (index >= plots.size()) return false;
+    return plots[index] >= 0;
 }
 
 // Linux XP2 RVA 0x270b1a0
@@ -450,8 +450,8 @@ void BuildQueue::Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, GameC
     kValues.m_eCurrentProductionUnit = pkCityBuildQueue->GetCurrentProductionUnit();
     kValues.m_eCurrentProductionProject = pkCityBuildQueue->GetCurrentProductionProject();
     kValues.m_iCurrentProductionTurnsLeft = pkCityBuildQueue->GetTurnsLeft();
-    kValues.m_iCurrentProductionPercentComplete = kValues.m_iCurrentProductionTurnsLeft < 0
-        ? 100 : pkCityBuildQueue->GetPercentComplete(HashID(pkCityBuildQueue->GetCurrentProductionTypeHash()));
+    kValues.m_iCurrentProductionPercentComplete = kValues.m_iCurrentProductionTurnsLeft >= 0
+        ? pkCityBuildQueue->GetPercentComplete(HashID(pkCityBuildQueue->GetCurrentProductionTypeHash())) : 100;
 
     const auto locations = pkCityBuildQueue->GetConstructionLocationListSize();
     kValues.m_aiConstructionLoc.resize(locations);
@@ -610,11 +610,13 @@ uint32 BuildQueue::GetCurrentProductionTypeHash() const {
 
 // Linux XP2 RVA 0x270a6c0
 int BuildQueue::GetTurnsLeft() const {
-    if (!GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) return m_kValues.m_iCurrentProductionTurnsLeft;
-    int result = 0;
-    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft();
-    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return result;
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        int result = 0;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft();
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    return m_kValues.m_iCurrentProductionTurnsLeft;
 }
 
 // Linux XP2 RVA 0x2709e60
