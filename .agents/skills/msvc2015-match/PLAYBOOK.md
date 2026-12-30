@@ -63,6 +63,25 @@ The last form makes the shared success path explicit. Preserve the test
 order, short-circuit behavior and return type. Check both destinations of
 each branch. An overloaded `operator||` has different evaluation rules.
 
+For a test with a valid-context guard and a `NotMet` fallback, try putting the
+success work inside a positive guard and keeping the fallback return after it:
+
+```cpp
+if (context && subject) {
+    if (passesTest()) return RequirementState::Met;
+}
+return RequirementState::NotMet;
+```
+
+This form matched `TeamDiplomaticVictory::Test`, `PlayerReligionReceived::Test`
+and `CityLiberated::Test` on Windows, while their Linux target bodies stayed
+exact after relocation. It changed the branch layout MSVC emitted for the
+valid-context and success paths. Keep each guard in its original order, retain
+short-circuiting, and preserve any distinct sentinel result such as
+`NeverMet` on a special ID. Use this only when target evidence shows a
+branch-polarity or shared-fallback difference; it does not justify adding,
+removing or reordering validity checks.
+
 ## Leave independent operands together
 
 Two named temporaries can impose one order on both builds. For independent,
