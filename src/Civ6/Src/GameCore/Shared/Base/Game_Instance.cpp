@@ -696,11 +696,13 @@ uint Instance::IncrementGameStateLock() {
 
 // Linux XP2 RVA 0x2661e90
 uint Instance::DecrementGameStateLock() {
-    if (m_uiGameStateLock == 1) {
-        m_uiGameStateLock = 0;
-        GetSignals().OnGameStateLocked.Dispatch(false);
-    } else if (m_uiGameStateLock != 0) {
-        --m_uiGameStateLock;
+    if (m_uiGameStateLock != 0) {
+        if (m_uiGameStateLock == 1) {
+            m_uiGameStateLock = 0;
+            GetSignals().OnGameStateLocked.Dispatch(false);
+        } else {
+            --m_uiGameStateLock;
+        }
     }
     return m_uiGameStateLock;
 }

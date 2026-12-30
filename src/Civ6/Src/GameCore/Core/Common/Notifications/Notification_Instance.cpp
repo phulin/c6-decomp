@@ -143,7 +143,8 @@ int Instance::GetLock() const {
 // Linux XP2 RVA 0x2d2e4e0
 int Instance::ReleaseLock() const {
     auto& count = const_cast<Instance*>(this)->m_iLockCount;
-    count = count > 1 ? count - 1 : 0;
+    --count;
+    count = count > 0 ? count : 0;
     return count;
 }
 

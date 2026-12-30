@@ -22,9 +22,11 @@ void QueryCache::Clear(const std::string& key) {
 
 IDatabaseQuery1* QueryCache::Get(const std::string& key) {
     auto it = m_Queries.find(key);
-    if (it == m_Queries.end()) return nullptr;
-    it->second->Reset();
-    return it->second;
+    if (it != m_Queries.end()) {
+        if (it->second->IsBusy()) it->second->Reset();
+        return it->second;
+    }
+    return nullptr;
 }
 
 IDatabaseQuery1* QueryCache::Prepare(const std::string& key, const char* sql, int length) {
