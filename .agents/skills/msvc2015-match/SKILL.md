@@ -29,16 +29,13 @@ edits, reuse it. Keep the project flags in tools/xp2/run.py, including /O2 and
 ub.compile_unit accepts an absolute path to a temporary source copy.
 Anonymous namespace and lambda names can differ across source revisions, so
 compare a control at the same path before treating a missing generated name as
-a loss. In an Emergency_Manager check, identical source compiled from a temp
-path and the repository path emitted the same lambda names. A later source
-revision inserted one line before many lambda expressions and changed their
-generated names even though their bodies were unchanged. A separate
-Game_History_MomentHandlers trial showed the same effect after one source line
-was removed before later event-handler lambdas. Check both the path and line
-movement above the lambda before diagnosing name churn; use the
-changed-object check's unchanged and uncertain-linkage counts to separate
-surviving methods from missing generated names. Rebuild winners at the real
-path.
+a loss. In a controlled comparison, identical source compiled from a temp
+path and the repository path emitted the same lambda names. Source-line
+insertions or removals before later lambda expressions can rename those
+entities even when their bodies are unchanged. Check for line movement as well
+as path changes before diagnosing name churn; use the changed-object check's
+unchanged and uncertain-linkage counts to separate surviving methods from
+missing generated names. Rebuild winners at the real path.
 
 Start with the first meaningful difference in the disassembly. Match call
 targets and data references before interpreting register changes. Masked bytes
