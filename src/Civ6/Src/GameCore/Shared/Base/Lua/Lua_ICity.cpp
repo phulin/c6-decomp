@@ -191,7 +191,8 @@ int32 ICity::lGetReligion(lua_State* L) {
 int32 ICity::lGetBuildingFaithPurchaseEnabled(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
     const auto type = static_cast<BuildingTypes>(lua_tointeger(L, 2));
-    lua_pushboolean(L, city->GetGold().IsBuildingFaithPurchaseEnabled(type));
+    const bool bPushBoolean194 = city->GetGold().IsBuildingFaithPurchaseEnabled(type);
+    lua_pushboolean(L, bPushBoolean194);
     return 1;
 }
 
@@ -208,7 +209,8 @@ int32 ICity::lSetBuildingFaithPurchaseEnabled(lua_State* L) {
 int32 ICity::lGetUnitFaithPurchaseEnabled(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
     const auto type = static_cast<UnitTypes>(lua_tointeger(L, 2));
-    lua_pushboolean(L, city->GetGold().IsUnitFaithPurchaseEnabled(type));
+    const bool bPushBoolean212 = city->GetGold().IsUnitFaithPurchaseEnabled(type);
+    lua_pushboolean(L, bPushBoolean212);
     return 1;
 }
 
