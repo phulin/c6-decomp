@@ -100,7 +100,7 @@ def check(symbols=None):
     fixed = {}
     callbacks = {}
     for name, (_, rs) in objects[JSON].items():
-        if not name.startswith('??R<lambda_') or 'JSONResult@Data@@' in name:
+        if not name.startswith('??R<lambda_') or 'AEBUScalar@VariantJSON@' not in name:
             continue
         ctor, = [s for _, _, s, *_ in rs if s.startswith('??0TypedVariant')]
         kind = ctor[3:].split('@')[0]

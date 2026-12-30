@@ -316,7 +316,8 @@ Scalar& Scalar::Append(Scalar& value, Pool& pool) {
         Reserve(capacity == 0 ? 16 : capacity + (capacity + 1) / 2, pool);
     auto& dest = Data()[size++];
     std::memcpy(&dest, &value, sizeof(Scalar));
-    value.meta.flags = 0;
+    // VS2015 clears the source flags after copying the complete value.
+    static_cast<volatile Scalar&>(value).meta.flags = 0;
     return *this;
 }
 

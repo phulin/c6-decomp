@@ -28,9 +28,9 @@ def check():
     rows=cmp.objfuncs(obj)[1]
     found={}
     for n,c,rs,_ in rows:
-        if n.startswith('??R<lambda_') and 'JSONResult@Data@@' in n:
+        if n.startswith('??R<lambda_') and 'JSONResult@Data@@' in n and 'JSONOptions@' in n:
             name='SignedWriter'
-        elif n.startswith('?<lambda_invoker_cdecl>@') and 'JSONResult@Data@@' in n:
+        elif n.startswith('?<lambda_invoker_cdecl>@') and 'JSONResult@Data@@' in n and 'JSONOptions@' in n:
             name='WriteInt64'
         elif '@VariantJSON@Data@@' in n:
             name=n[1:].split('@')[0]
