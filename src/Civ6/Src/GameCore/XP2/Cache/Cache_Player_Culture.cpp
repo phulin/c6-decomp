@@ -549,8 +549,8 @@ bool Culture::IsDominantOver(PlayerTypes player) const {
 
 bool Culture::IsPolicyActive(HashID hash) const {
     const auto policy = GameCore::Types::GetIndexT<PolicyTypes>(hash);
-    if (policy == PolicyTypes(-1)) return false;
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyActive(policy);
+    return policy != PolicyTypes(-1) &&
+        GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyActive(policy);
 }
 
 } // namespace GameCore::Cache::Player
