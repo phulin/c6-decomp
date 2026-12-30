@@ -89,7 +89,7 @@ const GameCore::Interfaces::IPlayer1 * ScriptSystemUtility::GetPlayer(lua_State 
 // Linux XP2 RVA 0x2c92c90
 const GameCore::Interfaces::IPlot1 * ScriptSystemUtility::GetPlot(lua_State * L, int idx) {
     auto* instance = GameCore::Lua::IMapPlot::GetInstance(L, idx, false);
-    if (instance) return new GameCore::Exports::Plot(instance);
+    if (instance) return new GameCore::Exports::Plot(static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance));
     return nullptr;
 }
 
