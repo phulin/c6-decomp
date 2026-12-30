@@ -48,7 +48,7 @@ static int Compare(const char * left, const char * right) {
 
 // Linux XP2 RVA 0x20f2e80
 // Linux XP2 RVA 0x2d73a10 (World Builder)
-inline bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
+static bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
 
 std::size_t GetFormatedLength(const char* format, va_list arguments);
 

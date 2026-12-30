@@ -26,10 +26,6 @@ enum ConvertStringResult { ConvertString_OK = 0, ConvertString_CalcLength = 1, C
 #ifdef _MSC_VER
 namespace Platform {
 
-inline int strcmp(const char* a, const char* b) { return std::strcmp(a, b); }
-
-inline int strcpy_s(char* dest, std::size_t size, const char* source) { return ::strcpy_s(dest, size, source); }
-
 inline int _stricmp(const char* a, const char* b) { return ::_stricmp(a, b); }
 
 } // namespace Platform

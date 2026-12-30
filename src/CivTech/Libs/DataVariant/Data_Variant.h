@@ -1391,43 +1391,6 @@ inline void ArrayVariant::Set(const char* value, uint flags) {
 
 } // namespace Data
 
-#ifdef _MSC_VER
-namespace Data {
-
-// Linux Civ6 VA 0x395e100
-inline TypedVariant::TypedVariant(const TypedVariant& source) {
-    m_type = source.m_type;
-    m_value = source.m_value;
-}
-
-// Linux Civ6 VA 0x395e130
-inline TypedVariant::TypedVariant(TypedVariant&& source) {
-    m_type = source.m_type;
-    m_value = source.m_value;
-    source.Clear();
-}
-
-// Linux Civ6 VA 0x395eeb0
-inline TypedVariant::TypedVariant(TypedVariantMap* map, uint flags) {
-    m_type.m_type = VariantValueType::dvt_TypedVariantMap;
-    m_value.Set(map, flags);
-}
-
-// Linux Civ6 VA 0x395eef0
-inline TypedVariant::TypedVariant(VariantMap* map, uint flags) {
-    m_type.m_type = VariantValueType::dvt_VariantMap;
-    m_value.Set(map, flags);
-}
-
-// Linux Civ6 VA 0x395ef30
-inline TypedVariant::TypedVariant(TypedVariantVector* vector, uint flags) {
-    m_type.m_type = VariantValueType::dvt_TypedVariantVector;
-    m_value.Set(vector, flags);
-}
-
-} // namespace Data
-#endif
-
 namespace Data {
 
 // Linux XP2 RVA 0x2724960

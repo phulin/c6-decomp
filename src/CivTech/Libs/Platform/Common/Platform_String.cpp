@@ -29,6 +29,10 @@ int Platform::_strnicmp(const char* left, const char* right, std::size_t count) 
 
 namespace Platform {
 
+int strcmp(const char* a, const char* b) { return std::strcmp(a, b); }
+
+int strcpy_s(char* dest, std::size_t size, const char* source) { return ::strcpy_s(dest, size, source); }
+
 char* strcpy(char* dest, const char* source) { return std::strcpy(dest, source); }
 
 int stricmp(const char* a, const char* b) { return ::_stricmp(a, b); }
