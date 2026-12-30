@@ -1,3 +1,4 @@
+#include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
@@ -152,10 +153,6 @@ namespace GameCore::Scripting {
 Manager::~Manager() { Uninitialize(); }
 
 } // namespace GameCore::Scripting
-
-namespace Path {
-void GetFileTitle(const wchar_t*, wchar_t*, std::size_t);
-}
 
 namespace Platform {
 int _wcsicmp(const wchar_t*, const wchar_t*);

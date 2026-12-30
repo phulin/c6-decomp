@@ -119,6 +119,8 @@ if __name__ == '__main__':
         ['tests/Platform/FileIO.cpp', 'src/CivTech/Libs/Platform/Windows/Platform_IO.cpp',
          'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp',
          'src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp'],
+        ['tests/Platform/Path.cpp', 'src/CivTech/Libs/FileSystem/Common/Path_Builder.cpp',
+         'src/CivTech/Libs/Platform/Common/Platform_StringCommon.cpp'],
         ['tests/Platform/Eastl.cpp', 'src/CivTech/SDKSources/EASTL/source/allocator.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
          *build_windows.eastl_objects()],
     ]

@@ -1,3 +1,4 @@
+#include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Map.h"
@@ -34,10 +35,6 @@ int wcscpy_s(wchar_t*, std::size_t, const wchar_t*);
 namespace Details {
 template<typename T> int impl_strcpy_s(T*, std::size_t, const T*);
 }
-}
-
-namespace Path {
-void GetFileExtension(const wchar_t*, wchar_t*, std::size_t);
 }
 
 namespace GameCore::Configuration::Map {

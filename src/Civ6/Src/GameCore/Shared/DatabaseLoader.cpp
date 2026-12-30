@@ -1,3 +1,4 @@
+#include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
 #include "Civ6/Src/GameCore/Shared/DatabaseLoader.h"
 #include "Civ6/Src/GameCore/Shared/TempReaders.h"
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
@@ -9,11 +10,6 @@
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Platform/Common/Platform_IO.h"
 #include <cstring>
-
-namespace Path {
-void GetFileExtension(const wchar_t*, wchar_t*, std::size_t);
-void GetFileName(const wchar_t*, wchar_t*, std::size_t);
-} // namespace Path
 
 namespace GameCore::Serializer {
 

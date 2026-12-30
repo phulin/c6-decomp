@@ -1,7 +1,5 @@
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 
-// Linux imports these helpers from the Civ6 executable.
-#ifdef _MSC_VER
 #include <cerrno>
 #include <locale>
 
@@ -64,9 +62,9 @@ int impl_strncpy_s(T* dest, std::size_t size, const T* source, std::size_t count
     if (!dest || !source || !size) return errno = EINVAL;
     T* out = dest;
     int result = 0;
-    if (count == _TRUNCATE) {
+    if (count == std::size_t(-1)) {
         while (*source && --size) *out++ = *source++;
-        if (!size) result = STRUNCATE;
+        if (!size) result = 80; // STRUNCATE
     } else {
         while (*source && count-- && --size) *out++ = *source++;
         if (!size) {
@@ -88,6 +86,21 @@ const T* impl_strrchr(const T* s, T value) {
     return last;
 }
 
+template std::size_t impl_strlen(const char16_t*);
+template int impl_strcmp(const char16_t*, const char16_t*);
+template char16_t* impl_strcpy(char16_t*, const char16_t*);
+template int impl_strcpy_s(char16_t*, std::size_t, const char16_t*);
+template int impl_strncpy_s(char16_t*, std::size_t, const char16_t*, std::size_t);
+template const char16_t* impl_strrchr(const char16_t*, char16_t);
+
+template std::size_t impl_strlen(const wchar_t*);
+template wchar_t* impl_strcpy(wchar_t*, const wchar_t*);
+template int impl_strcpy_s(wchar_t*, std::size_t, const wchar_t*);
+template int impl_strncpy_s(wchar_t*, std::size_t, const wchar_t*, std::size_t);
+template const wchar_t* impl_strrchr(const wchar_t*, wchar_t);
+
+// Linux imports the locale-dependent helpers from the Civ6 executable.
+#ifdef _MSC_VER
 template<class T>
 T impl_tolower(T value) {
     return std::tolower(value, std::locale());
@@ -105,12 +118,6 @@ int impl_stricmp(const T* a, const T* b) {
 
 template char16_t impl_tolower(char16_t);
 template int impl_stricmp(const char16_t*, const char16_t*);
-template std::size_t impl_strlen(const char16_t*);
-template int impl_strcmp(const char16_t*, const char16_t*);
-template char16_t* impl_strcpy(char16_t*, const char16_t*);
-template int impl_strcpy_s(char16_t*, std::size_t, const char16_t*);
-template int impl_strncpy_s(char16_t*, std::size_t, const char16_t*, std::size_t);
-template const char16_t* impl_strrchr(const char16_t*, char16_t);
+#endif
 
 } // namespace Platform::Details
-#endif

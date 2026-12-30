@@ -1,3 +1,4 @@
+#include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
 #include <memory>
 #include <string>
 #include <tuple>
@@ -238,13 +239,6 @@ extern Data::VariantKey Key_StartYear;
 
 namespace GameCore::Game {
 static bool ms_bIsGenerating = false;
-}
-
-namespace Path {
-void GetFileExtension(const wchar_t*, wchar_t*, std::size_t);
-void GetFilePath(const wchar_t*, wchar_t*, std::size_t);
-void GetFileTitle(const wchar_t*, wchar_t*, std::size_t);
-void Concat(const wchar_t*, const wchar_t*, wchar_t*, std::size_t);
 }
 
 namespace Telemetry {

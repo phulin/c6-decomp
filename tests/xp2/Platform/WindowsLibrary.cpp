@@ -1,3 +1,4 @@
+#include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
@@ -26,12 +27,6 @@ template OStream& OStream::operator<<(const short&);
 template OStream& OStream::operator<<(const unsigned short&);
 }
 
-namespace Path {
-void GetFileTitle(const wchar_t*, wchar_t*, size_t);
-void GetFileExtension(const wchar_t*, wchar_t*, size_t);
-void GetFilePath(const wchar_t*, wchar_t*, size_t);
-void Concat(const wchar_t*, const wchar_t*, wchar_t*, size_t);
-}
 
 namespace Platform {
 IO_RESULT OpenFile(const wchar_t*, FileData&);

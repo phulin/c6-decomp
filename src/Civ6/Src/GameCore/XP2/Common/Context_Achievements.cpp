@@ -1,3 +1,4 @@
+#include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.h"
@@ -317,10 +318,6 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include <functional>
 #include <tuple>
 #include <vector>
-
-namespace Path {
-void GetFileTitle(const wchar_t*, wchar_t*, std::size_t);
-}
 
 namespace Platform {
 int strcmp(const char*, const char*);

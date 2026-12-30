@@ -1,3 +1,4 @@
+#include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Tuner_Manager.h"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
@@ -46,7 +47,6 @@ void Manager::Initialize() {
 
 } // namespace GameCore::Tuner
 
-namespace Path { void GetFileTitle(const wchar_t*, wchar_t*, std::size_t); }
 namespace Platform { int _wcsicmp(const wchar_t*, const wchar_t*); }
 
 namespace GameCore::Tuner {
