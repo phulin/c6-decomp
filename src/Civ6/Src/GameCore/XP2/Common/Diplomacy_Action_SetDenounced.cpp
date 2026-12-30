@@ -54,14 +54,15 @@ void SetDenounced::Process() {
     const bool state = m_bState;
     GameCore::Player::Diplomacy & diplomacy = from.EditDiplomacy();
     const GameCore::PlayerTypes toID = to.GetID();
-    if (!state)
-        return diplomacy.SetHasDenounced(toID, false);
-
-    diplomacy.SetHasDenounced(toID, true);
-    if (to.IsHuman() && ShowUI())
-        GameCore::Diplomacy::Manager::RequestSession(
-            GameCore::Diplomacy::Statement::Denounce::Create(
-                from.GetID(), to.GetID(), &GetAiState()));
+    if (state) {
+        diplomacy.SetHasDenounced(toID, true);
+        if (to.IsHuman() && ShowUI())
+            GameCore::Diplomacy::Manager::RequestSession(
+                GameCore::Diplomacy::Statement::Denounce::Create(
+                    from.GetID(), to.GetID(), &GetAiState()));
+    } else {
+        diplomacy.SetHasDenounced(toID, false);
+    }
 }
 
 // Linux XP2 RVA 0x290f160

@@ -127,16 +127,14 @@ RemoveFeature::RemoveFeature() {
 // Linux XP2 RVA 0x2da8ba0
 bool RemoveFeature::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation &,
     const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
-    bool bCanStart = false;
-    if (pkUnit->GetBuildCharges() > 0 && pkUnit->CanMove() && !pkUnit->IsGreatPerson()) {
-        bCanStart = pkUnit->GetOwner() == pkPlot->GetOwner();
-        if (bCanStart && !bIsExclusionTest) {
-            const GameCore::Map::Terrain::Builder & kBuilder =
-                GameCore::Context::Globals::GetMap()->GetTerrainBuilder();
-            bCanStart = kBuilder.CanUnitRemoveFeature(pkPlot, pkUnit, bIsExclusionTest, pkResults);
-        }
-    }
-    return bCanStart;
+    if (pkUnit->GetBuildCharges() <= 0) return false;
+    if (!pkUnit->CanMove()) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (pkUnit->GetOwner() != pkPlot->GetOwner()) return false;
+    if (bIsExclusionTest) return true;
+    const GameCore::Map::Terrain::Builder & kBuilder =
+        GameCore::Context::Globals::GetMap()->GetTerrainBuilder();
+    return kBuilder.CanUnitRemoveFeature(pkPlot, pkUnit, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2da8c30

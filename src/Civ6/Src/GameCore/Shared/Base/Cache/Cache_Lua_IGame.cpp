@@ -674,7 +674,9 @@ int32 IGame::lGetArtifactByIndex(lua_State* L) {
 
 int32 IGame::lGetArtifactAtPlot(lua_State* L) {
     const int plot = lua_tointeger(L, 1);
-    return PushArtifact(L, GameCore::Game::Archaeology::Get().GetObjectAtPlot(plot));
+    auto& archaeology = GameCore::Game::Archaeology::Get();
+    const auto artifact = archaeology.GetObjectAtPlot(plot);
+    return PushArtifact(L, artifact);
 }
 
 } // namespace GameCore::Cache::Lua
