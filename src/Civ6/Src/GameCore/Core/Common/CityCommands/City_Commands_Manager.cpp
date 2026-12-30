@@ -173,10 +173,12 @@ bool Manager::MakeRequest(Types::TypeHash hCommand, const ::Data::TypedVariantMa
 bool Manager::MakeParameters(GameCore::CityCommandTypes eCommandType, Request* pkRequest) const {
     if (eCommandType != CityCommandTypes::NO_CITY_COMMAND) {
         const auto* handler = GetHandler(pkRequest->eCommand);
-        if (!handler) return false;
-        pkRequest->eCommand = eCommandType;
-        pkRequest->pkParameters = handler->MakeParameters();
-        return true;
+        if (handler) {
+            pkRequest->eCommand = eCommandType;
+            pkRequest->pkParameters = handler->MakeParameters();
+            return true;
+        }
+        return false;
     }
     return false;
 }
