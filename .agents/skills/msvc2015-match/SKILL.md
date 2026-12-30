@@ -277,3 +277,26 @@ Use this only when both expressions are independent and have no side effects.
 Compare the instructions that prepare the argument registers and the actual
 getter call order on both targets; do not infer source evaluation order from
 register moves alone. Never use this to reorder stateful calls or dependencies.
+
+### Split collection lookup from a later hash argument
+
+When a function calls `GetXDefinitions().Find(hash)`, inspect whether the
+rebuild saves `hash` in a nonvolatile register across the collection getter
+while the target reloads it from its stack argument slot after that call. In
+verified cases, naming the collection first and calling `Find` in the next
+full expression changed this spill/reload schedule:
+
+~~~cpp
+const auto& definitions = Definitions::GetXDefinitions();
+if (const auto* definition = definitions.Find(hash)) {
+    // use definition
+}
+~~~
+
+Try this in each branch when several definition collections are searched with
+the same hash. Check the actual call and argument loads, not just the shorter
+body distance. This is useful when the collection getter is pure and returns a
+stable reference. Do not apply it to accessors with side effects, temporary
+collections, or arguments whose evaluation depends on the getter; changing the
+expression boundary can change runtime behavior. Recheck inlined callers,
+other functions in the object, and Linux after every edit.
