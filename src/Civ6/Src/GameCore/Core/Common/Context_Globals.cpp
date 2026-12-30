@@ -271,11 +271,12 @@ void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterfa
               pkInterface->QueryInterface(GameCore::Interfaces::IEngineUtility1::GetInterfaceId()))
         : nullptr;
     if (ms_pkEngineUtility) {
+        auto* const pkScriptSystem = ms_pkEngineUtility->GetScriptSystem();
+        auto* const pkCurrentEngineUtility = ms_pkEngineUtility;
+        ms_pkScriptSystem = pkScriptSystem;
         if (ms_pkEngineUtility) {
-            ms_pkScriptSystem = ms_pkEngineUtility->GetScriptSystem();
-            ms_pkLoggingManager = ms_pkEngineUtility->GetLoggingManager();
+            ms_pkLoggingManager = pkCurrentEngineUtility->GetLoggingManager();
         } else {
-            ms_pkScriptSystem = ms_pkEngineUtility->GetScriptSystem();
             ms_pkLoggingManager = nullptr;
         }
     } else {
