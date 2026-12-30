@@ -6,6 +6,17 @@
 #include <cstring>
 #include <new>
 
+// String hashing promotes signed characters, unlike memhash's raw bytes.
+unsigned int Platform::strhash(const char* text, std::size_t length, bool ignoreCase) {
+    unsigned int hash = 2166136261u;
+    for (std::size_t i = 0; i < length; ++i) {
+        signed char c = text[i];
+        if (ignoreCase && c >= 'A' && c <= 'Z') c += 'a' - 'A';
+        hash = (hash ^ c) * 16777619u;
+    }
+    return hash;
+}
+
 int Platform::GetMemBlockType() { return 1; }
 
 // Linux Civ6 VA 0x3c4264f

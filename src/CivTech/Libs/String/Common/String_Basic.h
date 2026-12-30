@@ -14,6 +14,7 @@ namespace String::Details { struct BasicStringHeader; }
 
 namespace String {
 
+const uint32 Hash(const char* text);
 // Linux Civ6 VA 0x3c80cf3
 const uint32 Hash(const char* text, size_t length);
 

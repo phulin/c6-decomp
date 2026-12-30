@@ -75,15 +75,15 @@ const bool BasicT<A, E>::operator!=(const BasicT& other) const {
 
 // Linux Civ6 VA 0x3c789d6
 static inline int FindIndex(const char* text, const char* pattern) {
-    const char* found = std::strstr(text, pattern);
+    const char* found = Platform::strstr(text, pattern);
     return found ? static_cast<int>(found - text) : -1;
 }
 
-// Other string types share this in Civ6, so it is never expanded in place.
-__declspec(noinline) static std::size_t CountMatches(const char* text, const char* pattern) {
+// Callers must pass a nonempty pattern so the search advances.
+std::size_t FindCount(const char* text, const char* pattern) {
     const std::size_t length = std::strlen(pattern);
     std::size_t count = 0;
-    for (const char* found = std::strstr(text, pattern); found; found = std::strstr(found + length, pattern))
+    for (const char* found = Platform::strstr(text, pattern); found; found = Platform::strstr(found + length, pattern))
         ++count;
     return count;
 }
@@ -180,7 +180,7 @@ inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
         } while (index != -1);
         GetHeader()->uiLength += change;
     } else {
-        const size_t count = *from ? CountMatches(this->m_sz, from) : 0;
+        const size_t count = *from ? FindCount(this->m_sz, from) : 0;
         const size_t capacity = GetAllocSize();
         const size_t length = GetLength();
         const size_t growth = (toLength - fromLength) * count;

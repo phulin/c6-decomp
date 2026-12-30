@@ -10,6 +10,8 @@ using GENERIC_HMODULE = void *;
 
 namespace Platform {
 
+void SwitchThread();
+
 using HostFunction = void (*)();
 HostFunction GetProcAddress(const char* name);
 

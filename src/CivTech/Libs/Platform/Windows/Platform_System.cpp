@@ -9,4 +9,8 @@ __declspec(noinline) HostFunction GetProcAddress(const char* name) {
     return reinterpret_cast<HostFunction>(::GetProcAddress(::GetModuleHandleA(nullptr), name));
 }
 
+void SwitchThread() {
+    ::SwitchToThread();
+}
+
 } // namespace Platform

@@ -18,6 +18,7 @@ template<class T> const T* impl_strrchr(const T*, T);
 }
 
 std::size_t wchar_to_multibyte(char* dest, const wchar_t* source, std::size_t size);
+const char* strstr(const char* text, const char* pattern);
 int strcmp(const char* left, const char* right);
 int sprintf(char* destination, const char* format, ...);
 int vscprintf_dargs(const char* format, ...);

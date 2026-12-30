@@ -4,6 +4,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include <cassert>
 #include <cerrno>
 #include <cstring>
@@ -43,6 +44,17 @@ static void checkUTF16() {
     assert(impl_strcmp(text, u"ab") == 0);
     assert(impl_strncpy_s(text, 3, u"abc", 3) == ERANGE && !text[0]);
     assert(impl_strncpy_s(text, 3, u"abc", 2) == 0 && impl_strcmp(text, u"ab") == 0);
+}
+
+static void checkHashes() {
+    assert(String::Hash(nullptr) == 0);
+    assert(String::Hash(nullptr, 1) == 0);
+    assert(String::Hash(nullptr, 0) == 2166136261u);
+    assert(String::Hash("abc") == 0x1a47e90bu);
+    assert(String::Hash("abcXYZ", 3) == String::Hash("abc"));
+    assert(String::Hash("\xff") == 0xf9f3a14eu);
+    assert(Platform::strhash("AbC", 3, true) == String::Hash("abc"));
+    assert(Platform::strhash("@AZ[", 4, true) == String::Hash("@az["));
 }
 
 static void checkConversions() {
@@ -128,6 +140,7 @@ static void checkTime() {
 int main() {
     checkUTF16();
     checkConversions();
+    checkHashes();
     checkGUIDs();
     checkTime();
     assert(Platform::memhash(nullptr, 0) == 0x811c9dc5u);

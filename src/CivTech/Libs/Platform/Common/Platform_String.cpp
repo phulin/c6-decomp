@@ -3,6 +3,8 @@
 #include <cstdarg>
 #include <cstdio>
 
+const char* Platform::strstr(const char* text, const char* pattern) { return std::strstr(text, pattern); }
+
 // Linux Civ6 VA 0x3c43867
 int Platform::sprintf(char* destination, const char* format, ...) {
     std::va_list args;
@@ -49,7 +51,6 @@ char* strncpy(char* dest, const char* source, std::size_t n) { return std::strnc
 int strncpy_s(char* dest, std::size_t size, const char* source, std::size_t n) {
     return ::strncpy_s(dest, size, source, n);
 }
-const char* strstr(const char* text, const char* pattern) { return std::strstr(text, pattern); }
 double strtod(const char* text, char** end) { return std::strtod(text, end); }
 long strtol(const char* text, char** end, int base) { return std::strtol(text, end, base); }
 
