@@ -1074,15 +1074,12 @@ uint Governors::ms_uiComponentIndex = ~0u;
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
-#ifdef _MSC_VER
-
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b09880 destroys the members in reverse declaration order.
 Governors::~Governors() = default;
 
 } // namespace GameCore::Player
-#endif
 
 // Linux XP2 RVA 0x2b099e0
 void GameCore::Player::Governors::Uninitialize() {

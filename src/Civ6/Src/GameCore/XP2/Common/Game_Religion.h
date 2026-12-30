@@ -209,8 +209,6 @@ inline bool ReligionData::IsAutoSpreadsToNewCities() const {
 } // namespace GameCore::Game
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 namespace GameCore::Game {
 inline int ReligionData::GetNumBeliefs() const {
     return static_cast<int>(m_Beliefs.size());
@@ -260,13 +258,6 @@ inline int ReligionData::GetAwardsEnvoyReligiousPressure() const {
 namespace GameCore::Game {
 inline void ReligionData::SetAwardsEnvoyReligiousPressure(int iNewValue) {
     m_iAwardsEnvoyReligiousPressure = static_cast<int>(static_cast<uint>(m_iAwardsEnvoyReligiousPressure) + iNewValue);
-}
-}
-namespace GameCore::Game {
-inline ReligionData::ReligionData(GameCore::ReligionTypes eReligion, GameCore::PlayerTypes eFounder, bool bPantheon) : m_eReligion(eReligion), m_eFounder(eFounder),
-      m_iAnyoneCondemnsFavor(0), m_bCondemnProhibited(false), m_bAutoSpreadsToNewCities(false),
-      m_bAwardsEnvoy(false), m_iAwardsEnvoyReligiousPressure(0) {
-    m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 }
 

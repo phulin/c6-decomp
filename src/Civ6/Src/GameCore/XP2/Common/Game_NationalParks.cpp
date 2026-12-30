@@ -94,6 +94,11 @@ namespace GameCore::Game {
 
 ParkData::ParkData() : m_eFounder(static_cast<PlayerTypes>(-1)), m_iTurnFounded(-1) {}
 
+// Linux XP2 RVA 0x2a04a80
+ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder) {
+    m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+
 // Linux XP2 RVA 0x2a04b60
 NationalParkID ParkData::GetID() const {
     const unsigned int plotCount = m_aPlotIndices.size();

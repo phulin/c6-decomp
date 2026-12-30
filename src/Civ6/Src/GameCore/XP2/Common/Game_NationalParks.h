@@ -165,10 +165,3 @@ private:
 namespace GameCore::Game {
 inline String::Basic ParkData::GetName() const { return m_szName; }
 }
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-namespace GameCore::Game {
-inline ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder) {
-    m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
-}
-}
