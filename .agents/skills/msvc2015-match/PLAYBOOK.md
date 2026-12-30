@@ -174,6 +174,29 @@ The [allocation guide](../clang6-regalloc/SKILL.md) covers spills and
 coalescing. The [instruction selection guide](../clang6-isel/SKILL.md)
 covers earlier decisions.
 
+## Keep clamped field updates in place
+
+When the target updates a field and then clamps it, preserve that dataflow
+before changing the clamp spelling. `std::clamp(field + delta, 0, limit)` can
+leave MSVC with a register sum and extra temporary stores. For a signed
+addition with the same overflow behavior, try updating the field first, then
+reading and clamping it:
+
+```cpp
+field += delta;
+const int value = field;
+field = value < 0 ? 0 : (limit < value ? limit : value);
+```
+
+This matched both `Apply` and `Remove` in
+`AdjustUnitStrengthReductionForDamageModifier` on Windows and preserved both
+Linux bodies. The target added or subtracted directly in the field before
+loading it for the clamp. The explicit ternary also avoided the temporary
+layout produced by `std::clamp` in this case. Keep the field update before
+any call that could observe it, and preserve the original integer signedness
+and overflow behavior; this shape is not a safe replacement for defined
+unsigned wraparound arithmetic.
+
 ## Record the next useful case
 
 Use the [paired workflow](../../../tools/xp2/README.md) on the affected
