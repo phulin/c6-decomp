@@ -111,9 +111,10 @@ void NameCity::Start(GameCore::City::Instance* pkCity,
                 uiPrevDuplicateCount = uiDuplicateCount;
                 for (const auto& city : player.GetCities()) {
                     const String::BasicU8& sCityName = city.GetName();
-                    if (attemptStr != sCityName) continue;
-                    attemptStr.Format("%s %d", sName.c_str(), ++uiDuplicateCount);
-                    break;
+                    if (attemptStr == sCityName) {
+                        attemptStr.Format("%s %d", sName.c_str(), ++uiDuplicateCount);
+                        break;
+                    }
 
                 }
             } while (uiPrevDuplicateCount != uiDuplicateCount);
