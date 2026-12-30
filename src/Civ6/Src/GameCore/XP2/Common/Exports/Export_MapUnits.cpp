@@ -92,12 +92,14 @@ uint MapUnits::GetUnitLayer(const GameCore::Player::ComponentID & kID, int iX, i
 
 // Linux XP2 RVA 0x2c8c1b0
 const GameCore::Map::ComponentIDFixedVector & MapUnits::GetUnits(int iX, int iY, uint uiLayerID) const {
-    return (!m_pkMapUnits ? m_pkCacheMapUnits : m_pkMapUnits)->GetUnits(iX, iY, uiLayerID);
+    if (m_pkMapUnits) return m_pkMapUnits->GetUnits(iX, iY, uiLayerID);
+    return m_pkCacheMapUnits->GetUnits(iX, iY, uiLayerID);
 }
 
 // Linux XP2 RVA 0x2c8c1d0
 const GameCore::Map::ComponentIDFixedVector & MapUnits::GetUnitsByIndex(int iX, int iY, int iLayerIndex) const {
-    return (!m_pkMapUnits ? m_pkCacheMapUnits : m_pkMapUnits)->GetUnitsByIndex(iX, iY, iLayerIndex);
+    if (m_pkMapUnits) return m_pkMapUnits->GetUnitsByIndex(iX, iY, iLayerIndex);
+    return m_pkCacheMapUnits->GetUnitsByIndex(iX, iY, iLayerIndex);
 }
 
 } // namespace GameCore::Exports

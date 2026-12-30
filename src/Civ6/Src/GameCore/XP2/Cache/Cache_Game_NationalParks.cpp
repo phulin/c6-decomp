@@ -149,7 +149,8 @@ namespace GameCore::Cache::Game {
 
 Localization::String NationalParks::GetNationalParkName(PlotCoord location) const {
     const auto* park = FindPark(location);
-    return Localization::String(park ? park->m_szName.c_str() : "");
+    if (park) return Localization::String(park->m_szName.c_str());
+    return Localization::String("");
 }
 
 } // namespace GameCore::Cache::Game

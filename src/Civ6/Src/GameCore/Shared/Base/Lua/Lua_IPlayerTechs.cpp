@@ -101,7 +101,9 @@ int32 IPlayerTechs::lGetTurnsLeft(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdd0b0
 int32 IPlayerTechs::lGetTurnsToResearch(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft(TechTypes(lua_tointeger(L, 2))));
+    auto* techs = GetInstance(L, 1, true);
+    const TechTypes tech = TechTypes(lua_tointeger(L, 2));
+    lua_pushinteger(L, techs->GetTurnsLeft(tech));
     return 1;
 }
 

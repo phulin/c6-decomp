@@ -3199,18 +3199,28 @@ void UnitArmyFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* un
     const GameCore::PlayerTypes owner = unit->GetOwner();
     GameCore::MomentTypes momentType;
     if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
+        const bool firstInWorld = HasMoment(
+            GameCore::MomentTypes::MOMENT_FORMATION_ARMADA_FIRST_IN_WORLD,
+            GameCore::PlayerTypes::NO_PLAYER);
         momentType = GameCore::MomentTypes::MOMENT_FORMATION_ARMADA_FIRST_IN_WORLD;
-        if (HasMoment(momentType, GameCore::PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(momentType, owner)) return;
+        if (firstInWorld) {
+            if (HasMoment(GameCore::MomentTypes::MOMENT_FORMATION_ARMADA_FIRST_IN_WORLD, owner)) return;
+            const bool alreadyEarned = HasMoment(
+                GameCore::MomentTypes::MOMENT_FORMATION_ARMADA_FIRST, owner);
+            if (alreadyEarned) return;
             momentType = GameCore::MomentTypes::MOMENT_FORMATION_ARMADA_FIRST;
-            if (HasMoment(momentType, owner)) return;
         }
     } else {
+        const bool firstInWorld = HasMoment(
+            GameCore::MomentTypes::MOMENT_FORMATION_ARMY_FIRST_IN_WORLD,
+            GameCore::PlayerTypes::NO_PLAYER);
         momentType = GameCore::MomentTypes::MOMENT_FORMATION_ARMY_FIRST_IN_WORLD;
-        if (HasMoment(momentType, GameCore::PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(momentType, owner)) return;
+        if (firstInWorld) {
+            if (HasMoment(GameCore::MomentTypes::MOMENT_FORMATION_ARMY_FIRST_IN_WORLD, owner)) return;
+            const bool alreadyEarned = HasMoment(
+                GameCore::MomentTypes::MOMENT_FORMATION_ARMY_FIRST, owner);
+            if (alreadyEarned) return;
             momentType = GameCore::MomentTypes::MOMENT_FORMATION_ARMY_FIRST;
-            if (HasMoment(momentType, owner)) return;
         }
     }
 
@@ -3244,18 +3254,28 @@ void UnitCorpsFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* u
     const auto player = unit->GetOwner();
     GameCore::MomentTypes type;
     if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
+        const bool firstInWorld = HasMoment(
+            static_cast<GameCore::MomentTypes>(0x789f7c18),
+            GameCore::PlayerTypes::NO_PLAYER);
         type = static_cast<GameCore::MomentTypes>(0x789f7c18);
-        if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(type, player)) return;
+        if (firstInWorld) {
+            if (HasMoment(static_cast<GameCore::MomentTypes>(0x789f7c18), player)) return;
+            const bool alreadyEarned = HasMoment(
+                static_cast<GameCore::MomentTypes>(0x660e4c26), player);
+            if (alreadyEarned) return;
             type = static_cast<GameCore::MomentTypes>(0x660e4c26);
-            if (HasMoment(type, player)) return;
         }
     } else {
+        const bool firstInWorld = HasMoment(
+            static_cast<GameCore::MomentTypes>(0x21c8f156),
+            GameCore::PlayerTypes::NO_PLAYER);
         type = static_cast<GameCore::MomentTypes>(0x21c8f156);
-        if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(type, player)) return;
+        if (firstInWorld) {
+            if (HasMoment(static_cast<GameCore::MomentTypes>(0x21c8f156), player)) return;
+            const bool alreadyEarned = HasMoment(
+                static_cast<GameCore::MomentTypes>(0xc533751e), player);
+            if (alreadyEarned) return;
             type = static_cast<GameCore::MomentTypes>(0xc533751e);
-            if (HasMoment(type, player)) return;
         }
     }
 
@@ -3416,8 +3436,11 @@ void UnitTourismBombMomentDispatcher::OnSignal(const GameCore::Unit::Instance* p
                                                GameCore::RockBandResultTypes) {
     if (!pkUnit || !kLocation.IsValid()) return;
 
+    const bool firstInWorld = HasMoment(
+        GameCore::MomentTypes::MOMENT_UNIT_TOURISM_BOMB_FIRST_IN_WORLD,
+        GameCore::PlayerTypes::NO_PLAYER);
     auto type = GameCore::MomentTypes::MOMENT_UNIT_TOURISM_BOMB_FIRST_IN_WORLD;
-    if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
+    if (firstInWorld) {
         if (HasMoment(type, pkUnit->GetOwner())) return;
         type = GameCore::MomentTypes::MOMENT_UNIT_TOURISM_BOMB;
         if (HasMoment(type, pkUnit->GetOwner())) return;

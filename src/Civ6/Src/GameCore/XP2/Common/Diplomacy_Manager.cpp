@@ -260,8 +260,8 @@ bool Manager::AddResponse(SessionID id, PlayerTypes eFromPlayer, uint uiResponse
 // Linux XP2 RVA 0x2912b10
 bool Manager::AddCommand(SessionID id, Session::CommandTypes::Type eCommand, PlayerTypes eFromPlayer, const Statement::ParameterMap* pkValues) {
     auto* session = FindOpenSession(id);
-    if (session && session->AddCommand(eCommand, eFromPlayer, pkValues)) return true;
-    return false;
+    if (!session) return false;
+    return session->AddCommand(eCommand, eFromPlayer, pkValues);
 }
 
 // Linux XP2 RVA 0x2913dd0

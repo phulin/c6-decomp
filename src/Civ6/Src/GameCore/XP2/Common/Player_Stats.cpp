@@ -961,11 +961,9 @@ FixedPoint Stats::GetTourism() const {
 // Linux XP2 RVA 0x2b81d00
 int Stats::GetNumUnitsConstructed(UnitTypes eUnit) const {
     const int index = static_cast<int>(eUnit);
-    int count = 0;
-    if (index >= 0) {
-        if (index < static_cast<int>(m_aiNumUnitsConstructed.get().size())) count = m_aiNumUnitsConstructed.get()[static_cast<uint>(index)];
-    }
-    return count;
+    if (index < 0) return 0;
+    if (index >= static_cast<int>(m_aiNumUnitsConstructed.get().size())) return 0;
+    return m_aiNumUnitsConstructed.get()[static_cast<uint>(index)];
 }
 
 // Linux XP2 RVA 0x2b82740

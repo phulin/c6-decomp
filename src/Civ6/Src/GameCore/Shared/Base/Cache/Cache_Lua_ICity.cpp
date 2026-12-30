@@ -188,7 +188,8 @@ void ICity::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x2771670
 int32 ICity::lGetLocation(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLocation());
+    auto* city = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, city->GetLocation());
     return 1;
 }
 
@@ -359,7 +360,8 @@ int32 ICity::lGetHousingAdvice(lua_State* L) {
 
 // Linux XP2 RVA 0x2771cf0
 int32 ICity::lGetComponentID(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
+    auto* city = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, city->GetComponentID());
     return 1;
 }
 

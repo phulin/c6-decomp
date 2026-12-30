@@ -299,7 +299,8 @@ int32 IMap::lIsPlot(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
     const auto value2 = lua_tointeger(L, 2);
     auto* map = GameCore::Context::Globals::GetMap();
-    lua_pushboolean(L, map->IsPlot(value, value2));
+    const bool isPlot = map->IsPlot(value, value2);
+    lua_pushboolean(L, isPlot);
     return 1;
 }
 

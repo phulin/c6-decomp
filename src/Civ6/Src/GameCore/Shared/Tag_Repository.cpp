@@ -140,10 +140,11 @@ bool Repository::GetTypeIndex(const char* szType, ContainerIndex& index) const {
         [](const char* name, const std::tuple<std::string, unsigned int, std::string>& type) {
             return name < std::get<0>(type);
         });
-    if (lower == upper)
-        return false;
-    index = static_cast<ContainerIndex>(lower - m_Types.cbegin());
-    return true;
+    if (lower != upper) {
+        index = static_cast<ContainerIndex>(lower - m_Types.cbegin());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d52f70

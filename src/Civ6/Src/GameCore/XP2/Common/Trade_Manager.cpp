@@ -1448,8 +1448,8 @@ bool Manager::HasAnyPath(Player::CityID originCity, Player::CityID destinationCi
 
 // Linux XP2 RVA 0x2c07e00
 bool Manager::CanStartRoute(Player::CityID originCity, Player::CityID destinationCity, bool ignoreCapacity) {
-    if (IsRouteAllowed(originCity, destinationCity, ignoreCapacity)) return HasAnyPath(originCity, destinationCity);
-    return false;
+    return IsRouteAllowed(originCity, destinationCity, ignoreCapacity) &&
+           HasAnyPath(originCity, destinationCity);
 }
 
 // Linux XP2 RVA 0x2c0c150
@@ -1714,8 +1714,9 @@ void Manager::RelocateTrader(Unit::Instance * pTraderUnit, PlotCoord preferredLo
 
 // Linux XP2 RVA 0x2c0be40
 int Manager::GetEarliestEndTurnForRoute(int startTurn) const {
-    int end = startTurn + Rules::Economic::Get().AdjustForGameSpeed(
+    const auto duration = Rules::Economic::Get().AdjustForGameSpeed(
         Context::Globals::GetParameters()->TRADE_ROUTE_TURN_DURATION_BASE());
+    int end = startTurn + duration;
     const auto current = Game::Eras::Get().GetCurrentEra();
     const auto* era = Definitions::GetEraDefinitions().Find(static_cast<unsigned>(current));
     if (era) {
@@ -1761,9 +1762,9 @@ bool Manager::HasAnyRoute(PlayerTypes firstPlayer, PlayerTypes secondPlayer) con
 
 // Linux XP2 RVA 0x2c0b740
 int Manager::CountOutgoingRoutesTo(PlayerTypes originPlayer, PlayerTypes destinationPlayer) const {
+    int count = 0;
     const auto& origin = Context::Globals::GetGame()->GetPlayer(originPlayer);
     const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
-    int count = 0;
     for (auto from = origin.GetCities().Begin(); origin.GetCities().End() != from; ++from)
         for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
             if (HasOutgoingRoute(from->GetComponentID(), to->GetComponentID())) ++count;

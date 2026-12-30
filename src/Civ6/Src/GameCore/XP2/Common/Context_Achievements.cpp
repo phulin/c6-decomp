@@ -3312,7 +3312,8 @@ void Achievements::OnEmergencyStarted(PlayerTypes ePlayer, EmergencyTypes eEmerg
     if (ePlayer == PlayerTypes::NO_PLAYER) return;
     const auto* definition = Definitions::GetEmergencyAllianceDefinitions().Find(static_cast<uint>(eEmergency));
     if (!IsRegularGame() || !CanUnlockAchievements() || !Globals::GetGame()) return;
-    const auto* emergency = Emergency::Manager::Get().GetEmergency(ePlayer, eEmergency, iInt);
+    const auto& emergencyManager = Emergency::Manager::Get();
+    const auto* emergency = emergencyManager.GetEmergency(ePlayer, eEmergency, iInt);
     if (!emergency) return;
     if (!emergency->IsGoalCompleted()) {
         for (const auto* member = emergency->GetMemberPlayers(); member != emergency->GetMemberPlayersEnd(); ++member) {

@@ -87,8 +87,7 @@ const char * CManager::GetOwnerName(const GameCore::Player::ComponentID & kID) {
 
 // Linux XP2 RVA 0x2c15960
 const char * CManager::GetOwnerName(const GameCore::Unit::Instance * pkUnit) {
-    auto& value = GameCore::Player::Manager::Get();
-    auto* validPlayer = value.GetValidPlayer(pkUnit->GetOwner());
+    auto* validPlayer = GameCore::Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
     if (validPlayer) return validPlayer->GetName();
     return "Unknown Owner";
 }

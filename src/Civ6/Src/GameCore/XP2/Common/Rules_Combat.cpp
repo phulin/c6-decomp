@@ -795,10 +795,11 @@ bool Instance::IsPromotionOfValidClass(UnitTypes eUnit, UnitPromotionTypes eProm
 bool Instance::HasRivalUnit(const Formation::Instance* pkFormation,
                             const Unit::ConstInstanceArray& kCompareList) {
     Unit::ConstInstanceArray kFormationUnits;
-    if (!pkFormation->GetUnits(&kFormationUnits)) return false;
-    for (const Unit::Instance* pkFormationUnit : kFormationUnits) {
-        for (const Unit::Instance* pkCompareUnit : kCompareList) {
-            if (AreRivalUnits(pkFormationUnit, pkCompareUnit)) return true;
+    if (pkFormation->GetUnits(&kFormationUnits)) {
+        for (const Unit::Instance* pkFormationUnit : kFormationUnits) {
+            for (const Unit::Instance* pkCompareUnit : kCompareList) {
+                if (AreRivalUnits(pkFormationUnit, pkCompareUnit)) return true;
+            }
         }
     }
     return false;
