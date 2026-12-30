@@ -82,7 +82,8 @@ namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c95e50
 void ClearBarbarianCamp::SubscribeToSignals_Impl() {
-    m_OnImprovementDestroyedByUnit = Context::Globals::GetGame()->GetSignals().OnImprovementDestroyedByUnit.Subscribe(
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    m_OnImprovementDestroyedByUnit = signals.OnImprovementDestroyedByUnit.Subscribe(
         Message::Slot(this, &ClearBarbarianCamp::OnImprovementDestroyedByUnit));
 }
 

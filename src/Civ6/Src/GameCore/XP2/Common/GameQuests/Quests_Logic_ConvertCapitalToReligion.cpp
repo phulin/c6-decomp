@@ -61,7 +61,8 @@ namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c96590
 void ConvertCapitalToReligion::SubscribeToSignals_Impl() {
-    m_OnCityChangesReligionHandle = Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Subscribe(
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    m_OnCityChangesReligionHandle = signals.OnCityChangesReligion.Subscribe(
         Message::Slot(this, &ConvertCapitalToReligion::OnCityChangesReligion));
 }
 

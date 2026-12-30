@@ -105,7 +105,8 @@ void RecruitGreatPersonClass::CompleteQuest_Impl(Quests::QuestData & kQuestData)
 
 // Linux XP2 RVA 0x2c96c40
 void RecruitGreatPersonClass::SubscribeToSignals_Impl() {
-    m_OnGreatPersonCreated = Context::Globals::GetGame()->GetSignals().OnGreatPersonCreated.Subscribe(
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    m_OnGreatPersonCreated = signals.OnGreatPersonCreated.Subscribe(
         Message::Slot(this, &RecruitGreatPersonClass::OnGreatPersonCreated));
 }
 

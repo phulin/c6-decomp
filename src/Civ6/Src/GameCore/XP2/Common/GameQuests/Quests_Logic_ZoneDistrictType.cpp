@@ -83,7 +83,8 @@ void ZoneDistrictType::GetDescription(const Quests::QuestData & kQuestData, Stri
 
 // Linux XP2 RVA 0x2c9a240
 void ZoneDistrictType::SubscribeToSignals_Impl() {
-    m_OnDistrictConstructed = Context::Globals::GetGame()->GetSignals().OnDistrictConstructed.Subscribe(
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    m_OnDistrictConstructed = signals.OnDistrictConstructed.Subscribe(
         Message::Slot(this, &ZoneDistrictType::OnDistrictConstructed));
 }
 

@@ -70,7 +70,8 @@ namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c978a0
 void SendTradeRoute::SubscribeToSignals_Impl() {
-    m_OnTradeRouteStartedHandle = Context::Globals::GetGame()->GetSignals().OnTradeRouteStarted.Subscribe(
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    m_OnTradeRouteStartedHandle = signals.OnTradeRouteStarted.Subscribe(
         Message::Slot(this, &SendTradeRoute::OnTradeRouteStarted));
 }
 
