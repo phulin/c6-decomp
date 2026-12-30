@@ -528,10 +528,7 @@ void GameSignals::Subscribe() {
     g_OnImprovementPillaged = signals.OnImprovementPillaged.Subscribe([](const Map::Plot::Instance* plot, ImprovementTypes type) {
                 auto* scriptSystem = Context::Globals::GetScriptSystem();
         auto* args = scriptSystem->CreateArgs();
-        int plotIndex = -1;
-        if (plot) {
-            plotIndex = plot->GetIndex();
-        }
+        const int plotIndex = plot ? plot->GetIndex() : -1;
         args->Push(plotIndex);
         args->Push(static_cast<int>(type));
         bool dummy = false;
