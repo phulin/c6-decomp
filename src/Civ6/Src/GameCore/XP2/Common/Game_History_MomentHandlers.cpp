@@ -1164,8 +1164,11 @@ void ResourceMonopolyGained::OnSignal(PlayerTypes ePlayer, ResourceTypes eResour
     if (ePlayer == PlayerTypes::NO_PLAYER || eResource == ResourceTypes::NO_RESOURCE)
         return;
 
+    const bool firstInWorld = HasMoment(
+        MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY_IN_WORLD,
+        PlayerTypes::NO_PLAYER);
     MomentTypes moment_type = MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY_IN_WORLD;
-    if (HasMoment(moment_type, PlayerTypes::NO_PLAYER)) {
+    if (firstInWorld) {
         if (HasMoment(moment_type, ePlayer) ||
             HasMoment(MomentTypes::MOMENT_FIRST_LUXURY_RESOURCE_MONOPOLY, ePlayer))
             return;
@@ -1241,13 +1244,14 @@ void BeliefAddedToReligionMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 
     if (!Game::Religion::Get().HasBeliefEachType(eReligion, ePlayer)) return;
 
-    const MomentTypes eFirstInWorld =
-        MomentTypes::MOMENT_BELIEF_ADDED_MAX_BELIEFS_REACHED_FIRST_IN_WORLD;
-    MomentTypes eMoment = eFirstInWorld;
-    if (HasMoment(eFirstInWorld, PlayerTypes::NO_PLAYER)) {
-        if (HasMoment(eFirstInWorld, ePlayer) ||
-            HasMoment(MomentTypes::MOMENT_BELIEF_ADDED_MAX_BELIEFS_REACHED,
-                      ePlayer)) {
+    const bool firstInWorld = HasMoment(
+        MomentTypes::MOMENT_BELIEF_ADDED_MAX_BELIEFS_REACHED_FIRST_IN_WORLD,
+        PlayerTypes::NO_PLAYER);
+    MomentTypes eMoment = MomentTypes::MOMENT_BELIEF_ADDED_MAX_BELIEFS_REACHED_FIRST_IN_WORLD;
+    if (firstInWorld) {
+        if (HasMoment(MomentTypes::MOMENT_BELIEF_ADDED_MAX_BELIEFS_REACHED_FIRST_IN_WORLD,
+                      ePlayer) ||
+            HasMoment(MomentTypes::MOMENT_BELIEF_ADDED_MAX_BELIEFS_REACHED, ePlayer)) {
             return;
         }
         eMoment = MomentTypes::MOMENT_BELIEF_ADDED_MAX_BELIEFS_REACHED;
@@ -1694,8 +1698,11 @@ void CityPowerGeneratedFromResource::OnSignal(const GameCore::City::Instance* pk
     if (!pkCity || eResource == GameCore::ResourceTypes::NO_RESOURCE) return;
     if (!GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource))) return;
 
+    const bool firstInWorld = HasMoment(
+        GameCore::MomentTypes::MOMENT_CITY_POWER_GENERATED_FROM_RESOURCE_FIRST_IN_WORLD,
+        GameCore::PlayerTypes::NO_PLAYER);
     GameCore::MomentTypes type = GameCore::MomentTypes::MOMENT_CITY_POWER_GENERATED_FROM_RESOURCE_FIRST_IN_WORLD;
-    if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
+    if (firstInWorld) {
         if (HasMoment(type, pkCity->GetOwner()) ||
             HasMoment(GameCore::MomentTypes::MOMENT_CITY_POWER_GENERATED_FROM_RESOURCE_FIRST,
                       pkCity->GetOwner()))

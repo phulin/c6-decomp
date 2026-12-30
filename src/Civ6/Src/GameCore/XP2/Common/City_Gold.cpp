@@ -233,9 +233,9 @@ void Gold::Initialize(Instance* pCity) {
         ParentPtr<Instance> city(pCity);
         m_pCity = city;
     }
-    m_iGoldFromCitizens = 0;
-    m_bCanPurchaseDistricts = false;
     m_iPlotCostModifier = m_iSiphonedGold = 0;
+    m_bCanPurchaseDistricts = false;
+    m_iGoldFromCitizens = 0;
 
     const uint unitCount = Definitions::GetUnitDefinitions().GetCount();
     const uint buildingCount = Definitions::GetBuildingDefinitions().GetCount();

@@ -266,7 +266,8 @@ void Resolution::InitializeTarget(uint hash) {
 }
 // Linux XP2 RVA 0x2c58360
 void Resolution::Reset(bool forBidding) {
-    std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), -static_cast<int>(forBidding));
+    const int initialVotes = forBidding ? -1 : 0;
+    std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), initialVotes);
 }
 
 // Linux XP2 RVA 0x2c56cf0

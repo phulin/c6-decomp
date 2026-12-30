@@ -188,7 +188,9 @@ RouteTypes BuildRoute::GetRequestRouteType(const SharedParameters::InstanceRef p
 
 // Linux XP2 RVA 0x2d991e0
 void BuildRoute::SetAsRequestRouteType(SharedParameters::InstanceRef pkOperationRequest, RouteTypes eRouteType) const {
-    if (pkOperationRequest) static_cast<ClassParameters *>(pkOperationRequest.get())->eRouteType = eRouteType;
+    if (!pkOperationRequest) return;
+    auto* parameters = static_cast<ClassParameters *>(pkOperationRequest.get());
+    parameters->eRouteType = eRouteType;
 }
 
 // Linux XP2 RVA 0x2d991f0

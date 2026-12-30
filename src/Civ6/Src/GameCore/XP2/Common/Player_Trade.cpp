@@ -1087,7 +1087,7 @@ void Trade::OnTradePostToBeCreated(City::Instance * city, Instance & player) {
     if (player.GetID() != GetPlayer().GetID() || !city) return;
     const auto owner = city->GetOwner();
     const auto index = static_cast<unsigned>(owner);
-    if (index >= 64 || owner == player.GetID() || city->IsCityState()) return;
+    if (static_cast<int>(owner) <= -1 || index >= 64 || owner == player.GetID() || city->IsCityState()) return;
     if (GetFreeTechBoostFirstTradingPostEachCiv() > 0 && !m_vbCivReceivedTechBoostFirstTradingPost.get()[index]) {
         player.EditTechs().GrantRandomBoostGoodyHut(GetFreeTechBoostFirstTradingPostEachCiv(), BOOST_SOURCE_TRADING_POST);
         m_vbCivReceivedTechBoostFirstTradingPost.edit()[index] = true;

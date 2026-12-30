@@ -1089,12 +1089,14 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b0a7c0
 bool Governors::IsAwareOfSecretSociety(GameCore::SecretSocietyTypes eSecretSociety) const {
-    return GameCore::Game::SecretSocietyManager::Get().IsAware(m_pPlayer->GetID(), eSecretSociety);
+    auto& manager = GameCore::Game::SecretSocietyManager::Get();
+    return manager.IsAware(m_pPlayer->GetID(), eSecretSociety);
 }
 
 // Linux XP2 RVA 0x2b0a800
 GameCore::SecretSocietyTypes Governors::GetSecretSociety() const {
-    return GameCore::Game::SecretSocietyManager::Get().GetSocietyMembership(m_pPlayer->GetID());
+    auto& manager = GameCore::Game::SecretSocietyManager::Get();
+    return manager.GetSocietyMembership(m_pPlayer->GetID());
 }
 
 // Linux XP2 RVA 0x2b0c910

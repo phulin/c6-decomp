@@ -96,15 +96,15 @@ bool Fortify::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData
 // Linux XP2 RVA 0x2d9e020
 bool Fortify::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
     const int fortifyTurnMax = Context::Globals::GetParameters()->FORTIFY_TURN_MAX();
-    if (pkUnit->GetFortifyTurns() < fortifyTurnMax) {
-        kCallerData.bDone = false;
-        kCallerData.bSegmentDone = true;
-        return true;
+    if (pkUnit->GetFortifyTurns() >= fortifyTurnMax) {
+        pkUnit->SetFortifyTurns(fortifyTurnMax);
+        kCallerData.bDone = true;
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SENTRY);
+        return false;
     }
-    pkUnit->SetFortifyTurns(fortifyTurnMax);
-    kCallerData.bDone = true;
-    Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SENTRY);
-    return false;
+    kCallerData.bDone = false;
+    kCallerData.bSegmentDone = true;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d9e080

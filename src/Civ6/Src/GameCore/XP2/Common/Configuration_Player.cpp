@@ -558,14 +558,12 @@ bool Instance::IsAvailable() const {
 
 // Linux XP2 RVA 0x28ec230
 bool Instance::IsHuman() const {
-    if (GetSlotStatus() == SlotStatus::SS_TAKEN) return true;
-    return false;
+    return GetSlotStatus() == SlotStatus::SS_TAKEN;
 }
 
 // Linux XP2 RVA 0x28ec220
 bool Instance::IsObserver() const {
-    if (GetSlotStatus() == SlotStatus::SS_OBSERVER) return true;
-    return false;
+    return GetSlotStatus() == SlotStatus::SS_OBSERVER;
 }
 
 // Linux XP2 RVA 0x28ec2a0
@@ -586,14 +584,12 @@ void Instance::SetAlive(bool bIsAlive) {
 
 // Linux XP2 RVA 0x28ec350
 bool Instance::IsMinor() const {
-    if (GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return true;
-    return false;
+    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
 }
 
 // Linux XP2 RVA 0x28eb9c0
 bool Instance::IsMajor() const {
-    if (GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV) return true;
-    return false;
+    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV;
 }
 
 // Linux XP2 RVA 0x28ec110

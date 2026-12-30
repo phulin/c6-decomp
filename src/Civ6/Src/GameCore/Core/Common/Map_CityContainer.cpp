@@ -54,15 +54,15 @@ GameCore::Player::ComponentID CityContainer::GetCity(const PlotCoord& location) 
 // Linux XP2 RVA 0x2a41710
 GameCore::Player::ComponentID CityContainer::GetDistrict(uint index) const {
     const auto* plot = m_pkParent->GetPlot(static_cast<int>(index));
-    if (!plot) return ms_kEmptyCityID;
-    return plot->GetCityAttributes().GetDistrict();
+    if (plot) return plot->GetCityAttributes().GetDistrict();
+    return ms_kEmptyCityID;
 }
 
 // Linux XP2 RVA 0x2a41770
 GameCore::Player::ComponentID CityContainer::GetDistrict(const PlotCoord& location) const {
     const auto* plot = m_pkParent->GetPlot(location);
-    if (!plot) return ms_kEmptyCityID;
-    return plot->GetCityAttributes().GetDistrict();
+    if (plot) return plot->GetCityAttributes().GetDistrict();
+    return ms_kEmptyCityID;
 }
 
 // Linux XP2 RVA 0x2a417d0

@@ -1601,7 +1601,8 @@ bool CulturalIdentity::HasBeenRejectedByPlayer(GameCore::PlayerTypes ePlayer) co
         [ePlayer](const PlayerIdentityPresence& identity) {
         return identity.ePlayer == ePlayer;
     });
-    return it && it != m_aIdentitiesPresent.get().end() && it->bRejectedCity;
+    if (!it || it == m_aIdentitiesPresent.get().end()) return false;
+    return it->bRejectedCity;
 }
 
 } // namespace GameCore::City

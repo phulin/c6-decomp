@@ -92,16 +92,12 @@ FormationClassTypes CInstance::GetFormationClass() const {
 
 // Linux XP2 RVA 0x2c12cc0
 bool CInstance::IsWaiting() const {
-    switch (GetActivityType()) {
-    case UnitActivityTypes::ACTIVITY_SLEEP:
-    case UnitActivityTypes::ACTIVITY_HOLD:
-    case UnitActivityTypes::ACTIVITY_INTERCEPT:
-    case static_cast<UnitActivityTypes>(0xb29e7722u): // ACTIVITY_HEAL
-    case static_cast<UnitActivityTypes>(0xd0aed661u): // ACTIVITY_SENTRY
-        return true;
-    default:
-        return false;
-    }
+    const auto activity = GetActivityType();
+    return activity == UnitActivityTypes::ACTIVITY_HOLD ||
+           activity == UnitActivityTypes::ACTIVITY_SLEEP ||
+           activity == static_cast<UnitActivityTypes>(0xb29e7722u) ||
+           activity == static_cast<UnitActivityTypes>(0xd0aed661) ||
+           activity == UnitActivityTypes::ACTIVITY_INTERCEPT;
 }
 
 // Linux XP2 RVA 0x2c12d00
