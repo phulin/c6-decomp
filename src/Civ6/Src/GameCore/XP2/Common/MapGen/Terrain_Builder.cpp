@@ -299,7 +299,7 @@ bool Builder::SetMultiTiledFeatureType(Map::Plot::Instance * pkPlot, Builder::Fe
 // Linux XP2 RVA 0x2d17390
 int Builder::GetFractalFlags() const {
     const auto* map = Context::Globals::GetMap();
-    return map->IsWrapX() + 2 * map->IsWrapY();
+    return (map->IsWrapX() ? 1 : 0) | (map->IsWrapY() ? 2 : 0);
 }
 
 // Linux XP2 RVA 0x2d173c0

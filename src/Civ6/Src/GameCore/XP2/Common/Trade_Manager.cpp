@@ -1773,8 +1773,8 @@ int Manager::CountOutgoingRoutesTo(PlayerTypes originPlayer, PlayerTypes destina
 
 // Linux XP2 RVA 0x2c0b9a0
 int Manager::CountOutgoingRoutesTo(Player::CityID originCity, PlayerTypes destinationPlayer) const {
-    const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
     int count = 0;
+    const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
     for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
         if (HasOutgoingRoute(originCity, to->GetComponentID())) ++count;
     return count;
@@ -1794,7 +1794,7 @@ int Manager::CountOutgoingMajorTradingPartners(PlayerTypes originPlayer) const {
     if (originPlayer == PlayerTypes::NO_PLAYER) return 0;
     int count = 0;
     for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
-        if (other != originPlayer && CountOutgoingRoutesTo(originPlayer, other) > 0) ++count;
+        if (originPlayer != other && CountOutgoingRoutesTo(originPlayer, other) > 0) ++count;
     return count;
 }
 

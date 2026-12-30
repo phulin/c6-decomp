@@ -198,7 +198,9 @@ bool Manager::Activate(const Player::ComponentID& kID) {
 // Linux XP2 RVA 0x2d2f2d0
 bool Manager::Dismiss(const Player::ComponentID& kID) {
     if (!kID.IsValid() || kID.GetType() != Player::ComponentID::PLAYER_NOTIFICATION) return false;
-    return EditPlayerNotifications(kID.GetPlayer()).Dismiss(kID.GetID());
+    auto& notifications = EditPlayerNotifications(kID.GetPlayer());
+    const auto notificationID = kID.GetID();
+    return notifications.Dismiss(notificationID);
 }
 
 // Linux XP2 RVA 0x2d2f360
@@ -224,7 +226,9 @@ const PlayerNotifications& Manager::GetPlayerNotifications(const PlayerTypes ePl
 // Linux XP2 RVA 0x2d2f3d0
 Instance* Manager::Find(const Player::ComponentID& kID) {
     if (!kID.IsValid() || kID.GetType() != Player::ComponentID::PLAYER_NOTIFICATION) return nullptr;
-    return EditPlayerNotifications(kID.GetPlayer()).Find(kID.GetID());
+    auto& notifications = EditPlayerNotifications(kID.GetPlayer());
+    const auto notificationID = kID.GetID();
+    return notifications.Find(notificationID);
 }
 
 // Linux XP2 RVA 0x2d2f430
@@ -330,7 +334,8 @@ void Manager::SendAutoNotify(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2d2f5a0
 void Manager::ProcessAutoActivate(PlayerTypes ePlayer) {
     const auto* config = Context::Globals::GetConfiguration();
-    if (!AcceptsNotifications(ePlayer) || !Player::Manager::GetInstance().GetPlayer(ePlayer).IsTurnActive()) return;
+    if (!AcceptsNotifications(ePlayer)) return;
+    if (!Player::Manager::GetInstance().GetPlayer(ePlayer).IsTurnActive()) return;
     auto& list = EditPlayerNotifications(ePlayer);
     using Severity = Notifications::Severity::Types;
     const auto minimum = config->IsNetworkMultiplayer() ? Severity::VERY_HIGH : Severity::LOW;
