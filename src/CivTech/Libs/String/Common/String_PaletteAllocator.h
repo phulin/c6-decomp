@@ -89,8 +89,8 @@ void PaletteAllocator<N, Allocator>::Release() {
         m_BaseAllocator.LocalFree(allocation);
         allocation = next;
     }
-    m_pBins = nullptr;
     m_pAllocs = nullptr;
+    m_pBins = nullptr;
 }
 
 // Linux XP2 RVA 0x2724270
