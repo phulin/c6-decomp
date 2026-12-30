@@ -774,7 +774,8 @@ int32 IMapPlot::lIsNationalPark(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc7bc0
 int32 IMapPlot::lIsNone(lua_State * L) {
-    lua_pushboolean(L, !GetInstance(L, 0, true));
+    const bool isNone = !GetInstance(L, 0, true);
+    lua_pushboolean(L, isNone);
     return 1;
 }
 

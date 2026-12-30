@@ -166,7 +166,8 @@ int32 IMapArea::lGetBoundaries(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc4fe0
 int32 IMapArea::lIsNone(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 0, true) != nullptr);
+    const bool hasArea = GetInstance(L, 0, true) != nullptr;
+    lua_pushboolean(L, hasArea);
     return 1;
 }
 

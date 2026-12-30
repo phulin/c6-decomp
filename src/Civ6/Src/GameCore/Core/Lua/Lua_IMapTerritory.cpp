@@ -148,7 +148,8 @@ int32 IMapTerritory::lSetName(lua_State * L) {
 
 // Linux XP2 RVA 0x2ccf220
 int32 IMapTerritory::lIsNone(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 0, true) != nullptr);
+    const bool hasTerritory = GetInstance(L, 0, true) != nullptr;
+    lua_pushboolean(L, hasTerritory);
     return 1;
 }
 
