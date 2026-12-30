@@ -537,7 +537,6 @@ int Culture::GetIncrementingBonusTurnsUntilNext(GameCore::GovernmentBonusTypes e
 
 } // namespace GameCore::Cache::Player
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Player {
 
@@ -552,9 +551,7 @@ bool Culture::IsPolicyActive(HashID hash) const {
 }
 
 } // namespace GameCore::Cache::Player
-#endif
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Player {
 
@@ -563,7 +560,6 @@ std::string Culture::GetCultureYieldToolTip() const {
 }
 
 } // namespace GameCore::Cache::Player
-#endif
 
 namespace GameCore::Cache::Player {
 

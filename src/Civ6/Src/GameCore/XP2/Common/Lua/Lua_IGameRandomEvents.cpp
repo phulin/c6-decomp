@@ -61,7 +61,6 @@ GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(lua_State * arg1, 
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "CivTech/Libs/Lua/Lua_Types.h"
 namespace GameCore::Lua {
 
@@ -115,9 +114,7 @@ int32 IGameRandomEvents::lGetEventsForTurn(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 namespace GameCore::Lua {
 
@@ -149,4 +146,3 @@ int32 IGameRandomEvents::lApplyEvent(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

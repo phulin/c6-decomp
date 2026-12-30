@@ -114,7 +114,6 @@ int PlayerCities::GetNetAmenities() const {
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h"
 
@@ -131,7 +130,6 @@ void* PlayerCities::End() const {
 }
 
 } // namespace GameCore::Exports
-#endif
 
 namespace GameCore::Exports {
 

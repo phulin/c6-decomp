@@ -334,7 +334,6 @@ void Game::UpdateCache(bool bUpdateChildObjects, bool bSyncCheck) {
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 namespace GameCore::Exports {
 
@@ -354,7 +353,6 @@ void Game::FillCache(GameCore::Game::Reflection::Variants1* data, bool) const {
 }
 
 } // namespace GameCore::Exports
-#endif
 
 namespace GameCore::Exports {
 

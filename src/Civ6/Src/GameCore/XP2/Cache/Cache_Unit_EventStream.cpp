@@ -298,7 +298,6 @@ void Manager::OnPlayerUnitsUpdateEvent(uint hEvent, const GameCore::Events::Even
 
 } // namespace GameCore::Cache::Unit::EventStream
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 
 namespace GameCore::Cache::Unit::EventStream {
@@ -316,4 +315,3 @@ void Manager::OnGovernmentPolicyObsoleted(uint event, const Events::EventData1* 
 }
 
 } // namespace GameCore::Cache::Unit::EventStream
-#endif

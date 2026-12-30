@@ -164,7 +164,6 @@ int32 IDealManager::lSendWorkingDeal(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 namespace GameCore::Lua {
 
 int32 IDealManager::lGetPlayerDeals(lua_State* L) {
@@ -185,9 +184,7 @@ int32 IDealManager::lGetPlayerDeals(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealItem.h"
 namespace GameCore::Lua {
 
@@ -217,4 +214,3 @@ int32 IDealManager::lGetPossibleDealItems(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

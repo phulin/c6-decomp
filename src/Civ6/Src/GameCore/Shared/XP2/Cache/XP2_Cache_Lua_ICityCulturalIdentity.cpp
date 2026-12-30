@@ -51,7 +51,6 @@ void ICityCulturalIdentity::PushMethods(lua_State* L, int t) {
 
 } // namespace GameCore::Cache::Lua::XP2
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Lua::XP2 {
 
 int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
@@ -63,4 +62,3 @@ int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) 
 }
 
 } // namespace GameCore::Cache::Lua::XP2
-#endif

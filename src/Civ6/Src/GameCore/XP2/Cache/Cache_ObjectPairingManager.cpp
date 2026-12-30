@@ -71,7 +71,6 @@ void Manager::Update(const GameCore::ObjectPairing::Manager * pkPairingManager, 
 
 } // namespace GameCore::Cache::ObjectPairing
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::ObjectPairing {
 
@@ -109,7 +108,6 @@ const GameCore::Player::ComponentID& Manager::GetParent(const GameCore::Player::
 }
 
 } // namespace GameCore::Cache::ObjectPairing
-#endif
 
 namespace GameCore::Cache::ObjectPairing {
 

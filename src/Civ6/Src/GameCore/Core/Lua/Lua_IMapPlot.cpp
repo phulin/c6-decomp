@@ -833,7 +833,6 @@ int32 IMapPlot::lCanHaveDistrict(lua_State* L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Lua {
 
@@ -850,4 +849,3 @@ int32 IMapPlot::lCanHaveWonder(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

@@ -105,7 +105,6 @@ int32 IPlayerUnits::lMembers(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 
 namespace GameCore::Cache::Lua {
@@ -122,7 +121,6 @@ int32 IPlayerUnits::lMembersAux(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

@@ -541,7 +541,6 @@ int32 IMap::lGetPlotXYWithRangeCheck(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Lua {
 
@@ -558,9 +557,7 @@ int32 IMap::lGetPlotXY(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMap.h"
 
 namespace GameCore::Cache::Lua {
@@ -575,7 +572,6 @@ int32 IMap::lGetNeighborPlots(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

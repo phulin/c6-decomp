@@ -26,13 +26,11 @@
 
 namespace GameCore::Cache::Player {
 
-#ifdef _MSC_VER
 bool Techs::IsResearchingTech(TechTypes tech) const {
     const auto& queue = m_kValues.m_kResearchQueue;
     if (queue.empty()) return false;
     return queue.front() == tech;
 }
-#endif
 
 // Linux XP2 RVA 0x27ec6a0
 void Techs::Uninitialize() {

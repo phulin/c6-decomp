@@ -41,7 +41,6 @@ void IGameCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIn
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Lua {
 
 ::Lua::Table IGameCulture::ExposeCivicNode(lua_State* L, const Game::Culture::CivicNode& node) {
@@ -56,4 +55,3 @@ namespace GameCore::Cache::Lua {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif

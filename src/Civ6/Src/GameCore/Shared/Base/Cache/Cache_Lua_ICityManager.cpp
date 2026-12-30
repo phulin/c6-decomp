@@ -193,7 +193,6 @@ int32 ICityManager::lGetCity(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
 
 namespace GameCore::Cache::Lua {
@@ -257,4 +256,3 @@ int32 ICityManager::lRequestOperation(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif

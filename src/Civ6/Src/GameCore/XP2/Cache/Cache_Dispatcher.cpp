@@ -490,11 +490,9 @@ void Dispatcher::Uninitialize() {
 
 } // namespace GameCore::Cache
 
-#ifdef _MSC_VER
 void GameCore::Cache::Dispatcher::CachingEventPlaybackComplete() {
     for (auto& manager : ms_kComponentManagers) manager->CachingEventPlaybackComplete();
 }
-#endif
 
 #ifdef _MSC_VER
 

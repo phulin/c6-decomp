@@ -57,7 +57,6 @@ int32 IGameFalloutManager::lGetReactorAge(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua::XP2
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
@@ -85,4 +84,3 @@ int32 IGameFalloutManager::lGetReactorByIndex(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
-#endif

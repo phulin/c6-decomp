@@ -91,7 +91,6 @@ int32 ICityPower::lGetRequiredPowerSources(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
@@ -247,7 +246,6 @@ int32 ICityPower::lGetPlotsCoveredByRegionalPower(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

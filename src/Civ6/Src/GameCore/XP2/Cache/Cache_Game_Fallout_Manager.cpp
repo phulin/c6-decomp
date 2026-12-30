@@ -158,7 +158,6 @@ const GameCore::Cache::Game::Fallout::NuclearReactors * Manager::GetReactorByInd
 
 } // namespace GameCore::Cache::Game::Fallout
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
@@ -196,7 +195,6 @@ int Manager::GetReactorAccidentThreshold(const City::Instance* city) {
 }
 
 } // namespace GameCore::Cache::Game::Fallout
-#endif
 
 namespace GameCore::Cache::Game::Fallout {
 

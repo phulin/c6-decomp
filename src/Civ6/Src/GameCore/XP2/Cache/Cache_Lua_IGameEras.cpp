@@ -152,7 +152,6 @@ int32 IGameEras::lGetPlayerComplimentChoices(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
@@ -398,7 +397,6 @@ int32 IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

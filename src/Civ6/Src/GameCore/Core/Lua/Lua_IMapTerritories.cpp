@@ -72,7 +72,6 @@ GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State * a
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Lua {
 
@@ -88,4 +87,3 @@ int32 IMapTerritories::lMembersAux(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

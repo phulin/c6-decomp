@@ -884,7 +884,6 @@ GameCore::FixedPoint Instance::SumTurnDataForPlayer(GameCore::PlayerTypes player
 
 } // namespace GameCore::GameSummary
 
-#ifdef _MSC_VER
 
 namespace GameCore::GameSummary {
 
@@ -917,7 +916,6 @@ int Instance::GetReligionObjectId(ReligionTypes type) {
 }
 
 } // namespace GameCore::GameSummary
-#endif
 
 using SummaryList = std::deque<GameCore::GameSummary::Object>;
 

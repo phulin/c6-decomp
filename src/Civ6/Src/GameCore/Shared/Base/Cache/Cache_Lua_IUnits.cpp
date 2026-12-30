@@ -131,7 +131,6 @@ int32 IUnits::lGetUnitCountInPlotLayerIndex(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
@@ -218,4 +217,3 @@ int32 IUnits::lGetUnitByIndexInPlot(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif

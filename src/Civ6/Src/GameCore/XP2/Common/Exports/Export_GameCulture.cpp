@@ -105,7 +105,6 @@ void* GameCulture::operator new(size_t bytes) { return Context::Allocate(bytes);
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 namespace GameCore::Exports {
 
 int GameCulture::GetActiveCivics(Interfaces::CivicList* output) const {
@@ -119,4 +118,3 @@ int GameCulture::GetActiveCivics(Interfaces::CivicList* output) const {
 }
 
 } // namespace GameCore::Exports
-#endif

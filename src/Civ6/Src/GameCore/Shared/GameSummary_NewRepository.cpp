@@ -309,7 +309,6 @@ bool Repository::SetDataSetValue(const char * szDataSet, int objectId, int x, in
 
 } // namespace GameCore::GameSummary
 
-#ifdef _MSC_VER
 
 namespace GameCore::GameSummary {
 
@@ -416,7 +415,6 @@ std::pair<int, DataSet*> Repository::GetOrCreateDataSet(const char* name, int ob
 }
 
 } // namespace GameCore::GameSummary
-#endif
 
 namespace GameCore::GameSummary {
 

@@ -133,7 +133,6 @@ void Manager::Destroy(GameCore::Cache::Map::Terrain::EventStream::Type eType, ui
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
 
@@ -161,4 +160,3 @@ void Manager::OnPlotTerrainSubTypeChanged(uint event, const Events::EventData1* 
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream
-#endif

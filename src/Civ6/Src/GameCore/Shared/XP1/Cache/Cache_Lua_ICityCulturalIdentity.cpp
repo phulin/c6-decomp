@@ -155,7 +155,6 @@ int32 ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Lua {
 
 int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
@@ -167,7 +166,6 @@ int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) 
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

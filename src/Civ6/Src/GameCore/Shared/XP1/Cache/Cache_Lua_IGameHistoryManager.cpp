@@ -98,7 +98,6 @@ int32 IGameHistoryManager::lHasPrideMoments(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Lua {
 
@@ -128,7 +127,6 @@ namespace GameCore::Cache::Lua {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

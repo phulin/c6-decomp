@@ -291,7 +291,6 @@ int32 IPlayerDiplomacy::lGetPlayersMetIDs(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
@@ -326,7 +325,6 @@ int32 IPlayerDiplomacy::lIsDiplomaticActionValid(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

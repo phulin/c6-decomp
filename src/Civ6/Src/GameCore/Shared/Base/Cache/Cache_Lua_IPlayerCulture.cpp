@@ -303,7 +303,6 @@ int32 IPlayerCulture::lIsPolicyActive(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
@@ -333,9 +332,7 @@ int32 IPlayerCulture::lGetCivicPath(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
@@ -368,9 +365,7 @@ int32 IPlayerCulture::lGetGreatWorksInCity(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
 namespace GameCore::Cache::Lua {
@@ -399,7 +394,6 @@ int32 IPlayerCulture::lRequestPolicyChanges(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

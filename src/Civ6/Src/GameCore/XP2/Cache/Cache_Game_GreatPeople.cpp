@@ -153,7 +153,6 @@ void GreatPeople::GetTimeline(GameCore::Cache::Game::GreatPeople::TimelineVector
 
 } // namespace GameCore::Cache::Game
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Game {
 
 ::String::Basic GreatPeople::GetEarnConditionsText(PlayerTypes player, GreatPersonIndividualTypes individual) const {
@@ -163,7 +162,6 @@ namespace GameCore::Cache::Game {
 }
 
 } // namespace GameCore::Cache::Game
-#endif
 
 namespace GameCore::Cache::Game {
 

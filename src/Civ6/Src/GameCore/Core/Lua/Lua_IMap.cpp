@@ -460,7 +460,6 @@ int32 IMap::lGetContinentPlotsWaterAvailability(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Lua {
 
@@ -474,9 +473,7 @@ int32 IMap::lGetNeighborPlots(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
-#ifdef _MSC_VER
 
 namespace GameCore::Lua {
 
@@ -490,9 +487,7 @@ int32 IMap::lGetRingPlots(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 namespace GameCore::Lua {
@@ -527,4 +522,3 @@ int32 IMap::lGetContinentCoastalPlots(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

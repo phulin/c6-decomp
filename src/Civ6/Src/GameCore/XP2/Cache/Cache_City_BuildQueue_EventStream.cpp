@@ -162,7 +162,6 @@ void Manager::Uninitialize() {
 
 } // namespace GameCore::Cache::CityBuildQueue::EventStream
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
@@ -188,4 +187,3 @@ void Manager::Destroy(uint id) {
 }
 
 } // namespace GameCore::Cache::CityBuildQueue::EventStream
-#endif

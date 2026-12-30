@@ -72,7 +72,6 @@ int32 ICities::lDestroyCity(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Lua {
 
@@ -110,4 +109,3 @@ int32 ICities::lGetPlotWorkingCity(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

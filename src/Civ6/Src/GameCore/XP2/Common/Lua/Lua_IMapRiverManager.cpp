@@ -190,7 +190,6 @@ int32 IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Reflection.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
@@ -340,4 +339,3 @@ int32 IMapRiverManager::lIsFlooded(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

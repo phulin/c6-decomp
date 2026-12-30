@@ -198,7 +198,6 @@ void Manager::Destroy(uint uiID) {
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 
 namespace GameCore::Cache::PlayerReligion::EventStream {
@@ -214,4 +213,3 @@ uint Manager::Add(const GameCore::Player::Instance* player, bool) {
 }
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream
-#endif

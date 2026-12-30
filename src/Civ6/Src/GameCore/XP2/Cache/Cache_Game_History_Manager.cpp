@@ -154,7 +154,6 @@ void Manager::Uninitialize() {}
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.h"
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Game {
 
 const History::Manager::MomentVector* History::Manager::GetAllMoments() const {
@@ -162,4 +161,3 @@ const History::Manager::MomentVector* History::Manager::GetAllMoments() const {
 }
 
 } // namespace GameCore::Cache::Game
-#endif

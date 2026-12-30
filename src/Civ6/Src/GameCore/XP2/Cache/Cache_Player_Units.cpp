@@ -178,7 +178,6 @@ void Units::Initialize(const GameCore::Player::Units* pkSource, bool bInitialize
 
 } // namespace GameCore::Cache::Player
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Player {
 
@@ -212,7 +211,6 @@ void Units::Update(const Game::EventStream::GamePauseEntry& entry, bool updateCh
 }
 
 } // namespace GameCore::Cache::Player
-#endif
 
 namespace GameCore::Cache::Player {
 

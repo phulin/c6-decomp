@@ -72,7 +72,6 @@ void Manager::Update(const Values&) {}
 
 } // namespace GameCore::Cache::Barbarian
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Barbarian {
 
 using Tribes = GameCore::Barbarian::Manager;
@@ -165,7 +164,6 @@ bool Manager::IsClanExcludeUnitType(UnitTypes type) const {
 }
 
 } // namespace GameCore::Cache::Barbarian
-#endif
 
 namespace GameCore::Cache::Barbarian {
 

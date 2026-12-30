@@ -255,7 +255,6 @@ void Manager::Uninitialize() {
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::PlayerTreasury::EventStream {
 
@@ -269,4 +268,3 @@ void Manager::GetStatus(System::EventStream::EntryStatusList& list) const {
 }
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream
-#endif

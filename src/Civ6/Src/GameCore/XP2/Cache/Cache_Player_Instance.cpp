@@ -408,7 +408,6 @@ bool Instance::IsTurnActiveComplete() const {
 
 } // namespace GameCore::Cache::Player
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.h"
 
 namespace GameCore::Cache::Player {
@@ -420,7 +419,6 @@ FixedPoint Instance::GetCivilianLoyalty() const {
 }
 
 } // namespace GameCore::Cache::Player
-#endif
 
 #ifdef _MSC_VER
 namespace GameCore::Cache::Player {

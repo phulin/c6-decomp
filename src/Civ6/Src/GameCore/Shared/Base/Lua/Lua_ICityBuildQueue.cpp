@@ -252,7 +252,6 @@ int32 ICityBuildQueue::lRemoveDistrict(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -287,7 +286,6 @@ int32 ICityBuildQueue::lCurrentlyBuilding(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
 namespace GameCore::Lua {
 

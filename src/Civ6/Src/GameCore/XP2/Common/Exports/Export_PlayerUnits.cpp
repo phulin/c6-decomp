@@ -95,7 +95,6 @@ GameCore::Interfaces::IUnit1 * PlayerUnits::Get(GameCore::Interfaces::IPlayerUni
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h"
 
 namespace GameCore::Exports {
@@ -124,7 +123,6 @@ void* PlayerUnits::Next(void* entry) const {
 }
 
 } // namespace GameCore::Exports
-#endif
 
 namespace GameCore::Exports {
 

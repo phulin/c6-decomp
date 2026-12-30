@@ -27,7 +27,6 @@ void IGameGossipManager::PushMethods(lua_State* L, int t) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 namespace GameCore::Cache::Lua {
@@ -58,7 +57,6 @@ int32 IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

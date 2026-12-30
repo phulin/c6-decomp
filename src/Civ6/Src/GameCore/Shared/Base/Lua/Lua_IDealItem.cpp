@@ -281,7 +281,6 @@ uint IDealItem::GetItemValueType(lua_State* L, int index, Diplomacy::Deal::Item:
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace GameCore::Lua {
@@ -323,4 +322,3 @@ int32 IDealItem::lGetValueTypeNameID(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

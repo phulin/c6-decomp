@@ -150,7 +150,6 @@ int32 IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
 namespace GameCore::Cache::Lua {
@@ -216,4 +215,3 @@ int32 IDiplomacyManager::lSendAction(lua_State* L) { return DiplomacyAction(L, f
 int32 IDiplomacyManager::lTestAction(lua_State* L) { return DiplomacyAction(L, true); }
 
 } // namespace GameCore::Cache::Lua
-#endif

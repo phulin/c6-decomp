@@ -128,7 +128,6 @@ const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::GetAtIndex
 
 } // namespace GameCore::Cache::Game
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Game {
 
 eastl::vector<int, eastl::allocator> NationalParks::GetPossibleParks(PlayerTypes player) const {
@@ -136,7 +135,6 @@ eastl::vector<int, eastl::allocator> NationalParks::GetPossibleParks(PlayerTypes
 }
 
 } // namespace GameCore::Cache::Game
-#endif
 
 namespace GameCore::Cache::Game {
 
@@ -147,7 +145,6 @@ void NationalParks::Uninitialize() {}
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.h"
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Game {
 
 Localization::String NationalParks::GetNationalParkName(PlotCoord location) const {
@@ -156,4 +153,3 @@ Localization::String NationalParks::GetNationalParkName(PlotCoord location) cons
 }
 
 } // namespace GameCore::Cache::Game
-#endif

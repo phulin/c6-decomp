@@ -153,7 +153,6 @@ int32 IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameCore::Cache::Lua {
@@ -195,7 +194,6 @@ int32 IGameNationalParks::lGetAtLocation(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

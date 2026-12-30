@@ -89,7 +89,6 @@ int32 IGameGreatPeople::lGetEarnConditionsText(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameGreatPeople_Reflection.h"
 namespace GameCore::Cache::Lua {
 
@@ -125,7 +124,6 @@ int32 IGameGreatPeople::lTimelineHelper(lua_State* L, const Game::GreatPeople::T
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

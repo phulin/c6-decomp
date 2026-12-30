@@ -365,7 +365,6 @@ int32 IUnitManager::lGetUnit(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 namespace GameCore::Lua {
 
 int32 IUnitManager::lGetMoveToPath(lua_State* L) {
@@ -379,4 +378,3 @@ int32 IUnitManager::lGetMoveToPath(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

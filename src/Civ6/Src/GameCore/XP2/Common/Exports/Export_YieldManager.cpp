@@ -71,7 +71,6 @@ int YieldManager::GetYieldFrom(GameCore::DistrictTypes eDistrict, GameCore::Yiel
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 
@@ -99,4 +98,3 @@ int YieldManager::GetPlayerYieldFrom(PlayerTypes player, ImprovementTypes improv
 }
 
 } // namespace GameCore::Exports
-#endif

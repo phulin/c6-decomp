@@ -552,7 +552,6 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) co
 
 } // namespace GameCore::Cache::Map::Plot
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Map::Plot {
 
@@ -561,9 +560,7 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::CityAttributes1* data, bool
 }
 
 } // namespace GameCore::Cache::Map::Plot
-#endif
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Map::Plot {
 
 void Instance::SetCachedProperties(uint key, const ::Data::VariantContainer& source) {
@@ -572,7 +569,6 @@ void Instance::SetCachedProperties(uint key, const ::Data::VariantContainer& sou
 }
 
 } // namespace GameCore::Cache::Map::Plot
-#endif
 
 namespace GameCore::Cache::Map::Plot {
 

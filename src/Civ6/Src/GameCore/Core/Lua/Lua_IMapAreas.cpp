@@ -92,7 +92,6 @@ int32 IMapAreas::lGetArea(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Lua {
 
@@ -108,4 +107,3 @@ int32 IMapAreas::lMembersAux(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

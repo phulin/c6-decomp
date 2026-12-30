@@ -213,7 +213,6 @@ void Manager::Uninitialize() {
 
 } // namespace GameCore::Cache::PlayerCulture::EventStream
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
@@ -239,4 +238,3 @@ void Manager::Destroy(uint id) {
 }
 
 } // namespace GameCore::Cache::PlayerCulture::EventStream
-#endif

@@ -124,7 +124,6 @@ void Manager::Destroy(uint uiID) {
 
 } // namespace GameCore::Cache::District::EventStream
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -183,4 +182,3 @@ void Manager::OnObjectPairingChanged(uint event, const Events::EventData1* data,
 }
 
 } // namespace GameCore::Cache::District::EventStream
-#endif

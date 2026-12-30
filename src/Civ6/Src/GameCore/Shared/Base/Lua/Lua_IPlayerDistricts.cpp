@@ -72,7 +72,6 @@ int32 IPlayerDistricts::lMembers(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 
 namespace GameCore::Lua {
 
@@ -88,7 +87,6 @@ int32 IPlayerDistricts::lMembersAux(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
 namespace GameCore::Lua {
 

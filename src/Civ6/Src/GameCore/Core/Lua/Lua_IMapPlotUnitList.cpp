@@ -36,7 +36,6 @@ int32 IMapPlotUnitList::lGetCount(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
@@ -68,7 +67,6 @@ int32 IMapPlotUnitList::lUnitsAux(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
 namespace GameCore::Lua {
 

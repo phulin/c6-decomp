@@ -396,7 +396,6 @@ Plot::~Plot() = default;
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 namespace GameCore::Exports {
 
 static ::Data::TypedVariantVectorMap emptyProperties;
@@ -431,4 +430,3 @@ const Interfaces::IPlot1::PropertyMap& Plot::GetDynamicProperties(GameCore::Map:
 }
 
 } // namespace GameCore::Exports
-#endif

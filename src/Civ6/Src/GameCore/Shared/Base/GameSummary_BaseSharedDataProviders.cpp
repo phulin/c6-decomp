@@ -313,7 +313,6 @@ void GeneralPlayerDataProvider::OnWarDeclared(const GameCore::Player::Instance *
 
 } // namespace GameCore::GameSummary
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
 namespace GameCore {
@@ -350,7 +349,6 @@ void GeneralPlayerDataProvider::CollectCityTurnData(const GameCore::City::Instan
 }
 
 } // namespace GameCore::GameSummary
-#endif
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"

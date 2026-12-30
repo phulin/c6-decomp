@@ -105,7 +105,6 @@ void* GameTechs::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 namespace GameCore::Exports {
 
 int GameTechs::GetActiveTechs(Interfaces::TechList* output) const {
@@ -119,4 +118,3 @@ int GameTechs::GetActiveTechs(Interfaces::TechList* output) const {
 }
 
 } // namespace GameCore::Exports
-#endif

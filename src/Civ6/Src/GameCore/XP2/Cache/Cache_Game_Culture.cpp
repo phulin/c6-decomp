@@ -80,10 +80,8 @@ void Culture::Check(const GameCore::Game::Culture* pkGame, const Values&) {
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Game {
 
 const Culture::CivicNodeList& Culture::GetActiveCivicNodes() const { return m_kValues.m_vActiveCivicNodes; }
 
 } // namespace GameCore::Cache::Game
-#endif

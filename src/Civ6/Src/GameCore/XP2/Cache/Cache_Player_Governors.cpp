@@ -208,7 +208,6 @@ bool Governors::CanAssignGovernor(GameCore::HashID eGovernorHash, GameCore::Cach
 
 } // namespace GameCore::Cache::Player
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Player {
 
@@ -229,9 +228,7 @@ bool Governors::IsAwareOfSecretSociety(HashID hash) const {
 }
 
 } // namespace GameCore::Cache::Player
-#endif
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Player {
 
@@ -246,7 +243,6 @@ bool Governors::CanPromoteGovernor(HashID hash) const {
 }
 
 } // namespace GameCore::Cache::Player
-#endif
 
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 

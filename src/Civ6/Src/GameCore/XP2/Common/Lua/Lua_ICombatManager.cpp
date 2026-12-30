@@ -357,7 +357,6 @@ int32 ICombatManager::lSimulateAttackVersus(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 namespace GameCore::Lua {
 
@@ -378,4 +377,3 @@ int32 ICombatManager::lGetBestDefender(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif

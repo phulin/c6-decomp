@@ -731,7 +731,6 @@ Context::Context() : m_pkContext(nullptr) {
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 namespace GameCore::Exports {
 
 Serializer::Result Context::Load(::Serialization::IStream& input) {
@@ -756,7 +755,6 @@ void Context::StartupGame() {
 void Context::SetProfileParameters(uint, const Interfaces::VariantParameters&) {}
 
 } // namespace GameCore::Exports
-#endif
 
 namespace GameCore::Exports {
 
