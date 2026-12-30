@@ -77,12 +77,15 @@ void Route::Portal::Instance::AddExitAt(const GameCore::PlotCoord & kLocation) {
 
 // Linux XP2 RVA 0x2bcf6e0
 bool Route::Portal::Instance::AddSourceAt(int iSourcePlot) {
-    if (iSourcePlot == -1) return false;
-    const auto it = std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot);
-    if (it != m_aSourcePlots.end()) return false;
-    Route::Portal::Instance::SourcePlotVector::base_type & sourcePlots = m_aSourcePlots;
-    sourcePlots.push_back(iSourcePlot);
-    return true;
+    if (iSourcePlot != -1) {
+        const auto it = std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot);
+        if (it == m_aSourcePlots.end()) {
+            Route::Portal::Instance::SourcePlotVector::base_type & sourcePlots = m_aSourcePlots;
+            sourcePlots.push_back(iSourcePlot);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2bcf7d0

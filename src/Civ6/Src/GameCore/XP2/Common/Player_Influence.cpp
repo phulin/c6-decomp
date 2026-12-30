@@ -549,9 +549,10 @@ void Influence::UnblockInfluenceFrom(PlayerTypes fromPlayer) {
 
 // Linux XP2 RVA 0x2b20f90
 bool Influence::CanGiveTokensToAnyPlayer() const {
-    if (!CanGiveInfluence()) return false;
-    for (auto id : Manager::GetInstance().GetAliveIDs())
-        if (CanGiveTokensToPlayer(id)) return true;
+    if (CanGiveInfluence()) {
+        for (auto id : Manager::GetInstance().GetAliveIDs())
+            if (CanGiveTokensToPlayer(id)) return true;
+    }
     return false;
 }
 

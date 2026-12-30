@@ -588,14 +588,16 @@ const int Governors::GetGovernorPointsSpent() const {
 
 // Linux XP2 RVA 0x2b0a300
 const bool Governors::CanPromote() const {
-    if (GetGovernorPointsSpent() >= m_iGovernorPoints.get() || GetGovernorPointsSpent() >= m_iMaxGovernorTitles) return false;
-    const GameCore::Definition::GovernorPromotionCollection & kGovernorPromotions =
-        Definitions::GetGovernorPromotionDefinitions();
-    (void)kGovernorPromotions;
-    for (auto governor = m_aPlayerGovernors.Begin(); governor != m_aPlayerGovernors.End(); ++governor) {
-        const auto & promotions = governor->GetDefinition()->GetPromotionCollection();
-        for (const auto & promotion : promotions)
-            if (!governor->HasPromotion(static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex()))) return true;
+    if (GetGovernorPointsSpent() < m_iGovernorPoints.get() &&
+        GetGovernorPointsSpent() < m_iMaxGovernorTitles) {
+        const GameCore::Definition::GovernorPromotionCollection & kGovernorPromotions =
+            Definitions::GetGovernorPromotionDefinitions();
+        (void)kGovernorPromotions;
+        for (auto governor = m_aPlayerGovernors.Begin(); governor != m_aPlayerGovernors.End(); ++governor) {
+            const auto & promotions = governor->GetDefinition()->GetPromotionCollection();
+            for (const auto & promotion : promotions)
+                if (!governor->HasPromotion(static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex()))) return true;
+        }
     }
     return false;
 }
