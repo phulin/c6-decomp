@@ -46,15 +46,15 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ce270
 bool AdjustBoostAllSpies::Apply(GameEffects::UnitReference object) {
-    if (m_bDefense) object->EditEspionage().ChangeNerfAllEnemySpies(m_iAmount);
-    else object->EditEspionage().ChangeBoostAllSpies(m_iAmount);
+    if (!m_bDefense) object->EditEspionage().ChangeBoostAllSpies(m_iAmount);
+    else object->EditEspionage().ChangeNerfAllEnemySpies(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce2b0
 bool AdjustBoostAllSpies::Remove(GameEffects::UnitReference object) {
-    if (m_bDefense) object->EditEspionage().ChangeNerfAllEnemySpies(static_cast<int>(0u - m_iAmount));
-    else object->EditEspionage().ChangeBoostAllSpies(static_cast<int>(0u - m_iAmount));
+    if (!m_bDefense) object->EditEspionage().ChangeBoostAllSpies(static_cast<int>(0u - m_iAmount));
+    else object->EditEspionage().ChangeNerfAllEnemySpies(static_cast<int>(0u - m_iAmount));
     return true;
 }
 

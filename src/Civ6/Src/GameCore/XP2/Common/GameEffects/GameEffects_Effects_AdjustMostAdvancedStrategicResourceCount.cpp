@@ -51,7 +51,7 @@ bool AdjustMostAdvancedStrategicResourceCount::Apply(GameEffects::PlayerReferenc
         if (definition->GetResourceClassTypeHash() ==
             GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) {
             const auto resourceType = static_cast<GameCore::ResourceTypes>(definition->GetCollectionIndex());
-            if (object->GetResources().IsResourceVisible(resourceType)) {
+            if (object->GetResources().IsResourceVisible(resourceType) == true) {
                 const int stockpileCap = object->GetResources().GetResourceStockpileCap(resourceType);
                 if (object->GetResources().GetResourceAmount(
                         resourceType, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <

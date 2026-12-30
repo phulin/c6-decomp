@@ -35,10 +35,10 @@ bool AdjustDistrictGreatPersonPoints::Initialize(const GameEffects::EffectParame
 bool AdjustDistrictGreatPersonPoints::Apply(GameEffects::DistrictReference object) {
     if (m_GreatPersonClassType != static_cast<GameCore::GreatPersonClassTypes>(-1)) {
         object->ChangeGreatPersonPointChange(m_GreatPersonClassType, m_Amount);
-    } else if (!m_Type) {
-        object->ChangeGreatPersonPointAdjuster(m_Amount);
-    } else {
+    } else if (m_Type) {
         object->ChangeGreatPersonPointMultiplier(m_Amount);
+    } else {
+        object->ChangeGreatPersonPointAdjuster(m_Amount);
     }
     return true;
 }
@@ -47,10 +47,10 @@ bool AdjustDistrictGreatPersonPoints::Apply(GameEffects::DistrictReference objec
 bool AdjustDistrictGreatPersonPoints::Remove(GameEffects::DistrictReference object) {
     if (m_GreatPersonClassType != static_cast<GameCore::GreatPersonClassTypes>(-1)) {
         object->ChangeGreatPersonPointChange(m_GreatPersonClassType, -m_Amount);
-    } else if (!m_Type) {
-        object->ChangeGreatPersonPointAdjuster(-m_Amount);
-    } else {
+    } else if (m_Type) {
         object->ChangeGreatPersonPointMultiplier(-m_Amount);
+    } else {
+        object->ChangeGreatPersonPointAdjuster(-m_Amount);
     }
     return true;
 }
