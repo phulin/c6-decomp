@@ -91,7 +91,8 @@ std::string Stats::GetTourismToolTip() const {
 
 // Linux XP2 RVA 0x27ea670
 bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
-    if (otherPlayer <= static_cast<GameCore::PlayerTypes>(63)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetHasRevivedPlayer(otherPlayer);
+    if (static_cast<uint>(otherPlayer) <= static_cast<uint>(GameCore::PlayerTypes::BARBARIAN_PLAYER))
+        return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetHasRevivedPlayer(otherPlayer);
     return false;
 }
 

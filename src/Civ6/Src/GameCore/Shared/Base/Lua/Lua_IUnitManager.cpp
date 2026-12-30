@@ -335,8 +335,7 @@ int32 IUnitManager::lReportActivation(lua_State * L) {
 // Linux XP2 RVA 0x2ce4d60
 int32 IUnitManager::lWakeUnit(lua_State * L) {
     auto* instance = GameCore::Lua::IUnit::GetInstance(L, 1, true);
-    auto& value = GameCore::Unit::Operations::Manager::Edit();
-    value.SetAutomateType(instance, static_cast<GameCore::UnitAutomateTypes>(1797587246));
+    GameCore::Unit::Operations::Manager::Edit().SetActivityType(instance, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
     return 0;
 }
 
