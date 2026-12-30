@@ -1420,26 +1420,24 @@ const char* Instance::GetName() const {
 
 // Linux XP2 RVA 0x2c291e0
 bool Instance::CanHaveAbility(GameCore::UnitAbilityTypes eAbility) const {
-    const GameCore::Definition::Unit*const pkDefinition = GetDefinition();
+    const GameCore::Definition::Unit* const pkDefinition = GetDefinition();
     if (pkDefinition) {
         const int iAbility = static_cast<int>(Types::GetIndex(eAbility));
-        if (iAbility == -1) return false;
-        const auto*const pkAbility = Definitions::GetUnitAbilityDefinitions().At(iAbility);
-        if (pkAbility) {
-            const char* pUnitTypeName = pkDefinition->GetTypeName();
-            const uint abilityType = pkAbility->GetTypeHash();
-            const auto* const pkTags = Context::Globals::GetTags();
-            if (pkTags->HasTag(abilityType, "CLASS_ALL_UNITS")) return true;
-            if (pkTags->HasTag(abilityType, "CLASS_ALL_COMBAT_UNITS") &&
-                (pkDefinition->GetCombat() > 0 || pkDefinition->GetRangedCombat() > 0 ||
-                 pkDefinition->GetBombard() > 0)) return true;
-
-            auto unitTags = pkTags->GetTypeTags(pUnitTypeName);
-            for (auto itr = unitTags.begin(); itr != unitTags.end(); ++itr) {
-                if (pkTags->HasTag(abilityType, *itr)) return true;
+        if (iAbility != -1) {
+            const auto* const pkAbility = Definitions::GetUnitAbilityDefinitions().At(iAbility);
+            if (pkAbility) {
+                const char* pUnitTypeName = pkDefinition->GetTypeName();
+                const uint abilityType = pkAbility->GetTypeHash();
+                const auto* const pkTags = Context::Globals::GetTags();
+                if (pkTags->HasTag(abilityType, "CLASS_ALL_UNITS")) return true;
+                if (pkTags->HasTag(abilityType, "CLASS_ALL_COMBAT_UNITS") &&
+                    (pkDefinition->GetCombat() > 0 || pkDefinition->GetRangedCombat() > 0 ||
+                     pkDefinition->GetBombard() > 0)) return true;
+                auto unitTags = pkTags->GetTypeTags(pUnitTypeName);
+                for (auto itr = unitTags.begin(); itr != unitTags.end(); ++itr)
+                    if (pkTags->HasTag(abilityType, *itr)) return true;
             }
         }
-        return false;
     }
     return false;
 }

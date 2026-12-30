@@ -64,7 +64,9 @@ int32 ICityCitizens::lIsPlotWorked(lua_State* L) {
     const int y = lua_tointeger(L, 3);
     const PlotCoord location(x, y);
     if (Context::GetMap().GetPlot(x, y)) {
-        lua_pushboolean(L, GetInstance(L, 1, true)->IsPlotWorked(location));
+        auto* citizens = GetInstance(L, 1, true);
+        const bool isWorked = citizens->IsPlotWorked(location);
+        lua_pushboolean(L, isWorked);
         return 1;
     }
     return 0;
