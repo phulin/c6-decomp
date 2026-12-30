@@ -203,6 +203,26 @@ class CoverageTests(unittest.TestCase):
         self.assertIsNone(resolve((code, ((1, 4, 'other', 0, False),))))
         self.assertIsNone(resolve((image[6:12], ())))
 
+    def test_closure_member_names_require_a_unique_independent_pair(self):
+        x, y, z = ('<lambda_' + ch*32 + '>' for ch in 'abc')
+        def propose(layout=False, other=None, signature='??R'):
+            mapping = {0: (x+'::operator()', '', '', 8), 8: (x+'::invoke', '', '', 8),
+                       16: (x+'::copy', '', '', 8)}
+            known = {'??R'+y: 0}
+            if other:
+                known['?copy@'+other] = 16
+            funcs = set(known) | {'?invoke@'+y, '?invoke@'+z}
+            names = {0: {signature+x}, 8: {'?invoke@'+x, '?unrelated@'+x}, 16: {'?copy@'+x}}
+            before = dict(known)
+            wb.closure_candidates(mapping, funcs, names, known, set(known) if layout else set())
+            self.assertEqual(known, before)
+            return names[8] & funcs
+
+        self.assertEqual(propose(), {'?invoke@'+y})
+        self.assertFalse(propose(layout=True))
+        self.assertFalse(propose(other=z))
+        self.assertFalse(propose(signature='?different@'))
+
     def test_disambiguate_getters_with_same_size(self):
         g = bytes.fromhex('8b81fc160000c3')
         h = bytes.fromhex('8b81f8160000c3')

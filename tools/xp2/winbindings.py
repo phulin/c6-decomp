@@ -179,6 +179,44 @@ def reviewed_methods(mapping, funcs, names):
             names[a].add(n)
 
 
+def closure_candidates(mapping, funcs, names, known, layout):
+    """Propose other methods of a uniquely paired closure, never an address.
+
+    The compiler can change the hash in every member of a lambda together.
+    Pair identifiers only through an independently located method. Retain
+    the entire decorated signature apart from that one identifier.
+    """
+    tag = winnames.LAMBDA
+    pairs = defaultdict(set)
+    reverse = defaultdict(set)
+    for symbol, a in known.items():
+        if symbol in layout or symbol not in funcs or a not in mapping or mapping[a][2]:
+            continue
+        current = set(tag.findall(symbol))
+        original = set(tag.findall(mapping[a][0]))
+        if len(current) == len(original) == 1:
+            new, = current
+            old, = original
+            if symbol.replace(new, old) in names.get(a, ()):
+                pairs[old].add(new)
+                reverse[new].add(old)
+    changes = {old: new for old, new in unique(pairs).items()
+               if len(reverse[new]) == 1 and old != new}
+    for a, candidates in names.items():
+        if a not in mapping or mapping[a][2]:
+            continue
+        for symbol in list(candidates):
+            if '<lambda_' not in symbol:
+                continue
+            tags = set(tag.findall(symbol))
+            if len(tags) == 1:
+                old, = tags
+                if old in changes:
+                    candidate = symbol.replace(old, changes[old])
+                    if candidate in funcs:
+                        candidates.add(candidate)
+
+
 def body_addresses(image, tls, mapping, funcs, literals, names, known, layout, *, verify_layout=False):
     """Locate callees using their code, without reading the caller's displacement.
 
