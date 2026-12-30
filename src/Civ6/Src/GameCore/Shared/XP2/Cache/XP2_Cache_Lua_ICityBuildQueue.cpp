@@ -29,7 +29,9 @@ void ICityBuildQueue::PushMethods(lua_State* L, int t) {
 // Linux XP2 RVA 0x280fb80
 int32 ICityBuildQueue::lGetUnitResourceCost(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, instance->GetUnitResourceCost(static_cast<GameCore::UnitTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)), static_cast<GameCore::MilitaryFormationTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 3))));
+    const auto unitType = GameCore::Cache::Lua::Utility::GetTypeHash(L, 2);
+    const auto formationType = GameCore::Cache::Lua::Utility::GetTypeHash(L, 3);
+    lua_pushinteger(L, instance->GetUnitResourceCost(static_cast<GameCore::UnitTypes>(unitType), static_cast<GameCore::MilitaryFormationTypes>(formationType)));
     return 1;
 }
 
