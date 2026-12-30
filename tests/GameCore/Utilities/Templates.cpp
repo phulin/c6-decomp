@@ -205,11 +205,13 @@ void queues() {
     assert(names.toString() == "{(one), (two)}");
     const int source[] = {1, 2, 3};
     Queue<int, 4> q(nullptr, 3), range(source, 3);
-    assert(q.IsEmpty() && !q.Front());
+    const auto& view = q;
+    assert(q.IsEmpty() && !q.Front() && !view.Front());
     q.PushBack(5);
     q.PushFront(range);
     q.PushBack(range);
     assert(q.GetSize() == 7 && !q.GetAt(7) && q.Contains(3));
+    assert(view.Front() == q.Front() && *view.Front() == 1);
     q.RemoveByValue(2);
     assert(q.Contains(2) && q.GetSize() == 6);
     q.Remove(range);
@@ -230,7 +232,7 @@ void queues() {
     q.PopFront();
     assert(q != range && *q.Front() == 2);
     q.Clear();
-    assert(q.IsEmpty());
+    assert(q.IsEmpty() && !view.Front());
 }
 }
 

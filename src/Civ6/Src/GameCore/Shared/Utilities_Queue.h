@@ -160,10 +160,10 @@ const T* Queue<T, N>::GetAt(uint i) const {
 
 // Linux XP2 template Queue.Front
 template<class T, int N>
-T* Queue<T, N>::Front() { { if (m_kNodes.size() != 0) return &m_kNodes.front(); return nullptr; } }
+T* Queue<T, N>::Front() { return m_kNodes.size() != 0 ? &m_kNodes.front() : nullptr; }
 
 template<class T, int N>
-const T* Queue<T, N>::Front() const { return m_kNodes.size() == 0 ? nullptr : &m_kNodes.front(); }
+const T* Queue<T, N>::Front() const { return m_kNodes.size() != 0 ? &m_kNodes.front() : nullptr; }
 
 // Linux XP2 template Queue.Begin
 template<class T, int N>
