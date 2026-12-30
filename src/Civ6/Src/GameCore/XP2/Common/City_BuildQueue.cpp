@@ -4262,17 +4262,14 @@ int BuildQueue::GetPercentComplete(GameCore::BuildingTypes eBuilding) const {
 // Linux XP2 RVA 0x285a530
 int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
     const auto index = Types::GetIndex(eBuilding);
-    if (GetSize() != 0) {
-        uint i = 0;
-        int count = 0;
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
-            ++i;
-        } while (i < GetSize());
-        return count;
+    uint i = 0;
+    int count = 0;
+    while (i < GetSize()) {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
+        ++i;
     }
-    return 0;
+    return count;
 }
 
 // Linux XP2 RVA 0x285d640
