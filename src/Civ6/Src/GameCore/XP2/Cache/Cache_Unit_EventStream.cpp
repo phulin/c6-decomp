@@ -123,16 +123,14 @@ void Manager::OnUnitCreateEvent(uint hEvent, const GameCore::Events::EventData1 
 
 // Linux XP2 RVA 0x27ff2d0
 uint Manager::Add(GameCore::Cache::Unit::EventStream::Command eCommand, const GameCore::Unit::Instance * pkUnit, uint uiMapLayer, bool bChildObjects) {
-    if (pkUnit) {
-        GameCore::Cache::Unit::EventStream::Entry entry;
-        GameCore::Cache::Unit::Instance::Fill(pkUnit, &entry.m_kConstants);
-        GameCore::Cache::Unit::Instance::Fill(pkUnit, &entry.m_kVariants, false);
-        entry.m_kProperties.Copy(pkUnit->GetDynamicProperties(), nullptr, false);
-        entry.m_uiMapLayer = uiMapLayer;
-        entry.m_eCommand = eCommand;
-        return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Unit::EventStream::Entry>(entry)));
-    }
-    return 0xffffffff;
+    if (!pkUnit) return 0xffffffff;
+    GameCore::Cache::Unit::EventStream::Entry entry;
+    GameCore::Cache::Unit::Instance::Fill(pkUnit, &entry.m_kConstants);
+    GameCore::Cache::Unit::Instance::Fill(pkUnit, &entry.m_kVariants, false);
+    entry.m_kProperties.Copy(pkUnit->GetDynamicProperties(), nullptr, false);
+    entry.m_uiMapLayer = uiMapLayer;
+    entry.m_eCommand = eCommand;
+    return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Unit::EventStream::Entry>(entry)));
 }
 
 // Linux XP2 RVA 0x27ff230

@@ -676,7 +676,10 @@ bool Districts::IsOccupiedByEnemy(GameCore::DistrictTypes eDistrictType) const {
 
 // Linux XP2 RVA 0x28860b0
 bool Districts::IsOccupiedByEnemy(const GameCore::District::Instance * pkDistrict) const {
-    return !pkDistrict ? false : Rules::Movement::Get().IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
+    if (pkDistrict)
+        return Rules::Movement::Get().IsOccupiedByEnemy(
+            pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
+    return false;
 }
 
 // Linux XP2 RVA 0x2884e10

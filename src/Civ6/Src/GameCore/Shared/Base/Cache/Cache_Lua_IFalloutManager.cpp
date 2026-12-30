@@ -33,15 +33,13 @@ void IGameFalloutManager::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x27868d0
 int32 IGameFalloutManager::lGetFalloutPreventsWork(lua_State * L) {
-    int result;
     auto* instance = GetInstance(L, 1, true);
     int intValue;
-    if (GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr)) {
-        result = intValue >= 0 && instance->GetFalloutPreventsWork(intValue);
-    } else {
-        result = 0;
+    if (!GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr) || intValue < 0) {
+        lua_pushboolean(L, false);
+        return 1;
     }
-    lua_pushboolean(L, result);
+    lua_pushboolean(L, instance->GetFalloutPreventsWork(intValue));
     return 1;
 }
 

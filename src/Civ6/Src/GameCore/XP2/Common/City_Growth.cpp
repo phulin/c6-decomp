@@ -321,7 +321,10 @@ GameCore::FixedPoint Growth::GetOccupationGrowthModifier() const {
 
 // Linux XP2 RVA 0x288bf80
 int Growth::GetAmenitiesLostFromWarWeariness() const {
-    return Context::Globals::GetPlayer(GetCity().GetOwner()).GetDiplomacy().GetCityWarWeariness(m_pCity.get());
+    const auto& city = GetCity();
+    const auto owner = city.GetOwner();
+    const auto& player = Context::Globals::GetPlayer(owner);
+    return player.GetDiplomacy().GetCityWarWeariness(m_pCity.get());
 }
 
 // Linux XP2 RVA 0x288bfe0

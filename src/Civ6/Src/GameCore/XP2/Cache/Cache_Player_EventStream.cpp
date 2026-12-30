@@ -303,10 +303,11 @@ void Manager::PublishManagerCacheUpdate(uint hEvent) {
 // Linux XP2 RVA 0x27d2960
 void Manager::OnPlayerAliveChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventVariantMap) {
-        const auto value = pkEventVariantMap->GetVariant(0xf06a2af2);
-        PublishCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>((int)value));
-        GameCore::Cache::PlayerDiplomacy::EventStream::Manager::PublishUpdate(0x3b09d4be, static_cast<GameCore::PlayerTypes>((int)value));
-        GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(0x8953f126, static_cast<GameCore::PlayerTypes>((int)value));
+        const auto& value = pkEventVariantMap->GetVariant(0xf06a2af2);
+        const auto player = static_cast<GameCore::PlayerTypes>(static_cast<int>(value));
+        PublishCacheUpdate(hEvent, player);
+        GameCore::Cache::PlayerDiplomacy::EventStream::Manager::PublishUpdate(0x3b09d4be, player);
+        GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(0x8953f126, player);
     }
 }
 

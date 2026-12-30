@@ -4402,31 +4402,37 @@ bool BuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
 // Linux XP2 RVA 0x285e000
 int BuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
     if (eProductionHash.IsIndex()) return GetConstructionPlot(BuildingTypes(eProductionHash.ID));
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    if (const auto* def = buildings.Find(eProductionHash))
         return GetConstructionPlot(BuildingTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    if (const auto* def = districts.Find(eProductionHash))
         return GetZoningPlot(DistrictTypes(def->GetCollectionIndex()));
     return -1;
 }
 
 // Linux XP2 RVA 0x285de50
 bool BuildQueue::ProductionHashToOrderType(GameCore::HashID eProductionHash, GameCore::OrderTypes * peOrderType, int * piProductionTypeIndex) {
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash)) {
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    if (const auto* def = buildings.Find(eProductionHash)) {
         if (peOrderType) *peOrderType = OrderTypes::ORDER_CONSTRUCT;
         if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
         return true;
     }
-    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash)) {
+    const auto& units = Definitions::GetUnitDefinitions();
+    if (const auto* def = units.Find(eProductionHash)) {
         if (peOrderType) *peOrderType = OrderTypes::ORDER_TRAIN;
         if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
         return true;
     }
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash)) {
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    if (const auto* def = districts.Find(eProductionHash)) {
         if (peOrderType) *peOrderType = OrderTypes::ORDER_ZONE;
         if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
         return true;
     }
-    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash)) {
+    const auto& projects = Definitions::GetProjectDefinitions();
+    if (const auto* def = projects.Find(eProductionHash)) {
         if (peOrderType) *peOrderType = OrderTypes::ORDER_ADVANCE;
         if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
         return true;
