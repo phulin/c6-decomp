@@ -430,11 +430,12 @@ bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance
         y += iTolerance;
         if (y > region.GetBoundaries().m_iEastEdge) return true;
     }
-    if (!region.WasChoppedWestEdge()) return false;
-    int y = pkPlot->GetY();
-    y -= iTolerance;
-    if (y < region.GetBoundaries().m_iWestEdge) return true;
-
+    if (region.WasChoppedWestEdge()) {
+        int y = pkPlot->GetY();
+        y -= iTolerance;
+        if (y < region.GetBoundaries().m_iWestEdge) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d0e240
