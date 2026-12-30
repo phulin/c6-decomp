@@ -179,9 +179,11 @@ static void PushPark(lua_State* L, const GameCore::GameNationalParks::Reflection
 int32 IGameNationalParks::lGetAtIndex(lua_State* L) {
     auto parks = GetInstance(L, 1, true);
     const auto park = parks->GetAtIndex(lua_tointeger(L, 2));
-    if (!park) return 0;
-    PushPark(L, park);
-    return 1;
+    if (park) {
+        PushPark(L, park);
+        return 1;
+    }
+    return 0;
 }
 
 int32 IGameNationalParks::lGetAtLocation(lua_State* L) {
@@ -189,9 +191,11 @@ int32 IGameNationalParks::lGetAtLocation(lua_State* L) {
     PlotCoord plot;
     if (!GameCore::Lua::IMapPlot::GetPlotLocation(L, &plot, 2, 0, nullptr)) return 0;
     const auto park = parks->GetAtLocation(plot);
-    if (!park) return 0;
-    PushPark(L, park);
-    return 1;
+    if (park) {
+        PushPark(L, park);
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

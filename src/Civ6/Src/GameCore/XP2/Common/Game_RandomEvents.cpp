@@ -1784,10 +1784,11 @@ void PlayerRandomDamageArray::SendSignal(GameCore::RandomEventTypes eRandomEvent
 
 // Linux XP2 RVA 0x2a12ee0
 int PlayerRandomDamageArray::GetAffectedTilesCount(GameCore::PlayerTypes iPlayer) const {
-    if (static_cast<unsigned int>(iPlayer) > 63u) return 0;
-    return vValues[static_cast<std::size_t>(iPlayer)][0] + vValues[static_cast<std::size_t>(iPlayer)][1] + vValues[static_cast<std::size_t>(iPlayer)][4] + vValues[static_cast<std::size_t>(iPlayer)][5]
-        + vValues[static_cast<std::size_t>(iPlayer)][2] + vValues[static_cast<std::size_t>(iPlayer)][11] + vValues[static_cast<std::size_t>(iPlayer)][15] + vValues[static_cast<std::size_t>(iPlayer)][2]
-        + vValues[static_cast<std::size_t>(iPlayer)][17];
+    if (static_cast<unsigned int>(iPlayer) <= 63u)
+        return vValues[static_cast<std::size_t>(iPlayer)][0] + vValues[static_cast<std::size_t>(iPlayer)][1] + vValues[static_cast<std::size_t>(iPlayer)][4] + vValues[static_cast<std::size_t>(iPlayer)][5]
+            + vValues[static_cast<std::size_t>(iPlayer)][2] + vValues[static_cast<std::size_t>(iPlayer)][11] + vValues[static_cast<std::size_t>(iPlayer)][15] + vValues[static_cast<std::size_t>(iPlayer)][2]
+            + vValues[static_cast<std::size_t>(iPlayer)][17];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a12ff0
@@ -1798,8 +1799,9 @@ int PlayerRandomDamageArray::GetKilledPopCount(GameCore::PlayerTypes iPlayer) co
 
 // Linux XP2 RVA 0x2a13020
 int PlayerRandomDamageArray::GetKilledUnitsCount(GameCore::PlayerTypes iPlayer) const {
-    if (static_cast<unsigned int>(iPlayer) > 63u) return 0;
-    return vValues[static_cast<std::size_t>(iPlayer)][8] + vValues[static_cast<std::size_t>(iPlayer)][9] + vValues[static_cast<std::size_t>(iPlayer)][7] + vValues[static_cast<std::size_t>(iPlayer)][16];
+    if (static_cast<unsigned int>(iPlayer) <= 63u)
+        return vValues[static_cast<std::size_t>(iPlayer)][8] + vValues[static_cast<std::size_t>(iPlayer)][9] + vValues[static_cast<std::size_t>(iPlayer)][7] + vValues[static_cast<std::size_t>(iPlayer)][16];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a130b0

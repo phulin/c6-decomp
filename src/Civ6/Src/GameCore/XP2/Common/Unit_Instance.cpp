@@ -1168,7 +1168,7 @@ bool Instance::HasMovedIntoZOC() const {
 
 // Linux XP2 RVA 0x2c29020
 void Instance::SetFortifyTurns(int iTurns) {
-    m_iFortifyTurns = iTurns >= 0 ? iTurns : 0;
+    m_iFortifyTurns = iTurns < 0 ? 0 : iTurns;
 }
 
 // Linux XP2 RVA 0x2c29090

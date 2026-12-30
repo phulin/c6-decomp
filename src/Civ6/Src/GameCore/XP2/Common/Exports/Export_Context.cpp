@@ -434,7 +434,7 @@ void Context::RequestPlayerOperation(
     GameCore::PlayerTypes ePlayer,
     GameCore::Player::Operations::Types::TypeHash eOperation,
     const GameCore::Interfaces::VariantParameters& kParameters) {
-    if (ePlayer < PlayerTypes(0) || ePlayer >= PlayerTypes::MAX_PLAYERS) return;
+    if (static_cast<unsigned>(ePlayer) >= static_cast<unsigned>(PlayerTypes::MAX_PLAYERS)) return;
     const auto& player = Cache::Player::Manager::GetInstance().GetPlayer(ePlayer);
     if (!player.IsTurnActive() && eOperation != GameCore::Player::Operations::Types::START_OBSERVER_MODE) return;
 

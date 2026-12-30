@@ -38,7 +38,9 @@ int32 IPlayerVisibilityManager::lGetPlayerVisibility(lua_State * L) {
 // Linux XP2 RVA 0x27aaa10
 int32 IPlayerVisibilityManager::lIsVisibleToNonOwner(lua_State * L) {
     auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 2, true);
-    lua_pushboolean(L, !instance || GetInstance(L, 1)->IsVisibleToNonOwner(instance));
+    bool visible = true;
+    if (instance) visible = GetInstance(L, 1)->IsVisibleToNonOwner(instance);
+    lua_pushboolean(L, visible);
     return 1;
 }
 

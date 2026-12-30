@@ -452,15 +452,14 @@ bool Instance::IsQuickMovement() const {
 // Linux XP2 RVA 0x28e4cf0
 bool Instance::IsAnyMultiplayer() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    if (mode != GameModeTypes::SINGLEPLAYER) return true;
-    return false;
+    return mode != GameModeTypes::SINGLEPLAYER;
 }
 
 // Linux XP2 RVA 0x28e48b0
 bool Instance::IsNetworkMultiplayer() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    return mode == GameModeTypes::CROSSPLAY || mode == GameModeTypes::LAN ||
-           mode == GameModeTypes::NETWORKMULTIPLAYER || mode == GameModeTypes::INTERNET;
+    return mode == GameModeTypes::NETWORKMULTIPLAYER || mode == GameModeTypes::INTERNET ||
+           mode == GameModeTypes::LAN || mode == GameModeTypes::CROSSPLAY;
 }
 
 // Linux XP2 RVA 0x28e4d70
@@ -478,8 +477,7 @@ bool Instance::IsLAN() const {
 // Linux XP2 RVA 0x28e4da0
 bool Instance::IsPlayByCloud() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    if (mode == GameModeTypes::PLAYBYCLOUD) return true;
-    return false;
+    return mode == GameModeTypes::PLAYBYCLOUD;
 }
 
 // Linux XP2 RVA 0x28e4e60

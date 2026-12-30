@@ -67,7 +67,8 @@ GameCore::FixedPoint CityPower::GetRequiredPower() const {
 
 // Linux XP2 RVA 0x2c7c320
 GameCore::FixedPoint CityPower::GetMissingPower() const {
-    return m_pkPower ? m_pkPower->GetMissingPower() : m_pkCachePower->GetMissingPower();
+    if (m_pkPower) return m_pkPower->GetMissingPower();
+    return m_pkCachePower->GetMissingPower();
 }
 
 // Linux XP2 RVA 0x2c7c350

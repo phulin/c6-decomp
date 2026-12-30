@@ -797,8 +797,8 @@ bool MapAnalysis::PruneLeaves() {
         if (m_graph[i].Order() == 1 &&
             m_graph[i].Radius() < m_graph[m_graph[i].GetLink(0)].Radius()) {
             RemoveGraphCell(i);
-            changed = true;
             --i;
+            changed = true;
         }
         ++i;
     }
@@ -811,8 +811,8 @@ bool MapAnalysis::PruneSmallRegions() {
     for (uint i = 0; i < m_graph.size();) {
         if (m_graph[i].Order() == 1 && m_graph[i].Radius() < FixedPoint(1.5f)) {
             RemoveGraphCell(i);
-            changed = true;
             --i;
+            changed = true;
         }
         ++i;
     }

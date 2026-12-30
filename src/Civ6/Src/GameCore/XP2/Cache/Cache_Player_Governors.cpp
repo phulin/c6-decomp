@@ -130,7 +130,9 @@ int Governors::GetTurnsToEstablish(GameCore::HashID eGovernorHash) const {
 
 // Linux XP2 RVA 0x27d7f20
 void Governors::SetTitleConsidered(bool bConsidered) {
-    GameCore::Player::Governors::Edit(m_pkPlayer->GetID()).SetTitleConsidered(bConsidered);
+    const bool considered = bConsidered;
+    auto& governors = GameCore::Player::Governors::Edit(m_pkPlayer->GetID());
+    governors.SetTitleConsidered(considered);
 }
 
 // Linux XP2 RVA 0x27d7a20
