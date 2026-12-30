@@ -59,6 +59,13 @@ construct a fresh true or false value at a shared exit.
   If the target jumps directly but the rebuild converts to a byte, try
   making the comparison a separate failure check with a constant success
   return. Try a single predicate for the reverse difference.
+- If the DLL compares a returned byte with one and the rebuild tests it
+  against zero, check the type and both branch destinations first. For
+  a C++ `bool`, try an explicit `value == true` in the condition. VS2015
+  sometimes retains `cmp al, 1` for this spelling, particularly in a chain
+  of comparisons. It can also simplify both forms to the same test.
+  For a byte or an integer, two is nonzero but unequal to one. Preserve
+  that distinction when reading a flag or an enum.
 - Inlining can turn a returned boolean into a branch in the caller. Check
   both the helper and its callers before keeping this change.
 
@@ -86,6 +93,23 @@ block layout and the lifetime of the value used inside. Try this when both build
 perform the same operations but differ in jumps, saved registers or the
 epilogue. Preserve the fallback value,
 scope of destructors, and any side effects on the skipped path.
+
+### Locate the join in a conditional member call
+
+If two paths obtain an object and invoke a method, locate the first
+instruction they share. When the paths meet before a single dispatch,
+try selecting the pointer first and calling the method on that pointer.
+When each path dispatches separately and only the result is shared, try
+an explicit branch with a return in each arm. VS2015 can merge common
+instructions, so compare the resulting calls, argument preparation and
+fallback path after the edit.
+
+Check the static types of the two receivers. Selecting a common pointer
+type can change overload resolution or which calls can be devirtualized.
+Preserve the order of the null checks and the result when neither pointer
+is present. For indirect calls, compare the table slot and the object
+supplying the table on each path. Two wrappers may compile to the same
+instructions while forwarding different source-level operations.
 
 ### Trace values across calls before changing local variables
 
