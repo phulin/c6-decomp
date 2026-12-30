@@ -220,8 +220,10 @@ bool Instance::InsertEdge(int iPlotIndex1, int iPlotIndex2, int iIndex) {
     if (!IsEdgeInRiver(iPlotIndex1, iPlotIndex2)) {
         PlotCoord edge(iPlotIndex1, iPlotIndex2);
         int index = m_aRiverEdgeList.size();
-        m_aRiverEdgeList.push_back(edge);
-        if (index > iIndex) {
+        if (iIndex >= index) {
+            m_aRiverEdgeList.push_back(edge);
+        } else {
+            m_aRiverEdgeList.push_back(edge);
             for (; index > iIndex; --index) m_aRiverEdgeList[index] = m_aRiverEdgeList[index - 1];
             m_aRiverEdgeList[iIndex] = edge;
         }
