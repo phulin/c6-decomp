@@ -1884,6 +1884,82 @@ def globals_by_section(paths, known, sections, component_ids=None, private=None)
     return section_addresses(groups,known,data)
 
 
+def host_caches(image, fields, sections, paths, mapping, funcs, literals, known, layout, local, check_body):
+    """Pair a private cache with the host export that initializes it.
+
+    The wrapper must read the slot, resolve the exact EXP_ name, and store
+    back to that same slot. Account for all DLL references, including any
+    getter exported by GameCore under the same name. These bindings apply
+    only to the checked methods of the defining object.
+    """
+    import winsymbols
+
+    lookup = '?GetProcAddress@Platform@@YAP6AXXZPEBD@Z'
+    if lookup not in known or lookup in layout:
+        return
+    lo, hi = next((a+raw, a+size) for n,a,size,_,raw in sections if n == b'.data')
+    objects = {p.name:p for p in paths}
+    private = {}
+    candidates = {}
+    for n, variants in funcs.items():
+        if len(variants) != 1 or n not in known or n in layout:
+            continue
+        (code, refs), obj = next(iter(variants.items()))
+        if len(refs) not in (4, 5) or refs[2][2] != lookup:
+            continue
+        target = refs[0][2]
+        label = literals[obj].get(refs[1][2], b'')
+        if not label.startswith(b'EXP_') or not label.endswith(b'\0') or not label.isascii():
+            continue
+        if obj not in private:
+            private[obj] = set()
+            list(bss_symbols(objects[obj].read_bytes(), private[obj]))
+        if target not in private[obj] or target in known:
+            continue
+        a = known[n]
+        if a not in mapping or mapping[a][2] or mapping[a][3] != len(code):
+            continue
+        if any(kind != 4 or same or code[off:off+4] != bytes(4)
+               for off,kind,_,_,same in refs):
+            continue
+        cache = (refs[0], *refs[3:])
+        ops = [code[r[0]-3:r[0]] for r in cache]
+        load, store = b'\x48\x8b\x05', b'\x48\x89\x05'
+        if ops not in ([load, store], [load, store, load]) or any(r[2] != target for r in cache):
+            continue
+        slot = winsymbols.decode(image, a, code, refs[0], None).address
+        if slot % 8 or not lo <= slot <= hi-8 or image[slot:slot+8] != bytes(8):
+            continue
+        bindings = {lookup:known[lookup], target:slot}
+        if check_body(image,a,len(code),a+len(code),n,code,refs,literals[obj],bindings,None)[0] != 'match':
+            continue
+        offsets = {a+r[0] for r in cache}
+        owners = [(a,n)]
+        export = label[:-1].decode('ascii')
+        if export in known:
+            b = known[export]
+            getter = load + bytes(4) + b'\xc3'
+            read = ((3,4,target,refs[0][3],False),)
+            if (export in layout or b not in mapping or mapping[b][2:] != ('', len(getter))
+                    or funcs.get(export) != {(getter,read):obj}
+                    or check_body(image,b,len(getter),b+len(getter),export,getter,read,
+                                  literals[obj],bindings,None)[0] != 'match'):
+                continue
+            offsets.add(b+3)
+            owners.append((b,export))
+        candidates[slot] = target, offsets, owners
+
+    if candidates:
+        uses = defaultdict(set)
+        for off, _, op, dest in fields.values():
+            if op == 'rip' and (dest & ~7) in candidates:
+                uses[dest & ~7].add(off)
+        for slot, (target, offsets, owners) in candidates.items():
+            if uses[slot] == offsets:
+                for key in owners:
+                    local.setdefault(key, {}).setdefault(target, slot)
+
+
 def private_references(image, tls, sections, mapping, funcs, literals, names, known,
                        layout, private, local, check_body):
     """Check references to COFF static storage within its defining object.

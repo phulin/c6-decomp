@@ -34,6 +34,8 @@ OTHER = {
     '?Try@CriticalSection@Platform@': 0x992130,
     '?GetProcAddress@Platform@': 0x993550,
     '?Vsnprintf@StdC@EA@': 0x9949a0,
+    '?SwitchThread@Platform@': 0x993580,
+    'EXP_GetTelemetrySessionHash': 0x994960,
 }
 
 
@@ -46,7 +48,9 @@ def check():
     expected = {**OTHER, **wrappers}
     found = set()
     required = set()
-    for unit in ('Platform_JobSet', 'Platform_Functions', 'Platform_4DLLs_Platform_String'):
+    for unit in ('Platform_4DLLs_Platform_JobManager', 'Platform_4DLLs_Platform_System',
+                 'Platform_4DLLs_Platform_CriticalSection', 'Platform_4DLLs_Platform_Log',
+                 'Platform_4DLLs_Platform_String', 'Telemetry_4DLLs_Telemetry'):
         path = build_windows.BUILD / (unit + '.cpp.obj')
         literals = cmp2.lits(path)
         for name, code, relocs, _ in cmp.objfuncs(path)[1]:
@@ -56,6 +60,9 @@ def check():
             if prefix in found:
                 raise AssertionError(f'duplicate {prefix}')
             found.add(prefix)
+            if prefix == 'EXP_GetTelemetrySessionHash':
+                slot, = [r[2] for r in relocs if 'atomic@' in r[2]]
+                targets[slot] = {WRAPPERS['?GetSessionHash@Telemetry@'][1]}
             if prefix in WRAPPERS:
                 slots = {symbol for _, _, symbol, *_ in relocs if 'atomic@' in symbol}
                 slot, = slots
@@ -81,7 +88,7 @@ def check():
 def check_streams():
     image = cmp.locate('new')[3]
     unit, = [key for key, files in winunits.regular_units().items()
-             if 'Serialization/MemoryOStream.cpp' in files]
+             if 'CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp' in files]
     path = build_windows.BUILD / (unit + '.cpp.obj')
     targets = {
         '??0MemoryBuffer@Platform@@QEAA@PEAVAllocator@1@_K@Z': {0x991940},

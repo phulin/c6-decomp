@@ -262,9 +262,9 @@ def main():
     # A source change can split an old shared destructor. Use the new
     # tables for both ordinary classes and shared_ptr control blocks.
     callbacks = any(n.startswith('?_Target_type@?$_Func_impl@V<lambda_') for n in funcs)
+    sections = we.reg.pd.load(dll)[2]
     if callbacks or any(n.startswith(('??_G', '?_Destroy@?$_Ref_count_obj_alloc@')) for n in funcs):
         import winnames
-        sections = we.reg.pd.load(dll)[2]
         base = winsymbols.pe_symbols(dll, image)[1]
         rdata = next((a, a+size) for name, a, size, *_ in sections if name == b'.rdata')
         tables = winnames.load_tables(args.objects)
@@ -290,6 +290,8 @@ def main():
                                                 names, known, layout, sequences, pools, fields)
         known.update(bindings)
         local.update(installs)
+    wb.host_caches(image, fields, sections, args.objects, mapping, funcs, pools, known, layout,
+                   local, wc.check_body)
     wb.other_references(image, fields, mapping, funcs, pools, names, known, layout, local)
     preferred = {(int(r['rva'], 16), r['linkage']):r['object'] for r in ports.read(ports.WINDOWS)}
     verified_objects = defaultdict(set)

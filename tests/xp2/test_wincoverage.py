@@ -822,6 +822,46 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(resolve(layout=['8']), {16:80, 24:80})
         self.assertFalse(resolve(owners='abab'))
 
+    def test_host_cache_requires_private_storage_and_all_uses(self):
+        lookup = '?GetProcAddress@Platform@@YAP6AXXZPEBD@Z'
+        code = bytes.fromhex('488b05 00000000 488d0d 00000000 e8 00000000 488905 00000000 c3')
+        refs = ((3,4,'slot',0,False), (10,4,'string',0,False),
+                (15,4,lookup,0,False), (22,4,'slot',0,False))
+        path = Mock()
+        path.name = 'wrapper.obj'
+        funcs = {'wrapper': {(code, refs): path.name}}
+        sections = [(b'.data', 64, 32, 0, 8)]
+        mapping = {0: ('wrapper', 'direct', '', len(code))}
+        known = {'wrapper': 0, lookup: 32}
+
+        def resolve(store=72, read=72, extra=False, private=True, layout=(), label=b'EXP_Test\0'):
+            image = bytearray(96)
+            image[:len(code)] = code
+            for (off, *rest), dest in zip(refs, (read, 40, 32, store)):
+                struct.pack_into('<i', image, off, dest-off-4)
+            image[40:49] = b'EXP_Test\0'
+            fields = {0:(3,7,'rip',read), 19:(22,26,'rip',store)}
+            if extra:
+                fields[32] = (35,39,'rip',read)
+            local = {}
+            def symbols(data, names):
+                if private:
+                    names.add('slot')
+                return []
+            with patch.object(wb, 'bss_symbols', symbols):
+                wb.host_caches(image, fields, sections, [path], mapping, funcs,
+                               {path.name: {'string':label}}, known, layout, local, wc.check_body)
+            self.assertNotIn('slot', known)
+            return local
+
+        self.assertEqual(resolve(), {(0,'wrapper'): {'slot':72}})
+        self.assertFalse(resolve(store=80))
+        self.assertFalse(resolve(read=64, store=64))
+        self.assertFalse(resolve(extra=True))
+        self.assertFalse(resolve(private=False))
+        self.assertFalse(resolve(layout={lookup}))
+        self.assertFalse(resolve(label=b'EXP_Fake\0'))
+
     def test_private_cleanup_requires_both_bodies_in_the_defining_object(self):
         code = bytes.fromhex('48 8d 0d 00 00 00 00 e9 00 00 00 00')
         def body(a, var, target):

@@ -281,6 +281,8 @@ def measure(focus=None):
     print('Additional named callees confirmed by ordered calls', added)
     winbindings.shared_references(image, tls, mapping, funcs, literals, names, known)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
+    winbindings.host_caches(image, fields, sections, paths, mapping, funcs, literals, known, layout,
+                            local_tables, check_body)
     winbindings.other_references(image, fields, mapping, funcs, literals, names, known, layout, local_tables)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout, verify_layout=True)
     winbindings.mutual_calls(image, tls, mapping, funcs, literals, names, known, layout, check_body)
