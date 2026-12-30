@@ -142,6 +142,25 @@ void Member::Write(::Data::TypedVariantMap & kTo) {
     }
 }
 
+// Linux XP2 RVA 0x28e2cd0
+bool Member::Read(const ::Data::TypedVariantMap& kFrom) {
+    SetID(kFrom.GetVariant(0x57c6ed30).GetAs<Player::ComponentID>());
+    SetDamageTo(kFrom.GetVariant(0x730c22a7));
+    SetDamageFrom(kFrom.GetVariant(0xa544d916));
+    SetFinalDamageTo(kFrom.GetVariant(0xc6d9cb06));
+    SetDefenseDamageTo(kFrom.GetVariant(0x6d8dcc3e));
+    SetFinalDefenseDamageTo(kFrom.GetVariant(0x0786c210));
+    SetCombatStrength(kFrom.GetVariant(0xb223c62d));
+    SetStrengthModifier(kFrom.GetVariant(0x4292e3cf));
+    SetMaxHitPoints(kFrom.GetVariant(0xd385cd83));
+    SetMaxDefenseHitPoints(kFrom.GetVariant(0xb4b611cf));
+    SetExperience(kFrom.GetVariant(0xaf6eeeff));
+    SetLocation(kFrom.GetVariant(0x95f2cf6e).GetAs<PlotCoord>());
+    SetCombatSubType(CombatSubTypes(int(kFrom.GetVariant(0x0e13c019))));
+    SetEra(EraTypes(int(kFrom.GetVariant(0x32d7cbf4))));
+    return true;
+}
+
 // Linux XP2 RVA 0x28e2eb0
 Results::Results()
     : m_eCombatType(CombatTypes::NO_COMBAT), m_eDefenseType(DefenseTypes::NO_DEFENSE),
@@ -241,6 +260,42 @@ void Results::Write(::Data::TypedVariantMap& kTo) {
     m_kCombatMembers[MEMBER_ANTI_AIR].Write(*antiAir);
     kTo.SetVariant(0x1d6a8599, antiAir);
     kTo.SetVariant(0x19d2b3f6, 0);
+}
+
+// Linux XP2 RVA 0x28e3660
+bool Results::Read(const ::Data::TypedVariantMap& kFrom) {
+    SetLocation(kFrom.GetVariant(0x95f2cf6e).GetAs<PlotCoord>());
+    SetAltSourceLocation(kFrom.GetVariant(0xfb690aab).GetAs<PlotCoord>());
+    SetType(CombatTypes(int(kFrom.GetVariant(0x82a7e998))));
+    SetAttackerAdvances(kFrom.GetVariant(0x3399a202));
+    SetDefenderRetaliates(kFrom.GetVariant(0x23adddf8));
+    SetDefenderCaptured(kFrom.GetVariant(0x38e3f060));
+    SetLocationIsPillaged(kFrom.GetVariant(0xef680bed));
+    SetWMDType(WMDTypes(int(kFrom.GetVariant(0xa7c79e07))));
+    SetWMDStrikeRange(kFrom.GetVariant(0x1bf8bff0));
+    SetWMDStatus(WMDStatus(int(kFrom.GetVariant(0x2a10b898))));
+    SetVisualizeCombat(kFrom.GetVariant(0x19cc5583));
+    SetAttackerAdvancedVisualization(kFrom.GetVariant(0xffa71056));
+    SetDefenseType(DefenseTypes(int(kFrom.GetVariant(0xf142173d))));
+
+    m_kCombatMembers[MEMBER_ATTACKER].Clear();
+    if (const Data::TypedVariantMap* attacker = kFrom.GetVariant(0x55592f25))
+        m_kCombatMembers[MEMBER_ATTACKER].Read(*attacker);
+
+    m_kCombatMembers[MEMBER_DEFENDER].Clear();
+    if (const Data::TypedVariantMap* defender = kFrom.GetVariant(0x9eb82c8b))
+        m_kCombatMembers[MEMBER_DEFENDER].Read(*defender);
+
+    m_kCombatMembers[MEMBER_INTERCEPTOR].Clear();
+    if (const Data::TypedVariantMap* interceptor = kFrom.GetVariant(0x2eea931f))
+        m_kCombatMembers[MEMBER_INTERCEPTOR].Read(*interceptor);
+
+    m_kCombatMembers[MEMBER_ANTI_AIR].Clear();
+    if (const Data::TypedVariantMap* antiAir = kFrom.GetVariant(0x1d6a8599))
+        m_kCombatMembers[MEMBER_ANTI_AIR].Read(*antiAir);
+
+    m_iDamageMemberCount = kFrom.GetVariant(0x19d2b3f6);
+    return true;
 }
 
 // Linux XP2 RVA 0x28e27b0
