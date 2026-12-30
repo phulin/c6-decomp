@@ -68,8 +68,8 @@ PlayerRetire::PlayerRetire(GameCore::PlayerTypes ePlayer)
 
 // Linux XP2 RVA 0x2d27030
 void PlayerRetire::Execute() const {
-    if (static_cast<unsigned int>(m_ePlayer) <=
-        static_cast<unsigned int>(GameCore::PlayerTypes::BARBARIAN_PLAYER)) {
+    if (static_cast<unsigned int>(m_ePlayer) <
+        static_cast<unsigned int>(GameCore::PlayerTypes::BARBARIAN_PLAYER) + 1u) {
         GameCore::Context::Globals::GetGame()->GetVictoryManager().RetirePlayer(m_ePlayer);
     }
 }

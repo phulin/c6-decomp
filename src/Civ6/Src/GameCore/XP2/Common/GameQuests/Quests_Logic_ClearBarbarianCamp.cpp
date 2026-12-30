@@ -99,7 +99,7 @@ int ClearBarbarianCamp::GetMaximumCampDistance() const {
 
 // Linux XP2 RVA 0x2c96020
 bool ClearBarbarianCamp::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
-    return IsAnyCampNearClient(eClient);
+    return IsAnyCampNearClient(eClient) ? true : false;
 }
 
 // Linux XP2 RVA 0x2c95ef0
