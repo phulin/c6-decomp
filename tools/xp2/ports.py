@@ -198,9 +198,10 @@ def windows_definitions(units, names, objects):
     return definitions
 
 
-def windows_rows(rows, names, known, definitions, units, sources):
+def windows_rows(rows, names, known, definitions, units, sources, previous=()):
     """Use the 2024 address assignments independently of the comparison status."""
     import winsymbols
+    registered = {r['rva']: r['linkage'] for r in previous}
     demangled = winsymbols.demangle(set(definitions))
     candidates = defaultdict(set)
     assigned = {}
@@ -260,6 +261,11 @@ def windows_rows(rows, names, known, definitions, units, sources):
         if len(selected) != 1:
             continue
         obj, symbol, source, evidence = selected[0]
+        # A folded address can have a different representative after a
+        # rebuild. Only the registered symbol can establish a new owner.
+        if row[0] in registered and registered[row[0]] != symbol:
+            print(f"Keeping {row[0]} registration {registered[row[0]]}, alternative {symbol}")
+            continue
         # A focused build can move an inline definition back to its source
         # file. Follow the single strong definition of the same symbol.
         # Weak copies must still come from the object in the DLL report.
@@ -284,9 +290,11 @@ def windows(linux, focused, previous, focus_report=None):
         winports.overlay(rows, focus_report)
     symbols = {n for a in rows for n in names.get(a, ())}
     definitions = windows_definitions(units, symbols, objects.values())
-    found = list(windows_rows(rows.values(), names, known, definitions, units, linux_signatures(linux)))
+    source_rows = [r for r in previous if r['evidence'] in SOURCE_ROWS]
+    found = list(windows_rows(rows.values(), names, known, definitions, units,
+                              linux_signatures(linux), source_rows))
     print('Windows candidates', len(found), dict(Counter(r['evidence'] for r in found)))
-    selected = extend([r for r in previous if r['evidence'] in SOURCE_ROWS], found)
+    selected = extend(source_rows, found)
     return winports.inventory(rows, names, known, units, definitions, selected, objects)
 
 

@@ -71,6 +71,16 @@ class RegistrationTests(unittest.TestCase):
         rows[0][6] = 'other'
         self.assertFalse(candidates({'a': False}))
 
+    @patch('winsymbols.demangle', return_value={'g': 'void __cdecl B::g()'})
+    def test_different_representative_cannot_replace_registration(self, _):
+        rows = [['0x10', 'match', '', '', '', 'b', 'g']]
+        candidates = list(ports.windows_rows(rows, {}, {}, {'g': {'b': False}},
+                                             self.units, {}, [self.row]))
+        self.assertEqual(candidates, [])
+        self.assertEqual(ports.extend([self.row], candidates), [self.row])
+        actual = ports.windows_results(rows, {}, [self.row], self.units)
+        self.assertEqual(actual['0x10'], ['f', False])
+
     @patch('winsymbols.demangle', return_value={'f':'void __cdecl A::f(int)'})
     def test_fix_estimated_signatures_only_after_matching(self, _):
         row = ['0x10', 'match', 'void __cdecl A::g(int)', 'estimate', 8, 'a', 'f']
