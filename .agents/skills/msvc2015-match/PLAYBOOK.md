@@ -8,6 +8,8 @@ XP2 builds. The compilers can make different choices in another context.
 | What you see | First thing to investigate |
 | --- | --- |
 | The bytes line up except for a call address | [Overload and receiver type](#check-the-callee) |
+| A getter call seems to be missing | [Inline field accesses](#look-for-the-effect-of-a-missing-call) |
+| Two tests branch to a single true return | [Boolean result or control flow](#keep-a-boolean-branch-explicit) |
 | The originals evaluate two values in opposite orders | [Independent operands](#leave-independent-operands-together) |
 | A value survives a call in a saved register | [Where the value is first needed](#shorten-the-time-a-value-must-survive) |
 | A sign test became a comparison with −1 | [Signed boundary](#recover-the-signed-boundary) |
@@ -31,6 +33,34 @@ that type fixed Windows (`cd3c1ceca8`). Require evidence for the actual
 object type before downcasting. A matching instruction with an unresolved
 target is still unresolved.
 
+## Look for the effect of a missing call
+
+Find the standalone getter or the same operation in another caller. Track
+which field supplies the value, which condition guards the update, and
+where the result goes. Follow the receiver if a base pointer changes the
+offset. Match that sequence inside the caller before inferring a patch change.
+
+In `DoTurnActivate`, Windows had neither of the two science victory calls
+visible in Linux. It read the same per-turn field, tested it for zero,
+added it to the same total and sent the same notification. Both operations
+were inlined. The shared comparison could therefore change the Linux call
+order while leaving the Windows output alone.
+
+## Keep a boolean branch explicit
+
+When two jumps share a true return in the target, distinguish these
+equivalent spellings of a built-in boolean test.
+
+| Source in the `IsKindOf` trial | MSVC | Clang 6 |
+| --- | --- | --- |
+| Two separate `if` statements returning true | Different | Match |
+| `return a || b;` | Match | Different |
+| `if (a || b) return true;` followed by `return false;` | Match | Match |
+
+The last form makes the shared success path explicit. Preserve the test
+order, short-circuit behavior and return type. Check both destinations of
+each branch. An overloaded `operator||` has different evaluation rules.
+
 ## Leave independent operands together
 
 Two named temporaries can impose one order on both builds. For independent,
@@ -47,7 +77,9 @@ and check which operand MSVC actually evaluates first.
 The arithmetic equivalent worked in `GetExperienceForNextLevel`
 (`259d6a6226`). Moving the integer multiplier getter to the left of
 `*` put the read before the power calculation in Clang and kept the MSVC
-body unchanged. Preserve conversions and grouping. Avoid reordering
+body unchanged. The same edit worked in `GetExperienceForLevel`. In both,
+the order was already visible in Clang's intermediate representation.
+Preserve conversions and grouping. Avoid reordering
 interacting calls, overloaded operations with side effects or floating-point
 arithmetic on the assumption that it behaves like integer multiplication.
 
