@@ -270,7 +270,7 @@ int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
 void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiUnitProgress;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
@@ -278,7 +278,7 @@ void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiUnitCost;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
@@ -286,7 +286,7 @@ void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiBuildingProgress;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
@@ -294,7 +294,7 @@ void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetBuildingsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiBuildingCost;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
@@ -302,7 +302,7 @@ void BuildQueue::GetBuildingsCost(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiDistrictProgress;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
@@ -310,7 +310,7 @@ void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetDistrictsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiDistrictCost;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
@@ -318,7 +318,7 @@ void BuildQueue::GetDistrictsCost(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiProjectProgress;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
@@ -326,65 +326,64 @@ void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiProjectCost;
-    const uint count = std::min(values.size(), uiBufferSize);
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
 // Linux XP2 RVA 0x270ab90
 int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
     const auto index = GameCore::Types::GetIndex(eUnit);
-    if (GetSize() == 0) return 0;
-    uint i = 0;
     int count = 0;
-    do {
-        if (GetAt(i)->eDirective == OrderTypes::ORDER_TRAIN && GetAt(i)->GetUnitType() == index) ++count;
-    } while (++i < GetSize());
+    uint i = 0;
+    if (GetSize()) {
+        do {
+            const auto* node = GetAt(i);
+            if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
+        } while (++i < GetSize());
+    }
     return count;
 }
 
 // Linux XP2 RVA 0x270ac10
 int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
     const auto index = GameCore::Types::GetIndex(eBuilding);
-    if (GetSize() != 0) {
-        uint i = 0;
-        int count = 0;
+    int count = 0;
+    uint i = 0;
+    if (GetSize()) {
         do {
             const auto* node = GetAt(i);
             if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
         } while (++i < GetSize());
-        return count;
     }
-    return 0;
+    return count;
 }
 
 // Linux XP2 RVA 0x270ac90
 int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
     const auto index = GameCore::Types::GetIndex(eDistrict);
-    if (GetSize() != 0) {
-        uint i = 0;
-        int count = 0;
+    int count = 0;
+    uint i = 0;
+    if (GetSize()) {
         do {
             const auto* node = GetAt(i);
             if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
         } while (++i < GetSize());
-        return count;
     }
-    return 0;
+    return count;
 }
 
 // Linux XP2 RVA 0x270ad10
 int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
     const auto index = GameCore::Types::GetIndex(eProject);
-    if (GetSize() != 0) {
-        uint i = 0;
-        int count = 0;
+    int count = 0;
+    uint i = 0;
+    if (GetSize()) {
         do {
             const auto* node = GetAt(i);
             if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
         } while (++i < GetSize());
-        return count;
     }
-    return 0;
+    return count;
 }
 
 // Linux XP2 RVA 0x270aef0
@@ -778,7 +777,7 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
         if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
             switch (eOrder) {
             case OrderTypes::ORDER_TRAIN:
-                if (m_kValues.m_eCurrentProductionUnit == static_cast<GameCore::UnitTypes>(iType) && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
+                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
                 break;
             case OrderTypes::ORDER_CONSTRUCT:
                 if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
