@@ -246,7 +246,10 @@ int32 IPlayerDiplomacy::lGetWarmongerLevel(lua_State * L) {
 // Linux XP2 RVA 0x27a2bf0
 int32 IPlayerDiplomacy::lIsPromiseMade(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->IsPromiseMade(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::PromiseTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3))));
+    const auto player = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    const auto promise = static_cast<GameCore::PromiseTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3));
+    const int result = instance->IsPromiseMade(player, promise);
+    lua_pushboolean(L, result);
     return 1;
 }
 

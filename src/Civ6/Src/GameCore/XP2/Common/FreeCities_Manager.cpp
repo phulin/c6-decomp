@@ -221,9 +221,7 @@ void Manager::InitializePlayer(GameCore::Player::Instance* freeCitiesPlayer) {
 
 // Linux XP2 RVA 0x294e1f0
 void Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
-    if (!firstActivation) return;
-    if (priority != m_priority.get()) return;
-    if (m_player != nullptr) {
+    if (firstActivation && priority == m_priority.get() && m_player != nullptr) {
         for (auto& freeCity : m_freeCities.edit()) freeCity.OnTurnActivate();
     }
 }
