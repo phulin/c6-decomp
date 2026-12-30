@@ -62,6 +62,17 @@ construct a fresh true or false value at a shared exit.
 - Inlining can turn a returned boolean into a branch in the caller. Check
   both the helper and its callers before keeping this change.
 
+### Distinguish counting from adding a boolean
+
+If a loop has the same comparison in both builds, follow its flags through
+the update of the counter. In VS2015, `count += (a == b)` can produce
+`sete`, a zero extension and an unconditional add. Writing
+`if (a == b) ++count;` can produce a jump over the increment instead.
+Try the form that expresses how the target consumes the flags. Check that
+the predicate really is boolean and the accumulator is an ordinary integer.
+A conditional update can skip an observable write to a volatile or atomic
+counter.
+
 ### Follow each successor of a branch
 
 In an optimized build, MSVC can merge identical returns and move a block
@@ -103,6 +114,22 @@ volatile across calls.
   naming the result before the outer call. A different lifetime can change
   which argument is prepared first. Never reorder side effects to reproduce
   a register choice.
+
+### Check where a loop reads its end iterator
+
+If the target compares against a container field after a call inside a
+loop, check whether the rebuild saves the end pointer before entering the
+loop. A range-based loop evaluates its end once. An explicit iterator loop
+with `it != items.end()` in the condition evaluates it each time. MSVC can
+hoist that read only if it can prove the intervening operations leave the
+bound unchanged. An opaque call with access to the container can prevent
+hoisting even when it never changes the container in practice.
+
+When the DLL reloads the bound, try moving `end()` into the loop condition.
+When the DLL keeps it across calls, try a saved end iterator. First establish
+whether the loop is supposed to see changes to the container and whether
+any call invalidates iterators. Check the back edge and the saved registers
+in the prologue after changing the loop.
 
 ### Locate the first assignment that matters
 
