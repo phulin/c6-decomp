@@ -150,7 +150,7 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x2373980
 int UnitDeath::GetRandomValue(int index) const {
-    return static_cast<unsigned>(index) < 3 ? m_RandNumbers[index] : 100;
+    return static_cast<unsigned>(index) <= 2 ? m_RandNumbers[index] : 100;
 }
 
 // Linux XP2 RVA 0x2373490

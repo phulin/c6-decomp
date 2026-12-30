@@ -31,7 +31,7 @@ bool PlayerLeaderTagMatches::OnInitialize(const GameEffects::RequirementParamete
     const std::string tag = args.GetStringValue("Tag", "");
 
     GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
-    if (!tag.empty()) {
+    if (tag.size() > 0) {
         GameEffects::IPlayerInterface* playerInterface =
             GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
         if (playerInterface) {

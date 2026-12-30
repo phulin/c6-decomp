@@ -65,7 +65,7 @@ void CultureBombed::OnCultureBombed(GameCore::PlayerTypes eConqueror, GameCore::
     if (context && subject) {
         auto* player = context->EditPlayer();
         player->GetDiplomacy();
-        if (subject->GetPlayerId() == eConqueror && player->GetID() == eFormerOwner)
+        if (subject->GetPlayerId() == eConqueror && eFormerOwner == player->GetID())
             Invalidate();
     }
 }

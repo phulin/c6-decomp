@@ -88,7 +88,7 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23729f0
 int ArtifactExtraction::GetRandomValue(int index) const {
-    return static_cast<unsigned>(index) < 1 ? m_RandNumbers[index] : 100;
+    return static_cast<unsigned>(index) <= 0 ? m_RandNumbers[index] : 100;
 }
 
 // Linux XP2 RVA 0x23724c0

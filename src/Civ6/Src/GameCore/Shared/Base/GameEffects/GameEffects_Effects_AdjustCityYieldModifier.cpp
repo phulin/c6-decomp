@@ -49,7 +49,7 @@ bool AdjustCityYieldModifier::Initialize(const GameEffects::EffectParameters & p
 
 // Linux XP2 RVA 0x2349350
 bool AdjustCityYieldModifier::Apply(GameEffects::CityReference object) {
-    for (std::size_t index = 0; index < m_Yields.size(); ++index) {
+    for (uint index = 0; index < m_Yields.size(); ++index) {
         if (index < m_Amounts.size()) {
             object->ChangeYieldModifier(m_Yields[index], m_Amounts[index]);
         }
@@ -59,7 +59,7 @@ bool AdjustCityYieldModifier::Apply(GameEffects::CityReference object) {
 
 // Linux XP2 RVA 0x23493e0
 bool AdjustCityYieldModifier::Remove(GameEffects::CityReference object) {
-    for (std::size_t index = 0; index < m_Yields.size(); ++index) {
+    for (uint index = 0; index < m_Yields.size(); ++index) {
         if (index < m_Amounts.size()) {
             object->ChangeYieldModifier(m_Yields[index], static_cast<int>(0u - m_Amounts[index]));
         }

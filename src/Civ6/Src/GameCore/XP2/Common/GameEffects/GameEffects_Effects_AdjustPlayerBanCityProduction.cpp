@@ -49,12 +49,10 @@ bool AdjustPlayerBanCityProduction::Apply(GameEffects::PlayerReference object) {
     if (m_eBuilding != GameCore::BuildingTypes(-1)) {
         object->EditCities().SetCityProductionBanned(m_eBuilding, true);
     } else if (m_eDistrict != GameCore::DistrictTypes(-1)) {
-        const bool districtBuildings = m_bDistrictBuildings;
-        GameCore::Player::Cities & cities = object->EditCities();
-        if (districtBuildings) {
-            cities.SetDistrictBuildingBanned(m_eDistrict, true);
+        if (m_bDistrictBuildings) {
+            object->EditCities().SetDistrictBuildingBanned(m_eDistrict, true);
         } else {
-            cities.SetCityProductionBanned(m_eDistrict, true);
+            object->EditCities().SetCityProductionBanned(m_eDistrict, true);
         }
     } else if (m_eProject != GameCore::ProjectTypes(-1)) {
         object->EditCities().SetCityProductionBanned(m_eProject, true);
@@ -67,12 +65,10 @@ bool AdjustPlayerBanCityProduction::Remove(GameEffects::PlayerReference object) 
     if (m_eBuilding != GameCore::BuildingTypes(-1)) {
         object->EditCities().SetCityProductionBanned(m_eBuilding, false);
     } else if (m_eDistrict != GameCore::DistrictTypes(-1)) {
-        const bool districtBuildings = m_bDistrictBuildings;
-        GameCore::Player::Cities & cities = object->EditCities();
-        if (districtBuildings) {
-            cities.SetDistrictBuildingBanned(m_eDistrict, false);
+        if (m_bDistrictBuildings) {
+            object->EditCities().SetDistrictBuildingBanned(m_eDistrict, false);
         } else {
-            cities.SetCityProductionBanned(m_eDistrict, false);
+            object->EditCities().SetCityProductionBanned(m_eDistrict, false);
         }
     } else if (m_eProject != GameCore::ProjectTypes(-1)) {
         object->EditCities().SetCityProductionBanned(m_eProject, false);

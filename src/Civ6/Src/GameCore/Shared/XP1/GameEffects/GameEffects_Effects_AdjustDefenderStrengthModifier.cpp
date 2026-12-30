@@ -81,8 +81,7 @@ bool AdjustDefenderStrengthModifier::Remove(const GameEffects::ModifierObjectRef
         int amount = m_Amount;
         if (m_StackPercent != 100) {
             int count = m_pGameEffects->GetModifierSystem().GetModifierAffectedByCount(m_ModifierId, object);
-            if (count >= 2) {
-                --count;
+            if (--count > 0) {
                 amount += static_cast<int>(std::pow(
                     static_cast<float>(m_Amount) * (static_cast<float>(m_StackPercent) * 0.01f),
                     static_cast<float>(count)));

@@ -47,7 +47,7 @@ bool AdjustPlayerInternationalTradeRouteYieldModifier::Initialize(const GameEffe
 
 // Linux XP2 RVA 0x234ee10
 bool AdjustPlayerInternationalTradeRouteYieldModifier::Apply(GameEffects::PlayerReference object) {
-    for (std::size_t i = 0; i < m_Yields.size(); ++i) {
+    for (uint i = 0; i < m_Yields.size(); ++i) {
         if (i < m_Amounts.size()) {
             object->EditTrade().ChangeInternationalYieldModifier(
                 m_Yields[i], GameCore::FixedPoint(m_Amounts[i]) / GameCore::FixedPoint(100));
@@ -58,7 +58,7 @@ bool AdjustPlayerInternationalTradeRouteYieldModifier::Apply(GameEffects::Player
 
 // Linux XP2 RVA 0x234eef0
 bool AdjustPlayerInternationalTradeRouteYieldModifier::Remove(GameEffects::PlayerReference object) {
-    for (std::size_t i = 0; i < m_Yields.size(); ++i) {
+    for (uint i = 0; i < m_Yields.size(); ++i) {
         if (i < m_Amounts.size())
             object->EditTrade().ChangeInternationalYieldModifier(m_Yields[i], -m_Amounts[i] / GameCore::FixedPoint(100));
     }

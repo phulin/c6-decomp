@@ -66,7 +66,7 @@ RequirementState PlayerNotCompetingMinors::Test() {
         const auto& player = GameCore::Context::Globals::GetPlayer(id);
         if (player.IsMajor() || player.IsBarbarian()) continue;
         if (player.GetInfluence().GetTokensReceived(owner) != 0 &&
-            player.GetInfluence().GetTokensReceived(subject) > 0)
+            player.GetInfluence().GetTokensReceived(subject) >= 1)
             return RequirementState::NotMet;
     }
     return RequirementState::Met;

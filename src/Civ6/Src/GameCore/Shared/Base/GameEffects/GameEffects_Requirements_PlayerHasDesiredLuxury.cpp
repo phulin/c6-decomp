@@ -72,7 +72,7 @@ bool PlayerHasDesiredLuxury::OnInitialize(const GameEffects::RequirementParamete
 void PlayerHasDesiredLuxury::OnLuxuriesChanged(const GameCore::Map::Plot::Instance * plot) {
     const auto * playerOwner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
     const auto * playerOpponent = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    if (playerOpponent && plot && playerOwner) {
+    if (plot && playerOpponent && playerOwner) {
         if (plot->GetOwner() == playerOpponent->GetID() || plot->GetOwner() == playerOwner->GetID())
             Invalidate();
     }

@@ -62,7 +62,7 @@ std::string PotentialTradeRoute::GetTypeName() const {
 std::string PotentialTradeRoute::GetName() const {
     const auto* origin = GameCore::City::CManager::GetCity(m_OriginCity);
     const auto* destination = GameCore::City::CManager::GetCity(m_DestinationCity);
-    if (!origin || !destination) return "Unknown Potential Trade Route";
+    if (!destination || !origin) return "Unknown Potential Trade Route";
     return std::string(origin->GetName()) + ", " + destination->GetName() + " Potential TradeRoute";
 }
 
@@ -154,7 +154,7 @@ bool PotentialTradeRoute::operator==(const IModifierObject& rhs) const {
 std::string PotentialTradeRoute::ToString() const {
     const auto* origin = GameCore::City::CManager::GetCity(m_OriginCity);
     const auto* destination = GameCore::City::CManager::GetCity(m_DestinationCity);
-    if (origin && destination) {
+    if (destination && origin) {
         std::stringstream text;
         text << "Potential Trade Route between: " << origin->GetName() << " and " << destination->GetName();
         return text.str();

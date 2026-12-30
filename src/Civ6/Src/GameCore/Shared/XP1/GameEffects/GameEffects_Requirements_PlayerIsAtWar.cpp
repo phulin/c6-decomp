@@ -28,7 +28,8 @@ void PlayerIsAtWar::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool PlayerIsAtWar::OnInitialize(const RequirementParameters& parameters) {
     ArgumentProcessor arguments(parameters);
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    m_Player = subject ? subject->GetPlayerId() : GameCore::PlayerTypes(-1);
+    if (subject) m_Player = subject->GetPlayerId();
+    else m_Player = GameCore::PlayerTypes(-1);
 
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(

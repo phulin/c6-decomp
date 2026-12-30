@@ -57,7 +57,7 @@ void PlayerConqueredXCityStates::OnCityConquered(
     if (!interface) interface = subject->QueryInterface<IPlayerInterface>();
     if (interface) {
         if (city->GetOwner() == interface->GetPlayerId() ||
-            interface->GetPlayerId() == previousOwner) {
+            previousOwner == interface->GetPlayerId()) {
             const auto& originalOwner = GameCore::Context::Globals::GetPlayer(city->GetOriginalOwner());
             if (!originalOwner.IsMajor() && !originalOwner.IsBarbarian())
                 Invalidate();

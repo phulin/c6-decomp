@@ -209,7 +209,7 @@ bool Load(::Serialization::IStream& loadFrom, GameEffects::ModifierObjectReferen
     int32_t subValue = 0;
     loadFrom >> eOwner;
     loadFrom >> cityId;
-    if (version >= 2) {
+    if (version > 1) {
         loadFrom >> subType;
         loadFrom >> subValue;
     }

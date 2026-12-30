@@ -49,7 +49,7 @@ bool GrantPromotion::Initialize(const GameEffects::EffectParameters & parameters
 
 // Linux XP2 RVA 0x236c890
 bool GrantPromotion::Apply(GameEffects::UnitReference object) {
-    for (std::size_t i = 0; i < m_Promotions.size(); ++i)
+    for (uint i = 0; i < m_Promotions.size(); ++i)
         object->EditExperience().GrantPromotion(m_Promotions[i], true);
     return true;
 }

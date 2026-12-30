@@ -80,7 +80,7 @@ bool GrantImprovementAdjacentYields::Apply(const GameEffects::ModifierObjectRefe
 bool GrantImprovementAdjacentYields::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
     auto * map = GameCore::Context::Globals::EditMap();
-    if (plotInterface && map && plotInterface->GetPlotLocation().IsValid()) {
+    if (map && plotInterface && plotInterface->GetPlotLocation().IsValid()) {
         auto improvement = map->EditPlot(plotInterface->GetPlotLocation())->EditImprovement();
         if (improvement.IsValid()) {
             auto & properties = improvement.EditProperties();

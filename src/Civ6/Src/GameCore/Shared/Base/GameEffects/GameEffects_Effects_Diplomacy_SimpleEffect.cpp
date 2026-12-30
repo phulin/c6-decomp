@@ -52,12 +52,12 @@ bool DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize(const GameEffects::
 bool DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);
     m_DiplomacyKey = args.GetStringValue("DiplomacyKey", "").c_str();
-    m_HasMessage = m_DiplomacyKey.GetLength() != 0;
+    m_HasMessage = m_DiplomacyKey.GetLength() > 0;
     m_MessageThrottleTurns = args.GetNumericValue("MessageThrottle", 20).AsInt();
     m_MessageThreshold = args.GetNumericValue("MessageThreshold", 0).AsInt();
     m_modifierHash = GameCore::Utilities::MakeHash(parameters.Definition->GetId().c_str());
     m_StatementKey = args.GetStringValue("StatementKey", "").c_str();
-    m_HasStatement = m_StatementKey.GetLength() != 0;
+    m_HasStatement = m_StatementKey.GetLength() > 0;
     m_HiddenAgenda = args.GetBooleanValue("HiddenAgenda", false);
     m_SimpleModifierDescription = args.GetStringValue("SimpleModifierDescription", "").c_str();
     DiplomacySimpleEffect_Initialize(parameters);

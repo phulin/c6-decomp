@@ -97,7 +97,7 @@ void PlayerDeclaredWar::OnWarDeclared(
     auto * context = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->EditPlayer();
     context->GetDiplomacy();
     const auto * subject = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    if ((m_neededWarType == GameCore::WarTypes::NO_WAR || m_neededWarType == type) && subject == actor) {
+    if ((m_neededWarType == GameCore::WarTypes::NO_WAR || type == m_neededWarType) && subject == actor) {
         m_localPlayerWatch = GameCore::PlayerTypes(target->GetID());
         if (m_excludeJointEmergencies) {
             const auto & manager = GameCore::Emergency::Manager::Get();

@@ -129,7 +129,7 @@ IStream& operator>>(IStream& loadFrom,
 
     int subType = 0;
     int subValue = 0;
-    if (version >= 2) {
+    if (version > 1) {
         loadFrom >> subType;
         loadFrom >> subValue;
     }

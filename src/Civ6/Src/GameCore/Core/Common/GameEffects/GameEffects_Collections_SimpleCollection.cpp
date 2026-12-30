@@ -20,7 +20,8 @@ SimpleCollection::SimpleCollection() : m_OnChangedEvent(nullptr), m_OnItemsAdded
 // Linux XP2 RVA 0x23270e0
 bool SimpleCollection::Initialize(const CollectionParameters& parameters) {
     m_Owner = parameters.Owner;
-    return OnInitialize(parameters);
+    if (!OnInitialize(parameters)) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2327160

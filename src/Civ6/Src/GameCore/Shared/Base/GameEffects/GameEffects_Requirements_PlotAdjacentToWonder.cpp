@@ -60,7 +60,7 @@ RequirementState PlotAdjacentToWonder::TestAdjacentPlot(
     if (!plot) return RequirementState::NeverMet;
     if (center->GetOwner() != plot->GetOwner()) return RequirementState::NotMet;
     const auto& kCityAttributes = GameCore::City::CManager::GetAttributes(plot);
-    if (!kCityAttributes.IsDistrictPillaged() && kCityAttributes.IsWonderComplete()) {
+    if (!kCityAttributes.IsDistrictPillaged() && kCityAttributes.IsWonderComplete() == true) {
         return RequirementState::Met;
     }
     return RequirementState::NotMet;

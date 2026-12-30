@@ -38,7 +38,7 @@ bool PlayerHandicapAtOrAbove::OnInitialize(const GameEffects::RequirementParamet
 // Linux XP2 RVA 0x237f4e0
 RequirementState PlayerHandicapAtOrAbove::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (player && m_handicap != GameCore::HandicapTypes::NO_HANDICAP &&
+    if (m_handicap != GameCore::HandicapTypes::NO_HANDICAP && player &&
         player->GetHandicap() >= m_handicap)
         return RequirementState::AlwaysMet;
     return RequirementState::NeverMet;
