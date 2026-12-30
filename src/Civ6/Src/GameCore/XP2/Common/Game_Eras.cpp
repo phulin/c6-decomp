@@ -1568,7 +1568,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
      m_kOnDistrictConstructedHandle = kSignals.OnDistrictConstructed.Subscribe(
          // Linux XP2 RVA 0x299c050
          [this](const GameCore::District::Instance* pkDistrict, bool bBuilt) {
-             if (!pkDistrict || !bBuilt || pkDistrict->IsPillaged()) return;
+             if (!bBuilt || !pkDistrict || pkDistrict->IsPillaged()) return;
              const GameCore::PlayerTypes ePlayer = pkDistrict->GetOwner();
              const int iPlayer = static_cast<int>(ePlayer);
              if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
@@ -1647,7 +1647,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
                          const uint gdrHash = Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT");
                          const GameCore::Definition::Unit* const pGDRInfo =
                              Definitions::GetUnitDefinitions().Find(gdrHash);
-                         if (pkAttacker && pGDRInfo) {
+                         if (pGDRInfo && pkAttacker) {
                              const auto& unitDefinitions = Definitions::GetUnitDefinitions();
                              const GameCore::Definition::Unit* const definition =
                                  unitDefinitions.Find(static_cast<uint>(pkAttacker->GetType()));
@@ -1668,25 +1668,25 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
              GameCore::Player::CityID, GameCore::Player::CityID, bool completed) {
              if (!pkPlayer || !completed) return;
              const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerTradeRouteCompleted;
+             if (ePlayer == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(ePlayer)].iEraScorePerTradeRouteCompleted;
              if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::TRADE_ROUTE_COMPLETIONS);
          });
      m_kOnFindNewContinentHandle = kSignals.OnFindNewContinent.Subscribe(
          // Linux XP2 RVA 0x299c7a0
          [this](GameCore::PlayerTypes ePlayer, GameCore::ContinentTypes) {
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerContinentDiscovered;
+             if (ePlayer == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(ePlayer)].iEraScorePerContinentDiscovered;
              if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::MAP_DISCOVERIES);
          });
      m_kOnFindWonderHandle = kSignals.OnFindWonder.Subscribe(
          // Linux XP2 RVA 0x299c8e0
          [this](GameCore::PlayerTypes ePlayer, GameCore::FeatureTypes, GameCore::PlotCoord) {
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerNaturalWonderDiscovered;
+             if (ePlayer == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(ePlayer)].iEraScorePerNaturalWonderDiscovered;
              if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::MAP_DISCOVERIES);
          });
      m_kOnAchieveMomentHandle = kSignals.OnMomentRecorded.Subscribe(
@@ -1731,9 +1731,9 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
              }
              int iEraMax = 0;
              if (pkBuildingInfo->GetPrereqCivicReference()) {
-                 iEraMax = pkBuildingInfo->GetPrereqCivicReference()
+                 const int iCivicEraChronology = pkBuildingInfo->GetPrereqCivicReference()
                      ->GetEraReference()->GetChronologyIndex();
-                 if (iEraMax < 0) iEraMax = 0;
+                 if (iEraMax < iCivicEraChronology) iEraMax = iCivicEraChronology;
              }
              if (pkBuildingInfo->GetPrereqTechReference()) {
                  const int iTechEraChronology = pkBuildingInfo->GetPrereqTechReference()
@@ -1750,9 +1750,8 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
      // Linux XP2 RVA 0x299cd40
      const auto kSpyCallback = [this](GameCore::PlayerTypes ePlayer, GameCore::City::Instance* pkCity, bool) {
          if (!pkCity) return;
-         const int iPlayer = static_cast<int>(ePlayer);
-         if (iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-         const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerSpySuccessfulMission;
+         if (static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+         const int iAmount = m_vCurrentScores.get()[static_cast<uint>(ePlayer)].iEraScorePerSpySuccessfulMission;
          if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::SPY_SUCCESSFUL_MISSIONS);
      };
      m_kOnSpyDisruptRocketry = kSignals.OnSpyDisruptRocketry.Subscribe(kSpyCallback);
@@ -1769,18 +1768,18 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
          // Linux XP2 RVA 0x299ce60
          [this](GameCore::Unit::Instance* pkUnit, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes) {
              const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerArtifactExtracted;
+             if (ePlayer == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(ePlayer)].iEraScorePerArtifactExtracted;
              if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::ARTIFACT_EXTRACTIONS);
          });
      m_kOnGreatPersonCreated = kSignals.OnGreatPersonCreated.Subscribe(
          // Linux XP2 RVA 0x299cf90
          [this](GameCore::Unit::Instance* pkUnit, GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes, int) {
              const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerGreatPersonEarned;
+             if (ePlayer == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(ePlayer)].iEraScorePerGreatPersonEarned;
              if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::GREAT_PEOPLE_EARNED);
          });
      m_kOnTeamVictorious = kSignals.TeamVictorious.Subscribe(
@@ -1815,9 +1814,21 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
      const int iPlayer = static_cast<int>(ePlayer);
      if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
      const int iScoreType = static_cast<int>(eScoreType);
-     if (iScoreType >= static_cast<int>(m_vCurrentScores.get()[iPlayer].vEraScores.size())) return;
-     m_vCurrentScores.edit()[iPlayer].vEraScores[iScoreType] += iAmount;
+     if (static_cast<int>(m_vCurrentScores.get()[iPlayer].vEraScores.size()) <= iScoreType) return;
+     PlayerScores& kScores = m_vCurrentScores.edit()[iPlayer];
+     kScores.vEraScores[iScoreType] += iAmount;
      Reporting::Event::Send(0x788b7534u, iPlayer, iAmount);
+
+     const char* const ScoreNames[] = {
+         "PRIDE_MOMENT", "TECH_BOOST", "CIVIC_BOOST", "CITY_RELIGION_CONVERSIONS",
+         "DISTRICT_CONSTRUCTIONS", "CORPS_KILLED", "ARMY_KILLED", "NON_BARBARIAN_UNIT_KILLS",
+         "TRADE_ROUTE_COMPLETIONS", "MAP_DISCOVERIES", "NON_BARBARIAN_UNIT_SEA_KILLS",
+         "SCIENCE_BUILDING_CONSTRUCTIONS", "CULTURE_BUILDING_CONSTRUCTIONS",
+         "AERODROME_BUILDING_CONSTRUCTIONS", "INDUSTRIAL_BUILDING_CONSTRUCTIONS",
+         "SPY_SUCCESSFUL_MISSIONS", "ARTIFACT_EXTRACTIONS", "GREAT_PEOPLE_EARNED",
+         "CURRENT_TECH", "CURRENT_CIVIC", "NON_BARBARIAN_UNITS_KILLED_BY_GDR",
+         "UNIT_PROMOTIONS_EARNED"
+     };
 
      if (Context::Globals::GetLogging()->GetTypeLevel(0xb10225beu) != 0 && iScoreType != 0) {
          GameCore::Interfaces::ILogFile1* pLog =
@@ -1827,16 +1838,6 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
              const GameCore::Definition::Era* const pkEraInfo =
                  Definitions::GetEraDefinitions().At(static_cast<uint>(GetCurrentEra()));
              if (pkEraInfo) {
-                 static const char* const ScoreNames[] = {
-                     "PRIDE_MOMENT", "TECH_BOOST", "CIVIC_BOOST", "CITY_RELIGION_CONVERSIONS",
-                     "DISTRICT_CONSTRUCTIONS", "CORPS_KILLED", "ARMY_KILLED", "NON_BARBARIAN_UNIT_KILLS",
-                     "TRADE_ROUTE_COMPLETIONS", "MAP_DISCOVERIES", "NON_BARBARIAN_UNIT_SEA_KILLS",
-                     "SCIENCE_BUILDING_CONSTRUCTIONS", "CULTURE_BUILDING_CONSTRUCTIONS",
-                     "AERODROME_BUILDING_CONSTRUCTIONS", "INDUSTRIAL_BUILDING_CONSTRUCTIONS",
-                     "SPY_SUCCESSFUL_MISSIONS", "ARTIFACT_EXTRACTIONS", "GREAT_PEOPLE_EARNED",
-                     "CURRENT_TECH", "CURRENT_CIVIC", "NON_BARBARIAN_UNITS_KILLED_BY_GDR",
-                     "UNIT_PROMOTIONS_EARNED"
-                 };
                  ::String::Basic sLogString("");
                  sLogString.Format("%d, %s, %s, %s, %d", GetParent()->GetCurrentGameTurn(),
                      pkEraInfo->GetName(), kPlayer.GetCivilizationDescription(), ScoreNames[iScoreType], iAmount);
