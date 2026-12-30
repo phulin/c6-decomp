@@ -1159,7 +1159,7 @@ int CulturalIdentity::SpawnRebelPartisans(
     int iRebellionLevel, const GameCore::Map::Plot::Instance* pkPlot) {
     const GameCore::Player::Instance& kCityOwner = Context::Globals::GetPlayer(GetCity().GetOwner());
     const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
-    const GameCore::Player::List& kBarbs = kPlayerManager.GetAliveBarbarians();
+    const GameCore::Player::List& kBarbs = kPlayerManager.EditAliveBarbarians();
     if (kBarbs.size() == 0) return 0;
 
     GameCore::PlotCoord kLocation;

@@ -1478,10 +1478,7 @@ void GameCore::Barbarian::ClansManager::OnTribeStoleTech(
     const auto* pkTechInfo = GameCore::Definitions::GetTechnologyDefinitions().At(static_cast<uint>(eTech));
     const char* strTech = pkTechInfo ? pkTechInfo->GetName() : "Unknown Tech";
     ::String::Basic sLogString("");
-    {
-        Localization::String szTechName = Localization::Lookup(strTech);
-        sLogString.Format("Stole Tech: %s", szTechName.toUTF8());
-    }
+    sLogString.Format("Stole Tech: %s", Localization::Lookup(strTech).toUTF8());
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
@@ -1492,10 +1489,7 @@ void GameCore::Barbarian::ClansManager::OnTribeClaimedUniqueUnit(
     const auto* pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
     const char* strUnit = pkUnitInfo ? pkUnitInfo->GetName() : "Unknown Unit";
     ::String::Basic sLogString("");
-    {
-        Localization::String szUnitName = Localization::Lookup(strUnit);
-        sLogString.Format("Claimed Unique Unit: %s", szUnitName.toUTF8());
-    }
+    sLogString.Format("Claimed Unique Unit: %s", Localization::Lookup(strUnit).toUTF8());
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
@@ -1506,10 +1500,7 @@ void GameCore::Barbarian::ClansManager::OnTribeConvertedToCiv(
     const auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
     const char* strPlayer = kPlayer.GetConfiguration().GetCivilizationShortDescription();
     ::String::Basic sLogString("");
-    {
-        Localization::String szPlayerName = Localization::Lookup(strPlayer);
-        sLogString.Format("CONVERTED into Civilization: %s", szPlayerName.toUTF8());
-    }
+    sLogString.Format("CONVERTED into Civilization: %s", Localization::Lookup(strPlayer).toUTF8());
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
@@ -1520,10 +1511,7 @@ void GameCore::Barbarian::ClansManager::OnTribeRaided(
     const auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(eByPlayer);
     const char* strPlayer = kPlayer.GetConfiguration().GetCivilizationShortDescription();
     ::String::Basic sLogString("");
-    {
-        Localization::String szPlayerName = Localization::Lookup(strPlayer);
-        sLogString.Format("Raided by %s", szPlayerName.toUTF8());
-    }
+    sLogString.Format("Raided by %s", Localization::Lookup(strPlayer).toUTF8());
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 

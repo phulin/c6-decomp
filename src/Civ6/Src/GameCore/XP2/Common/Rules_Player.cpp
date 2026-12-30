@@ -190,9 +190,9 @@ void GameCore::Rules::Players::Instance::CityLiberated(
         city->EditBuildQueue().CheckProduction();
     }
 
-    GameCore::Reporting::Event::Type event(0xad6c0a71, iReason);
-    GameCore::Reporting::Value value(0xf06a2af2, static_cast<int32>(pkPlayer->GetID()));
-    GameCore::Reporting::Event::Send(event, value);
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xad6c0a71, iReason),
+        GameCore::Reporting::Value(0xf06a2af2, static_cast<int32>(pkPlayer->GetID())));
 }
 
 namespace GameCore::Rules::Players {
@@ -396,9 +396,9 @@ namespace GameCore::Rules::Players {
 void Instance::PlayerIntroduced(GameCore::PlayerTypes ePlayer, GameCore::PlayerIntroductionTypes eReason) {
     if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
         {
-            GameCore::Reporting::Event::Type event(0xa4b6c9d5, static_cast<uint>(eReason));
-            GameCore::Reporting::Value value(0xf06a2af2, static_cast<int32>(ePlayer));
-            GameCore::Reporting::Event::Send(event, value);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xa4b6c9d5, static_cast<uint>(eReason)),
+                GameCore::Reporting::Value(0xf06a2af2, static_cast<int32>(ePlayer)));
         }
         const GameCore::Player::Instance* player =
             GameCore::Player::Manager::GetInstance().GetValidPlayer(ePlayer);

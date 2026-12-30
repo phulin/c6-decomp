@@ -295,20 +295,12 @@ static void ResolveInterceptorKilledByAttacker(Unit::Instance* pkAttacker,
             pkInterceptor->GetLocation(), eRelicSource);
 
     Localization::String szString;
-    {
-        const Localization::String szLookup =
-            Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
-        szString = szLookup;
-    }
+    szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
     szString << Unit::CManager::GetTypeName(pkAttacker) << iAttackerDamage
         << Unit::CManager::GetTypeName(pkInterceptor);
     Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szString);
 
-    {
-        const Localization::String szLookup =
-            Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_INTERCEPTING");
-        szString = szLookup;
-    }
+    szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_INTERCEPTING");
     szString << Unit::CManager::GetOwnerCivilizationAdjective(pkInterceptor)
         << Unit::CManager::GetTypeName(pkInterceptor) << iInterceptorDamage;
     szString << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
@@ -328,19 +320,13 @@ static void ResolveAttackerKilledByInterceptor(Unit::Instance* pkAttacker,
     Reporting::Event::Send(0x754cbd1bu,
         pkAttacker->GetComponentID(), pkInterceptor->GetComponentID());
     Localization::String szString;
-    {
-        const Localization::String szLookup =
-            Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING_INTERCEPTED");
-        szString = szLookup;
-    }
+    szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING_INTERCEPTED");
     szString << Unit::CManager::GetTypeName(pkAttacker)
         << Unit::CManager::GetTypeName(pkInterceptor) << iInterceptorDamage;
     Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szString);
     SendUnitDeathNotification(pkAttacker, pkInterceptor, kResults.GetLocation(), szString);
 
-    {
-        szString = Localization::Lookup("LOC_COMBAT_YOU_KILLED_ENEMY_UNIT");
-    }
+    szString = Localization::Lookup("LOC_COMBAT_YOU_KILLED_ENEMY_UNIT");
     szString << Unit::CManager::GetOwnerCivilizationAdjective(pkInterceptor)
         << Unit::CManager::GetTypeName(pkInterceptor);
     szString << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
@@ -1241,14 +1227,16 @@ void Manager::SetCombatTypeFromMembers(Results* pkCombatResults) {
 
 // Linux XP2 RVA 0x28cf1c0
 bool Manager::GenerateMeleeCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    if (!pkCombatResults) return false;
-    switch (pkCombatResults->GetVersusType()) {
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        return GenerateMeleeUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        return GenerateMeleeUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    default: return false;
+    if (pkCombatResults) {
+        switch (pkCombatResults->GetVersusType()) {
+        case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
+            return GenerateMeleeUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
+            return GenerateMeleeUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        default: break;
+        }
     }
+    return false;
 }
 
 // Linux XP2 RVA 0x28d5540
@@ -1297,14 +1285,16 @@ void Manager::ResolveRangedCombat(const Results& kResults, uint uiParentEventID)
 
 // Linux XP2 RVA 0x28cf290
 bool Manager::GenerateBombardCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    if (!pkCombatResults) return false;
-    switch (pkCombatResults->GetVersusType()) {
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        return GenerateBombardUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        return GenerateBombardUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    default: return false;
+    if (pkCombatResults) {
+        switch (pkCombatResults->GetVersusType()) {
+        case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
+            return GenerateBombardUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
+            return GenerateBombardUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        default: break;
+        }
     }
+    return false;
 }
 
 // Linux XP2 RVA 0x28cf2f0
@@ -2442,12 +2432,14 @@ void Manager::ResolveAirUnitVsDistrictCombat(const Results& kResults, uint uiPar
 
 // Linux XP2 RVA 0x28cf3f0
 bool Manager::GenerateReligiousCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    if (!pkCombatResults) return false;
-    switch (pkCombatResults->GetVersusType()) {
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        return GenerateReligiousUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    default: return false;
+    if (pkCombatResults) {
+        switch (pkCombatResults->GetVersusType()) {
+        case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
+            return GenerateReligiousUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        default: break;
+        }
     }
+    return false;
 }
 
 // Linux XP2 RVA 0x28ddac0
@@ -4226,8 +4218,8 @@ void Manager::AwardJointWarExperience(PlayerTypes eCombatant, PlayerTypes eOppon
             if (iterator->GetExperience().CanPromote()) continue;
             int iDistance = map->GetPlotDistance(iterator->GetLocation(), kLocation);
             if (iDistance >= iClosestUnitDistance) continue;
-            iClosestUnitDistance = iDistance;
             pkClosestUnit = &*iterator;
+            iClosestUnitDistance = iDistance;
         }
     }
     if (!pkClosestUnit) return;
@@ -4235,18 +4227,10 @@ void Manager::AwardJointWarExperience(PlayerTypes eCombatant, PlayerTypes eOppon
     if (!Context::Globals::ObserverCanSeePlayer(eCombatant)) return;
     Localization::String szMessage;
     if (pkClosestUnit->GetExperience().CanPromote()) {
-        {
-            const Localization::String szLookup =
-                Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
-            szMessage = szLookup;
-        }
+        szMessage = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
         szMessage << iExperience;
     } else {
-        {
-            const Localization::String szLookup =
-                Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
-            szMessage = szLookup;
-        }
+        szMessage = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
         szMessage << iExperience;
     }
     Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
@@ -5192,37 +5176,39 @@ CombatTypes Manager::GetCombatType(const District::Instance* pkAttacker, const U
 
 // Linux XP2 RVA 0x28ccce0
 CombatTypes Manager::GetCombatType(const Unit::Instance* pkAttacker, const Unit::Instance* pkDefender) {
-    if (!pkAttacker) return CombatTypes::NO_COMBAT;
-    if (pkAttacker->GetDomain() != DomainTypes::DOMAIN_AIR) {
-        if (!pkDefender) return CombatTypes::NO_COMBAT;
-        if (pkAttacker->GetReligion().GetReligiousStrength() > 0 && pkDefender->GetReligion().GetReligiousStrength() > 0)
-            return CombatTypes::COMBAT_RELIGIOUS;
-        if (pkAttacker->GetRangedCombat() > 0 && pkAttacker->GetRangedCombat() > pkAttacker->GetBombardCombat() &&
-            pkAttacker->GetRangedCombat() > pkAttacker->GetCombat(false))
-            return CombatTypes::COMBAT_RANGED;
-        if (pkAttacker->GetBombardCombat() > 0 && pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat() &&
-            pkAttacker->GetBombardCombat() > pkAttacker->GetCombat(false))
-            return CombatTypes::COMBAT_BOMBARD;
-        return CombatTypes::COMBAT_MELEE;
+    if (pkAttacker) {
+        if (pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR) return CombatTypes::COMBAT_AIR;
+        if (pkDefender) {
+            if (pkAttacker->GetReligion().GetReligiousStrength() > 0 && pkDefender->GetReligion().GetReligiousStrength() > 0)
+                return CombatTypes::COMBAT_RELIGIOUS;
+            if (pkAttacker->GetRangedCombat() > 0 && pkAttacker->GetRangedCombat() > pkAttacker->GetBombardCombat() &&
+                pkAttacker->GetRangedCombat() > pkAttacker->GetCombat(false))
+                return CombatTypes::COMBAT_RANGED;
+            if (pkAttacker->GetBombardCombat() > 0 && pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat() &&
+                pkAttacker->GetBombardCombat() > pkAttacker->GetCombat(false))
+                return CombatTypes::COMBAT_BOMBARD;
+            return CombatTypes::COMBAT_MELEE;
+        }
     }
-    return CombatTypes::COMBAT_AIR;
+    return CombatTypes::NO_COMBAT;
 }
 
 // Linux XP2 RVA 0x28ccf20
 CombatTypes Manager::GetCombatType(const Unit::Instance* pkAttacker, const District::Instance* pkDefender) {
-    if (!pkAttacker) return CombatTypes::NO_COMBAT;
-    if (pkAttacker->GetDomain() != DomainTypes::DOMAIN_AIR) {
-        if (!pkDefender) return CombatTypes::NO_COMBAT;
-        if (pkAttacker->GetRangedCombat() > 0 && pkAttacker->GetRangedCombat() > pkAttacker->GetBombardCombat() &&
-            pkAttacker->GetRangedCombat() > pkAttacker->GetCombat(false))
-            return CombatTypes::COMBAT_RANGED;
-        if (pkAttacker->GetBombardCombat() > 0 && pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat() &&
-            pkAttacker->GetBombardCombat() > pkAttacker->GetCombat(false))
-            return CombatTypes::COMBAT_BOMBARD;
-        if (pkAttacker->GetReligion().GetReligiousStrength() > 0) return CombatTypes::COMBAT_RELIGIOUS;
-        return CombatTypes::COMBAT_MELEE;
+    if (pkAttacker) {
+        if (pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR) return CombatTypes::COMBAT_AIR;
+        if (pkDefender) {
+            if (pkAttacker->GetRangedCombat() > 0 && pkAttacker->GetRangedCombat() > pkAttacker->GetBombardCombat() &&
+                pkAttacker->GetRangedCombat() > pkAttacker->GetCombat(false))
+                return CombatTypes::COMBAT_RANGED;
+            if (pkAttacker->GetBombardCombat() > 0 && pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat() &&
+                pkAttacker->GetBombardCombat() > pkAttacker->GetCombat(false))
+                return CombatTypes::COMBAT_BOMBARD;
+            if (pkAttacker->GetReligion().GetReligiousStrength() > 0) return CombatTypes::COMBAT_RELIGIOUS;
+            return CombatTypes::COMBAT_MELEE;
+        }
     }
-    return CombatTypes::COMBAT_AIR;
+    return CombatTypes::NO_COMBAT;
 }
 
 // Linux XP2 RVA 0x28ceba0
