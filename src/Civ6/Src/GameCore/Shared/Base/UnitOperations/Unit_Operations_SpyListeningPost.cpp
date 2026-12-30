@@ -144,7 +144,7 @@ bool SpyListeningPost::CheckComplete(Unit::Instance * pkUnit, const Node & kNode
 
 // Linux XP2 RVA 0x2db16b0
 bool SpyListeningPost::TurnStartCheck(Unit::Instance * pkUnit) {
-    if (!pkUnit->GetEspionage().GetOperationEndTurn() >
+    if (pkUnit->GetEspionage().GetOperationEndTurn() <=
             Context::Globals::GetGame()->GetCurrentGameTurn()) {
         ResolveOperation(pkUnit);
         return true;

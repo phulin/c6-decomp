@@ -213,7 +213,7 @@ bool SpyBreachDam::TurnStartCheck(Unit::Instance *pkUnit) {
         return true;
     }
 
-    if (!pkUnit->GetEspionage().GetOperationEndTurn() >
+    if (pkUnit->GetEspionage().GetOperationEndTurn() <=
             Context::Globals::GetGame()->GetCurrentGameTurn()) {
         ResolveOperation(pkUnit);
         return true;

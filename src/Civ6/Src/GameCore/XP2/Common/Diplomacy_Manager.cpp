@@ -406,12 +406,9 @@ Session::Instance * Manager::FindClosedSession(SessionID id) {
 
 // Linux XP2 RVA 0x2911d60
 bool Manager::HasPendingSessionStatements(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
-    auto it = ms_kOpenSessions.begin();
-    const auto end = ms_kOpenSessions.end();
-    while (end != it) {
+    for (auto it = ms_kOpenSessions.begin(); it != ms_kOpenSessions.end(); ++it) {
         if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
             (*it)->HasPendingStatement(ePlayer, eDirection)) return true;
-        ++it;
     }
     return false;
 }
