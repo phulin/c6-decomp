@@ -297,7 +297,7 @@ bool Manager::Write(Serialization::OStream& writeTo) {
 PlayerNotifications* Manager::CreatePlayerNotification() {
     return new (Platform::GetMemBlockType(),
         kSourceFile,
-        114, 51, 0) PlayerNotifications();
+        C6_SOURCE_LINE(114, 115), 51, 0) PlayerNotifications();
 }
 
 // Linux XP2 RVA 0x2d2f4a0

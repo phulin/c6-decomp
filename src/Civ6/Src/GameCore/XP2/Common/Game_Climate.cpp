@@ -1255,7 +1255,7 @@ uint Manager::ms_uiComponentID = 0;
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
         C6_GAME_FILE(R"(XP2\Common\Game_Climate.cpp)", "XP2/Common/Game_Climate.cpp"),
-        1571, 51, 0) Manager();
+        C6_SOURCE_LINE(1571, 1575), 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x296afb0

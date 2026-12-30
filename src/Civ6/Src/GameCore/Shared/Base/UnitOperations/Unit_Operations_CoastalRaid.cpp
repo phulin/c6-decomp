@@ -370,7 +370,7 @@ bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
 SharedParameters::InstanceRef CoastalRaid::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         kSourceFile,
-        445, 51, 0) ClassParameters());
+        C6_SOURCE_LINE(445, 446), 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d9ae70

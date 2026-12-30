@@ -182,7 +182,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
         C6_GAME_FILE(R"(XP2\Common\FreeCities_Manager.cpp)", "XP2/Common/FreeCities_Manager.cpp"),
-        70, 0x33, 0) Manager();
+        C6_SOURCE_LINE(70, 73), 0x33, 0) Manager();
 }
 
 // Linux XP2 RVA 0x294de80

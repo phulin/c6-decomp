@@ -25,7 +25,7 @@ void IGameHistoryManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
             C6_GAME_FILE(R"(Shared\XP1\Cache\Cache_Lua_IGameHistoryManager.cpp)", "Shared/XP1/Cache/Cache_Lua_IGameHistoryManager.cpp"),
-            41, 51, 0) IGameHistoryManager());
+            C6_SOURCE_LINE(41, 45), 51, 0) IGameHistoryManager());
     }
 }
 

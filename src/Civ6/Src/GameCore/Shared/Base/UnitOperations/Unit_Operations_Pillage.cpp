@@ -316,7 +316,7 @@ deleteOperation:
 SharedParameters::InstanceRef Pillage::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         kSourceFile,
-        419, 51, 0) ClassParameters());
+        C6_SOURCE_LINE(419, 415), 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da5c70

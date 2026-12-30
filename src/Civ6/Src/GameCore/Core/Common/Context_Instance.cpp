@@ -383,14 +383,14 @@ const GameCore::Definition::Repository * Instance::GetDefinitions() const {
 GameCore::Tutorial::Instance * Instance::CreateTutorial() {
     return new (Platform::GetMemBlockType(),
         kSourceFile,
-        630, 51, 0) Tutorial::Instance(this);
+        C6_SOURCE_LINE(630, 625), 51, 0) Tutorial::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d610
 GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
     return new (Platform::GetMemBlockType(),
         kSourceFile,
-        636, 51, 0) GameCore::Scripting::Manager;
+        C6_SOURCE_LINE(636, 631), 51, 0) GameCore::Scripting::Manager;
 }
 
 // Linux XP2 RVA 0x290d680
@@ -723,14 +723,14 @@ void Instance::ShutdownGame() {
 GameCore::Game::Instance* Instance::CreateGame() {
     return new (Platform::GetMemBlockType(),
         kSourceFile,
-        624, 51, 0) GameCore::Game::Instance(this);
+        C6_SOURCE_LINE(624, 619), 51, 0) GameCore::Game::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d6f0
 GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     return new (Platform::GetMemBlockType(),
         kSourceFile,
-        648, 51, 0) GameCore::Cache::Context::Instance;
+        C6_SOURCE_LINE(648, 643), 51, 0) GameCore::Cache::Context::Instance;
 }
 
 Instance::~Instance() {}
