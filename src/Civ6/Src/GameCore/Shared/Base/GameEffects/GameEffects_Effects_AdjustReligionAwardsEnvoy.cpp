@@ -39,7 +39,13 @@ bool AdjustReligionAwardsEnvoy::Apply(GameEffects::BeliefReference object) {
     (void)beliefType;
     (void)player;
     GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();
+#if defined(_WIN32)
+    // Windows queries avoid marking synced religion data dirty.
+    const GameCore::Game::Religion& queryReligion = *gameReligion;
+    if (queryReligion.GetReligion(religionType) == nullptr) return false;
+#else
     if (gameReligion->GetReligion(religionType) == nullptr) return false;
+#endif
     gameReligion->GetReligion(religionType)->SetAwardsEnvoy(m_Enable);
     return true;
 }

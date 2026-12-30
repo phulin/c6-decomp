@@ -39,7 +39,13 @@ bool AdjustReligionEnableAutoSpread::Apply(GameEffects::BeliefReference object) 
     (void)beliefType;
     (void)player;
     GameCore::Game::Religion* religions = &GameCore::Game::Religion::Edit();
+#if defined(_WIN32)
+    // Windows queries avoid marking synced religion data dirty.
+    const GameCore::Game::Religion& queryReligion = *religions;
+    if (queryReligion.GetReligion(religionType) == nullptr) return false;
+#else
     if (religions->GetReligion(religionType) == nullptr) return false;
+#endif
     religions->GetReligion(religionType)->SetAutoSpreadsToNewCities(m_Enable != 0);
     return true;
 }

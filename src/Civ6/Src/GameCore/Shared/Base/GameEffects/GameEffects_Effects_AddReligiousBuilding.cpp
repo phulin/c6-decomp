@@ -46,7 +46,13 @@ bool AddReligiousBuilding::Apply(GameEffects::BeliefReference object) {
     (void)beliefType;
     (void)player;
     GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();
+#if defined(_WIN32)
+    // Windows queries avoid marking synced religion data dirty.
+    const GameCore::Game::Religion& queryReligion = *gameReligion;
+    if (queryReligion.GetReligion(religion) == nullptr) return false;
+#else
     if (gameReligion->GetReligion(religion) == nullptr) return false;
+#endif
     gameReligion->AddBuilding(religion, m_Building);
     return true;
 }
