@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#ifdef _WIN32
 #include <intrin.h>
 
 namespace Platform {
@@ -30,3 +32,5 @@ inline void ReadWriteLock::ReleaseWriteLock() {
 }
 
 } // namespace Platform
+
+#endif
