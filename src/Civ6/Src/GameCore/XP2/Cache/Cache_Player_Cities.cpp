@@ -128,24 +128,24 @@ GameCore::Cache::City::Instance * Cities::GetCapitalCity() const {
 
 // Linux XP2 RVA 0x27c91c0
 void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    if (kEventEntry.m_kCommon.m_eCommand != static_cast<GameCore::Cache::City::EventStream::Command>(3)) {
-        if (kEventEntry.m_kCommon.m_eCommand != static_cast<GameCore::Cache::City::EventStream::Command>(2)) {
-            if (kEventEntry.m_kCommon.m_eCommand == static_cast<GameCore::Cache::City::EventStream::Command>(1)) {
-                m_kCities.AddAt(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id)->Update(kEventEntry, bUpdateChildObjects);
-                GameCore::Cache::Context::EditMap().Update(kEventEntry);
-                return;
-            }
-            return;
-        }
-        m_kCities.Remove(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
+    const auto command = kEventEntry.m_kCommon.m_eCommand;
+    if (command == static_cast<GameCore::Cache::City::EventStream::Command>(1)) {
+        auto* city = m_kCities.AddAt(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
+        const auto& entry = kEventEntry;
+        city->Update(entry, bUpdateChildObjects);
         GameCore::Cache::Context::EditMap().Update(kEventEntry);
         return;
     }
-    auto* value = m_kCities.Find(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
-    if (value) value->Update(kEventEntry, bUpdateChildObjects);
-    GameCore::Cache::Context::EditMap().Update(kEventEntry);
+    if (command == static_cast<GameCore::Cache::City::EventStream::Command>(3)) {
+        if (auto* value = m_kCities.Find(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id)) value->Update(kEventEntry, bUpdateChildObjects);
+        GameCore::Cache::Context::EditMap().Update(kEventEntry);
+        return;
+    }
+    if (command == static_cast<GameCore::Cache::City::EventStream::Command>(2)) {
+        m_kCities.Remove(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
+        GameCore::Cache::Context::EditMap().Update(kEventEntry);
+    }
 }
-
 // Linux XP2 RVA 0x27c90b0
 void Cities::Update(const GameCore::Player::Cities * pkPlayerCities, bool bUpdateChildObjects, bool bSyncCheck) {
     for (int i2 = 0; i2 < m_kCities.GetLastIndex(); ++i2) {

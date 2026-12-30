@@ -36,7 +36,7 @@ RockBand::RockBand(GameCore::Cache::Unit::Instance * pkParent)
 
 // Linux XP2 RVA 0x2807fc0
 void RockBand::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEntry, bool) {
-    std::memcpy(&m_Variants, &kEntry.m_kVariants, 10);
+    m_Variants = kEntry.m_kVariants;
 }
 
 // Linux XP2 RVA 0x2808000
