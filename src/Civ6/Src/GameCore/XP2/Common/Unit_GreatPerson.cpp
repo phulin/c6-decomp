@@ -203,7 +203,8 @@ GameCore::Definition::GreatPersonClassReference GreatPerson::GetClassDefinition(
 // Linux XP2 RVA 0x2c196b0
 bool GreatPerson::HasPassiveEffect() const {
     if (!GameCore::Context::Globals::GetGame()) return false;
-    return GameCore::Game::GreatPeople::Get().HasPassiveEffect(GetIndividual());
+    auto& people = GameCore::Game::GreatPeople::Get();
+    return people.HasPassiveEffect(GetIndividual());
 }
 
 // Linux XP2 RVA 0x2c197e0
@@ -827,13 +828,19 @@ namespace GameCore::Unit {
 // Linux XP2 RVA 0x2c196f0
 void GreatPerson::GetPassiveNameText(String::Basic& sText) const {
     sText = "";
-    if (Context::Globals::GetGame()) Game::GreatPeople::Get().GetPassiveNameText(GetIndividual(), sText);
+    if (Context::Globals::GetGame()) {
+        auto& people = Game::GreatPeople::Get();
+        people.GetPassiveNameText(GetIndividual(), sText);
+    }
 }
 
 // Linux XP2 RVA 0x2c19740
 void GreatPerson::GetPassiveEffectText(String::Basic& sText) const {
     sText = "";
-    if (Context::Globals::GetGame()) Game::GreatPeople::Get().GetPassiveEffectText(GetIndividual(), sText);
+    if (Context::Globals::GetGame()) {
+        auto& people = Game::GreatPeople::Get();
+        people.GetPassiveEffectText(GetIndividual(), sText);
+    }
 }
 
 // Linux XP2 RVA 0x2c19610

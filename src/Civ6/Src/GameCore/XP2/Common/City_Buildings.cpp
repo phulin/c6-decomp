@@ -1875,17 +1875,16 @@ int Buildings::GetExtraGreatWorkSlots(GameCore::BuildingTypes eBuilding, GameCor
 // Linux XP2 RVA 0x28686b0
 void Buildings::SetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String NameLocString) {
     if (eBuilding == BuildingTypes::NO_BUILDING) return;
-    auto& names = m_aBuildingNameOverrides;
-    for (auto it = names.rbegin(); it != names.rend(); it++) {
+    for (auto it = m_aBuildingNameOverrides.rbegin(); it != m_aBuildingNameOverrides.rend(); it++) {
         if ((*it).m_eBuilding != eBuilding) continue;
-        if (NameLocString.IsEmpty()) names.erase(it);
+        if (NameLocString.IsEmpty()) m_aBuildingNameOverrides.erase(it);
         else (*it).m_sNameLocString = NameLocString;
         return;
     }
     BuildingName row;
     row.m_eBuilding = eBuilding;
     row.m_sNameLocString = NameLocString;
-    names.push_back(row);
+    m_aBuildingNameOverrides.push_back(row);
 }
 
 } // namespace GameCore::City

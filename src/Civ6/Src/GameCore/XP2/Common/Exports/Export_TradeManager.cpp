@@ -138,12 +138,14 @@ GameCore::FixedPoint TradeManager::CalculateOriginYieldFromPotentialRoute(GameCo
 
 // Linux XP2 RVA 0x2c93520
 GameCore::FixedPoint TradeManager::CalculateYieldFromIncomingRoutes(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::YieldTypes yieldType) const {
-    return m_pkTradeManager->CalculateYieldFromIncomingRoutes(GameCore::Player::CityID(originCityPlayer, originCityID), yieldType);
+    GameCore::Player::CityID cityID(originCityPlayer, originCityID);
+    return m_pkTradeManager->CalculateYieldFromIncomingRoutes(cityID, yieldType);
 }
 
 // Linux XP2 RVA 0x2c934c0
 GameCore::FixedPoint TradeManager::CalculateYieldFromOutgoingRoutes(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::YieldTypes yieldType) const {
-    return m_pkTradeManager->CalculateYieldFromOutgoingRoutes(GameCore::Player::CityID(originCityPlayer, originCityID), yieldType);
+    GameCore::Player::CityID cityID(originCityPlayer, originCityID);
+    return m_pkTradeManager->CalculateYieldFromOutgoingRoutes(cityID, yieldType);
 }
 
 // Linux XP2 RVA 0x2c92f20
