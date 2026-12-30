@@ -254,6 +254,22 @@ Check default values and constructor, copy and destructor effects on both paths.
 
 ## Find the decision that fixed the register
 
+For a proposed pointer, counter or saved temporary, check which locals
+the Linux debug information actually describes. Use the Linux address
+of the enclosing function. A missing entry can also mean the compiler
+optimized a variable away. Compare the real branch destinations on both
+platforms before tracing a register swap.
+
+~~~sh
+python3 -B tools/reconstruction/dwarf_locals.py 0x2d2f820
+python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
+  --stage schedule --stage greedy --stage physical
+~~~
+
+Repeat the second command with `--source PATH` for the proposed translation
+unit. These traces show how Clang compiled each candidate. They cannot tell
+you directly which pass made a decision in the original MSVC build.
+
 Identify the target value by its producer and last use. In the rebuilt
 [Clang traces](../../../tools/xp2/README.md), check for a different call order,
 branch or copy **before** allocation. If one is present, start there.
