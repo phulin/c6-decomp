@@ -431,12 +431,14 @@ bool Build::MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::P
 // Linux XP2 RVA 0x2822570
 bool Build::MakeRequest(GameCore::ProjectTypes eProjectType, Request * pkRequest) {
     const auto *pkHandler = static_cast<const Build *>(Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u)));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    EditParameters(*pkRequest)->SetProjectType(eProjectType);
-    pkRequest->eDirective = 3;
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        EditParameters(*pkRequest)->SetProjectType(eProjectType);
+        pkRequest->eDirective = 3;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2822620

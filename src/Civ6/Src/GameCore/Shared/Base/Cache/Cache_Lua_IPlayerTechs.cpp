@@ -90,13 +90,15 @@ int32 IPlayerTechs::lGetTurnsToResearch(lua_State * L) {
 
 // Linux XP2 RVA 0x27a88b0
 int32 IPlayerTechs::lGetResearchQueue(lua_State * L) {
-    auto& researchQueue = GetInstance(L, 1, true)->GetResearchQueue();
-    lua_createtable(L, researchQueue.size(), 0);
+    auto* instance = GetInstance(L, 1, true);
+    auto& researchQueue = instance->GetResearchQueue();
+    const auto queueSize = researchQueue.size();
+    lua_createtable(L, queueSize, 0);
     auto* begin2 = researchQueue.begin();
     auto* end2 = researchQueue.end();
     int i2 = 1;
     GameCore::TechTypes * it2 = const_cast<GameCore::TechTypes *>(begin2);
-    while (end2 != it2) {
+    while (it2 != end2) {
         lua_pushinteger(L, static_cast<int>(*it2));
         lua_rawseti(L, -2, i2);
         ++i2;

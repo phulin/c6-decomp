@@ -232,11 +232,13 @@ GameCore::UnitOperationTypes SacrificeUnit::GetOperationType() {
 // Linux XP2 RVA 0x2dabf50
 bool SacrificeUnit::MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Unit::Operations::Request * pkRequest) {
     const auto * pkHandler = static_cast<const SacrificeUnit *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = GetOperationType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = GetOperationType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dab730

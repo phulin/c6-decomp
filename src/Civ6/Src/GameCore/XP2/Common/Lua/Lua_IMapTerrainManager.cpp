@@ -90,8 +90,11 @@ int32 IMapTerrainManager::lIsProtected(lua_State* L) {
 // Linux XP2 RVA 0x2cce8d0
 int32 IMapTerrainManager::lGetCoastalLowlandType(lua_State* L) {
     int plot;
-    lua_pushinteger(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)
-        ? int(GetSharedData(L).GetCoastalLowlandType(plot)) : -1);
+    int type = -1;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        type = int(GetSharedData(L).GetCoastalLowlandType(plot));
+    }
+    lua_pushinteger(L, type);
     return 1;
 }
 
