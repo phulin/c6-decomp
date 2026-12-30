@@ -207,7 +207,8 @@ Trade::Trade() {
 
 // Linux XP2 RVA 0x28c8830
 void Trade::ChangeNumForeignRoutesPassingThrough(int delta) {
-    m_iNumForeignRoutesPassingThrough = std::max(0, static_cast<int>(static_cast<unsigned>(m_iNumForeignRoutesPassingThrough) + delta));
+    m_iNumForeignRoutesPassingThrough += delta;
+    if (m_iNumForeignRoutesPassingThrough < 0) m_iNumForeignRoutesPassingThrough = 0;
 }
 
 // Linux XP2 RVA 0x28c77e0

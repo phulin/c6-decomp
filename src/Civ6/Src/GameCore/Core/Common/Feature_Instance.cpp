@@ -40,11 +40,10 @@ GameCore::DirectionTypes Feature::Instance::GetDirection() const {
 
 // Linux XP2 RVA 0x293b3e0
 void Feature::Instance::SetDirection(GameCore::DirectionTypes eDirection) {
-    auto& properties = EditProperties();
-    if (eDirection == GameCore::DirectionTypes::NO_DIRECTION) {
-        properties.RemoveVariant(0x4344acefu);
+    if (eDirection != GameCore::DirectionTypes::NO_DIRECTION) {
+        EditProperties().SetVariant(0x4344acefu, static_cast<int>(eDirection));
     } else {
-        properties.SetVariant(0x4344acefu, static_cast<int>(eDirection));
+        EditProperties().RemoveVariant(0x4344acefu);
     }
 }
 

@@ -185,8 +185,8 @@ void Eras::SetStartingEra(GameCore::EraTypes eEra) {
 
 // Linux XP2 RVA 0x2aeea00
 bool Eras::HasDarkAge() const {
-    if (!Context::Globals::GetGame()) return false;
-    if ((m_pkPlayer != nullptr)) return Game::Eras::Get().HasDarkAge(m_pkPlayer->GetID());
+    if (Context::Globals::GetGame() && m_pkPlayer != nullptr)
+        return Game::Eras::Get().HasDarkAge(m_pkPlayer->GetID());
     return false;
 }
 
@@ -246,9 +246,9 @@ void Eras::Reset() {
 
 // Linux XP2 RVA 0x2aee980
 bool Eras::HasGoldenAge() const {
-    if (!Context::Globals::GetGame()) return false;
-    if (!(m_pkPlayer != nullptr)) return false;
-    return Game::Eras::Get().HasGoldenAge(m_pkPlayer->GetID());
+    if (Context::Globals::GetGame() && m_pkPlayer != nullptr)
+        return Game::Eras::Get().HasGoldenAge(m_pkPlayer->GetID());
+    return false;
 }
 
 } // namespace GameCore::Player

@@ -95,7 +95,8 @@ Instance* ClaimGreatPerson::Create(Notifications::Types eType, PlayerTypes ePlay
 bool ClaimGreatPerson::IsExpired() const {
     const auto& player = GetPlayer();
     if (player.IsHuman()) {
-        if (Game::GreatPeople::Get().GetNumActiveClaims(player.GetID()) > 0) {
+        const auto& greatPeople = Game::GreatPeople::Get();
+        if (greatPeople.GetNumActiveClaims(player.GetID()) > 0) {
             return false;
         }
     }

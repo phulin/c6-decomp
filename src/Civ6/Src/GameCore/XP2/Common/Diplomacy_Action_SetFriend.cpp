@@ -82,9 +82,9 @@ void SetFriend::Process() {
         }
 
         GameCore::Diplomacy::Deal::ProposalAction result =
-            m_bStopAsking
-                ? GameCore::Diplomacy::Deal::ProposalAction::REJECTED_PERMANENT
-                : GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
+            GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
+        if (m_bStopAsking)
+            result = GameCore::Diplomacy::Deal::ProposalAction::REJECTED_PERMANENT;
         if (!to.IsHuman())
             result = to.GetDiplomaticAI().ProcessAction(*this, from.GetID());
         if (result == GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED) {

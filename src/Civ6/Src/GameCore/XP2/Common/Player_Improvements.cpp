@@ -388,7 +388,7 @@ bool Improvements::IsOccupiedByEnemy(int iPlotID) const {
 GameCore::PlayerTypes Improvements::GetOccupyingPlayer(int iPlotID) const {
     GameCore::PlayerTypes ePlayer = GameCore::PlayerTypes::NO_PLAYER;
     const auto& plots = m_aiImprovements.get();
-    for (size_t i = 0; i < plots.size(); ++i) {
+    for (uint i = 0; i < plots.size(); ++i) {
         if (plots[i] != iPlotID) continue;
 
         const auto* map = GameCore::Context::Globals::GetMap();
