@@ -45,7 +45,7 @@ void InitializeUtilities() {
         const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>& kClassDefs =
             pTerrainDef->GetTerrainClasses();
         const uint uiClassDefCount = kClassDefs.GetCount();
-        if (uiClassDefCount == true) {
+        if (uiClassDefCount != 0) {
             const GameCore::Definition::TerrainClass* const pClassDef = kClassDefs.At(0);
             ms_aTerrainTypeToTerrainClassType[uiIndex] = GameCore::Types::GetIndex(
                 static_cast<GameCore::TerrainClassTypes>(pClassDef->GetTypeHash()));

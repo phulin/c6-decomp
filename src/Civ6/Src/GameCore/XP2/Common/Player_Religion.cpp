@@ -836,7 +836,7 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
 
     GameCore::FixedPoint xNewBalance = m_xFaithBalance.get().AddClamped(xFaithIncome, nullptr);
     const uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
-    for (uint i = 0; numUnitTypes > i; ++i) {
+    for (uint i = 0; i < numUnitTypes; ++i) {
         GameCore::UnitTypes eUnit = static_cast<GameCore::UnitTypes>(i);
         if (GameCore::Definitions::GetUnitDefinitions().At(i)->GetReligiousStrength() <= 0 &&
             !GameCore::Definitions::GetUnitDefinitions().At(i)->IsEnabledByReligion()) continue;
@@ -867,7 +867,7 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
     }
 
     const uint numBuildingTypes = GameCore::Definitions::GetBuildingDefinitions().GetCount();
-    for (uint i = 0; numBuildingTypes > i; ++i) {
+    for (uint i = 0; i < numBuildingTypes; ++i) {
         GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(i);
         if (!GameCore::Definitions::GetBuildingDefinitions().At(i)->IsEnabledByReligion()) continue;
         bool bFoundIt = false;

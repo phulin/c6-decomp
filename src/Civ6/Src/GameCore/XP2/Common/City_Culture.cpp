@@ -370,10 +370,8 @@ void Culture::OnPlayerGaveInfluenceToken(PlayerTypes, int iTokensReceived) {
             static_cast<std::uint32_t>(kPlayer.GetLevel()));
         if (pCivLevelInfo != nullptr && pCivLevelInfo->IsCanAnnexTilesWithReceivedInfluence()) {
             int iHighestInfluenceTokens = kPlayer.GetInfluence().GetMostTokensReceived();
-            int iPlotsAcquiredSoFar = m_iPlotsAcquired - GetNumStartingPlots();
-            // Keep the XP2 intermediate subtraction from being reassociated.
-            ;
-            iHighestInfluenceTokens -= iPlotsAcquiredSoFar;
+            const int iPlotsAcquiredSoFar = m_iPlotsAcquired - GetNumStartingPlots();
+            iHighestInfluenceTokens = iHighestInfluenceTokens - iPlotsAcquiredSoFar;
             if (iHighestInfluenceTokens > 0) AcquirePlots(iHighestInfluenceTokens, false);
         }
     }
@@ -699,10 +697,9 @@ int Culture::GetTourismFromImprovementOnPlot(TourismSourceTypes eTourism, const 
     const auto kID = pPlot->GetCityAttributes().GetOwningCity();
     const City::Instance* city = CManager::GetCity(kID);
     if (city != nullptr) {
-    auto&& r_ = city->GetCulture();
-        const int iModifier = r_.GetImprovementTourismModifier();
+        const int iModifier = city->GetCulture().GetImprovementTourismModifier();
         if (iModifier > 0)
-            iReturnValue = iReturnValue * (100 + r_.GetImprovementTourismModifier()) / 100;
+            iReturnValue = iReturnValue * (100 + city->GetCulture().GetImprovementTourismModifier()) / 100;
     }
     return iReturnValue;
 }

@@ -243,7 +243,12 @@ const char * Instance::GetCurrentTurnPhaseSound() const {
 void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEntry) {
     auto& playerManager = EditPlayerManager();
     const auto localPlayer = GetLocalPlayer();
-    if (playerManager.IsValid(localPlayer)) playerManager.EditPlayer(localPlayer).EditUnits().Update(kEntry, true);
+    if (playerManager.IsValid(localPlayer)) {
+        auto& player = playerManager.EditPlayer(localPlayer);
+        auto& units = player.EditUnits();
+        const bool updateChildObjects = true;
+        units.Update(kEntry, updateChildObjects);
+    }
 }
 
 // Linux XP2 RVA 0x2763820

@@ -406,8 +406,7 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bO
 // Linux XP2 RVA 0x27f8670
 void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) {
     auto& cityAttributes = pkPlot->GetCityAttributes();
-    pkData->m_idWorkingCity = cityAttributes.m_kValues.m_idWorkingCity;
-    pkData->m_uiPlotYieldEffect = cityAttributes.m_kValues.m_uiPlotYieldEffect;
+    *pkData = cityAttributes.m_kValues;
 }
 
 // Linux XP2 RVA 0x27f8470

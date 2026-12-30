@@ -47,8 +47,8 @@ void Techs::Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & even
     m_kValues.m_abHasTech = values.m_abHasTech;
     m_kValues.m_abTechRevealed = values.m_abTechRevealed;
     m_kValues.m_axResearchProgress = values.m_axResearchProgress;
-    m_TurnsLeftForTech = event.m_TurnsLeftForTech;
     m_kValues.m_ScienceYield = values.m_ScienceYield;
+    m_TurnsLeftForTech = event.m_TurnsLeftForTech;
 }
 
 // Linux XP2 RVA 0x27ecb40
