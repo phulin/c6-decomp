@@ -25,7 +25,7 @@ void CRC::InitTable(unsigned int polynomial) {
 // Linux Civ6 VA 0x39508ee
 unsigned int CRC::CalcString(const char* text, unsigned int seed) const {
     while (*text)
-        seed = (seed >> 8) ^ m_table[(seed ^ static_cast<unsigned char>(*text++)) & 255];
+        seed = (seed >> 8) ^ m_table[(seed ^ *text++) & 255];
     return seed;
 }
 

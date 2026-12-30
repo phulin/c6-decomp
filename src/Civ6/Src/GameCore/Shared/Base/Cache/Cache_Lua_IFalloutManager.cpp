@@ -47,29 +47,25 @@ int32 IGameFalloutManager::lGetFalloutPreventsWork(lua_State * L) {
 
 // Linux XP2 RVA 0x2786800
 int32 IGameFalloutManager::lGetFalloutTurnsRemaining(lua_State * L) {
-    int result;
     auto* instance = GetInstance(L, 1, true);
     int intValue;
-    if (GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr)) {
-        result = (intValue >= 0 ? instance->GetFalloutTurnsRemaining(intValue) : -1);
-    } else {
-        result = -1;
+    if (!GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr) || intValue < 0) {
+        lua_pushinteger(L, -1);
+        return 1;
     }
-    lua_pushinteger(L, result);
+    lua_pushinteger(L, instance->GetFalloutTurnsRemaining(intValue));
     return 1;
 }
 
 // Linux XP2 RVA 0x2786870
 int32 IGameFalloutManager::lHasFallout(lua_State * L) {
-    int result;
     auto* instance = GetInstance(L, 1, true);
     int intValue;
-    if (GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr)) {
-        result = intValue >= 0 && instance->HasFallout(intValue);
-    } else {
-        result = 0;
+    if (!GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr) || intValue < 0) {
+        lua_pushboolean(L, false);
+        return 1;
     }
-    lua_pushboolean(L, result);
+    lua_pushboolean(L, instance->HasFallout(intValue));
     return 1;
 }
 

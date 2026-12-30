@@ -4358,26 +4358,34 @@ int BuildQueue::GetPercentComplete(GameCore::HashID eProductionHash) const {
 
 // Linux XP2 RVA 0x2855b80
 int BuildQueue::GetProgress(GameCore::HashID eProductionHash) const {
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    if (const auto* def = buildings.Find(eProductionHash))
         return GetProgress(BuildingTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
+    const auto& units = Definitions::GetUnitDefinitions();
+    if (const auto* def = units.Find(eProductionHash))
         return GetProgress(UnitTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    if (const auto* def = districts.Find(eProductionHash))
         return GetProgress(DistrictTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
+    const auto& projects = Definitions::GetProjectDefinitions();
+    if (const auto* def = projects.Find(eProductionHash))
         return GetProgress(ProjectTypes(def->GetCollectionIndex()));
     return 0;
 }
 
 // Linux XP2 RVA 0x285dd60
 bool BuildQueue::HasProductionProgress(GameCore::HashID eProductionHash) const {
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    if (const auto* def = buildings.Find(eProductionHash))
         return HasProductionProgress(BuildingTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
+    const auto& units = Definitions::GetUnitDefinitions();
+    if (const auto* def = units.Find(eProductionHash))
         return HasProductionProgress(UnitTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    if (const auto* def = districts.Find(eProductionHash))
         return HasProductionProgress(DistrictTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
+    const auto& projects = Definitions::GetProjectDefinitions();
+    if (const auto* def = projects.Find(eProductionHash))
         return HasProductionProgress(ProjectTypes(def->GetCollectionIndex()));
     return false;
 }

@@ -62,7 +62,8 @@ bool PlotDistrictTypeMatches::PlotRequirement_OnInitialize(
 
     if (m_eDistrictType == static_cast<GameCore::DistrictTypes>(-1)) return false;
 
-    m_DistrictBuiltEventHandle = parameters.GameEffects.GetSignals().OnDistrictConstructed.Subscribe(
+auto& signals = parameters.GameEffects.GetSignals();
+    m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
         // Linux XP2 RVA 0x2417f10
         [this](GameCore::District::Instance* const& district, bool) {
             OnDistrictUpdated(district);
@@ -71,10 +72,10 @@ bool PlotDistrictTypeMatches::PlotRequirement_OnInitialize(
     const auto changed = [this](GameCore::District::Instance* const& district) {
         OnDistrictUpdated(district);
     };
-    m_DistrictDestroyedEventHandle = parameters.GameEffects.GetSignals().OnDistrictDestroyed.Subscribe(changed);
+    m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);
     if (m_bMustBeFunctioning) {
-        m_DistrictPillagedEventHandle = parameters.GameEffects.GetSignals().OnDistrictPillaged.Subscribe(changed);
-        m_DistrictRepairedEventHandle = parameters.GameEffects.GetSignals().OnDistrictRepaired.Subscribe(changed);
+        m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
+        m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
     }
     return true;
 }

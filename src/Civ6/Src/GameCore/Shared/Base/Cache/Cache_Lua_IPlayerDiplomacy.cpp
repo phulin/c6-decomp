@@ -320,9 +320,13 @@ int32 IPlayerDiplomacy::lIsDiplomaticActionValid(lua_State* L) {
     const int args = lua_gettop(L);
     const auto action = static_cast<GameCore::AI::DiplomaticActions>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 3));
-    const bool details = args >= 4 && lua_isboolean(L, 4) && lua_toboolean(L, 4);
+    bool details = false;
+    if (args >= 4) {
+        if (lua_isboolean(L, 4)) details = lua_toboolean(L, 4) != 0;
+    }
     ::Data::TypedVariantMap results(&GameCore::Diplomacy::Action::Instance::GetVariantManager());
-    lua_pushboolean(L, diplomacy->IsDiplomaticActionValid(action, player, details ? &results : nullptr));
+    const bool valid = diplomacy->IsDiplomaticActionValid(action, player, details ? &results : nullptr);
+    lua_pushboolean(L, valid);
     if (details) GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, true);
     return details ? 2 : 1;
 }
