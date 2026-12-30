@@ -92,8 +92,13 @@ Try the observed set together before abandoning the idea.
 3. Which operand is on the left of the comparison? If the iterators are
    already available and equality is symmetric, try swapping the operands.
    This preserved Windows and recovered Linux in `City_Buildings`
-   (`70cd098999`). In a separate diplomacy loop Clang erased the operand
-   swap before scheduling. There, the call order was the useful clue.
+   (`70cd098999`).
+
+These decisions can interact. In a diplomacy loop, calling `begin()` first
+and writing `it != end` matched Linux but moved Windows further away.
+Keeping that call order and writing `end != it` brought Windows closer
+to its starting point and left two Linux bytes different. Check the
+comparison again after changing how the iterators are initialized.
 
 ## Follow the first use of the pointer
 
