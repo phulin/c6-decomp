@@ -35,6 +35,8 @@ int strcpy_s(char* dest, std::size_t size, const char* source) { return ::strcpy
 
 char* strcpy(char* dest, const char* source) { return std::strcpy(dest, source); }
 
+int _stricmp(const char* a, const char* b) { return ::_stricmp(a, b); }
+
 int stricmp(const char* a, const char* b) { return ::_stricmp(a, b); }
 
 int strnicmp(const char* a, const char* b, std::size_t n) { return ::_strnicmp(a, b, n); }
