@@ -66,11 +66,18 @@ bool PlotPropertyMatches::OnInitialize(const GameEffects::RequirementParameters&
 // Linux XP2 RVA 0x238efe0
 RequirementState PlotPropertyMatches::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
-    if (!view) return RequirementState::NeverMet;
-    const auto* plot = view->GetPlot();
-    if (!plot) return RequirementState::NotMet;
-    const auto* value = plot->GetDynamicProperties().FindVariant(m_propertyKey);
-    return value && static_cast<int>(*value) >= m_propertyMinimum ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        const auto* plot = view->GetPlot();
+        if (plot) {
+            const auto* value = plot->GetDynamicProperties().FindVariant(m_propertyKey);
+            if (value) {
+                return static_cast<int>(*value) < m_propertyMinimum
+                    ? RequirementState::NotMet : RequirementState::Met;
+            }
+        }
+        return RequirementState::NotMet;
+    }
+    return RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x238f050

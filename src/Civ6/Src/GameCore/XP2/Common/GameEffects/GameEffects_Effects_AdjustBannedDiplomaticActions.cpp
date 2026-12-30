@@ -97,19 +97,15 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23cdef0
 bool AdjustBannedDiplomaticActions::Apply(GameEffects::PlayerReference object) {
-    const bool banned = m_Banned;
-    auto& diplomacy = object->EditDiplomacy();
-    if (banned) diplomacy.ChangeBannedDiploActions(m_DiploAction, 1);
-    else diplomacy.ChangeBannedDiploActions(m_DiploAction, -1);
+    if (m_Banned == true) object->EditDiplomacy().ChangeBannedDiploActions(m_DiploAction, 1);
+    else object->EditDiplomacy().ChangeBannedDiploActions(m_DiploAction, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdf30
 bool AdjustBannedDiplomaticActions::Remove(GameEffects::PlayerReference object) {
-    const bool banned = m_Banned;
-    auto& diplomacy = object->EditDiplomacy();
-    if (banned) diplomacy.ChangeBannedDiploActions(m_DiploAction, -1);
-    else diplomacy.ChangeBannedDiploActions(m_DiploAction, 1);
+    if (m_Banned == true) object->EditDiplomacy().ChangeBannedDiploActions(m_DiploAction, -1);
+    else object->EditDiplomacy().ChangeBannedDiploActions(m_DiploAction, 1);
     return true;
 }
 

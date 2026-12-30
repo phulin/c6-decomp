@@ -1370,7 +1370,12 @@ inline void Diplomacy::SetWarmongerScalingMultiplier(GameCore::FixedPoint xNewVa
 inline bool GameCore::Player::Diplomacy::CanEnforceBorders() const { return m_bCanEnforceBorders.get(); }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeBannedDiploActions(AI::DiplomaticActions eAction, int iChange) {
+#if defined(_WIN32)
+    if (unsigned(eAction) < m_aiBannedDiploActions.get().size())
+        m_aiBannedDiploActions.edit()[unsigned(eAction)] += iChange;
+#else
     m_aiBannedDiploActions.edit()[unsigned(eAction)] += iChange;
+#endif
 }
 }
 namespace GameCore::Player {

@@ -100,7 +100,7 @@ RequirementState PlayerDistrictThreshold::Test() {
     const auto* playerOpponent = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
 
     int iOpponentDistricts = playerOpponent->GetStats().GetNumDistrictsCompleted(true, true);
-    int iTotalPossible = std::max(1, playerOpponent->GetStats().GetNumDistrictsPossible());
+    int iTotalPossible = std::max(playerOpponent->GetStats().GetNumDistrictsPossible(), 1);
 
     if (iTotalPossible >= m_iMinNumberDistricts) {
         if (m_bAboveThreshold) {
