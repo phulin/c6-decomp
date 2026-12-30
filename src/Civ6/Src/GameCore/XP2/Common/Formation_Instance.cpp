@@ -600,7 +600,11 @@ bool Instance::IncludesUnitOfDomain(GameCore::DomainTypes eDomain) const {
 bool Instance::IncludesUnitOfClass(GameCore::FormationClassTypes eFormation) const {
     for (const auto it : m_kUnitIDList.get()) {
         auto * pCurrentUnit = m_pPlayer->GetUnits().Find(it);
+#if defined(_WIN32)
+        if (pCurrentUnit && pCurrentUnit->GetFormationClass() == eFormation) return true;
+#else
         if (pCurrentUnit->GetFormationClass() == eFormation) return true;
+#endif
     }
     return false;
 }

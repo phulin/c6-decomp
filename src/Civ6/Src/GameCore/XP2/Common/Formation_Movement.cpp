@@ -1047,7 +1047,7 @@ bool Movement::IsSlowedByZOC(const Formation::Instance * formation,
 bool Movement::IsInZOC(const Formation::Instance * formation) {
     auto * map = Context::Globals::GetMap();
     const auto * plot = map->GetPlot(formation->GetLocation());
-    if (plot) return IsSlowedByZOC(formation, nullptr, plot, nullptr);
+    if (plot) return IsSlowedByZOC(formation, plot, plot, nullptr);
     return false;
 }
 
