@@ -194,6 +194,27 @@ redundant check while Clang retained it (`11b6cdc219`). Preserve every
 necessary guard and the order of observable effects. Never introduce a
 dereference of a possibly null pointer to influence optimization.
 
+## Preserve a target null test on a reference address
+
+A C++ reference cannot be null, but a Windows target can still contain a
+null test on the pointer returned through an out-of-line reference-returning
+call. If the corresponding Clang target omits that test, try storing the
+address of the returned reference in a local pointer and testing that pointer:
+
+```cpp
+auto* player = &Globals::GetPlayer(id);
+if (player && player->GetDiplomacy().IsAtWarWithAnyMajorCiv()) { /* ... */ }
+```
+
+This preserves the reference API and does not make dereferencing a null
+reference valid. In `CityOwnerAllyIsAtWar::Test`, MSVC retained the target's
+check and matched the Windows body; Clang folded the redundant local-pointer
+test and kept the Linux body exact. Apply this only when the paired original
+targets show the Windows address check and the Clang omission, and the call
+really returns a reference. Compare both original bodies and all affected
+callers before the edit, then verify both candidate objects and check for
+losses to other exact functions afterward.
+
 ## Construct the result on the path that returns it
 
 Look for stores to the caller's result buffer before the handler test. If the
