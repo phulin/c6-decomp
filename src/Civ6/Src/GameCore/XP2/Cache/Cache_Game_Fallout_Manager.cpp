@@ -152,7 +152,7 @@ void Manager::UpdateReactor(const GameCore::Cache::Game::Fallout::EventStream::R
 
 // Linux XP2 RVA 0x2752560
 const GameCore::Cache::Game::Fallout::NuclearReactors * Manager::GetReactorByIndex(int iIndex) const {
-    if (m_kValues.m_aNuclearReactors.size() > iIndex) return &m_kValues.m_aNuclearReactors[iIndex];
+    if (iIndex < m_kValues.m_aNuclearReactors.size()) return &m_kValues.m_aNuclearReactors[iIndex];
     return nullptr;
 }
 

@@ -324,7 +324,7 @@ GameCore::Map::UnitContainer & UnitContainer::operator=(const GameCore::Map::Uni
 // Linux XP2 RVA 0x2a4e480
 void UnitContainer::Initialize(uint width, uint height) {
     if (m_aLayers.size() > 0 && m_aLayers[0].m_pkGrid) {
-        if (m_aLayers[0].m_pkGrid->GetAllocationCount() ||
+        if (m_aLayers[0].m_pkGrid->GetAllocationCount() > 0 ||
             m_aLayers[0].m_pkGrid->GetWidth() != width ||
             m_aLayers[0].m_pkGrid->GetHeight() != height)
             DestroyLayers();

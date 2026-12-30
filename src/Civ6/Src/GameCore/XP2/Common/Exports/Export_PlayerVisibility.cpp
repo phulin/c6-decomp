@@ -132,7 +132,7 @@ bool PlayerVisibility::IsRevealed(int iX, int iY) const {
 
 // Linux XP2 RVA 0x2c91780
 void PlayerVisibility::FillLayerCache(uint uiLayerIndex, GameCore::Interfaces::IPlayerVisibility1::LayerEntryType * pkBuffer, uint uiBufferElementSize) const {
-    if (m_pkPlayerVisibility->GetGroupLayerArray(static_cast<GameCore::Map::Player::Visibility::VisibilityGroup>(1)).size() > uiLayerIndex) GameCore::Cache::Map::Player::Visibility::Instance::FillLayerCache(m_pkPlayerVisibility, static_cast<GameCore::Map::Player::Visibility::VisibilityGroup>(1), uiLayerIndex, pkBuffer, uiBufferElementSize);
+    if (uiLayerIndex < m_pkPlayerVisibility->GetGroupLayerArray(static_cast<GameCore::Map::Player::Visibility::VisibilityGroup>(1)).size()) GameCore::Cache::Map::Player::Visibility::Instance::FillLayerCache(m_pkPlayerVisibility, static_cast<GameCore::Map::Player::Visibility::VisibilityGroup>(1), uiLayerIndex, pkBuffer, uiBufferElementSize);
 }
 
 } // namespace GameCore::Exports

@@ -318,7 +318,7 @@ int32 IPlayerManager::lGetProperty(lua_State* L) {
         const auto player = IPlayer::GetPlayerID(L, 1);
         const auto key = Utility::GetNumberOrHash(L, 2);
         const Player::PropertyValue* value;
-        if (top != 2) {
+        if (top >= 3) {
             const auto key2 = Utility::GetNumberOrHash(L, 3);
             value = manager.FindProperty(player, key, key2);
         } else {

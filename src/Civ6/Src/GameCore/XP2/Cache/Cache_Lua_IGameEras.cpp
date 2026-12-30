@@ -96,7 +96,7 @@ int32 IGameEras::lGetPlayerActiveCommemorations(lua_State * L) {
     const auto value = lua_tointeger(L, 2);
     eastl::vector<GameCore::CommemorationTypes, eastl::allocator> vector;
     instance->GetPlayerActiveCommemorations(static_cast<GameCore::PlayerTypes>(value), vector);
-    const auto size2 = vector.size();
+    const int size2 = static_cast<int>(vector.size());
     lua_createtable(L, size2, 0);
     if (size2 > 0) {
         int i2 = 1;
@@ -116,7 +116,7 @@ int32 IGameEras::lGetPlayerCommemorateChoices(lua_State * L) {
     const auto value = lua_tointeger(L, 2);
     eastl::vector<GameCore::CommemorationTypes, eastl::allocator> vector;
     instance->GetPlayerCommemorateChoices(static_cast<GameCore::PlayerTypes>(value), vector);
-    const auto size2 = vector.size();
+    const int size2 = static_cast<int>(vector.size());
     lua_createtable(L, size2, 0);
     if (size2 > 0) {
         int i2 = 1;
@@ -136,7 +136,7 @@ int32 IGameEras::lGetPlayerComplimentChoices(lua_State * L) {
     const auto value = lua_tointeger(L, 2);
     eastl::vector<int, eastl::allocator> vector;
     instance->GetPlayerComplimentChoices(static_cast<GameCore::PlayerTypes>(value), vector);
-    const auto size2 = vector.size();
+    const int size2 = static_cast<int>(vector.size());
     lua_createtable(L, size2, 0);
     if (size2 > 0) {
         int i2 = 1;

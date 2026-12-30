@@ -333,7 +333,7 @@ void Manager::PublishAdjacentMapPlotImprovementYieldCacheUpdate(uint hEvent, con
                 }
             }
             ++i2;
-        } while (i2 != 6);
+        } while (i2 < 6);
     }
 }
 

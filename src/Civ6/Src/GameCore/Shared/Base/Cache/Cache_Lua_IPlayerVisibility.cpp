@@ -42,7 +42,7 @@ int IPlayerVisibility::pRegister(lua_State * L) {
             Push(L, &GameCore::Cache::Lua::IPlayer::GetPlayerReference(static_cast<GameCore::PlayerTypes>(i2)));
             lua_rawseti(L, -2, i2);
             ++i2;
-        } while (i2 != 64);
+        } while (i2 < 64);
     }
     return 0;
 }
