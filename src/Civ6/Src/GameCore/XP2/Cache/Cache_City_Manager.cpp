@@ -238,12 +238,11 @@ const Map::Plot::CityAttributes& Manager::GetAttributes(int plotIndex) {
 
 // Linux XP2 RVA 0x271c410
 int Manager::GetCityIndexFromPlot(const GameCore::Player::ComponentID& kCityID, const PlotCoord& kPlot) {
-    if (const auto* pkCity = GetCity(kCityID)) {
-        const auto& kMap = Context::GetMap();
-        return GameCore::City::CityHexspace::GetCityIndexFromPlot(pkCity->GetLocation(), kPlot, kMap.GetGridWidth(),
-                                                                kMap.GetGridHeight(), kMap.IsWrapX(), kMap.IsWrapY());
-    }
-    return -1;
+    const auto* pkCity = GetCity(kCityID);
+    if (!pkCity) return -1;
+    const auto& kMap = Context::GetMap();
+    return GameCore::City::CityHexspace::GetCityIndexFromPlot(pkCity->GetLocation(), kPlot, kMap.GetGridWidth(),
+                                                            kMap.GetGridHeight(), kMap.IsWrapX(), kMap.IsWrapY());
 }
 
 const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(const GameCore::PlotCoord & kLocation) {
