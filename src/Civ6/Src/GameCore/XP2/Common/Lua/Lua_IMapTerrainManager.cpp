@@ -97,15 +97,17 @@ int32 IMapTerrainManager::lGetCoastalLowlandType(lua_State* L) {
 
 // Linux XP2 RVA 0x2cce920
 int32 IMapTerrainManager::lFloodCoast(lua_State* L) {
+    const auto eventType = RandomEventTypes(Utility::GetNumberOrHash(L, 2));
     const auto type = CoastalLowlandTypes(Utility::GetNumberOrHash(L, 1));
-    Map::Terrain::Manager::Edit().FloodCoast(type, RandomEventTypes(Utility::GetNumberOrHash(L, 2)));
+    Map::Terrain::Manager::Edit().FloodCoast(type, eventType);
     return 0;
 }
 
 // Linux XP2 RVA 0x2cce960
 int32 IMapTerrainManager::lSubmergeCoast(lua_State* L) {
+    const auto eventType = RandomEventTypes(Utility::GetNumberOrHash(L, 2));
     const auto type = CoastalLowlandTypes(Utility::GetNumberOrHash(L, 1));
-    Map::Terrain::Manager::Edit().SubmergeCoast(type, RandomEventTypes(Utility::GetNumberOrHash(L, 2)));
+    Map::Terrain::Manager::Edit().SubmergeCoast(type, eventType);
     return 0;
 }
 

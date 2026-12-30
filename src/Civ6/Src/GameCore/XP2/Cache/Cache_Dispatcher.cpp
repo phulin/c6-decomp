@@ -412,7 +412,7 @@ void Dispatcher::SetMaxIdleReserveBytes(unsigned int bytes) {
 // Linux XP2 RVA 0x2723f20
 unsigned int Dispatcher::GetMaxIdleReserveEntries(unsigned int entrySize) {
     const unsigned bytes = GetMaxIdleReserveBytes();
-    return entrySize && bytes ? bytes / entrySize : 0;
+    return bytes != 0 ? (entrySize != 0 ? bytes / entrySize : 0) : 0;
 }
 
 } // namespace GameCore::Cache
