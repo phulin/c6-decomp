@@ -696,15 +696,15 @@ GameCore::District::Instance * Districts::Create(GameCore::PlotCoord kLocation, 
 // Linux XP2 RVA 0x2885100
 void Districts::RemoveDistrict(GameCore::District::Instance * pkDistrict) {
     if (!pkDistrict) return;
-    if (!pkDistrict->IsComplete()) {
+    if (pkDistrict->IsComplete()) {
+        BuildingTypeArray buildings;
+        GetCity().GetBuildings().GetBuildingsAtLocation(pkDistrict->GetPlot()->GetIndex(), buildings);
+        for (auto building : buildings) EditCity().EditBuildings().RemoveBuilding(building);
         EditCity().EditBuildQueue().OnDistrictRemoved(pkDistrict);
-        return;
+        Destroy(pkDistrict);
+    } else {
+        EditCity().EditBuildQueue().OnDistrictRemoved(pkDistrict);
     }
-    BuildingTypeArray buildings;
-    GetCity().GetBuildings().GetBuildingsAtLocation(pkDistrict->GetPlot()->GetIndex(), buildings);
-    for (auto building : buildings) EditCity().EditBuildings().RemoveBuilding(building);
-    EditCity().EditBuildQueue().OnDistrictRemoved(pkDistrict);
-    Destroy(pkDistrict);
 }
 
 // Linux XP2 RVA 0x28861f0
