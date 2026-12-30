@@ -792,7 +792,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromOwnership(GameCore
         else
             xPressure += FixedPoint(Context::Globals::GetParameters()->OWNERSHIP_IDENTITY_PRESSURE_FROM_CITY_TO_DOMESTIC_CITY());
     }
-    return (xPressure < FixedPoint(0) ? FixedPoint(0) : xPressure);
+    return (xPressure > FixedPoint(0) ? xPressure : FixedPoint(0));
 }
 
 // Linux XP2 RVA 0x28770a0
