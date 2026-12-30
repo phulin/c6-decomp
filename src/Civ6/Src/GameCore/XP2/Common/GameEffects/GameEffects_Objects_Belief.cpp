@@ -70,7 +70,8 @@ std::string Belief::GetTypeName() const {
 
 // Linux XP2 RVA 0x23e8730
 std::string Belief::GetName() const {
-    const auto* definition = GameCore::Definitions::GetBeliefDefinitions().At(
+    const auto& definitions = GameCore::Definitions::GetBeliefDefinitions();
+    const auto* definition = definitions.At(
         static_cast<uint32_t>(std::get<0>(m_Belief)));
     if (definition) return definition->GetName();
     return "Unknown Belief";

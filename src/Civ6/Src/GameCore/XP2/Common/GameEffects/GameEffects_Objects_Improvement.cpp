@@ -77,7 +77,8 @@ std::string Improvement::GetTypeName() const {
 
 // Linux XP2 RVA 0x23eca00
 std::string Improvement::GetName() const {
-    const auto* definition = GameCore::Definitions::GetImprovementDefinitions().At(
+    const auto& definitions = GameCore::Definitions::GetImprovementDefinitions();
+    const auto* definition = definitions.At(
         static_cast<unsigned>(m_Improvement.eImprovement));
     if (definition) return definition->GetName();
     return "Unknown Improvement";
