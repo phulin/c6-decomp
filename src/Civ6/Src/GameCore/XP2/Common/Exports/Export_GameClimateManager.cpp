@@ -250,14 +250,8 @@ GameCore::StormID GameClimateManager::GetFirstActiveStorm() const {
 
 // Linux XP2 RVA 0x2c87690
 GameCore::StormID GameClimateManager::GetNextActiveStorm(const GameCore::StormID kID) const {
-    if (m_pkInstance) {
-        auto& stormModel = m_pkInstance->GetStormModel();
-        return stormModel.GetNextActiveStorm(kID);
-    }
-    if (m_pkCacheInstance) {
-        auto& stormModel2 = m_pkCacheInstance->GetStormModel();
-        return stormModel2.GetNextActiveStorm(kID);
-    }
+    if (m_pkInstance) return m_pkInstance->GetStormModel().GetNextActiveStorm(kID);
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetStormModel().GetNextActiveStorm(kID);
     return GameCore::StormID();
 }
 
@@ -306,24 +300,18 @@ int GameClimateManager::GetSeverityForLastSeaLevelEvent() const {
 // Linux XP2 RVA 0x2c879e0
 bool GameClimateManager::GetStormDataByID(const GameCore::StormID kStorm, GameCore::Interfaces::StormData1 * pStormData) const {
     if (m_pkInstance) {
-        auto& stormModel = m_pkInstance->GetStormModel();
-        auto* stormByID = stormModel.GetStormByID(kStorm);
-        if (stormByID) {
-            pStormData->m_eStormType = stormByID->m_eStormType;
-            pStormData->m_eCurrentDirection = stormByID->m_eCurrentDirection;
-            return true;
-        }
-        return false;
+        auto* storm = m_pkInstance->GetStormModel().GetStormByID(kStorm);
+        if (!storm) return false;
+        pStormData->m_eStormType = storm->m_eStormType;
+        pStormData->m_eCurrentDirection = storm->m_eCurrentDirection;
+        return true;
     }
     if (m_pkCacheInstance) {
-        auto& stormModel2 = m_pkCacheInstance->GetStormModel();
-        auto* stormByID2 = stormModel2.GetStormByID(kStorm);
-        if (stormByID2) {
-            pStormData->m_eStormType = stormByID2->m_eStormType;
-            pStormData->m_eCurrentDirection = stormByID2->m_eCurrentDirection;
-            return true;
-        }
-        return false;
+        auto* storm = m_pkCacheInstance->GetStormModel().GetStormByID(kStorm);
+        if (!storm) return false;
+        pStormData->m_eStormType = storm->m_eStormType;
+        pStormData->m_eCurrentDirection = storm->m_eCurrentDirection;
+        return true;
     }
     return false;
 }
