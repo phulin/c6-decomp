@@ -128,43 +128,31 @@ IStream& operator>>(IStream& stream, GameCore::Map::Area::Container& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2cec590
-Area::Container::Container(GameCore::Map::Instance * pkParent) : m_pkParent(pkParent) {}
-
-// Linux XP2 RVA 0x2cec7d0
-const GameCore::Map::Area::Instance * Area::Container::Get(int iID) const {
-    return m_kAreas.Find(iID);
-}
-
-// Linux XP2 RVA 0x2cec830
-const GameCore::Map::Area::Instance * Area::Container::First(int * pIterIdx, bool bRev) const {
-    return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
-}
-
-// Linux XP2 RVA 0x2cec870
-const GameCore::Map::Area::Instance * Area::Container::Next(int * pIterIdx, bool bRev) const {
-    return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
-}
-
-} // namespace GameCore::Map
-
 namespace GameCore::Map::Area {
 
-// Linux XP2 RVA 0x2cec7f0
-GameCore::Map::Area::Instance * Container::Add() {
-    Instance* entry = nullptr;
-    const auto id = m_kAreas.Add(&entry);
-    entry->SetID(id);
-    return entry;
+// Linux XP2 RVA 0x2cec590
+Container::Container(GameCore::Map::Instance* pkParent) : m_pkParent(pkParent) {}
+
+// Linux XP2 RVA 0x2cec5a0
+void Container::Initialize() {
 }
+
+// Linux XP2 RVA 0x2cec5b0
+Container::~Container() = default;
 
 // Linux XP2 RVA 0x2cec5c0
 int Container::GetLandCount() const {
     int count = 0;
     for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it)
         if (!(*it).IsWater()) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2cec660
+int Container::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
+    int count = 0;
+    for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it)
+        count += it->GetImprovementCount(eImprovement);
     return count;
 }
 
@@ -176,8 +164,51 @@ int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
     return count;
 }
 
+// Linux XP2 RVA 0x2cec7d0
+const Instance* Container::Get(int iID) const {
+    return m_kAreas.Find(iID);
+}
+
+// Linux XP2 RVA 0x2cec7e0
+Instance* Container::Get(int iID) {
+    return m_kAreas.Find(iID);
+}
+
+// Linux XP2 RVA 0x2cec7f0
+Instance* Container::Add() {
+    Instance* entry = nullptr;
+    const auto id = m_kAreas.Add(&entry);
+    entry->SetID(id);
+    return entry;
+}
+
+// Linux XP2 RVA 0x2cec820
+void Container::Remove(int iID) {
+    m_kAreas.Remove(iID);
+}
+
+// Linux XP2 RVA 0x2cec830
+const Instance* Container::First(int* pIterIdx, bool bRev) const {
+    return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2cec850
+Instance* Container::First(int* pIterIdx, bool bRev) {
+    return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2cec870
+const Instance* Container::Next(int* pIterIdx, bool bRev) const {
+    return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2cec890
+Instance* Container::Next(int* pIterIdx, bool bRev) {
+    return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
+}
+
 // Linux XP2 RVA 0x2cec8b0
-const GameCore::Map::Area::Instance * Container::FindBiggestArea(bool bWater) const {
+const Instance* Container::FindBiggestArea(bool bWater) const {
     const Instance* largest = nullptr;
     int size = 0;
     for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it) {
@@ -213,46 +244,4 @@ void Container::Clear() {
     m_kAreas.Clear();
 }
 
-Container::~Container() = default;
-}
-
-// Linux XP2 RVA 0x2cec5a0
-void GameCore::Map::Area::Container::Initialize() {
-}
-
-namespace GameCore::Map::Area {
-
-// Linux XP2 RVA 0x2cec660
-int Container::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
-    int count = 0;
-    for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it)
-        count += it->GetImprovementCount(eImprovement);
-    return count;
-}
-
 } // namespace GameCore::Map::Area
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2cec820
-void Area::Container::Remove(int iID) {
-    m_kAreas.Remove(iID);
-}
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
-GameCore::Map::Area::Instance * Area::Container::Get(int iID) {
-    return m_kAreas.Find(iID);
-}
-
-GameCore::Map::Area::Instance * Area::Container::First(int * pIterIdx, bool bRev) {
-    return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
-}
-
-GameCore::Map::Area::Instance * Area::Container::Next(int * pIterIdx, bool bRev) {
-    return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
-}
-
-} // namespace GameCore::Map
