@@ -927,16 +927,15 @@ GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverDistrictPro
 
     const auto* mapPlot = GameCore::Context::Globals::GetMap()->GetPlot(GetZoningPlot(eDistrict));
     const auto* zoningPlot = mapPlot;
-    if (!zoningPlot) zoningPlot = forcePlot;
-    if (!forcePlot) zoningPlot = mapPlot;
+    if (!zoningPlot && forcePlot) zoningPlot = forcePlot;
     const auto* cityPlot = GetCity().GetPlot();
-    if (!cityPlot || !zoningPlot || !zoningPlot->IsAdjacent(cityPlot))
-        return GameCore::FixedPoint(1);
-
-    const auto* map = GameCore::Context::Globals::GetMap();
-    const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), zoningPlot->GetLocation());
-    if (!cityPlot->IsRiverCrossing(direction)) return GameCore::FixedPoint(1);
-    return multiplier;
+    if (!zoningPlot || !cityPlot) return GameCore::FixedPoint(1);
+    if (zoningPlot->IsAdjacent(cityPlot) == true) {
+        const auto* map = GameCore::Context::Globals::GetMap();
+        const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), zoningPlot->GetLocation());
+        if (cityPlot->IsRiverCrossing(direction)) return multiplier;
+    }
+    return GameCore::FixedPoint(1);
 }
 
 namespace GameCore::City {
