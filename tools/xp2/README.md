@@ -53,9 +53,12 @@ with `compare --windows`. Each snapshot starts from the last full report.
 MSVC can change lambda names when the source path changes. For a single
 recompiled file, `winfocus` pairs generated names when the lambda definitions
 match uniquely. The enclosing function can change if it still references the
-same symbols in order with the same addends. The DLL data and instruction
-checks still apply. After moving the checkout or reorganizing sources, refresh
-the callback information from the new full build before comparing files.
+same symbols in order with the same addends. When a callback body changes,
+the focused comparison also locates its table using the full comparison's
+rules. It checks for competing call sequences in the other objects using the
+cached definitions. The DLL data and instruction checks still apply.
+After moving the checkout or reorganizing sources, refresh the callback
+information from the new full build before comparing files.
 
 ~~~sh
 python3 -B tools/xp2/xp2.py winevidence --build

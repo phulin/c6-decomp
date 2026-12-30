@@ -15,6 +15,29 @@ class FocusTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             winfocus.snapshot('dll', rows, {32})
 
+    def test_focus_keeps_competing_callback_calls_in_other_files(self):
+        old, new, other = ('??R<lambda_' + x*32 + '>' for x in 'abc')
+        code = b'\xe8\0\0\0\0' * 3
+        refs = tuple((i*5+1, 4, n, 0, False) for i, n in enumerate('xyz'))
+        mapping = {a:('', '', '', 15) for a in (0, 32, 64, 96)}
+        known = dict(x=32, y=64, z=96)
+        fields = {5*i:(5*i+1, 5*i+5, 'call', known[n]) for i, n in enumerate('xyz')}
+        body = code, refs
+        original = {old:{body:'a.obj'}}
+        selected = {new:{body:'a.obj'}}
+
+        def sequences():
+            candidates = winfocus.sequence_candidates(original, selected, {'a.obj'})
+            return winfocus.wb.call_sequences(fields, mapping, candidates, known, set())
+
+        self.assertEqual(sequences(), {new:0})
+        original[other] = {body:'b.obj'}
+        self.assertFalse(sequences())
+        self.assertIn(old, original)
+        del original[other]
+        original['?shared'] = {body:'a.obj'}
+        self.assertFalse(sequences())
+
     def test_lambda_renaming_requires_unique_unchanged_uses(self):
         a, b, c = ('<lambda_' + x*32 + '>' for x in 'abc')
 

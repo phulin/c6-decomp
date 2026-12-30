@@ -211,6 +211,24 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools,
     return hits
 
 
+def sequence_candidates(original, selected, objects):
+    """Keep competing call sequences in untouched files in the search.
+
+    The full index records one owner for each distinct body. Keep a shared
+    body as a possible competitor even if its recorded owner was rebuilt.
+    A lambda call operator belongs to the file defining that closure.
+    """
+    combined = {}
+    for name, bodies in original.items():
+        if name.startswith('??R<lambda_'):
+            bodies = {body: obj for body, obj in bodies.items() if obj not in objects}
+        if bodies:
+            combined[name] = bodies
+    for name, bodies in selected.items():
+        combined[name] = {**combined.get(name, {}), **bodies}
+    return combined
+
+
 def snapshot(digest, rows, hits):
     """Keep the last full result for untouched objects and add verified gains."""
     previous = {a for a, row in rows.items() if row[1] == 'match'}
@@ -257,6 +275,18 @@ def main():
     located = wb.named_references(fields, mapping, funcs, names, known, layout)
     known.update(located)
     layout.difference_update(located)
+    if callbacks:
+        wb.body_addresses(image, tls, mapping, funcs, pools, names, known, layout)
+        # A changed lambda gets a new ID even at the same source location.
+        # Rediscover its table just as in the full comparison. Require call
+        # sequences to be unique across the project, including other objects.
+        candidates = sequence_candidates(wc.load_objects()[0], funcs, pools)
+        sequences = wb.call_sequences(fields, mapping, candidates, known, layout)
+        del candidates
+        bindings, installs = wb.callback_tables(image, base, tls, sections, mapping, funcs, tables,
+                                                names, known, layout, sequences, pools, fields)
+        known.update(bindings)
+        local.update(installs)
     wb.other_references(image, fields, mapping, funcs, pools, names, known, layout, local)
     preferred = {(int(r['rva'], 16), r['linkage']):r['object'] for r in ports.read(ports.WINDOWS)}
     verified_objects = defaultdict(set)
@@ -283,7 +313,8 @@ def main():
         # the address but replace its stale source assignment in the report.
         replacements = [(hex(a), *hits[a]) for a, r in rows.items()
                         if r[1] == 'match' and r[5] in pools and a in hits
-                        and r[6] in funcs
+                        and (r[6] in funcs or (r[5] == hits[a][0] and
+                             '<lambda_' in r[6] and '<lambda_' in hits[a][1]))
                         and r[5] not in verified_objects.get((a, r[6]), ())
                         and (r[6] == hits[a][1] or (a, r[6]) not in verified_objects)]
         wc.save(args.save.parent,args.save.name,
