@@ -179,7 +179,8 @@ def measure(focus=None):
     layout.difference_update(slots)
     winbindings.key_initializers(mapping, funcs, literals, names)
     component_ids = set()
-    globals_ = winbindings.globals_by_section(paths, known, sections, component_ids)
+    private = {}
+    globals_ = winbindings.globals_by_section(paths, known, sections, component_ids, private)
     print('Global addresses predicted from COFF sections',len(globals_))
     known.update(globals_)
     rdata = next((a,a+size) for name,a,size,*_ in sections if name == b'.rdata')
@@ -268,6 +269,8 @@ def measure(focus=None):
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
     winbindings.other_references(image, fields, mapping, funcs, literals, names, known, layout, local_tables)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout, verify_layout=True)
+    winbindings.private_references(image, tls, sections, mapping, funcs, literals, names,
+                                   known, layout, private, local_tables, check_body)
     predicted = wintypes.predict(image, sections, base, mapping, fields)
     typed = wintypes.resolve(image, tls, mapping, funcs, literals, tables, known, layout,
                              local_tables, predicted, check_body)

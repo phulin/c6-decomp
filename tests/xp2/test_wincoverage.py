@@ -699,6 +699,29 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(find(a=240,b=244))
         self.assertEqual(find(a=160,b=164),{'c':172,'alias':160})
 
+    def test_private_storage_needs_independent_callers_in_the_same_object(self):
+        code = bytes.fromhex('48 8d 05 00 00 00 00 c3')
+        refs = ((3, 4, 's', 0, False),)
+        def resolve(second=64, layout=(), owners='aabb'):
+            sites = [64, second, 80, 80]
+            mapping = {8*i: ('', '', '', 8) for i in range(4)}
+            image = b''.join(code[:3]+struct.pack('<i', t-a-7)+code[7:]
+                             for a, t in zip(mapping, sites)) + bytes(64)
+            funcs = {str(a): {(code, refs): obj} for a, obj in zip(mapping, owners)}
+            names = {a: {str(a)} for a in mapping}
+            known = {str(a): a for a in mapping}
+            local = {}
+            wb.private_references(image, None, [(b'.data', 64, 32)], mapping, funcs,
+                                  {'a': {}, 'b': {}}, names, known, set(layout),
+                                  {'a': {'s'}, 'b': {'s'}}, local, wc.check_body)
+            self.assertNotIn('s', known)
+            return {a: v['s'] for (a, n), v in local.items()}
+
+        self.assertEqual(resolve(), {0:64, 8:64, 16:80, 24:80})
+        self.assertEqual(resolve(second=72), {16:80, 24:80})
+        self.assertEqual(resolve(layout=['8']), {16:80, 24:80})
+        self.assertFalse(resolve(owners='abab'))
+
     def test_independent_comdats_have_no_shared_offset(self):
         for big,header,width in [(False,20,18),(True,56,20)]:
             start = header+40
@@ -713,7 +736,12 @@ class CoverageTests(unittest.TestCase):
             struct.pack_into('<IIIH',data,start,0,4,20,1)
             data[start+width-2] = 2
             data[start+width+4:start+width+12] = b'?example'
-            self.assertEqual(list(wb.bss_symbols(data)),[(1,'?example',20)])
+            private = set()
+            self.assertEqual(list(wb.bss_symbols(data, private)),[(1,'?example',20)])
+            self.assertFalse(private)
+            data[start+width-2] = 3
+            self.assertEqual(list(wb.bss_symbols(data, private)),[(1,'?example',20)])
+            self.assertEqual(private, {'?example'})
             struct.pack_into('<I',data,header+36,0xc0001080)
             self.assertFalse(list(wb.bss_symbols(data)))
 

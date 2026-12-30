@@ -1754,7 +1754,7 @@ def callable_bases(image, base, tls, mapping, funcs, tables, known):
     return {t:p for t,p in unique(locations).items() if known.get(t,p)==p}
 
 
-def bss_symbols(data):
+def bss_symbols(data, private=None):
     """Read offsets in indivisible COFF .bss sections, excluding COMDATs."""
     if data[:4] == b'\0\0\xff\xff':
         count, start, total = struct.unpack_from('<III',data,44)
@@ -1781,6 +1781,8 @@ def bss_symbols(data):
             index,offset = struct.unpack_from('<II',data,pos+4)
             name = data[strings+index:data.index(b'\0',strings+index)].decode('latin1')
             if name.startswith('?'):
+                if private is not None and data[pos+width-2] == 3:
+                    private.add(name)
                 yield section,name,offset
         i += 1+data[pos+width-1]
 
@@ -1808,10 +1810,11 @@ def section_addresses(groups, known, data_range):
     return result
 
 
-def globals_by_section(paths, known, sections, component_ids=None):
+def globals_by_section(paths, known, sections, component_ids=None, private=None):
     groups = defaultdict(list)
     for path in paths:
-        for section,n,offset in bss_symbols(path.read_bytes()):
+        static = private.setdefault(path.name, set()) if private is not None else None
+        for section,n,offset in bss_symbols(path.read_bytes(), static):
             groups[path,section].append((n,offset))
     if component_ids is not None:
         # The registration can be emitted by an entirely different object
@@ -1822,6 +1825,51 @@ def globals_by_section(paths, known, sections, component_ids=None):
         component_ids.update(n for n,count in counts.items() if count==1)
     data = next((a,a+size) for n,a,size,*_ in sections if n==b'.data')
     return section_addresses(groups,known,data)
+
+
+def private_references(image, tls, sections, mapping, funcs, literals, names, known,
+                       layout, private, local, check_body):
+    """Check references to COFF static storage within its defining object.
+
+    Local names can repeat across objects. Two independently located methods
+    must agree on the storage address, with every other operand verified.
+    Keep the result local to those methods, never in the global symbol map.
+    """
+    from collections import ChainMap
+    import winsymbols
+
+    lo, hi = next((a, a+size) for n, a, size, *_ in sections if n == b'.data')
+    reliable = {n:a for n,a in known.items() if n not in layout}
+    sites = defaultdict(lambda: defaultdict(set))
+    for a, end in zip(mapping, list(mapping)[1:] + [len(image)]):
+        if mapping[a][2]:
+            continue
+        for n in names.get(a, ()):
+            if reliable.get(n) != a or len(funcs.get(n, ())) != 1:
+                continue
+            (code, refs), obj = next(iter(funcs[n].items()))
+            if not mapping[a][-1] <= len(code) <= end-a:
+                continue
+            storage = private.get(obj, ())
+            for ref in refs:
+                target = ref[2]
+                if target not in storage or target in known or ref[4]:
+                    continue
+                dest = winsymbols.decode(image, a, code, ref, tls).address
+                if not lo <= dest < hi:
+                    continue
+                addresses = ChainMap({target: dest}, reliable)
+                if check_body(image, a, mapping[a][-1], end, n, code, refs,
+                              literals[obj], addresses, tls)[0] == 'match':
+                    sites[obj, target][dest].add((a, n))
+                break
+    for (_, target), choices in sites.items():
+        if len(choices) != 1:
+            continue
+        (dest, methods), = choices.items()
+        if len({a for a, n in methods}) >= 2:
+            for key in methods:
+                local.setdefault(key, {}).setdefault(target, dest)
 
 
 def key_initializers(mapping, funcs, literals, names):
