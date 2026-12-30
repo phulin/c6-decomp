@@ -1730,8 +1730,8 @@ bool Diplomacy::IsThirdPartyWarTypeAllowed(WarTypes warType, PlayerTypes partner
     if (!enemyPlayer->IsMajor()) return false;
     if (!otherPlayer->IsAlive()) return false;
     const bool enemyIsAlive = enemyPlayer->IsAlive();
-    if (warType == WarTypes::SURPRISE_WAR) return false;
     if (!enemyIsAlive) return false;
+    if (warType == WarTypes::SURPRISE_WAR) return false;
 
     if (warType == Game::DiplomaticRelations::Get().GetWarType(partner, opponent)) return true;
 
@@ -1739,48 +1739,43 @@ bool Diplomacy::IsThirdPartyWarTypeAllowed(WarTypes warType, PlayerTypes partner
         return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false,
                                        true, true, nullptr, false);
     }
+    if (warType == WarTypes::HOLY_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, opponent, false,
+                                       false, false, nullptr, false);
+    }
+    if (warType == WarTypes::COLONIAL_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, opponent, false,
+                                       false, false, nullptr, false);
+    }
+    if (warType == WarTypes::LIBERATION_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, opponent,
+                                       false, false, false, nullptr, false);
+    }
+    if (warType == WarTypes::PROTECTORATE_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, opponent,
+                                       false, false, false, nullptr, false);
+    }
     if (warType == WarTypes::RECONQUEST_WAR) {
-        return IsDiplomaticActionValid(
-            AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent, false, false, false, nullptr,
-            false);
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent,
+                                       false, false, false, nullptr, false);
     }
-
-    switch (warType) {
-        case WarTypes::PROTECTORATE_WAR:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, opponent, false, false, false,
-                nullptr, false);
-        case WarTypes::GOLDEN_AGE_WAR:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, opponent, false, false, false,
-                nullptr, false);
-        case WarTypes::WAR_OF_RETRIBUTION:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, opponent, false, false, false,
-                nullptr, false);
-        case WarTypes::LIBERATION_WAR:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, opponent, false, false, false,
-                nullptr, false);
-        case WarTypes::HOLY_WAR:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, opponent, false, false, false, nullptr,
-                false);
-        case WarTypes::TERRITORIAL_WAR:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, opponent, false, false, false,
-                nullptr, false);
-        case WarTypes::IDEOLOGICAL_WAR:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, opponent, false, false, false,
-                nullptr, false);
-        case WarTypes::COLONIAL_WAR:
-            return IsDiplomaticActionValid(
-                AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, opponent, false, false, false,
-                nullptr, false);
-        default:
-            return false;
+    if (warType == WarTypes::TERRITORIAL_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, opponent,
+                                       false, false, false, nullptr, false);
     }
+    if (warType == WarTypes::GOLDEN_AGE_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, opponent,
+                                       false, false, false, nullptr, false);
+    }
+    if (warType == WarTypes::WAR_OF_RETRIBUTION) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, opponent,
+                                       false, false, false, nullptr, false);
+    }
+    if (warType == WarTypes::IDEOLOGICAL_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, opponent,
+                                       false, false, false, nullptr, false);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2aa6fd0
