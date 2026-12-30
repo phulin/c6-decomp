@@ -949,7 +949,8 @@ void BuildQueue::RemoveAll() {
 // Linux XP2 RVA 0x284db60
 void BuildQueue::PopFront() {
     JustPopFront();
-    DoNewFrontCheck();
+    const auto check = &BuildQueue::DoNewFrontCheck;
+    (this->*check)();
 }
 
 // Linux XP2 RVA 0x2854b20
