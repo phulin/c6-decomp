@@ -82,6 +82,14 @@ short-circuiting, and preserve any distinct sentinel result such as
 branch-polarity or shared-fallback difference; it does not justify adding,
 removing or reordering validity checks.
 
+When a switch target uses a fixed sequence of comparisons, reordering the
+case labels may not change MSVC's lowering. Try equivalent explicit `if`
+guards in the observed target order, keeping each case's result with its
+condition and preserving the final fallback. Check Linux too: an explicit
+chain can preserve a relocated exact body in one order while the opposite
+order changes its branch layout. Use this only when the target's comparison
+sequence is clear.
+
 ## Leave independent operands together
 
 Two named temporaries can impose one order on both builds. For independent,
