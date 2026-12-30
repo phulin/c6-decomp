@@ -1887,7 +1887,7 @@ def globals_by_section(paths, known, sections, component_ids=None, private=None)
 def host_caches(image, fields, sections, paths, mapping, funcs, literals, known, layout, local, check_body):
     """Pair a private cache with the host export that initializes it.
 
-    The wrapper must read the slot, resolve the exact EXP_ name, and store
+    The wrapper must read the slot, resolve the exact export name, and store
     back to that same slot. Account for all DLL references, including any
     getter exported by GameCore under the same name. These bindings apply
     only to the checked methods of the defining object.
@@ -1901,15 +1901,16 @@ def host_caches(image, fields, sections, paths, mapping, funcs, literals, known,
     objects = {p.name:p for p in paths}
     private = {}
     candidates = {}
+    lookups = {}
     for n, variants in funcs.items():
-        if len(variants) != 1 or n not in known or n in layout:
+        if len(variants) != 1 or n not in known:
             continue
         (code, refs), obj = next(iter(variants.items()))
         if len(refs) not in (4, 5) or refs[2][2] != lookup:
             continue
         target = refs[0][2]
         label = literals[obj].get(refs[1][2], b'')
-        if not label.startswith(b'EXP_') or not label.endswith(b'\0') or not label.isascii():
+        if not label.endswith(b'\0') or not label.isascii() or not label[:-1].decode('ascii').isidentifier():
             continue
         if obj not in private:
             private[obj] = set()
@@ -1947,14 +1948,30 @@ def host_caches(image, fields, sections, paths, mapping, funcs, literals, known,
                 continue
             offsets.add(b+3)
             owners.append((b,export))
+        if n in layout:
+            # A position inferred from object order must be independently
+            # identifiable by the unique use of this exact export name.
+            start = image.find(label)
+            if start < 0 or image.find(label, start + 1) >= 0:
+                continue
+            if winsymbols.decode(image, a, code, refs[1], None).address != start:
+                continue
+            lookups[slot] = start, a + refs[1][0]
         candidates[slot] = target, offsets, owners
 
     if candidates:
+        labels = {address: set() for address, _ in lookups.values()}
         uses = defaultdict(set)
         for off, _, op, dest in fields.values():
+            if op == 'rip' and dest in labels:
+                labels[dest].add(off)
             if op == 'rip' and (dest & ~7) in candidates:
                 uses[dest & ~7].add(off)
         for slot, (target, offsets, owners) in candidates.items():
+            if slot in lookups:
+                address, site = lookups[slot]
+                if labels[address] != {site}:
+                    continue
             if uses[slot] == offsets:
                 for key in owners:
                     local.setdefault(key, {}).setdefault(target, slot)

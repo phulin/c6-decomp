@@ -3360,6 +3360,12 @@
 "Platform_4DLLs:Platform_CriticalSection.obj": [
 "CivTech/Libs/Platform/Windows/Platform_CriticalSection.cpp"
 ],
+"Platform_4DLLs:Platform_TempHeap.obj": [
+"CivTech/Libs/Platform/Windows/Platform_TempHeap.cpp"
+],
+"Platform_4DLLs:Platform_IDebugHelper.obj": [
+"CivTech/Libs/Platform/Windows/Platform_IDebugHelper.cpp"
+],
 "Platform_4DLLs:Platform_System.obj": [
 "CivTech/Libs/Platform/Windows/Platform_System.cpp"
 ],

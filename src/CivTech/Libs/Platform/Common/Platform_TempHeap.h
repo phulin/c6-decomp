@@ -27,4 +27,6 @@ public:
     void AssertIfNotCompletelyReleased() const;
 };
 
+TempHeap* GetTempHeap();
+
 } // namespace Platform

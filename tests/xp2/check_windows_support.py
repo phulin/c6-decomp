@@ -24,6 +24,8 @@ WRAPPERS = {
     '?PushJobOntoList@JobManager@': (0x992210, 0xb90688),
     '?SpawnList@JobManager@': (0x992280, 0xb90690),
     '?Wait@JobManager@': (0x9922c0, 0xb90680),
+    '?GetTempHeap@Platform@': (0x9934b0, 0xb906c0),
+    '?GetDebugHelper@Platform@': (0x993510, 0xb906c8),
     '?GetSessionHash@Telemetry@': (0x9947a0, 0xb906e8),
 }
 OTHER = {
@@ -32,6 +34,9 @@ OTHER = {
     '?Enter@CriticalSection@Platform@': 0x992110,
     '?Leave@CriticalSection@Platform@': 0x992120,
     '?Try@CriticalSection@Platform@': 0x992130,
+    '?Allocate@TempHeap@Platform@': 0x9933e0,
+    '?DeAllocate@TempHeap@Platform@': 0x993480,
+    '?OwnsAllocation@TempHeap@Platform@': 0x9934e0,
     '?GetProcAddress@Platform@': 0x993550,
     '?Vsnprintf@StdC@EA@': 0x9949a0,
     '?SwitchThread@Platform@': 0x993580,
@@ -50,6 +55,7 @@ def check():
     required = set()
     for unit in ('Platform_4DLLs_Platform_JobManager', 'Platform_4DLLs_Platform_System',
                  'Platform_4DLLs_Platform_CriticalSection', 'Platform_4DLLs_Platform_Log',
+                 'Platform_4DLLs_Platform_TempHeap', 'Platform_4DLLs_Platform_IDebugHelper',
                  'Platform_4DLLs_Platform_String', 'Telemetry_4DLLs_Telemetry'):
         path = build_windows.BUILD / (unit + '.cpp.obj')
         literals = cmp2.lits(path)
@@ -68,7 +74,7 @@ def check():
                 slot, = slots
                 targets[slot] = {WRAPPERS[prefix][1]}
                 export, = [literals[s].rstrip(b'\0').decode('ascii') for _, _, s, *_ in relocs
-                           if literals.get(s, b'').startswith(b'EXP_')]
+                           if s in literals]
                 required.add(export)
             issues = winrefs.check_body(image, expected[prefix], code, relocs, literals, targets)
             if issues:

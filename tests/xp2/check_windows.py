@@ -113,6 +113,9 @@ if __name__ == '__main__':
          'src/CivTech/Libs/Platform/Common/Platform_String.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Telemetry/src/Windows/Telemetry.cpp'],
         ['tests/Platform/Streams.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp',
          'src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp', 'src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp'],
+        ['tests/Platform/TempHeap.cpp', 'src/CivTech/Libs/Platform/Windows/Platform_TempHeap.cpp',
+         'src/CivTech/Libs/Platform/Windows/Platform_IDebugHelper.cpp',
+         'src/CivTech/Libs/Platform/Windows/Platform_System.cpp'],
         ['tests/Platform/Eastl.cpp', 'src/CivTech/SDKSources/EASTL/source/allocator.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
          *build_windows.eastl_objects()],
     ]

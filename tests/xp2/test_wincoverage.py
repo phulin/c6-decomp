@@ -834,13 +834,16 @@ class CoverageTests(unittest.TestCase):
         mapping = {0: ('wrapper', 'direct', '', len(code))}
         known = {'wrapper': 0, lookup: 32}
 
-        def resolve(store=72, read=72, extra=False, private=True, layout=(), label=b'EXP_Test\0'):
+        def resolve(store=72, read=72, extra=False, private=True, layout=(), label=b'EXP_Test\0',
+                    duplicate=False):
             image = bytearray(96)
             image[:len(code)] = code
             for (off, *rest), dest in zip(refs, (read, 40, 32, store)):
                 struct.pack_into('<i', image, off, dest-off-4)
             image[40:49] = b'EXP_Test\0'
-            fields = {0:(3,7,'rip',read), 19:(22,26,'rip',store)}
+            fields = {0:(3,7,'rip',read), 7:(10,14,'rip',40), 19:(22,26,'rip',store)}
+            if duplicate:
+                fields[28] = (31,35,'rip',40)
             if extra:
                 fields[32] = (35,39,'rip',read)
             local = {}
@@ -855,6 +858,8 @@ class CoverageTests(unittest.TestCase):
             return local
 
         self.assertEqual(resolve(), {(0,'wrapper'): {'slot':72}})
+        self.assertEqual(resolve(layout={'wrapper'}), {(0,'wrapper'): {'slot':72}})
+        self.assertFalse(resolve(layout={'wrapper'}, duplicate=True))
         self.assertFalse(resolve(store=80))
         self.assertFalse(resolve(read=64, store=64))
         self.assertFalse(resolve(extra=True))
