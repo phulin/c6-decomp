@@ -31,30 +31,28 @@ namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cbdf20
 int32 IGameHeroesManager::lCreateHero(lua_State * L) {
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    const auto numberOrHash2 = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+    const auto playerId = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    const auto heroClass = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
     GameCore::PlotCoord plotCoord;
     plotCoord.x = lua_tointeger(L, 4);
     plotCoord.y = lua_tointeger(L, 5);
     if (plotCoord.IsValid()) {
-        auto& value = GameCore::Game::HeroesManager::Edit();
-        value.CreateHero(static_cast<GameCore::PlayerTypes>(numberOrHash), static_cast<GameCore::HeroClassTypes>(numberOrHash2), plotCoord, static_cast<GameCore::BuildingTypes>(-1));
-        return 0;
+        GameCore::Game::HeroesManager::Edit().CreateHero(
+            static_cast<GameCore::PlayerTypes>(playerId), static_cast<GameCore::HeroClassTypes>(heroClass),
+            plotCoord, static_cast<GameCore::BuildingTypes>(-1));
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2cbdea0
 int32 IGameHeroesManager::lIsHeroDiscovered(lua_State * L) {
-    int result;
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    const auto numberOrHash2 = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
-    auto& value = GameCore::Player::Manager::Get();
-    const auto valid = value.IsValid(static_cast<GameCore::PlayerTypes>(numberOrHash));
-    if (numberOrHash2 != -1) {
-        result = valid && GameCore::Player::Manager::Get().GetPlayer(static_cast<GameCore::PlayerTypes>(numberOrHash)).GetHeroes().IsHeroDiscovered(static_cast<GameCore::HeroClassTypes>(numberOrHash2));
-    } else {
-        result = 0;
+    const auto playerId = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    const auto heroClass = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+    bool result = false;
+    auto& manager = GameCore::Player::Manager::Get();
+    if (manager.IsValid(static_cast<GameCore::PlayerTypes>(playerId)) && heroClass != -1) {
+        result = GameCore::Player::Manager::Get().GetPlayer(static_cast<GameCore::PlayerTypes>(playerId))
+            .GetHeroes().IsHeroDiscovered(static_cast<GameCore::HeroClassTypes>(heroClass));
     }
     lua_pushboolean(L, result);
     return 1;
@@ -62,34 +60,32 @@ int32 IGameHeroesManager::lIsHeroDiscovered(lua_State * L) {
 
 // Linux XP2 RVA 0x2cbdfb0
 int32 IGameHeroesManager::lPlayerDiscoverNextHero(lua_State * L) {
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    if (numberOrHash != -1) {
-        auto& value = GameCore::Player::Manager::Edit();
-        auto& player = value.EditPlayer(static_cast<GameCore::PlayerTypes>(numberOrHash));
+    const auto playerId = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    if (playerId != -1) {
+        auto& players = GameCore::Player::Manager::Edit();
+        auto& player = players.EditPlayer(static_cast<GameCore::PlayerTypes>(playerId));
         const auto nextHeroClassDiscovery = player.EditHeroes().GetNextHeroClassDiscovery();
         if (nextHeroClassDiscovery != static_cast<GameCore::HeroClassTypes>(-1)) {
             auto& heroes = player.EditHeroes();
             heroes.SetHeroDiscovered(nextHeroClassDiscovery, true, GameCore::Player::HeroDiscoverySourceData());
-            auto& value2 = GameCore::Game::HeroesManager::Get();
-            value2.LogEvent(nextHeroClassDiscovery, static_cast<GameCore::PlayerTypes>(numberOrHash), String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Discovered by: Script Call"));
-            return 0;
+            GameCore::Game::HeroesManager::Get().LogEvent(nextHeroClassDiscovery,
+                static_cast<GameCore::PlayerTypes>(playerId), String::Basic("Discovered by: Script Call"));
         }
-        return 0;
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2cbddf0
 int32 IGameHeroesManager::lSetHeroDiscovered(lua_State * L) {
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    const auto numberOrHash2 = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
-    const auto value = lua_toboolean(L, 4);
-    auto& value2 = GameCore::Player::Manager::Get();
-    if (numberOrHash2 != -1 && value2.IsValid(static_cast<GameCore::PlayerTypes>(numberOrHash))) {
-        auto& value3 = GameCore::Player::Manager::Edit();
-        auto& heroes = value3.EditPlayer(static_cast<GameCore::PlayerTypes>(numberOrHash)).EditHeroes();
-        heroes.SetHeroDiscovered(static_cast<GameCore::HeroClassTypes>(numberOrHash2), value, GameCore::Player::HeroDiscoverySourceData());
-        return 0;
+    const auto playerId = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    const auto heroClass = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+    const auto discovered = lua_toboolean(L, 4);
+    auto& manager = GameCore::Player::Manager::Get();
+    if (manager.IsValid(static_cast<GameCore::PlayerTypes>(playerId)) && heroClass != -1) {
+        auto& players = GameCore::Player::Manager::Edit();
+        auto& heroes = players.EditPlayer(static_cast<GameCore::PlayerTypes>(playerId)).EditHeroes();
+        heroes.SetHeroDiscovered(static_cast<GameCore::HeroClassTypes>(heroClass), discovered,
+            GameCore::Player::HeroDiscoverySourceData());
     }
     return 0;
 }

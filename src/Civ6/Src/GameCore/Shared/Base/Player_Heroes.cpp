@@ -340,7 +340,8 @@ void Heroes::Initialize(GameCore::Player::Instance* pkPlayer) {
 
 int Heroes::GetHeroTotalLifespanMod(GameCore::HeroClassTypes eHeroClass) const {
     int result = static_cast<int>(m_pkParent->GetDynamicProperties().GetVariant(0x625f6199u));
-    const auto origin = Game::HeroesManager::Get().GetHeroOriginCityID(eHeroClass);
+    const auto& manager = Game::HeroesManager::Get();
+    const auto origin = manager.GetHeroOriginCityID(eHeroClass);
     if (origin.IsValid() && origin.GetOwner() == m_pkParent->GetID()) {
         const auto* city = m_pkParent->GetCities().Find(origin.GetID());
         if (city)
@@ -858,25 +859,26 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x269be80
 bool Heroes::IsHeroDiscovered(GameCore::HeroClassTypes eHeroClass) const {
     const GameCore::HeroClassTypes index = Types::GetIndex(eHeroClass);
-    return index != static_cast<GameCore::HeroClassTypes>(-1) &&
-        m_abHeroesDiscovered.get()[static_cast<unsigned int>(index)];
+    if (index == static_cast<GameCore::HeroClassTypes>(-1)) return false;
+    return m_abHeroesDiscovered.get()[static_cast<unsigned int>(index)];
 }
 
 // Linux XP2 RVA 0x269c320
 bool Heroes::CanDiscoverHeroes() const {
-    return IsAllowedToUse() && m_aeHeroDiscoveryOrder.get().size() != 0;
+    if (!IsAllowedToUse()) return false;
+    return m_aeHeroDiscoveryOrder.get().size() != 0;
 }
 
 // Linux XP2 RVA 0x269c350
 GameCore::HeroClassTypes Heroes::GetNextHeroClassDiscovery() const {
     if (!IsAllowedToUse()) return static_cast<GameCore::HeroClassTypes>(-1);
-    const auto& order = m_aeHeroDiscoveryOrder.get();
-    if (order.size() == 0) return static_cast<GameCore::HeroClassTypes>(-1);
-    GameCore::HeroClassTypes eNextHero = static_cast<GameCore::HeroClassTypes>(-1);
-    for (const auto& entry : order) {
-        eNextHero = entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)
-            ? entry.m_eHeroClass : eNextHero;
-        if (entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)) break;
+    if (m_aeHeroDiscoveryOrder.get().size() == 0) return static_cast<GameCore::HeroClassTypes>(-1);
+    auto eNextHero = static_cast<GameCore::HeroClassTypes>(-1);
+    for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
+        if (entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)) {
+            eNextHero = entry.m_eHeroClass;
+            break;
+        }
     }
     return eNextHero;
 }
