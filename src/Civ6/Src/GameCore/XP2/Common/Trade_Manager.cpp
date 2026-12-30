@@ -1802,7 +1802,7 @@ int Manager::CountOutgoingMajorTradingPartners(Player::CityID originCity) const 
     if (!originCity.IsValid()) return 0;
     int count = 0;
     for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
-        if (other != originCity.GetOwner() && CountOutgoingRoutesTo(originCity, other) > 0) ++count;
+        if (originCity.GetOwner() != other && CountOutgoingRoutesTo(originCity, other) > 0) ++count;
     return count;
 }
 

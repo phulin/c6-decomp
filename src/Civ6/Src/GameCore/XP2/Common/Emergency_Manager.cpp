@@ -2098,7 +2098,7 @@ void Manager::PlayerGlancedAtEmergency(PlayerTypes playerID, Instance * pEmergen
 // Linux XP2 RVA 0x2930da0
 void Instance::SetPlayerExamined(PlayerTypes playerID, bool bNewValue) {
     if (m_InviteesLooked.size() != m_Members.size() + 1) return;
-    if (eTarget == playerID) {
+    if (playerID == eTarget) {
         m_InviteesLooked[m_InviteesLooked.size() - 1] = bNewValue;
         return;
     }

@@ -408,7 +408,7 @@ uint Instance::GetItemCount(PlayerTypes from, PlayerTypes to, Item::Types type, 
         if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
             if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
         }
-        if (value != 0xffffffffu && static_cast<uint>(item->GetValueType()) != value) continue;
+        if (value != 0xffffffffu && value != static_cast<uint>(item->GetValueType())) continue;
         ++count;
     }
     return count;
@@ -452,7 +452,7 @@ Item::Instance* Instance::EditItemByValue(PlayerTypes from, PlayerTypes to, Item
             if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
         }
         if (subtype && subtype != item->GetSubType()) continue;
-        if (static_cast<uint>(item->GetValueType()) != value) continue;
+        if (value != static_cast<uint>(item->GetValueType())) continue;
         return item.get();
     }
     return nullptr;

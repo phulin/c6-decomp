@@ -384,7 +384,7 @@ uint32 Processor::CalcPhaseTimeLimit() {
             for (GameCore::Player::Instance* pkLoopPlayer :
                  GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                 if (pkLoopPlayer->IsHuman()) {
-                    if (maxCities < pkLoopPlayer->GetCities().GetCount())
+                    if (pkLoopPlayer->GetCities().GetCount() > maxCities)
                         maxCities = pkLoopPlayer->GetCities().GetCount();
                     if (pkLoopPlayer->GetUnits().GetCount() > maxUnits)
                         maxUnits = pkLoopPlayer->GetUnits().GetCount();

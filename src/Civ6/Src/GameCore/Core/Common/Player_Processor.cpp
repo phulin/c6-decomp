@@ -837,7 +837,7 @@ uint32 Processor::CountSeqHumanTurnsUntilPlayerTurn(PlayerTypes playerID, bool o
 // Linux XP2 RVA 0x2b5be10
 void Processor::SetEndTurnBlockingState(Instance & kPlayer, EndTurnBlockingTypes eEndTurnBlockingType) {
     const EndTurnBlockingTypes previous = kPlayer.m_eEndTurnBlockingType;
-    if (previous == eEndTurnBlockingType) return;
+    if (eEndTurnBlockingType == previous) return;
     kPlayer.m_eEndTurnBlockingType = eEndTurnBlockingType;
     if (kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
         GameCore::Reporting::Event::Send(0x55f15a7bu,
