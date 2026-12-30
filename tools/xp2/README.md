@@ -44,6 +44,38 @@ uses the last full Windows coverage report and checks the selected objects.
 Run the full commands once to initialize that report. The `pch` command
 reuses the precompiled header until its inputs change.
 
+Before every source edit, inspect the current Windows and Linux objects against
+their targets; do not build just to establish a pre-edit baseline. Record the
+source file, target address and expected symbol, compiled symbol, and byte or
+instruction difference on both platforms. Treat missing, ambiguous, or failed
+lookups as unresolved evidence. A symbol absent from one platform is
+version-only only after checking the full original object and the corresponding
+implementation or inline caller there. Run both comparisons again after an edit
+before accepting it.
+
+For compiler-specific investigation, see the [VS2015 matching](../../.agents/skills/msvc2015-match/SKILL.md), [Clang 6 instruction-selection](../../.agents/skills/clang6-isel/SKILL.md), and [Clang 6 register-allocation](../../.agents/skills/clang6-regalloc/SKILL.md) notes.
+
+To capture Clang stages for a source trial, run from `target/xp2` and use
+`lin.B` from `lin.py` for the XP2 wrapper, `compiler.h`, include paths and
+defines. Filter diagnostics to the target’s mangled symbol and keep the
+scheduler, greedy allocator and stack-slot-coloring dumps. Generic
+reconstruction flags miss XP2 compile context. If the matcher uses an extra
+generated-tree include path, pass that same tree to the capture.
+
+~~~sh
+python3 -B - <<'PY'
+import subprocess, sys
+sys.path.insert(0, '.')  # run this from target/xp2
+import lin
+source = 'src/Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp'
+mangled = '<target-mangled-symbol>'
+command = [*lin.B, '-O1', '-fno-strict-aliasing', '-g',
+           '-mllvm', '-filter-print-funcs=' + mangled,
+           '-mllvm', '-print-before-all', '-S', source, '-o', '/dev/null']
+subprocess.run(command, stderr=sys.stdout, check=True)
+PY
+~~~
+
 To save a comparison between full builds, pass every object changed since
 the last full report to `winfocus` together with `--snapshot matches/progress.gz`.
 It keeps the full report for other objects and refuses to save if a previously
