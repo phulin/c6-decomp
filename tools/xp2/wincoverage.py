@@ -286,6 +286,10 @@ def measure(focus=None):
     winbindings.other_references(image, fields, mapping, funcs, literals, names, known, layout, local_tables)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout, verify_layout=True)
     winbindings.mutual_calls(image, tls, mapping, funcs, literals, names, known, layout, check_body)
+    # The destructor may depend on an allocator or a folded method
+    # that was unresolved when we first visited the initializer.
+    known.update(winbindings.local_cleanups(image, tls, sections, mapping, funcs, literals,
+                                            names, known, guards, check_body))
     confirmed = winbindings.private_references(image, tls, sections, mapping, funcs, literals,
                                               names, known, layout, private, local_tables, check_body)
     teardown = winbindings.private_cleanups(image, tls, mapping, paths, literals, known, layout,

@@ -293,6 +293,14 @@ def main():
     wb.host_caches(image, fields, sections, args.objects, mapping, funcs, pools, known, layout,
                    local, wc.check_body)
     wb.other_references(image, fields, mapping, funcs, pools, names, known, layout, local)
+    # Recheck the guard and destructor in the selected objects using the
+    # same verified CRT implementations as the whole-DLL comparison.
+    runtime = {a: (r[5], r[6], int(r[7]), int(r[8])) for a, r in rows.items()
+               if r[1] == 'match' and r[3] == 'VS2015 runtime'}
+    guards = wb.static_guards(image, tls, sections, mapping, funcs, names, known, runtime)
+    known.update(guards)
+    known.update(wb.local_cleanups(image, tls, sections, mapping, funcs, pools, names,
+                                   known, guards, wc.check_body))
     notifications = wb.notification_pools(image, tls, mapping, args.objects, names, known,
                                           pools, wc.check_body, layout)
     preferred = {(int(r['rva'], 16), r['linkage']):r['object'] for r in ports.read(ports.WINDOWS)}

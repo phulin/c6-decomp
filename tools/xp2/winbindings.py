@@ -2175,6 +2175,14 @@ def static_guards(image, tls, sections, mapping, funcs, names, known, runtime):
                       if len(owners[p])==1 and known.get(n,p)==p}}
 
 
+def cleanup_scope(name):
+    """A local static's block number is assigned by the C++ compiler."""
+    import re
+    match = re.fullmatch(r'(\?\?__F\w+@)\?(?:[0-9]|[A-P]+@)(\?\?.+@YAXXZ)', name)
+    if match:
+        return match.groups()
+
+
 def local_cleanups(image, tls, sections, mapping, funcs, literals, names, known, guards, check_body):
     """Cross-check the storage of a local static with its registered cleanup."""
     from collections import ChainMap
@@ -2204,8 +2212,16 @@ def local_cleanups(image, tls, sections, mapping, funcs, literals, names, known,
                 b = winsymbols.decode(image,a,c,r,tls).address
                 if b==a or b not in mapping or known.get(cleanup,b)!=b:
                     continue
-                if cleanup not in names.get(b,()):
-                    continue
+                candidates = names.get(b, ())
+                if cleanup not in candidates:
+                    # Reconstructed blocks need not have the original number.
+                    # Require the exact variable and enclosing signature, plus
+                    # the owner's verified guard in this particular block.
+                    scope = cleanup_scope(cleanup)
+                    if not scope or known.get(n) != a or mapping[b][2]:
+                        continue
+                    if not any(cleanup_scope(other) == scope for other in candidates):
+                        continue
                 (d,dr),other = next(iter(funcs[cleanup].items()))
                 if not mapping[b][-1]<=len(d)<=bounds[b]-b:
                     continue
@@ -2214,6 +2230,14 @@ def local_cleanups(image, tls, sections, mapping, funcs, literals, names, known,
                 if len(shared)!=1:
                     continue
                 var, = shared
+                if cleanup not in candidates:
+                    # The variable and guard share the exact encoded block and
+                    # owner. The cleanup has different MSVC type backreferences.
+                    block = var.partition('@')[2]
+                    if not any(t[2].startswith('?$TSS') and t[2] in guards
+                               and t[2].endswith('@4HA') and block.startswith(t[2].partition('@')[2][:-2])
+                               for t in rs):
+                        continue
                 addresses = {winsymbols.decode(image,a,c,x,tls).address for x in rs if x[2]==var}
                 external = {winsymbols.decode(image,b,d,x,tls).address for x in dr if x[2]==var}
                 if len(addresses)!=1 or addresses!=external:
@@ -2228,7 +2252,11 @@ def local_cleanups(image, tls, sections, mapping, funcs, literals, names, known,
                     continue
                 proposals[var].add(p)
                 proposals[cleanup].add(b)
-    return unique(proposals)
+    result = unique(proposals)
+    for symbol, addr in result.items():
+        if symbol.startswith('??__F'):
+            names[addr].add(symbol)
+    return result
 
 
 def history_registrations(image, base, tls, sections, mapping, funcs, tables, literals, names, known):

@@ -955,6 +955,42 @@ class CoverageTests(unittest.TestCase):
             struct.pack_into('<I',data,header+36,0xc0001080)
             self.assertFalse(list(wb.bss_symbols(data)))
 
+    def test_cleanup_block_number_needs_matching_guard_storage_and_owner(self):
+        import winreplay
+        guard = '?$TSS0@?1??Lookup@Game@@YAXXZ@4HA'
+        var = '?items@?1??Lookup@Game@@YAXXZ@4HA'
+        cleanup = '??__Fitems@?1??Lookup@Game@@YAXXZ@YAXXZ'
+        old = cleanup.replace('?1??', '?DH@??')
+        code = bytes.fromhex('488d05 00000000 488d15 00000000 488d0d 00000000 e8 00000000 c3')
+        refs = ((3,4,guard,0,False), (10,4,var,0,False),
+                (17,4,cleanup,0,False), (22,4,'atexit',0,False))
+        final = bytes.fromhex('488d0d 00000000 c3')
+        reads = ((3,4,var,0,False),)
+        mapping = {0:('', '', '', len(code)), 32:('', '', '', len(final))}
+        known = {'Lookup':0, 'atexit':48, guard:72}
+        funcs = {'Lookup':{(code,refs):'game'}, cleanup:{(final,reads):'game'}}
+
+        def resolve(label=old, target=64, state=guard, owner=True):
+            image = bytearray(96)
+            targets = {**known, var:64, cleanup:32}
+            image[:len(code)] = winreplay.bind(code, refs, 0, None, targets)
+            image[32:40] = winreplay.bind(final, reads, 32, None, {var:target})
+            names = {0:{'Lookup'}, 32:{label}}
+            fixed = dict(known)
+            if not owner:
+                del fixed['Lookup']
+            result = wb.local_cleanups(image, None, [(b'.data',64,32)], mapping,
+                                       funcs, {'game':{}}, names, fixed, {state:72}, wc.check_body)
+            self.assertEqual(cleanup in names[32], bool(result))
+            return result
+
+        self.assertEqual(resolve(), {var:64, cleanup:32})
+        self.assertFalse(resolve(old.replace('Lookup','Other')))
+        self.assertFalse(resolve(old.replace('items','other')))
+        self.assertFalse(resolve(target=68))
+        self.assertFalse(resolve(state=guard.replace('?1??','?2??')))
+        self.assertFalse(resolve(owner=False))
+
     def test_guard_requires_verified_crt_and_consistent_state_transition(self):
         import winreplay
         header = '_Init_thread_header'
