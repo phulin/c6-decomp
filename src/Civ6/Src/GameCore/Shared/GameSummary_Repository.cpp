@@ -219,7 +219,8 @@ const char * GameSummaryRepository::GetDataSetName(uint index) const {
 
 // Linux XP2 RVA 0x2d3c050
 GameCore::Shared::GameSummaryRepository::DataSet GameSummaryRepository::GetDataSetValues(uint index) const {
-    return index < m_DataSets.size() ? std::get<2>(m_DataSets[index]) : DataSet{};
+    if (index < m_DataSets.size()) return std::get<2>(m_DataSets[index]);
+    return DataSet{};
 }
 
 // Linux XP2 RVA 0x2d3c0b0
