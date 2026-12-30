@@ -380,8 +380,8 @@ void Experience::SetLevelAndExperience(int iLevel, int iExperience) {
 
 // Linux XP2 RVA 0x2c186f0
 int Experience::GetExperienceForNextLevel() const {
-    return 3 * ((static_cast<int>(pow(static_cast<double>(m_iLevel), 2.0)) + m_iLevel) / 2 *
-        Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER());
+    return 3 * (Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER() *
+        ((static_cast<int>(pow(static_cast<double>(m_iLevel), 2.0)) + m_iLevel) / 2));
 }
 
 // Linux XP2 RVA 0x2c18d80
