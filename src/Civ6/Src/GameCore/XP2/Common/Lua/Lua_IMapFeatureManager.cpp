@@ -120,7 +120,8 @@ int32 IMapFeatureManager::lGetVolcanoName(lua_State * L) {
     int intValue;
     if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
         auto& featureManager = GetSharedInterface(L);
-        lua_pushstring(L, featureManager.GetVolcanoName(intValue).toUTF8());
+        auto name = featureManager.GetVolcanoName(intValue);
+        lua_pushstring(L, name.toUTF8());
         return 1;
     }
     return 0;
@@ -141,7 +142,10 @@ int32 IMapFeatureManager::lGetVolcanoNameByType(lua_State * L) {
 // Linux XP2 RVA 0x2cc62a0
 int32 IMapFeatureManager::lGetVolcanoType(lua_State * L) {
     int intValue;
-    lua_pushinteger(L, static_cast<int>((GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr) ? GetSharedInterface(L).GetVolcanoType(intValue) : static_cast<GameCore::NamedVolcanoTypes>(-1))));
+    GameCore::NamedVolcanoTypes type = static_cast<GameCore::NamedVolcanoTypes>(-1);
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr))
+        type = GetSharedInterface(L).GetVolcanoType(intValue);
+    lua_pushinteger(L, static_cast<int>(type));
     return 1;
 }
 

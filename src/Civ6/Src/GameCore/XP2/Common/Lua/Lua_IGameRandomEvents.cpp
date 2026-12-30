@@ -96,7 +96,9 @@ int32 IGameRandomEvents::lGetCurrentTurnEvent(lua_State* L) {
 int32 IGameRandomEvents::lGetCurrentTurnEventAtPlot(lua_State* L) {
     Context::Globals::GetEngineUtility()->GetGameCoreLock();
     auto* events = GetInstance(L, 1);
-    const int result = PushEvent(L, events->GetCurrentTurnEventAtPlot(lua_tointeger(L, 1)));
+    const auto plotIndex = lua_tointeger(L, 1);
+    auto* event = events->GetCurrentTurnEventAtPlot(plotIndex);
+    const int result = PushEvent(L, event);
     Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
     return result;
 }
