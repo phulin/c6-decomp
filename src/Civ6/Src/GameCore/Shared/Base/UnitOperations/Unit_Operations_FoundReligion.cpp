@@ -115,8 +115,8 @@ bool FoundReligion::CanStart(const Unit::Instance * pkUnit, const Operation &, c
     if (!pkUnit->GetDefinition()->IsFoundReligion()) return false;
 
     const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
-    const auto plotUnitLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
     const auto unitCount = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false);
+    const auto plotUnitLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
     bool canStart = unitCount <= plotUnitLimit;
     if (unitCount > plotUnitLimit) return canStart;
     if (bIsExclusionTest) return canStart;
