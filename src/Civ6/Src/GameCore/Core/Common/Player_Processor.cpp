@@ -803,8 +803,8 @@ uint32 Processor::GetPhaseTimeLimitForPlayer(PlayerTypes playerID, bool scaleOff
     if (player == alive.end()) return 0;
     Instance * firstPlayer = *player;
     if (scaleOffTurn && !firstPlayer->IsTurnActive()) {
-        int turns = static_cast<int>(CountSeqHumanTurnsUntilPlayerTurn(firstPlayer->GetID(), false));
-        if (turns == 0) turns = 1;
+        uint32 turns = CountSeqHumanTurnsUntilPlayerTurn(firstPlayer->GetID(), false);
+        if (turns < 1) turns = 1;
         return static_cast<uint32>(GameCore::Phase::Processor::GetPhaseTimeLimit() * turns);
     }
     return GameCore::Phase::Processor::GetPhaseTimeLimit();
