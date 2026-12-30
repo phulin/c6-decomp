@@ -582,9 +582,10 @@ int32 IGameClimate::lIsStormRevealed(lua_State* L) {
     const auto* storm = model.GetStormByIndex(index);
     if (storm) {
         const int endpoint = storm->GetTurnEndPlot();
-        if (endpoint < 0) return 0;
+        if (endpoint <= -1) return 0;
         const auto id = model.GetActiveStormIDAtPlot(endpoint);
-        lua_pushboolean(L, model.IsStormRevealed(id, player));
+        const bool revealed = model.IsStormRevealed(id, player);
+        lua_pushboolean(L, revealed != false);
         return 1;
     }
     return 0;
