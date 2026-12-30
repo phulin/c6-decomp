@@ -122,7 +122,8 @@ HeroBaseHandler::HeroBaseHandler()
       m_eProgressionModel(CostProgressionModels::NO_COST_PROGRESSION) {}
 }
 namespace GameCore::Unit::Commands {
-inline void HeroBaseHandler::Initialize() {
+// Linux XP2 RVA 0x2d84180
+void HeroBaseHandler::Initialize() {
     const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
     if (!command) return;
     if (const auto* model = command->FindProperty(0x51d5b2dcu)) {

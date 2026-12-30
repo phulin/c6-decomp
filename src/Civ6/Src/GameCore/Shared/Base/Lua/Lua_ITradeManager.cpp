@@ -12,7 +12,7 @@
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ce0e40
-bool GetOriginAndDestination(lua_State* L, int first, Player::CityID& origin, Player::CityID& destination) {
+static bool GetOriginAndDestination(lua_State* L, int first, Player::CityID& origin, Player::CityID& destination) {
     // Even routes without a resource need a slot after the four city fields.
     if (lua_gettop(L) >= first + 4) {
         const auto owner = PlayerTypes(lua_tointeger(L, first));
