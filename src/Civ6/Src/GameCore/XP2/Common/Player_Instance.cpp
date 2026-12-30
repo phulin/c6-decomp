@@ -86,21 +86,6 @@ inline __attribute__((always_inline)) void RemoveChopFeatureBehavior(
     }
 }
 
-template<class Entries>
-inline __attribute__((always_inline)) void RemoveAdditionalPillaging(
-    Entries& entries, PlunderTypes plunder, ImprovementTypes improvement, DistrictTypes district, int amount) {
-    auto previous = entries.get();
-    entries.edit().clear();
-    bool removeFirst = true;
-    for (const auto& entry : previous) {
-        if (removeFirst && entry.m_ePlunderType == plunder && entry.m_eImprovementType == improvement &&
-            entry.m_eDistrictType == district && entry.m_iAmount == amount) {
-            removeFirst = false;
-        } else {
-            entries.edit().push_back(entry);
-        }
-    }
-}
 
 } // namespace GameCore::Player::Detail
 
@@ -1479,7 +1464,17 @@ void Instance::RemoveChopFeatureBehavior(FeatureTypes feature, bool ban, YieldTy
 // Linux XP2 RVA 0x2b32770
 void Instance::RemoveAdditionalPillaging(PlunderTypes plunder, ImprovementTypes improvement,
                                          DistrictTypes district, int amount) {
-    Detail::RemoveAdditionalPillaging(m_aPillageAdditionals, plunder, improvement, district, amount);
+    auto previous = m_aPillageAdditionals.get();
+    m_aPillageAdditionals.edit().clear();
+    bool removeFirst = true;
+    for (const auto& entry : previous) {
+        if (removeFirst && plunder == entry.m_ePlunderType && improvement == entry.m_eImprovementType &&
+            district == entry.m_eDistrictType && amount == entry.m_iAmount) {
+            removeFirst = false;
+        } else {
+            m_aPillageAdditionals.edit().push_back(entry);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2b32be0
