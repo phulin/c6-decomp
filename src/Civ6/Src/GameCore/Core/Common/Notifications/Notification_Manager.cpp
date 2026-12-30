@@ -285,7 +285,7 @@ bool Manager::Read(Serialization::IStream& loadFrom) {
     loadFrom >> version;
     int playerCount;
     loadFrom >> playerCount;
-    for (int i = 0; i < playerCount && i < int(PlayerTypes::MAX_PLAYERS); ++i)
+    for (int i = 0; i < int(PlayerTypes::MAX_PLAYERS) && i < playerCount; ++i)
         loadFrom >> EditPlayerNotifications(PlayerTypes(i));
     return true;
 }
