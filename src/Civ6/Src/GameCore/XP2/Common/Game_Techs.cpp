@@ -412,7 +412,7 @@ void Techs::BuildTechs() {
         Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
         for (auto * const pkTechRandomCostInfo : Definitions::GetTechnologyRandomCostDefinitions()) {
             if (!pkTechRandomCostInfo || !pkTechRandomCostInfo->GetTechnologyReference()) continue;
-            if (!pkTechInfo->GetTechnologyTypeHash() !=
+            if (pkTechInfo->GetTechnologyTypeHash() ==
                 pkTechRandomCostInfo->GetTechnologyReference()->GetTechnologyTypeHash()) {
                 FixedPoint xRandomCost(pkTechRandomCostInfo->GetCost());
                 auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
