@@ -466,16 +466,17 @@ void Manager::RemoveNuclearReactor(int plot) {
 
 // Linux XP2 RVA 0x29a9110
 int Manager::GetReactorAge(const City::Instance* city) const {
-    if (!city) return 0;
-    const auto& buildings = city->GetBuildings();
-    const auto& definitions = Definitions::GetBuildingDefinitions();
-    auto it = definitions.begin();
-    const auto end = definitions.end();
-    for (; it != end; ++it) {
-        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find((*it)->GetTypeHash());
-        if (!xp2 || !xp2->IsNuclearReactor()) continue;
-        const int plot = buildings.GetBuildingLocation(static_cast<BuildingTypes>((*it)->GetCollectionIndex()));
-        if (plot >= 0) return GetReactorAge(plot);
+    if (city) {
+        const auto& buildings = city->GetBuildings();
+        const auto& definitions = Definitions::GetBuildingDefinitions();
+        auto it = definitions.begin();
+        const auto end = definitions.end();
+        for (; it != end; ++it) {
+            const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find((*it)->GetTypeHash());
+            if (!xp2 || !xp2->IsNuclearReactor()) continue;
+            const int plot = buildings.GetBuildingLocation(static_cast<BuildingTypes>((*it)->GetCollectionIndex()));
+            if (plot >= 0) return GetReactorAge(plot);
+        }
     }
     return 0;
 }

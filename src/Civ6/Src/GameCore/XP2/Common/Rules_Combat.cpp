@@ -522,9 +522,8 @@ int Instance::CalculatePlunder(const Unit::Instance* pkAttacker, DistrictTypes e
     int iProgress = 0;
     if (pkAttacker && pkAttacker->GetOwner() != PlayerTypes::NO_PLAYER) {
         pkPlayer = &Context::Globals::GetPlayer(pkAttacker->GetOwner());
-        iProgress = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
-        const int iCivicProgress = pkPlayer->GetCulture().GetPercentCompleteAllCivics();
-        iProgress = std::max(iProgress, iCivicProgress);
+        iProgress = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
+                             pkPlayer->GetCulture().GetPercentCompleteAllCivics());
         iPlunder = Rules::Economic::Get().ComputeCostEscalation(
             CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iPlunder,
             Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iProgress, pkPlayer);
@@ -542,9 +541,8 @@ int Instance::CalculatePlunder(const Unit::Instance* pkAttacker, ImprovementType
     int iProgress = 0;
     if (pkAttacker && pkAttacker->GetOwner() != PlayerTypes::NO_PLAYER) {
         pkPlayer = &Context::Globals::GetPlayer(pkAttacker->GetOwner());
-        iProgress = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
-        const int iCivicProgress = pkPlayer->GetCulture().GetPercentCompleteAllCivics();
-        iProgress = std::max(iProgress, iCivicProgress);
+        iProgress = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
+                             pkPlayer->GetCulture().GetPercentCompleteAllCivics());
         iPlunder = Rules::Economic::Get().ComputeCostEscalation(
             CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iPlunder,
             Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iProgress, pkPlayer);
@@ -561,8 +559,8 @@ int Instance::CalculateAdditionalPlunder(const Unit::Instance* pkAttacker,
     int iProgress = 0;
     if (pkAttacker && pkAttacker->GetOwner() != PlayerTypes::NO_PLAYER) {
         pkPlayer = &Context::Globals::GetPlayer(pkAttacker->GetOwner());
-        iProgress = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
-        iProgress = std::max(iProgress, pkPlayer->GetCulture().GetPercentCompleteAllCivics());
+        iProgress = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
+                             pkPlayer->GetCulture().GetPercentCompleteAllCivics());
         iAmount = Rules::Economic::Get().ComputeCostEscalation(
             CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iAmount,
             Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iProgress, pkPlayer);
@@ -2982,8 +2980,8 @@ int Instance::CalculateAdditionalPlunder(const Unit::Instance* pkAttacker,
     int iProgress = 0;
     if (pkAttacker && pkAttacker->GetOwner() != PlayerTypes::NO_PLAYER) {
         pkPlayer = &Context::Globals::GetPlayer(pkAttacker->GetOwner());
-        iProgress = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
-        iProgress = std::max(iProgress, pkPlayer->GetCulture().GetPercentCompleteAllCivics());
+        iProgress = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
+                             pkPlayer->GetCulture().GetPercentCompleteAllCivics());
         iAmount = Rules::Economic::Get().ComputeCostEscalation(
             CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iAmount,
             Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iProgress, pkPlayer);

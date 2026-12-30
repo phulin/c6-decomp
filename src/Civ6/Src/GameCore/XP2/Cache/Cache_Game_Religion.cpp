@@ -127,22 +127,9 @@ Localization::String Religion::GetName(GameCore::ReligionTypes eReligion) const 
 
 // Linux XP2 RVA 0x2766fc0
 bool Religion::IsInSomeReligion(GameCore::BeliefTypes eBelief) const {
-    GameCore::BeliefTypes * result;
-    for (auto& religion : m_kValues.m_Religions) {
-        auto* begin2 = religion.m_Beliefs.begin();
-        auto* end2 = religion.m_Beliefs.end();
-        if (begin2 != end2) {
-            GameCore::BeliefTypes * it2 = const_cast<GameCore::BeliefTypes *>(begin2);
-            do {
-                if (*it2 == eBelief) break;
-                ++it2;
-            } while (end2 != it2);
-            result = it2;
-        } else {
-            result = const_cast<GameCore::BeliefTypes *>(begin2);
-        }
-        if (result != religion.m_Beliefs.end()) return true;
-    }
+    for (const auto& religion : m_kValues.m_Religions)
+        if (std::find(religion.m_Beliefs.begin(), religion.m_Beliefs.end(), eBelief) !=
+            religion.m_Beliefs.end()) return true;
     return false;
 }
 

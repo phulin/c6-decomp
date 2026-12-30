@@ -850,12 +850,13 @@ bool Instance::IsHills() const {
 // Linux XP2 RVA 0x2bc98a0
 bool Instance::SharesAdjacentArea(const GameCore::Map::Plot::Instance* pPlot) const {
     int iLastArea = -1;
+    const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
-        const auto* pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
+        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
             m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot) {
             const int iCurrArea = pAdjacentPlot->GetArea()->GetID();
-            if (iLastArea != iCurrArea) {
+            if (iCurrArea != iLastArea) {
                 if (pPlot->IsAdjacentToArea(iCurrArea)) return true;
                 iLastArea = iCurrArea;
             }

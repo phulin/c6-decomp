@@ -754,8 +754,8 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromPopulation(
 
 // Linux XP2 RVA 0x2874770
 bool CulturalIdentity::IsAlwaysFullyLoyal() const {
-    return m_iAlwaysLoyalFlagCount.get() > 0 ||
-        IsAlwaysFullyLoyalAtLocation(GetCity().GetOwner(), GetCity().GetLocation(), GetCity().GetOriginalOwner());
+    if (m_iAlwaysLoyalFlagCount.get() > 0) return true;
+    return IsAlwaysFullyLoyalAtLocation(GetCity().GetOwner(), GetCity().GetLocation(), GetCity().GetOriginalOwner());
 }
 
 // Linux XP2 RVA 0x2876e40

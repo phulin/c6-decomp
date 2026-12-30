@@ -1054,15 +1054,15 @@ FixedPoint Trade::GetYieldBonusForProgressDifference(YieldTypes eYield, PlayerTy
     if (Context::Globals::GetPlayer(eTradingPartner).IsMajor()) {
         int difference;
         if (eYield == YIELD_CULTURE) {
-            difference = Context::Globals::GetPlayer(eTradingPartner).GetCulture().GetNumCivicsCompleted(false);
-            difference -= m_pPlayer->GetCulture().GetNumCivicsCompleted(false);
+            difference = Context::Globals::GetPlayer(eTradingPartner).GetCulture().GetNumCivicsCompleted(false) -
+                m_pPlayer->GetCulture().GetNumCivicsCompleted(false);
             if (difference > 0) {
                 const int divisor = m_iTechsCivicsPerYield.get();
                 if (divisor) result = (difference + divisor - 1) / divisor;
             }
         } else if (eYield == YIELD_SCIENCE) {
-            difference = Context::Globals::GetPlayer(eTradingPartner).GetTechs().GetNumTechsResearched(false);
-            difference -= m_pPlayer->GetTechs().GetNumTechsResearched(false);
+            difference = Context::Globals::GetPlayer(eTradingPartner).GetTechs().GetNumTechsResearched(false) -
+                m_pPlayer->GetTechs().GetNumTechsResearched(false);
             if (difference > 0) {
                 const int divisor = m_iTechsCivicsPerYield.get();
                 if (divisor) result = (difference + divisor - 1) / divisor;

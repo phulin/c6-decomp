@@ -1742,8 +1742,8 @@ void CityTransferredMomentDispatcher::OnSignal(
     const auto owner = pkCity->GetOwner();
     const auto& player = Context::Globals::GetPlayer(owner);
     const auto originalOwner = pkCity->GetOriginalOwner();
-    if (eTransfer != GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY &&
-        originalOwner == eNewOwner &&
+    if (originalOwner == eNewOwner &&
+        eTransfer != GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY &&
         !HasMomentWithActionPlot(
             GameCore::MomentTypes::MOMENT_CITY_TRANSFERRED_TO_ORIGINAL_OWNER,
             pkCity->GetLocation(), eNewOwner)) {
