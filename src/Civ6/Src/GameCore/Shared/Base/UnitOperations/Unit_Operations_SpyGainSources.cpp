@@ -155,7 +155,7 @@ bool SpyGainSources::TurnStartCheck(Unit::Instance * pkUnit) {
     if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner())) {
         const auto operation = static_cast<UnitOperationTypes>(GetHash());
         Rules::Espionage::Get().AbortMission(operation, pkUnit);
-    } else if (!pkUnit->GetEspionage().GetOperationEndTurn() >
+    } else if (pkUnit->GetEspionage().GetOperationEndTurn() <=
             Context::Globals::GetGame()->GetCurrentGameTurn()) {
         ResolveOperation(pkUnit);
     } else {

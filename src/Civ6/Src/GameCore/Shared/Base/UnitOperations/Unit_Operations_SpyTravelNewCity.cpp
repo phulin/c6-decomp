@@ -191,8 +191,8 @@ bool SpyTravelNewCity::TurnStartCheck(Unit::Instance * pkUnit) {
         return true;
     }
 
-    if (!pkUnit->GetEspionage().GetOperationEndTurn() >
-        Context::Globals::GetGame()->GetCurrentGameTurn()) {
+    if (pkUnit->GetEspionage().GetOperationEndTurn() <=
+            Context::Globals::GetGame()->GetCurrentGameTurn()) {
         Unit::Placement::Set(pkUnit, pkUnit->GetEspionage().GetOperationEndDestination(), 0, 0);
         pkUnit->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(-1));
         pkUnit->EditEspionage().SetOperationEndTurn(0);

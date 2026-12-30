@@ -340,8 +340,9 @@ const GameCore::Interfaces::IPlot1 * Map::GetAdjacentPlot(const GameCore::PlotCo
 }
 
 // Linux XP2 RVA 0x2c8a120
-GameCore::PlotCoord Map::GetAdjacentPlotLocation(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
-    return (m_pkMap != nullptr ? m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection) : m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection));
+GameCore::PlotCoord Map::GetAdjacentPlotLocation(const GameCore::PlotCoord& kLocation, GameCore::DirectionTypes eDirection) const {
+    if (m_pkMap) return m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection);
+    return m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection);
 }
 
 } // namespace GameCore::Exports

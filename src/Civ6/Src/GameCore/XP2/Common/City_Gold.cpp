@@ -714,10 +714,14 @@ bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
 }
 
 bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) const {
-    if (buildingType == BuildingTypes::NO_BUILDING) return false;
-    const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
-    const int index = static_cast<int>(definition->GetCollectionIndex());
-    return m_aiBuildingFaithPurchaseEnabled[index] > 0;
+    if (buildingType != BuildingTypes::NO_BUILDING) {
+        const auto buildingIndex = static_cast<uint>(buildingType);
+        const auto& buildings = Definitions::GetBuildingDefinitions();
+        const auto* definition = buildings.Find(buildingIndex);
+        const int index = static_cast<int>(definition->GetCollectionIndex());
+        return m_aiBuildingFaithPurchaseEnabled[index] > 0;
+    }
+    return false;
 }
 
 } // namespace GameCore::City
