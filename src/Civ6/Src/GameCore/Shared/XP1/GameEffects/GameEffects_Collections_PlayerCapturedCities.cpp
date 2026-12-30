@@ -48,7 +48,7 @@ bool PlayerCapturedCities::OnInitialize(const CollectionParameters& parameters) 
 // Linux XP2 RVA 0x239e9f0
 void PlayerCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
     const auto id = pCity->GetOwner();
-    if (pCity && id == m_PlayerId && !GameCore::Context::Globals::GetPlayer(ePlayer).IsFreeCities())
+    if (id == m_PlayerId && pCity && !GameCore::Context::Globals::GetPlayer(ePlayer).IsFreeCities())
         SimpleCollection::AddItem(MakeObject(pCity));
 }
 
@@ -75,7 +75,7 @@ namespace GameEffects::Collections {
 
 void PlayerCapturedCities::OnCityOccupied(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
     const auto id = pCity->GetOwner();
-    if (pCity && id == m_PlayerId && !GameCore::Context::Globals::GetPlayer(ePlayer).IsFreeCities())
+    if (id == m_PlayerId && pCity && !GameCore::Context::Globals::GetPlayer(ePlayer).IsFreeCities())
         SimpleCollection::RemoveItem(MakeObject(pCity));
 }
 
