@@ -76,6 +76,14 @@ subprocess.run(command, stderr=sys.stdout, check=True)
 PY
 ~~~
 
+When the Clang mismatch is limited to register placement, trace the target
+values through scheduler, greedy allocation and physical-register output.
+Identify the decisive live-range interference, copy hint/coalescing, or spill
+weight before proposing one source change; compare the stages to determine
+whether divergence starts before allocation. A Linux exact match constrains the
+shared source. Do not infer MSVC decisions from LLVM internals. Recheck both
+platforms after the edit.
+
 To save a comparison between full builds, pass every object changed since
 the last full report to `winfocus` together with `--snapshot matches/progress.gz`.
 It keeps the full report for other objects and refuses to save if a previously
