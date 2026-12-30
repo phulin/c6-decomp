@@ -464,7 +464,7 @@ namespace GameCore::Cache::Player {
 // Linux XP2 RVA 0x27e2430
 void Instance::Initialize(const GameCore::Player::Instance* pkPlayer, bool bInitializeChildObjects) {
     Fill(pkPlayer, &m_kConstant);
-    Fill(pkPlayer, &m_kVariant, ::GameCore::Cache::FullCopy);
+    Fill(pkPlayer, &m_kVariant, false);
     if (!bInitializeChildObjects) return;
 
     m_kProperties.Copy(pkPlayer->GetDynamicProperties(), nullptr, false);
@@ -523,9 +523,9 @@ void Instance::Fill(const GameCore::Player::Instance* pkPlayer, GameCore::Player
 void Instance::Update(const GameCore::Player::Instance* pkPlayer, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) {
         GameCore::Player::Reflection::Variants1 kVariants;
-        Fill(pkPlayer, &kVariants, ::GameCore::Cache::FullCopy);
+        Fill(pkPlayer, &kVariants, false);
     }
-    Fill(pkPlayer, &m_kVariant, ::GameCore::Cache::FullCopy);
+    Fill(pkPlayer, &m_kVariant, false);
     if (!bUpdateChildObjects) return;
 
     m_kProperties.Copy(pkPlayer->GetDynamicProperties(), nullptr, false);
@@ -536,10 +536,9 @@ void Instance::Update(const GameCore::Player::Instance* pkPlayer, bool bUpdateCh
     EditCulture().Update(&pkPlayer->GetCulture(), true, bSyncCheck);
     EditDiplomacy().Update(&pkPlayer->GetDiplomacy(), true, bSyncCheck);
     EditDiplomaticAI().Update(&pkPlayer->GetDiplomaticAI(), true);
-    auto&& r_ = EditGrandStrategicAI();
-    r_.Update(&pkPlayer->GetGrandStrategicAI(), true);
-    r_.Update(&pkPlayer->GetCultureAI(), true);
-    r_.Update(&pkPlayer->GetResearchAI(), true);
+    EditGrandStrategicAI().Update(&pkPlayer->GetGrandStrategicAI(), true);
+    EditGrandStrategicAI().Update(&pkPlayer->GetCultureAI(), true);
+    EditGrandStrategicAI().Update(&pkPlayer->GetResearchAI(), true);
     EditReligion().Update(&pkPlayer->GetReligion(), true, bSyncCheck);
     EditResources().Update(&pkPlayer->GetResources(), true, bSyncCheck);
     EditTrade().Update(&pkPlayer->GetTrade(), true, bSyncCheck);

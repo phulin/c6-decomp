@@ -830,7 +830,7 @@ bool Instance::IsWater() const {
 
 // Linux XP2 RVA 0x2bc99f0
 bool Instance::IsShallowWater() const {
-    if (IsWater() <= 0) return false;
+    if (!IsWater()) return false;
     const auto* pkTerrain = Definitions::GetTerrainDefinitions().At(
         static_cast<uint>(GetTerrainType()));
     if (pkTerrain) return pkTerrain->IsShallowWater();
@@ -1115,7 +1115,8 @@ namespace GameCore::Map::Plot {
 
 // Linux XP2 RVA 0x2bca7f0
 const Instance::PropertyMap& Instance::GetDynamicProperties() const {
-    return m_pkProperties ? *m_pkProperties : GameCore::Map::ms_kEmptyMap;
+    if (m_pkProperties) return *m_pkProperties;
+    return GameCore::Map::ms_kEmptyMap;
 }
 
 // Linux XP2 RVA 0x2bca810
@@ -1206,7 +1207,8 @@ bool Instance::IsForcedWorkedState() const {
     if (GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT) return false;
     const auto& properties = GetImprovement().GetProperties();
     const Data::TypedVariant* pProp = properties.FindVariant(0xd4c291d2u);
-    return pProp && static_cast<int>(*pProp) != 0;
+    const int value = pProp ? static_cast<int>(*pProp) : 0;
+    return value != 0;
 }
 
 // Linux XP2 RVA 0x2bca6d0

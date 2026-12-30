@@ -578,7 +578,8 @@ static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
 
 // Linux XP2 RVA 0x27f8bf0
 const GameCore::Map::Plot::Instance::PropertyMap & Instance::GetCachedProperties() const {
-    return m_pkCachedProperties ? *m_pkCachedProperties : ms_kEmptyProperties;
+    if (m_pkCachedProperties) return *m_pkCachedProperties;
+    return ms_kEmptyProperties;
 }
 
 // Linux XP2 RVA 0x27f8c10

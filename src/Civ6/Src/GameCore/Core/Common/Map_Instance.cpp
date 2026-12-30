@@ -669,12 +669,12 @@ static const PlotVector& GetPlots(const FAutoVariable<PlotVector, void>& plots) 
 
 // Linux XP2 RVA 0x2a48250
 void Instance::ChangeLandPlotCount(int iChange) {
-    m_iLandPlots += iChange;
+    m_iLandPlots = m_iLandPlots.get() + iChange;
 }
 
 // Linux XP2 RVA 0x2a48290
 void Instance::ChangeNaturalWonderCount(int iChange) {
-    m_iNaturalWonderCount += iChange;
+    m_iNaturalWonderCount = m_iNaturalWonderCount.get() + iChange;
 }
 
 // Linux XP2 RVA 0x2a47a70
