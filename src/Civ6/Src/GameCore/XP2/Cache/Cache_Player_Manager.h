@@ -214,7 +214,7 @@ inline Instance& Manager::EditPlayer(PlayerTypes ePlayer) { return *m_aIDToPlaye
 }
 namespace GameCore::Cache::Player {
 inline bool Manager::ObserverCanSeePlayer(PlayerTypes ePlayer) const {
-    return GetLocalObserver() == ePlayer || GetLocalObserver() == static_cast<PlayerTypes>(1000);
+    return ePlayer == GetLocalObserver() || GetLocalObserver() == PlayerTypes::OBSERVER_ID;
 }
 }
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
