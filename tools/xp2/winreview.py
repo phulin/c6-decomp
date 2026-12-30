@@ -18,6 +18,8 @@ import winname_report
 import winnames as wn
 import winreplay
 
+REVIEW_CACHE_VERSION = 3
+
 
 def type_ids(img):
     ids={}
@@ -215,7 +217,7 @@ def split_entries(binary,pointers):
     return inside,extra-set(binary.starts)
 
 
-def load_objects():
+def load_objects_with_owners():
     paths=we.objects()
     digest=we.digest(paths)
     # Changes to COFF decoding invalidate cached literals and function records.
@@ -223,16 +225,34 @@ def load_objects():
     cache=Path('matches/review-cache.pkl')
     if cache.exists():
         with cache.open('rb') as f:
-            h,funcs,literals,tables=pickle.load(f)
+            record=pickle.load(f)
+        if (isinstance(record, tuple) and len(record)==7 and
+                record[0]==REVIEW_CACHE_VERSION):
+            _,h,funcs,literals,tables,copies,table_owners=record
+        else:
+            h=funcs=literals=tables=copies=table_owners=None
         if h==cache_key:
-            return funcs,literals,tables
-    funcs,literals=we.definitions(paths)
-    tables=wn.load_tables(paths)
+            return funcs,literals,tables,copies,table_owners
+    copies=defaultdict(set)
+    funcs,literals=we.definitions(paths,copies)
+    table_owners=defaultdict(set)
+    tables=wn.load_tables(paths,table_owners)
     if digest!=we.digest(paths):
         raise ValueError('object files changed during analysis')
     with cache.open('wb') as f:
-        pickle.dump((cache_key,dict(funcs),literals,tables),f)
+        pickle.dump((REVIEW_CACHE_VERSION,cache_key,dict(funcs),literals,tables,
+                     dict(copies),dict(table_owners)),f)
+    return funcs,literals,tables,dict(copies),dict(table_owners)
+
+
+def load_objects():
+    funcs,literals,tables,_,_=load_objects_with_owners()
     return funcs,literals,tables
+
+
+def load_object_copies():
+    """Return the cached owners of duplicate complete function bodies."""
+    return load_objects_with_owners()[3]
 
 
 def key(code):

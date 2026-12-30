@@ -10,6 +10,7 @@ import ports
 import xp2scope
 import winbindings as wb
 import wincoverage as wc
+import winreview as wr
 import wincross
 import wintypes
 import winevidence as we
@@ -253,6 +254,45 @@ def sequence_candidates(original, selected, objects):
     return combined
 
 
+def complete_definitions(original, copies, selected, objects):
+    """Replace selected owners in the full body index, retaining other owners."""
+    selected_names = {Path(p).name for p in objects}
+    result = {}
+    for name, bodies in original.items():
+        kept = {}
+        for body, owner in bodies.items():
+            owners = {owner}
+            owners.update(copies.get((name, body), ()))
+            owners = {obj for obj in owners if Path(obj).name not in selected_names}
+            if owners:
+                kept[body] = min(owners)
+        if kept:
+            result[name] = kept
+    for name, bodies in selected.items():
+        result.setdefault(name, {}).update(bodies)
+    return result
+
+
+def unique_object_basenames(paths, label):
+    names = [Path(p).name for p in paths]
+    if len(set(names)) != len(names):
+        raise ValueError(f'duplicate {label} object basenames')
+
+
+def complete_tables(full_owners, selected_owners, objects):
+    """Rebuild unique tables after replacing only selected object owners."""
+    selected_names = {Path(p).name for p in objects}
+    rows_by_name = defaultdict(set)
+    for (name, rows), owners in full_owners.items():
+        if any(Path(owner).name not in selected_names for owner in owners):
+            rows_by_name[name].add(rows)
+    for (name, rows), owners in selected_owners.items():
+        if owners:
+            rows_by_name[name].add(rows)
+    return {name: next(iter(variants)) for name, variants in rows_by_name.items()
+            if len(variants) == 1}
+
+
 def snapshot(digest, rows, hits):
     """Keep the last full result for untouched objects and add verified gains."""
     previous = {a for a, row in rows.items() if row[1] == 'match'}
@@ -280,6 +320,24 @@ def main():
     renamed_candidates(args.objects, names, known, layout, local)
     copies = defaultdict(set)
     funcs,pools = we.definitions(args.objects, copies)
+    full_funcs, full_pools, _, all_copies, full_table_owners = \
+        wr.load_objects_with_owners()
+    all_objects = we.objects()
+    unique_object_basenames(all_objects, 'full-index')
+    complete_funcs = complete_definitions(full_funcs, all_copies, funcs, args.objects)
+    complete_pools = dict(full_pools)
+    complete_pools.update(pools)
+    import winnames
+    selected_table_owners = defaultdict(set)
+    winnames.load_tables(args.objects, selected_table_owners)
+    complete_table_index = complete_tables(full_table_owners,
+                                           selected_table_owners, args.objects)
+    base = winsymbols.pe_symbols(dll, image)[1]
+    reviewed = wb.reviewed_slots(wc.read(wc.REPORT, 'evidence.csv'), image,
+                                 base, tls, mapping, complete_funcs, complete_pools,
+                                 complete_table_index, known, layout, wc.check_body)
+    known.update(reviewed)
+    layout.difference_update(reviewed)
     # A source change can split an old shared destructor. Use the new
     # tables for both ordinary classes and shared_ptr control blocks.
     callbacks = any(n.startswith('?_Target_type@?$_Func_impl@V<lambda_') for n in funcs)

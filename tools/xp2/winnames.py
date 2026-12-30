@@ -52,13 +52,15 @@ def historical_types():
     return result
 
 
-def load_tables(paths):
+def load_tables(paths, owners=None):
     tables = {}
     conflicts = set()
     with ProcessPoolExecutor(6) as pool:
-        for data in pool.map(we.cmp2.vtabs, paths, chunksize=8):
+        for path, data in zip(paths, pool.map(we.cmp2.vtabs, paths, chunksize=8)):
             for n, rows in data.items():
                 rows = tuple(sorted(rows))
+                if owners is not None:
+                    owners.setdefault((n, rows), set()).add(Path(path).name)
                 if tables.setdefault(n,rows) != rows:
                     conflicts.add(n)
     for n in conflicts:

@@ -1,12 +1,16 @@
 """Guard XP2 whole-DLL comparisons against short aliases and circular evidence."""
 from pathlib import Path
+import os
+import pickle
 import struct
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
 import winbindings as wb
 import wincoverage as wc
 import winfocus
+import winreview
 
 
 def call(target, start):
@@ -14,6 +18,68 @@ def call(target, start):
 
 
 class CoverageTests(unittest.TestCase):
+    def test_complete_definitions_replaces_selected_stale_owner_and_keeps_other_owner(self):
+        body_a = (b'a', ())
+        body_b = (b'b', ())
+        original = {'f': {body_a: 'selected.obj', body_b: 'selected.obj'}}
+        copies = {('f', body_a): {'untouched.obj'}}
+        selected = {'f': {body_b: 'selected.obj'}}
+        complete = winfocus.complete_definitions(
+            original, copies, selected, [Path('/build/selected.obj')])
+        self.assertEqual(complete, {'f': {body_a: 'untouched.obj',
+                                          body_b: 'selected.obj'}})
+
+    def test_complete_definitions_rejects_duplicate_full_object_basenames(self):
+        with self.assertRaisesRegex(ValueError, 'duplicate full-index object basenames'):
+            winfocus.unique_object_basenames(
+                [Path('/a/same.obj'), Path('/b/same.obj')], 'full-index')
+
+    def test_complete_tables_keeps_conflicting_untouched_owner_ambiguous(self):
+        full = {('vtable', ((0, 'old'),)): {'selected.obj'},
+                ('vtable', ((0, 'other'),)): {'untouched.obj'}}
+        selected = {('vtable', ((0, 'new'),)): {'selected.obj'}}
+        self.assertNotIn('vtable', winfocus.complete_tables(
+            full, selected, [Path('/build/selected.obj')]))
+
+    def test_complete_tables_replaces_selected_stale_rows_when_no_other_owner(self):
+        full = {('vtable', ((0, 'old'),)): {'selected.obj'}}
+        selected = {('vtable', ((0, 'new'),)): {'selected.obj'}}
+        self.assertEqual(winfocus.complete_tables(
+            full, selected, [Path('/build/selected.obj')]),
+            {'vtable': ((0, 'new'),)})
+
+    def test_old_review_cache_is_rebuilt_with_versioned_body_owners(self):
+        with tempfile.TemporaryDirectory() as temp:
+            previous = Path.cwd()
+            try:
+                os.chdir(temp)
+                Path('matches').mkdir()
+                objects = [Path('one.obj')]
+                cache_key = ('objects', 'decoder')
+                with Path('matches/review-cache.pkl').open('wb') as f:
+                    pickle.dump((cache_key, {}, {}, {}), f)
+
+                def digest(paths):
+                    return 'objects' if list(paths) == objects else 'decoder'
+
+                def definitions(paths, copies):
+                    copies['f', (b'a', ())].add('other.obj')
+                    return {'f': {(b'a', ()): 'one.obj'}}, {'one.obj': {}}
+
+                with patch.object(winreview.we, 'objects', return_value=objects), \
+                        patch.object(winreview.we, 'digest', side_effect=digest), \
+                        patch.object(winreview.we, 'definitions', side_effect=definitions) as read, \
+                        patch.object(winreview.wn, 'load_tables', return_value={}):
+                    self.assertEqual(winreview.load_object_copies(),
+                                     {('f', (b'a', ())): {'other.obj'}})
+                    read.assert_called_once()
+                with Path('matches/review-cache.pkl').open('rb') as f:
+                    record = pickle.load(f)
+                self.assertEqual(record[0], winreview.REVIEW_CACHE_VERSION)
+                self.assertEqual(len(record), 7)
+            finally:
+                os.chdir(previous)
+
     def test_legacy_focus_binding_correction_is_persisted_once(self):
         state = {'known': {'method': 0x6c940}, 'layout': ['method']}
         corrected = {'method': 0x6c950}
