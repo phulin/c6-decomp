@@ -38,7 +38,7 @@ public:
     bool GrowToFit(size_t);
     bool GrowToFit(size_t, size_t);
     void Move(::Platform::MemoryBuffer *);
-    const byte * GetBytes() const;
+    const byte * GetBytes() const { return m_pBytes; }
     // XP2 declaration 0x2d328c0
     size_t GetOffset() const;
     size_t GetCapacity() const;

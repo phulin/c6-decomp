@@ -43,6 +43,11 @@ namespace Platform {
 
 class MemoryBuffer;
 IO_RESULT OpenFile(const ::Types::IOPath*, FileData&);
+IO_RESULT OpenFile(const char16_t*, FileData&);
+IO_RESULT WriteCompleteFile(const char16_t*, const MemoryBuffer&);
+IO_RESULT ReadFileAt(FileData&, std::size_t, std::size_t, void*, std::size_t*);
+// Reads into the beginning of the buffer and advances its logical offset.
+// The offset plus the requested byte count must fit in size_t.
 IO_RESULT ReadFileAt(FileData&, std::size_t, std::size_t, MemoryBuffer&);
 IO_RESULT CloseFile(FileData&);
 

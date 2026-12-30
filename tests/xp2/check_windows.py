@@ -116,6 +116,9 @@ if __name__ == '__main__':
         ['tests/Platform/TempHeap.cpp', 'src/CivTech/Libs/Platform/Windows/Platform_TempHeap.cpp',
          'src/CivTech/Libs/Platform/Windows/Platform_IDebugHelper.cpp',
          'src/CivTech/Libs/Platform/Windows/Platform_System.cpp'],
+        ['tests/Platform/FileIO.cpp', 'src/CivTech/Libs/Platform/Windows/Platform_IO.cpp',
+         'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp',
+         'src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp'],
         ['tests/Platform/Eastl.cpp', 'src/CivTech/SDKSources/EASTL/source/allocator.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
          *build_windows.eastl_objects()],
     ]
