@@ -1185,19 +1185,21 @@ void Instance::SetPlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iTurns) {
 // Linux XP2 RVA 0x28285b0
 PlayerTypes Instance::GetRaidingTarget() const {
     const auto& trees = m_player->GetBehaviorTreeManager();
-    if (m_raidingBehaviorTree == IDType(-1)) return PlayerTypes::NO_PLAYER;
-    const auto* tree = trees.FindById(m_raidingBehaviorTree);
-    if (!tree) return PlayerTypes::NO_PLAYER;
-    return tree->GetTrigger().City ? tree->GetTrigger().City->GetOwner() : tree->GetTrigger().CityId.GetOwner();
+    if (m_raidingBehaviorTree != IDType(-1)) {
+        const auto* tree = trees.FindById(m_raidingBehaviorTree);
+        if (tree) return tree->GetTrigger().City ? tree->GetTrigger().City->GetOwner() : tree->GetTrigger().CityId.GetOwner();
+    }
+    return PlayerTypes::NO_PLAYER;
 }
 
 // Linux XP2 RVA 0x2828630
 PlayerTypes Instance::GetAttackTarget() const {
     const auto& trees = m_player->GetBehaviorTreeManager();
-    if (m_cityAttackBehaviorTree == IDType(-1)) return PlayerTypes::NO_PLAYER;
-    const auto* tree = trees.FindById(m_cityAttackBehaviorTree);
-    if (!tree) return PlayerTypes::NO_PLAYER;
-    return tree->GetTrigger().City ? tree->GetTrigger().City->GetOwner() : tree->GetTrigger().CityId.GetOwner();
+    if (m_cityAttackBehaviorTree != IDType(-1)) {
+        const auto* tree = trees.FindById(m_cityAttackBehaviorTree);
+        if (tree) return tree->GetTrigger().City ? tree->GetTrigger().City->GetOwner() : tree->GetTrigger().CityId.GetOwner();
+    }
+    return PlayerTypes::NO_PLAYER;
 }
 
 // Linux XP2 RVA 0x28286b0

@@ -48,12 +48,14 @@ void * MapCities::QueryInterface(::Types::GUID guidInterface) {
 
 // Linux XP2 RVA 0x2c8aa10
 const GameCore::Player::ComponentID MapCities::GetCity(int iX, int iY) const {
-    return (m_pkMapCities ? m_pkMapCities : m_pkCacheMapCities)->GetCity(iX, iY);
+    if (m_pkMapCities) return m_pkMapCities->GetCity(iX, iY);
+    return m_pkCacheMapCities->GetCity(iX, iY);
 }
 
 // Linux XP2 RVA 0x2c8aa40
 const GameCore::Player::ComponentID MapCities::GetDistrict(int iX, int iY) const {
-    return (m_pkMapCities ? m_pkMapCities : m_pkCacheMapCities)->GetDistrict(iX, iY);
+    if (m_pkMapCities) return m_pkMapCities->GetDistrict(iX, iY);
+    return m_pkCacheMapCities->GetDistrict(iX, iY);
 }
 
 } // namespace GameCore::Exports

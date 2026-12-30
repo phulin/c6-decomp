@@ -147,7 +147,10 @@ bool Manager::HasFallout(int iPlotID) {
 
 // Linux XP2 RVA 0x27521e0
 void Manager::UpdateReactor(const GameCore::Cache::Game::Fallout::EventStream::ReactorEntry & kEventEntry) {
-    if (static_cast<int>(kEventEntry.m_iPlotID) < m_kValues.m_Plots.size()) GameCore::Game::Fallout::Manager::GetInstance().GetReactorData(m_kValues.m_aNuclearReactors);
+    if (static_cast<int>(kEventEntry.m_iPlotID) < m_kValues.m_Plots.size()) {
+        auto& manager = GameCore::Game::Fallout::Manager::GetInstance();
+        manager.GetReactorData(m_kValues.m_aNuclearReactors);
+    }
 }
 
 // Linux XP2 RVA 0x2752560
