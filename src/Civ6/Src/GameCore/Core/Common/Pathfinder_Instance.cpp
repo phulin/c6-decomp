@@ -104,8 +104,8 @@ Instance::Instance() {
     udNotifyList = nullptr;
     udNumExtraChildrenDelegate = nullptr;
     udGetExtraChildDelegate = nullptr;
-    udUninitializeDelegate = nullptr;
     udInitializeDelegate = nullptr;
+    udUninitializeDelegate = nullptr;
     m_pData = nullptr;
     m_ppaaNodes = nullptr;
     m_bIsMPCacheSafe = false;

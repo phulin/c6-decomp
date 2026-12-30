@@ -978,9 +978,9 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
 // Linux XP2 RVA 0x2de6920
 Instance * Manager::AddRiver(int iRiverID) {
     InitializeModel();
+    auto&& r_ = EditRiverModel();
     Instance * pkRiver = EditRiverByID(iRiverID);
     if (pkRiver) return pkRiver;
-    auto&& r_ = EditRiverModel();
     if (iRiverID >= r_.m_NextRiverID.get()) r_.m_NextRiverID = iRiverID + 1;
     pkRiver = new (Platform::GetMemBlockType(),
         kSourceFile,

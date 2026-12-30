@@ -694,18 +694,19 @@ bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
 
 // Linux XP2 RVA 0x2a07090
 int NationalParks::GetTourismFromParkAt(int plotIndex) const {
-    const Map::Plot::Instance * pkPlot = Context::Globals::EditMap()->GetPlot(plotIndex);
+    Map::Instance& map = *Context::Globals::EditMap();
+    const Map::Plot::Instance * pkPlot = map.GetPlot(plotIndex);
     int iReturnValue = pkPlot->GetAppeal();
 
     const Map::Plot::Instance * nwPlot =
-        Context::Globals::EditMap()->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+        map.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
     if (nwPlot) iReturnValue += nwPlot->GetAppeal();
     const Map::Plot::Instance * nePlot =
-        Context::Globals::EditMap()->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+        map.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
     if (nePlot) iReturnValue += nePlot->GetAppeal();
     if (nwPlot) {
         const Map::Plot::Instance * topPlot =
-            Context::Globals::EditMap()->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            map.GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
         if (topPlot) iReturnValue += topPlot->GetAppeal();
     }
 

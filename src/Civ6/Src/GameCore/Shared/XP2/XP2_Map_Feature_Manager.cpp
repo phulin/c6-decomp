@@ -1739,8 +1739,8 @@ void Manager::AddNaturalWonderVolcano(
     const GameCore::Map::Feature::PlotIndexVector & aPlotIndices,
     GameCore::FeatureTypes eFeature) {
     NaturalWonderVolcano newItem;
-    newItem.m_eNaturalWonderVolcano = eFeature;
     newItem.m_aPlotIndices = aPlotIndices;
+    newItem.m_eNaturalWonderVolcano = eFeature;
     m_aNaturalWonderVolcanoes.edit().push_back(newItem);
     const uint uiVolcanoIndex = static_cast<uint>(m_aNaturalWonderVolcanoes.get().size() - 1);
     const uint uiVolcanoFlag = NW_VOLCANO_FLAG;
