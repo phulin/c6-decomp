@@ -46,7 +46,6 @@ void Manager::Initialize() {
 
 } // namespace GameCore::Tuner
 
-#ifdef _MSC_VER
 namespace Path { void GetFileTitle(const wchar_t*, wchar_t*, std::size_t); }
 namespace Platform { int _wcsicmp(const wchar_t*, const wchar_t*); }
 
@@ -97,4 +96,3 @@ void Manager::UnloadState(const ::Types::IOPath* path) {
 }
 
 } // namespace GameCore::Tuner
-#endif

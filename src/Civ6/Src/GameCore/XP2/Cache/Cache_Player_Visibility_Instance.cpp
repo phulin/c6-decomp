@@ -205,7 +205,6 @@ bool Instance::IsVisible(const GameCore::Cache::Unit::Instance* unit) const {
 
 } // namespace GameCore::Cache::Map::Player::Visibility
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Map::Player::Visibility {
 
 bool Instance::IsLayerIndexVisible(uint index, uint layer) const {
@@ -217,4 +216,3 @@ bool Instance::IsLayerIndexVisible(const PlotCoord& coord, uint layer) const {
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
-#endif

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUnitGreatPerson.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitGreatPerson_Reflection.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
@@ -63,5 +64,25 @@ void UnitGreatPerson::Destroy() {
 namespace GameCore::Exports {
 
 UnitGreatPerson::~UnitGreatPerson() = default;
+
+// Linux XP2 RVA 0x2c941d0
+GreatPersonIndividualTypes UnitGreatPerson::GetIndividual() const {
+    return m_pkGreatPerson->GetIndividual();
+}
+
+// Linux XP2 RVA 0x2c941e0
+GreatPersonClassTypes UnitGreatPerson::GetClass() const {
+    return m_pkGreatPerson->GetClass();
+}
+
+// Linux XP2 RVA 0x2c941f0
+int UnitGreatPerson::GetActionCharges() const {
+    return m_pkGreatPerson->GetActionCharges();
+}
+
+// Linux XP2 RVA 0x2c94200
+void UnitGreatPerson::FillCache(GameCore::UnitGreatPerson::Reflection::Variants1* buffer) {
+    Cache::Unit::GreatPerson::Fill(m_pkGreatPerson, buffer);
+}
 
 } // namespace GameCore::Exports

@@ -34,13 +34,10 @@ void Manager::Uninitialize() {
 
 } // namespace GameCore::Cache::Game::Economic::EventStream
 
-#ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
@@ -121,7 +118,6 @@ void Manager::OnCorporationNameChanged(uint event, const Events::EventData1* dat
 }
 
 } // namespace GameCore::Cache::Game::Economic::EventStream
-#endif
 
 namespace GameCore::Cache::Game::Economic::EventStream {
 
@@ -131,17 +127,3 @@ const char * Manager::GetName() const {
 }
 
 } // namespace GameCore::Cache::Game::Economic::EventStream
-
-#ifndef _MSC_VER
-namespace GameCore::Cache::Game::Economic::EventStream {
-
-void Manager::Initialize() {
-    Dispatcher::Register(new (Platform::GetMemBlockType(),
-        kSourceFile,
-        28, 51, 0) Manager);
-    Dispatcher::RegisterEntryType("GAME_ECONOMIC_MANAGER");
-    RegisterEvents();
-}
-
-} // namespace GameCore::Cache::Game::Economic::EventStream
-#endif

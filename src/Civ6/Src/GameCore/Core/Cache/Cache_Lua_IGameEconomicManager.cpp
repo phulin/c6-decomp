@@ -17,7 +17,6 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 
 __declspec(noinline) lua_Integer hksi_lua_tointeger(lua_State*, int);
@@ -103,7 +102,6 @@ int32 IGameEconomicManager::lGetCorporationName(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

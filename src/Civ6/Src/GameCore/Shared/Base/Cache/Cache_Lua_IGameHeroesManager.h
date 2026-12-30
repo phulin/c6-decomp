@@ -43,7 +43,6 @@ namespace GameCore::Cache::Lua {
 inline const char * IGameHeroesManager::GetTypeName() { return "CacheGameHeroesManager"; }
 }
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Lua {
 
 inline int32 IGameHeroesManager::lGetUnitHeroClass(lua_State* L) {
@@ -72,4 +71,3 @@ inline int32 IGameHeroesManager::lGetHeroClaimPlayer(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif

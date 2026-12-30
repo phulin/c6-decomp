@@ -257,7 +257,6 @@ void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, Game
 
 } // namespace GameCore::Game
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Month.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Season.h"
 namespace GameCore::Game {
@@ -319,7 +318,6 @@ void Calendar::MakeDateStr(Localization::String& out, int turn, CalendarTypes ca
 }
 
 } // namespace GameCore::Game
-#endif
 
 #include <utility>
 

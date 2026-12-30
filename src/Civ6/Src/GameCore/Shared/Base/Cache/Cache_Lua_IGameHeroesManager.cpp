@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 
@@ -48,7 +47,6 @@ int32 IGameHeroesManager::lGetHeroClassBaseCharges(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif
 
 namespace GameCore::Cache::Lua {
 

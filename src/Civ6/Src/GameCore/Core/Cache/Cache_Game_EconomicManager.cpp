@@ -21,7 +21,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 
@@ -119,7 +118,6 @@ bool Manager::CanHaveCorporation(PlayerTypes player, ResourceTypes resource) con
 }
 
 } // namespace GameCore::Cache::Game::Economic
-#endif
 
 namespace GameCore::Cache::Game::Economic {
 
@@ -159,13 +157,11 @@ void Manager::Update(const GameCore::Game::Economic::Manager* pkEconomicManager,
 
 } // namespace GameCore::Cache::Game::Economic
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Game::Economic {
 
 __declspec(noinline) void Manager::Update(const EventStream::Entry&) { Update(m_pkParent, false, false); }
 
 } // namespace GameCore::Cache::Game::Economic
-#endif
 
 namespace GameCore::Cache::Game::Economic {
 

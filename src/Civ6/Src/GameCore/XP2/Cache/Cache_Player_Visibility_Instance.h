@@ -253,7 +253,6 @@ inline bool Instance::IsValid(uint uiPlotIndex) const {
 
 } // namespace GameCore::Cache::Map::Player::Visibility
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Map::Player::Visibility {
 
 inline RevealedState Instance::GetRevealedState(const PlotCoord& coord) const {
@@ -266,4 +265,3 @@ inline RevealedState Instance::GetRevealedState(uint index) const {
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
-#endif

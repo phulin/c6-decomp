@@ -92,7 +92,6 @@ void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesMana
 
 } // namespace GameCore::Cache::Game
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache::Game {
 
@@ -129,7 +128,6 @@ BuildingTypes HeroesManager::GetPlayerHeroOriginBuildingType(PlayerTypes player)
 }
 
 } // namespace GameCore::Cache::Game
-#endif
 
 namespace GameCore::Cache::Game {
 

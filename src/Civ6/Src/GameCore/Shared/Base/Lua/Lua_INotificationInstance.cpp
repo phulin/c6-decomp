@@ -138,7 +138,6 @@ int32 INotificationInstance::lGetSummary(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -184,7 +183,6 @@ int32 INotificationInstance::lGetValue(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
-#endif
 
 namespace GameCore::Lua {
 

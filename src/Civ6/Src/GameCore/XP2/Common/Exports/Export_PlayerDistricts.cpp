@@ -105,7 +105,6 @@ GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator PlayerDistric
 
 } // namespace GameCore::Exports
 
-#ifdef _MSC_VER
 
 namespace GameCore::Exports {
 
@@ -128,7 +127,6 @@ void* PlayerDistricts::Next(void* entry) const {
 }
 
 } // namespace GameCore::Exports
-#endif
 
 namespace GameCore::Exports {
 

@@ -280,7 +280,6 @@ GameCore::HeroClassTypes Instance::GetHeroClassType() const {
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 
-#ifdef _MSC_VER
 namespace GameCore::Cache {
 
 Definition::UnitReference Unit::Instance::GetDefinition() const {
@@ -288,7 +287,6 @@ Definition::UnitReference Unit::Instance::GetDefinition() const {
 }
 
 } // namespace GameCore::Cache
-#endif
 
 using CacheUnit = GameCore::Cache::Unit::Instance;
 template uint ReflectedIDContainer<CacheUnit, 8, 16>::Size() const;

@@ -1270,12 +1270,12 @@ void Manager::Log(const Action::Instance* action, const char* text) {
 
 } // namespace GameCore::Diplomacy
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TraitModifier.h"
 
+#ifdef _MSC_VER
 namespace Localization {
 // Exported by Localization_FinalRelease.dll.
 class StringDictionary {
@@ -1350,8 +1350,14 @@ bool Manager::FindReasonTextKey(char* output, uint size, const char* key, Player
            FindLeaderReasonKey(output, size, key, config.GetLeaderTypeName(false), ReasonType::NO_REASON, detail);
 }
 
+} // namespace GameCore::Diplomacy
+#endif
+
+namespace GameCore::Diplomacy {
+
 Localization::String Manager::FindReasonAgendaTextKey(PlayerTypes from, PlayerTypes to,
-                                                      ReasonType reason, IDType detail) {
+                                                      AI::AiReasonTypes::Type reason, IDType detail) {
+    using ReasonType = AI::AiReasonTypes::Type;
     Localization::String result;
     if (reason != ReasonType::MODIFIER_KUDO && reason != ReasonType::MODIFIER_WARNING) return result;
     const auto& speaker = Player::Manager::GetInstance().GetPlayer(from);
@@ -1379,7 +1385,6 @@ Localization::String Manager::FindReasonAgendaTextKey(PlayerTypes from, PlayerTy
 }
 
 } // namespace GameCore::Diplomacy
-#endif
 
 namespace GameCore::Diplomacy {
 

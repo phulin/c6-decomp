@@ -64,13 +64,10 @@ void Manager::Uninitialize() {
 
 } // namespace GameCore::Cache::GameHeroesManager::EventStream
 
-#ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
 namespace GameCore::Cache::GameHeroesManager::EventStream {
@@ -143,7 +140,6 @@ void Manager::OnPlayerCanConstructChanged(uint event, const Events::EventData1* 
 }
 
 } // namespace GameCore::Cache::GameHeroesManager::EventStream
-#endif
 
 namespace GameCore::Cache::GameHeroesManager::EventStream {
 
@@ -153,17 +149,3 @@ const char * Manager::GetName() const {
 }
 
 } // namespace GameCore::Cache::GameHeroesManager::EventStream
-
-#ifndef _MSC_VER
-namespace GameCore::Cache::GameHeroesManager::EventStream {
-
-void Manager::Initialize() {
-    Dispatcher::Register(new (Platform::GetMemBlockType(),
-        kSourceFile,
-        29, 51, 0) Manager);
-    Dispatcher::RegisterEntryType("GAME_HEROESMANAGER");
-    RegisterEvents();
-}
-
-} // namespace GameCore::Cache::GameHeroesManager::EventStream
-#endif

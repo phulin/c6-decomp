@@ -57,7 +57,6 @@ namespace GameCore::Cache::Lua {
 inline const char * IGameEconomicManager::GetTypeName() { return "CacheGameEconomicManager"; }
 }
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Lua {
 
 inline int32 IGameEconomicManager::lCanHaveIndustry(lua_State* L) {
@@ -113,4 +112,3 @@ inline int32 IGameEconomicManager::lHasCorporationOf(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
-#endif

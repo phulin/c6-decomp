@@ -142,7 +142,6 @@ inline bool Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
 }
 }
 
-#ifdef _MSC_VER
 namespace GameCore::Cache {
 
 inline uint Map::Player::Visibility::Manager::GetHiddenVisibilityLayerIndex(HiddenVisibilityTypes type) const {
@@ -150,4 +149,3 @@ inline uint Map::Player::Visibility::Manager::GetHiddenVisibilityLayerIndex(Hidd
 }
 
 } // namespace GameCore::Cache
-#endif

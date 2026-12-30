@@ -993,7 +993,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::OccurrenceList& ite
 } // namespace Serialization
 
 #include "CivTech/Libs/Types/Types_ptr64.h"
-#ifdef _MSC_VER
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
@@ -1422,7 +1421,6 @@ void OccurrenceInstance<WMDData, GossipTypes::GOSSIP_WMD_BUILT>::SendGossipToAi(
 
 } // namespace GameCore::Game::Gossip
 
-#endif
 
 template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_KUDOS>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_KUDOS>::Create(GameCore::PlayerTypes);
 template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_KUDOS>::CreateBase();

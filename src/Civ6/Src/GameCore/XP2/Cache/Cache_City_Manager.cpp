@@ -221,7 +221,6 @@ const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore:
 
 } // namespace GameCore::Cache::City
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 
 namespace GameCore::Cache::City {
@@ -232,10 +231,10 @@ const Map::Plot::CityAttributes& Manager::GetAttributes(const Map::Plot::Instanc
     return empty;
 }
 
-} // namespace GameCore::Cache::City
-#endif
-
-namespace GameCore::Cache::City {
+// Linux XP2 RVA 0x271c390
+const Map::Plot::CityAttributes& Manager::GetAttributes(int plotIndex) {
+    return GetAttributes(Context::GetMap().GetPlotByIndex(plotIndex));
+}
 
 // Linux XP2 RVA 0x271c410
 int Manager::GetCityIndexFromPlot(const GameCore::Player::ComponentID& kCityID, const PlotCoord& kPlot) {
