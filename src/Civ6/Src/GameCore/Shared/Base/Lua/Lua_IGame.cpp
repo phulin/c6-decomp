@@ -469,8 +469,12 @@ int32 IGame::lWriteHistoryLog(lua_State * L) {
 
 // Linux XP2 RVA 0x2cb2c50
 int32 IGame::lGetHeroesManager(lua_State* L) {
-    if (!GetInstance(L, 1)) return 0;
-    IGameHeroesManager::Push(L, &Game::HeroesManager::Edit());
+    auto* game = GetInstance(L, 1);
+    if (game) {
+        IGameHeroesManager::Push(L, &Game::HeroesManager::Edit());
+        return 1;
+    }
+    return 0;
     return 1;
 }
 
