@@ -508,8 +508,7 @@ GameCore::Serializer::Result Context::InitializeVisualState() {
 
 // Linux XP2 RVA 0x2c7c9b0
 bool Context::IsInitialied() {
-    if (m_pkContext) return m_pkContext->IsInitialized();
-    return false;
+    return m_pkContext && m_pkContext->IsInitialized();
 }
 
 // Linux XP2 RVA 0x2c7d290

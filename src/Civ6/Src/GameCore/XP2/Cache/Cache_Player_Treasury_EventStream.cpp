@@ -193,16 +193,10 @@ void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x27f19e0
 void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto player = pkEventData->kUnit1.GetPlayer();
-    if (player == static_cast<GameCore::PlayerTypes>(-1)) {
-        const auto player2 = pkEventData->kCity1.GetPlayer();
-        if (player2 != static_cast<GameCore::PlayerTypes>(-1)) {
-            PublishUpdate(hEvent, player2);
-            return;
-        }
-        return;
-    }
-    PublishUpdate(hEvent, player);
+    auto player = pkEventData->kUnit1.GetPlayer();
+    if (player == static_cast<GameCore::PlayerTypes>(-1))
+        player = pkEventData->kCity1.GetPlayer();
+    if (player != static_cast<GameCore::PlayerTypes>(-1)) PublishUpdate(hEvent, player);
 }
 
 // Linux XP2 RVA 0x27f18d0
