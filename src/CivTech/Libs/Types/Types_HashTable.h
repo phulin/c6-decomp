@@ -907,7 +907,8 @@ typename HashMap<Key, Value, Index, Pool, Tag>::const_iterator HashMap<Key, Valu
 template<class Key, class Value, class Index, int Pool, unsigned Tag>
 bool HashMap<Key, Value, Index, Pool, Tag>::CanSet() {
     if (this->CalculateLoadFactor() > m_fMaxLoadFactor) return false;
-    return this->m_nCapacity - this->m_nElements > 1;
+    if (this->m_nCapacity - this->m_nElements < 2) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2bfe9c0
@@ -976,7 +977,8 @@ HashTable<T, Pool, Tag>::~HashTable() {
 template<class T, unsigned int Pool, unsigned int Tag>
 bool HashTable<T, Pool, Tag>::CanSet() {
     if (this->CalculateLoadFactor() > m_fMaxLoadFactor) return false;
-    return this->m_nCapacity - this->m_nElements > 1;
+    if (this->m_nCapacity - this->m_nElements < 2) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2bfe580
