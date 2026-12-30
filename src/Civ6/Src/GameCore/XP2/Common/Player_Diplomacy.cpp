@@ -1267,14 +1267,10 @@ bool Diplomacy::HasPendingNotificationForAction(GameCore::AI::DiplomaticActions 
             }
         }
     }
-    switch (hAIAction) {
-    case AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE:
+    if (hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE)
         return !bHasPendingDeal;
-    case AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE:
+    if (hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE)
         return !bHasPendingDemand;
-    default:
-        break;
-    }
     return false;
 }
 
