@@ -71,8 +71,7 @@ auto& signals = parameters.GameEffects.GetSignals();
 GameEffects::RequirementState PlotHasAnyDistrict::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
     const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
-    if (!district) return GameEffects::RequirementState::NotMet;
-    if (!GameCore::Rules::Districts::Get().IsActive(district))
+    if (!district || !GameCore::Rules::Districts::Get().IsActive(district))
         return GameEffects::RequirementState::NotMet;
 
     const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();

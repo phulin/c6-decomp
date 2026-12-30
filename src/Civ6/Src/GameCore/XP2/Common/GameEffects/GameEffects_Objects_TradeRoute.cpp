@@ -146,7 +146,9 @@ bool TradeRoute::operator<(const IModifierObject& rhs) const {
         return rhs.GetTypeId() < TradeRoute::GetTypeId();
     const auto& other = static_cast<const TradeRoute&>(rhs);
     if (m_OriginCity < other.m_OriginCity) return true;
-    return m_OriginCity == other.m_OriginCity && m_DestinationCity < other.m_DestinationCity;
+    return m_OriginCity == other.m_OriginCity
+        ? m_DestinationCity < other.m_DestinationCity
+        : false;
 }
 
 // Linux XP2 RVA 0x23f0720

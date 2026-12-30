@@ -176,7 +176,7 @@ GameEffects::ModifierObjectTypeId Improvement::GetTypeId() const {
 
 // Linux XP2 RVA 0x23eca80
 IModifierObjectInterface* Improvement::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    constexpr ModifierObjectInterfaceTypeId improvementId =
+    static const ModifierObjectInterfaceTypeId improvementId =
         {0xb9ce0f3a, 0x70aa, 0x4b5d, {0x80, 0x30, 0x31, 0x16, 0x96, 0x85, 0x1d, 0xd6}};
     if (type == improvementId)
         return static_cast<IImprovementInterface*>(this);
@@ -193,7 +193,8 @@ IModifierObjectInterface* Improvement::QueryInterface(const ModifierObjectTypeId
         return static_cast<ITeamInterface*>(this);
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(Improvement::ToString(), type);
+    if (!report) return nullptr;
+    Logging::ObjectDoesNotSupportInterface(Improvement::ToString(), type);
     return nullptr;
 }
 
