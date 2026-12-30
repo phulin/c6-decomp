@@ -10,10 +10,17 @@ import run
 from winunits import dh, regular_units
 
 
+def uses_game_pch(source):
+    # DataVariant sets its floating-point mode before its inline definitions.
+    # The game PCH would have compiled them already, using the default mode.
+    path = Path(source)
+    return 'Windows' not in path.parts and 'DataVariant' not in path.parts
+
+
 def compile_unit(directory, name, source):
     flags = []
     # Host services use Windows SDK and library headers independently of GameCore.
-    if 'Windows' not in Path(source).parts:
+    if uses_game_pch(source):
         flags = ['/FI_pch0.hpp', '/Yu_pch0.hpp', '/Fp' + run.w(str(Path('_pch0.pch').resolve()))]
     target = directory / (name + '.cpp.obj')
     temporary = str(target) + '.new'
@@ -40,7 +47,7 @@ def main():
     header = Path('_pch0.hash').read_text()
     cache = directory / 'hash.json'
     old = json.loads(cache.read_text()) if cache.exists() else {}
-    hashes = {k: ('' if 'Windows' in Path(f).parts else header) + dh(['src/' + f, 'ub.py'])
+    hashes = {k: (header if uses_game_pch(f) else '') + dh(['src/' + f, 'ub.py'])
               for k, f in units.items()}
     pending = [k for k in units if old.get(k) != hashes[k]
                or not (directory / (k + '.cpp.obj')).is_file()]

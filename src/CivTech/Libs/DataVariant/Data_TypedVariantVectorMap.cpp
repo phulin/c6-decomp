@@ -1,3 +1,5 @@
+// XP2 compares float values without a separate unordered branch.
+#pragma float_control(precise, off, push)
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
@@ -39,9 +41,6 @@ KeyedTypedVariant& KeyedTypedVariant::operator=(const KeyedTypedVariant& source)
 }
 
 } // namespace Data
-
-// XP2 compares float values without a separate unordered branch.
-#pragma float_control(precise, off, push)
 
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
