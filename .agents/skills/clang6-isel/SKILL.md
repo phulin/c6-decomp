@@ -17,6 +17,21 @@ python3 -B tools/reconstruction/compiler_passes.py 0x2d1a4e0 \
 rg '===|icmp |fcmp |br i1|select |Successors according|J[A-Z]+_|CALL|TCRETURN' target/cpp/branch.mir
 ~~~
 
+For XP2, use the mapped source and compiler flags from the XP2 entrypoint.
+It resolves a Linux RVA through `data/ports.tsv`; `--source PATH` captures a
+temporary trial file with the same XP2 compile context.
+
+~~~sh
+python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
+  --stage ir --stage isel --stage fold --stage layout --stage late
+python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
+  --source /tmp/Notification_Manager.cpp --stage isel --stage late
+~~~
+
+Do not use the generic reconstruction helper for an XP2 source when its
+include context differs; it can fail to resolve XP2 headers or trace the
+wrong source mapping.
+
 Compare two candidate versions at the same stages, using XP2 assembly for the desired final result. `ir` is optimized LLVM IR late in the pipeline. `isel` shows machine instructions immediately after DAG selection, before pseudo expansion. `fold` precedes the control flow optimizer, `layout` precedes block placement, and `late` shows the machine code near emission. The compiler may still shorten jumps or insert padding. Confirm with the grouped matcher.
 
 ## Pick the relevant mechanism

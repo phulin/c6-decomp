@@ -72,25 +72,18 @@ groups worked examples by the first difference in the assembly.
 
 For compiler-specific investigation, see the [VS2015 matching](../../.agents/skills/msvc2015-match/SKILL.md), [Clang 6 instruction-selection](../../.agents/skills/clang6-isel/SKILL.md), and [Clang 6 register-allocation](../../.agents/skills/clang6-regalloc/SKILL.md) notes.
 
-To capture Clang stages for a source trial, run from `target/xp2` and use
-`lin.B` from `lin.py` for the XP2 wrapper, `compiler.h`, include paths and
-defines. Filter diagnostics to the target’s mangled symbol and keep the
-scheduler, greedy allocator and stack-slot-coloring dumps. Generic
-reconstruction flags miss XP2 compile context. If the matcher uses an extra
-generated-tree include path, pass that same tree to the capture.
+Use the XP2 pass-capture entrypoint for Clang traces. It looks up the Linux
+RVA in `data/ports.tsv`, selects the mapped source and symbol, and uses the
+same flags as `build_linux.py`. Pass `--source` with a temporary source path
+to capture a trial; `--stage` can be repeated to select stages. The generic
+reconstruction helper uses a different compile context and can fail on XP2
+headers such as `Data_Variant.h`.
 
 ~~~sh
-python3 -B - <<'PY'
-import subprocess, sys
-sys.path.insert(0, '.')  # run this from target/xp2
-import lin
-source = 'src/Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp'
-mangled = '<target-mangled-symbol>'
-command = [*lin.B, '-O1', '-fno-strict-aliasing', '-g',
-           '-mllvm', '-filter-print-funcs=' + mangled,
-           '-mllvm', '-print-before-all', '-S', source, '-o', '/dev/null']
-subprocess.run(command, stderr=sys.stdout, check=True)
-PY
+python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
+  --stage isel --stage copies --stage schedule --stage greedy --stage physical
+python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
+  --source /tmp/Notification_Manager.cpp --stage schedule --stage greedy
 ~~~
 
 When the Clang mismatch is limited to register placement, trace the target

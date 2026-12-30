@@ -19,6 +19,21 @@ python3 -B tools/reconstruction/compiler_passes.py 0x20c4c10 \
 rg '===|Successors according|COPY|CALL|%stack|fi#' target/cpp/before.mir
 ~~~
 
+For XP2, use the repository-backed entrypoint instead of the generic helper.
+It resolves a Linux RVA through `data/ports.tsv` and uses `build_linux.FLAGS`
+and the XP2 source mapping. `--source PATH` substitutes a temporary trial
+translation unit while keeping the target symbol filter and compile context.
+
+~~~sh
+python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
+  --stage isel --stage copies --stage schedule --stage greedy --stage physical
+python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
+  --source /tmp/Notification_Manager.cpp --stage schedule --stage greedy
+~~~
+
+The generic reconstruction helper uses different flags and include paths; it
+can fail to resolve XP2 headers or produce a trace from the wrong context.
+
 Repeat after one meaningful change with `after.mir`. Compare the same basic blocks by callee, condition and successor. Virtual IDs and block numbers can change. XP2 provides final assembly and DWARF, so compare the **two candidate traces** to see which stage your edit moved. Use the regular grouped matcher for acceptance.
 
 ## Choose the first relevant stage
