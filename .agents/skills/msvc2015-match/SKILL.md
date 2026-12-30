@@ -195,6 +195,16 @@ itself does not establish the declared type of a variable.
   arguments can come from a nontrivial parameter type. An empty user-provided
   destructor can make a type nontrivial. Compare the original declarations
   and by-value call sites before changing the body.
+- When a structure copy differs only in the width of its last load and
+  store, compare the last field's end offset with the size of the whole
+  type. VS2015 can include tail padding when it lowers a trivial structure
+  assignment. A byte copy ending at the last field can force a narrower
+  transfer. For example, a 12-byte structure with 10 bytes of fields can
+  produce an 8-byte copy followed by 4 bytes for assignment or 2 bytes for
+  a 10-byte copy. Try assigning the complete object when both operands
+  are the same type and the original operation copies the whole value.
+  Check for custom assignment, overlapping subobjects and serialized
+  buffers before changing the copy. Padding contents are unspecified.
 - If a copy installs a different virtual table or references a different
   import symbol, check whether the class or individual methods were declared
   with `dllimport`. A class-level declaration also applies to generated
