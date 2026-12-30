@@ -204,8 +204,8 @@ void NameManager::PadNameUsageCount() {
 // Linux XP2 RVA 0x2b55510
 const char* NameManager::GetNextCitizenName(Random::RandomNumberDelegate* rndFcn, DiplomaticSourceTypes eSourceType) {
     const int index = GetNextCitizenNameIndex(rndFcn, eSourceType);
-    if (index < 0) return "";
-    return GetCitizenNameFromIndex(index);
+    if (index > -1) return GetCitizenNameFromIndex(index);
+    return "";
 }
 
 // Linux XP2 RVA 0x2b55540

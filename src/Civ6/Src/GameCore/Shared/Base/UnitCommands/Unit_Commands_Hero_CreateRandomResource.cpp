@@ -202,8 +202,10 @@ bool HeroCreateRandomResource::ResourceIsValidAtTarget(const Definition::Resourc
         resource->GetResourceClassTypeHash() != 0xa9f06a65u) return false;
     if (resource->GetFrequency() <= 0 && resource->GetSeaFrequency() <= 0) return false;
     const auto* map = Context::Globals::GetMap();
-    return map && map->GetResourceBuilder().CanHaveResource(
-        plot, static_cast<ResourceTypes>(resource->GetCollectionIndex()), false);
+    if (!map) return false;
+    if (map->GetResourceBuilder().CanHaveResource(
+            plot, static_cast<ResourceTypes>(resource->GetCollectionIndex()), false)) return true;
+    return false;
 }
 
 } // namespace GameCore::Unit::Commands

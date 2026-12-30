@@ -202,9 +202,11 @@ GameCore::Definition::GreatPersonClassReference GreatPerson::GetClassDefinition(
 
 // Linux XP2 RVA 0x2c196b0
 bool GreatPerson::HasPassiveEffect() const {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    auto& people = GameCore::Game::GreatPeople::Get();
-    return people.HasPassiveEffect(GetIndividual());
+    if (GameCore::Context::Globals::GetGame()) {
+        auto& people = GameCore::Game::GreatPeople::Get();
+        return people.HasPassiveEffect(GetIndividual());
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c197e0

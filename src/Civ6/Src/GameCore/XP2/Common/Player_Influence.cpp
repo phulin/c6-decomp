@@ -654,7 +654,7 @@ int Influence::GetMostTokensReceived() const {
     int best = 0;
     for (auto id : Context::Globals::GetPlayerManager().GetAliveIDs()) {
         const int count = GetTokensReceived(id);
-        if (best < count) best = count;
+        if (count > best) best = count;
     }
     return best;
 }
