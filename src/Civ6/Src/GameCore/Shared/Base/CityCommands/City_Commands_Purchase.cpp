@@ -126,9 +126,9 @@ bool Purchase::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << eDirective;
-    if (eDirective != 0) {
-        if (eDirective == 1) Serialization::EnumToStream(saveTo, eBuildingType);
-    } else {
+    if (eDirective == 1) {
+        Serialization::EnumToStream(saveTo, eBuildingType);
+    } else if (eDirective == 0) {
         Serialization::EnumToStream(saveTo, eUnitType);
         Serialization::EnumToStream(saveTo, eMilitaryFormationType);
     }

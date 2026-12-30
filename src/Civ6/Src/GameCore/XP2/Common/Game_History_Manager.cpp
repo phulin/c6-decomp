@@ -459,11 +459,8 @@ void Manager::FindTopMoments(
         if (iScore > 0) kCandidates.push_back(&kRecordedMoment, iScore);
     }
     kCandidates.StableSortItems();
-    if (iNumMoments > 0) {
-        for (int i = 0; i < iNumMoments; ++i) {
-            if (i >= kCandidates.size()) break;
-            if (kCandidates.GetElement(i)) kMoments.push_back(*kCandidates.GetElement(i));
-        }
+    for (int i = 0; i < iNumMoments && i < kCandidates.size(); ++i) {
+        if (kCandidates.GetElement(i)) kMoments.push_back(*kCandidates.GetElement(i));
     }
 }
 
