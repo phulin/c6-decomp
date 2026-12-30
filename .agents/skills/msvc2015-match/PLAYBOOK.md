@@ -1,0 +1,136 @@
+# One C++ source for MSVC 2015 and Clang 6
+
+Start with the first differing **value, call or decision** in each build.
+Predict what one edit will do to both outputs. A matching build tells you
+which details the new source must preserve. These examples describe observed
+XP2 builds. The compilers can make different choices in another context.
+
+| What you see | First thing to investigate |
+| --- | --- |
+| The bytes line up except for a call address | [Overload and receiver type](#check-the-callee) |
+| The originals evaluate two values in opposite orders | [Independent operands](#leave-independent-operands-together) |
+| A value survives a call in a saved register | [Where the value is first needed](#shorten-the-time-a-value-must-survive) |
+| A sign test became a comparison with −1 | [Signed boundary](#recover-the-signed-boundary) |
+| A small comparison changes a long stretch of branches | [Related version checks](#reconstruct-the-whole-set-of-version-checks) |
+| A loop differs in the compare or the saved iterators | [Iterator order and lifetime](#separate-three-loop-decisions) |
+| One target keeps a null check and the other drops it | [Short-circuit order](#follow-the-first-use-of-the-pointer) |
+| Copies or zero stores appear on the wrong return path | [Result construction](#construct-the-result-on-the-path-that-returns-it) |
+| The same instructions use different registers | [Work backwards through Clang](#find-the-decision-that-fixed-the-register) |
+
+## Check the callee
+
+Follow the branch destination on Windows and read the corresponding Linux
+call symbol. Check the static type at the call site, including constness and
+base-class conversions. Two overloads can have identical call instructions
+and different effects.
+
+In `ScriptSystemUtility::GetPlot`, both originals called the constructor
+taking a cached plot. The rebuilt call selected the base plot overload.
+The cache API supplied a cached object through a base pointer. Recovering
+that type fixed Windows (`cd3c1ceca8`). Require evidence for the actual
+object type before downcasting. A matching instruction with an unresolved
+target is still unresolved.
+
+## Leave independent operands together
+
+Two named temporaries can impose one order on both builds. For independent,
+read-only getters, try a direct expression. Keep argument positions intact.
+For a symmetric comparison, use the Linux operand order as a first hypothesis
+and check which operand MSVC actually evaluates first.
+
+| City ownership comparison in `OnNationalParkBuilt` | Windows | Linux |
+| --- | --- | --- |
+| Read city ID, then owner into locals | Different | Match |
+| Read owner, then city ID into locals | Match | Different |
+| Compare the city ID getter directly to the owner getter, in that order | Match | Match |
+
+The arithmetic equivalent worked in `GetExperienceForNextLevel`
+(`259d6a6226`). Moving the integer multiplier getter to the left of
+`*` put the read before the power calculation in Clang and kept the MSVC
+body unchanged. Preserve conversions and grouping. Avoid reordering
+interacting calls, overloaded operations with side effects or floating-point
+arithmetic on the assumption that it behaves like integer multiplication.
+
+## Shorten the time a value must survive
+
+If both originals need the collection first, but the rebuild saves a hash
+across the collection getter, try the opposite of the previous technique.
+Bind the stable collection to a reference, then call `definitions.Find(hash)`
+in the next statement. Look for the hash load *after* the call and for a
+saved register disappearing from the prologue. Check that the collection
+stays alive and that the getter cannot change the hash.
+
+## Recover the signed boundary
+
+Follow both exits of the comparison. For a signed `int` rejecting negative
+values, `x < 0` and `x <= -1` describe the same set. MSVC kept a compare
+against −1 with the second spelling. Clang chose the same sign test for
+both before register allocation. This matched three climate notification
+methods (`20b56301b2`). Check promotions first. An unsigned comparison
+with `-1` can have a completely different meaning.
+
+## Reconstruct the whole set of version checks
+
+Read the immediate and the taken branch at each gate. For a signed integer
+version, `v <= 8` and `v < 9` accept the same inputs. Check that the next
+boundary is representable and that the same fields are read in the same order.
+
+In `Player_DiplomacyBlackboard::operator>>`, converting two of three gates
+barely helped Windows. Changing all three upper bounds from inclusive
+8, 12 and 11 to exclusive 9, 13 and 12 matched the entire Windows function.
+Linux kept all 791 bytes after accounting for relocations (`9936bd044a`).
+Collapsing the nested version check to equality had lost the Linux match.
+Try the observed set together before abandoning the idea.
+
+## Separate three loop decisions
+
+1. Which of `begin()` and `end()` is called first? Check which returned value
+   must survive the second call.
+2. Does the loop reload its bound after the body calls out? A range-for saves
+   the bound. An explicit condition can read it again. Check mutation and
+   iterator invalidation before changing this.
+3. Which operand is on the left of the comparison? If the iterators are
+   already available and equality is symmetric, try swapping the operands.
+   This preserved Windows and recovered Linux in `City_Buildings`
+   (`70cd098999`). In a separate diplomacy loop Clang erased the operand
+   swap before scheduling. There, the call order was the useful clue.
+
+## Follow the first use of the pointer
+
+Track which branch establishes that a pointer is valid. In two captured-city
+callbacks, checking player identity before the city pointer let MSVC omit a
+redundant check while Clang retained it (`11b6cdc219`). Preserve every
+necessary guard and the order of observable effects. Never introduce a
+dereference of a possibly null pointer to influence optimization.
+
+## Construct the result on the path that returns it
+
+Look for stores to the caller's result buffer before the handler test. If the
+target starts writing only on success, construct and return the populated
+object inside the successful branch and return a default afterward.
+This matched three `MakeRequest` implementations on Windows and preserved
+Linux (`86460f232d`). An early failure return alone was insufficient.
+Check default values and constructor, copy and destructor effects on both paths.
+
+## Find the decision that fixed the register
+
+Identify the target value by its producer and last use. In the rebuilt
+[Clang traces](../../../tools/xp2/README.md), check for a different call order,
+branch or copy **before** allocation. If one is present, start there.
+
+Otherwise trace the desired register backwards through the greedy allocator.
+Which other value occupies it at that point? Must this value survive a call?
+Did a copy favor another register? Use that answer to predict a change in
+the lifetime or copy, then check the same source against the MSVC target.
+The [allocation guide](../clang6-regalloc/SKILL.md) covers spills and
+coalescing. The [instruction selection guide](../clang6-isel/SKILL.md)
+covers earlier decisions.
+
+## Record the next useful case
+
+Use the [paired workflow](../../../tools/xp2/README.md) on the affected
+objects. Check both original targets, including call and data references,
+before and after the edit. Reserve platform conditionals for demonstrated
+changes in game behavior. Add a case here when it teaches a reusable decision.
+Give the distinguishing symptom, the shared source change, why each compiler
+can accept it, a safety condition, and a checked example or counterexample.

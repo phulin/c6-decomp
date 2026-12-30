@@ -11,6 +11,9 @@ target is the 2024 DLL. The older map helps with names and source ownership.
 Linux DWARF can establish argument types, definitions and file boundaries even
 when MSVC inlines the function.
 
+Start with the [paired matching playbook](PLAYBOOK.md) for source changes
+that explain both compiler outputs and cases where those changes fail.
+
 ## Keep the experiment small
 
 Run from the checkout root. Substitute the actual unit name and source path.

@@ -67,6 +67,9 @@ example, in climate notification bounds, spelling the signed check as
 Clang 6 canonicalizes both forms to the same Linux code. If both platforms
 miss, use their two target differences to predict one shared change.
 
+The [paired matching playbook](../../.agents/skills/msvc2015-match/PLAYBOOK.md)
+groups worked examples by the first difference in the assembly.
+
 For compiler-specific investigation, see the [VS2015 matching](../../.agents/skills/msvc2015-match/SKILL.md), [Clang 6 instruction-selection](../../.agents/skills/clang6-isel/SKILL.md), and [Clang 6 register-allocation](../../.agents/skills/clang6-regalloc/SKILL.md) notes.
 
 To capture Clang stages for a source trial, run from `target/xp2` and use
