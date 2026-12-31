@@ -74,7 +74,8 @@ RequirementState UnitAdjacentToOwnerTerritory::Test() {
     const auto* unit = view->GetUnit();
     const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
     if (!plot) return RequirementState::NotMet;
-    if (plot->GetOwner() == unit->GetOwner()) return RequirementState::NotMet;
+    const auto owner = unit->GetOwner();
+    if (owner == plot->GetOwner()) return RequirementState::NotMet;
     return plot->IsAdjacentPlayer(unit->GetOwner(), false) ? RequirementState::Met : RequirementState::NotMet;
 }
 

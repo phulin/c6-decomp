@@ -552,7 +552,8 @@ inline void Units::ChangeEnableWallAttackWholeGame(int iNewValue) {
 namespace GameCore::Player {
 inline UnitTypes Units::GetBuildUnit(UnitTypes eUnit) const {
     const int index = static_cast<int>(eUnit);
-    return index < 0 ? UnitTypes(-1) : m_unitBuildMap.get()[index];
+    if (index >= 0) return m_unitBuildMap.get()[index];
+    return UnitTypes(-1);
 }
 }
 namespace GameCore::Player {

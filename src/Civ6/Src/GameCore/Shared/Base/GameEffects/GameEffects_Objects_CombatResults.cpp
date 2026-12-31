@@ -80,7 +80,8 @@ const GameEffects::PlotReference CombatResults::GetPlot() const {
 
 // Linux XP2 RVA 0x23730a0
 const GameEffects::PlotIndex CombatResults::GetPlotIndex() const {
-    return CombatResults::GetPlot() ? CombatResults::GetPlot()->GetIndex() : -1;
+    if (!CombatResults::GetPlot()) return -1;
+    return CombatResults::GetPlot()->GetIndex();
 }
 
 // Linux XP2 RVA 0x23730e0

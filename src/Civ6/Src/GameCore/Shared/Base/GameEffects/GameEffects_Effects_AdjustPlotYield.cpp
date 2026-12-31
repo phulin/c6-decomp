@@ -84,7 +84,7 @@ bool AdjustPlotYield::Apply(const GameEffects::ModifierObjectReference & object,
 bool AdjustPlotYield::Remove(const GameEffects::ModifierObjectReference & object, int) {
     GameEffects::IPlotYieldsInterface * plotYieldInterface =
         object->QueryInterface<GameEffects::IPlotYieldsInterface>();
-    if (!plotYieldInterface || m_Amounts.size() == 0 || m_Yields.size() == 0) return false;
+    if (!plotYieldInterface || !(m_Amounts.size() > 0) || !(m_Yields.size() > 0)) return false;
 
     GameEffects::PlotYieldData & plotYields = plotYieldInterface->EditPlotYields();
     for (auto it = m_Yields.begin(); it != m_Yields.end(); ++it) {

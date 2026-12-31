@@ -71,13 +71,12 @@ bool AttachModifierToPlayerType::Apply(const GameEffects::ModifierObjectReferenc
     }
 
     const GameEffects::ModifierObjectReference target = GameEffects::MakeObject(player);
-    if (!target) {
-        return false;
+    if (target) {
+        const GameEffects::AttachModifierResult result =
+            m_pGameEffects->GetModifierSystem().AttachModifier(target, m_ModifierId, true);
+        return result.Code == GameEffects::AttachModifierResultCode::Success;
     }
-
-    const GameEffects::AttachModifierResult result =
-        m_pGameEffects->GetModifierSystem().AttachModifier(target, m_ModifierId, true);
-    return result.Code == GameEffects::AttachModifierResultCode::Success;
+    return false;
 }
 
 // Linux XP2 RVA 0x23d96d0

@@ -48,12 +48,14 @@ bool PlayerHasMostWMDCityHits::OnInitialize(const GameEffects::RequirementParame
     const GameEffects::ArgumentProcessor arguments(parameters);
     m_minHitsRequired = arguments.GetNumericValue("MinHitsRequired", FixedPointT<8>(0));
 
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    auto& onGameTurnStarted = parameters.GameEffects.GetSignals().OnGameTurnStarted;
+    m_OnGameTurnIncrementedEventHandle = onGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2403790
         [this](const int&) {
             OnGameTurnStarted();
         });
-    m_OnWMDDirectCityHitsChangedEventHandle = parameters.GameEffects.GetSignals().OnWMDCityHitsChanged.Subscribe(
+    auto& onWMDCityHitsChanged = parameters.GameEffects.GetSignals().OnWMDCityHitsChanged;
+    m_OnWMDDirectCityHitsChangedEventHandle = onWMDCityHitsChanged.Subscribe(
         // Linux XP2 RVA 0x2403870
         [this](const GameCore::Player::Instance* player, int) {
             OnWMDDirectCityHitsChanged(player);

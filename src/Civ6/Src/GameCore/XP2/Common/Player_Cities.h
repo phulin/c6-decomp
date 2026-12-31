@@ -280,7 +280,8 @@ inline RecycledIDContainer<City::Instance, 8, 16>::iterator Cities::End() {
 namespace GameCore::Player {
 inline BuildingTypes Cities::GetBuildBuilding(BuildingTypes eBuilding) const {
     const int index = static_cast<int>(eBuilding);
-    return index < 0 ? BuildingTypes(-1) : m_buildingBuildMap.get()[index];
+    if (index >= 0) return m_buildingBuildMap.get()[index];
+    return BuildingTypes(-1);
 }
 }
 namespace GameCore::Player {

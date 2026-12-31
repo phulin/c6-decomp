@@ -39,8 +39,8 @@ bool PlayerMilitaryStrengthLead::OnInitialize(const GameEffects::RequirementPara
         "StrengthRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
     m_MilitaryType = GameCore::Definition::Utility::NameToDomainType(
         GameCore::Utilities::MakeHash(args.GetStringValue("DomainType", "").c_str()));
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnTurnStartedHandle = signals.OnPlayerTurnStarted.Subscribe(
+    auto& onPlayerTurnStarted = parameters.GameEffects.GetSignals().OnPlayerTurnStarted;
+    m_OnTurnStartedHandle = onPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2404c20
         [this](GameCore::Player::Instance * player) {
             OnTurnStarted(player);

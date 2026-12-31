@@ -120,7 +120,8 @@ void EmergencyTradeRoutes::OnTradeRouteAdded(const GameCore::Player::CityID& ori
     const auto& manager = GameCore::Emergency::Manager::Get();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
-    const auto* emergency = manager.GetEmergency(owner->GetEmergency());
+    const auto emergencyId = owner->GetEmergency();
+    const auto* emergency = manager.GetEmergency(emergencyId);
     if (emergency && (emergency->ContainsPlayerID(origin.GetOwner()) ||
                       emergency->ContainsPlayerID(destination.GetOwner())))
         SimpleCollection::AddItem(MakeTradeRouteObject(origin, destination));
@@ -131,7 +132,8 @@ void EmergencyTradeRoutes::OnTradeRouteRemoved(const GameCore::Player::CityID& o
     const auto& manager = GameCore::Emergency::Manager::Get();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
-    const auto* emergency = manager.GetEmergency(owner->GetEmergency());
+    const auto emergencyId = owner->GetEmergency();
+    const auto* emergency = manager.GetEmergency(emergencyId);
     if (emergency && (emergency->ContainsPlayerID(origin.GetOwner()) ||
                       emergency->ContainsPlayerID(destination.GetOwner())))
         SimpleCollection::RemoveItem(MakeTradeRouteObject(origin, destination));
@@ -142,7 +144,8 @@ void EmergencyTradeRoutes::OnPotentialTradeRouteAdded(const GameCore::Player::Ci
     const auto& manager = GameCore::Emergency::Manager::Get();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
-    const auto* emergency = manager.GetEmergency(owner->GetEmergency());
+    const auto emergencyId = owner->GetEmergency();
+    const auto* emergency = manager.GetEmergency(emergencyId);
     if (emergency && (emergency->ContainsPlayerID(origin.GetOwner()) ||
                       emergency->ContainsPlayerID(destination.GetOwner())))
         SimpleCollection::AddItem(MakePotentialTradeRouteObject(origin, destination));
@@ -153,7 +156,8 @@ void EmergencyTradeRoutes::OnPotentialTradeRouteRemoved(const GameCore::Player::
     const auto& manager = GameCore::Emergency::Manager::Get();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
-    const auto* emergency = manager.GetEmergency(owner->GetEmergency());
+    const auto emergencyId = owner->GetEmergency();
+    const auto* emergency = manager.GetEmergency(emergencyId);
     if (emergency && (emergency->ContainsPlayerID(start.GetOwner()) ||
                       emergency->ContainsPlayerID(end.GetOwner())))
         SimpleCollection::RemoveItem(MakePotentialTradeRouteObject(start, end));

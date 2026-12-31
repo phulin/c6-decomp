@@ -25,12 +25,14 @@ void PlayerWithShieldOrOnIt::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool PlayerWithShieldOrOnIt::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     m_agreementValue = arguments.GetNumericValue("AgreementValue", 0).AsInt();
-    m_OnDealEnactedHandle = parameters.GameEffects.GetSignals().OnDealEnacted.Subscribe(
+    auto& onDealEnacted = parameters.GameEffects.GetSignals().OnDealEnacted;
+    m_OnDealEnactedHandle = onDealEnacted.Subscribe(
         // Linux XP2 RVA 0x2405320
         [this](GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance & deal) {
             OnDealEnacted(a, b, deal);
         });
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& onPlayerTurnStarted = parameters.GameEffects.GetSignals().OnPlayerTurnStarted;
+    m_OnPlayerTurnStartHandle = onPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2405400
         [this](GameCore::Player::Instance * const & player) {
             OnPlayerTurnStart(player);

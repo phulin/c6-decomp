@@ -76,11 +76,8 @@ const char* PlotResourceTypeMatches::GetTypeName() {
 // Linux XP2 RVA 0x238fb30
 GameEffects::RequirementState PlotResourceTypeMatches::TestPlot(
     const GameCore::Map::Plot::Instance * plot) {
-    auto resource = m_Resources.begin();
-    const auto resourceEnd = m_Resources.end();
-    while (resource != resourceEnd) {
-        if (plot && plot->GetResourceType() == *resource) return GameEffects::RequirementState::Met;
-        ++resource;
+    for (const auto& resource : m_Resources) {
+        if (plot && plot->GetResourceType() == resource) return GameEffects::RequirementState::Met;
     }
     return GameEffects::RequirementState::NeverMet;
 }

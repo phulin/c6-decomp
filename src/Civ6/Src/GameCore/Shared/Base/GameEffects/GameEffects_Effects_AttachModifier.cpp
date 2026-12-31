@@ -80,12 +80,11 @@ bool AttachModifierEffect::Remove(const GameEffects::ModifierObjectReference & o
         [this](const GameEffects::ModifierReference & value) {
             return value->GetDefinition()->GetId() == m_ModifierId;
         });
-    if (modifier == modifiers.end()) {
-        return false;
+    if (modifier != modifiers.end()) {
+        m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
+        return true;
     }
-
-    m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects

@@ -67,8 +67,7 @@ const GameEffects::PlotIndex PlotYields::GetPlotIndex() const {
 // Linux XP2 RVA 0x23ee350
 const GameCore::PlayerTypes PlotYields::GetPlayerId() const {
     const auto owner = m_PlotYields.GetPlot()->GetOwner();
-    const auto plot = m_PlotYields.GetPlot();
-    return owner == GameCore::PlayerTypes(-1) ? plot->GetImprovementOwner() : plot->GetOwner();
+    return owner == GameCore::PlayerTypes(-1) ? m_PlotYields.GetPlot()->GetImprovementOwner() : m_PlotYields.GetPlot()->GetOwner();
 }
 
 // Linux XP2 RVA 0x23ee400

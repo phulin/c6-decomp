@@ -289,26 +289,16 @@ void GameEffects::ProposedCombat::AdjustPlayerStrengthModifier(
 // Linux XP2 RVA 0x236d660
 bool GameEffects::ProposedCombat::PlayerIsAttacking(
     GameCore::PlayerTypes ePlayer) const {
-    if (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) {
-        return true;
-    }
-    if (AttackingDistrict != nullptr) return AttackingDistrict->GetOwner() == ePlayer;
-    return false;
+    return (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) ||
+           (AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer);
 }
 
 // Linux XP2 RVA 0x23416d0
 bool GameEffects::ProposedCombat::HasPlayer(GameCore::PlayerTypes ePlayer) const {
-    if (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) {
-        return true;
-    }
-    if (AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer) {
-        return true;
-    }
-    if (DefendingUnit != nullptr && DefendingUnit->GetOwner() == ePlayer) {
-        return true;
-    }
-    if (DefendingDistrict != nullptr) return DefendingDistrict->GetOwner() == ePlayer;
-    return false;
+    return (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) ||
+           (AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer) ||
+           (DefendingUnit != nullptr && DefendingUnit->GetOwner() == ePlayer) ||
+           (DefendingDistrict != nullptr && DefendingDistrict->GetOwner() == ePlayer);
 }
 
 // Linux XP2 RVA 0x23cab00

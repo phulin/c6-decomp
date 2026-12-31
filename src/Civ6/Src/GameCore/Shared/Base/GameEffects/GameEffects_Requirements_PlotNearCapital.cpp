@@ -70,11 +70,12 @@ GameEffects::RequirementState PlotNearCapital::TestPlot(const GameCore::Map::Plo
         auto* capital = playerInterface->GetPlayer()->GetCities().GetCapitalCity();
         if (capital) {
             const auto* capitalPlot = capital->GetPlot();
-            if (capitalPlot) {
-                const int distance = map->GetPlotDistance(plot->GetIndex(), capitalPlot->GetIndex());
-                if (distance >= m_iMinDistance && distance <= m_iMaxDistance)
-                    return GameEffects::RequirementState::Met;
-            }
+#ifdef _MSC_VER
+            if (!capitalPlot) return GameEffects::RequirementState::NotMet;
+#endif
+            const int distance = map->GetPlotDistance(plot->GetIndex(), capitalPlot->GetIndex());
+            if (distance >= m_iMinDistance && distance <= m_iMaxDistance)
+                return GameEffects::RequirementState::Met;
         }
     }
     return GameEffects::RequirementState::NotMet;

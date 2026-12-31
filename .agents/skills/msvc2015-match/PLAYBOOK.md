@@ -528,3 +528,24 @@ After `GetAll().size()` it reads through the returned pointer in `rax`.
   reference in one form and a chained call in the other.
 - A null test on `&container.at(i)`: MSVC keeps it, Clang drops it, so test the
   pointer even though it cannot be null.
+
+### Declarations and conditions visible in the schedule
+
+- A load of a constant that moves above an unrelated store through a pointer
+  means the constant has internal linkage and its address never escapes. A
+  function-local `static const` in an inline function has external linkage, so
+  the compiler assumes that the store can change it. The interface type IDs
+  were namespace-scope constants. Each object that uses them has its own copy.
+- `js`/`je` to a failure value at the end means `if (index >= 0) return
+  table[index]; return NONE;`. A conditional expression or an early return puts
+  the failure value first. The build-type lookups show both forms.
+- `sar rax,n; test rax,rax` is `!(size() > 0)`. `size() == 0` tests the byte
+  difference with a mask, and `size() < 1` compares with 1.
+- An event signal loaded before its handler is constructed was bound to a
+  reference first. Linux needs the same form.
+- A 12-byte ID copied into a new slot before a call was a named local passed by
+  value. Passing the call result directly reuses the returned object.
+- A store to a member that follows the load of `this->m_subject` means that the
+  subject was not first bound to a named reference.
+- A defaulted in-class destructor doesn't restore the vtable pointer. An empty
+  body or an out-of-class default does.

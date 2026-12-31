@@ -82,10 +82,10 @@ bool AttachModifierToMinorCivBonusType::Remove(const GameEffects::ModifierObject
                     [this](const GameEffects::ModifierReference & candidate) {
                         return candidate->GetDefinition()->GetId() == m_ModifierId;
                     });
-                if (modifier == modifiers.end()) {
-                    succeeded = false;
-                } else {
+                if (modifier != modifiers.end()) {
                     m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
+                } else {
+                    succeeded = false;
                 }
             } else {
                 succeeded = false;

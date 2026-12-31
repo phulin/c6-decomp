@@ -58,7 +58,8 @@ RequirementState PlayerHasCityOnEmergencyPlotContinent::Test() {
     const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
     if (!context || !subject) return RequirementState::NotMet;
-    const auto* emergency = manager.EditEmergency(context->GetEmergency());
+    const auto emergencyId = context->GetEmergency();
+    const auto* emergency = manager.EditEmergency(emergencyId);
     const auto* player = subject->GetPlayer();
     if (!emergency || !player) return RequirementState::NotMet;
     for (auto it = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);

@@ -60,24 +60,25 @@ bool PlotDistrictTypeMatches::PlotRequirement_OnInitialize(
     m_bExactMatch = arguments.GetBooleanValue("ExactMatch", false);
     m_bMustBeFunctioning = arguments.GetBooleanValue("MustBeFunctioning", true);
 
-    if (m_eDistrictType == static_cast<GameCore::DistrictTypes>(-1)) return false;
-
-auto& signals = parameters.GameEffects.GetSignals();
-    m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
-        // Linux XP2 RVA 0x2417f10
-        [this](GameCore::District::Instance* const& district, bool) {
+    if (m_eDistrictType != static_cast<GameCore::DistrictTypes>(-1)) {
+    auto& signals = parameters.GameEffects.GetSignals();
+        m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
+            // Linux XP2 RVA 0x2417f10
+            [this](GameCore::District::Instance* const& district, bool) {
+                OnDistrictUpdated(district);
+            });
+        // Linux XP2 RVA 0x2417ff0
+        const auto changed = [this](GameCore::District::Instance* const& district) {
             OnDistrictUpdated(district);
-        });
-    // Linux XP2 RVA 0x2417ff0
-    const auto changed = [this](GameCore::District::Instance* const& district) {
-        OnDistrictUpdated(district);
-    };
-    m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);
-    if (m_bMustBeFunctioning) {
-        m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
-        m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
+        };
+        m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+        if (m_bMustBeFunctioning) {
+            m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
+            m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x23c6b50

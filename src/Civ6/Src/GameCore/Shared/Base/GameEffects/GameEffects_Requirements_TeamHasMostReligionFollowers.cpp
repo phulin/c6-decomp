@@ -71,7 +71,7 @@ void TeamHasMostReligionFollowers::PushTextArguments(LocalizedString& str) const
     Victory::TeamListPtrVec tied;
     int count;
     auto state = SubRequirementState::InProgress;
-    if (CheckFollowerCount(count, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    if (CheckFollowerCount(count, tied)) state = tied.size() > 0 ? SubRequirementState::Tied : SubRequirementState::Completed;
     const char* icon = SubRequirementStateIcon(state);
     str.PushArgument(count);
     str.NameArgument(str.GetArgumentCount(), "NumFollowers");

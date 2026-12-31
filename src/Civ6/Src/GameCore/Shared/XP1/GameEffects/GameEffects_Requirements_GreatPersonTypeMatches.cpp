@@ -46,8 +46,8 @@ bool GreatPersonTypeMatches::OnInitialize(const GameEffects::RequirementParamete
     m_eGreatPersonType = GameCore::GreatPersonClassTypes(arguments.GetDefinitionIndex(
         "GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX));
 
-    const auto& subject = GetSubject();
-    if (subject->TryQueryInterface<IUnitInterface>()) {
+    const auto* unit = GetSubject()->TryQueryInterface<IUnitInterface>();
+    if (unit) {
         auto& signals = parameters.GameEffects.GetSignals();
         m_OnGreatPersonCreatedEventHandle = signals.OnGreatPersonCreated.Subscribe(
             [this](GameCore::Unit::Instance* unit, GameCore::GreatPersonIndividualTypes individual,

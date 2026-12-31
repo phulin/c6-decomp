@@ -30,12 +30,14 @@ bool PlayerMetXTurnsAgo::OnInitialize(const GameEffects::RequirementParameters &
     GameEffects::ArgumentProcessor args(parameters);
     m_iTurnsAgo = args.GetNumericValue("TurnsAgo", GameEffects::ArgumentNumeric(10)).AsInt();
 
-    m_OnHasMetEventHandle = parameters.GameEffects.GetSignals().OnPlayersMet.Subscribe(
+    auto& onPlayersMet = parameters.GameEffects.GetSignals().OnPlayersMet;
+    m_OnHasMetEventHandle = onPlayersMet.Subscribe(
         // Linux XP2 RVA 0x2404a60
         [this](GameCore::Player::Instance * a, GameCore::Player::Instance * b) {
             OnPlayersMet(a, b);
         });
-    m_TurnStartedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& onPlayerTurnStarted = parameters.GameEffects.GetSignals().OnPlayerTurnStarted;
+    m_TurnStartedEventHandle = onPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2404b40
         [this](GameCore::Player::Instance * player) {
             OnPlayerTurnStarted(player);

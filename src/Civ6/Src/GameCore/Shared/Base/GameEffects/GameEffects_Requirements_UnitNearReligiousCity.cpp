@@ -40,9 +40,8 @@ bool UnitNearReligiousCity::OnInitialize(const GameEffects::RequirementParameter
     GameEffects::ArgumentProcessor args(parameters);
     m_bFriendlyCity = args.GetBooleanValue("FriendlyCity", false);
 
-    const auto & subject = GetSubject();
-    const auto* plot = subject->QueryInterface<IPlotInterface>();
-    const auto* unit = plot ? subject->TryQueryInterface<IUnitInterface>() : nullptr;
+    const auto* plot = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* unit = plot ? GetSubject()->TryQueryInterface<IUnitInterface>() : nullptr;
     if (unit) {
         {
         auto& signals_ = parameters.GameEffects.GetSignals();

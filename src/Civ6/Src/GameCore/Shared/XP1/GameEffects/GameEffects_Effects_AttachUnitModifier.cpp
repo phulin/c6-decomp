@@ -66,13 +66,12 @@ bool AttachUnitModifier::Apply(const GameEffects::ModifierObjectReference & obje
         }
     }
 
-    if (!target) {
-        return false;
+    if (target) {
+        const GameEffects::AttachModifierResult result =
+            m_pGameEffects->GetModifierSystem().AttachModifier(target, m_ModifierId, true);
+        return result.Code == GameEffects::AttachModifierResultCode::Success;
     }
-
-    const GameEffects::AttachModifierResult result =
-        m_pGameEffects->GetModifierSystem().AttachModifier(target, m_ModifierId, true);
-    return result.Code == GameEffects::AttachModifierResultCode::Success;
+    return false;
 }
 
 // Linux XP2 RVA 0x23aba50

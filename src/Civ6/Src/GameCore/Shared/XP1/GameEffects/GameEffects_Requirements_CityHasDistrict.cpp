@@ -58,32 +58,33 @@ bool CityHasDistrict::OnInitialize(const GameEffects::RequirementParameters& par
         "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
     m_bExactMatch = args.GetBooleanValue("ExactMatch", false);
     m_bMustBeFunctioning = args.GetBooleanValue("MustBeFunctioning", true);
-    if (m_DistrictType == GameCore::DistrictTypes::NO_DISTRICT) return false;
-
-auto& signals = parameters.GameEffects.GetSignals();
-    m_OnDistrictBuiltHandle = signals.OnDistrictConstructed.Subscribe(
-        // Linux XP2 RVA 0x240f410
-        [this](const GameCore::District::Instance* district, bool) {
+    if (m_DistrictType != GameCore::DistrictTypes::NO_DISTRICT) {
+    auto& signals = parameters.GameEffects.GetSignals();
+        m_OnDistrictBuiltHandle = signals.OnDistrictConstructed.Subscribe(
+            // Linux XP2 RVA 0x240f410
+            [this](const GameCore::District::Instance* district, bool) {
+                const auto& subject = GetSubject();
+                if (!subject) return;
+                const auto* view = subject->QueryInterface<ICityInterface>();
+                if (!view) return;
+                if (view->GetCityComponentId() == district->GetCity()->GetComponentID()) Invalidate();
+            });
+        // Linux XP2 RVA 0x240f560
+        const auto changed = [this](const GameCore::District::Instance* district) {
             const auto& subject = GetSubject();
             if (!subject) return;
             const auto* view = subject->QueryInterface<ICityInterface>();
             if (!view) return;
             if (view->GetCityComponentId() == district->GetCity()->GetComponentID()) Invalidate();
-        });
-    // Linux XP2 RVA 0x240f560
-    const auto changed = [this](const GameCore::District::Instance* district) {
-        const auto& subject = GetSubject();
-        if (!subject) return;
-        const auto* view = subject->QueryInterface<ICityInterface>();
-        if (!view) return;
-        if (view->GetCityComponentId() == district->GetCity()->GetComponentID()) Invalidate();
-    };
-    m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
-    if (m_bMustBeFunctioning) {
-        m_OnDistrictPillagedHandle = signals.OnDistrictPillaged.Subscribe(changed);
-        m_OnDistrictRepairedHandle = signals.OnDistrictRepaired.Subscribe(changed);
+        };
+        m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+        if (m_bMustBeFunctioning) {
+            m_OnDistrictPillagedHandle = signals.OnDistrictPillaged.Subscribe(changed);
+            m_OnDistrictRepairedHandle = signals.OnDistrictRepaired.Subscribe(changed);
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x23b0720

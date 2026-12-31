@@ -73,8 +73,9 @@ const char* CityOwnerAllyIsAtWar::GetTypeName() {
 
 // Linux XP2 RVA 0x23b4240
 RequirementState CityOwnerAllyIsAtWar::Test() {
-    return GameCore::Context::Globals::GetPlayer(m_Ally).GetDiplomacy().IsAtWarWithAnyMajorCiv()
-        ? RequirementState::Met : RequirementState::NotMet;
+    const auto* ally = &GameCore::Context::Globals::GetPlayer(m_Ally);
+    if (ally && ally->GetDiplomacy().IsAtWarWithAnyMajorCiv()) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b4270

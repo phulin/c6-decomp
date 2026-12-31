@@ -65,24 +65,25 @@ bool PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize(
     const auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
     m_eBuildingType = static_cast<GameCore::BuildingTypes>(arguments.GetDefinitionIndex(
         "BuildingType", buildingDefinitions, -1));
-    if (m_eBuildingType == static_cast<GameCore::BuildingTypes>(-1)) return false;
+    if (m_eBuildingType != static_cast<GameCore::BuildingTypes>(-1)) {
+        const auto onBuildingChanged =
+            // Linux XP2 RVA 0x24055c0
+            [this](GameCore::City::Instance*, GameCore::BuildingTypes building, int, bool) {
+                OnBuildingChanged(building);
+            };
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_BuildingConstructedEventHandle = signals.OnBuildingConstructed.Subscribe(onBuildingChanged);
+        m_BuildingDestroyedEventHandle = signals.OnBuildingDestroyed.Subscribe(onBuildingChanged);
 
-    const auto onBuildingChanged =
-        // Linux XP2 RVA 0x24055c0
-        [this](GameCore::City::Instance*, GameCore::BuildingTypes building, int, bool) {
-            OnBuildingChanged(building);
-        };
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_BuildingConstructedEventHandle = signals.OnBuildingConstructed.Subscribe(onBuildingChanged);
-    m_BuildingDestroyedEventHandle = signals.OnBuildingDestroyed.Subscribe(onBuildingChanged);
-
-    // Linux XP2 RVA 0x24056a0
-    const auto onBuildingPillageChanged =
-        [this](const GameCore::City::Instance*, GameCore::BuildingTypes building, bool) {
-            OnBuildingChanged(building);
-        };
-    m_BuildingPillagedEventHandle = signals.OnBuildingPillageChanged.Subscribe(onBuildingPillageChanged);
-    return true;
+        // Linux XP2 RVA 0x24056a0
+        const auto onBuildingPillageChanged =
+            [this](const GameCore::City::Instance*, GameCore::BuildingTypes building, bool) {
+                OnBuildingChanged(building);
+            };
+        m_BuildingPillagedEventHandle = signals.OnBuildingPillageChanged.Subscribe(onBuildingPillageChanged);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x238a1a0
