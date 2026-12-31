@@ -878,7 +878,11 @@ uint Cities::GetAICitiesCaptured(bool neverHuman) const {
 int Cities::CityPopulationAfterConquest(int oldPopulation) const {
     if (m_iPopulationAfterConquest != 0) {
         const int population = oldPopulation * m_iPopulationAfterConquest.get();
+#ifdef _MSC_VER
+        return population >= 200 ? population / 100 : 1;
+#else
         return population >= 200 ? static_cast<uint>(population) / 100 : 1;
+#endif
     }
     const auto loss = GameCore::Context::Globals::GetParameters()->
                           CITY_POPULATION_LOSS_TO_CONQUEST_PERCENTAGE();

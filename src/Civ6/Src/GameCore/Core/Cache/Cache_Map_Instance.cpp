@@ -259,7 +259,9 @@ Instance::Instance(GameCore::Cache::Game::Instance* pkParent)
 // Linux XP2 RVA 0x27c3100
 Instance::~Instance() {
     delete[] m_aPlots;
+#ifndef _MSC_VER
     m_aPlots = nullptr;
+#endif
 }
 
 // Linux XP2 RVA 0x27c34d0

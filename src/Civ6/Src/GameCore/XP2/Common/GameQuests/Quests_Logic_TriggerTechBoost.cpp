@@ -187,7 +187,7 @@ bool TriggerTechBoost::IsBoostValid(PlayerTypes eActor, TechTypes eTech) const {
     const auto& player = Context::Globals::GetPlayer(eActor);
     if (!player.GetTechs().HasTech(eTech) &&
         !player.GetTechs().HasBoostBeenTriggered(eTech)) {
-        const auto* const info = Definitions::GetTechnologyDefinitions().At(uint(eTech));
+        const Definition::TechnologyReference info = Definitions::GetTechnologyDefinitions().At(uint(eTech));
         if (info && Boost::Manager::HasBoost(info)) {
             const auto* const era = info->GetEraReference();
             if (era) {

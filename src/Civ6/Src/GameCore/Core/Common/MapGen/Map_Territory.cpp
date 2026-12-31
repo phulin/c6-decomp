@@ -195,8 +195,8 @@ void Instance::Reset() {
     m_iFeatureCount = 0;
     m_bIsLake = false;
     m_bIsSea = false;
-    m_Boundaries.m_iSouthEdge = 0;
     m_Boundaries.m_iEastEdge = 0;
+    m_Boundaries.m_iSouthEdge = 0;
     m_Boundaries.m_iNorthEdge = 0;
     m_Boundaries.m_iWestEdge = 0;
     m_szName = Localization::String::Empty;

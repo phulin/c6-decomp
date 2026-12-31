@@ -1227,7 +1227,8 @@ int GameCore::Barbarian::ClansManager::CountTribeUniqueUnitClaims(int iTribeInde
 // Linux XP2 RVA 0x2639ff0
 bool GameCore::Barbarian::ClansManager::CanTribeClaimUniqueUnit(
     GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnitType) const {
-    if (!pkTribe || int(eUnitType) == -1) return false;
+    if (!pkTribe) return false;
+    if (int(eUnitType) == -1) return false;
     const auto* pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnitType));
     if (!pkUnitInfo) return false;
     const uint uiTypeHash = pkUnitInfo->GetTypeHash();

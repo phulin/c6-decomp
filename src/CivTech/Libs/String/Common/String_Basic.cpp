@@ -8,6 +8,12 @@ namespace String {
 template<Encoding E>
 const typename Base<E>::CharType* const Base<E>::EmptyString = &Terminator;
 
+template const char Base<ASCII>::Terminator;
+template const char Base<UTF8>::Terminator;
+#ifdef _WIN32
+template const char16_t Base<UTF16>::Terminator;
+template const wchar_t Base<WIDE_CHAR>::Terminator;
+#endif
 template const char* const Base<ASCII>::EmptyString;
 template const char* const Base<UTF8>::EmptyString;
 template bool Base<ASCII>::IsEmpty() const;

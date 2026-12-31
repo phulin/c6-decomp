@@ -298,8 +298,8 @@ void Manager::Add(GameCore::Unit::Instance* pkUnit,
                   const GameCore::Unit::Operations::Request& kInputRequest,
                   GameCore::Unit::Operations::InsertMode eInsertMode) {
     Node node;
-    const bool clear = eInsertMode == GameCore::Unit::Operations::CLEAR ||
-        (eInsertMode == GameCore::Unit::Operations::USE_REQUEST && !kInputRequest.bAppend);
+    const bool clear = (eInsertMode == GameCore::Unit::Operations::USE_REQUEST && !kInputRequest.bAppend) ||
+        eInsertMode == GameCore::Unit::Operations::CLEAR;
     if (clear) {
         Clear(pkUnit);
     }

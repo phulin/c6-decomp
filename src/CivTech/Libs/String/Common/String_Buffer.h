@@ -266,7 +266,7 @@ typename Buffer<N, E>::Writer Buffer<N, E>::GetBufferWriter() {
 // Linux XP2 RVA 0x2694840
 template<unsigned N, Encoding E>
 Buffer<N, E>::Buffer() : Base(m_szBuffer), m_uiLength(0) {
-    m_szBuffer[0] = 0;
+    m_szBuffer[0] = Base::Terminator;
 }
 
 // Linux XP2 RVA 0x2694a00
@@ -312,7 +312,7 @@ const bool Buffer<N, E>::Assign(const CharType* text) {
         m_uiLength = static_cast<uint32>(length);
         return true;
     }
-    m_szBuffer[0] = 0;
+    m_szBuffer[0] = Base::Terminator;
     m_uiLength = 0;
     return true;
 }
@@ -332,7 +332,7 @@ const bool Buffer<N, E>::Assign(const CharType* text, size_t length) {
         m_uiLength = static_cast<uint32>(length);
         return true;
     }
-    m_szBuffer[0] = 0;
+    m_szBuffer[0] = Base::Terminator;
     m_uiLength = 0;
     return true;
 }
@@ -360,6 +360,29 @@ const bool Buffer<N, E>::operator==(const CharType* text) const {
 } // namespace String
 
 namespace String {
+
+template<unsigned Size, Encoding E>
+void Buffer<Size, E>::FormatCtorBodyV(const CharType* format, va_list arguments) {
+    va_list copy;
+    va_copy(copy, arguments);
+    const size_t length = GetFormatedLength(format, copy);
+    va_end(copy);
+    if (length < Size) {
+        FormatBufferV(m_szBuffer, Size, format, arguments);
+        m_uiLength = static_cast<uint32>(length);
+    } else {
+        m_uiLength = 0;
+        m_szBuffer[0] = Base::Terminator;
+    }
+}
+
+template<unsigned Size, Encoding E>
+Buffer<Size, E>::Buffer(::String::CtorType, const CharType* format, ...) : Base(m_szBuffer) {
+    va_list arguments;
+    va_start(arguments, format);
+    FormatCtorBodyV(format, arguments);
+    va_end(arguments);
+}
 
 template<unsigned Size, Encoding E>
 const bool Buffer<Size, E>::FormatV(const CharType* format, va_list arguments) {

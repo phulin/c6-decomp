@@ -242,8 +242,9 @@ const int CurrentParameterVersion = 1;
 
 // Linux XP2 RVA 0x2c6b280
 void Agreements::DoTurn(uint dealId) {
-    if (IsStillValid()) {
-        if (!IsExpired()) return;
+    if (!IsStillValid()) {
+        Revoke();
+    } else if (IsExpired()) {
         if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
             GameCore::Player::Instance& kFromPlayer =
                 Context::Globals::GetPlayer(GetFromPlayer());
@@ -257,8 +258,8 @@ void Agreements::DoTurn(uint dealId) {
             if (!kToPlayer.GetTechs().HasBoostBeenTriggered(eTech))
                 kToPlayer.EditTechs().TriggerBoost(eTech, GameCore::BOOST_SOURCE_RESEARCH_AGREEMENT);
         }
+        Revoke();
     }
-    Revoke();
     (void)dealId;
 }
 

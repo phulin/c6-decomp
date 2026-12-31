@@ -697,8 +697,8 @@ bool HeroesManager::TryAddHeroArtifactToBuilding(Unit::Instance* pkUnit) {
                     int iDistance = kMap.GetPlotDistance(kCity.GetLocation(), pkUnit->GetLocation());
                     if (!pkIdealCity || iDistance < iNearestDistance) {
                         pkIdealCity = &kCity;
-                        iNearestDistance = iDistance;
                         iFreeSlot = iSlot;
+                        iNearestDistance = iDistance;
                     }
                 }
             }

@@ -117,10 +117,8 @@ void Region::Instance::SetArea(GameCore::IDType area) {
 
 // Linux XP2 RVA 0x2d02a30
 bool Region::Instance::IsChokepoint(const GameCore::PlotCoord & plot) const {
-    auto link = m_joinedRegions.begin();
-    const auto end = m_joinedRegions.end();
-    for (; link != end; ++link) {
-        if (GameCore::Context::Globals::GetMap()->GetRegions().GetChokepoint(*link)->Contains(plot)) {
+    for (const auto& link : m_joinedRegions) {
+        if (GameCore::Context::Globals::GetMap()->GetRegions().GetChokepoint(link)->Contains(plot)) {
             return true;
         }
     }

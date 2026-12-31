@@ -373,12 +373,12 @@ GameCore::FixedPoint Treasury::ApplySiphonLosses() {
         if (iSiphonedGold > 0) {
             int iSiphonReduction;
             FixedPoint xYield = kCity.GetYield(YIELD_GOLD);
-            if (iSiphonedGold <= xYield.AsInt()) {
-                xLosses += FixedPoint(iSiphonedGold);
-                iSiphonReduction = iSiphonedGold;
-            } else {
+            if (iSiphonedGold > xYield.AsInt()) {
                 xLosses += FixedPoint(xYield.AsInt());
                 iSiphonReduction = xYield.AsInt();
+            } else {
+                xLosses += FixedPoint(iSiphonedGold);
+                iSiphonReduction = iSiphonedGold;
             }
             GameCore::City::CManager::EditCity(cityIt.operator->()->GetComponentID())->EditGold().ChangeSiphonedGold(-iSiphonReduction);
         }

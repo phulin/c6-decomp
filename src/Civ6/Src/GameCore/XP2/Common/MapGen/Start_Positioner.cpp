@@ -968,15 +968,14 @@ void StartPositioner::ChopIntoThreeRegions(bool bTaller,
 // Linux XP2 RVA 0x2d0f040
 int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Instance* pkPlot,
                                                  int iMajorIndex) const {
-    int zone = GameCore::Context::Globals::GetParameters()->START_DISTANCE_FERTILITY_EXCLUSION_ZONE();
     int maximum = 0;
+    int zone = GameCore::Context::Globals::GetParameters()->START_DISTANCE_FERTILITY_EXCLUSION_ZONE();
     const StartPosMap& positions = GetStartPositions();
     for (const auto& start : positions) {
         const int startIndex = start.first;
-        const GameCore::Map::IInstance& map = GameCore::Map::GetInstance();
-        const int plotIndex = pkPlot->GetIndex();
-        const int distance = map.GetPlotDistance(startIndex, plotIndex);
-        if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) zone /= 2;
+        const int distance = GameCore::Map::GetInstance().GetPlotDistance(startIndex, pkPlot->GetIndex());
+        if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size()))
+            zone /= 2;
         int iThisCivPenalty = 0;
         if (distance == zone + 2) iThisCivPenalty = 25;
         else if (distance == zone + 1) iThisCivPenalty = 50;

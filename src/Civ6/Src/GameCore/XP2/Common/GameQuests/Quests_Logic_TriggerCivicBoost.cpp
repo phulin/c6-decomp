@@ -187,7 +187,7 @@ bool TriggerCivicBoost::IsBoostValid(PlayerTypes eActor, CivicTypes eCivic) cons
     const auto& player = Context::Globals::GetPlayer(eActor);
     if (!player.GetCulture().HasCivic(eCivic) &&
         !player.GetCulture().HasBoostBeenTriggered(eCivic)) {
-        const auto* const info = Definitions::GetCivicDefinitions().At(uint(eCivic));
+        const Definition::CivicReference info = Definitions::GetCivicDefinitions().At(uint(eCivic));
         if (info && Boost::Manager::HasBoost(info)) {
             const auto* const era = info->GetEraReference();
             if (era) {

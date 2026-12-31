@@ -1207,10 +1207,9 @@ GameCore::FixedPoint Instance::GetYieldFromPopulation(GameCore::YieldTypes eYiel
 // Linux XP2 RVA 0x2896100
 TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, bool bIncludeSteps) const {
     TrackedValue tv(bIncludeSteps, FixedPoint(0));
-    auto&& r_ = m_kDistricts.get();
-    auto it = r_.Begin();
-    while (it != r_.End()) {
-        const GameCore::District::Instance* pkDistrict = r_.Find(*it);
+    auto it = m_kDistricts.get().Begin();
+    while (it != m_kDistricts.get().End()) {
+        const GameCore::District::Instance* pkDistrict = m_kDistricts.get().Find(*it);
         if (pkDistrict && pkDistrict->IsComplete()) {
             const int iYield = pkDistrict->GetYield(eYield);
             tv.AddStep(FixedPoint(iYield), "LOC_CITY_YIELD_FROM_DISTRICTS_TOOLTIP", pkDistrict->GetName());

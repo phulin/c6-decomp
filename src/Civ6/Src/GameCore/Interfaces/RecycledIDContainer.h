@@ -846,9 +846,11 @@ template<class T, unsigned N, unsigned B>
 T* RecycledIDContainer<T, N, B>::GetAtIndex(int index) const {
     const uint i = index;
     const uint block = i / N;
-    if (block >= m_kBlocks.size()) return nullptr;
-    const int offset = i - block * N;
-    return m_kBlocks[block]->m_aEntries[offset].m_pObject;
+    if (block < m_kBlocks.size()) {
+        const int offset = i - block * N;
+        return m_kBlocks[block]->m_aEntries[offset].m_pObject;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d20160

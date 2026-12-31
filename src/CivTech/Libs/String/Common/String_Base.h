@@ -35,6 +35,13 @@ namespace String {
 template<Encoding E>
 const typename Base<E>::CharType Base<E>::Terminator = 0;
 
+// The instances live in String_Basic.cpp; MSVC reads them instead of folding the value.
+extern template const char Base<ASCII>::Terminator;
+extern template const char Base<UTF8>::Terminator;
+#ifdef _WIN32
+extern template const char16_t Base<UTF16>::Terminator;
+extern template const wchar_t Base<WIDE_CHAR>::Terminator;
+#endif
 extern template const char* const Base<ASCII>::EmptyString;
 extern template const char* const Base<UTF8>::EmptyString;
 

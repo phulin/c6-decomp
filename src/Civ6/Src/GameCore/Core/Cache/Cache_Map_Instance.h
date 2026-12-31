@@ -286,12 +286,20 @@ inline const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(i
 }
 namespace GameCore::Cache::Map {
 inline GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
+#ifdef _MSC_VER
+    return iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+#else
     return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+#endif
 }
 }
 namespace GameCore::Cache::Map {
 inline GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
+#ifdef _MSC_VER
+    return &m_aPlots[iIndex];
+#else
     return m_aPlots ? m_aPlots + iIndex : nullptr;
+#endif
 }
 }
 

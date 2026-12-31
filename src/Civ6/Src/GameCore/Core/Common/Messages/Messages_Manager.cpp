@@ -136,6 +136,9 @@ static MessageQueue ms_kMessageRecordQueue;
 static bool ms_bIsExecutingMessage = false;
 static bool ms_bRecording = false;
 static bool ms_bPlayback = false;
+#ifdef _MSC_VER
+static bool ms_bAllowRecording = true;
+#endif
 static bool ms_bHasDoneInitialRecordingWrite = false;
 static bool ms_bRecordQueueCanPlayback = false;
 static const uint RECORD_STREAM_VERSION = 1;
@@ -177,6 +180,9 @@ void Manager::Uninitialize() {
     ms_kMessageRecordQueue.clear();
     ms_bRecording = false;
     ms_bPlayback = false;
+#ifdef _MSC_VER
+    ms_bAllowRecording = true;
+#endif
     ms_bHasDoneInitialRecordingWrite = false;
     ms_bRecordQueueCanPlayback = false;
 }
@@ -413,6 +419,9 @@ void Manager::QueueMessage(int sender, Serialization::MemoryIStream& inStream) {
     kEntry2.m_kData.resize(uiSize);
     Platform::memcpy(kEntry2.m_kData.data(), inStream.GetBytes(), uiSize);
 
+#ifdef _MSC_VER
+    if (!ms_bAllowRecording) return;
+#endif
     Platform::HeapAllocator<45, 0> kAllocator;
     Serialization::MemoryOStream kStream(kAllocator, 0x400);
     if (!ms_bHasDoneInitialRecordingWrite) {

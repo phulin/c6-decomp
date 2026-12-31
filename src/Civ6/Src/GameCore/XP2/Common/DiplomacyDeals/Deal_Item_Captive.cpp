@@ -71,14 +71,11 @@ namespace GameCore::Diplomacy::Deal::Item {
 // Linux XP2 RVA 0x2c6dc90
 void Captive::Enact(uint dealId) {
     Instance::Enact(dealId);
-    if (!Player::Manager::GetInstance().IsAlive(m_eFromPlayer) ||
-        !Player::Manager::GetInstance().IsAlive(m_eToPlayer) ||
-        GetCapturedSpyIndex() == -1) return;
-
-    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+    if (!Player::Manager::GetInstance().IsAlive(m_eFromPlayer) || !Player::Manager::GetInstance().IsAlive(m_eToPlayer) || GetCapturedSpyIndex() == -1) return;
     auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-    auto* capital = to.GetCities().GetCapitalCity();
+    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
     const auto* spy = from.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+    auto* capital = to.GetCities().GetCapitalCity();
     if (spy && capital) {
         Player::OffMapSpy returning;
         returning.m_eUnitTypeHash = spy->m_eUnitTypeHash;
@@ -87,9 +84,8 @@ void Captive::Enact(uint dealId) {
         returning.m_iNameIndex = spy->m_iNameIndex;
         returning.m_kReturnLocation = capital->GetLocation();
         returning.m_aiController = static_cast<uint>(-1);
-    auto&& r_ = to.EditEspionage();
-        r_.AddReturningSpy(&returning);
-        r_.RemoveOffMapSpy(&returning);
+        to.EditEspionage().AddReturningSpy(&returning);
+        to.EditEspionage().RemoveOffMapSpy(&returning);
         from.EditEspionage().RemoveCapturedSpy(m_eToPlayer, spy->m_iNameIndex);
         SetCapturedSpyIndex(-1);
     }

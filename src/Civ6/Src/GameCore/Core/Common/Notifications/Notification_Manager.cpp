@@ -149,8 +149,9 @@ bool Manager::IsInitialized() const {
 
 // Linux XP2 RVA 0x2d2f000
 bool Manager::AcceptsNotifications(PlayerTypes ePlayer) const {
-    if (!IsInitialized() || Game::GetInstance().IsUninitializing()) return false;
-    return Context::Globals::GetConfiguration()->GetPlayerConfiguration(uint(ePlayer)).IsHuman();
+    if (IsInitialized() && !Game::GetInstance().IsUninitializing())
+        return Context::Globals::GetConfiguration()->GetPlayerConfiguration(uint(ePlayer)).IsHuman();
+    return false;
 }
 
 // Linux XP2 RVA 0x2d2f040

@@ -279,8 +279,7 @@ inline int Instance::GetOwnedPlotCount() const {
 }
 
 inline GameCore::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
-    if (static_cast<uint>(iIndex) >= m_aPlots.get().size()) return nullptr;
-    return &m_aPlots.edit()[iIndex];
+    return static_cast<uint>(iIndex) < m_aPlots.get().size() ? &m_aPlots.edit()[iIndex] : nullptr;
 }
 
 inline const GameCore::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {

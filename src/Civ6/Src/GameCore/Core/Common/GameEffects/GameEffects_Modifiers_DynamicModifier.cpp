@@ -349,20 +349,25 @@ void DynamicModifier::Deactivate() {
     if (m_IsDisabled.get() || !m_IsActivated.get()) return;
     m_IsActivated = false;
     const bool permanent = m_Definition.get()->IsPermanent();
-    if (permanent) {
+    if (!permanent) {
         for (auto it = m_TrackedSubjects.begin(); it != m_TrackedSubjects.end();) {
-            const auto& tracked = it->second;
-            if (tracked.Ignored || tracked.EffectApplied) ++it;
-            else it = m_TrackedSubjects.erase(it);
-        }
-    } else {
-        for (auto it = m_TrackedSubjects.begin(); it != m_TrackedSubjects.end();) {
-            if (it->second.Ignored) ++it;
-            else it = m_TrackedSubjects.erase(it);
+            if (!it->second.Ignored)
+                it = m_TrackedSubjects.erase(it);
+            else
+                ++it;
         }
         GameEffects::ModifierObjectReferenceList subjects(std::move(m_Subjects.edit()));
         for (auto& subject : subjects) {
-            if (subject) RemoveEffect(subject);
+            if (subject)
+                RemoveEffect(subject);
+        }
+    } else {
+        for (auto it = m_TrackedSubjects.begin(); it != m_TrackedSubjects.end();) {
+            const auto& tracked = it->second;
+            if (tracked.Ignored || tracked.EffectApplied)
+                ++it;
+            else
+                it = m_TrackedSubjects.erase(it);
         }
     }
     if (m_Effect) m_Effect->DetachModifier(DynamicModifier::GetInstanceId());

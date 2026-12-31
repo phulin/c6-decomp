@@ -39,18 +39,13 @@ bool GrantFreeResourceExtracted::Apply(GameEffects::CityReference object) {
     if (m_ResourceType != GameCore::ResourceTypes::NO_RESOURCE) {
         player.EditResources().ChangeFreeResourcesExtracted(m_ResourceType, m_Amount);
     } else {
-        const auto & resources = GameCore::Definitions::GetResourceDefinitions();
-        const auto& end = resources.end();
-        auto resource = resources.begin();
-        if (resource != end) {
-            do {
-                const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
-                    (*resource)->GetTypeHash());
-                if (consumption && consumption->IsAccumulate()) {
-                    player.EditResources().ChangeFreeResourcesExtracted(
-                        static_cast<GameCore::ResourceTypes>((*resource)->GetTypeHash()), m_Amount);
-                }
-            } while (++resource != end);
+        for (auto * const & resource : GameCore::Definitions::GetResourceDefinitions()) {
+            const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                resource->GetTypeHash());
+            if (consumption && consumption->IsAccumulate()) {
+                player.EditResources().ChangeFreeResourcesExtracted(
+                    static_cast<GameCore::ResourceTypes>(resource->GetTypeHash()), m_Amount);
+            }
         }
     }
     return true;
@@ -60,21 +55,16 @@ bool GrantFreeResourceExtracted::Apply(GameEffects::CityReference object) {
 bool GrantFreeResourceExtracted::Remove(GameEffects::CityReference object) {
     GameCore::Player::Instance & player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
     if (m_ResourceType != GameCore::ResourceTypes::NO_RESOURCE) {
-        player.EditResources().ChangeFreeResourcesExtracted(m_ResourceType, static_cast<int>(0u - m_Amount));
+        player.EditResources().ChangeFreeResourcesExtracted(m_ResourceType, -m_Amount);
     } else {
-        const auto & resources = GameCore::Definitions::GetResourceDefinitions();
-        const auto& end = resources.end();
-        auto resource = resources.begin();
-        if (resource != end) {
-            do {
-                const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
-                    (*resource)->GetTypeHash());
-                if (consumption && consumption->IsAccumulate()) {
-                    player.EditResources().ChangeFreeResourcesExtracted(
-                        static_cast<GameCore::ResourceTypes>((*resource)->GetTypeHash()),
-                        static_cast<int>(0u - m_Amount));
-                }
-            } while (++resource != end);
+        for (auto * const & resource : GameCore::Definitions::GetResourceDefinitions()) {
+            const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                resource->GetTypeHash());
+            if (consumption && consumption->IsAccumulate()) {
+                player.EditResources().ChangeFreeResourcesExtracted(
+                    static_cast<GameCore::ResourceTypes>(resource->GetTypeHash()),
+                    -m_Amount);
+            }
         }
     }
     return true;

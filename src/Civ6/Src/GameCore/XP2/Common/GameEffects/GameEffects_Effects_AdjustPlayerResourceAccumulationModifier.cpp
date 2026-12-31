@@ -51,20 +51,14 @@ bool AdjustPlayerResourceAccumulationModifier::Apply(GameEffects::PlayerReferenc
     if (m_eResourceType != GameCore::ResourceTypes::NO_RESOURCE) {
         object->EditResources().ChangeExtraAccumulationModifier(m_eResourceType, m_iDelta);
     } else {
-        const auto & resources = GameCore::Definitions::GetResourceDefinitions();
-        auto resource = resources.begin();
-        const auto end = resources.end();
-        if (resource != end) {
-            do {
-                const auto * resourceDefinition = *resource;
-                if (!resourceDefinition) continue;
-                const auto & consumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
-                const auto * consumption = consumptions.Find(resourceDefinition->GetTypeHash());
-                if (consumption && consumption->IsAccumulate()) {
-                    object->EditResources().ChangeExtraAccumulationModifier(
-                        static_cast<GameCore::ResourceTypes>(resourceDefinition->GetCollectionIndex()), m_iDelta);
-                }
-            } while (++resource != end);
+        for (const auto * resource : GameCore::Definitions::GetResourceDefinitions()) {
+            if (!resource) continue;
+            const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                resource->GetTypeHash());
+            if (consumption && consumption->IsAccumulate()) {
+                object->EditResources().ChangeExtraAccumulationModifier(
+                    static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), m_iDelta);
+            }
         }
     }
     return true;
@@ -76,21 +70,14 @@ bool AdjustPlayerResourceAccumulationModifier::Remove(GameEffects::PlayerReferen
         object->EditResources().ChangeExtraAccumulationModifier(
             m_eResourceType, static_cast<int>(0u - m_iDelta));
     } else {
-        const auto & resources = GameCore::Definitions::GetResourceDefinitions();
-        auto resource = resources.begin();
-        const auto end = resources.end();
-        if (resource != end) {
-            do {
-                const auto * resourceDefinition = *resource;
-                if (!resourceDefinition) continue;
-                const auto & consumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
-                const auto * consumption = consumptions.Find(resourceDefinition->GetTypeHash());
-                if (consumption && consumption->IsAccumulate()) {
-                    object->EditResources().ChangeExtraAccumulationModifier(
-                        static_cast<GameCore::ResourceTypes>(resourceDefinition->GetCollectionIndex()),
-                        static_cast<int>(0u - m_iDelta));
-                }
-            } while (++resource != end);
+        for (const auto * resource : GameCore::Definitions::GetResourceDefinitions()) {
+            if (!resource) continue;
+            const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                resource->GetTypeHash());
+            if (consumption && consumption->IsAccumulate()) {
+                object->EditResources().ChangeExtraAccumulationModifier(
+                    static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), -m_iDelta);
+            }
         }
     }
     return true;

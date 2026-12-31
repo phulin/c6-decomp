@@ -2417,24 +2417,14 @@ void GovernorPromotedMomentDispatcher::OnSignal(const Governor::Instance* govern
         }
     }
 
-    const auto& promotions = Definitions::GetGovernorPromotionDefinitions();
-    auto promotionIterator = promotions.begin();
-    const auto promotionEnd = promotions.end();
-    if (promotionIterator != promotionEnd) {
-        do {
-            const auto& eligibleGovernors = (*promotionIterator)->GetGovernorCollection();
-            auto eligibleGovernor = eligibleGovernors.begin();
-            const auto eligibleGovernorEnd = eligibleGovernors.end();
-            if (eligibleGovernor != eligibleGovernorEnd) {
-                do {
-                    if (static_cast<uint>(governorType) == (*eligibleGovernor)->GetCollectionIndex() &&
-                        !currentGovernor.HasPromotion(static_cast<GovernorPromotionTypes>(
-                            (*promotionIterator)->GetCollectionIndex()))) {
-                        return;
-                    }
-                } while (++eligibleGovernor != eligibleGovernorEnd);
+    for (auto* const& promotionDefinition : Definitions::GetGovernorPromotionDefinitions()) {
+        for (auto* const& eligibleGovernor : promotionDefinition->GetGovernorCollection()) {
+            if (static_cast<uint>(governorType) == eligibleGovernor->GetCollectionIndex() &&
+                !currentGovernor.HasPromotion(static_cast<GovernorPromotionTypes>(
+                    promotionDefinition->GetCollectionIndex()))) {
+                return;
             }
-        } while (++promotionIterator != promotionEnd);
+        }
     }
 
     const auto player = currentGovernor.GetOwner();
