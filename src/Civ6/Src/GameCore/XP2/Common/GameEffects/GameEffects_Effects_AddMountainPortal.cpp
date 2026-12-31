@@ -40,8 +40,8 @@ bool AddMountainPortal::Apply(const ModifierObjectReference & object, int) {
     // Linux XP2 RVA 0x2419a70
     auto visit = [source](const GameCore::Map::Plot::Instance * plot) {
         if (plot->IsMountain() || plot->IsWater()) return;
-        auto & routes = GameCore::Map::Route::Manager::Edit();
-        routes.AddPortalAtPlot(plot->GetLocation(), source);
+        const auto location = plot->GetLocation();
+        GameCore::Map::Route::Manager::Edit().AddPortalAtPlot(location, source);
     };
     map.IterateNeighbors(plot->GetPlotLocation(), 1, visit);
     }
@@ -60,8 +60,8 @@ bool AddMountainPortal::Remove(const ModifierObjectReference & object, int) {
     // Linux XP2 RVA 0x2419bc0
     auto visit = [source](const GameCore::Map::Plot::Instance * plot) {
         if (plot->IsMountain()) return;
-        auto & routes = GameCore::Map::Route::Manager::Edit();
-        routes.RemovePortalAtPlot(plot->GetLocation(), source);
+        const auto location = plot->GetLocation();
+        GameCore::Map::Route::Manager::Edit().RemovePortalAtPlot(location, source);
     };
     map.IterateNeighbors(plot->GetPlotLocation(), 1, visit);
     }

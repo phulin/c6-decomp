@@ -55,7 +55,10 @@ RequirementState PlayerIsCloseToVictory::Test() {
 // Linux XP2 RVA 0x23860d0
 void PlayerIsCloseToVictory::OnTurnStart(const GameEffects::PlayerReference player) {
     auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    if (context && context->GetPlayerId() == player->GetID()) Invalidate();
+    if (context) {
+        const auto id = context->GetPlayerId();
+        if (id == player->GetID()) Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements

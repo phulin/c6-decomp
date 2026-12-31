@@ -61,15 +61,15 @@ bool PlayerCityStateUnits::OnInitialize(const CollectionParameters& parameters) 
     m_OnUnitCreatedEventHandle = signals.OnUnitCreated.Subscribe(
         // Linux XP2 RVA 0x240dbe0
         [this, id](GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
-            if (static_cast<const GameCore::Player::Manager&>(GameCore::Player::Manager::GetInstance())
-                    .GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
+            const auto& players = GameCore::Player::Manager::GetInstance();
+            if (players.GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
                 SimpleCollection::AddItem(MakeObject(unit));
         });
     m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
         // Linux XP2 RVA 0x240dd40
         [this, id](GameCore::Unit::Instance* unit) {
-            if (static_cast<const GameCore::Player::Manager&>(GameCore::Player::Manager::GetInstance())
-                    .GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
+            const auto& players = GameCore::Player::Manager::GetInstance();
+            if (players.GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
                 SimpleCollection::RemoveItem(MakeObject(unit));
         });
     m_OnInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(

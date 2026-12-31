@@ -131,9 +131,10 @@ void PlayerHasHighestScore::FilterByHighestScore(std::vector<PlayerScore>& score
         });
     if (best == scores.end()) return;
     const auto high = std::get<1>(*best);
-    scores.erase(std::remove_if(scores.begin(), scores.end(),
+    const auto last = std::remove_if(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2402ed0
-        [&high](PlayerScore& row) { return std::get<1>(row) != high; }), scores.end());
+        [&high](PlayerScore& row) { return std::get<1>(row) != high; });
+    scores.erase(last, scores.end());
 }
 
 // Linux XP2 RVA 0x2383080

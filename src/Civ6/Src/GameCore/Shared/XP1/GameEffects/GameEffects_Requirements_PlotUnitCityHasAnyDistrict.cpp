@@ -91,9 +91,10 @@ void PlotUnitCityHasAnyDistrict::OnUnitMoved(
 // Linux XP2 RVA 0x23c86f0
 void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const GameCore::District::Instance* district) {
     const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
-    if (!district) return;
-    if (!view) return;
-    if (view->GetPlotLocation() == district->GetLocation()) Invalidate();
+    if (view && district) {
+        const auto location = view->GetPlotLocation();
+        if (location == district->GetLocation()) Invalidate();
+    }
 }
 
 // Linux XP2 RVA 0x23c85d0

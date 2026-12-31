@@ -54,8 +54,6 @@ bool PlayerDiscoverHero::Apply(GameEffects::PlayerReference object) {
         heroClass = object->EditHeroes().GetNextHeroClassDiscovery();
         if (heroClass != GameCore::HeroClassTypes(-1)) {
             object->EditHeroes().SetHeroDiscovered(heroClass, true, source);
-        } else {
-            heroClass = GameCore::HeroClassTypes(-1);
         }
     }
 

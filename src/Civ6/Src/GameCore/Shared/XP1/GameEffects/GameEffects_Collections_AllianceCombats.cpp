@@ -51,10 +51,12 @@ bool AllianceCombats::OnInitialize(const CollectionParameters& parameters) {
 // Linux XP2 RVA 0x2399950
 bool AllianceCombats::ObjectRelevant(const ModifierObjectReference& object) const {
     auto* proposal = object->QueryInterface<IProposedCombatInterface>();
-    if (!proposal) return false;
-    const auto* combat = proposal->GetCombat();
-    if (m_PlayerA != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerA)) return true;
-    if (m_PlayerB != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerB)) return true;
+    if (proposal) {
+        const auto* combat = proposal->GetCombat();
+        if ((m_PlayerA != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerA)) ||
+            (m_PlayerB != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerB)))
+            return true;
+    }
     return false;
 }
 

@@ -91,10 +91,8 @@ bool AdjustUnitEnableWallAttackWholeGame::Apply(GameEffects::PlayerReference obj
 
 // Linux XP2 RVA 0x23d7c70
 bool AdjustUnitEnableWallAttackWholeGame::Remove(GameEffects::PlayerReference object) {
-    const bool enable = m_Enable;
-    auto& units = object->EditUnits();
-    if (enable) units.ChangeEnableWallAttackWholeGame(-1);
-    else units.ChangeEnableWallAttackWholeGame(1);
+    if (m_Enable == true) object->EditUnits().ChangeEnableWallAttackWholeGame(-1);
+    else object->EditUnits().ChangeEnableWallAttackWholeGame(1);
     return true;
 }
 

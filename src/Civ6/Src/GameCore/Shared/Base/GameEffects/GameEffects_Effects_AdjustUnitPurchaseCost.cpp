@@ -45,13 +45,12 @@ bool AdjustUnitPurchaseCost::Initialize(const GameEffects::EffectParameters & pa
 
 // Linux XP2 RVA 0x235ac60
 bool AdjustUnitPurchaseCost::Apply(GameEffects::CityReference object) {
-    if (m_Amounts.size() == 0) return false;
+    if (m_Amounts.size() <= 0) return false;
     auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
-    for (std::size_t i = 0; i < m_Units.size(); ++i) {
+    for (unsigned int i = 0; i < m_Units.size(); ++i) {
         const auto unit = player.GetUnits().GetBuildUnit(m_Units[i]);
         if (unit != GameCore::UnitTypes::NO_UNIT) {
-            const std::size_t amountIndex = i < m_Amounts.size() ? i : 0;
-            const int amount = m_Amounts[amountIndex];
+            const int amount = i < m_Amounts.size() ? m_Amounts[i] : m_Amounts[0];
             object->EditGold().ChangeUnitCostModifier(unit, amount);
         }
     }
@@ -60,14 +59,13 @@ bool AdjustUnitPurchaseCost::Apply(GameEffects::CityReference object) {
 
 // Linux XP2 RVA 0x235ad50
 bool AdjustUnitPurchaseCost::Remove(GameEffects::CityReference object) {
-    if (m_Amounts.size() == 0) return false;
+    if (m_Amounts.size() <= 0) return false;
     auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
-    for (std::size_t i = 0; i < m_Units.size(); ++i) {
+    for (unsigned int i = 0; i < m_Units.size(); ++i) {
         const auto unit = player.GetUnits().GetBuildUnit(m_Units[i]);
         if (unit != GameCore::UnitTypes::NO_UNIT) {
-            const std::size_t amountIndex = i < m_Amounts.size() ? i : 0;
-            const int amount = static_cast<int>(0u - static_cast<unsigned int>(m_Amounts[amountIndex]));
-            object->EditGold().ChangeUnitCostModifier(unit, amount);
+            const int amount = i < m_Amounts.size() ? m_Amounts[i] : m_Amounts[0];
+            object->EditGold().ChangeUnitCostModifier(unit, -amount);
         }
     }
     return true;

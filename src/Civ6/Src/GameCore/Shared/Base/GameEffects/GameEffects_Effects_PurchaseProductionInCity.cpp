@@ -29,12 +29,11 @@ bool PurchaseProductionInCity::Initialize(const GameEffects::EffectParameters & 
 
 // Linux XP2 RVA 0x2370f50
 bool PurchaseProductionInCity::Apply(GameEffects::CityReference object) {
-    const int required = object->GetBuildQueue().GetCurrentBuildProgressRequired();
-    const int progress = object->GetBuildQueue().GetCurrentBuildProgress().AsInt();
+    int amount = object->GetBuildQueue().GetCurrentBuildProgressRequired()
+        - object->GetBuildQueue().GetCurrentBuildProgress().AsInt();
     auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
     if (!player.IsValid()) return false;
 
-    int amount = required - progress;
     const GameCore::FixedPoint goldBalance = player.GetTreasury().GetGoldBalance();
     if (amount > goldBalance.AsInt() / 2) amount = goldBalance.AsInt() / 2;
 

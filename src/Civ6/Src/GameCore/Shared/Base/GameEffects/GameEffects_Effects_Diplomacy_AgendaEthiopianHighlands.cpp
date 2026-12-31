@@ -30,7 +30,7 @@ void DiplomacyAgendaEthiopianHighlands::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x235faf0
 const char * DiplomacyAgendaEthiopianHighlands::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const int value = int(other) == -1 ? 0 : GetCurrentValue(other);
+    const int value = int(other) != -1 ? GetCurrentValue(other) : 0;
     if (value >= m_iHighScoreThreshold) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ETHIOPIAN_HIGHLANDS_POSITIVE";
     if (value <= m_iLowScoreThreshold) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ETHIOPIAN_HIGHLANDS_NEGATIVE";
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ETHIOPIAN_HIGHLANDS";

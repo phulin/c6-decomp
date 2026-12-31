@@ -665,3 +665,39 @@ MSVC evaluates the arguments first, from right to left, and Clang evaluates
 the receiver first. If the two builds show these opposite orders, write one
 expression, such as `Religion::Edit().AddBelief(player.GetID(), belief)`,
 rather than named locals.
+
+### Name the call result in comparisons
+
+In `view->GetPlayerId() == city->GetOwner()`, MSVC loads the plain member into
+a saved register before the call. If the original calls first and then compares
+`eax` with memory, the result was a local:
+
+~~~cpp
+if (view) {
+    const auto id = view->GetPlayerId();
+    if (id == city->GetOwner()) Invalidate();
+}
+~~~
+
+Swapping the operands does not change the evaluation order.
+
+### Result variables and early returns
+
+A result constant loaded into a saved register at function entry, followed by
+`cmovcc` and one shared return, is a result variable initialized to the default:
+
+~~~cpp
+auto state = RequirementState::NotMet;
+if (district && district->IsDefensible()) state = RequirementState::Met;
+return state;
+~~~
+
+A `cmovcc` in our output where the original branches past a second `lea` is
+`if (condition) return A; return B;`, not a conditional expression.
+
+### Callback bodies
+
+A `std::_Func_impl::_Do_call` whose jump goes to an unnamed body and the
+matching `_Target_type` row are confirmed only after the handler matches. Fix
+the handler first. Order in a handler lambda often comes from locals: read the
+location or manager into a local before the call that uses it.

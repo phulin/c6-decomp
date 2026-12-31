@@ -56,13 +56,10 @@ void DiplomacyAgendaMagnificences::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2363680
 const char * DiplomacyAgendaMagnificences::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const char * result = "LOC_DIPLO_MODIFIER_MAGNIFICENCES_NEGATIVE_TRADE";
-    if (int(other) != -1) {
-        result = GetCurrentValue(other) > 0
-            ? "LOC_DIPLO_MODIFIER_MAGNIFICENCES_POSITIVE_TRADE"
-            : "LOC_DIPLO_MODIFIER_MAGNIFICENCES_NEGATIVE_TRADE";
-    }
-    return result;
+    int value = 0;
+    if (int(other) != -1) value = GetCurrentValue(other);
+    if (value > 0) return "LOC_DIPLO_MODIFIER_MAGNIFICENCES_POSITIVE_TRADE";
+    return "LOC_DIPLO_MODIFIER_MAGNIFICENCES_NEGATIVE_TRADE";
 }
 
 // Linux XP2 RVA 0x2363930

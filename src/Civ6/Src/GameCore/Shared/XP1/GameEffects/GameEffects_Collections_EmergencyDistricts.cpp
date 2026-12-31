@@ -87,10 +87,11 @@ bool EmergencyDistricts::ObjectRelevant(GameCore::District::Instance* city) {
     if (city) {
         const auto& manager = GameCore::Emergency::Manager::Get();
         auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-        if (!owner) return false;
-        const auto* emergency = manager.GetEmergency(owner->GetEmergency());
-        if (emergency && emergency->ContainsPlayerID(city->GetOwner())) return true;
-        return false;
+        if (owner) {
+            const auto id = owner->GetEmergency();
+            const auto* emergency = manager.GetEmergency(id);
+            if (emergency && emergency->ContainsPlayerID(city->GetOwner())) return true;
+        }
     }
     return false;
 }

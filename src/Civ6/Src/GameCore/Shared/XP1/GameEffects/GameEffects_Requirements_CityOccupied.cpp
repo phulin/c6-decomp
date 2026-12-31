@@ -115,7 +115,8 @@ void CityOccupied::OnCityBuilt(GameCore::City::Instance* city) {
     auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     if (context) {
         context->EditPlayer()->GetDiplomacy();
-        if (context->GetPlayerId() == city->GetOwner()) Invalidate();
+        const auto id = context->GetPlayerId();
+        if (id == city->GetOwner()) Invalidate();
     }
 }
 
@@ -125,7 +126,8 @@ void CityOccupied::OnCityDestroyed(GameCore::City::Instance* city) {
     if (subject) {
         auto* context = GetContext()->QueryInterface<IPlayerInterface>();
         context->EditPlayer()->GetDiplomacy();
-        if (subject->GetPlayerId() == city->GetOwner()) Invalidate();
+        const auto id = subject->GetPlayerId();
+        if (id == city->GetOwner()) Invalidate();
     }
 }
 

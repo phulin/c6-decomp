@@ -67,8 +67,8 @@ bool UnitNearestOwnerCity::OnInitialize(const CollectionParameters& parameters) 
 
 // Linux XP2 RVA 0x23a09a0
 void UnitNearestOwnerCity::OnCityBuiltOrDestroyed(GameCore::City::Instance* city) {
-    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
-    const auto id = owner ? owner->GetPlayerId() : GameCore::PlayerTypes::NO_PLAYER;
+    auto id = GameCore::PlayerTypes::NO_PLAYER;
+    if (auto* owner = GetOwner()->QueryInterface<IPlayerInterface>()) id = owner->GetPlayerId();
     if (city->GetOwner() == id) Invalidate();
 }
 

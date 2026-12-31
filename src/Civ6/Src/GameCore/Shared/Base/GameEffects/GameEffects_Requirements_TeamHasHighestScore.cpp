@@ -67,9 +67,10 @@ void TeamHasHighestScore::FilterByHighestScore(std::vector<TeamScore>& scores) {
         [](const TeamScore& a, const TeamScore& b) { return std::get<1>(a) < std::get<1>(b); });
     if (best == scores.end()) return;
     const auto high = std::get<1>(*best);
-    scores.erase(std::remove_if(scores.begin(), scores.end(),
+    const auto last = std::remove_if(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2408d60
-        [&high](TeamScore& row) { return std::get<1>(row) != high; }), scores.end());
+        [&high](TeamScore& row) { return std::get<1>(row) != high; });
+    scores.erase(last, scores.end());
 }
 
 // Linux XP2 RVA 0x2393a70

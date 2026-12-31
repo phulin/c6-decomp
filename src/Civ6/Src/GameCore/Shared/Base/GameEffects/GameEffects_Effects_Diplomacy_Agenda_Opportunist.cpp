@@ -26,13 +26,12 @@ bool DiplomacyAgendaOpportunist::Apply(const GameEffects::PlayerReference & obje
             GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() -
             kOtherDiplomacy.GetTurnLastSurpriseWarInitiated();
         if (iNumSurpriseWarsDeclared > 0) {
-            int iSurpriseWarBonus = 0;
             if (m_iSurpriseWarDegradeTurns > 0) {
-                iSurpriseWarBonus = m_iRecentSurpriseWarBonus -
+                const int iSurpriseWarBonus = m_iRecentSurpriseWarBonus -
                     iTurnsSinceSurpriseWarDeclared / m_iSurpriseWarDegradeTurns;
-                if (iSurpriseWarBonus < 0) iSurpriseWarBonus = 0;
+                if (iSurpriseWarBonus > 0) diploAdjustment = iSurpriseWarBonus;
             }
-            diploAdjustment = iNumSurpriseWarsDeclared * m_iEachSurpriseWarBonus + iSurpriseWarBonus;
+            diploAdjustment += iNumSurpriseWarsDeclared * m_iEachSurpriseWarBonus;
         } else {
             diploAdjustment = m_iNeverSurpriseWarPenalty;
         }

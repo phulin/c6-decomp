@@ -34,14 +34,13 @@ void PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x238e810
 RequirementState PlotIsOwnerCapitalContinent::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    const auto owner = plot->GetOwner();
-    if (owner == GameCore::PlayerTypes::NO_PLAYER) return RequirementState::NotMet;
-
-    const auto& player = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
-    const auto hasCapital = player.GetCities().GetCapitalCity() != nullptr;
-    const auto continent = plot->GetContinentType();
-    const auto capitalContinent = player.GetCapitalContinent();
-    return hasCapital && continent != capitalContinent ? RequirementState::NotMet : RequirementState::Met;
+    auto state = RequirementState::NotMet;
+    if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+        const auto& player = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
+        if (!player.GetCities().GetCapitalCity()) state = RequirementState::Met;
+        if (plot->GetContinentType() == player.GetCapitalContinent()) state = RequirementState::Met;
+    }
+    return state;
 }
 
 // Linux XP2 RVA 0x238e7f0

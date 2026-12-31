@@ -72,11 +72,8 @@ GameEffects::RequirementDefinitionReference RequirementSystem::GetRequirementDef
     const GameEffects::RequirementId& id) const {
     if (!id.empty()) {
         const auto it = m_RequirementDefinitions.find(id);
-        if (it == m_RequirementDefinitions.end()) {
-            GameEffects::Logging::CannotFindRequirementDefinition(id);
-            return {};
-        }
-        return it->second;
+        if (it != m_RequirementDefinitions.end()) return it->second;
+        GameEffects::Logging::CannotFindRequirementDefinition(id);
     }
     return {};
 }
@@ -86,11 +83,8 @@ GameEffects::RequirementSetDefinitionReference RequirementSystem::GetRequirement
     const GameEffects::RequirementSetId& id) const {
     if (!id.empty()) {
         const auto it = m_RequirementSetDefinitions.find(id);
-        if (it == m_RequirementSetDefinitions.end()) {
-            GameEffects::Logging::CannotFindRequirementSetDefinition(id);
-            return {};
-        }
-        return it->second;
+        if (it != m_RequirementSetDefinitions.end()) return it->second;
+        GameEffects::Logging::CannotFindRequirementSetDefinition(id);
     }
     return {};
 }

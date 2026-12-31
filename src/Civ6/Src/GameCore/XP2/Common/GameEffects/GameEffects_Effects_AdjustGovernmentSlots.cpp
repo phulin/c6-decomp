@@ -46,24 +46,28 @@ bool AdjustGovernmentSlots::Initialize(const GameEffects::EffectParameters & par
 
 // Linux XP2 RVA 0x23d0bf0
 bool AdjustGovernmentSlots::Apply(GameEffects::PlayerReference object) {
-    auto * culture = &object->EditCulture();
-    for (std::int64_t i = 0; i < static_cast<int>(m_GovernmentSlotTypes.size()); ++i) {
+    auto & culture = object->EditCulture();
+    for (int i = 0; i < static_cast<int>(m_GovernmentSlotTypes.size()); ++i) {
         const auto slot = m_GovernmentSlotTypes[i];
-        const int amount = m_Amounts[i];
-        for (int count = 0; count < std::abs(amount); ++count)
-            culture->SetGovernmentTypeSlotModifier(m_GovernmentType, slot, amount > 0);
+        const auto amount = m_Amounts[i];
+        const bool add = amount > 0;
+        const int total = std::abs(amount);
+        for (int count = 0; count < total; ++count)
+            culture.SetGovernmentTypeSlotModifier(m_GovernmentType, slot, add);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23d0cb0
 bool AdjustGovernmentSlots::Remove(GameEffects::PlayerReference object) {
-    auto * culture = &object->EditCulture();
-    for (std::int64_t i = 0; i < static_cast<int>(m_GovernmentSlotTypes.size()); ++i) {
+    auto & culture = object->EditCulture();
+    for (int i = 0; i < static_cast<int>(m_GovernmentSlotTypes.size()); ++i) {
         const auto slot = m_GovernmentSlotTypes[i];
         const int amount = m_Amounts[i];
-        for (int count = 0; count < std::abs(amount); ++count)
-            culture->RemoveGovernmentTypeSlotModifier(m_GovernmentType, slot, amount > 0);
+        const bool added = amount > 0;
+        const int total = std::abs(amount);
+        for (int count = 0; count < total; ++count)
+            culture.RemoveGovernmentTypeSlotModifier(m_GovernmentType, slot, added);
     }
     return true;
 }

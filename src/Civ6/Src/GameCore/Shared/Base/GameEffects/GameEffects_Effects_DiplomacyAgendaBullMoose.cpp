@@ -69,13 +69,10 @@ bool DiplomacyAgendaBullMoose::Remove(const GameEffects::PlayerReference &, int)
 
 // Linux XP2 RVA 0x235f7a0
 const char * DiplomacyAgendaBullMoose::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const char * result = "LOC_DIPLO_MODIFIER_BULL_MOOSE_NEGATIVE_APPEAL";
-    if (int(other) != -1) {
-        result = GetCurrentValue(other) > 0
-            ? "LOC_DIPLO_MODIFIER_BULL_MOOSE_POSITIVE_APPEAL"
-            : "LOC_DIPLO_MODIFIER_BULL_MOOSE_NEGATIVE_APPEAL";
-    }
-    return result;
+    int value = 0;
+    if (int(other) != -1) value = GetCurrentValue(other);
+    if (value > 0) return "LOC_DIPLO_MODIFIER_BULL_MOOSE_POSITIVE_APPEAL";
+    return "LOC_DIPLO_MODIFIER_BULL_MOOSE_NEGATIVE_APPEAL";
 }
 
 // Linux XP2 RVA 0x235f820

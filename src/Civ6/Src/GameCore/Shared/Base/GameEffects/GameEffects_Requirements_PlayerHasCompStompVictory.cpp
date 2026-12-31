@@ -165,9 +165,10 @@ void PlayerHasCompStompVictory::FilterByHighestScore(PlayerScoreVec& scores) con
         });
     if (best == scores.end()) return;
     const int high = std::get<1>(*best);
-    scores.erase(std::remove_if(scores.begin(), scores.end(),
+    const auto last = std::remove_if(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x24018e0
-        [&high](PlayerScoreVec::value_type& row) { return std::get<1>(row) != high; }), scores.end());
+        [&high](PlayerScoreVec::value_type& row) { return std::get<1>(row) != high; });
+    scores.erase(last, scores.end());
 }
 
 // Linux XP2 RVA 0x2380c10

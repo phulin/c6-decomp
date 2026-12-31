@@ -87,7 +87,10 @@ void PlayerIsSuzerain::OnPlayerGaveInfluenceToken(
     const GameEffects::PlayerReference &,
     const GameEffects::PlayerReference & recipientPlayer) {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
-    if (owner && owner->GetPlayerId() == recipientPlayer->GetID()) Invalidate();
+    if (owner) {
+        const auto id = owner->GetPlayerId();
+        if (id == recipientPlayer->GetID()) Invalidate();
+    }
 }
 
 // Linux XP2 RVA 0x23c0aa0

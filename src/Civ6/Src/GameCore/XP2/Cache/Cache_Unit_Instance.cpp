@@ -147,8 +147,8 @@ void Instance::Update(const GameCore::Cache::UnitExperience::EventStream::Entry 
 void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEventEntry, bool bUpdateChildObjects) {
     auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID());
     if (unit) {
-        m_kVariants.m_bHasPendingOperations = (m_kVariants.m_bHasPendingOperations & true) | (unit->IsReadyToAutomate() << true);
-        m_kVariants.m_bHasPendingOperations = (m_kVariants.m_bHasPendingOperations & true) | (unit->IsReadyToSelect() << true);
+        m_kVariants.m_bIsReadyToAutomate = unit->IsReadyToAutomate();
+        m_kVariants.m_bIsReadyToSelect = unit->IsReadyToSelect();
     }
 }
 

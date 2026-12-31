@@ -103,10 +103,13 @@ GameEffects::RequirementState CityHasXTerrainType::Test() {
 // Linux XP2 RVA 0x23b34a0
 void CityHasXTerrainType::OnConstCityInstancePlayerTypes(
     const GameCore::City::Instance * city, GameCore::PlayerTypes ePlayer) {
-    if (!city) return;
-    const auto * view = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
-    const auto * subject = view ? view->GetCity() : nullptr;
-    if (subject && subject->GetOwner() == ePlayer) Invalidate();
+    if (city) {
+        const auto * view = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
+        if (view) {
+            const auto * subject = view->GetCity();
+            if (subject && ePlayer == subject->GetOwner()) Invalidate();
+        }
+    }
 }
 
 // Linux XP2 RVA 0x23b32c0

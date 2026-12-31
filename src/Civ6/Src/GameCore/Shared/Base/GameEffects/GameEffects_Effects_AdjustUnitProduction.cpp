@@ -73,35 +73,31 @@ bool AdjustUnitProduction::Apply(const GameEffects::ModifierObjectReference & ob
 
 // Linux XP2 RVA 0x235a420
 bool AdjustUnitProduction::Apply(GameEffects::CityReference city) {
-    if (!m_ProductionModifiers.size()) return false;
+    if (m_ProductionModifiers.size() <= 0) return false;
 
     auto & buildQueue = city->EditBuildQueue();
     auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    for (std::size_t i = 0; i < m_Units.size(); ++i) {
+    for (unsigned int i = 0; i < m_Units.size(); ++i) {
         const auto unit = player.GetUnits().GetBuildUnit(m_Units[i]);
-        if (unit == GameCore::UnitTypes(-1)) {
-            continue;
+        if (unit != GameCore::UnitTypes::NO_UNIT) {
+            const int modifier = i < m_ProductionModifiers.size() ? m_ProductionModifiers[i] : m_ProductionModifiers[0];
+            buildQueue.ChangeProductionModifier(unit, modifier);
         }
-
-        const auto modifierIndex = i < m_ProductionModifiers.size() ? i : 0;
-        buildQueue.ChangeProductionModifier(unit, m_ProductionModifiers[modifierIndex]);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x235a500
 bool AdjustUnitProduction::Apply(GameEffects::PlayerReference player) {
-    if (!m_ProductionModifiers.size()) return false;
+    if (m_ProductionModifiers.size() <= 0) return false;
 
     auto & units = player->EditUnits();
-    for (std::size_t i = 0; i < m_Units.size(); ++i) {
+    for (unsigned int i = 0; i < m_Units.size(); ++i) {
         const auto unit = player->GetUnits().GetBuildUnit(m_Units[i]);
-        if (unit == GameCore::UnitTypes(-1)) {
-            continue;
+        if (unit != GameCore::UnitTypes::NO_UNIT) {
+            const int modifier = i < m_ProductionModifiers.size() ? m_ProductionModifiers[i] : m_ProductionModifiers[0];
+            units.ChangeProductionModifier(unit, modifier);
         }
-
-        const auto modifierIndex = i < m_ProductionModifiers.size() ? i : 0;
-        units.ChangeProductionModifier(unit, m_ProductionModifiers[modifierIndex]);
     }
     return true;
 }
@@ -122,37 +118,31 @@ bool AdjustUnitProduction::Remove(const GameEffects::ModifierObjectReference & o
 
 // Linux XP2 RVA 0x235a640
 bool AdjustUnitProduction::Remove(GameEffects::CityReference city) {
-    if (!m_ProductionModifiers.size()) return false;
+    if (m_ProductionModifiers.size() <= 0) return false;
 
     auto & buildQueue = city->EditBuildQueue();
     auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    for (std::size_t i = 0; i < m_Units.size(); ++i) {
+    for (unsigned int i = 0; i < m_Units.size(); ++i) {
         const auto unit = player.GetUnits().GetBuildUnit(m_Units[i]);
-        if (unit == GameCore::UnitTypes(-1)) {
-            continue;
+        if (unit != GameCore::UnitTypes::NO_UNIT) {
+            const int modifier = i < m_ProductionModifiers.size() ? m_ProductionModifiers[i] : m_ProductionModifiers[0];
+            buildQueue.ChangeProductionModifier(unit, -modifier);
         }
-
-        const auto modifierIndex = i < m_ProductionModifiers.size() ? i : 0;
-        const auto modifier = static_cast<int>(0u - static_cast<unsigned int>(m_ProductionModifiers[modifierIndex]));
-        buildQueue.ChangeProductionModifier(unit, modifier);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x235a730
 bool AdjustUnitProduction::Remove(GameEffects::PlayerReference player) {
-    if (!m_ProductionModifiers.size()) return false;
+    if (m_ProductionModifiers.size() <= 0) return false;
 
     auto & units = player->EditUnits();
-    for (std::size_t i = 0; i < m_Units.size(); ++i) {
+    for (unsigned int i = 0; i < m_Units.size(); ++i) {
         const auto unit = player->GetUnits().GetBuildUnit(m_Units[i]);
-        if (unit == GameCore::UnitTypes(-1)) {
-            continue;
+        if (unit != GameCore::UnitTypes::NO_UNIT) {
+            const int modifier = i < m_ProductionModifiers.size() ? m_ProductionModifiers[i] : m_ProductionModifiers[0];
+            units.ChangeProductionModifier(unit, -modifier);
         }
-
-        const auto modifierIndex = i < m_ProductionModifiers.size() ? i : 0;
-        const auto modifier = static_cast<int>(0u - static_cast<unsigned int>(m_ProductionModifiers[modifierIndex]));
-        units.ChangeProductionModifier(unit, modifier);
     }
     return true;
 }

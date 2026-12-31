@@ -82,11 +82,12 @@ void GameEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes, GameCore::EraTypes
 bool GameEraAtLeast::IsEraReached() const {
     const auto* view = GetSubject()->QueryInterface<IGameInterface>();
     const auto* game = view ? view->GetGame() : nullptr;
-    if (!game) return false;
-    for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
-        const auto eEra = player->GetEra();
-        const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
-        if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) return true;
+    if (game) {
+        for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
+            const auto eEra = player->GetEra();
+            const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+            if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) return true;
+        }
     }
     return false;
 }

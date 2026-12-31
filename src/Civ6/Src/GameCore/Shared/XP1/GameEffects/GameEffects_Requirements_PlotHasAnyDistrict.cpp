@@ -86,7 +86,10 @@ GameEffects::RequirementState PlotHasAnyDistrict::TestPlot(
 // Linux XP2 RVA 0x23c70a0
 void PlotHasAnyDistrict::OnDistrictUpdated(const GameCore::District::Instance* district) {
     const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
-    if (view && view->GetPlotIndex() == district->GetPlot()->GetIndex()) Invalidate();
+    if (view) {
+        const auto id = view->GetPlotIndex();
+        if (id == district->GetPlot()->GetIndex()) Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements

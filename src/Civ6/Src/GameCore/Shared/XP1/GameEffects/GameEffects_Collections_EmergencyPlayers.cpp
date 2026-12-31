@@ -72,7 +72,8 @@ void EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame(GameCore::Player::Instan
         SimpleCollection::Invalidate();
         return;
     }
-    const auto* emergency = manager.GetEmergency(owner->GetEmergency());
+    const auto id = owner->GetEmergency();
+    const auto* emergency = manager.GetEmergency(id);
     if (emergency && emergency->ContainsPlayerID(player->GetID())) SimpleCollection::Invalidate();
 }
 

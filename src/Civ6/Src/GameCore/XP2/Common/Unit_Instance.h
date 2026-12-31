@@ -1815,8 +1815,7 @@ inline int GameCore::Unit::Instance::GetUpgradeDiscount() const { return m_iUpgr
 
 namespace GameCore::Unit {
 inline bool Instance::CanAttack() const {
-    if (!IsCombat() && GetReligion().GetReligiousStrength() <= 0) return false;
-    return !GetCombatModifiers().IsCannotAttack();
+    return (IsCombat() || GetReligion().GetReligiousStrength() > 0) && !GetCombatModifiers().IsCannotAttack();
 }
 }
 

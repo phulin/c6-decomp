@@ -66,11 +66,8 @@ void PlayerHasAtLeastNumCities::OnCityOccupied(
         auto * player = context->EditPlayer();
         player->GetDiplomacy();
         const auto subjectId = subject->GetPlayerId();
-        const auto cityOwner = city->GetOwner();
-        if ((subjectId == oldOwner || subjectId == cityOwner) &&
-            player->GetID() == oldOwner) {
+        if ((subjectId == city->GetOwner() || subjectId == oldOwner) && oldOwner == player->GetID())
             Invalidate();
-        }
     }
 }
 

@@ -94,16 +94,15 @@ bool PlotDistrictTagMatches::PlotRequirement_OnInitialize(
 // Linux XP2 RVA 0x23c6580
 GameEffects::RequirementState PlotDistrictTagMatches::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
+    auto state = GameEffects::RequirementState::NotMet;
     const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
-    if (!district || !GameCore::Rules::Districts::Get().IsActive(district))
-        return GameEffects::RequirementState::NotMet;
-    if (m_bMustBeFunctioning &&
-        !GameCore::Rules::Districts::Get().IsFunctioning(district))
-        return GameEffects::RequirementState::NotMet;
-    auto* tags = GameCore::Context::Globals::GetTags();
-    return tags->HasTag(district->GetTypeHash(), m_Tag)
-        ? GameEffects::RequirementState::Met
-        : GameEffects::RequirementState::NotMet;
+    if (district && GameCore::Rules::Districts::Get().IsActive(district)) {
+        if (!m_bMustBeFunctioning || GameCore::Rules::Districts::Get().IsFunctioning(district)) {
+            auto* tags = GameCore::Context::Globals::GetTags();
+            if (tags->HasTag(district->GetTypeHash(), m_Tag)) state = GameEffects::RequirementState::Met;
+        }
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements

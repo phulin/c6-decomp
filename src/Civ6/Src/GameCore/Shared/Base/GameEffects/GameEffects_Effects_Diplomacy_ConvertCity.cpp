@@ -18,11 +18,11 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2366a90
 bool DiplomacyConvertCity::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     object->GetID();
+    int value = 0;
     if (GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(GetOwner()->GetID(), object->GetID()) > 0 ||
-        GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(object->GetID(), GetOwner()->GetID()) > 0) {
-        SetModifierValue(m_ConversionPenalty);
-    } else
-        SetModifierValue(0);
+        GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(object->GetID(), GetOwner()->GetID()) > 0)
+        value = m_ConversionPenalty;
+    SetModifierValue(value);
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 

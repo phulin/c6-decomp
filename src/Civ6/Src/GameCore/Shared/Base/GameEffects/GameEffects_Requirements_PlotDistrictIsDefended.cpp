@@ -38,8 +38,10 @@ void PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x238cc00
 RequirementState PlotDistrictIsDefended::TestPlot(const GameCore::Map::Plot::Instance * plot) {
+    RequirementState state = RequirementState::NotMet;
     const auto * district = GameCore::City::CManager::GetDistrict(plot->GetCityAttributes().GetDistrict());
-    return district && district->IsDefensible() ? RequirementState::Met : RequirementState::NotMet;
+    if (district && district->IsDefensible()) state = RequirementState::Met;
+    return state;
 }
 
 } // namespace GameEffects::Requirements

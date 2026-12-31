@@ -41,22 +41,16 @@ bool AdjustUnitCombatStrengthForEra::Initialize(const GameEffects::EffectParamet
 
 // Linux XP2 RVA 0x2356690
 bool AdjustUnitCombatStrengthForEra::Apply(GameEffects::UnitReference object) {
-    const int amount = GetEraAmount(object);
-    if (amount != 0) {
-        switch (m_eType) {
-        case StrengthTypes::MELEE:
-            object->EditCombatModifiers().ChangeCombatStrengthModifier(amount);
-            break;
-        case StrengthTypes::RANGED:
-            object->EditCombatModifiers().ChangeRangedStrengthModifier(amount);
-            break;
-        case StrengthTypes::BOMBARD:
-            object->EditCombatModifiers().ChangeBombardStrengthModifier(amount);
-            break;
-        case StrengthTypes::ANTIAIR:
-            object->EditCombatModifiers().ChangeAntiAirStrengthModifier(amount);
-            break;
-        }
+    const auto amount = GetEraAmount(object);
+    if (!amount) return true;
+    if (m_eType == StrengthTypes::MELEE) {
+        object->EditCombatModifiers().ChangeCombatStrengthModifier(amount);
+    } else if (m_eType == StrengthTypes::RANGED) {
+        object->EditCombatModifiers().ChangeRangedStrengthModifier(amount);
+    } else if (m_eType == StrengthTypes::BOMBARD) {
+        object->EditCombatModifiers().ChangeBombardStrengthModifier(amount);
+    } else if (m_eType == StrengthTypes::ANTIAIR) {
+        object->EditCombatModifiers().ChangeAntiAirStrengthModifier(amount);
     }
     return true;
 }
@@ -98,22 +92,16 @@ int AdjustUnitCombatStrengthForEra::GetEraAmount(GameEffects::UnitReference obje
 
 // Linux XP2 RVA 0x2356810
 bool AdjustUnitCombatStrengthForEra::Remove(GameEffects::UnitReference object) {
-    const int amount = GetEraAmount(object);
-    if (amount != 0) {
-        switch (m_eType) {
-        case StrengthTypes::MELEE:
-            object->EditCombatModifiers().ChangeCombatStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        case StrengthTypes::RANGED:
-            object->EditCombatModifiers().ChangeRangedStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        case StrengthTypes::BOMBARD:
-            object->EditCombatModifiers().ChangeBombardStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        case StrengthTypes::ANTIAIR:
-            object->EditCombatModifiers().ChangeAntiAirStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        }
+    const auto amount = GetEraAmount(object);
+    if (!amount) return true;
+    if (m_eType == StrengthTypes::MELEE) {
+        object->EditCombatModifiers().ChangeCombatStrengthModifier(-amount);
+    } else if (m_eType == StrengthTypes::RANGED) {
+        object->EditCombatModifiers().ChangeRangedStrengthModifier(-amount);
+    } else if (m_eType == StrengthTypes::BOMBARD) {
+        object->EditCombatModifiers().ChangeBombardStrengthModifier(-amount);
+    } else if (m_eType == StrengthTypes::ANTIAIR) {
+        object->EditCombatModifiers().ChangeAntiAirStrengthModifier(-amount);
     }
     return true;
 }

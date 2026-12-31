@@ -82,9 +82,7 @@ bool PlayerHasFeature::OnInitialize(const GameEffects::RequirementParameters& pa
 
 // Linux XP2 RVA 0x2381f40
 void PlayerHasFeature::OnFeatureChanged(GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
-    if (feature != m_Feature) return;
-    const auto playerId = m_PlayerId;
-    if (playerId == plot->GetOwner()) Invalidate();
+    if (m_Feature == feature && m_PlayerId == plot->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x2381da0
