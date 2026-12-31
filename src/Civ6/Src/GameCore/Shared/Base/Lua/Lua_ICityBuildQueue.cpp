@@ -252,7 +252,11 @@ int32 ICityBuildQueue::lHasProductionProgress(lua_State * L) {
 // Linux XP2 RVA 0x2ca39f0
 int32 ICityBuildQueue::lRemoveDistrict(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    instance->RemoveDistrict((GameCore::Lua::CheckScopedInstanceType(L, 2, GameCore::Lua::IDistrict::GetTypeName()) ? GameCore::Lua::IDistrict::GetInstance(L, 2, true)->GetType() : static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2))));
+    if (GameCore::Lua::CheckScopedInstanceType(L, 2, GameCore::Lua::IDistrict::GetTypeName())) {
+        instance->RemoveDistrict(GameCore::Lua::IDistrict::GetInstance(L, 2, true)->GetType());
+    } else {
+        instance->RemoveDistrict(static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)));
+    }
     return 0;
 }
 
