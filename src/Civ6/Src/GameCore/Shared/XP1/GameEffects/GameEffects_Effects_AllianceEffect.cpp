@@ -14,7 +14,8 @@ bool AllianceEffect::Apply(const GameEffects::ModifierObjectReference & object, 
     const auto playersInAlliance = alliance->GetAlliance();
     auto * first = players.EditValidPlayer(std::get<0>(playersInAlliance));
     auto * second = players.EditValidPlayer(std::get<1>(playersInAlliance));
-    return first && second && Apply(first, second);
+    if (!first || !second) return false;
+    return Apply(first, second);
 }
 
 // Linux XP2 RVA 0x23a9fd0

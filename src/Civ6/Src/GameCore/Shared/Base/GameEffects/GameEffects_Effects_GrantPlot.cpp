@@ -30,10 +30,8 @@ bool GrantPlot::Apply(GameEffects::UnitReference object) {
         auto &cities = player.GetCities();
         const auto playerID = player.GetID();
         auto *city = cities.FindClosest(plot, true, playerID);
-        if (city) {
-            auto &culture = city->EditCulture();
-            culture.AnnexPlot(plot->GetLocation());
-        }
+        if (city)
+            city->EditCulture().AnnexPlot(plot->GetLocation());
     }
     return false;
 }
