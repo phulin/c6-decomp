@@ -819,17 +819,20 @@ int Instance::GetYield(GameCore::YieldTypes eYield) const {
 int Instance::GetYieldIncludingBuildings(GameCore::YieldTypes eYield) const {
     int iAmount = GetYield(eYield);
     const GameCore::City::Instance * city = GetCity();
-    if (!city) return iAmount;
-
-    const Definition::BuildingCollection & kBuildings = Definitions::GetBuildingDefinitions();
-    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
-        const auto eBuilding = static_cast<BuildingTypes>(iI);
-        if (!city->GetBuildings().HasBuilding(eBuilding)) continue;
-        if (city->GetBuildings().IsPillaged(eBuilding)) continue;
-        if (city->GetBuildings().GetBuildingLocation(eBuilding) != GetPlot()->GetIndex()) continue;
-        for (const auto * yieldChange : kBuildings.At(uint(eBuilding))->GetYieldChanges()) {
-            if (yieldChange && static_cast<int>(yieldChange->GetYieldReference()->GetCollectionIndex()) == int(eYield))
-                iAmount += yieldChange->GetYieldChange();
+    if (city) {
+        const Definition::BuildingCollection & kBuildings = Definitions::GetBuildingDefinitions();
+        for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+            const auto eBuilding = static_cast<BuildingTypes>(iI);
+            if (city->GetBuildings().HasBuilding(eBuilding)) {
+                if (!city->GetBuildings().IsPillaged(eBuilding)) {
+                    if (city->GetBuildings().GetBuildingLocation(eBuilding) == GetPlot()->GetIndex()) {
+                        for (const auto * yieldChange : kBuildings.At(uint(eBuilding))->GetYieldChanges()) {
+                            if (yieldChange && static_cast<int>(yieldChange->GetYieldReference()->GetCollectionIndex()) == int(eYield))
+                                iAmount += yieldChange->GetYieldChange();
+                        }
+                    }
+                }
+            }
         }
     }
     return iAmount;

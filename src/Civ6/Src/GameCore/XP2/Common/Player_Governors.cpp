@@ -735,20 +735,21 @@ bool Governors::AppointGovernor(GameCore::GovernorTypes eGovernor) {
 
 // Linux XP2 RVA 0x2b0ac10
 bool Governors::PromoteGovernor(GameCore::GovernorTypes eGovernor, GameCore::GovernorPromotionTypes ePromotion) {
-    if (eGovernor == GameCore::GovernorTypes(-1) || ePromotion == GameCore::GovernorPromotionTypes(-1))
-        return false;
-    for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr) {
-        if (itr->GetType() != eGovernor || itr->HasPromotion(ePromotion)) continue;
-        itr->SetPromotion(ePromotion);
-        if (itr->GetType() == GetTargetGovernor() && GetDiplomaticFavor() != 0)
-            Congress::Edit(m_pPlayer->GetID()).ChangeDiplomaticFavor(GetDiplomaticFavor(), GameCore::FavorChangeReason::RESOLUTION);
-        GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
-        auto & promotionEarnedEvent = pGame->GetSignals().OnGovernorPromoted;
-        promotionEarnedEvent.Dispatch(&*itr, ePromotion);
-        Reporting::Event::Send(0x8c6b2399u,
-            static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()), static_cast<int>(ePromotion));
-        HandleLogging(::String::Basic("Governor Promoted"), &*itr, nullptr);
-        return true;
+    if (eGovernor != GameCore::GovernorTypes(-1) && ePromotion != GameCore::GovernorPromotionTypes(-1)) {
+        for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr) {
+            if (itr->GetType() == eGovernor && !itr->HasPromotion(ePromotion)) {
+                itr->SetPromotion(ePromotion);
+                if (itr->GetType() == GetTargetGovernor() && GetDiplomaticFavor() != 0)
+                    Congress::Edit(m_pPlayer->GetID()).ChangeDiplomaticFavor(GetDiplomaticFavor(), GameCore::FavorChangeReason::RESOLUTION);
+                GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
+                auto & promotionEarnedEvent = pGame->GetSignals().OnGovernorPromoted;
+                promotionEarnedEvent.Dispatch(&*itr, ePromotion);
+                Reporting::Event::Send(0x8c6b2399u,
+                    static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()), static_cast<int>(ePromotion));
+                HandleLogging(::String::Basic("Governor Promoted"), &*itr, nullptr);
+                return true;
+            }
+        }
     }
     return false;
 }
@@ -1123,12 +1124,14 @@ bool Governors::HaveIdleGovernors() const {
         }
     }
     if (idle && cities > assigned) return true;
-    if (envoy == GovernorTypes::NO_GOVERNOR) return false;
-    for (auto* const& minor : Manager::GetInstance().GetAliveMinors()) {
-        if (!minor->GetInfluence().CanReceiveInfluence() ||
-            !m_pPlayer->GetDiplomacy().HasMet(minor->GetID())) continue;
-        for (const auto& city : minor->GetCities())
-            if (CanAssignGovernor(envoy, city.GetComponentID(), nullptr)) return true;
+    if (envoy != GovernorTypes::NO_GOVERNOR) {
+        for (auto* const& minor : Manager::GetInstance().GetAliveMinors()) {
+            if (minor->GetInfluence().CanReceiveInfluence() && m_pPlayer->GetDiplomacy().HasMet(minor->GetID())) {
+                for (const auto& city : minor->GetCities()) {
+                    if (CanAssignGovernor(envoy, city.GetComponentID(), nullptr)) return true;
+                }
+            }
+        }
     }
     return false;
 }

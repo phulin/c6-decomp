@@ -470,7 +470,8 @@ const char* Instance::GetSlotName() const {
 // Linux XP2 RVA 0x28ebe70
 SlotStatus Instance::GetSlotStatus() const {
     const auto* value = m_pkVariants->FindVariant(Key_SlotStatus);
-    return value ? SlotStatus(int(*value)) : SlotStatus::SS_CLOSED;
+    if (value) return SlotStatus(int(*value));
+    return SlotStatus::SS_CLOSED;
 }
 
 // Linux XP2 RVA 0x28ebec0
@@ -543,7 +544,8 @@ PlotCoord Instance::GetStartingPosition() const {
 
 // Linux XP2 RVA 0x28ec1a0
 bool Instance::IsParticipant() const {
-    return (static_cast<int>(GetSlotStatus()) | 2) == 3;
+    const auto status = GetSlotStatus();
+    return status == SlotStatus(1) || status == SlotStatus(3);
 }
 
 // Linux XP2 RVA 0x28ec1e0

@@ -1051,39 +1051,37 @@ int RandomEvents::PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEvent
     auto eDistrict = pkPlot->GetDistrictType();
     const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
     const auto* pkDistrictDef = Definitions::GetDistrictDefinitions().Find(static_cast<unsigned int>(eDistrict));
-    if (!pkEventDef || !pkDistrictDef)
-        return 0;
-
-    for (const auto* pDistrictPillageDef : Definitions::GetRandomEvent_PillagedDistrictDefinitions()) {
-        if (pDistrictPillageDef->GetRandomEventTypeHash() != pkEventDef->GetTypeHash() ||
-            pkDistrictDef->GetTypeHash() != pDistrictPillageDef->GetDistrictTypeHash())
-            continue;
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (!city)
-            continue;
-        if (city->GetBuildings().GetWonderAtLocation(Context::Globals::GetMap()->GetPlotIndex(
-                pkPlot->GetLocation())) != GameCore::BuildingTypes(-1))
-            continue;
-        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-        if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-            continue;
-        auto* pkDistrict = city->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
-        if (!pkDistrict || !pkDistrict->IsComplete() || pkDistrict->GetTypeHash() == 0x62f1b509u)
-            continue;
-        const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-        for (auto* const& building : buildingDefinitions) {
-            const GameCore::BuildingTypes eBuilding =
-                static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
-            if (city->GetBuildings().HasBuilding(eBuilding) &&
-                city->GetBuildings().GetBuildingLocation(eBuilding) == iPlotIndex)
-                city->EditBuildings().SetPillaged(eBuilding, true, false, GameCore::PlayerTypes(-1));
+    if (pkEventDef && pkDistrictDef) {
+        for (const auto* pDistrictPillageDef : Definitions::GetRandomEvent_PillagedDistrictDefinitions()) {
+            if (pDistrictPillageDef->GetRandomEventTypeHash() == pkEventDef->GetTypeHash() && pkDistrictDef->GetTypeHash() == pDistrictPillageDef->GetDistrictTypeHash()) {
+                auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+                if (city) {
+                    if (city->GetBuildings().GetWonderAtLocation(Context::Globals::GetMap()->GetPlotIndex(
+                pkPlot->GetLocation())) == GameCore::BuildingTypes(-1)) {
+                        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+                        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+                        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                            auto* pkDistrict = city->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
+                            if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetTypeHash() != 0x62f1b509u) {
+                                const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+                                for (auto* const& building : buildingDefinitions) {
+                                    const GameCore::BuildingTypes eBuilding =
+                                        static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
+                                    if (city->GetBuildings().HasBuilding(eBuilding) &&
+                                        city->GetBuildings().GetBuildingLocation(eBuilding) == iPlotIndex)
+                                        city->EditBuildings().SetPillaged(eBuilding, true, false, GameCore::PlayerTypes(-1));
+                                }
+                                city->EditDistricts().SetPillaged(pkDistrict, true, GameCore::PlayerTypes(-1),
+                                    GameCore::CityTransferTypes(-1));
+                                iAffectedPlayer = city->GetOwner();
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
         }
-        city->EditDistricts().SetPillaged(pkDistrict, true, GameCore::PlayerTypes(-1),
-            GameCore::CityTransferTypes(-1));
-        iAffectedPlayer = city->GetOwner();
-        return 1;
     }
     return 0;
 }

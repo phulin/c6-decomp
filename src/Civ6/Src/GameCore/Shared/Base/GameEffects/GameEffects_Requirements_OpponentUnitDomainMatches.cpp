@@ -38,9 +38,9 @@ void OpponentUnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool OpponentUnitDomainMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     const GameEffects::ArgumentProcessor args(parameters);
     const auto domain = args.GetStringValue("UnitDomain", "");
+    auto state = GameEffects::RequirementState::NeverMet;
     const auto * playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     const auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
-    auto state = GameEffects::RequirementState::NeverMet;
     if (playerInterface && combatInterface) {
         const auto * player = playerInterface->GetPlayer();
         const auto * combat = combatInterface->GetCombat();
@@ -48,13 +48,12 @@ bool OpponentUnitDomainMatches::OnInitialize(const GameEffects::RequirementParam
             ? combat->DefendingUnit
             : combat->AttackingUnit;
         if (unit) {
-            const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
+            const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+            const auto * definition = unitDefinitions.At(
                 static_cast<uint32_t>(unit->GetType()));
             if (definition) {
                 const auto * actualDomain = definition->GetDomain();
-                state = actualDomain && domain == actualDomain
-                    ? GameEffects::RequirementState::AlwaysMet
-                    : GameEffects::RequirementState::NeverMet;
+                if (actualDomain && domain == actualDomain) state = GameEffects::RequirementState::AlwaysMet;
             }
         }
     }

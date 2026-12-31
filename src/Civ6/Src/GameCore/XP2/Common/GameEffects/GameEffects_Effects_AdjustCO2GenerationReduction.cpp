@@ -32,9 +32,8 @@ void AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustCO2GenerationReduction::Initialize(const GameEffects::EffectParameters & parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
-    const auto usage = args.GetStringValue("ResourceUsageType", "");
     m_ResourceUsageType = GameCore::Definition::Utility::NameToResourceUsageType(
-        static_cast<int>(GameCore::Utilities::MakeHash(usage.c_str())));
+        static_cast<int>(GameCore::Utilities::MakeHash(args.GetStringValue("ResourceUsageType", "").c_str())));
     return true;
 }
 

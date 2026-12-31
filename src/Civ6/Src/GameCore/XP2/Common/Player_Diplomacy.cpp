@@ -666,7 +666,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Diplomacy& value) {
         stream >> tempfellow;
     }
 
-    if ((iVersion | 1) == 41) {
+    if (iVersion == 40 || iVersion == 41) {
         stream >> value.m_bAvailableCongressDiscussions.edit();
     }
 

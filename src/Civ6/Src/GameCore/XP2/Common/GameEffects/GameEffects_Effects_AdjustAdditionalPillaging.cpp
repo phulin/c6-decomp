@@ -34,9 +34,8 @@ bool AdjustAdditionalPillaging::Initialize(const GameEffects::EffectParameters &
         args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
     m_ImprovementType = static_cast<GameCore::ImprovementTypes>(
         args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
-    const auto plunderType = args.GetStringValue("PlunderType", "");
     m_PlunderType = GameCore::Definition::Utility::NameToPlunderType(
-        GameCore::Utilities::MakeHash(plunderType.c_str()));
+        GameCore::Utilities::MakeHash(args.GetStringValue("PlunderType", "").c_str()));
     return true;
 }
 

@@ -355,26 +355,28 @@ Instance* Manager::InitializePlayer(const InitializationParameters& kParams) {
 
 // Linux XP2 RVA 0x2b52a60
 bool Manager::SetAsHuman(PlayerTypes ePlayer) {
-    if (!IsAlive(ePlayer) || GetPlayer(ePlayer).IsHuman()) return false;
-    auto& config = Context::Globals::EditContext()->EditConfiguration().EditPlayerConfiguration(
+    if (IsAlive(ePlayer) && !GetPlayer(ePlayer).IsHuman()) {
+        auto& config = Context::Globals::EditContext()->EditConfiguration().EditPlayerConfiguration(
         static_cast<uint>(ePlayer));
-    config.SetAsHuman();
-    Reporting::ConfigurationEvent::Send(
-        Reporting::ConfigurationEvent::Type(0x6d134254, Configuration::Player::Key_SlotStatus), ePlayer,
-        Context::Globals::EditContext()->EditConfiguration().EditRootValues());
+        config.SetAsHuman();
+        Reporting::ConfigurationEvent::Send(
+            Reporting::ConfigurationEvent::Type(0x6d134254, Configuration::Player::Key_SlotStatus), ePlayer,
+            Context::Globals::EditContext()->EditConfiguration().EditRootValues());
+    }
     return false;
 }
 
 // Linux XP2 RVA 0x2b52af0
 bool Manager::SetAsAI(PlayerTypes ePlayer) {
-    if (!IsAlive(ePlayer) || !GetPlayer(ePlayer).IsHuman()) return false;
-    auto& config = Context::Globals::EditContext()->EditConfiguration().EditPlayerConfiguration(
+    if (IsAlive(ePlayer) && GetPlayer(ePlayer).IsHuman()) {
+        auto& config = Context::Globals::EditContext()->EditConfiguration().EditPlayerConfiguration(
         static_cast<uint>(ePlayer));
-    config.SetAsAI();
-    Reporting::ConfigurationEvent::Send(
-        Reporting::ConfigurationEvent::Type(0x6d134254, Configuration::Player::Key_SlotStatus), ePlayer,
-        Context::Globals::EditContext()->EditConfiguration().EditRootValues());
-    Processor::PlayerTypeChanged(ePlayer);
+        config.SetAsAI();
+        Reporting::ConfigurationEvent::Send(
+            Reporting::ConfigurationEvent::Type(0x6d134254, Configuration::Player::Key_SlotStatus), ePlayer,
+            Context::Globals::EditContext()->EditConfiguration().EditRootValues());
+        Processor::PlayerTypeChanged(ePlayer);
+    }
     return false;
 }
 

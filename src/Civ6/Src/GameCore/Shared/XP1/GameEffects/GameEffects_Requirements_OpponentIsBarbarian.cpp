@@ -44,10 +44,11 @@ bool OpponentIsBarbarian::OnInitialize(const GameEffects::RequirementParameters 
         return false;
     }
 
+    const auto & subject = GetSubject();
     const auto * proposedCombatInterface =
-        GetSubject()->TryQueryInterface<GameEffects::IProposedCombatInterface>();
+        subject->TryQueryInterface<GameEffects::IProposedCombatInterface>();
     const auto * combatResultsInterface =
-        GetSubject()->TryQueryInterface<GameEffects::ICombatResultsInterface>();
+        subject->TryQueryInterface<GameEffects::ICombatResultsInterface>();
     if (proposedCombatInterface) {
         const auto * player = owner->GetPlayer();
         const auto * combat = proposedCombatInterface->GetCombat();
@@ -80,20 +81,13 @@ bool OpponentIsBarbarian::OnInitialize(const GameEffects::RequirementParameters 
     const auto & playerManager = GameCore::Player::Manager::GetInstance();
     const auto * attacker = results->GetCombatMember(GameCore::Combat::MEMBER_ATTACKER);
     const auto * defender = results->GetCombatMember(GameCore::Combat::MEMBER_DEFENDER);
-    GameCore::PlayerTypes attackerPlayer = static_cast<GameCore::PlayerTypes>(-1);
-    GameCore::PlayerTypes defenderPlayer = static_cast<GameCore::PlayerTypes>(-1);
-    if (attacker) {
-        attackerPlayer = attacker->GetPlayer();
-    }
-    if (defender) {
-        defenderPlayer = defender->GetPlayer();
-    }
+    const auto attackerPlayer = attacker ? attacker->GetPlayer() : static_cast<GameCore::PlayerTypes>(-1);
+    const auto defenderPlayer = defender ? defender->GetPlayer() : static_cast<GameCore::PlayerTypes>(-1);
 
     if (attackerPlayer == player->GetID() && playerManager.IsBarbarian(defenderPlayer)) {
         state = GameEffects::RequirementState::AlwaysMet;
     } else if (defenderPlayer == player->GetID()) {
-        state = static_cast<GameEffects::RequirementState>(
-            3 - static_cast<int>(playerManager.IsBarbarian(attackerPlayer)));
+        if (playerManager.IsBarbarian(attackerPlayer)) state = GameEffects::RequirementState::AlwaysMet;
     }
     SetState(state);
     return true;

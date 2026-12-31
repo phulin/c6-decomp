@@ -754,3 +754,13 @@ difference.
 - `x->GetStats()` read again from memory for each call means separate statements. One expression reuses the first load.
 - `lea r, [count - 1]` with a later `inc` means the count was raised before the test: `++count; if (count == 1) ...`.
 - `cond ? 1 : 2` on `size() == 0` may become `neg; sbb`. If the DLL has `sete; inc`, write `size() > 0 ? Tied : Completed`.
+
+## Clang folds copied into source
+
+Source written from the Linux binary can carry Clang's own simplifications. Undo them; the encoding says which original was used:
+
+- `(x | 1) == 41` was `x == 40 || x == 41`; `(x & ~1) == 8` was the range `x >= 8 && x < 10`.
+- `count += a > b` was `if (a > b) ++count`; `-` written as `0u - x` was plain negation.
+- `(raw >> 8) + ((raw & 255) != 0)` was `int whole = raw >> 8; if (raw & 255) ++whole;` (MSVC: `lea eax,[rcx+1]; cmove`).
+- `cap = need > twice ? need : twice` in an inlined allocator was an `if`/`else`; MSVC then folds the known-empty case (no `cmovne` before `MallocAligned`).
+- A helper written `return p ? X(int(*p)) : Default;` merges both paths. With `if (p) return X(int(*p)); return Default;` MSVC threads the default into each caller. Vary short same-file helpers when several callers miss by the same shape.

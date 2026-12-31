@@ -6369,7 +6369,8 @@ Block DefaultStatic<Alloc>::AllocLinearBlock(const Block& old, unsigned requeste
     if (!exact) {
         if (requested <= old.nElements) return old;
         const unsigned doubled = 2u * old.nElements;
-        block.nElements = requested > doubled ? requested : doubled;
+        if (requested > doubled) block.nElements = requested;
+        else block.nElements = doubled;
     } else {
         block.nElements = requested;
     }
@@ -6430,7 +6431,8 @@ LinearBlock<T> DefaultInlineStatic<T, N, A>::AllocLinearBlock(
     if (!exact) {
         if (count <= old.nElements) return old;
         const unsigned doubled = 2 * old.nElements;
-        block.nElements = count > doubled ? count : doubled;
+        if (count > doubled) block.nElements = count;
+        else block.nElements = doubled;
     } else {
         block.nElements = count;
     }

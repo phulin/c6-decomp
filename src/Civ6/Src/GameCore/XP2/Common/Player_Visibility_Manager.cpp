@@ -1011,29 +1011,30 @@ void Manager::RevealAllPlots(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2bc4950
 bool Manager::AddOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
                                            GameCore::PlayerTypes eToPlayer) {
-    if (!IsValid(eToPlayer) || !IsValid(eFromPlayer)) return false;
-    Instance & kFromVisibility = EditVisibility(eFromPlayer);
-    Instance & kToVisibility = EditVisibility(eToPlayer);
-    if (!kFromVisibility.AddOutgoingVisibilityBlocker(eToPlayer) ||
-        !kFromVisibility.HasOutgoingVisibilityTo(eToPlayer)) return false;
-    const GameCore::Player::ComponentID kNoOperator;
-    const auto & kMap = GameCore::Map::GetInstance();
-    const int iPlotCount = kMap.GetPlotCount();
-    for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
-        const int iFromCount = kFromVisibility.GetGroupVisibilityCount(EXPLICIT, iPlotIndex);
-        int iCurrentCount = kToVisibility.GetGroupVisibilityCount(COMBINED, iPlotIndex);
-        const bool bOldVisible = iCurrentCount > 0;
-        if (iFromCount > 0) {
-            iCurrentCount -= iFromCount;
-            if (iCurrentCount < 0) iCurrentCount = 0;
-            kToVisibility.SetGroupVisibilityCount(COMBINED, iPlotIndex, iCurrentCount);
+    if (IsValid(eToPlayer) && IsValid(eFromPlayer)) {
+        Instance & kToVisibility = EditVisibility(eToPlayer);
+        Instance & kFromVisibility = EditVisibility(eFromPlayer);
+        if (kFromVisibility.AddOutgoingVisibilityBlocker(eToPlayer) && kFromVisibility.HasOutgoingVisibilityTo(eToPlayer)) {
+            const GameCore::Player::ComponentID kNoOperator;
+            const auto & kMap = GameCore::Map::GetInstance();
+            const int iPlotCount = kMap.GetPlotCount();
+            for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
+                const int iFromCount = kFromVisibility.GetGroupVisibilityCount(EXPLICIT, iPlotIndex);
+                int iCurrentCount = kToVisibility.GetGroupVisibilityCount(COMBINED, iPlotIndex);
+                const bool bOldVisible = iCurrentCount > 0;
+                if (iFromCount > 0) {
+                    iCurrentCount -= iFromCount;
+                    if (iCurrentCount < 0) iCurrentCount = 0;
+                    kToVisibility.SetGroupVisibilityCount(COMBINED, iPlotIndex, iCurrentCount);
+                }
+                if (bOldVisible != (iCurrentCount > 0) &&
+                    !AreVisibilityUpdateMessagesDisabled() &&
+                    eToPlayer == GameCore::Context::Globals::GetLocalObserver())
+                    PropagateVisibilityChanges(eToPlayer, iPlotIndex,
+                        kToVisibility.GetRevealedState(iPlotIndex), VISIBILITY_MASK_ALL,
+                        false, -1, 0, kNoOperator);
+            }
         }
-        if (bOldVisible != (iCurrentCount > 0) &&
-            !AreVisibilityUpdateMessagesDisabled() &&
-            eToPlayer == GameCore::Context::Globals::GetLocalObserver())
-            PropagateVisibilityChanges(eToPlayer, iPlotIndex,
-                kToVisibility.GetRevealedState(iPlotIndex), VISIBILITY_MASK_ALL,
-                false, -1, 0, kNoOperator);
     }
     return false;
 }

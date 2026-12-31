@@ -38,9 +38,9 @@ bool OpponentUnitPromotionClassMatches::OnInitialize(
     const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     const auto promotionClass = arguments.GetStringValue("UnitPromotionClass", "");
+    auto state = GameEffects::RequirementState::NeverMet;
     const auto * playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     const auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
-    auto state = GameEffects::RequirementState::NeverMet;
     if (playerInterface && combatInterface) {
         const auto * player = playerInterface->GetPlayer();
         const auto * combat = combatInterface->GetCombat();
@@ -48,7 +48,8 @@ bool OpponentUnitPromotionClassMatches::OnInitialize(
             ? combat->DefendingUnit
             : combat->AttackingUnit;
         if (unit) {
-            const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
+            const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+            const auto * definition = unitDefinitions.At(
                 static_cast<uint32_t>(unit->GetType()));
             if (definition) {
                 const auto * actual = definition->GetPromotionClass();

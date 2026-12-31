@@ -377,7 +377,7 @@ int32 IPlayerManager::lSetProperty(lua_State* L) {
 int32 IPlayerManager::lSetDefaultProperty(lua_State* L) {
     auto& manager = Player::Manager::GetInstance();
     const int top = lua_gettop(L);
-    if ((top & ~1) == 2) {
+    if (top >= 2 && top <= 3) {
         uint key;
         Utility::SetProperty(L, 2, manager.EditDefaultProperties(), &key);
     }

@@ -31,8 +31,7 @@ void AdjustCityFreePower::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustCityFreePower::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
-    const auto source = args.GetStringValue("SourceType", "");
-    m_SourceType = GameCore::Definition::Utility::NameToFreePowerSourceType(GameCore::Utilities::MakeHash(source.c_str()));
+    m_SourceType = GameCore::Definition::Utility::NameToFreePowerSourceType(GameCore::Utilities::MakeHash(args.GetStringValue("SourceType", "").c_str()));
     return true;
 }
 

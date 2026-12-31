@@ -63,9 +63,7 @@ bool UnitTagMatches::OnInitialize(const GameEffects::RequirementParameters & par
     if (pkUnitDefinition) {
         const unsigned int unitType = pkUnitDefinition->GetTypeHash();
         const auto * tags = GameCore::Context::Globals::GetTags();
-        state = tags->HasTag(unitType, tag)
-            ? GameEffects::RequirementState::AlwaysMet
-            : GameEffects::RequirementState::NeverMet;
+        if (tags->HasTag(unitType, tag)) state = GameEffects::RequirementState::AlwaysMet;
     }
     SetState(state);
     return true;

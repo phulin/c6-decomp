@@ -1646,16 +1646,16 @@ bool Manager::IsAffectedByEruption(int iPlotIndex,
 
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
     const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    if (!pkPlot || pkPlot->IsImpassable() ||
-        GameCore::Map::River::Manager::Get().CanBeFlooded(iPlotIndex)) return false;
-    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-    for (int iI = 0; iI < 6; ++iI) {
-        const GameCore::Map::Plot::Instance * pkAdjPlot =
-            kMap.GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iI));
-        if (pkAdjPlot) {
-            const int iCheckPlotIndex = pkAdjPlot->GetIndex();
-            if (!IsVolcano(iCheckPlotIndex)) continue;
-            if (IsErupting(iCheckPlotIndex, pSeverityOut, piRemainingTurns)) return true;
+    if (pkPlot && !pkPlot->IsImpassable() && !GameCore::Map::River::Manager::Get().CanBeFlooded(iPlotIndex)) {
+        const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+        for (int iI = 0; iI < 6; ++iI) {
+            const GameCore::Map::Plot::Instance * pkAdjPlot =
+                kMap.GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iI));
+            if (pkAdjPlot) {
+                const int iCheckPlotIndex = pkAdjPlot->GetIndex();
+                if (!IsVolcano(iCheckPlotIndex)) continue;
+                if (IsErupting(iCheckPlotIndex, pSeverityOut, piRemainingTurns)) return true;
+            }
         }
     }
     return false;

@@ -2606,7 +2606,6 @@ bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
             }
             ++it;
         }
-        return false;
     }
     return false;
 }

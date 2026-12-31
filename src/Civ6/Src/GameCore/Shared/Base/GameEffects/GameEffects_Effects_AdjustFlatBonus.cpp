@@ -72,7 +72,8 @@ void AdjustFlatBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustFlatBonus::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
-    m_eBonus = GameCore::GovernmentBonusTypes(GameCore::Utilities::MakeHash(args.GetStringValue("BonusType", "").c_str()));
+    const auto bonus = args.GetStringValue("BonusType", "");
+    m_eBonus = GameCore::GovernmentBonusTypes(GameCore::Utilities::MakeHash(bonus.c_str()));
     return true;
 }
 

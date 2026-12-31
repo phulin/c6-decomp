@@ -1341,11 +1341,11 @@ int Stats::GetNumCitiesFollowingReligion(bool bMustHaveFoundedReligion) const {
     if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
         eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(eReligion) == -1) return iReturnValue;
-
-    for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
-        for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
+    if (int(eReligion) != -1) {
+        for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
+            for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+                if (city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
+            }
         }
     }
     return iReturnValue;
@@ -1390,12 +1390,13 @@ int Stats::GetNumForeignCitiesFollowingReligion(bool bMustHaveFoundedReligion) c
     if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
         eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(eReligion) == -1) return iReturnValue;
-
-    for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
-        if (player->GetID() == GetPlayer().GetID()) continue;
-        for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
+    if (int(eReligion) != -1) {
+        for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
+            if (player->GetID() != GetPlayer().GetID()) {
+                for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+                    if (city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
+                }
+            }
         }
     }
     return iReturnValue;
@@ -1408,12 +1409,13 @@ int Stats::GetNumForeignFollowers(bool bMustHaveFoundedReligion) const {
     if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
         eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(eReligion) == -1) return iReturnValue;
-
-    for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
-        if (player->GetID() == GetPlayer().GetID()) continue;
-        for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
+    if (int(eReligion) != -1) {
+        for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
+            if (player->GetID() != GetPlayer().GetID()) {
+                for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+                    iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
+                }
+            }
         }
     }
     return iReturnValue;
@@ -1432,12 +1434,13 @@ int Stats::GetNumDistrictsFollowingReligion(GameCore::DistrictTypes eDistrict, b
     if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
         eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(eReligion) == -1) return iReturnValue;
-
-    for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
-        for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() != eReligion) continue;
-            iReturnValue += city->GetDistricts().GetNumDistrictsOfType(eDistrict, true, true);
+    if (int(eReligion) != -1) {
+        for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
+            for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+                if (city->GetReligion().GetMajorityReligion() == eReligion) {
+                    iReturnValue += city->GetDistricts().GetNumDistrictsOfType(eDistrict, true, true);
+                }
+            }
         }
     }
     return iReturnValue;
@@ -1450,11 +1453,11 @@ int Stats::GetNumCitiesFollowingReligionWithWonder(bool bMustHaveFoundedReligion
     if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
         eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(eReligion) == -1) return iReturnValue;
-
-    for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
-        for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == eReligion && city->GetBuildings().HasAnyWonders()) ++iReturnValue;
+    if (int(eReligion) != -1) {
+        for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
+            for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+                if (city->GetReligion().GetMajorityReligion() == eReligion && city->GetBuildings().HasAnyWonders()) ++iReturnValue;
+            }
         }
     }
     return iReturnValue;
@@ -1467,11 +1470,11 @@ int Stats::GetNumHolySitesFollowingReligion(bool bMustHaveFoundedReligion) const
     if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
         eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(eReligion) == -1) return iReturnValue;
-
-    for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
-        const auto* city = player->GetReligion().GetHolyCity();
-        if (city && city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
+    if (int(eReligion) != -1) {
+        for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
+            const auto* city = player->GetReligion().GetHolyCity();
+            if (city && city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
+        }
     }
     return iReturnValue;
 }
