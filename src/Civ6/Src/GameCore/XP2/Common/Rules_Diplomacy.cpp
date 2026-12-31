@@ -168,20 +168,20 @@ void Instance::ViewPlot(GameCore::PlayerTypes viewer, const GameCore::Map::Plot:
 void Instance::ViewUnit(GameCore::PlayerTypes viewer, const GameCore::Unit::Instance* unit,
                         const GameCore::Map::Plot::Instance* plot, int revealed_from_plot, bool,
                         GameCore::Player::ComponentID viewing_object) {
-    if (!unit) return;
-
-    const GameCore::PlayerTypes owner = unit->GetOwner();
-    if (Context::Globals::GetPlayer(owner).IsHuman()) {
-        if (revealed_from_plot < 0) {
-            GameCore::Player::Manager::GetInstance().Meet(
-                owner, viewer, plot, GameCore::Player::ComponentID());
+    if (unit) {
+        const GameCore::PlayerTypes eUnitOwner = unit->GetOwner();
+        if (Context::Globals::GetPlayer(eUnitOwner).IsHuman()) {
+            const auto & kPlayerVisibilityManager = Context::Globals::GetPlayerVisibility();
+            const auto & kPlayerVisibility = kPlayerVisibilityManager.GetVisibility(eUnitOwner);
+            if (revealed_from_plot < 0) {
+                GameCore::Player::Manager::GetInstance().Meet(eUnitOwner, viewer, plot, GameCore::Player::ComponentID());
+            } else if (kPlayerVisibility.IsRevealed(revealed_from_plot)) {
+                GameCore::Player::Manager::GetInstance().Meet(eUnitOwner, viewer,
+                    Context::Globals::GetMap()->GetPlot(revealed_from_plot), viewing_object);
+            }
         } else {
-            if (!Context::Globals::GetPlayerVisibility().GetVisibility(owner).IsRevealed(revealed_from_plot)) return;
-            GameCore::Player::Manager::GetInstance().Meet(owner, viewer, Context::Globals::GetMap()->GetPlot(revealed_from_plot),
-                         viewing_object);
+            GameCore::Player::Manager::GetInstance().Meet(viewer, eUnitOwner, plot, viewing_object);
         }
-    } else {
-        GameCore::Player::Manager::GetInstance().Meet(viewer, owner, plot, viewing_object);
     }
 }
 

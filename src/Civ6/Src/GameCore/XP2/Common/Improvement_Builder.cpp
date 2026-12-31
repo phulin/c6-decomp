@@ -728,21 +728,26 @@ bool Builder::ValidAdjacentTerrain(const GameCore::Map::Plot::Instance* pkPlot,
 // Linux XP2 RVA 0x2a3aae0
 bool Builder::InvalidAdjacentFeature(const GameCore::Map::Plot::Instance* pkPlot,
                                      GameCore::ImprovementTypes eImprovement) const {
-    const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
-    const auto& invalidAdjacentFeatures = improvement->GetInvalidAdjacentFeature();
-    if (invalidAdjacentFeatures.GetCount() != 0) {
-        const auto* map = Context::Globals::GetMap();
-        for (const auto* row : invalidAdjacentFeatures) {
-            if (!row) continue;
-            const auto* feature = row->GetFeatureReference();
-            const auto invalidFeatureType = static_cast<GameCore::FeatureTypes>(feature->GetCollectionIndex());
-            for (int i = 0; i < 6; ++i) {
-                const auto* adjacentPlot = map->GetAdjacentPlot(
-                    pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(i));
-                if (adjacentPlot && adjacentPlot->GetFeatureType() == invalidFeatureType) return true;
+    const auto * pkImprovementDefinition = Definitions::GetImprovementDefinitions().At(static_cast<uint>(eImprovement));
+    const auto & kInvalidAdjacentFeatures = pkImprovementDefinition->GetInvalidAdjacentFeature();
+
+    if (kInvalidAdjacentFeatures.GetCount() != 0) {
+        const auto * pMap = Context::Globals::GetMap();
+        for (const auto * pInvalidFeatureReference : kInvalidAdjacentFeatures) {
+            if (pInvalidFeatureReference) {
+                const auto * invalidFeature = pInvalidFeatureReference->GetFeatureReference();
+                const auto eInvalidFeatureType = static_cast<GameCore::FeatureTypes>(invalidFeature->GetCollectionIndex());
+
+                for (int iI = 0; iI < 6; ++iI) {
+                    const auto * pAdjacentPlot = pMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI));
+                    if (pAdjacentPlot) {
+                        if (pAdjacentPlot->GetFeatureType() == eInvalidFeatureType) {
+                            return true;
+                        }
+                    }
+                }
             }
         }
-        return false;
     }
     return false;
 }

@@ -530,10 +530,7 @@ void CulturalIdentity::BeginMartialLaw(GameCore::PlayerTypes eResistingPlayer) {
 void CulturalIdentity::RecalculateConversionTrends() {
     const GameCore::IdentityConversionOutcome eOldConversionOutcome = m_eConversionOutcome;
     const int iOldTurnsToConversion = m_iTurnsToConversion;
-    if (IsAlwaysFullyLoyal()) {
-        m_eConversionOutcome = GameCore::IdentityConversionOutcome::STABLE;
-        m_iTurnsToConversion = -1;
-    } else {
+    if (!IsAlwaysFullyLoyal()) {
         const FixedPoint xLoyaltyChange = CalculateLoyaltyPerTurn();
         if (xLoyaltyChange > FixedPoint(0)) {
             m_eConversionOutcome = GameCore::IdentityConversionOutcome::GAINING_LOYALTY;
@@ -548,6 +545,9 @@ void CulturalIdentity::RecalculateConversionTrends() {
             m_eConversionOutcome = GameCore::IdentityConversionOutcome::STABLE;
             m_iTurnsToConversion = -1;
         }
+    } else {
+        m_eConversionOutcome = GameCore::IdentityConversionOutcome::STABLE;
+        m_iTurnsToConversion = -1;
     }
     if ((eOldConversionOutcome != m_eConversionOutcome || iOldTurnsToConversion != m_iTurnsToConversion) &&
         GetLoyalty() > FixedPoint(0)) {
@@ -592,11 +592,11 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromMartialLaw() const 
         for (const unsigned int& districtId : m_pCity->GetDistricts()) {
             const GameCore::District::Instance*const district =
                 m_pCity->GetDistricts().GetDistrictByID(districtId);
-            if (district && district->IsDefensible() && district->HasGarrisonedUnit()) {
+            if (district != nullptr && district->IsDefensible() && district->HasGarrisonedUnit()) {
                 xIdentityPerTurn += FixedPoint(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_MARTIAL_LAW());
                 xIdentityPerTurn += FixedPoint(Context::Globals::GetPlayer(m_pCity->GetOwner())
                     .GetCulturalIdentity().GetMartialLawModifier());
-                return xIdentityPerTurn;
+                break;
             }
         }
     }

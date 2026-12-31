@@ -112,8 +112,7 @@ void GreatPerson::GetActivationPlots(PlotList& kPlots, int range) const {
 // Linux XP2 RVA 0x28032d0
 void GreatPerson::GetAreaHighlightPlots(PlotList& kPlots) const {
     const auto* individual = GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(GetIndividual()));
-    const auto* unit = GetUnit();
-    if (individual && unit && individual->GetAreaHighlightRadius().IsValid()) {
+    if (GetUnit() && individual && individual->GetAreaHighlightRadius().IsValid()) {
         kPlots.clear();
         const int radius = individual->GetAreaHighlightRadius().Get();
         const auto& map = Context::GetMap();

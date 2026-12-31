@@ -597,22 +597,24 @@ bool Districts::HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeC
 
 // Linux XP2 RVA 0x2885670
 int Districts::GetNumDistrictsOfType(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const {
-    int count = 0;
-    const auto index = Types::GetIndex(eDistrictType);
-    if (index != DistrictTypes::NO_DISTRICT) {
-        auto& owner = GetOwnerDistricts();
+    int iReturnValue = 0;
+    eDistrictType = Types::GetIndex(eDistrictType);
+    if (eDistrictType != DistrictTypes::NO_DISTRICT) {
+        const auto & kPlayerDistricts = GetOwnerDistricts();
         for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-            auto* district = owner.Find(*it);
-            if (!district || (bMustBeComplete && !district->IsComplete())) continue;
-            if (district->GetType() == index) {
-                ++count;
-            } else if (bAllowReplacements) {
-                count += Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index);
+            const auto * pkDistrict = kPlayerDistricts.Find(*it);
+            if (pkDistrict) {
+                if (!bMustBeComplete || pkDistrict->IsComplete()) {
+                    if (pkDistrict->GetType() == eDistrictType) {
+                        ++iReturnValue;
+                    } else if (bAllowReplacements && Rules::Districts::Get().AreSameOrReplacement(pkDistrict->GetType(), eDistrictType)) {
+                        ++iReturnValue;
+                    }
+                }
             }
         }
-        return count;
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x28854e0

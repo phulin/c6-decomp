@@ -3797,11 +3797,12 @@ void Diplomacy::SendKudoTo(GameCore::PlayerTypes player, uint kudoHash, bool hid
         GameCore::Diplomacy::AI::AiReasonTypes::Type::MODIFIER_KUDO;
     stateInfo.iModifierHash = kudoHash;
     const GameCore::PlayerTypes fromPlayer = m_pPlayer->GetID();
-    auto* statement = GameCore::Diplomacy::Statement::Warning::Create(
-        hiddenAgenda
-            ? GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_HIDDEN_AGENDA_KUDO
-            : GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_KUDO,
-        fromPlayer, player, &stateInfo);
+    GameCore::Diplomacy::Statement::Warning * statement;
+    if (hiddenAgenda) {
+        statement = GameCore::Diplomacy::Statement::Warning::Create(GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_HIDDEN_AGENDA_KUDO, fromPlayer, player, &stateInfo);
+    } else {
+        statement = GameCore::Diplomacy::Statement::Warning::Create(GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_KUDO, fromPlayer, player, &stateInfo);
+    }
     if (GameCore::Diplomacy::Manager::RequestSession(statement)) {
         const GameCore::Player::Instance* myPlayer = &GetPlayer();
         const GameCore::Player::Instance* theirPlayer = &Context::Globals::GetPlayer(player);

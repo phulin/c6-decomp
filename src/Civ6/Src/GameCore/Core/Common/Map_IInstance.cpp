@@ -130,25 +130,24 @@ IInstance::IInstance(GameCore::Game::IInstance * pkParent) {
 uint IInstance::RegisterComponent(const char * pszComponentName, GameCore::Map::CreateComponentFunc kFunc) {
     if (pszComponentName) {
         const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
-        uint uiIndex = 0;
         auto itr = m_kComponentRegistry.begin();
+        uint uiIndex = 0;
         for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
             if (itr->m_uiID == uiComponentID) break;
         }
-
         if (itr != m_kComponentRegistry.end()) {
             itr->m_uiID = uiComponentID;
             itr->m_szID = pszComponentName;
             itr->m_kCreator = kFunc;
-            return uiIndex;
-        }
+        } else {
+            ComponentEntry kEntry;
+            kEntry.m_uiID = uiComponentID;
+            kEntry.m_szID = pszComponentName;
+            kEntry.m_kCreator = kFunc;
 
-        ComponentEntry kEntry;
-        kEntry.m_uiID = uiComponentID;
-        kEntry.m_szID = pszComponentName;
-        kEntry.m_kCreator = kFunc;
-        uiIndex = static_cast<uint>(m_kComponentRegistry.size());
-        m_kComponentRegistry.push_back(std::move(kEntry));
+            uiIndex = static_cast<uint>(m_kComponentRegistry.size());
+            m_kComponentRegistry.push_back(std::move(kEntry));
+        }
         return uiIndex;
     }
     return static_cast<uint>(-1);
@@ -393,21 +392,23 @@ void IInstance::IterateEdgeEndpoints(const GameCore::Map::Plot::Instance * pPlot
 
 // Linux XP2 RVA 0x2a45670
 bool IInstance::FindWater(GameCore::Map::Plot::Instance * pPlot, int iRange, bool bFreshWater) const {
-    const int first = -iRange;
+    int iDX, iDY;
     if (bFreshWater) {
-        if (iRange < first) return false;
-        for (int dx = first; dx <= iRange; ++dx) {
-            for (int dy = first; dy <= iRange; ++dy) {
-                const auto * plot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), dx, dy, iRange);
-                if (plot && plot->IsFreshWater() && !plot->IsNaturalWonder()) return true;
+        for (iDX = -iRange; iDX <= iRange; ++iDX) {
+            for (iDY = -iRange; iDY <= iRange; ++iDY) {
+                const auto * pLoopPlot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), iDX, iDY, iRange);
+                if (pLoopPlot && pLoopPlot->IsFreshWater() && !pLoopPlot->IsNaturalWonder()) {
+                    return true;
+                }
             }
         }
     } else {
-        if (first > iRange) return false;
-        for (int dx = first; dx <= iRange; ++dx) {
-            for (int dy = first; dy <= iRange; ++dy) {
-                const auto * plot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), dx, dy, iRange);
-                if (plot && plot->IsWater()) return true;
+        for (iDX = -iRange; iDX <= iRange; ++iDX) {
+            for (iDY = -iRange; iDY <= iRange; ++iDY) {
+                const auto * pLoopPlot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), iDX, iDY, iRange);
+                if (pLoopPlot && pLoopPlot->IsWater()) {
+                    return true;
+                }
             }
         }
     }

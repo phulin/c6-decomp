@@ -561,24 +561,28 @@ GameCore::PlotCoord Instance::GetBestRetreatLocation(const GameCore::Unit::Insta
 
 // Linux XP2 RVA 0x2bee9c0
 bool Instance::CanDropOnLocation(const GameCore::Unit::Instance* unit, const GameCore::PlotCoord location) {
-    if (!location.IsValid()) return false;
-    auto* map = GameCore::Context::Globals::GetMap();
-    const auto& list = map->GetUnits().GetUnits(location, unit->GetLocationLayer());
-    auto it = list.begin();
-    if (it != list.end()) {
-        const auto* other = GameCore::Unit::CManager::GetUnit(*it);
-        unsigned int count = 0;
-        if (other) {
-            if (other->GetOwner() == unit->GetOwner()) {
-                count = GameCore::Unit::Placement::AreUnitsOfSameType(unit, other, false);
-            } else {
-                const auto* definition = other->GetDefinition();
-                if (definition && !definition->IsMakeTradeRoute() && !definition->IsSpy()) return false;
+    if (location.IsValid()) {
+        const auto & kPlotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(location, unit->GetLocationLayer());
+        uint iNumSameTypeUnit = 0;
+        for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+            const auto * pkLoopUnit = GameCore::Unit::CManager::GetUnit(*itr);
+            if (pkLoopUnit) {
+                if (pkLoopUnit->GetOwner() == unit->GetOwner()) {
+                    if (GameCore::Unit::Placement::AreUnitsOfSameType(unit, pkLoopUnit, false)) {
+                        ++iNumSameTypeUnit;
+                    }
+                } else {
+                    const auto * pkUnitDefinition = pkLoopUnit->GetDefinition();
+                    if (pkUnitDefinition && !pkUnitDefinition->IsMakeTradeRoute() && !pkUnitDefinition->IsSpy()) {
+                        return false;
+                    }
+                }
             }
+            return iNumSameTypeUnit < GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
         }
-        return count < GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
+        return true;
     }
-    return true;
+    return false;
 }
 
 static Instance* ms_pkInstance = nullptr;

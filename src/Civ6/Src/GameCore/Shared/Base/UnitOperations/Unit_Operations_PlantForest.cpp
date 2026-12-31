@@ -78,20 +78,41 @@ void PlantForest::Register() {
 // Linux XP2 RVA 0x2da62f0
 bool PlantForest::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance * pkPlot,
     bool bIsExclusionTest, ResultsType * pkResults) const {
-    if (pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() || !pkUnit->CanMove()) return false;
-    if (pkPlot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1)) return false;
-
-    const PlayerTypes owner = pkUnit->GetOwner();
-    if (owner != static_cast<PlayerTypes>(-1) && Context::Globals::GetPlayer(pkUnit->GetOwner()).GetResources().GetVisibleResource(
-            pkPlot->GetResourceType()) != static_cast<ResourceTypes>(-1)) return false;
-    if (pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) return false;
-    if (pkPlot->GetFeatureType() != static_cast<FeatureTypes>(-1)) return false;
-    if (pkUnit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN) return false;
-
-    const auto * feature = Definitions::GetFeatureDefinitions().Find(Utilities::MakeHash("FEATURE_FOREST"));
-    if (feature == nullptr) return false;
-    return Context::Globals::GetMap()->GetTerrainBuilder().CanUnitAddFeature(
-        static_cast<FeatureTypes>(feature->GetCollectionIndex()), pkPlot, pkUnit, bIsExclusionTest, pkResults);
+    if (pkUnit->GetBuildCharges() <= 0) {
+        return false;
+    }
+    if (pkUnit->IsGreatPerson()) {
+        return false;
+    }
+    if (!pkUnit->CanMove()) {
+        return false;
+    }
+    if (pkPlot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1)) {
+        return false;
+    }
+    if (pkUnit->GetOwner() != static_cast<PlayerTypes>(-1)) {
+        auto & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        const auto & kPlayerResources = kPlayer.GetResources();
+        const ResourceTypes eResource = kPlayerResources.GetVisibleResource(pkPlot->GetResourceType());
+        if (eResource != static_cast<ResourceTypes>(-1)) {
+            return false;
+        }
+    }
+    if (pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) {
+        return false;
+    }
+    if (pkPlot->GetFeatureType() != static_cast<FeatureTypes>(-1)) {
+        return false;
+    }
+    if (pkUnit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
+        return false;
+    }
+    const auto * const & featureDef = Definitions::GetFeatureDefinitions().Find(Utilities::MakeHash("FEATURE_FOREST"));
+    if (featureDef == nullptr) {
+        return false;
+    }
+    const auto & kBuilder = Context::Globals::GetMap()->GetTerrainBuilder();
+    return kBuilder.CanUnitAddFeature(static_cast<FeatureTypes>(featureDef->GetCollectionIndex()), pkPlot, pkUnit, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2da6420

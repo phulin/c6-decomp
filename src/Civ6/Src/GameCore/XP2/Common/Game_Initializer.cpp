@@ -778,19 +778,21 @@ bool Initializer::OpenWorldBuilderMap(const GameCore::Configuration::Game::Insta
 
 // Linux XP2 RVA 0x29f55d0
 int Initializer::GetStartYear(const GameCore::Configuration::Game::Instance& kConfig) {
-    if (kConfig.HasStartYear()) return kConfig.GetStartYear();
-
-    if (kConfig.GetStartEra() != static_cast<GameCore::EraTypes>(-1)) {
-        const GameCore::Definition::StartEraCollection& kEras =
-            GameCore::Definitions::GetStartEraDefinitions();
-        for (const GameCore::Definition::StartEra* kEra : kEras) {
-            if (GameCore::Utilities::MakeHash(kEra->GetEraType()) ==
-                static_cast<uint>(kConfig.GetStartEra()))
-                return kEra->GetYear();
+    int iStartYear;
+    if (kConfig.HasStartYear()) {
+        iStartYear = kConfig.GetStartYear();
+    } else {
+        iStartYear = -4000;
+        if (kConfig.GetStartEra() != static_cast<GameCore::EraTypes>(-1)) {
+        for (auto * kEra : GameCore::Definitions::GetStartEraDefinitions()) {
+            if (GameCore::Utilities::MakeHash(kEra->GetEraType()) == static_cast<uint>(kConfig.GetStartEra())) {
+                iStartYear = kEra->GetYear();
+                break;
+            }
         }
-        return -4000;
+        }
     }
-    return -4000;
+    return iStartYear;
 }
 
 // Linux XP2 RVA 0x29f5680
@@ -1628,22 +1630,26 @@ bool Initializer::ResolveRandomValues(GameCore::Configuration::Game::Instance& k
 // Linux XP2 RVA 0x29f8640
 bool Initializer::ResolveRandomLeaders(GameCore::Configuration::Game::Instance& kConfig) {
     LeaderInfoList leaders;
-    GetAllPossibleLeaders(kConfig, leaders);
-    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
-    if (log) {
-        log->Message("Resolving Random Leaders for Game.");
-        log->Message("Current Civ/Leader State:");
-        LogParticipants(kConfig);
+    if (GetAllPossibleLeaders(kConfig, leaders)) {
+        bool bResult = true;
+        GameCore::Interfaces::ILogFile1 * log = GameCore::Context::Globals::GetLogFile();
+        if (log) {
+            log->Message("Resolving Random Leaders for Game.");
+            log->Message("Current Civ/Leader State:");
+            LogParticipants(kConfig);
+        }
+        const auto & participants = kConfig.GetParticipantsIDs();
+        for (const auto & id : participants) {
+            bResult &= ResolveRandomLeaderForPlayer(static_cast<uint>(id), kConfig, leaders);
+        }
+        if (log) {
+            log->Message(bResult ? "Success!" : "Failure :(");
+            log->Message("New Civ/Leader State:");
+            LogParticipants(kConfig);
+        }
+        return bResult;
     }
-    bool bResult = true;
-    for (GameCore::PlayerTypes id : kConfig.GetParticipantsIDs())
-        bResult &= ResolveRandomLeaderForPlayer(static_cast<unsigned int>(id), kConfig, leaders);
-    if (log) {
-        log->Message(bResult ? "Success!" : "Failure :(");
-        log->Message("New Civ/Leader State:");
-        LogParticipants(kConfig);
-    }
-    return bResult;
+    return false;
 }
 
 // Linux XP2 RVA 0x29f8df0

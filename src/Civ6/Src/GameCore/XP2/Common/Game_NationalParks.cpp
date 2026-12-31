@@ -479,20 +479,19 @@ bool NationalParks::IsValidParkTile(const Map::Plot::Instance * pkPlot, PlayerTy
 bool NationalParks::HasPassableTile(int iBasePlotIndex) const {
     Map::Instance * pkMap = Context::Globals::EditMap();
     const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iBasePlotIndex);
-    if (!pkPlot) return false;
-    const Map::Plot::Instance * nwPlot =
-        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
-    if (!nwPlot) return false;
-    const Map::Plot::Instance * nePlot =
-        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
-    if (!nePlot) return false;
-    const Map::Plot::Instance * topPlot =
-        pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
-    if (!topPlot) return false;
-    if (!pkPlot->IsImpassable()) return true;
-    if (!nwPlot->IsImpassable()) return true;
-    if (!nePlot->IsImpassable()) return true;
-    return !topPlot->IsImpassable();
+    if (pkPlot) {
+        const Map::Plot::Instance * nwPlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+        if (nwPlot) {
+            const Map::Plot::Instance * nePlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            if (nePlot) {
+                const Map::Plot::Instance * topPlot = pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+                if (topPlot) {
+                    return !pkPlot->IsImpassable() || !nwPlot->IsImpassable() || !nePlot->IsImpassable() || !topPlot->IsImpassable();
+                }
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a06230

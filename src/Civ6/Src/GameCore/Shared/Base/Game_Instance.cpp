@@ -370,8 +370,9 @@ void Instance::CreateComponents() {
     m_pkFixedParameters = new (Platform::GetMemBlockType(),
         kSourceFile, 167, 51, 0)
         GameCore::Game::GlobalParameters(nullptr);
-    for (const auto& entry : m_kComponentRegistry) {
-        AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
+    for (auto & kEntry : m_kComponentRegistry) {
+        GameCore::Game::Component::IInstance * pkComponent = kEntry.m_kCreator();
+        AddComponent(pkComponent, kEntry.m_szID.c_str());
     }
     m_pkPlayers = CreatePlayerManager();
     m_pkMap = CreateMap();

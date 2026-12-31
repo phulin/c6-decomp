@@ -218,20 +218,25 @@ int32 IUnitManager::lRestoreMovementToFormation(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce51c0
 int32 IUnitManager::lInitUnit(lua_State* L) {
-    const PlayerTypes ePlayer = IPlayer::GetPlayerInstance(L, 1)->GetID();
-    Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
-    const UnitTypes eUnitType = static_cast<UnitTypes>(Utility::GetNumberOrHash(L, 2));
-    if (eUnitType != UnitTypes::NO_UNIT) {
-        PlotCoord kLocation;
-        if (lua_gettop(L) >= 4)
-            kLocation = PlotCoord(lua_tointeger(L, 3), lua_tointeger(L, 4));
-
-        Unit::Instance* pkUnit = Unit::Manager::Edit().InitUnit(
-            &kPlayer, eUnitType, kLocation);
-        if (pkUnit) {
-            Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
-            IUnit::Push(L, pkUnit);
-            return 1;
+    const Player::Instance * pkPlayerInstance = IPlayer::GetPlayerInstance(L, 1);
+#ifdef _MSC_VER
+    if (pkPlayerInstance)
+#endif
+    {
+        const PlayerTypes ePlayer = pkPlayerInstance->GetID();
+        Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
+        const UnitTypes eUnitType = static_cast<UnitTypes>(Utility::GetNumberOrHash(L, 2));
+        if (eUnitType != UnitTypes::NO_UNIT) {
+            PlotCoord kLocation;
+            if (lua_gettop(L) >= 4) {
+                kLocation = PlotCoord(lua_tointeger(L, 3), lua_tointeger(L, 4));
+            }
+            Unit::Instance * pkUnit = Unit::Manager::Edit().InitUnit(&kPlayer, eUnitType, kLocation);
+            if (pkUnit) {
+                Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+                IUnit::Push(L, pkUnit);
+                return 1;
+            }
         }
     }
     return 0;
@@ -239,7 +244,11 @@ int32 IUnitManager::lInitUnit(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce52e0
 int32 IUnitManager::lInitUnitValidAdjacentHex(lua_State* L) {
-    const PlayerTypes ePlayer = IPlayer::GetPlayerInstance(L, 1)->GetID();
+    const auto * pkPlayer = IPlayer::GetPlayerInstance(L, 1);
+#ifdef _MSC_VER
+    if (pkPlayer) {
+#endif
+    const PlayerTypes ePlayer = pkPlayer->GetID();
     Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
     const UnitTypes eUnitType = static_cast<UnitTypes>(Utility::GetNumberOrHash(L, 2));
     if (eUnitType != UnitTypes::NO_UNIT) {
@@ -257,6 +266,9 @@ int32 IUnitManager::lInitUnitValidAdjacentHex(lua_State* L) {
             return 1;
         }
     }
+#ifdef _MSC_VER
+    }
+#endif
     return 0;
 }
 

@@ -95,10 +95,13 @@ void ClearContamination::Start(Unit::Instance * pkUnit, const Node &, StartData 
         }
 
         pkUnit->ChangeBuildCharges(-1);
-        if (pkUnit->GetBuildCharges() > 0) pkUnit->FinishMoves();
-        else if (!pkUnit->IsCombat()) {
-            Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
-            player.EditUnits().DelayedDestroy(pkUnit);
+        if (pkUnit->GetBuildCharges() <= 0) {
+            if (!pkUnit->IsCombat()) {
+                Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
+                player.EditUnits().DelayedDestroy(pkUnit);
+            }
+        } else {
+            pkUnit->FinishMoves();
         }
         kCallerData.bAction = true;
     }

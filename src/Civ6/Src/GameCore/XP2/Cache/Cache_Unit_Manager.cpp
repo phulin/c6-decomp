@@ -136,23 +136,21 @@ bool Manager::CanStartCommand(const GameCore::Player::ComponentID& kUnit,
                               const ::Data::TypedVariantMap& kParameters,
                               bool bIsExclusionTest,
                               ::Data::TypedVariantMap* pkResults) {
-    bool bResult = false;
-    if (static_cast<unsigned int>(kUnit.GetOwner()) < 64) {
+    if (static_cast<uint>(kUnit.GetOwner()) < 64) {
         GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-        const GameCore::Player::Instance& kPlayer =
-            GameCore::Context::Globals::GetPlayer(kUnit.GetOwner());
-        const GameCore::Unit::Instance* pkUnit = kPlayer.GetUnits().Find(kUnit.GetID());
+        bool bResult = false;
+        const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(kUnit.GetOwner());
+        const GameCore::Unit::Instance * pkUnit = kPlayer.GetUnits().Find(kUnit.GetID());
         if (pkUnit) {
             GameCore::Unit::Commands::Request kRequest;
-            if (GameCore::Unit::Commands::Manager::Get().MakeRequest(
-                    eCommand, kParameters, &kRequest)) {
-                bResult = GameCore::Unit::Commands::Manager::Edit().CanStart(
-                    pkUnit, kRequest, bIsExclusionTest, pkResults);
+            if (GameCore::Unit::Commands::Manager::Get().MakeRequest(eCommand, kParameters, &kRequest)) {
+                bResult = GameCore::Unit::Commands::Manager::Edit().CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults);
             }
         }
         GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return bResult;
     }
-    return bResult;
+    return false;
 }
 
 // Linux XP2 RVA 0x2806380

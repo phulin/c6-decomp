@@ -590,22 +590,21 @@ void GreatPeople::OnGreatPersonPointsChanged(GameCore::Player::Instance *pPlayer
 
 // Linux XP2 RVA 0x29d2040
 bool GreatPeople::HasPassiveEffect(GameCore::GreatPersonIndividualTypes eIndividual) const {
-    if (eIndividual != GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {
-        GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
-        const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
-            GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
-        if (pGame && pIndividualInfo) {
-            GameEffects::Instance *const pEffects = pGame->GetGameEffects();
-            if (pEffects) {
-                const auto& kDatabaseUtility = pEffects->GetDatabaseUtility();
-                const GameEffects::ModifierDefinitionReferenceList kModifiers =
-                    kDatabaseUtility.GetModifierDefinitions(
-                        GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
-                        pIndividualInfo->GetGreatPersonIndividualType());
-                if (!kModifiers.empty()) return true;
+    if (eIndividual != GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {
+        Game::Instance * const pkGame = Context::Globals::GetGame();
+        const auto * const pkIndividualInfo = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+        if (pkGame && pkIndividualInfo) {
+            GameEffects::Instance * const pkGameEffects = pkGame->GetGameEffects();
+            if (pkGameEffects) {
+                const GameEffects::DatabaseUtility & kDatabaseUtility = pkGameEffects->GetDatabaseUtility();
+                const auto kModifiers = kDatabaseUtility.GetModifierDefinitions(
+                    GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
+                    pkIndividualInfo->GetGreatPersonIndividualType());
+                if (!kModifiers.empty()) {
+                    return true;
+                }
             }
         }
-        return false;
     }
     return false;
 }
@@ -1053,25 +1052,25 @@ bool GreatPeople::CanPatronizePerson(GameCore::PlayerTypes ePlayer,
                                      GameCore::GreatPersonIndividualTypes eIndividual,
                                      GameCore::YieldTypes eYield) const {
     if (!CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) return false;
-    const TimelineEntry* pEntry = GetAvailablePerson(eIndividual);
+    const TimelineEntry * const pEntry = GetAvailablePerson(eIndividual);
     if (!pEntry || !pEntry->IsValid()) return false;
     if (pEntry->m_eClaimant == ePlayer) return false;
-
     if (eYield == GameCore::YIELD_GOLD) {
-        const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-        return kPlayer.GetTreasury().GetGoldBalance() <
-                GameCore::FixedPoint(GetPatronizeCost(ePlayer, eIndividual, eYield)) ||
-            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_GOLD) ? false : true;
-    }
-    if (eYield == GameCore::YIELD_FAITH) {
-        const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-        if (kPlayer.GetReligion().GetFaithBalance() <
-                GameCore::FixedPoint(GetPatronizeCost(ePlayer, eIndividual, eYield)) ||
-            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_FAITH))
+        const Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+        if (kPlayer.GetTreasury().GetGoldBalance() < GameCore::FixedPoint(GetPatronizeCost(ePlayer, eIndividual, eYield)) ||
+            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_GOLD)) {
             return false;
-        return true;
+        }
+    } else if (eYield == GameCore::YIELD_FAITH) {
+        const Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+        if (kPlayer.GetReligion().GetFaithBalance() < GameCore::FixedPoint(GetPatronizeCost(ePlayer, eIndividual, eYield)) ||
+            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_FAITH)) {
+            return false;
+        }
+    } else {
+        return false;
     }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x29d2500
@@ -1763,22 +1762,26 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
 // Linux XP2 RVA 0x29d20e0
 void GreatPeople::GetPassiveNameText(GreatPersonIndividualTypes eIndividual, String::Basic& sText) const {
     sText = "";
-    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
-
-    const auto* pkIndividual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
-    if (!Context::Globals::GetGame() || !pkIndividual) return;
-
-    if (pkIndividual->GetBirthNameTextOverride()) {
-        sText = Localization::Lookup(pkIndividual->GetBirthNameTextOverride()).toUTF8();
-        return;
+    if (eIndividual != static_cast<GreatPersonIndividualTypes>(-1)) {
+        Game::Instance * const pkGame = Context::Globals::GetGame();
+        const auto * const pkIndividualInfo = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+        if (pkGame && pkIndividualInfo) {
+            if (pkIndividualInfo->GetBirthNameTextOverride()) {
+                sText = Localization::Lookup(pkIndividualInfo->GetBirthNameTextOverride()).toUTF8();
+            } else {
+                GameEffects::Instance * const pkGameEffects = pkGame->GetGameEffects();
+                if (pkGameEffects) {
+                    const GameEffects::DatabaseUtility & kDatabaseUtility = pkGameEffects->GetDatabaseUtility();
+                    const auto kModifiers = kDatabaseUtility.GetModifierDefinitions(
+                        GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
+                        pkIndividualInfo->GetGreatPersonIndividualType());
+                    if (!kModifiers.empty()) {
+                        sText = Localization::Lookup("LOC_GREATPERSON_PASSIVE_NAME_DEFAULT").toUTF8();
+                    }
+                }
+            }
+        }
     }
-    auto* pkEffects = Context::Globals::GetGame()->GetGameEffects();
-    if (!pkEffects) return;
-
-    auto& kDatabase = pkEffects->GetDatabaseUtility();
-    const char* pszQuery = GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql();
-    const auto kModifiers = kDatabase.GetModifierDefinitions(pszQuery, pkIndividual->GetGreatPersonIndividualType());
-    if (!kModifiers.empty()) sText = Localization::Lookup("LOC_GREATPERSON_PASSIVE_NAME_DEFAULT").toUTF8();
 }
 
 // Linux XP2 RVA 0x29ceb50

@@ -601,7 +601,7 @@ const PropertyValue& Manager::GetDefaultProperty(PropertyKey kSection, PropertyK
 // Linux XP2 RVA 0x2b52ff0
 uint Manager::RegisterComponent(const char* pszComponentName, CreateComponentFunc kFunc) {
     if (pszComponentName) {
-        uint uiComponentID = Utilities::MakeHash(pszComponentName);
+        const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
         auto itr = m_kPlayerComponentRegistry.begin();
         uint uiIndex = 0;
         for (; itr != m_kPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
@@ -611,14 +611,15 @@ uint Manager::RegisterComponent(const char* pszComponentName, CreateComponentFun
             itr->m_uiID = uiComponentID;
             itr->m_szID = pszComponentName;
             itr->m_kCreator = kFunc;
-            return uiIndex;
+        } else {
+            PlayerComponentEntry kEntry;
+            kEntry.m_uiID = uiComponentID;
+            kEntry.m_szID = pszComponentName;
+            kEntry.m_kCreator = kFunc;
+
+            uiIndex = static_cast<uint>(m_kPlayerComponentRegistry.size());
+            m_kPlayerComponentRegistry.push_back(std::move(kEntry));
         }
-        PlayerComponentEntry entry;
-        entry.m_uiID = uiComponentID;
-        entry.m_szID = pszComponentName;
-        entry.m_kCreator = kFunc;
-        uiIndex = static_cast<uint>(m_kPlayerComponentRegistry.size());
-        m_kPlayerComponentRegistry.push_back(std::move(entry));
         return uiIndex;
     }
     return static_cast<uint>(-1);

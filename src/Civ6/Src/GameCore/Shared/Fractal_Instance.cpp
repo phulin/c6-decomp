@@ -193,70 +193,99 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
 
 // Linux XP2 RVA 0x2d33470
 void Instance::TectonicAction(Instance* pRifts) {
-    const int* riftColumn = pRifts->m_aaiFrac[3 * (m_iFracX / 4)];
-    for (int y = 0; y <= m_iFracY; ++y) {
-        for (int j = 0, i = 0; j > -16; ++i, --j) {
-            const int center = ((riftColumn[y] - 128) * m_iFracX) / 1024;
-            const int right = YieldX(center + i);
-            const int left = YieldX(center + j);
-            m_aaiFrac[right][y] = (m_aaiFrac[right][y] * i) / 16;
-            m_aaiFrac[left][y] = (m_aaiFrac[left][y] * i) / 16;
+    // The rift runs down the map at three quarters of its width.
+    const int iRift2x = (m_iFracX / 4) * 3;
+    const int iWidth = 16;
+    for (int iY = 0; iY < m_iFracY + 1; ++iY) {
+        for (int iX = 0; iX < iWidth; ++iX) {
+            const int iDeep = 0;
+            const int iRx = YieldX((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8 + iX);
+            const int iLx = YieldX((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8 - iX);
+            m_aaiFrac[iRx][iY] = (m_aaiFrac[iRx][iY] * iX + iDeep * (iWidth - iX)) / iWidth;
+            m_aaiFrac[iLx][iY] = (m_aaiFrac[iLx][iY] * iX + iDeep * (iWidth - iX)) / iWidth;
         }
     }
-    for (int y = 0; y <= m_iFracY; ++y) {
-        m_aaiFrac[m_iFracX][y] = m_aaiFrac[0][y];
+    for (int iY = 0; iY < m_iFracY + 1; ++iY) {
+        m_aaiFrac[m_iFracX][iY] = m_aaiFrac[0][iY];
     }
 }
 
 // Linux XP2 RVA 0x2d335d0
 int Instance::GetHeight(int iX, int iY) {
-    if (iX < 0 || iX >= m_iXs) return 0;
-    if (iY < 0 || iY >= m_iYs) return 0;
+    int iErrX;
+    int iErrY;
+    int iSum;
+    int iHeight;
+    int iLowX;
+    int iLowY;
 
-    const int iScaledX = iX * m_iXInc;
-    int iLowX = iScaledX / 1000;
-    if (iLowX >= m_iFracX) iLowX = m_iFracX - 1;
-    const int iScaledY = iY * m_iYInc;
-    int iLowY = iScaledY / 1000;
-    if (iLowY >= m_iFracY) iLowY = m_iFracY - 1;
-    if (static_cast<unsigned int>(iLowX | iLowY) > 255) return 0;
+    if (iX < 0 || iX >= m_iXs) {
+        return 0;
+    }
+    if (iY < 0 || iY >= m_iYs) {
+        return 0;
+    }
+    iLowX = (m_iXInc * iX) / 1000;
+    if (iLowX > m_iFracX - 1) {
+        iLowX = m_iFracX - 1;
+    }
+    iErrX = (m_iXInc * iX) - (iLowX * 1000);
 
-    int iErrX = iScaledX - iLowX * 1000;
-    int iErrY = iScaledY - iLowY * 1000;
-    int iSum = (1000 - iErrX) * (1000 - iErrY) * m_aaiFrac[iLowX][iLowY];
+    iLowY = (m_iYInc * iY) / 1000;
+    if (iLowY > m_iFracY - 1) {
+        iLowY = m_iFracY - 1;
+    }
+    iErrY = (m_iYInc * iY) - (iLowY * 1000);
+
+    if (static_cast<uint>(iLowX) > 255 || static_cast<uint>(iLowY) > 255) {
+        return 0;
+    }
+
+    iSum = 0;
+    iSum += (1000 - iErrX) * (1000 - iErrY) * m_aaiFrac[iLowX][iLowY];
     iSum += iErrX * (1000 - iErrY) * m_aaiFrac[iLowX + 1][iLowY];
     iSum += (1000 - iErrX) * iErrY * m_aaiFrac[iLowX][iLowY + 1];
     iSum += iErrX * iErrY * m_aaiFrac[iLowX + 1][iLowY + 1];
-    int iHeight = iSum / 1000000;
-    iHeight = (255 > std::max(0, iHeight) ? std::max(0, iHeight) : 255);
+
+    iSum /= (1000 * 1000);
+
+    iHeight = (255 > std::max(0, iSum) ? std::max(0, iSum) : 255);
+
     if (m_iFlags & 4) {
         return iHeight * 100 / 256;
-    } else {
-        return iHeight;
     }
+    return iHeight;
 }
 
 // Linux XP2 RVA 0x2d33700
 int Instance::GetHeightFromPercent(int iPercent) {
-    if (iPercent < 0) iPercent = 0;
-    if (iPercent > 100) iPercent = 100;
-    int iLow = 0;
-    int iHigh = 255;
-    int iProbe = iPercent * 255 / 100;
-    while (iProbe != iLow) {
-        int iBelow = 0;
-        for (int iX = 0; iX < m_iFracX; ++iX) {
-            for (int iY = 0; iY < m_iFracY; ++iY) {
-                iBelow += m_aaiFrac[iX][iY] < iProbe;
+    int iEstimate;
+    int iLowerBound = 0;
+    int iUpperBound = 255;
+    int iSum;
+    int iX, iY;
+
+    iPercent = iPercent > 0 ? iPercent : 0;
+    iPercent = iPercent < 100 ? iPercent : 100;
+    iEstimate = 255 * iPercent / 100;
+    while (iEstimate != iLowerBound) {
+        iSum = 0;
+        for (iX = 0; iX < m_iFracX; ++iX) {
+            for (iY = 0; iY < m_iFracY; ++iY) {
+                if (m_aaiFrac[iX][iY] < iEstimate) {
+                    ++iSum;
+                }
             }
         }
-        const bool bAbove = iBelow * 100 / (m_iFracX * m_iFracY) > iPercent;
-        const int iMidpointBound = bAbove ? iLow : iHigh;
-        if (!bAbove) iLow = iProbe;
-        if (bAbove) iHigh = iProbe;
-        iProbe = (iMidpointBound + iProbe) / 2;
+        if ((100 * iSum) / (m_iFracX * m_iFracY) > iPercent) {
+            iUpperBound = iEstimate;
+            iEstimate = (iLowerBound + iEstimate) / 2;
+        } else {
+            iLowerBound = iEstimate;
+            iEstimate = (iEstimate + iUpperBound) / 2;
+        }
     }
-    return iProbe;
+    return iEstimate;
 }
 
 // Linux XP2 RVA 0x2d33830

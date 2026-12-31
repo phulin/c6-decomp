@@ -1372,9 +1372,9 @@ void Manager::SequesterCarbon(GameCore::PlayerTypes ePlayer, int iAmount) {
         m_kValues.EditValues().m_aCarbonSequestered.edit().push_back(kCarbon);
     }
     if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Value kPlayer(0xf06a2af2, static_cast<int>(ePlayer));
-        GameCore::Reporting::Value kAmount(0x55762793, iAmount);
-        GameCore::Reporting::Event::Send(0xaef5f54f, kPlayer, kAmount);
+        GameCore::Reporting::Event::Send(0xaef5f54f,
+            GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)),
+            GameCore::Reporting::Value(0x55762793, iAmount));
     }
 }
 
@@ -1410,15 +1410,15 @@ int Manager::GetCurrentTurnDeforestationPoints() {
 // Linux XP2 RVA 0x29709d0
 int Manager::GetScaledWeightForMap(int iInitialWeight) const {
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-    int iGridWidth = pkMap->GetGridWidth();
-    int iGridHeight = pkMap->GetGridHeight();
-    const GameCore::Definition::Map * pMapSizeInfo = GameCore::Definitions::GetMapDefinitions().Find("MAPSIZE_STANDARD");
+    const int iGridWidth = pkMap->GetGridWidth();
+    const int iGridHeight = pkMap->GetGridHeight();
+    const int iHexesThisSize = iGridWidth * iGridHeight;
+    const GameCore::Definition::Map * const pMapSizeInfo = GameCore::Definitions::GetMapDefinitions().Find("MAPSIZE_STANDARD");
     if (pMapSizeInfo != nullptr) {
-        int iStandardWidth = pMapSizeInfo->GetGridWidth();
-        int iStandardHeight = pMapSizeInfo->GetGridHeight();
-        int iHexesStandard = iStandardHeight * iStandardWidth;
-        int iHexesThisSize = iGridWidth * iInitialWeight * iGridHeight;
-        iInitialWeight = iHexesThisSize / iHexesStandard;
+        const int iStandardWidth = pMapSizeInfo->GetGridWidth();
+        const int iStandardHeight = pMapSizeInfo->GetGridHeight();
+        const int iHexesStandard = iStandardWidth * iStandardHeight;
+        return iInitialWeight * iHexesThisSize / iHexesStandard;
     }
     return iInitialWeight;
 }
@@ -2657,12 +2657,14 @@ GameCore::Game::Climate::PlotIndexVector Manager::ComputeDroughtPlots(
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const GameCore::Definition::RandomEvent * pkEvent =
         pRandomEvents.Find(static_cast<uint>(kDrought.m_eDroughtType));
+    auto f_ProcessTiles = [this, &kDrought](const GameCore::Map::Plot::Instance * pkCandidatePlot) {
+        return IsValidDroughtTile(kDrought.m_eDroughtType, pkCandidatePlot);
+    };
     if (pkPlot != nullptr && pkEvent != nullptr) {
         int iHexes = pkEvent->GetHexes();
         FindRequiredTilesAroundPlot(pkPlot, static_cast<uint>(iHexes),
-            [this, &kDrought](const GameCore::Map::Plot::Instance * pkCandidatePlot) {
-                return IsValidDroughtTile(kDrought.m_eDroughtType, pkCandidatePlot);
-            }, vThrowaway);
+            f_ProcessTiles, vThrowaway);
+        return vThrowaway;
     }
     return vThrowaway;
 }
@@ -2671,22 +2673,28 @@ GameCore::Game::Climate::PlotIndexVector Manager::ComputeDroughtPlots(
 GameCore::Game::Climate::PlotIndexVector Manager::ComputeOneOffPlots(
     const GameCore::Game::Climate::OneOff & kOneOff, int iPlotIndex) const {
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+
     GameCore::Game::Climate::PlotIndexVector vThrowaway;
+
     const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iPlotIndex);
+
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const GameCore::Definition::RandomEvent * pkEvent =
-        pRandomEvents.Find(static_cast<uint>(kOneOff.m_eEventType));
+    const GameCore::Definition::RandomEvent * pkEvent = pRandomEvents.Find(static_cast<uint>(kOneOff.m_eEventType));
+
     if (pkEvent->IsGlobal()) {
         int iPlotCount = pkMap->GetPlotCount();
-        for (int intPlotIndex = 0; intPlotIndex < iPlotCount; ++intPlotIndex) {
-            vThrowaway.push_back(intPlotIndex);
+        for (int iIndex = 0; iIndex < iPlotCount; ++iIndex) {
+            vThrowaway.push_back(iIndex);
         }
-    } else if (pkPlot != nullptr && pkEvent != nullptr) {
+        return vThrowaway;
+    }
+
+    auto f_ProcessTiles = [this, &kOneOff](const GameCore::Map::Plot::Instance * pkCandidatePlot) {
+        return IsValidOneOffTile(kOneOff.m_eEventType, pkCandidatePlot);
+    };
+    if (pkPlot != nullptr && pkEvent != nullptr) {
         int iHexes = pkEvent->GetHexes();
-        FindRequiredTilesAroundPlot(pkPlot, static_cast<uint>(iHexes),
-            [this, &kOneOff](const GameCore::Map::Plot::Instance * pkCandidatePlot) {
-                return IsValidOneOffTile(kOneOff.m_eEventType, pkCandidatePlot);
-            }, vThrowaway);
+        FindRequiredTilesAroundPlot(pkPlot, static_cast<uint>(iHexes), f_ProcessTiles, vThrowaway);
     }
     return vThrowaway;
 }

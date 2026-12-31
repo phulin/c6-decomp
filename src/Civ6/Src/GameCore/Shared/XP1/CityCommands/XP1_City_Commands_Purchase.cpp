@@ -135,17 +135,13 @@ bool Purchase::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << eDirective;
-    switch (eDirective) {
-    case 1:
+    if (eDirective == 1) {
         Serialization::EnumToStream(saveTo, eBuildingType);
-        break;
-    case 0:
+    } else if (eDirective == 0) {
         Serialization::EnumToStream(saveTo, eUnitType);
         Serialization::EnumToStream(saveTo, eMilitaryFormationType);
-        break;
-    case 2:
+    } else if (eDirective == 2) {
         Serialization::EnumToStream(saveTo, eDistrictType);
-        break;
     }
     Serialization::EnumToStream(saveTo, eYieldType);
     Serialization::operator<<(saveTo, kLocation0);

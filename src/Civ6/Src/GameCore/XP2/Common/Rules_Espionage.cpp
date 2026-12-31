@@ -252,27 +252,29 @@ int Instance::GetTimeToComplete(UnitOperationTypes operation, const Unit::Instan
 
 // Linux XP2 RVA 0x2be6850
 Unit::Instance* Instance::GetCounterSpy(PlotCoord location) {
-    const Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(location);
-    if (!targetPlot) return nullptr;
-    const PlayerTypes plotOwner = targetPlot->GetOwner();
-    if (plotOwner != PlayerTypes::NO_PLAYER) {
-        const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-        Player::Instance& player = Context::Globals::EditPlayer(plotOwner);
-        Player::Units& units = player.EditUnits();
-        for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
-            if (iterator->IsDelayedDeath()) continue;
-            if (!unitDefinitions.At(static_cast<uint>(iterator->GetType()))->IsSpy()) continue;
-            if (!iterator->GetPlot()) continue;
-            if (!iterator->HasPendingOperations()) continue;
-            if (iterator->GetOperationQueue().Front()->eOperation != Unit::Operations::SpyCounterspy::GetOperationType())
-                continue;
-            if (Context::Globals::GetMap()->GetPlotDistance(location, iterator->GetLocation()) <= 1)
-                return &*iterator;
-            if (!iterator->GetEspionage().IsCounterspyEntireCity()) continue;
-            if (iterator->GetPlot()->GetCityAttributes().GetOwningCity() == targetPlot->GetCityAttributes().GetOwningCity())
-                return &*iterator;
-        }
+    PlayerTypes ePlotOwner = PlayerTypes::NO_PLAYER;
+    const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(location);
+    if (!pkPlot) {
         return nullptr;
+    }
+    ePlotOwner = pkPlot->GetOwner();
+
+    if (ePlotOwner != PlayerTypes::NO_PLAYER) {
+        const auto & units = Definitions::GetUnitDefinitions();
+        Player::Instance & kPlayer = Context::Globals::EditPlayer(ePlotOwner);
+        Player::Units & kPlayerUnits = kPlayer.EditUnits();
+        for (auto it = kPlayerUnits.Begin(); it != kPlayerUnits.End(); ++it) {
+            if (!it->IsDelayedDeath() && units.At(static_cast<uint>(it->GetType()))->IsSpy() && it->GetPlot()) {
+                if (it->HasPendingOperations() && it->GetOperationQueue().Front()->eOperation == Unit::Operations::SpyCounterspy::GetOperationType()) {
+                    if (Context::Globals::GetMap()->GetPlotDistance(location, it->GetLocation()) <= 1) {
+                        return &*it;
+                    }
+                    if (it->GetEspionage().IsCounterspyEntireCity() && it->GetPlot()->GetCityAttributes().GetOwningCity() == pkPlot->GetCityAttributes().GetOwningCity()) {
+                        return &*it;
+                    }
+                }
+            }
+        }
     }
     return nullptr;
 }
@@ -831,21 +833,20 @@ int Instance::GetTravelTime(const Unit::Instance*, const City::Instance* city) {
 
 // Linux XP2 RVA 0x2be9ab0
 int Instance::GetEstablishInCityTime(const Unit::Instance* spy, const City::Instance* city) {
-    int returnValue = 0;
-    if (spy && city && spy->GetOwner() != city->GetOwner()) {
-        const UnitOperationTypes operation = static_cast<UnitOperationTypes>(0xb2cca377u);
-        const Definition::UnitOperation* definition =
-            Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
-        if (definition) {
-            int turns = definition->GetTurns();
-            int reduction = spy->GetEspionage().GetEstablishInCityTimeReduction();
-            const int maximumReduction = 100;
-            reduction = eastl::min(maximumReduction, reduction);
-            if (reduction > 0) turns = ((100 - reduction) * turns) / 100;
-            returnValue = Rules::Economic::Get().AdjustForGameSpeed(turns);
+    if (city && spy && spy->GetOwner() != city->GetOwner()) {
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * rOperationDef = kOperations.Find(0xb2cca377u);
+        if (rOperationDef) {
+            int iTurns = rOperationDef->GetTurns();
+            int iTimeReduction = spy->GetEspionage().GetEstablishInCityTimeReduction();
+            iTimeReduction = eastl::min(100, iTimeReduction);
+            if (iTimeReduction > 0) {
+                iTurns = iTurns * (100 - iTimeReduction) / 100;
+            }
+            return Rules::Economic::Get().AdjustForGameSpeed(iTurns);
         }
     }
-    return returnValue;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2be9bb0

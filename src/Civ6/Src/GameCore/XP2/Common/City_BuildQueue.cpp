@@ -462,30 +462,22 @@ static const int CurrentVersion = 2;
 bool BuildQueue::Write(::Serialization::OStream & saveTo,
                        const GameCore::City::BuildQueueNode & kNode) const {
     saveTo << CurrentVersion;
+
     saveTo << static_cast<Operations::Types::TypeHash>(0x2c0f4a46u);
     ::Serialization::operator<<(saveTo, kNode.eDirective);
     saveTo << kNode.iFlags;
-    switch (kNode.eDirective) {
-    case GameCore::OrderTypes::ORDER_TRAIN: {
+
+    if (kNode.eDirective == GameCore::OrderTypes::ORDER_CONSTRUCT) {
+        ::Serialization::operator<<(saveTo, kNode.GetBuildingType());
+    } else if (kNode.eDirective == GameCore::OrderTypes::ORDER_TRAIN) {
         ::Serialization::operator<<(saveTo, kNode.GetUnitType());
         ::Serialization::operator<<(saveTo, kNode.GetMilitaryFormationType());
-        break;
-    }
-    case GameCore::OrderTypes::ORDER_CONSTRUCT: {
-        ::Serialization::operator<<(saveTo, kNode.GetBuildingType());
-        break;
-    }
-    case GameCore::OrderTypes::ORDER_ZONE: {
+    } else if (kNode.eDirective == GameCore::OrderTypes::ORDER_ZONE) {
         ::Serialization::operator<<(saveTo, kNode.GetDistrictType());
-        break;
-    }
-    case GameCore::OrderTypes::ORDER_ADVANCE: {
+    } else if (kNode.eDirective == GameCore::OrderTypes::ORDER_ADVANCE) {
         ::Serialization::operator<<(saveTo, kNode.GetProjectType());
-        break;
     }
-    default:
-        break;
-    }
+
     saveTo << kNode.uiModifiers;
     ::Serialization::operator<<(saveTo, kNode.kLocation);
     return true;
@@ -4848,28 +4840,29 @@ bool BuildQueue::JustRemoveProject(GameCore::ProjectTypes eProject) {
 // Linux XP2 RVA 0x285aad0
 void BuildQueue::Remove(GameCore::City::Operations::Request::InsertMode eMode, int iRemoveLocation) {
     if (!GetSize()) return;
+
     if (1 == GetSize()) {
         RemoveAll();
     } else {
         using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
         auto& nodeQueue = static_cast<NodeQueue&>(*this);
-        if (eMode != GameCore::City::Operations::Request::POP_FRONT) {
-            if (eMode == GameCore::City::Operations::Request::POP_BACK) {
-                iRemoveLocation = int(GetQueue().GetSize());
-                nodeQueue.PopBack();
-            } else if (eMode == GameCore::City::Operations::Request::REMOVE_AT) {
-                if (iRemoveLocation >= int(GetSize()) - 1) iRemoveLocation = int(GetSize()) - 1;
-                if (iRemoveLocation >= 0) {
-                    if (!iRemoveLocation) JustPopFront();
-                    else nodeQueue.RemoveAt(uint(iRemoveLocation));
+        if (eMode == GameCore::City::Operations::Request::POP_BACK) {
+            iRemoveLocation = int(GetQueue().GetSize());
+            nodeQueue.PopBack();
+        } else if (eMode == GameCore::City::Operations::Request::POP_FRONT) {
+            iRemoveLocation = 0;
+            JustPopFront();
+        } else if (eMode == GameCore::City::Operations::Request::REMOVE_AT) {
+            if (iRemoveLocation >= int(GetSize()) - 1) iRemoveLocation = int(GetSize()) - 1;
+            if (iRemoveLocation >= 0) {
+                if (iRemoveLocation == 0) {
+                    JustPopFront();
+                } else {
+                    nodeQueue.RemoveAt(uint(iRemoveLocation));
                 }
             }
-        } else {
-            JustPopFront();
-            iRemoveLocation = 0;
         }
-        Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
-            0x2b00ae42, iRemoveLocation);
+        Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(), 0x2b00ae42, iRemoveLocation);
         DoNewFrontCheck();
     }
     CheckProduction();
@@ -5535,22 +5528,23 @@ GameCore::FixedPoint BuildQueue::GetCurrentBuildProgress() const {
 
 // Linux XP2 RVA 0x284f800
 int BuildQueue::GetCurrentBuildProgressRequired() const {
+#ifndef _MSC_VER
     Context::Globals::GetPlayer(GetCity().GetOwner());
-    const auto* node = Front();
-    if (!node) return 0;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: {
-        const auto formation = node->GetMilitaryFormationType();
-        return GetUnitProductionCost(node->GetUnitType(), formation);
+#endif
+    const auto * pFront = Front();
+    if (pFront) {
+        if (pFront->eDirective == OrderTypes::ORDER_TRAIN) {
+            const auto eFormationType = pFront->GetMilitaryFormationType();
+            return GetUnitProductionCost(pFront->GetUnitType(), eFormationType);
+        } else if (pFront->eDirective == OrderTypes::ORDER_CONSTRUCT) {
+            return GetBuildingProductionCost(pFront->GetBuildingType(), FeatureTypes(-1), ResourceTypes(-1));
+        } else if (pFront->eDirective == OrderTypes::ORDER_ZONE) {
+            return GetDistrictProductionCost(pFront->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1));
+        } else if (pFront->eDirective == OrderTypes::ORDER_ADVANCE) {
+            return GetProjectProductionCost(pFront->GetProjectType());
+        }
     }
-    case OrderTypes::ORDER_CONSTRUCT:
-        return GetBuildingProductionCost(node->GetBuildingType(), FeatureTypes(-1), ResourceTypes(-1));
-    case OrderTypes::ORDER_ZONE:
-        return GetDistrictProductionCost(node->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1));
-    case OrderTypes::ORDER_ADVANCE:
-        return GetProjectProductionCost(node->GetProjectType());
-    default: return 0;
-    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2850eb0

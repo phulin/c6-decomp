@@ -173,14 +173,16 @@ void Captive::SetPossibleTableItems(lua_State* L, GameCore::PlayerTypes player) 
     lua_setfield(L, -2, "ForType");
 
     if (Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
-        const auto* spy = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
-        if (spy && spy->m_iNameIndex != -1) {
-            const int nameIndex = spy->m_iNameIndex;
-            const char* name = Player::Manager::GetInstance()
-                                   .GetPlayer(m_eToPlayer)
-                                   .GetNameManager()
-                                   .GetCitizenNameFromIndex(nameIndex);
-            lua_pushstring(L, name);
+        const Player::Instance & kFromPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+        const Player::CapturedSpy * const pkSpy = kFromPlayer.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+        if (pkSpy) {
+            const int iNameIndex = pkSpy->m_iNameIndex;
+            if (iNameIndex != -1) {
+                Player::Instance & kToPlayer = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+                lua_pushstring(L, kToPlayer.GetNameManager().GetCitizenNameFromIndex(iNameIndex));
+            } else {
+                lua_pushnil(L);
+            }
         } else {
             lua_pushnil(L);
         }

@@ -145,22 +145,28 @@ bool SpySabotageProduction::CanStart(const Unit::Instance *pkUnit, const Operati
 
 // Linux XP2 RVA 0x2db2800
 void SpySabotageProduction::Start(Unit::Instance *pkUnit, const Node &kNode, StartData &kCallerData) {
-    const auto &definitions = Definitions::GetUnitOperationDefinitions();
-    const auto operation = static_cast<UnitOperationTypes>(GetHash());
-    const auto *definition = definitions.Find(GetHash());
-    if (!definition) {
+    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+    const UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+    const Definition::UnitOperation * rOperationDef = kOperations.Find(GetHash());
+    if (rOperationDef) {
+        const auto * const pDistrict = rOperationDef->GetTargetDistrictReference();
+        const int iTurns = Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
+        pkUnit->EditEspionage().SetOperation(eOperation);
+        pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + iTurns);
+        Rules::Espionage::Get().JumpToDistrict(pkUnit, static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()));
+#ifdef _MSC_VER
+        if (pkUnit->IsDelayedDeath()) {
+            kCallerData.bDelete = true;
+            return;
+        }
+#endif
+        pkUnit->FinishMoves();
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+        kCallerData.bAction = true;
+        Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+    } else {
         kCallerData.bDelete = true;
-        return;
     }
-    const auto *district = definition->GetTargetDistrictReference();
-    const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit);
-    pkUnit->EditEspionage().SetOperation(operation);
-    pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
-    Rules::Espionage::Get().JumpToDistrict(pkUnit, static_cast<DistrictTypes>(district->GetCollectionIndex()));
-    pkUnit->FinishMoves();
-    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
-    kCallerData.bAction = true;
-    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
 
 // Linux XP2 RVA 0x2db2960

@@ -324,17 +324,17 @@ void Culture::DoFoundCity() {
 int Culture::GetNumStartingPlots() const {
     int iNumPlots = 0;
     if (m_pCity != nullptr && GetCity().GetOwner() != PlayerTypes(-1)) {
-        const Player::Instance& kPlayer = GetPlayer();
-        const auto eCivLevel = kPlayer.GetLevel();
-        const auto* pCivLevelInfo = Definitions::GetCivilizationLevelDefinitions().Find(
-            static_cast<std::uint32_t>(eCivLevel));
-        const int iBaseTiles = pCivLevelInfo != nullptr ? pCivLevelInfo->GetStartingTilesForCity() : 0;
-        const int iExtraTiles = kPlayer.GetNumberOfModifiedCityTiles();
-        iNumPlots = iExtraTiles + iBaseTiles;
+        const Player::Instance & kPlayer = GetPlayer();
+        const CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
+        const auto * pCivLevelInfo = Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(eCivLevel));
+        if (pCivLevelInfo != nullptr) {
+            iNumPlots = pCivLevelInfo->GetStartingTilesForCity();
+        }
+        iNumPlots += kPlayer.GetNumberOfModifiedCityTiles();
         if (kPlayer.IsMajor()) {
-            const auto* pconfig = Context::Globals::GetConfiguration();
-            const int iExtraTilesForPlayer = Player::Initializer::GetNumTiles(*pconfig);
-            iNumPlots += iExtraTilesForPlayer;
+            const Configuration::Game::Instance * const pconfig = Context::Globals::GetConfiguration();
+            const int iExtraTiles = Player::Initializer::GetNumTiles(*pconfig);
+            iNumPlots += iExtraTiles;
         }
     }
     return iNumPlots;
@@ -344,17 +344,16 @@ void Culture::AcquirePlots(int iNumPlots, bool bAdjacentRingFirst) {
     auto* pkMap = Context::Globals::EditMap();
     int iPlotsLeftToAcquire = iNumPlots;
     const PlayerTypes eCityOwner = m_pCity->GetOwner();
+    auto acquireInnerRing = [&iPlotsLeftToAcquire, eCityOwner, this](const Map::Plot::Instance* pkPlot) {
+        if (pkPlot->GetOwner() == PlayerTypes(-1) ||
+            (pkPlot->GetOwner() == eCityOwner &&
+             pkPlot->GetCityAttributes().GetDistrictType() == DistrictTypes(-1))) {
+            AnnexPlot(pkPlot->GetLocation());
+            --iPlotsLeftToAcquire;
+        }
+    };
     if (bAdjacentRingFirst) {
-        auto acquireInnerRing = [&iPlotsLeftToAcquire, eCityOwner, this](const Map::Plot::Instance* pkPlot) {
-            if (pkPlot->GetOwner() == PlayerTypes(-1) ||
-                (pkPlot->GetOwner() == eCityOwner &&
-                 pkPlot->GetCityAttributes().GetDistrictType() == DistrictTypes(-1))) {
-                AnnexPlot(pkPlot->GetLocation());
-                --iPlotsLeftToAcquire;
-            }
-        };
-        const auto* pkCenter = GetCity().GetPlot();
-        pkMap->IterateRing(pkCenter, 1, acquireInnerRing);
+        pkMap->IterateRing(GetCity().GetPlot(), 1, acquireInnerRing);
     }
     for (int iI = 0; iI < iPlotsLeftToAcquire; ++iI) {
         const auto* pkPlot = GetNextBuyablePlot();
@@ -685,20 +684,20 @@ int Culture::GetTourismFromImprovementOnPlot(TourismSourceTypes eTourism, const 
                                              int tourismBoost) {
     int iReturnValue = 0;
     if (eTourism == TourismSourceTypes(6)) {
-        iReturnValue = pPlot->GetAppeal();
+        const int iTourism = pPlot->GetAppeal();
+        iReturnValue = iTourism;
     } else {
+        const YieldTypes eYield = static_cast<YieldTypes>(eTourism);
         const PlayerTypes ePlayer = pPlot->GetOwner();
-        const int iTourism = pPlot->GetYield(static_cast<YieldTypes>(eTourism), ePlayer, false) -
-                             pPlot->GetYield(static_cast<YieldTypes>(eTourism), ePlayer, true);
+        const int iTourism = pPlot->GetYield(eYield, ePlayer, false) - pPlot->GetYield(eYield, ePlayer, true);
         iReturnValue = iTourism;
     }
-    if (tourismBoost != 100) iReturnValue = iReturnValue * tourismBoost / 100;
-    const auto kID = pPlot->GetCityAttributes().GetOwningCity();
-    const City::Instance* city = CManager::GetCity(kID);
-    if (city != nullptr) {
-        const int iModifier = city->GetCulture().GetImprovementTourismModifier();
-        if (iModifier > 0)
-            iReturnValue = iReturnValue * (100 + city->GetCulture().GetImprovementTourismModifier()) / 100;
+    if (tourismBoost != 100) {
+        iReturnValue = iReturnValue * tourismBoost / 100;
+    }
+    const City::Instance * city = CManager::GetCity(pPlot->GetCityAttributes().GetOwningCity());
+    if (city != nullptr && city->GetCulture().GetImprovementTourismModifier() > 0) {
+        iReturnValue = iReturnValue * (100 + city->GetCulture().GetImprovementTourismModifier()) / 100;
     }
     return iReturnValue;
 }

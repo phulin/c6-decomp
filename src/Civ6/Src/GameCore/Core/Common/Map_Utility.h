@@ -182,8 +182,10 @@ inline DirectionTypes Direction::TurnLeft(int i) {
 }
 namespace GameCore::Map::Hexspace {
 inline DirectionTypes Direction::TurnAround(int iFacingDirection) {
-    if (static_cast<unsigned>(iFacingDirection) >= 6) return DirectionTypes::NO_DIRECTION;
-    return static_cast<DirectionTypes>((iFacingDirection + 3) % 6);
+    if (static_cast<unsigned>(iFacingDirection) <= 5) {
+        return static_cast<DirectionTypes>((iFacingDirection + 3) % 6);
+    }
+    return DirectionTypes::NO_DIRECTION;
 }
 }
 

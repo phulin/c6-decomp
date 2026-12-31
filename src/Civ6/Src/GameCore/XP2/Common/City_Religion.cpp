@@ -378,9 +378,11 @@ void Religion::AddReligiousPressure(GameCore::City::ReligiousFollowerChangeReaso
         bool bValid = false;
         if (eResponsiblePlayer != GameCore::PlayerTypes(-1)) {
             auto& kPlayer = Context::Globals::GetPlayer(eResponsiblePlayer);
-            bValid = kPlayer.IsHuman();
+            if (kPlayer.IsHuman() == true) {
+                bValid = true;
+            }
         }
-        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(GetCity().GetLocation()) || bValid) {
+        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(GetCity().GetLocation()) || bValid == true) {
             const auto* const pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
             if (pReligion) {
                 Localization::String szString = Localization::Lookup("LOC_KILL_FAITH_PLUS");

@@ -386,17 +386,17 @@ bool Instance::RemoveItem(Item::Instance* item) {
 // Linux XP2 RVA 0x2c687a0
 bool Instance::RemoveItemIndex(uint index) {
     if (index < m_Items.size()) {
-        for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-            if (!index) {
-                ItemPtrArray associated;
-                FindAssociatedItems(**it, associated);
-                RemoveItem(it);
-                for (Item::Instance* linked : associated) RemoveItem(linked);
+        for (auto itr = m_Items.begin(); itr != m_Items.end(); ++itr) {
+            if (index-- == 0) {
+                ItemPtrArray kAssociatedItems;
+                FindAssociatedItems(**itr, kAssociatedItems);
+                RemoveItem(itr);
+                for (Item::Instance * pkAssociatedItem : kAssociatedItems) {
+                    RemoveItem(pkAssociatedItem);
+                }
                 return true;
             }
-            --index;
         }
-        return false;
     }
     return false;
 }

@@ -1654,31 +1654,31 @@ void Instance::SetAsOriginalCapital(bool bNewValue) {
 // Linux XP2 RVA 0x28965a0
 void Instance::AddProductionSpecificYield(GameAttribute& attr, GameCore::YieldTypes eYield,
     GameCore::City::ProductionKind eProductionKind) const {
-    if (eYield != YIELD_PRODUCTION) return;
-
-    if (eProductionKind == GameCore::City::ProductionKind::UNIT) {
-        attr.Base().AddStep(FixedPoint(GetUnitProductionBonus()),
-            "LOC_CITY_YIELD_FROM_UNIT_PRODUCTION_BONUS");
-        if (m_kBuildQueue.get().GetCityUnitProductionModifier() != FixedPoint(1)) {
-            const int iAmount = (FixedPoint(100) *
-                (m_kBuildQueue.get().GetCityUnitProductionModifier() - FixedPoint(1))).Round();
-            attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_UNIT_PRODUCTION_MODIFIER");
-        }
-    } else if (eProductionKind == GameCore::City::ProductionKind::DISTRICT) {
-        attr.Base().AddStep(FixedPoint(GetDistrictProductionBonus()),
-            "LOC_CITY_YIELD_FROM_DISTRICT_PRODUCTION_BONUS");
-        if (m_kBuildQueue.get().GetDistrictProductionModifier() != FixedPoint(1)) {
-            const int iAmount = (FixedPoint(100) *
-                (m_kBuildQueue.get().GetDistrictProductionModifier() - FixedPoint(1))).Round();
-            attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_DISTRICT_PRODUCTION_MODIFIER");
-        }
-    } else if (eProductionKind == GameCore::City::ProductionKind::BUILDING) {
-        attr.Base().AddStep(FixedPoint(GetBuildingProductionBonus()),
-            "LOC_CITY_YIELD_FROM_BUILDING_PRODUCTION_BONUS");
-        if (m_kBuildQueue.get().GetBuildingProductionModifier() != FixedPoint(1)) {
-            const int iAmount = (FixedPoint(100) *
-                (m_kBuildQueue.get().GetBuildingProductionModifier() - FixedPoint(1))).Round();
-            attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_BUILDING_PRODUCTION_MODIFIER");
+    if (eYield == YIELD_PRODUCTION) {
+        if (eProductionKind == GameCore::City::ProductionKind::UNIT) {
+            attr.Base().AddStep(FixedPoint(GetUnitProductionBonus()),
+                "LOC_CITY_YIELD_FROM_UNIT_PRODUCTION_BONUS");
+            if (m_kBuildQueue.get().GetCityUnitProductionModifier() != FixedPoint(1)) {
+                const int iAmount = (FixedPoint(100) *
+                    (m_kBuildQueue.get().GetCityUnitProductionModifier() - FixedPoint(1))).Round();
+                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_UNIT_PRODUCTION_MODIFIER");
+            }
+        } else if (eProductionKind == GameCore::City::ProductionKind::DISTRICT) {
+            attr.Base().AddStep(FixedPoint(GetDistrictProductionBonus()),
+                "LOC_CITY_YIELD_FROM_DISTRICT_PRODUCTION_BONUS");
+            if (m_kBuildQueue.get().GetDistrictProductionModifier() != FixedPoint(1)) {
+                const int iAmount = (FixedPoint(100) *
+                    (m_kBuildQueue.get().GetDistrictProductionModifier() - FixedPoint(1))).Round();
+                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_DISTRICT_PRODUCTION_MODIFIER");
+            }
+        } else if (eProductionKind == GameCore::City::ProductionKind::BUILDING) {
+            attr.Base().AddStep(FixedPoint(GetBuildingProductionBonus()),
+                "LOC_CITY_YIELD_FROM_BUILDING_PRODUCTION_BONUS");
+            if (m_kBuildQueue.get().GetBuildingProductionModifier() != FixedPoint(1)) {
+                const int iAmount = (FixedPoint(100) *
+                    (m_kBuildQueue.get().GetBuildingProductionModifier() - FixedPoint(1))).Round();
+                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_BUILDING_PRODUCTION_MODIFIER");
+            }
         }
     }
 }

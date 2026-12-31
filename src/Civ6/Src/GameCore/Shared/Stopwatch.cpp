@@ -110,31 +110,34 @@ Stopwatch::TimerValueType Stopwatch::GetTimerDelta(double dFrom) {
 
 // Linux XP2 RVA 0x2d522f0
 void Stopwatch::Log(const char* szMessage, double dtSeconds) {
-    bool disabled = m_bDisable;
-    disabled |= ms_bGlobalDisable;
-    if (disabled || !(dtSeconds >= m_dtsecondsThreshold)) return;
-    if (ms_iLoggingDepth != -1 && m_nesting > ms_iLoggingDepth) return;
-
-    const ::Types::IOPath* fileName = m_szLogFile ? m_szLogFile : IOPATH("gamecore_stopwatch.csv");
-    auto* log = m_pkLogFile;
-    if (!log && fileName) log = Context::Globals::GetLogging()->GetLogFile(fileName, m_logFlags, nullptr);
-    if (log) {
-        if (m_bShowNesting) {
-            static const char ms_nestingOffset[] = ",,,,,,,,,,,,,,,,,,,,";
-            if (m_nesting)
-                log->Message("%f, %s,%s %f\r\n", m_dStartTime, szMessage,
-                             m_nesting < 20 ? &ms_nestingOffset[20 - m_nesting] : ms_nestingOffset, dtSeconds);
-            else
-                log->Message("%f, %s, %f\r\n", m_dStartTime, szMessage, dtSeconds);
-        } else {
-            log->Message("%f, %s, %f\r\n", m_dStartTime, szMessage, dtSeconds);
+    if (!m_bDisable && !ms_bGlobalDisable && dtSeconds >= m_dtsecondsThreshold) {
+        if (ms_iLoggingDepth == -1 || m_nesting <= ms_iLoggingDepth) {
+            const ::Types::IOPath * szLogFile = m_szLogFile ? m_szLogFile : IOPATH("gamecore_stopwatch.csv");
+            auto * pkLogFile = m_pkLogFile;
+            if (!pkLogFile && szLogFile) {
+                pkLogFile = Context::Globals::GetLogging()->GetLogFile(szLogFile, m_logFlags, nullptr);
+            }
+            if (pkLogFile) {
+                if (m_bShowNesting) {
+                    if (m_nesting == 0) {
+                        pkLogFile->Message("%f, %s, %f\r\n", m_dStartTime, szMessage, dtSeconds);
+                    } else {
+                        const int MAX_NESTING = 20;
+                        static const char ms_nestingOffset[] = ",,,,,,,,,,,,,,,,,,,,";
+                        pkLogFile->Message("%f, %s,%s %f\r\n", m_dStartTime, szMessage, m_nesting < MAX_NESTING ? &ms_nestingOffset[MAX_NESTING - m_nesting] : ms_nestingOffset, dtSeconds);
+                    }
+                } else {
+                    pkLogFile->Message("%f, %s, %f\r\n", m_dStartTime, szMessage, dtSeconds);
+                }
+            }
+            if (m_bSendEvent) {
+                Reporting::Event::Send(0x431bb9e4u, Reporting::Value(0x7607319au, szMessage),
+                                       Reporting::Value(0x627be355u, static_cast<float>(dtSeconds)),
+                                       Reporting::Value(0xebe79863u, m_nesting), Reporting::Value(0xee2c9cc5u, m_nID),
+                                       Reporting::Value(0x130801b7u, m_iData0), Reporting::Value(0x640f3121u, m_iData1));
+            }
         }
     }
-    if (m_bSendEvent)
-        Reporting::Event::Send(0x431bb9e4u, Reporting::Value(0x7607319au, szMessage),
-                               Reporting::Value(0x627be355u, static_cast<float>(dtSeconds)),
-                               Reporting::Value(0xebe79863u, m_nesting), Reporting::Value(0xee2c9cc5u, m_nID),
-                               Reporting::Value(0x130801b7u, m_iData0), Reporting::Value(0x640f3121u, m_iData1));
 }
 
 // Linux XP2 RVA 0x2d525d0

@@ -673,8 +673,9 @@ void Manager::OnCitySpotted(const Unit::Instance * unit, const Map::Plot::Instan
     const int current = Context::Globals::GetGame()->GetCurrentGameTurn();
     const int maxDelay = Context::Globals::GetParameters()->BARBARIAN_MAX_THROTTLE_PER_RAID();
     const int reduction = Context::Globals::GetParameters()->BARBARIAN_LOWER_THROTTLE_PER_DIFFICULTY();
-    const int delay = int(unsigned(maxDelay) - unsigned(reduction) * unsigned(difficulty));
-    m_allowedRaidOnPlayerTurn.edit()[int(plot->GetOwner())] = current + (delay < 0 ? 0 : delay);
+    int delay = int(unsigned(maxDelay) - unsigned(reduction) * unsigned(difficulty));
+    delay = std::max(delay, 0);
+    m_allowedRaidOnPlayerTurn.edit()[int(plot->GetOwner())] = current + delay;
 }
 
 // Linux XP2 RVA 0x28312a0
@@ -969,8 +970,10 @@ int Manager::CreateTribeOfType(BarbarianTribeTypes tribeType, int plotIndex) {
         m_tribes.edit().push_back();
         m_tribes.edit().back().Initialize(m_player, index, tribeName, tribeLocation);
         auto* pkNewTribe = &m_tribes.edit()[index];
-        Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
-        return index;
+        if (pkNewTribe) {
+            Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
+            return index;
+        }
     }
     return -1;
 }
@@ -979,20 +982,23 @@ int Manager::CreateTribeOfType(BarbarianTribeTypes tribeType, int plotIndex) {
 int Manager::CreateSpecificTribe(BarbarianNameTypes tribeType, int plotIndex) {
     PlotCoord tribeLocation;
     if (plotIndex >= 0) {
-        auto* tribePlot = Context::Globals::EditMap()->EditPlot(plotIndex);
-        if (!tribePlot) return -1;
-        if (tribePlot->GetImprovementType() != ImprovementTypes(-1)) return -1;
+        Map::Plot::Instance * tribePlot = Context::Globals::EditMap()->EditPlot(plotIndex);
+        if (!tribePlot || tribePlot->GetImprovementType() != ImprovementTypes(-1)) {
+            return -1;
+        }
         tribeLocation = tribePlot->GetLocation();
         m_managingCampsDirectly = true;
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
             tribePlot, m_campImprovement.get(), m_player->GetID(), DirectionTypes(-1), false);
         m_managingCampsDirectly = false;
     }
-
     const int index = int(m_tribes.get().size());
     m_tribes.edit().push_back();
     m_tribes.edit().back().Initialize(m_player, index, tribeType, tribeLocation);
-    auto* pkNewTribe = &m_tribes.edit()[index];
+    Barbarian::Instance * pkNewTribe = &m_tribes.edit()[index];
+    if (!pkNewTribe) {
+        return -1;
+    }
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
     return index;
 }

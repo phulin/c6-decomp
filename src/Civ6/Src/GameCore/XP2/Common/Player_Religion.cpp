@@ -994,17 +994,18 @@ void Religion::SpreadReligiousPressure(GameCore::ReligionTypes eWinningReligion,
 // Linux XP2 RVA 0x2b604b0
 int Religion::GetFaithFromPeacefulReligionFounders() const {
     int iReturnValue = m_iFaithPerPeacefulReligionFounder.get();
-    if (0 < iReturnValue) {
+    if (iReturnValue > 0) {
         int iCount = 0;
-        const auto& players = GameCore::Context::Globals::GetPlayerManager().GetAliveMajors();
-        for (auto* const player : players) {
-            if (player->GetID() != GetPlayer().GetID() &&
-                !GetPlayer().GetDiplomacy().HasMet(player->GetID()))
-                continue;
-            if (player->GetReligion().HasCreatedReligion() && !player->GetDiplomacy().IsAtWarWithAnyMajorCiv())
-                ++iCount;
+        for (Instance * const player : GameCore::Context::Globals::GetPlayerManager().GetAliveMajors()) {
+            if (player->GetID() == GetPlayer().GetID() || GetPlayer().GetDiplomacy().HasMet(player->GetID())) {
+                if (player->GetReligion().HasCreatedReligion()) {
+                    if (!player->GetDiplomacy().IsAtWarWithAnyMajorCiv()) {
+                        ++iCount;
+                    }
+                }
+            }
         }
-        return iReturnValue * iCount;
+        iReturnValue *= iCount;
     }
     return iReturnValue;
 }
@@ -1012,18 +1013,20 @@ int Religion::GetFaithFromPeacefulReligionFounders() const {
 // Linux XP2 RVA 0x2b610d0
 void Religion::ChangeNumBeliefsEarned(int iNewValue) {
     m_iNumBeliefsEarned += iNewValue;
-    const GameCore::Game::ReligionData* pReligion =
-        m_pGameReligion->GetReligionCreatedByPlayer(GetPlayer().GetID());
+    const GameCore::Game::ReligionData * pReligion = m_pGameReligion->GetReligionCreatedByPlayer(GetPlayer().GetID());
     if (pReligion) {
-        const int iReligionBeliefs = pReligion->GetNumBeliefs();
-        if (iReligionBeliefs > m_iNumBeliefsEarned.get())
-            m_iNumBeliefsEarned = iReligionBeliefs;
-        else if (iNewValue >= 1)
-            for (uint i = 0; i < iNewValue; ++i)
+        const int iNumGameBeliefs = pReligion->GetNumBeliefs();
+        if (iNumGameBeliefs <= m_iNumBeliefsEarned.get()) {
+            for (int i = 0; i < iNewValue; ++i) {
                 m_pPlayer->GetSignals().OnReligiousBeliefAdded.Dispatch();
-    } else if (0 < iNewValue) {
-        for (int i = 0; i < iNewValue; ++i)
+            }
+        } else {
+            m_iNumBeliefsEarned = iNumGameBeliefs;
+        }
+    } else {
+        for (int i = 0; i < iNewValue; ++i) {
             m_pPlayer->GetSignals().OnReligiousBeliefAdded.Dispatch();
+        }
     }
     GameCore::Reporting::Event::Send(
         GameCore::Reporting::Event::Type(0xb3495127u, 0xb0cb22d9u), static_cast<int>(GetPlayer().GetID()));
@@ -1324,18 +1327,18 @@ bool Religion::CanAffordPlot(uint uiCityID, GameCore::PlotCoord & location) cons
 
 // Linux XP2 RVA 0x2b612c0
 void Religion::CreateRelic(GameCore::PlotCoord kLocation, GameCore::RelicSource eRelicSource) {
-    GameCore::BuildingTypes eBuilding = GameCore::BuildingTypes(-1);
-    int iSlot = -1;
-    GameCore::City::Instance* pkCity = GetNearestRelicSlot(kLocation, eBuilding, iSlot);
-    if (!pkCity) return;
-    const GameCore::GreatWorkTypes eGreatWork =
-        GameCore::Game::Culture::Edit().AddRelic(pkCity, eBuilding, iSlot, eRelicSource);
-    if (eGreatWork == GameCore::GreatWorkTypes(-1)) return;
-    GameCore::Player::UnitID kPlayerID(m_pPlayer->GetID(), uint(-1));
-    const GameCore::GreatWorkListIndex iWork = pkCity->GetBuildings().GetGreatWorkInSlot(eBuilding, iSlot);
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x1a71e9f0u), kPlayerID, pkCity->GetLocation(), static_cast<int>(eBuilding),
-        static_cast<int>(iWork));
+    GameCore::BuildingTypes eNearestBuilding = GameCore::BuildingTypes(-1);
+    int iNearestSlot = -1;
+    GameCore::City::Instance * pkRelicCity = GetNearestRelicSlot(kLocation, eNearestBuilding, iNearestSlot);
+    if (pkRelicCity) {
+        auto & kCulture = GameCore::Game::Culture::Edit();
+        const GameCore::GreatWorkTypes eWork = kCulture.AddRelic(pkRelicCity, eNearestBuilding, iNearestSlot, eRelicSource);
+        if (eWork != GameCore::GreatWorkTypes(-1)) {
+            GameCore::Player::UnitID id(m_pPlayer->GetID(), uint(-1));
+            const int iIndex = static_cast<int>(pkRelicCity->GetBuildings().GetGreatWorkInSlot(eNearestBuilding, iNearestSlot));
+            GameCore::Reporting::Event::Send(0x1a71e9f0u, id, pkRelicCity->GetLocation(), static_cast<int>(eNearestBuilding), iIndex);
+        }
+    }
 }
 
 } // namespace GameCore::Player

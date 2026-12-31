@@ -661,16 +661,20 @@ void StartPositioner::DivideMapIntoMinorRegions(int iNumMinorCivs) {
 
 // Linux XP2 RVA 0x2d0d310
 int StartPositioner::FindLargestLandmass() const {
-    int id = -1, largest = 0;
-    for (const auto& land : Map::GetInstance().GetLandmasses().GetLandmasses()) {
-        if (land.IsWater()) continue;
-        const int count = land.GetPlotCount();
-        if (count > largest) {
-            id = land.GetID();
-            largest = count;
+    const Map::Instance & kMap = Map::GetInstance();
+    int iLargest = -1;
+    int iLargestPlotCount = 0;
+    const auto & kLandmassArray = kMap.GetLandmasses().GetLandmasses();
+    for (const auto & kLandmass : kLandmassArray) {
+        if (!kLandmass.IsWater()) {
+            const int iPlotCount = kLandmass.GetPlotCount();
+            if (iPlotCount > iLargestPlotCount) {
+                iLargest = kLandmass.GetID();
+                iLargestPlotCount = iPlotCount;
+            }
         }
     }
-    return id;
+    return iLargest;
 }
 
 // Linux XP2 RVA 0x2d0e6d0

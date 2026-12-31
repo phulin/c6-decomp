@@ -444,28 +444,23 @@ bool Build::MakeRequest(GameCore::ProjectTypes eProjectType, Request * pkRequest
 // Linux XP2 RVA 0x2822620
 bool Build::Write(::Serialization::OStream & saveTo, const Operation & kOperation) const {
     saveTo << CurrentVersion;
+
     saveTo << kOperation.eOperation;
     saveTo << kOperation.eDirective;
     saveTo << kOperation.iFlags;
 
-    const auto *pkParameters = GetParameters(kOperation.pkParameters.get());
-    switch (kOperation.eDirective) {
-    case 0:
+    const auto * pkParameters = GetParameters(kOperation.pkParameters.get());
+    if (kOperation.eDirective == 1) {
+        saveTo << pkParameters->GetBuildingType();
+    } else if (kOperation.eDirective == 0) {
         saveTo << pkParameters->GetUnitType();
         saveTo << pkParameters->GetMilitaryFormationType();
-        break;
-    case 1:
-        saveTo << pkParameters->GetBuildingType();
-        break;
-    case 2:
+    } else if (kOperation.eDirective == 2) {
         saveTo << pkParameters->GetDistrictType();
-        break;
-    case 3:
+    } else if (kOperation.eDirective == 3) {
         saveTo << pkParameters->GetProjectType();
-        break;
-    default:
-        break;
     }
+
     saveTo << pkParameters->uiModifiers;
     saveTo << pkParameters->kLocation;
     return true;

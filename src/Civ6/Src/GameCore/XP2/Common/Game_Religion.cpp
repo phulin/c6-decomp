@@ -440,26 +440,27 @@ void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const
 
 // Linux XP2 RVA 0x2a16910
 void Religion::AddBelief(PlayerTypes ePlayer, BeliefTypes eBelief) {
-    const auto beliefIndex = Types::GetIndex(eBelief);
-    if (beliefIndex == BeliefTypes(-1)) return;
-    auto & player = Context::Globals::GetPlayer(ePlayer);
-    auto * religion = GetReligionCreatedByPlayer(ePlayer);
-    if (!religion || religion->HasBelief(static_cast<BeliefTypes>(beliefIndex))) return;
-
-    religion->m_Beliefs.push_back(beliefIndex);
-    auto * game = Context::Globals::GetGame();
-    game->GetSignals().OnBeliefAddedToReligion.Dispatch(ePlayer, religion->m_eReligion, beliefIndex);
-    Reporting::Event::Send(0x486d648eu, static_cast<int>(ePlayer),
-        static_cast<int>(beliefIndex));
-    if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
-        if (log->IsEnabled()) {
-            log->Message("%d, %d, Add belief to %s, %s, N/A",
-                Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer, religion->GetName().c_str(),
-                Definitions::GetBeliefDefinitions().At(static_cast<uint>(beliefIndex))->GetBeliefType());
+    eBelief = Types::GetIndex(eBelief);
+    if (eBelief != BeliefTypes(-1)) {
+        Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
+        Game::ReligionData * pReligion = GetReligionCreatedByPlayer(ePlayer);
+        if (pReligion) {
+            if (!pReligion->HasBelief(eBelief)) {
+                pReligion->m_Beliefs.push_back(eBelief);
+                Game::Instance * pGame = Context::Globals::GetGame();
+                pGame->GetSignals().OnBeliefAddedToReligion.Dispatch(ePlayer, pReligion->m_eReligion, eBelief);
+                Reporting::Event::Send(0x486d648eu, static_cast<int>(ePlayer), static_cast<int>(eBelief));
+                Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u);
+                if (log && log->IsEnabled()) {
+                    log->Message("%d, %d, Add belief to %s, %s, N/A",
+                        Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer, pReligion->GetName().c_str(),
+                        Definitions::GetBeliefDefinitions().At(static_cast<uint>(eBelief))->GetBeliefType());
+                }
+                UpdateCitiesInReligion(pReligion->m_eReligion);
+                kPlayer.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_FOUNDED_RELIGION, nullptr);
+            }
         }
     }
-    UpdateCitiesInReligion(religion->m_eReligion);
-    player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_FOUNDED_RELIGION, nullptr);
 }
 
 // Linux XP2 RVA 0x2a16ab0

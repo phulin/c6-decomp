@@ -362,20 +362,18 @@ void SpyBreachDam::ResolveOperation(Unit::Instance *pkUnit) {
 
 // Linux XP2 RVA 0x2dc9c00
 void SpyBreachDam::ResolveBreachDam(Unit::Instance *pkUnit, City::Instance *pkCity) {
-    if (!pkCity) return;
-
-    const auto &kOperations = Definitions::GetUnitOperationDefinitions();
-    const auto *rOperationDef = kOperations.Find(GetHash());
-    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-    pkCity->EditDistricts().SetPillaged(
-        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), pkUnit->GetLocation(), true,
-        static_cast<PlayerTypes>(-1), static_cast<CityTransferTypes>(-1));
-
-    auto *pkMap = Context::Globals::GetMap();
-    const int iPlotIndex = pkMap->GetPlot(pkUnit->GetLocation())->GetIndex();
-    auto aRivers = Map::River::Manager::Get().GetRiverTypes(iPlotIndex);
-    for (const auto &eRiver : aRivers)
-        Map::River::Manager::Edit().DamageAllStructures(eRiver);
+    if (pkCity) {
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+        const auto * const pDistrict = kOperations.Find(static_cast<uint>(eOperation))->GetTargetDistrictReference();
+        pkCity->EditDistricts().SetPillaged(static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), pkUnit->GetLocation(), true,
+            static_cast<PlayerTypes>(-1), static_cast<CityTransferTypes>(-1));
+        const int iPlotIndex = Context::Globals::GetMap()->GetPlot(pkUnit->GetLocation())->GetIndex();
+        auto aRivers = Map::River::Manager::Get().GetRiverTypes(iPlotIndex);
+        for (auto & eRiver : aRivers) {
+            Map::River::Manager::Edit().DamageAllStructures(eRiver);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2dc9dc0

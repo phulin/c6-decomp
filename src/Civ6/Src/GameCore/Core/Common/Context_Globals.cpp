@@ -280,21 +280,12 @@ void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterfa
         ? static_cast<GameCore::Interfaces::IEngineUtility1 *>(
               pkInterface->QueryInterface(GameCore::Interfaces::IEngineUtility1::GetInterfaceId()))
         : nullptr;
-    if (ms_pkEngineUtility) {
-        auto* const pkScriptSystem = ms_pkEngineUtility->GetScriptSystem();
-        auto* const pkCurrentEngineUtility = ms_pkEngineUtility;
-        ms_pkScriptSystem = pkScriptSystem;
-        if (ms_pkEngineUtility) {
-            ms_pkLoggingManager = pkCurrentEngineUtility->GetLoggingManager();
-        } else {
-            ms_pkLoggingManager = nullptr;
-        }
-    } else {
-        ms_pkScriptSystem = nullptr;
-        ms_pkLoggingManager = nullptr;
-    }
+    ms_pkScriptSystem = ms_pkEngineUtility ? ms_pkEngineUtility->GetScriptSystem() : nullptr;
+    ms_pkLoggingManager = ms_pkEngineUtility ? ms_pkEngineUtility->GetLoggingManager() : nullptr;
 
-    if (ms_pkEngineUtility) GameCore::Events::Register();
+    if (ms_pkEngineUtility) {
+        GameCore::Events::Register();
+    }
 }
 
 // Linux XP2 RVA 0x290bb30

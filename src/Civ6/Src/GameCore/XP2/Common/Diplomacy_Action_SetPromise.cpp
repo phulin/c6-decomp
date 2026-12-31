@@ -79,29 +79,25 @@ void SetPromise::Process() {
     GameCore::Game::DiplomaticRelations & relations =
         GameCore::Game::DiplomaticRelations::Edit();
 
-    if (from.GetID() == to.GetID())
-        return;
+    if (from.GetID() != to.GetID() && m_ePromiseType != PromiseTypes::NO_PROMISE) {
+        if (m_bPromiseTurnedDown) {
+            if (m_ePromiseType != PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME) {
+                GameCore::Context::Globals::EditPlayer(GetFromPlayer())
+                    .EditDiplomacy().GetBlackboard().ChangeNoPromisesOn(GetToPlayer(), 1);
+                relations.LogPromiseRefused(&from, &to, m_ePromiseType);
+            } else {
+                GameCore::Context::Globals::EditPlayer(GetFromPlayer())
+                    .EditDiplomacy().GetBlackboard().ChangeNoPledgesOn(GetToPlayer(), 1);
+            }
+        } else if (!from.IsHuman()) {
+            from.GetDiplomaticAI().MakePromise(GetToPlayer(), m_ePromiseType);
+            relations.LogPromiseMade(&from, &to, m_ePromiseType);
+        }
 
-    const PromiseTypes promise = m_ePromiseType;
-    if (promise == PromiseTypes::NO_PROMISE)
-        return;
-
-    if (m_bPromiseTurnedDown) {
-        GameCore::Player::DiplomacyBlackboard & blackboard =
-            GameCore::Context::Globals::EditPlayer(GetFromPlayer())
-                .EditDiplomacy().GetBlackboard();
-        if (promise != PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME) {
-            blackboard.ChangeNoPromisesOn(GetToPlayer(), 1);
-            relations.LogPromiseRefused(&from, &to, m_ePromiseType);
-        } else { blackboard.ChangeNoPledgesOn(GetToPlayer(), 1); }
-    } else if (!from.IsHuman()) {
-        from.GetDiplomaticAI().MakePromise(GetToPlayer(), m_ePromiseType);
-        relations.LogPromiseMade(&from, &to, m_ePromiseType);
+        from.EditDiplomacy().AddPromiseData(GetToPlayer(), m_ePromiseType,
+                                            m_iTurnPromiseMade,
+                                            m_bPromiseTurnedDown);
     }
-
-    from.EditDiplomacy().AddPromiseData(GetToPlayer(), m_ePromiseType,
-                                        m_iTurnPromiseMade,
-                                        m_bPromiseTurnedDown);
 }
 
 // Linux XP2 RVA 0x29103c0

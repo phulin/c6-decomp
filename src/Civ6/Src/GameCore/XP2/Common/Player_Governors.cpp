@@ -561,18 +561,20 @@ GameCore::Governor::Instance * Governors::EditGovernor(int id) {
 // Linux XP2 RVA 0x2b0a180
 const bool Governors::CanAppoint() const {
     if (GetGovernorPointsSpent() < m_iGovernorPoints.get()) {
-        int iMaxGovernorAppointments = Context::Globals::GetParameters()->MAX_GOVERNOR_APPOINTMENTS();
-        const GameCore::Definition::GovernorCollection & kGovernors = Definitions::GetGovernorDefinitions();
         bool bUnappointedGovernor = false;
         int iNumAppointedGovernors = 0;
+        const int iMaxGovernorAppointments = Context::Globals::GetParameters()->MAX_GOVERNOR_APPOINTMENTS();
+        const GameCore::Definition::GovernorCollection & kGovernors = Definitions::GetGovernorDefinitions();
         for (auto it = kGovernors.begin(); it != kGovernors.end(); ++it) {
-            GameCore::GovernorTypes eGovernor = static_cast<GameCore::GovernorTypes>((*it)->GetCollectionIndex());
-            const bool bHasGovernor = HasGovernor(eGovernor);
-            iNumAppointedGovernors += bHasGovernor;
-            if (!bHasGovernor) bUnappointedGovernor = true;
+            const GovernorTypes eGovernor = static_cast<GovernorTypes>((*it)->GetCollectionIndex());
+            if (HasGovernor(eGovernor)) {
+                ++iNumAppointedGovernors;
+            } else {
+                bUnappointedGovernor = true;
+            }
         }
-        if (bUnappointedGovernor) {
-            if (iNumAppointedGovernors <= iMaxGovernorAppointments) return true;
+        if (bUnappointedGovernor && iNumAppointedGovernors <= iMaxGovernorAppointments) {
+            return true;
         }
     }
     return false;

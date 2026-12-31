@@ -375,21 +375,26 @@ void DynamicModifier::Deactivate() {
 
 // Linux XP2 RVA 0x2333df0
 void DynamicModifier::UpdateTrackedSubjects(GameEffects::ModifierObjectReferenceList& items) {
-    const bool permanent = m_Definition.get()->IsPermanent();
-    DynamicModifierComparator comparator;
+    DynamicModifierComparator sort;
+    const bool bPermanent = m_Definition.get()->IsPermanent();
     for (auto it = m_TrackedSubjects.begin(); it != m_TrackedSubjects.end();) {
-        auto& tracked = it->second;
-        if (!tracked.Ignored && !(permanent && tracked.EffectApplied)) {
-            const auto bounds = std::equal_range(items.begin(), items.end(), it->first, comparator);
-            if (bounds.first == bounds.second) {
-                RemoveEffects(tracked);
-                it = m_TrackedSubjects.erase(it);
-                continue;
+        bool remove = false;
+        if (!it->second.Ignored && !(bPermanent && it->second.EffectApplied)) {
+            const auto range = std::equal_range(items.begin(), items.end(), it->first, sort);
+            if (range.first == range.second) {
+                remove = true;
             }
         }
-        ++it;
+        if (remove) {
+            RemoveEffects(it->second);
+            it = m_TrackedSubjects.erase(it);
+        } else {
+            ++it;
+        }
     }
-    for (auto& item : items) AddTrackedSubject(item);
+    for (auto & item : items) {
+        AddTrackedSubject(item);
+    }
 }
 
 // Linux XP2 RVA 0x2333f20

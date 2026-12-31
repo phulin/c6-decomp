@@ -76,26 +76,24 @@ void ObjectPool::Append(ModifierObjectReference obj) {
     if (obj->IsTemporary()) {
         auto result = m_TemporaryReferencesByType.emplace(obj->GetTypeId(),
             std::vector<std::weak_ptr<IModifierObject> >());
-        auto& typeReferences = result.first->second;
         if (m_TemporaryReferencesById.size() == m_TemporaryReferencesById.capacity()
-            || typeReferences.size() == typeReferences.capacity()) {
+            || result.first->second.size() == result.first->second.capacity()) {
             Trim();
         }
         obj->SetInstanceId(m_NextTemporaryInstanceId);
         m_TemporaryReferencesById.emplace_back(std::abs(m_NextTemporaryInstanceId), obj);
-        typeReferences.emplace_back(obj);
+        result.first->second.emplace_back(obj);
         --m_NextTemporaryInstanceId;
     } else {
         auto result = m_ReferencesByType.emplace(obj->GetTypeId(),
             std::vector<std::weak_ptr<IModifierObject> >());
-        auto& typeReferences = result.first->second;
-        if (m_ReferencesById.capacity() == m_ReferencesById.size()
-            || typeReferences.size() == typeReferences.capacity()) {
+        if (m_ReferencesById.size() == m_ReferencesById.capacity()
+            || result.first->second.size() == result.first->second.capacity()) {
             Trim();
         }
         obj->SetInstanceId(m_NextInstanceId);
         m_ReferencesById.emplace_back(m_NextInstanceId, obj);
-        typeReferences.emplace_back(obj);
+        result.first->second.emplace_back(obj);
         ++m_NextInstanceId;
     }
 }

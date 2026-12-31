@@ -1085,12 +1085,9 @@ FixedPoint Instance::GetAntiAirDefenseBonus(
     const Map::Plot::Instance* pkTargetPlot,
     ::GameCore::Combat::Results* pkResults) {
     FixedPoint xReturnValue(0);
-    if (pkDefender) {
-        const int iAntiAirCombat = pkDefender->GetAntiAirCombat();
-        if (pkTargetPlot && iAntiAirCombat > 0) {
-            const Player::ComponentID& kCityID =
-                pkTargetPlot->GetCityAttributes().GetOwningCity();
-            if (kCityID.GetOwner() != pkDefender->GetOwner()) return xReturnValue;
+    if (pkDefender && pkDefender->GetAntiAirCombat() > 0 && pkTargetPlot) {
+        const Player::CityID kCityID = pkTargetPlot->GetCityAttributes().GetOwningCity();
+        if (kCityID.GetOwner() == pkDefender->GetOwner()) {
             const City::Instance* pkCity = City::CManager::GetCity(kCityID);
             if (pkCity) {
                 xReturnValue = pkCity->GetCombat().GetAntiAirDefenseBonus();
@@ -2333,23 +2330,24 @@ FixedPoint Instance::GetAmphibiousAttackPenalty(
     CombatTypes eCombatType,
     ::GameCore::Combat::Results* pkResults) {
     FixedPoint xReturnValue(0);
+
     const DomainTypes eAttackerDomain = pkAttacker->GetDomain();
-    if (!pkAttacker) return xReturnValue;
-    if (eAttackerDomain == DomainTypes::DOMAIN_AIR) return xReturnValue;
-    if (!pkAttacker->IsEmbarked()) return xReturnValue;
-    const bool bCanFightWhileEmbarked =
-        pkAttacker->GetCombatModifiers().CanFightWhileEmbarked();
-    if (eCombatType == CombatTypes::COMBAT_MELEE && !bCanFightWhileEmbarked) {
+#ifndef _MSC_VER
+    if (!pkAttacker) {
+        return xReturnValue;
+    }
+#endif
+    if (eAttackerDomain == DomainTypes::DOMAIN_AIR) {
+        return xReturnValue;
+    }
+    if (pkAttacker->IsEmbarked() && !pkAttacker->GetCombatModifiers().CanFightWhileEmbarked() && eCombatType == CombatTypes::COMBAT_MELEE) {
         const bool bCanIgnoreShores = pkAttacker->GetMovementModifiers().CanIgnoreShores();
-        if (pkDefensePlot && !bCanIgnoreShores && pkDefensePlot->IsCoastalLand(-1)) {
-            xReturnValue = FixedPoint(
-                Context::Globals::GetParameters()->COMBAT_AMPHIBIOUS_ATTACK_PENALTY());
+        if (!bCanIgnoreShores && pkDefensePlot && pkDefensePlot->IsCoastalLand(-1)) {
+            xReturnValue = FixedPoint(Context::Globals::GetParameters()->COMBAT_AMPHIBIOUS_ATTACK_PENALTY());
             if (pkResults) {
-                Localization::String szString = Localization::Lookup(
-                    "LOC_COMBAT_PREVIEW_AMPHIBIOUS_ATTACK_PENALTY");
+                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_AMPHIBIOUS_ATTACK_PENALTY");
                 szString << xReturnValue.AsInt();
-                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                                          ::GameCore::Combat::Member::TERRAIN, szString);
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER, ::GameCore::Combat::Member::TERRAIN, szString);
             }
         }
     }
@@ -2373,20 +2371,19 @@ FixedPoint Instance::GetStrengthReductionForDamage(int iPercentDamaged,
 // Linux XP2 RVA 0x2bd9100
 bool Instance::CanBypassOuterDefenses(const District::Instance* pkDistrict,
                                       const Unit::Instance* pkUnit) {
-    const auto* pkUnitDefinition = Definitions::GetUnitDefinitions().Find(
-        static_cast<uint32_t>(pkUnit->GetType()));
-    const auto* pkPromotionClass = pkUnitDefinition->GetPromotionClassReference();
     UnitPromotionClassTypes ePromotionClass = UnitPromotionClassTypes::NO_PROMOTION_CLASS;
-    if (pkPromotionClass) ePromotionClass = static_cast<UnitPromotionClassTypes>(pkPromotionClass->GetTypeHash())
-       ;
-    const PlayerTypes eUnitOwner = pkUnit->GetOwner();
+    const auto & unitDefs = Definitions::GetUnitDefinitions();
+    const auto * classRef = unitDefs.Find(static_cast<uint32_t>(pkUnit->GetType()))->GetPromotionClassReference();
+    if (classRef) {
+        ePromotionClass = static_cast<UnitPromotionClassTypes>(classRef->GetTypeHash());
+    }
     const auto hasBypassWalls = [ePromotionClass](const Unit::Instance* pkCandidate) {
         if (!pkCandidate) return false;
         if (pkCandidate->GetCombatModifiers().IsBypassWalls()) return true;
         if (pkCandidate->HasBypassWallsPromotionClass(ePromotionClass)) return true;
         return false;
     };
-    return TestAdjacentEnemyUnits(pkDistrict, eUnitOwner, hasBypassWalls);
+    return TestAdjacentEnemyUnits(pkDistrict, pkUnit->GetOwner(), hasBypassWalls);
 }
 
 // Linux XP2 RVA 0x2bd91a0
@@ -2459,20 +2456,19 @@ bool Instance::CanAttackDomain(const Unit::Instance* pkAttacker, DomainTypes eDo
 // Linux XP2 RVA 0x2bd9260
 bool Instance::CanMeleeAttackOuterDefenses(const District::Instance* pkDistrict,
                                            const Unit::Instance* pkUnit) {
-    const auto* pkUnitDefinition = Definitions::GetUnitDefinitions().Find(
-        static_cast<uint32_t>(pkUnit->GetType()));
-    const auto* pkPromotionClass = pkUnitDefinition->GetPromotionClassReference();
     UnitPromotionClassTypes ePromotionClass = UnitPromotionClassTypes::NO_PROMOTION_CLASS;
-    if (pkPromotionClass) ePromotionClass = static_cast<UnitPromotionClassTypes>(pkPromotionClass->GetTypeHash())
-       ;
-    const PlayerTypes eUnitOwner = pkUnit->GetOwner();
+    const auto & unitDefs = Definitions::GetUnitDefinitions();
+    const auto * classRef = unitDefs.Find(static_cast<uint32_t>(pkUnit->GetType()))->GetPromotionClassReference();
+    if (classRef) {
+        ePromotionClass = static_cast<UnitPromotionClassTypes>(classRef->GetTypeHash());
+    }
     const auto canAttackWalls = [ePromotionClass](const Unit::Instance* pkCandidate) {
         if (!pkCandidate) return false;
         if (pkCandidate->GetCombatModifiers().IsEnableWallAttack()) return true;
         if (pkCandidate->HasEnableWallAttackPromotionClass(ePromotionClass)) return true;
         return false;
     };
-    return TestAdjacentEnemyUnits(pkDistrict, eUnitOwner, canAttackWalls);
+    return TestAdjacentEnemyUnits(pkDistrict, pkUnit->GetOwner(), canAttackWalls);
 }
 
 // Linux XP2 RVA 0x2be0aa0
@@ -2646,14 +2642,12 @@ int Instance::GetCaptureChance(Unit::Instance* pUnit, Unit::Instance* pCapturing
     if (pCapturingUnit->GetBombardCombat() > iAttackingStrength) {
         iAttackingStrength = pCapturingUnit->GetBombardCombat();
     }
-    FixedPoint xCombatStrengthDifference = FixedPoint(iAttackingStrength) -
-        FixedPoint(pUnit->GetCombat(false));
-    FixedPoint xCaptureModifier(Context::Globals::GetParameters()->COMBAT_BASE_CAPTURE_STRENGTH_DIFFERENCE());
+    const FixedPoint xCombatStrengthDifference = FixedPoint(iAttackingStrength) - FixedPoint(pUnit->GetCombat(false));
+    const FixedPoint xCaptureModifier = Context::Globals::GetParameters()->COMBAT_BASE_CAPTURE_STRENGTH_DIFFERENCE();
     if (xCaptureModifier > 0) {
-        FixedPoint xBonusChance = FixedPoint(50) * (xCombatStrengthDifference / xCaptureModifier);
-        const int iBonusChance = xBonusChance.AsInt();
-        iCaptureChance = std::max(iBonusChance + 50, 0);
-        if (iBonusChance > 50) iCaptureChance = 100;
+        const FixedPoint xBonusChance = FixedPoint(50) * (xCombatStrengthDifference / xCaptureModifier);
+        iCaptureChance = 50 + xBonusChance.AsInt();
+        iCaptureChance = iCaptureChance > 100 ? 100 : (iCaptureChance < 0 ? 0 : iCaptureChance);
     }
     return iCaptureChance;
 }
@@ -2851,7 +2845,7 @@ namespace GameCore::Rules::Combat {
 bool TestAdjacentEnemyUnits(const GameCore::District::Instance* pkDistrict,
                             GameCore::PlayerTypes eEnemy,
                             std::function<bool(const GameCore::Unit::Instance*)> kFunc) {
-    if (!GameCore::Combat::Manager::IsEnemy(eEnemy, pkDistrict->GetOwner())) return false;
+    if (GameCore::Combat::Manager::IsEnemy(eEnemy, pkDistrict->GetOwner())) {
 
     const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
     const GameCore::Map::UnitContainer& kMapUnits = kMap.GetUnits();
@@ -2871,6 +2865,7 @@ bool TestAdjacentEnemyUnits(const GameCore::District::Instance* pkDistrict,
                 }
             }
         }
+    }
     }
     return false;
 }

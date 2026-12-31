@@ -568,11 +568,13 @@ void Processor::BeginTurn() {
         ms_abIsGameTurnComplete[i] = false;
         ms_UpdatesThisTurn[i] = 0;
         ms_AIUpdatesThisTurn[i] = 0;
-        const PlayerTypes id = static_cast<PlayerTypes>(i);
-        if (!players.IsValid(id)) continue;
-    auto&& r_ = players.GetPlayer(id);
-        r_.m_eEndTurnBlockingType = GameCore::EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
-        if (r_.IsAlive()) r_.EditTurnManager().DoBeginTurn();
+        if (players.IsValid(static_cast<PlayerTypes>(i))) {
+            Instance & kPlayer = players.GetPlayer(static_cast<PlayerTypes>(i));
+            kPlayer.m_eEndTurnBlockingType = GameCore::EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
+            if (kPlayer.IsAlive()) {
+                kPlayer.EditTurnManager().DoBeginTurn();
+            }
+        }
     }
 }
 
@@ -580,11 +582,13 @@ void Processor::BeginTurn() {
 void Processor::EndTurn() {
     Platform::SimpleTimer timer;
     Manager & players = Manager::GetInstance();
-    for (int i = 0; i < 64; ++i) {
-        const PlayerTypes id = static_cast<PlayerTypes>(i);
-        if (!players.IsValid(id)) continue;
-        Instance & player = players.GetPlayer(id);
-        if (player.IsAlive()) player.EditTurnManager().DoEndTurn();
+    for (uint i = 0; i < 64; ++i) {
+        if (players.IsValid(static_cast<PlayerTypes>(i))) {
+            Instance & kPlayer = players.GetPlayer(static_cast<PlayerTypes>(i));
+            if (kPlayer.IsAlive()) {
+                kPlayer.EditTurnManager().DoEndTurn();
+            }
+        }
     }
     const uint64 elapsed = static_cast<uint64>(timer.Peek() * 1000.0);
     const uint64 aiTime = GameCore::AI::Control::GetAccumulatedTurnTime();

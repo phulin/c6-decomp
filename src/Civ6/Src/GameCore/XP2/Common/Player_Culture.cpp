@@ -2895,18 +2895,18 @@ void Culture::BuildSlots(GameCore::GovernmentTypes eGovernment) {
 void Culture::SetGovernmentTypeSlotModifier(GameCore::GovernmentTypes eGovernmentType,
         GameCore::GovernmentSlotTypes eSlotType, bool bAddSlot) {
     bool bNewEntry = true;
-    auto modifier = m_aGovernmentTypeModifiedSlots.edit().begin();
-    for (; modifier != m_aGovernmentTypeModifiedSlots.edit().end(); ++modifier) {
-        if (modifier->m_eGovernmentType != eGovernmentType || modifier->m_eSlotType != eSlotType) continue;
-        modifier->m_iDelta += static_cast<int>(bAddSlot) * 2 - 1;
-        bNewEntry = false;
-        break;
+    for (auto * it = m_aGovernmentTypeModifiedSlots.edit().begin(); it != m_aGovernmentTypeModifiedSlots.edit().end(); ++it) {
+        if (it->m_eGovernmentType == eGovernmentType && it->m_eSlotType == eSlotType) {
+            it->m_iDelta += bAddSlot ? 1 : -1;
+            bNewEntry = false;
+            break;
+        }
     }
     if (bNewEntry) {
         GovernmentTypeSlotModifier kEntry;
         kEntry.m_eGovernmentType = eGovernmentType;
         kEntry.m_eSlotType = eSlotType;
-        kEntry.m_iDelta = static_cast<int>(bAddSlot) * 2 - 1;
+        kEntry.m_iDelta = bAddSlot ? 1 : -1;
         m_aGovernmentTypeModifiedSlots.edit().push_back(kEntry);
     }
     if (GetCurrentGovernment() == eGovernmentType) {
@@ -3136,21 +3136,23 @@ int Culture::ComputeTurnsUntilDominant(GameCore::PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2a79360
 int Culture::GetTurnsUntilVictory() const {
-    const auto ePlayer = GetPlayer().GetID();
-    const auto eTeam = GetPlayer().GetTeam();
-    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto player = aliveMajors.begin();
-    const auto playerEnd = aliveMajors.end();
-    int iTurns = -1;
-    for (; player != playerEnd; ++player) {
-        const auto eOtherPlayer = (*player)->GetID();
-        if (eTeam != (*player)->GetTeam()) {
-            const int iTurnsUntilDominant = GetTurnsUntilDominant(eOtherPlayer);
-            iTurns = std::max(iTurnsUntilDominant, iTurns);
-            if (iTurnsUntilDominant == -1) return -1;
+    int iReturnValue = -1;
+    const PlayerTypes ePlayerId = GetPlayer().GetID();
+    const TeamTypes ePlayerTeam = GetPlayer().GetTeam();
+    for (const auto & majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        const PlayerTypes eLoopPlayerId = majorCiv->GetID();
+        const TeamTypes eLoopPlayerTeam = majorCiv->GetTeam();
+        if (ePlayerTeam != eLoopPlayerTeam) {
+            const int iTurns = GetTurnsUntilDominant(eLoopPlayerId);
+            if (iTurns > iReturnValue) {
+                iReturnValue = iTurns;
+            }
+            if (iTurns == -1) {
+                return -1;
+            }
         }
     }
-    return iTurns;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2a796c0
@@ -3212,22 +3214,18 @@ void Culture::OnPlayerBuildingDestroyed(GameCore::City::Instance * pCity,
 // Linux XP2 RVA 0x2a794e0
 void Culture::OnPlayerCivicCulturevated(GameCore::Player::Instance * pPlayer,
         GameCore::CivicTypes eCivic) {
-    if (!pPlayer || !pPlayer->IsMajor() || HasCivic(eCivic)
-        || GetPlayer().IsMajor() || GetPlayer().IsBarbarian()) {
-        return;
-    }
-    const int iAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
-    int iRequiredMajors = (iAliveMajors * 50 + 50) / 100;
-    if (iRequiredMajors < 1) iRequiredMajors = 1;
-    int iKnownMajors = 0;
-    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto major = aliveMajors.begin();
-    const auto majorEnd = aliveMajors.end();
-    for (; major != majorEnd; ++major) {
-        if ((*major)->GetCulture().HasCivic(eCivic)) ++iKnownMajors;
-    }
-    if (iKnownMajors >= iRequiredMajors) {
-        SetCulturalProgress(eCivic, GameCore::FixedPoint(GetCultureCost(eCivic) - 1));
+    if (pPlayer && pPlayer->IsMajor() && !HasCivic(eCivic) && !GetPlayer().IsMajor() && !GetPlayer().IsBarbarian()) {
+        const int numLivingMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+        const int numNeeded = std::max(1, (numLivingMajors * 50 + 50) / 100);
+        int curCount = 0;
+        for (const auto & major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (major->GetCulture().HasCivic(eCivic)) {
+                ++curCount;
+            }
+        }
+        if (curCount >= numNeeded) {
+            SetCulturalProgress(eCivic, GameCore::FixedPoint(GetCultureCost(eCivic) - 1));
+        }
     }
 }
 
@@ -3533,16 +3531,16 @@ void Culture::RecomputeTourismOn(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2a72450
 bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPoint xChange) {
     bool bCompleted = false;
-    const auto civicIndex = GameCore::Types::GetIndex(eCivic);
+    eCivic = GameCore::Types::GetIndex(eCivic);
     const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
-        static_cast<unsigned int>(civicIndex));
+        static_cast<unsigned int>(eCivic));
     const auto& gameCulture = GameCore::Game::Culture::Get();
     bool bConvertToOverflow = false;
-    if (civicIndex == GameCore::CivicTypes(-1) || !civic) {
+    if (!civic || eCivic == GameCore::CivicTypes(-1)) {
         bConvertToOverflow = true;
-    } else if (!gameCulture.HasCivic(civicIndex)) {
+    } else if (!gameCulture.HasCivic(eCivic)) {
         bConvertToOverflow = true;
-    } else if (HasCivic(civicIndex) && !civic->IsRepeatable()) {
+    } else if (HasCivic(eCivic) && !civic->IsRepeatable()) {
         bConvertToOverflow = true;
     }
 
@@ -3552,10 +3550,10 @@ bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::Fixe
             0x8aba2360u, static_cast<int>(GetPlayer().GetID()));
     } else {
         const GameCore::FixedPoint xProgress =
-            m_axCulturalProgress.get()[static_cast<size_t>(civicIndex)] + xChange;
-        const GameCore::FixedPoint xCultureCost(GetCultureCost(civicIndex));
+            m_axCulturalProgress.get()[static_cast<size_t>(eCivic)] + xChange;
+        const GameCore::FixedPoint xCultureCost(GetCultureCost(eCivic));
         if (xProgress > xCultureCost) m_xCulturalOverflow = xProgress - xCultureCost;
-        bCompleted = SetCulturalProgress(civicIndex, xProgress);
+        bCompleted = SetCulturalProgress(eCivic, xProgress);
     }
     return bCompleted;
 }

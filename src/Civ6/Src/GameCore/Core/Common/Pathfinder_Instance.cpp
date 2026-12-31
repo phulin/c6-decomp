@@ -528,23 +528,23 @@ void GameCore::Pathfinder::Instance::AddToOpen(WorkingNode * node) {
 // Linux XP2 RVA 0x2a51c90
 void GameCore::Pathfinder::Instance::CopyPath(const GameCore::Pathfinder::WorkingNode * endNode,
                                                GameCore::Pathfinder::ResultNodeArray & path) {
-    if (!endNode) {
+    if (endNode) {
+        const WorkingNode * pkNode = endNode;
+        uint uiNodeCount = 0;
+        do {
+            pkNode = pkNode->m_pParent;
+            ++uiNodeCount;
+        } while (pkNode);
+        path.resize(uiNodeCount);
+        path[0] = *endNode;
+        pkNode = endNode->m_pParent;
+        uint uiIndex = 1;
+        while (pkNode) {
+            path[uiIndex++] = *pkNode;
+            pkNode = pkNode->m_pParent;
+        }
+    } else {
         path.resize(0);
-        return;
-    }
-    unsigned int uiNodeCount = 0;
-    const GameCore::Pathfinder::WorkingNode * pkNode = endNode;
-    while (pkNode) {
-        pkNode = pkNode->m_pParent;
-        ++uiNodeCount;
-    }
-    path.resize(uiNodeCount);
-    path[0] = *endNode;
-    pkNode = endNode->m_pParent;
-    unsigned int uiIndex = 1;
-    while (pkNode) {
-        path[uiIndex++] = *pkNode;
-        pkNode = pkNode->m_pParent;
     }
 }
 

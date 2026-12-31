@@ -90,32 +90,27 @@ void SpyGainSources::Register() {
 bool SpyGainSources::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
     bool, GameCore::Unit::Operations::ResultsType *) const {
-    bool bCanStart = true;
     if (pkUnit) {
         const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) goto cannot_start;
-        if (!pkUnit->GetLocation().IsValid()) goto cannot_start;
-        if (!pkPlot->GetLocation().IsValid()) goto cannot_start;
-        if (!pkPlot->IsCity()) goto cannot_start;
-        if (pkUnit->GetEspionage().GetOperation() != static_cast<GameCore::UnitOperationTypes>(-1)) goto cannot_start;
-        if (pkPlot->GetOwner() == pkUnit->GetOwner()) goto cannot_start;
+        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (pkUnit->GetEspionage().GetOperation() != static_cast<GameCore::UnitOperationTypes>(-1)) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
         if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-                pkUnit->GetOwner())) goto cannot_start;
+                pkUnit->GetOwner())) return false;
         if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
-            GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) goto cannot_start;
+            GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
         auto * pkCity = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
         if (GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetEspionage().GetSourceTurnsRemaining(
-                pkCity) > 0) goto cannot_start;
-        if (GameCore::Rules::Espionage::Get().IsCityCenterContaminated(pkCity)) goto cannot_start;
+                pkCity) > 0) return false;
+        if (GameCore::Rules::Espionage::Get().IsCityCenterContaminated(pkCity)) return false;
         if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
-                pkUnit->GetOwner(), GetOperationType(), pkCity->GetLocation())) goto cannot_start;
+                pkUnit->GetOwner(), GetOperationType(), pkCity->GetLocation())) return false;
     }
-    return bCanStart;
-
-cannot_start:
-    bCanStart = false;
-    return bCanStart;
+    return true;
 }
 
 // Linux XP2 RVA 0x2dbdec0

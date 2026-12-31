@@ -79,6 +79,11 @@ bool Delete::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRe
 
 // Linux XP2 RVA 0x2d7fae0
 void Delete::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+#ifndef _MSC_VER
+    if (!pkUnit) {
+        return;
+    }
+#endif
     if (pkUnit) {
         if (pkUnit->IsGreatPerson()) {
             GameCore::Player::Instance& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -91,11 +96,11 @@ void Delete::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
                     "Era TBD", player.GetID());
             }
         }
+    }
         const GameCore::PlotCoord location(pkUnit->GetLocation());
         const GameCore::PlayerTypes owner = pkUnit->GetOwner();
         GameCore::Unit::Manager::Edit().Kill(pkUnit, false, static_cast<GameCore::PlayerTypes>(-1));
         GameCore::Rules::Combat::Get().CheckForSiegeNear(location, owner);
-    }
 }
 
 // Linux XP2 RVA 0x2d7fa50

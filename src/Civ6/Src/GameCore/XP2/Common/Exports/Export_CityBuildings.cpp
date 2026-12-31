@@ -110,25 +110,24 @@ unsigned int CityBuildings::GetBuildingLocationListSize() const {
 // Linux XP2 RVA 0x2c7ae60
 unsigned int CityBuildings::GetBuildingLocationList(short * pkBuffer, unsigned int uiBufferSize) const {
     if (pkBuffer) {
-        const short * pkSource;
-        unsigned int uiCount;
+        uint uiCopySize;
+        const short * pkBuildingLocations;
         if (m_pkBuildings) {
-            pkSource = m_pkBuildings->m_aiBuildingLoc.data();
-            uiCount = static_cast<unsigned int>(m_pkBuildings->m_aiBuildingLoc.size()) > uiBufferSize
-                ? uiBufferSize : static_cast<unsigned int>(m_pkBuildings->m_aiBuildingLoc.size());
+            pkBuildingLocations = m_pkBuildings->m_aiBuildingLoc.data();
+            uiCopySize = uiBufferSize < static_cast<uint>(m_pkBuildings->m_aiBuildingLoc.size()) ? uiBufferSize : static_cast<uint>(m_pkBuildings->m_aiBuildingLoc.size());
         } else {
-            pkSource = m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.data();
-            uiCount = static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size()) > uiBufferSize
-                ? uiBufferSize : static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
+            pkBuildingLocations = m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.data();
+            uiCopySize = uiBufferSize < static_cast<uint>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size()) ? uiBufferSize : static_cast<uint>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
         }
-        if (uiCount) {
-            std::memcpy(pkBuffer, pkSource, uiCount * sizeof(short));
-            return uiCount;
+        if (uiCopySize > 0) {
+            std::memcpy(pkBuffer, pkBuildingLocations, uiCopySize * sizeof(short));
         }
-        return 0;
+        return uiCopySize;
     }
-    return static_cast<unsigned int>(m_pkBuildings ? m_pkBuildings->m_aiBuildingLoc.size()
-            : m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
+    if (m_pkBuildings) {
+        return static_cast<uint>(m_pkBuildings->m_aiBuildingLoc.size());
+    }
+    return static_cast<uint>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
 }
 
 // Linux XP2 RVA 0x2c7af20

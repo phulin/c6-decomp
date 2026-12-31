@@ -1586,30 +1586,40 @@ int Stats::CalculateImprovedTilePercentage() const {
 
 // Linux XP2 RVA 0x2b80a40
 int Stats::GetNumCivicsCulturevatedPerEra(GameCore::EraTypes eEra) const {
-    if (!m_pPlayer) return 0;
+    if (!m_pPlayer) {
+        return 0;
+    }
     int count = 0;
-    const auto& culture = m_pPlayer->GetCulture();
-    const auto* era = Definitions::GetEraDefinitions().Find(static_cast<uint>(eEra));
+    const auto & player_culture = m_pPlayer->GetCulture();
+    const auto & eras = Definitions::GetEraDefinitions();
+    const auto * era = eras.Find(static_cast<uint>(eEra));
     if (era) {
-        for (const auto* civic : era->GetCivicCollectionReference()) {
-            if (culture.HasCivic(CivicTypes(civic->GetCollectionIndex()))) ++count;
+        const auto & civics = era->GetCivicCollectionReference();
+        for (const auto * const & civic : civics) {
+            if (player_culture.HasCivic(CivicTypes(civic->GetCollectionIndex()))) {
+                ++count;
+            }
         }
-        return count;
     }
     return count;
 }
 
 // Linux XP2 RVA 0x2b80b00
 int Stats::GetNumTechnologiesResearchedPerEra(GameCore::EraTypes eEra) const {
-    if (!m_pPlayer) return 0;
+    if (!m_pPlayer) {
+        return 0;
+    }
     int count = 0;
-    const auto& techs = m_pPlayer->GetTechs();
-    const auto* era = Definitions::GetEraDefinitions().Find(static_cast<uint>(eEra));
+    const auto & player_techs = m_pPlayer->GetTechs();
+    const auto & eras = Definitions::GetEraDefinitions();
+    const auto * era = eras.Find(static_cast<uint>(eEra));
     if (era) {
-        for (const auto* technology : era->GetTechCollectionReference()) {
-            if (techs.HasTech(TechTypes(technology->GetCollectionIndex()))) ++count;
+        const auto & techs = era->GetTechCollectionReference();
+        for (const auto * const & tech : techs) {
+            if (player_techs.HasTech(TechTypes(tech->GetCollectionIndex()))) {
+                ++count;
+            }
         }
-        return count;
     }
     return count;
 }

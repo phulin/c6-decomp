@@ -191,7 +191,7 @@ bool Paradrop::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& k
 void Paradrop::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
 
-    const PlotCoord target = GetParameters(kCommand.pkParameters)->AsLocation();
+    const PlotCoord& target = GetParameters(kCommand.pkParameters)->AsLocation();
     if (!target.IsValid()) return;
     if (static_cast<int>(GameCore::Unit::Placement::IsValidLocation(
             pkUnit, target, 5, nullptr, 0x7fffffff, {})) != 1) {
@@ -202,7 +202,8 @@ void Paradrop::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
     auto* formation = pkUnit->EditFormation();
     if (formation->GetUnitCount() > 1) {
         formation->RemoveUnit(pkUnit->GetID());
-        Context::Globals::GetPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
+        auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        player.EditFormations().Create(pkUnit->GetID());
     }
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),

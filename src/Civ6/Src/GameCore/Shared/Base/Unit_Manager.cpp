@@ -363,8 +363,8 @@ bool Manager::AreTheSameType(UnitTypes firstType, UnitTypes secondType) const {
     if (firstDomain != secondDomain || firstDomain == DomainTypes::HASH_DOMAIN_AIR) return false;
     if (first->IsMakeTradeRoute() || second->IsMakeTradeRoute()) return false;
     if (AreSameFormationClass(first, second)) return true;
-    bool bUnit1Combat = (first->GetCombat() <= 0) ? first->GetRange() > 0 : true;
-    bool bUnit2Combat = (second->GetCombat() <= 0) ? second->GetRange() > 0 : true;
+    bool bUnit1Combat = first->GetCombat() > 0 || first->GetRange() > 0;
+    bool bUnit2Combat = second->GetCombat() > 0 || second->GetRange() > 0;
     if (bUnit1Combat == bUnit2Combat && AreSameFormationClass(first, second)) return true;
     return false;
 }

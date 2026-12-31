@@ -836,28 +836,30 @@ void Instance::RemoveWonderFromCities(
 bool Instance::OnPreCreateWonder(GameCore::BuildingTypes eWonderType,
                                  const GameCore::Map::Plot::Instance* pkWonderPlot,
                                  GameCore::City::Instance& kCity) {
-    const auto* pkXP2BuildingInfo = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
-        GameCore::Types::GetHash(eWonderType));
-    if (!pkXP2BuildingInfo) return true;
-    if (!pkXP2BuildingInfo->IsCanalWonder()) return true;
-    const auto eCanalDistrict = GetCanalDistrict();
-    const auto* pkCanalDef = GameCore::Definitions::GetDistrictDefinitions().At(
-        static_cast<std::uint32_t>(eCanalDistrict));
-    if (!pkCanalDef) return true;
-    GameCore::DirectionTypes eCanalDirection = GetCanalWonderDirection(pkWonderPlot);
-    const auto& kMap = GameCore::Map::GetInstance();
-    const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(), eCanalDirection);
-    if (pkAdjacentPlot && !pkAdjacentPlot->IsShallowWater() && !pkAdjacentPlot->IsCity()) {
-        kCity.EditBuildQueue().PreCreateCanalConnection(
-            *pkCanalDef, pkAdjacentPlot->GetLocation(), pkWonderPlot->GetLocation());
+    bool bResult = true;
+    const auto& buildings = GameCore::Definitions::GetBuilding_XP2Definitions();
+    const auto* pkXP2BuildingInfo = buildings.Find(GameCore::Types::GetHash(eWonderType));
+    if (pkXP2BuildingInfo && pkXP2BuildingInfo->IsCanalWonder()) {
+        const auto eCanalDistrict = GetCanalDistrict();
+        const auto* pkCanalDef = GameCore::Definitions::GetDistrictDefinitions().At(
+            static_cast<std::uint32_t>(eCanalDistrict));
+        if (pkCanalDef) {
+            GameCore::DirectionTypes eCanalDirection = GetCanalWonderDirection(pkWonderPlot);
+            const auto& kMap = GameCore::Map::GetInstance();
+            const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(), eCanalDirection);
+            if (pkAdjacentPlot && !pkAdjacentPlot->IsShallowWater() && !pkAdjacentPlot->IsCity()) {
+                kCity.EditBuildQueue().PreCreateCanalConnection(
+                    *pkCanalDef, pkAdjacentPlot->GetLocation(), pkWonderPlot->GetLocation());
+            }
+            const auto* pkOppositePlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(),
+                GameCore::Map::Hexspace::Direction::TurnAround(static_cast<int>(eCanalDirection)));
+            if (pkOppositePlot && !pkOppositePlot->IsShallowWater() && !pkOppositePlot->IsCity()) {
+                kCity.EditBuildQueue().PreCreateCanalConnection(
+                    *pkCanalDef, pkOppositePlot->GetLocation(), pkWonderPlot->GetLocation());
+            }
+        }
     }
-    const auto* pkOppositePlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(),
-        GameCore::Map::Hexspace::Direction::TurnAround(static_cast<int>(eCanalDirection)));
-    if (pkOppositePlot && !pkOppositePlot->IsShallowWater() && !pkOppositePlot->IsCity()) {
-        kCity.EditBuildQueue().PreCreateCanalConnection(
-            *pkCanalDef, pkOppositePlot->GetLocation(), pkWonderPlot->GetLocation());
-    }
-    return true;
+    return bResult;
 }
 
 } // namespace GameCore::Rules::Cities
@@ -911,25 +913,13 @@ void SendWonderCompletedByMetPlayerNotification(
 void SendWonderCompletedByUnmetPlayerNotification(
     const GameCore::Player::Instance& kToPlayer,
     const GameCore::Definition::Building& kWonderDefinition) {
-    Localization::String szMessage;
     Data::TypedVariantVectorMap kDummyValues;
+    Localization::String szMessage;
     Localization::String szSummary;
-    {
-        const Localization::String& szLookup =
-            Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
-        szMessage = szLookup;
-    }
-    {
-        const Localization::String& szLookup =
-            Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_UNMET_PLAYER_SUMMARY");
-        szSummary = szLookup;
-    }
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
+    szSummary = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_UNMET_PLAYER_SUMMARY");
     szSummary << kWonderDefinition.GetName();
-
-    GameCore::Reporting::Notification::Send(
-        kToPlayer.GetID(),
-        0x7cacc6ff,
-        szMessage, szSummary, kDummyValues);
+    GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, szMessage, szSummary, kDummyValues);
 }
 
 // Linux XP2 RVA 0x2bd4110

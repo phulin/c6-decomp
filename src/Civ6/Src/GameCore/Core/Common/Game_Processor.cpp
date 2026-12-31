@@ -348,29 +348,34 @@ void Processor::GetPlayersToDeactivate(GameCore::Game::PlayerArray & kPlayersToP
     kPlayersToProcess.clear();
     for (int iI = 0; iI < 64; ++iI) {
         int iLoopPlayer = ms_aiTurnOrder[static_cast<uint>(iI)];
-        if (!Player::Manager::GetInstance().IsValid(static_cast<PlayerTypes>(iLoopPlayer))) continue;
-        Player::Instance & kPlayer = Context::Globals::GetPlayer(static_cast<PlayerTypes>(iLoopPlayer));
-        if (!kPlayer.IsTurnActive()) continue;
-        if (Player::Processor::IsTurnComplete(kPlayer) || Player::Processor::IsGameTurnComplete(kPlayer)) {
-            Context::Globals::GetGame()->m_autoPlayerGame = false;
-            kPlayersToProcess.push_back(static_cast<PlayerTypes>(iLoopPlayer));
-            continue;
+        if (Player::Manager::GetInstance().IsValid(static_cast<PlayerTypes>(iLoopPlayer))) {
+            Player::Instance & kPlayer = Context::Globals::GetPlayer(static_cast<PlayerTypes>(iLoopPlayer));
+            if (kPlayer.IsTurnActive()) {
+                bool bDeactivate = false;
+                if (Player::Processor::IsTurnComplete(kPlayer) || Player::Processor::IsGameTurnComplete(kPlayer)) {
+                    Context::Globals::GetGame()->m_autoPlayerGame = false;
+                    bDeactivate = true;
+                } else if (!kPlayer.IsHuman()) {
+                    if (kPlayer.GetAiControlManager().IsDoneTurn()) {
+                        Diplomacy::Manager::ValidatePending(kPlayer.GetID());
+                        const bool bHasOutgoingDiplomacyPending =
+                            Diplomacy::Manager::HasPendingSessionStatements(kPlayer.GetID(), Diplomacy::ANY_DIRECTION) ||
+                            Diplomacy::Manager::HasPendingAction(kPlayer.GetID(), Diplomacy::ANY_DIRECTION) ||
+                            Diplomacy::Manager::HasPendingDeal(kPlayer.GetID(), Diplomacy::ANY_DIRECTION) ||
+                            Diplomacy::Manager::HasPendingSessionStatements(PlayerControlTypes::AI_CONTROL,
+                                                                             Diplomacy::OUTGOING);
+                        if (!bHasOutgoingDiplomacyPending || Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+                            Player::Processor::UnitCounts kCounts;
+                            Player::Processor::GetUnitCounts(kPlayer, kCounts);
+                            bDeactivate = true;
+                        }
+                    }
+                }
+                if (bDeactivate) {
+                    kPlayersToProcess.push_back(static_cast<PlayerTypes>(iLoopPlayer));
+                }
+            }
         }
-        if (kPlayer.IsHuman()) continue;
-        if (!kPlayer.GetAiControlManager().IsDoneTurn()) continue;
-        Diplomacy::Manager::ValidatePending(kPlayer.GetID());
-        if (Diplomacy::Manager::HasPendingSessionStatements(kPlayer.GetID(), Diplomacy::ANY_DIRECTION) ||
-            Diplomacy::Manager::HasPendingAction(kPlayer.GetID(), Diplomacy::ANY_DIRECTION) ||
-            Diplomacy::Manager::HasPendingDeal(kPlayer.GetID(), Diplomacy::ANY_DIRECTION) ||
-            Diplomacy::Manager::HasPendingSessionStatements(PlayerControlTypes::AI_CONTROL,
-                                                             Diplomacy::OUTGOING)) {
-            if (!Context::Globals::GetConfiguration()->IsAnyMultiplayer()) continue;
-        }
-        {
-            Player::Processor::UnitCounts kCounts;
-            Player::Processor::GetUnitCounts(kPlayer, kCounts);
-        }
-        kPlayersToProcess.push_back(static_cast<PlayerTypes>(iLoopPlayer));
     }
 }
 

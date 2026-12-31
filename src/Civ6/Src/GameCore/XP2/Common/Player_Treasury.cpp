@@ -389,24 +389,23 @@ GameCore::FixedPoint Treasury::ApplySiphonLosses() {
 // Linux XP2 RVA 0x2b9a280
 void Treasury::ApplyBankruptcyPenalties() {
     const int iBalance = m_xGoldBalance.get().AsInt();
-    if (iBalance >= 0) return;
-    if (iBalance <= Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_AMENITY_LOSS_LINE()) {
-        m_iBankruptcyAmenities = 1;
-        const int iExtra = (iBalance - Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_AMENITY_LOSS_LINE()) /
-            Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_SUBSEQUENT_AMENITY_LOSS();
-        m_iBankruptcyAmenities += iExtra;
-    }
-    if (iBalance <= Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_DISBAND_UNIT_LINE()) {
-        const int iExtra = (iBalance - Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_DISBAND_UNIT_LINE()) /
-            Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_SUBSEQUENT_DISBAND_UNIT();
-        if (iExtra >= 0) {
-            const int iUnitsToDisband = iExtra + 1;
-            for (int iI = 0; iI < iUnitsToDisband; ++iI) {
-                DisbandUnit();
-            }
+    if (iBalance < 0) {
+        if (iBalance <= Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_AMENITY_LOSS_LINE()) {
+            m_iBankruptcyAmenities = 1;
+            m_iBankruptcyAmenities += (iBalance - Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_AMENITY_LOSS_LINE()) /
+                Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_SUBSEQUENT_AMENITY_LOSS();
         }
+        int iUnitsToDisband = 0;
+        if (iBalance <= Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_DISBAND_UNIT_LINE()) {
+            iUnitsToDisband = 1;
+            iUnitsToDisband += (iBalance - Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_DISBAND_UNIT_LINE()) /
+                Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_SUBSEQUENT_DISBAND_UNIT();
+        }
+        for (int iI = 0; iI < iUnitsToDisband; ++iI) {
+            DisbandUnit();
+        }
+        Reporting::Notification::Send(GetPlayer().GetID(), 0x6de806ec);
     }
-    Reporting::Notification::Send(GetPlayer().GetID(), 0x6de806ec);
 }
 
 // Linux XP2 RVA 0x2b9a450

@@ -622,20 +622,25 @@ int BuildQueue::GetTurnsLeft() const {
 // Linux XP2 RVA 0x2709e60
 int BuildQueue::GetProductionProgress(GameCore::HashID eProductionHash) const {
     if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        int result = -1;
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetProgress(eProductionHash);
+        int iResult = -1;
+        const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID());
+        if (pkCity) {
+            iResult = pkCity->GetBuildQueue().GetProgress(eProductionHash);
+        }
         GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
+        return iResult;
     } else {
-        GameCore::OrderTypes eOrder;
-        int iType;
-        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
-            switch (eOrder) {
-            case OrderTypes::ORDER_TRAIN: return GetUnitProgress(static_cast<GameCore::UnitTypes>(iType));
-            case OrderTypes::ORDER_CONSTRUCT: return GetBuildingProgress(static_cast<GameCore::BuildingTypes>(iType));
-            case OrderTypes::ORDER_ZONE: return GetDistrictProgress(static_cast<GameCore::DistrictTypes>(iType));
-            case OrderTypes::ORDER_ADVANCE: return GetProjectProgress(static_cast<GameCore::ProjectTypes>(iType));
-            default: break;
+        GameCore::OrderTypes eOrderType;
+        int iProductionTypeIndex;
+        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrderType, &iProductionTypeIndex)) {
+            if (eOrderType == OrderTypes::ORDER_TRAIN) {
+                return GetUnitProgress(static_cast<GameCore::UnitTypes>(iProductionTypeIndex));
+            } else if (eOrderType == OrderTypes::ORDER_ZONE) {
+                return GetDistrictProgress(static_cast<GameCore::DistrictTypes>(iProductionTypeIndex));
+            } else if (eOrderType == OrderTypes::ORDER_CONSTRUCT) {
+                return GetBuildingProgress(static_cast<GameCore::BuildingTypes>(iProductionTypeIndex));
+            } else if (eOrderType == OrderTypes::ORDER_ADVANCE) {
+                return GetProjectProgress(static_cast<GameCore::ProjectTypes>(iProductionTypeIndex));
             }
         }
     }

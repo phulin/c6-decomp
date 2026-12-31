@@ -159,7 +159,7 @@ bool Jump::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequ
 void Jump::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
 
-    const PlotCoord target = GetParameters(kCommand.pkParameters)->AsLocation();
+    const PlotCoord& target = GetParameters(kCommand.pkParameters)->AsLocation();
     if (!target.IsValid()) return;
 
     if (static_cast<int>(GameCore::Unit::Placement::IsValidLocation(
@@ -171,7 +171,8 @@ void Jump::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     auto* formation = pkUnit->EditFormation();
     if (formation->GetUnitCount() > 1) {
         formation->RemoveUnit(pkUnit->GetID());
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
+        auto& player = Context::Globals::EditPlayer(pkUnit->GetOwner());
+        player.EditFormations().Create(pkUnit->GetID());
     }
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),

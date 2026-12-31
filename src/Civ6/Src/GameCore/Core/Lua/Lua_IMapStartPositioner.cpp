@@ -297,13 +297,11 @@ int32 IMapStartPositioner::lPlaceOceanStartCivs(lua_State* L) {
     if (iNumOceanCivs > 0) {
         if (lua_istable(L, 3)) {
             size_t count = lua_objlen(L, 3);
-            if (count) {
-                for (uint i = 1; i <= count; ++i) {
-                    lua_rawgeti(L, 3, i);
-                    int idx = lua_tointeger(L, -1);
-                    aPlotIndices.push_back(idx);
-                    lua_pop(L, 1);
-                }
+            for (uint i = 1; i <= count; ++i) {
+                lua_rawgeti(L, 3, i);
+                int idx = lua_tointeger(L, -1);
+                aPlotIndices.push_back(idx);
+                lua_pop(L, 1);
             }
         }
         const int iNumPlaced = Context::Globals::EditMap()->GetStartPositioner().PlaceOceanStartCivs(

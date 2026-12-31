@@ -1494,42 +1494,50 @@ bool Manager::SubmitResolutionVotes(PlayerTypes votingPlayer, ResolutionTypes vo
         [resolutionID](const Resolution& entry) { return entry.GetResolutionType() == resolutionID; });
     if (actualOption == m_Resolutions.get().end()) return false;
     auto& pPlayerManager = Player::Manager::GetInstance();
-    if (!Player::Manager::HasInstance() || !actualOption) return false;
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
-    if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
-    auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
-    const uint maxVotes = static_cast<uint>(Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
-    const uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
-    const uint ourVotes = eastl::min(maxVotes, absVotes);
-    const int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
-    if (!actualOption->IsVotingAllowed() || !actualOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
-    ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(static_cast<int>(ourVotes)),
-        static_cast<FavorChangeReason>(1));
-    actualOption->LogVotes(log, votingPlayer, finalVotes);
-    return true;
+    if (Player::Manager::HasInstance() && actualOption) {
+        Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+        Player::Instance * ourPlayer = pPlayerManager.EditValidPlayer(votingPlayer);
+        if (!ourPlayer) return false;
+        auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
+        const uint maxVotes = static_cast<uint>(Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
+        const uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
+        const uint ourVotes = eastl::min(maxVotes, absVotes);
+        const int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
+        if (!actualOption->IsVotingAllowed() || !actualOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
+        ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(static_cast<int>(ourVotes)),
+            static_cast<FavorChangeReason>(1));
+        actualOption->LogVotes(log, votingPlayer, finalVotes);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c4d1b0
 bool Manager::SubmitVotes(PlayerTypes votingPlayer, const Policy& rvotedOption, int numVotes) {
-    Policy* pVotedOption = EditPolicy(rvotedOption);
-    if (!pVotedOption) return false;
-    auto& pPlayerManager = Player::Manager::GetInstance();
+    Policy * pVotedOption = EditPolicy(rvotedOption);
+    if (!pVotedOption) {
+        return false;
+    }
+    auto & pPlayerManager = Player::Manager::GetInstance();
     if (Player::Manager::HasInstance()) {
-        Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
-        if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
-        auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
-        uint maxVotes = static_cast<uint>(
-            Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
-        uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
-        uint ourVotes = static_cast<uint>(eastl::min<int>(
-            static_cast<int>(maxVotes), static_cast<int>(absVotes)));
-        int finalVotes = static_cast<int>(ourVotes);
-        if (numVotes < 0) finalVotes = -static_cast<int>(ourVotes);
-        if (!pVotedOption->IsVotingAllowed() || !pVotedOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
-        ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(ourVotes),
-            static_cast<FavorChangeReason>(2));
-        pVotedOption->LogVotes(log, votingPlayer, finalVotes);
-        return true;
+        Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+        Player::Instance * ourPlayer = pPlayerManager.EditValidPlayer(votingPlayer);
+        if (ourPlayer) {
+            auto & ourPlayerCongress = Player::Congress::Edit(votingPlayer);
+            uint maxVotes = static_cast<uint>(Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
+            uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
+
+            uint ourVotes = static_cast<uint>(eastl::min<int>(static_cast<int>(maxVotes), static_cast<int>(absVotes)));
+
+            int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
+            if (pVotedOption->IsVotingAllowed()) {
+                if (pVotedOption->SetPlayerVotes(votingPlayer, finalVotes)) {
+                    ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(ourVotes), static_cast<FavorChangeReason>(2));
+                    pVotedOption->LogVotes(log, votingPlayer, finalVotes);
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }

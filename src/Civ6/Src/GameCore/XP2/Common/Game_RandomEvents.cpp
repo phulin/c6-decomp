@@ -570,26 +570,21 @@ float RandomEvents::GetFrequency(GameCore::RealismSettingTypes eRealism,
 
 // Linux XP2 RVA 0x2a12090
 bool RandomEvents::IsEventAllowed(const GameCore::Definition::RandomEvent& kEvent) {
-    const unsigned int eEffectOperator = kEvent.GetEffectOperatorTypeHash();
-    bool bReturnValue = true;
-    if (eEffectOperator != 0x91b41b84u && eEffectOperator != 0x91ddd92eu &&
-        eEffectOperator != 0x312a5e66u && eEffectOperator != 0x7784fe95u)
-        return bReturnValue;
-
-    const auto& kCapabilities = GameCore::Game::Capabilities::Manager::Get();
-    const GameCore::PlayerTypes eLocalPlayer = GameCore::Game::GetInstance().GetLocalPlayer();
-    if (eLocalPlayer != GameCore::PlayerTypes(-1)) {
-        const GameCore::AllowanceTypes eAllowance =
-            GameCore::Game::Capabilities::Manager::Get().GetAllowance(eLocalPlayer, 0x5fbfd802u);
-        const bool bAnyMultiplayer =
-            Context::Globals::GetConfiguration()->IsAnyMultiplayer();
-        bReturnValue = eAllowance > GameCore::AllowanceTypes::None &&
-            eAllowance <= GameCore::AllowanceTypes::View;
-        const bool bFullAllowance = eAllowance == GameCore::AllowanceTypes::Full;
-        if (!bAnyMultiplayer)
-            bReturnValue = bFullAllowance;
+    const uint eEffectOperator = kEvent.GetEffectOperatorTypeHash();
+    if (eEffectOperator == 0x312a5e66u || eEffectOperator == 0x91b41b84u ||
+        eEffectOperator == 0x91ddd92eu || eEffectOperator == 0x7784fe95u) {
+        const auto & kCapabilities = Game::Capabilities::Manager::Get();
+        const PlayerTypes eLocalPlayer = Game::GetInstance().GetLocalPlayer();
+        if (eLocalPlayer != PlayerTypes(-1)) {
+            const AllowanceTypes eAllowance = kCapabilities.Get().GetAllowance(eLocalPlayer, 0x5fbfd802u);
+            if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+                return eAllowance > AllowanceTypes::None && eAllowance <= AllowanceTypes::View;
+            } else {
+                return eAllowance == AllowanceTypes::Full;
+            }
+        }
     }
-    return bReturnValue;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a121a0

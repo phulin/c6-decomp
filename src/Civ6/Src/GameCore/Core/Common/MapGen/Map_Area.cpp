@@ -303,27 +303,35 @@ void Instance::Reset() {
     m_bWater = false;
     m_bMountains = false;
     m_bCanyons = false;
-    auto * const resetFields = &m_iPlotCount;
-    auto * const yieldModifiers = m_aaiYieldRateModifier;
-    std::memset(resetFields, 0,
-                sizeof(m_iPlotCount) * 10 + sizeof(m_aiUnitsPerPlayer) * 4);
-    std::for_each(yieldModifiers, yieldModifiers + 64,
+    m_iPlotCount = 0;
+    m_iCoastalPlotCount = 0;
+    m_iCoastalHillMtnCount = 0;
+    m_iOwnedPlotCount = 0;
+    m_iRiverEdgeCount = 0;
+    m_iUnitCount = 0;
+    m_iCityCount = 0;
+    m_iTotalPopulation = 0;
+    m_iStartingPlotCount = 0;
+    m_iNaturalWonderCount = 0;
+    std::memset(m_aiUnitsPerPlayer, 0, sizeof(m_aiUnitsPerPlayer) * 4);
+    std::for_each(m_aaiYieldRateModifier, m_aaiYieldRateModifier + 64,
                   [](GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<
                       GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>& modifiers) {
                       modifiers.Reset(0);
                   });
-    std::fill_n(m_aiRevealedPlotCount, 64, 0);
+    std::memset(m_aiRevealedPlotCount, 0, sizeof(m_aiRevealedPlotCount));
     m_aiResourceCount.clear();
     m_aiImprovementCount.clear();
-    m_Boundaries.m_iNorthEdge = m_Boundaries.m_iSouthEdge = 0;
-    m_Boundaries.m_iEastEdge = m_Boundaries.m_iWestEdge = 0;
-    if (const auto count = Definitions::GetResourceDefinitions().GetCount()) {
+    m_Boundaries.m_iWestEdge = m_Boundaries.m_iNorthEdge = m_Boundaries.m_iEastEdge = m_Boundaries.m_iSouthEdge = 0;
+    const int iNumResources = Definitions::GetResourceDefinitions().GetCount();
+    if (iNumResources != 0) {
         m_aiResourceCount.clear();
-        m_aiResourceCount.resize(count, 0);
+        m_aiResourceCount.resize(iNumResources, 0);
     }
-    if (const auto count = Definitions::GetImprovementDefinitions().GetCount()) {
+    const int iNumImprovements = Definitions::GetImprovementDefinitions().GetCount();
+    if (iNumImprovements != 0) {
         m_aiImprovementCount.clear();
-        m_aiImprovementCount.resize(count, 0);
+        m_aiImprovementCount.resize(iNumImprovements, 0);
     }
 }
 

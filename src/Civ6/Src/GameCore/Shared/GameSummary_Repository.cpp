@@ -232,20 +232,23 @@ bool GameSummaryRepository::HasDataSetValues(uint index) const {
 // Linux XP2 RVA 0x2d3c490
 bool GameSummaryRepository::GetDataSetValue(uint index, uint player, uint turn, GameCore::FixedPoint & value) const {
     if (index < m_DataSets.size()) {
-        const auto& values = std::get<2>(m_DataSets[index]);
-        unsigned previous = 0;
+        const auto & dataset = m_DataSets[index];
+        const auto & values = std::get<2>(dataset);
+
         bool found = false;
+        uint closest_turn = 0;
         for (auto it = values.rbegin(); it != values.rend(); ++it) {
-            const auto& c6b5 = *it; auto& owner = std::get<0>(c6b5); (void)owner; auto& time = std::get<1>(c6b5); (void)time; auto& sample = std::get<2>(c6b5); (void)sample;
-            if (owner == player) {
-                if (time == turn) {
-                    value = sample;
+            const auto & v = *it;
+            if (std::get<0>(v) == player) {
+                const uint t = std::get<1>(v);
+                if (t == turn) {
+                    value = std::get<2>(v);
                     return true;
                 }
-                if (time > previous && time < turn) {
-                    previous = time;
-                    value = sample;
+                if (t > closest_turn && t < turn) {
+                    value = std::get<2>(v);
                     found = true;
+                    closest_turn = t;
                 }
             }
         }

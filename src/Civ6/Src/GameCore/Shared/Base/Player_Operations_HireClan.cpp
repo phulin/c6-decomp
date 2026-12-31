@@ -284,13 +284,14 @@ Localization::String HireClan::GetOperationHelpText(const GameCore::Barbarian::I
     text << iCost;
     text << std::abs(iPoints);
     text << iInterval;
-    if (eUnit != GameCore::UnitTypes(-1)) {
-        if (const auto * pkDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit))) {
-            text << pkDefinition->GetName();
-            if (const Map::Plot::Instance * pkPlot = FindSpawnPlot(kTribe, nullptr)) {
-                if (const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity()))
-                    text << pkCity->GetName();
-            }
+    if (eUnit == GameCore::UnitTypes(-1)) {
+        return text;
+    }
+    if (const auto * pkDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit))) {
+        text << pkDefinition->GetName();
+        if (const Map::Plot::Instance * pkPlot = FindSpawnPlot(kTribe, nullptr)) {
+            if (const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity()))
+                text << pkCity->GetName();
         }
     }
     return text;

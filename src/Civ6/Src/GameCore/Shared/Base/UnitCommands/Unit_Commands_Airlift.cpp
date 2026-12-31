@@ -256,27 +256,28 @@ bool Airlift::IsValidAirliftLocation(const GameCore::Unit::Instance* pkUnit,
 
 // Linux XP2 RVA 0x2d7dbc0
 void Airlift::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
-    if (!pkUnit) return;
+    if (pkUnit) {
+        const PlotCoord & kLocation = GetParameters(kCommand.pkParameters)->AsLocation();
+        if (kLocation.IsValid()) {
+            if (GameCore::Unit::Placement::IsValidLocation(pkUnit, kLocation, 5, nullptr, 0x7fffffff, {}) == 1) {
+                const auto & kPlotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(kLocation, pkUnit->GetLocationLayer());
+                if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), kPlotUnits, false) < Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()), pkUnit->GetComponentID(), 0);
+                    Reporting::Event::Send(0xa84839a6u, pkUnit->GetComponentID(), pkUnit->GetLocation(), kLocation.x, kLocation.y);
 
-    const GameCore::PlotCoord target = GetParameters(kCommand.pkParameters)->AsLocation();
-    if (!target.IsValid()) return;
-    if (GameCore::Unit::Placement::IsValidLocation(
-            pkUnit, target, 5, nullptr, 0x7fffffff, {}) != 1) return;
+                    Game::Instance * game = Context::Globals::GetGame();
+                    Game::Signals & gameSignals = game->GetSignals();
+                    gameSignals.OnUnitAirLifted.Dispatch(pkUnit, kLocation);
 
-    const auto* map = Context::Globals::GetMap();
-    const auto& units = map->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
-    const auto* formation = pkUnit->GetFormation();
-    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
+                    GameCore::Unit::Placement::Set(pkUnit->EditFormation(), kLocation, 1, 0);
+                    GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
+                    pkUnit->EditFormation()->FinishMoves();
 
-    Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),
-                          pkUnit->GetComponentID(), 0);
-    Reporting::Event::Send(0xa84839a6u, pkUnit->GetComponentID(),
-                          pkUnit->GetLocation(), target.x, target.y);
-    Context::Globals::GetGame()->GetSignals().OnUnitAirLifted.Dispatch(pkUnit, target);
-    GameCore::Unit::Placement::Set(pkUnit->EditFormation(), target, 1, 0);
-    GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
-    pkUnit->EditFormation()->FinishMoves();
-    BaseHandler::Start(pkUnit, kCommand);
+                    BaseHandler::Start(pkUnit, kCommand);
+                }
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2d7d310

@@ -358,7 +358,11 @@ bool Gold::CanPlaceAtLocation(GameCore::UnitTypes eUnit,
 
     const auto& manager = Unit::Manager::Get();
     for (auto resident = residentIDs.begin(); resident != residentIDs.end(); ++resident) {
-        const auto eLocationUnit = Unit::CManager::GetUnit(*resident)->GetType();
+        const auto * pkUnit = Unit::CManager::GetUnit(*resident);
+#ifdef _MSC_VER
+        if (!pkUnit) continue;
+#endif
+        const auto eLocationUnit = pkUnit->GetType();
         if (manager.AreTheSameType(eUnit, eLocationUnit)) return false;
     }
     return true;
@@ -500,22 +504,21 @@ int Gold::GetBuildingPurchaseCost(GameCore::YieldTypes ePurchaseYield,
 // Linux XP2 RVA 0x2887ff0
 int Gold::GetDistrictPurchaseCost(GameCore::YieldTypes ePurchaseYield,
     GameCore::DistrictTypes eDistrict) const {
-    const auto* district = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(eDistrict));
+    const auto & kDistrictTypes = Definitions::GetDistrictDefinitions();
+    const auto * district = kDistrictTypes.Find(static_cast<uint>(eDistrict));
     if (!district) return 0;
 
     int cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetDistricts().GetCost(eDistrict);
     cost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(cost, ePurchaseYield);
 
-    const int iDiscount = GetDistrictCostModifier(eDistrict);
-    const auto goldYield = YIELD_GOLD;
-    const auto& bonuses = Player::Bonuses::Get(GetCity().GetOwner());
-    const auto bonusType = ePurchaseYield == goldYield
-        ? GameCore::GovernmentBonusTypes(0x7530bd65u)
-        : GameCore::GovernmentBonusTypes(0xc25143f9u);
-    int iTotalDiscount = bonuses.GetTotalBonus(bonusType);
-    iTotalDiscount += iDiscount;
-    if (iTotalDiscount > 0) {
-        cost = ((100 - iTotalDiscount) * cost) / 100;
+    int iDiscount = GetDistrictCostModifier(eDistrict);
+    if (ePurchaseYield == YIELD_GOLD) {
+        iDiscount += Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
+    } else {
+        iDiscount += Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
+    }
+    if (iDiscount > 0) {
+        cost = ((100 - iDiscount) * cost) / 100;
         if (cost < 1) cost = 1;
     }
 

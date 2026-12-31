@@ -868,8 +868,11 @@ void Culture::AddArtifactToBuilding(Unit::Instance * pkUnit) {
     BuildingTypes eBuilding = pkUnit->GetArchaeology().GetHomeBuilding();
     IDType kCityID = pkUnit->GetArchaeology().GetHomeCityID();
     City::Instance * pkCity = kPlayer.GetCities().Find(kCityID);
+#ifdef _MSC_VER
+    if (!pkCity) return;
+#endif
     int iFreeSlot = pkCity->GetBuildings().GetFreeSlot(eBuilding);
-    if (iFreeSlot < 0) return;
+    if (iFreeSlot <= -1) return;
     pkCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuilding, iFreeSlot);
     Reporting::Event::Send(0x1a71e9f0, pkUnit->GetComponentID(),
                            pkCity->GetLocation(), static_cast<int>(eBuilding),

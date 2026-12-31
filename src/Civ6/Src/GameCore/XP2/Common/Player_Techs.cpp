@@ -785,20 +785,29 @@ bool Techs::HasTechFor(GameCore::DistrictTypes district) const {
 
 // Linux XP2 RVA 0x2b8aa80
 bool Techs::ChangeResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint xChange) {
-    const auto* pkTechInfo = Definitions::GetTechnologyDefinitions().At(static_cast<uint>(eTech));
-    const auto& kGameTechs = Game::Techs::Get();
-    if (eTech == GameCore::TechTypes::NO_TECH || !pkTechInfo || !kGameTechs.HasTech(eTech) ||
-        (HasTech(eTech) && !pkTechInfo->IsRepeatable())) {
-        m_xResearchOverflow += xChange;
-        GameCore::Reporting::Event::Send(
-            0xdca96e74u, static_cast<int>(GetPlayer().GetID()));
-        return false;
+    bool bCompleted = false;
+    const auto * const pkTechInfo = Definitions::GetTechnologyDefinitions().At(static_cast<uint>(eTech));
+    const auto & kGameTechs = Game::Techs::Get();
+    bool bConvertToOverflow = false;
+    if (pkTechInfo == nullptr || eTech == GameCore::TechTypes::NO_TECH) {
+        bConvertToOverflow = true;
+    } else if (!kGameTechs.HasTech(eTech)) {
+        bConvertToOverflow = true;
+    } else if (HasTech(eTech) && !pkTechInfo->IsRepeatable()) {
+        bConvertToOverflow = true;
     }
-
-    GameCore::FixedPoint xProgress = m_axResearchProgress.get()[static_cast<std::ptrdiff_t>(eTech)] + xChange;
-    const GameCore::FixedPoint xCost(GetResearchCost(eTech));
-    if (xProgress > xCost) m_xResearchOverflow = xProgress - xCost;
-    return SetResearchProgress(eTech, xProgress);
+    if (bConvertToOverflow) {
+        m_xResearchOverflow += xChange;
+        GameCore::Reporting::Event::Send(0xdca96e74u, static_cast<int>(GetPlayer().GetID()));
+    } else {
+        const GameCore::FixedPoint xProgress = m_axResearchProgress.get()[static_cast<std::ptrdiff_t>(eTech)] + xChange;
+        const GameCore::FixedPoint xTechCost(GetResearchCost(eTech));
+        if (xProgress > xTechCost) {
+            m_xResearchOverflow = xProgress - xTechCost;
+        }
+        bCompleted = SetResearchProgress(eTech, xProgress);
+    }
+    return bCompleted;
 }
 
 // Linux XP2 RVA 0x2b8acd0

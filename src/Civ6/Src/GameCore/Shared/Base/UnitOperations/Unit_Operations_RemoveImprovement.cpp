@@ -77,26 +77,42 @@ RemoveImprovement::RemoveImprovement() {
 bool RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
     bool, GameCore::Unit::Operations::ResultsType *) const {
-    bool canStart = false;
-    if (pkUnit && pkPlot && pkUnit->GetBuildCharges() > 0 && pkUnit->CanMove() &&
-        !pkUnit->IsGreatPerson() &&
-        pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
-        GameCore::Definitions::GetImprovementDefinitions().Find(
-            static_cast<unsigned>(pkPlot->GetImprovementType()))->IsRemovable()) {
-        if (!GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) ||
-            GameCore::Rules::Players::Get().IsAllowedToWorkFallout(
-                pkPlot->GetOwner(), pkPlot->GetIndex())) {
-            canStart = true;
-            if (pkPlot->GetOwner() != pkUnit->GetOwner()) {
-                if (pkPlot->GetImprovementOwner() != pkUnit->GetOwner()) {
-                    if (pkPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) canStart = false;
-                    else canStart = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner())
-                            .GetInfluence().GetSuzerain() == pkUnit->GetOwner();
-                }
-            }
+    if (!pkUnit || !pkPlot) {
+        return false;
+    }
+    if (pkUnit->GetBuildCharges() <= 0) {
+        return false;
+    }
+    if (!pkUnit->CanMove()) {
+        return false;
+    }
+    if (pkUnit->IsGreatPerson()) {
+        return false;
+    }
+    if (pkPlot->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) {
+        return false;
+    }
+    const auto * const pkImprovementInfo = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<uint>(pkPlot->GetImprovementType()));
+    if (!pkImprovementInfo->IsRemovable()) {
+        return false;
+    }
+    if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex())) {
+        if (!GameCore::Rules::Players::Get().IsAllowedToWorkFallout(pkPlot->GetOwner(), pkPlot->GetIndex())) {
+            return false;
         }
     }
-    return canStart;
+    bool bFriendlyTerritory = false;
+    if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
+        bFriendlyTerritory = true;
+    } else if (pkPlot->GetImprovementOwner() == pkUnit->GetOwner()) {
+        bFriendlyTerritory = true;
+    } else if (pkPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+        const auto & kPlotOwner = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner());
+        if (kPlotOwner.GetInfluence().GetSuzerain() == pkUnit->GetOwner()) {
+            bFriendlyTerritory = true;
+        }
+    }
+    return bFriendlyTerritory;
 }
 
 // Linux XP2 RVA 0x2da9f50
@@ -112,7 +128,8 @@ void RemoveImprovement::Start(GameCore::Unit::Instance * pkUnit,
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()),
             pkUnit->GetComponentID(), static_cast<int>(improvementType));
-        GameCore::Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+        auto & kBuilder = GameCore::Context::Globals::EditMap()->GetImprovementBuilder();
+        kBuilder.SetImprovementType(
             GameCore::Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()),
             static_cast<GameCore::ImprovementTypes>(-1), pkUnit->GetOwner(), static_cast<GameCore::DirectionTypes>(-1), false);
         pkUnit->FinishMoves();

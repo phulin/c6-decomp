@@ -158,7 +158,8 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
     auto & routes = Context::Globals::GetMap()->GetRouteBuilder();
     const auto type = routes.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), static_cast<UnitTypes>(-1));
     if (type != static_cast<RouteTypes>(-1)) {
-        Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(
+        auto & builder = Context::Globals::EditMap()->GetRouteBuilder();
+        builder.SetRouteType(
             Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), type, static_cast<PlayerTypes>(-1));
         Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u,
             GetHash()),

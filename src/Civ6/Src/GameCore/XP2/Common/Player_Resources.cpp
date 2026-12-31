@@ -648,11 +648,16 @@ void Resources::ChangeResourceAmount(ResourceTypes resource, ResourceOwnershipTy
     const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(index));
     if (pkResourceInfo == nullptr) return;
     const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
-    const bool bAccumulatedResource = pkConsumption != nullptr && pkConsumption->IsAccumulate();
+    bool bAccumulatedResource = false;
+    if (pkConsumption != nullptr) {
+        bAccumulatedResource = pkConsumption->IsAccumulate();
+    }
     if ((kind == 1 || kind == 2) && bAccumulatedResource) return;
     int & iCurrentAmount = m_aResourceOwnership.edit()[index][kind];
     iCurrentAmount += amount;
-    if (bAccumulatedResource && iCurrentAmount < 0) iCurrentAmount = 0;
+    if (bAccumulatedResource) {
+        iCurrentAmount = std::max(iCurrentAmount, 0);
+    }
     GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
     if (pkGame != nullptr) {
         if (!pkGame->IsUninitializing()) AllocateLuxuries();
@@ -1657,7 +1662,8 @@ bool Resources::IsObsolete(ResourceTypes resource) const {
     if (resource != ResourceTypes(-1)) {
         const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
         if (pkResourceInfo != nullptr) {
-            const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
+            const auto & kConsumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+            const auto * const pkConsumption = kConsumptions.Find(pkResourceInfo->GetTypeHash());
             if (pkConsumption != nullptr) {
                 const GameCore::Definition::Technology * const pkTechInfo = pkConsumption->GetTechnologyReference();
                 if (pkTechInfo != nullptr) {

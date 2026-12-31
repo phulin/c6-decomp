@@ -309,11 +309,10 @@ void Builder::AnalyzeChokepoints() {
 
 // Linux XP2 RVA 0x2d17660
 bool Builder::CanHaveFeature(const Map::Plot::Instance * pkPlot, FeatureTypes eFeature) const {
-    FeatureParam feature(eFeature);
     using Check = FeatureCheckOptions::CheckMultiTiled;
     using Ignore = FeatureCheckOptions::IgnoreExistingFeature;
-    FeatureCheckOptions options{Check(decltype(Check::bValue)::True), Ignore(decltype(Ignore::bValue)::False)};
-    return CanHaveFeature(pkPlot, feature, options);
+    return CanHaveFeature(pkPlot, FeatureParam(eFeature),
+        FeatureCheckOptions{Check(decltype(Check::bValue)::True), Ignore(decltype(Ignore::bValue)::False)});
 }
 
 // Linux XP2 RVA 0x2d17e70
@@ -630,7 +629,7 @@ ContinentTypes Builder::GetClosestContinentType(PlotCoord kLocation) const {
     const auto* pkMap = Context::Globals::GetMap();
     const uint uiLargestDimension = pkMap->GetGridWidth() > pkMap->GetGridHeight()
         ? pkMap->GetGridWidth() : pkMap->GetGridHeight();
-    const uint uiRingCount = (uiLargestDimension & 1) + uiLargestDimension / 2;
+    const uint uiRingCount = uiLargestDimension % 2 ? uiLargestDimension / 2 + 1 : uiLargestDimension / 2;
     ContinentTypes eType = static_cast<ContinentTypes>(-1);
     for (uint uiRing = 1; uiRing <= uiRingCount; ++uiRing) {
         // Linux XP2 RVA 0x2d19770
@@ -995,39 +994,61 @@ bool Builder::SetMultiTiledFeatureType(const PlotIndexArray& aPlots, FeaturePara
 // Linux XP2 RVA 0x2d189f0
 bool Builder::CanPlayerAddFeature(FeatureTypes eFeature, const Map::Plot::Instance* pkPlot,
                                   const GameCore::Player::Instance& kPlayer, bool, Unit::Operations::ResultsType* pkResults) const {
-    if (!pkPlot) return false;
-    if (!CanHaveFeature(pkPlot, eFeature) ||
-        pkPlot->GetFeatureType() != static_cast<FeatureTypes>(-1)) return false;
-    if (pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) return false;
-    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
-    if (!pkFeature) return false;
-    const auto* pkAddCivic = pkFeature->GetAddCivicReference();
-    if (!pkAddCivic) return true;
-    const CivicTypes eCivic = static_cast<CivicTypes>(static_cast<int>(pkAddCivic->GetCollectionIndex()));
-    if (kPlayer.GetCulture().HasCivic(eCivic) || kPlayer.GetCulture().HasFeaturesModifiedUnlock(eFeature)) return true;
-    if (!pkResults) return false;
-    Localization::String text = Localization::Lookup("LOC_OPERATION_PLANT_REQUIRES_CIVIC");
-    text << Definitions::GetCivicDefinitions().At(static_cast<uint>(eCivic))->GetName();
-    Reporting::AddString(*pkResults, 0x87150719u, text);
-    return false;
+    if (!pkPlot) {
+        return false;
+    }
+    if (!CanHaveFeature(pkPlot, eFeature)) {
+        return false;
+    }
+    const FeatureTypes eCurrentFeature = pkPlot->GetFeatureType();
+    if (eCurrentFeature != static_cast<FeatureTypes>(-1)) {
+        return false;
+    }
+    if (pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) {
+        return false;
+    }
+    const auto * const & pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+    if (!pkFeature) {
+        return false;
+    }
+    const Definition::Civic * const addCivic = pkFeature->GetAddCivicReference();
+    if (addCivic) {
+        const CivicTypes eCivic = static_cast<CivicTypes>(static_cast<int>(addCivic->GetCollectionIndex()));
+        if (!kPlayer.GetCulture().HasCivic(eCivic) && !kPlayer.GetCulture().HasFeaturesModifiedUnlock(eFeature)) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_OPERATION_PLANT_REQUIRES_CIVIC");
+                szString << Definitions::GetCivicDefinitions().At(static_cast<uint>(eCivic))->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d17d50
 bool Builder::NaturalWonderDistanceCheck(const Map::Plot::Instance* pkPlot, FeatureTypes eFeature) const {
-    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+    const auto * pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
     const int iMinNW = pkFeature->GetMinDistanceNW();
     if (iMinNW > 0) {
-        const auto* pkMap = Context::Globals::GetMap();
+        const auto * pkMap = Context::Globals::GetMap();
         const PlotCoord kLocation = pkPlot->GetLocation();
-        for (int dY = -iMinNW; iMinNW >= dY; ++dY) {
+        bool bValid = true;
+        for (int dY = -iMinNW; iMinNW >= dY && bValid; ++dY) {
             for (int dX = -iMinNW; iMinNW >= dX; ++dX) {
-                const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
-                if (!pkNewPlot || pkNewPlot->IsNaturalWonder() != true) continue;
-                const PlotCoord kNewLocation = pkNewPlot->GetLocation();
-                if (pkMap->GetPlotDistance(kLocation, kNewLocation) <= iMinNW) return false;
+                const auto * newPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
+                if (newPlot) {
+                    if (newPlot->IsNaturalWonder() == true) {
+                        const int iDistance = pkMap->GetPlotDistance(kLocation, newPlot->GetLocation());
+                        if (iDistance <= iMinNW) {
+                            bValid = false;
+                            break;
+                        }
+                    }
+                }
             }
         }
-        return true;
+        return bValid;
     }
     return true;
 }

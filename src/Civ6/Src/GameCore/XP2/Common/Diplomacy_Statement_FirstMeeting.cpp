@@ -71,35 +71,35 @@ namespace GameCore::Diplomacy::Statement {
 
 // Linux XP2 RVA 0x2919c60
 void FirstMeeting::Process(Session::Instance* pkSession) {
-    if (GetResponseType() == ResponseTypes::Type::INITIAL ||
-        GetFromPlayer() != Context::Globals::GetLocalPlayer()) {
+    if (GetResponseType() == ResponseTypes::Type::INITIAL) {
         Instance::Process(pkSession);
-        return;
-    }
+    } else if (GetFromPlayer() == Context::Globals::GetLocalPlayer()) {
+        if (GetResponseType() == ResponseTypes::Type::POSITIVE) {
+        if (GetType() == Types::Type::FIRST_MEET_NEAR_RECIPIENT) {
+            auto* statement = Create(Types::Type::FIRST_MEET_VISIT_RECIPIENT, GetToPlayer(), GetFromPlayer());
+            statement->SetHospitalityCityLocation(GetHospitalityCityLocation());
+            Manager::AddStatement(GetSessionID(), statement);
+        } else if (GetType() == Types::Type::FIRST_MEET_VISIT_RECIPIENT) {
+            SendResultAction();
+            Manager::CloseSession(GetSessionID());
+        } else if (GetType() == Types::Type::FIRST_MEET_NEAR_INITIATOR) {
+            SendResultAction();
+            Manager::AddStatement(GetSessionID(), Instance::MakeResponse(ResponseTypes::Type::POSITIVE, SubTypes::Type::POSITIVE));
+        }
 
-    if (GetResponseType() != ResponseTypes::Type::POSITIVE) return;
+        if (GetType() == Types::Type::FIRST_MEET_NO_MANS) {
+            auto* statement = Create(Types::Type::FIRST_MEET_NO_MANS_INFO_EXCHANGE, GetToPlayer(), GetFromPlayer());
+            statement->SetHospitalityCityLocation(GetHospitalityCityLocation());
+            Manager::AddStatement(GetSessionID(), statement);
+        }
 
-    if (GetType() == Types::Type::FIRST_MEET_NEAR_RECIPIENT) {
-        auto* statement = Create(Types::Type::FIRST_MEET_VISIT_RECIPIENT, GetToPlayer(), GetFromPlayer());
-        statement->SetHospitalityCityLocation(GetHospitalityCityLocation());
-        Manager::AddStatement(GetSessionID(), statement);
-    } else if (GetType() == Types::Type::FIRST_MEET_VISIT_RECIPIENT) {
-        SendResultAction();
-        Manager::CloseSession(GetSessionID());
-    } else if (GetType() == Types::Type::FIRST_MEET_NEAR_INITIATOR) {
-        SendResultAction();
-        Manager::AddStatement(GetSessionID(), Instance::MakeResponse(ResponseTypes::Type::POSITIVE, SubTypes::Type::POSITIVE));
-    }
-
-    if (GetType() == Types::Type::FIRST_MEET_NO_MANS) {
-        auto* statement = Create(Types::Type::FIRST_MEET_NO_MANS_INFO_EXCHANGE, GetToPlayer(), GetFromPlayer());
-        statement->SetHospitalityCityLocation(GetHospitalityCityLocation());
-        Manager::AddStatement(GetSessionID(), statement);
-    }
-
-    if (GetType() == Types::Type::FIRST_MEET_NO_MANS_INFO_EXCHANGE) {
-        SendResultAction();
-        Manager::CloseSession(GetSessionID());
+        if (GetType() == Types::Type::FIRST_MEET_NO_MANS_INFO_EXCHANGE) {
+            SendResultAction();
+            Manager::CloseSession(GetSessionID());
+        }
+        }
+    } else {
+        Instance::Process(pkSession);
     }
 }
 

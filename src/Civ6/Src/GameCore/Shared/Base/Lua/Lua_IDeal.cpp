@@ -178,31 +178,15 @@ int32 IDeal::lGetItemCount(lua_State* L) {
 int32 IDeal::lClearItemsByType(lua_State* L) {
     auto* deal = GetInstance(L, 1, true);
     using Type = Diplomacy::Deal::Item::Types;
-    switch (lua_gettop(L)) {
-    case 1:
+    const int iParamCount = lua_gettop(L);
+    if (iParamCount == 1) {
         deal->ClearItems();
-        break;
-    case 3: {
-        const auto from = PlayerTypes(lua_tointeger(L, 2));
-        const auto to = PlayerTypes(lua_tointeger(L, 3));
-        deal->ClearItemsByType(from, to, Type::ALL, 0);
-        break;
-    }
-    case 4: {
-        const auto from = PlayerTypes(lua_tointeger(L, 2));
-        const auto to = PlayerTypes(lua_tointeger(L, 3));
-        const auto type = Type(lua_tointeger(L, 4));
-        deal->ClearItemsByType(from, to, type, 0);
-        break;
-    }
-    case 5: {
-        const auto from = PlayerTypes(lua_tointeger(L, 2));
-        const auto to = PlayerTypes(lua_tointeger(L, 3));
-        const auto type = Type(lua_tointeger(L, 4));
-        const unsigned subtype = lua_tointeger(L, 5);
-        deal->ClearItemsByType(from, to, type, subtype);
-        break;
-    }
+    } else if (iParamCount == 3) {
+        deal->ClearItemsByType(PlayerTypes(lua_tointeger(L, 2)), PlayerTypes(lua_tointeger(L, 3)), Type::ALL, 0);
+    } else if (iParamCount == 4) {
+        deal->ClearItemsByType(PlayerTypes(lua_tointeger(L, 2)), PlayerTypes(lua_tointeger(L, 3)), Type(lua_tointeger(L, 4)), 0);
+    } else if (iParamCount == 5) {
+        deal->ClearItemsByType(PlayerTypes(lua_tointeger(L, 2)), PlayerTypes(lua_tointeger(L, 3)), Type(lua_tointeger(L, 4)), lua_tointeger(L, 5));
     }
     return 0;
 }
@@ -425,28 +409,37 @@ int32 IDeal::lGetItemParent(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca9450
 int32 IDeal::lItemsAux(lua_State* L) {
-    auto* pkInstance = GetInstance(L, 1, true);
-    int it = 1;
-    GameCore::Diplomacy::Deal::Item::Instance* pkItem = nullptr;
+    auto * pkInstance = GetInstance(L, 1, true);
+    int it;
+    GameCore::Diplomacy::Deal::Item::Instance * pkItem = nullptr;
+
     lua_pushvalue(L, -10003); // lua_upvalueindex(1)
-    const int cursor = lua_gettop(L);
-    lua_rawgeti(L, cursor, 1);
-    const auto& kItems = pkInstance->GetItems();
+    int t = lua_gettop(L);
+    lua_rawgeti(L, t, 1);
+
+    const auto & kItems = pkInstance->GetItems();
     if (lua_type(L, -1) <= 0) {
-        if (kItems.size() > 0) pkItem = kItems.at(0).get();
+        if (kItems.size() != 0) {
+            pkItem = kItems.at(0).get();
+        }
+        it = 1;
     } else {
         it = lua_tointeger(L, -1);
-        if (int(kItems.size()) > it) pkItem = kItems.at(it).get();
+        if (int(kItems.size()) > it) {
+            pkItem = kItems.at(it).get();
+        }
         ++it;
     }
-    int t = 1;
     lua_pop(L, 1);
+
     lua_pushinteger(L, it);
-    lua_rawseti(L, cursor, 1);
+    lua_rawseti(L, t, 1);
+
     if (pkItem) {
         IDealItem::Push(L, pkItem);
-    } else t = 0;
-    return t;
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca9440

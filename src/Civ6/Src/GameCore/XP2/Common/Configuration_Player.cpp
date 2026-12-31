@@ -645,7 +645,11 @@ void Instance::SetCivilizationLevelTypeName(const char* pszTypeName) {
 
 // Linux XP2 RVA 0x28eb7a0
 void Instance::SetLeaderTypeName(const char* pszTypeName) {
-    if (!pszTypeName || !*pszTypeName || Platform::_stricmp(pszTypeName, "RANDOM") == 0) {
+    if (!pszTypeName || *pszTypeName == '\0') {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
+    } else if (Platform::_stricmp(pszTypeName, "RANDOM") == 0) {
         m_pkVariants->SetVariant(Key_LeaderTypeName, "");
         m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
         m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
@@ -717,8 +721,9 @@ void Instance::SetStartingPosition(PlotCoord kLocation) {
 
 // Linux XP2 RVA 0x28ebae0
 bool Instance::SetLeaderDefaults() {
+    bool bSuccess = true;
     const LeaderTypes leaderType = GetLeaderTypeID();
-    if (static_cast<unsigned>(leaderType) + 1u > 1u) {
+    if (leaderType != LeaderTypes(-1) && leaderType != LeaderTypes(0)) {
         const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderType));
         if (leader) {
             const char* name = m_pkVariants->GetVariant(Key_LeaderName);
@@ -740,7 +745,7 @@ bool Instance::SetLeaderDefaults() {
         SetLeaderName(nullptr);
         SetAgendaTypeName(nullptr);
     }
-    return true;
+    return bSuccess;
 }
 
 // Linux XP2 RVA 0x28eb3b0

@@ -110,32 +110,28 @@ Area::Builder::Builder(GameCore::Map::Instance * pkParent) : m_pkParent(pkParent
 // Linux XP2 RVA 0x2cebd60
 void Area::Builder::Initialize() {
     if (m_pkAreaFinder != nullptr) {
-        if (!(m_pkAreaFinder->GetWidth() != m_pkParent->GetGridWidth() ||
-            m_pkAreaFinder->GetHeight() != m_pkParent->GetGridHeight())) {
+        if (m_pkAreaFinder->GetWidth() != m_pkParent->GetGridWidth() || m_pkAreaFinder->GetHeight() != m_pkParent->GetGridHeight()) {
+            delete m_pkAreaFinder;
+            m_pkAreaFinder = nullptr;
+        } else {
             m_pkAreaFinder->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
             m_pkAreaFinder->ForceReset();
-            if (m_pkAreaFinder != nullptr) {
-                return;
-            }
-        } else {
-            if (m_pkAreaFinder != nullptr) {
-                delete m_pkAreaFinder;
-            }
-            m_pkAreaFinder = nullptr;
         }
     }
 
-    m_pkAreaFinder = new GameCore::Pathfinder::Instance();
+    if (m_pkAreaFinder == nullptr) {
+        m_pkAreaFinder = new GameCore::Pathfinder::Instance();
 
-    GameCore::Pathfinder::InitializationParameters parameters;
-    parameters.iColumns = m_pkParent->GetGridWidth();
-    parameters.iRows = m_pkParent->GetGridHeight();
-    parameters.bWrapX = m_pkParent->IsWrapX();
-    parameters.bWrapY = m_pkParent->IsWrapY();
-    parameters.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::PathDest);
-    parameters.ValidDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::AreaValid);
-    parameters.NotifyListDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::JoinArea);
-    m_pkAreaFinder->Initialize(parameters);
+        GameCore::Pathfinder::InitializationParameters parameters;
+        parameters.iColumns = m_pkParent->GetGridWidth();
+        parameters.iRows = m_pkParent->GetGridHeight();
+        parameters.bWrapX = m_pkParent->IsWrapX();
+        parameters.bWrapY = m_pkParent->IsWrapY();
+        parameters.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::PathDest);
+        parameters.ValidDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::AreaValid);
+        parameters.NotifyListDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::JoinArea);
+        m_pkAreaFinder->Initialize(parameters);
+    }
 }
 
 // Linux XP2 RVA 0x2cebf00

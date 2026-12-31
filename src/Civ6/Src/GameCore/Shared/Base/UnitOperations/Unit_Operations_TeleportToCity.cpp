@@ -150,20 +150,18 @@ bool TeleportToCity::CanStart(const GameCore::Unit::Instance * pkUnit,
 void TeleportToCity::Start(GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Node & kNode,
     GameCore::Unit::Operations::StartData &) {
-    const GameCore::PlotCoord destination = GetParameters(kNode.pkParameters.get())->AsLocation();
-    if (!destination.IsValid()) return;
-
-    auto * pkFormation = pkUnit->EditFormation();
-    if (pkFormation->GetUnitCount() > 1) {
-        pkFormation->RemoveUnit(pkUnit->GetID());
-        GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
+    const GameCore::PlotCoord kTargetLocation = GetParameters(kNode.pkParameters.get())->AsLocation();
+    if (kTargetLocation.IsValid()) {
+        GameCore::Formation::Instance * pkFormation = pkUnit->EditFormation();
+        if (pkFormation->GetUnitCount() > 1) {
+            pkFormation->RemoveUnit(pkUnit->GetID());
+            GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+            player.EditFormations().Create(pkUnit->GetID());
+        }
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+        GameCore::Unit::Placement::Set(pkUnit, kTargetLocation, 0, 0);
+        pkUnit->FinishMoves();
     }
-
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()),
-        pkUnit->GetComponentID(), 0);
-    GameCore::Unit::Placement::Set(pkUnit, destination, 0, 0);
-    pkUnit->FinishMoves();
 }
 
 // Linux XP2 RVA 0x2db8b70

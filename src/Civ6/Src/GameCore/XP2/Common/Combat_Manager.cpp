@@ -2891,21 +2891,21 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
 // Linux XP2 RVA 0x28dd7e0
 void Manager::ResolveUnitICBMCombat(const Results& kResults, uint uiParentEventID) {
     (void)uiParentEventID;
-    auto* unit = kResults.GetUnit(MEMBER_ATTACKER);
-    const auto* plot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
-    if (!unit || !plot) return;
-    if (kResults.GetWMDStatus() == WMD_OK) {
-        DetonateWMD(unit->GetOwner(), kResults.GetWMDType(), kResults.GetLocation());
-    } else if (kResults.GetWMDStatus() == WMD_FAIL_ATTACKER_LOW_HEALTH) {
-        auto&& v_ = Context::Globals::GetPlayer(unit->GetOwner());
-        v_.EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
-        auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
-        Reporting::Event::Send(0x45b517d6u, unit->GetComponentID(),
-                              plot->GetLocation(), message);
+    auto * pkAttacker = kResults.GetUnit(MEMBER_ATTACKER);
+    const auto * pkTargetPlot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
+    if (pkAttacker && pkTargetPlot) {
+        if (kResults.GetWMDStatus() == WMD_OK) {
+            DetonateWMD(pkAttacker->GetOwner(), kResults.GetWMDType(), kResults.GetLocation());
+        } else if (kResults.GetWMDStatus() == WMD_FAIL_ATTACKER_LOW_HEALTH) {
+            Player::Instance & pkPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
+            pkPlayer.EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
+            Localization::String szString = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
+            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), pkAttacker->GetComponentID(), pkTargetPlot->GetLocation(), szString);
+        }
+        pkAttacker->EditExperience().ChangeExperience(kResults.GetExperience(MEMBER_ATTACKER));
+        Unit::Operations::Manager::Edit().Clear(pkAttacker);
+        pkAttacker->SetEligibleToHeal(pkAttacker->GetHealthModifiers().CanHealAfterAction());
     }
-    unit->EditExperience().ChangeExperience(kResults.GetExperience(MEMBER_ATTACKER));
-    Unit::Operations::Manager::Edit().Clear(unit);
-    unit->SetEligibleToHeal(unit->GetHealthModifiers().CanHealAfterAction());
 }
 
 // Linux XP2 RVA 0x28d4a40

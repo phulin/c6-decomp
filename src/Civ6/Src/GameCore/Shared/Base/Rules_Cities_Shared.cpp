@@ -196,19 +196,21 @@ void Instance::RelocateBuildingGreatWorks(
 // Linux XP2 RVA 0x26ac590
 const GameCore::City::Instance * Instance::GetNearestPlayerCity(
     GameCore::PlayerTypes playerType, GameCore::PlotCoord location, int maxDistance) {
-    int bestDistance = maxDistance + 1;
-    const GameCore::City::Instance * nearest = nullptr;
-    const auto * player = GameCore::Player::Manager::Get().GetValidPlayer(playerType);
-    if (!player) return nullptr;
-    const auto & map = GameCore::Map::Get();
-    const auto & cities = player->GetCities();
-    for (auto city = cities.Begin(); city != cities.End(); ++city) {
-        const int distance = map.GetPlotDistance(city->GetLocation(), location);
-        if (distance >= bestDistance) continue;
-        nearest = GameCore::City::CManager::GetCity(city->GetComponentID());
-        bestDistance = distance;
+    const GameCore::City::Instance * pkNearestCity = nullptr;
+    const GameCore::Player::Instance * pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(playerType);
+    if (pkPlayer) {
+        const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+        int iBestDistance = maxDistance + 1;
+        const auto & playerCities = pkPlayer->GetCities();
+        for (auto city = playerCities.Begin(); city != playerCities.End(); ++city) {
+            const int iDistance = kMap.GetPlotDistance(city->GetLocation(), location);
+            if (iDistance < iBestDistance) {
+                iBestDistance = iDistance;
+                pkNearestCity = GameCore::City::CManager::GetCity(city->GetComponentID());
+            }
+        }
     }
-    return nearest;
+    return pkNearestCity;
 }
 
 } // namespace GameCore::Rules::Cities::Shared

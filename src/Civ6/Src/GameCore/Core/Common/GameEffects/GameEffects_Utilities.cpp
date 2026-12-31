@@ -5,13 +5,16 @@ namespace GameEffects::LexicalConversion {
 
 // Linux XP2 RVA 0x2326da0
 LexicalType GetLexicalType(const std::string& str) {
+    bool bIsInteger = false;
+    bool bIsReal = false;
+
     const char * s = str.c_str();
     const std::size_t len = str.size();
-    if (!s || len == 0 || Platform::_strnicmp(s, "NULL", 4) == 0)
+    if (s == nullptr || len == 0)
+        return LexicalType::Null;
+    if (Platform::_strnicmp(s, "NULL", 4) == 0)
         return LexicalType::Null;
 
-    bool bIsReal = false;
-    bool bIsInteger = false;
     for (std::size_t i = 0; i < len; ++i) {
         const char ch = s[i];
         if (i == 0 && ch == '-') {

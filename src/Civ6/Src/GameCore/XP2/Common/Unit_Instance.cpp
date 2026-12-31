@@ -710,8 +710,8 @@ void Instance::Reset() {
     m_kOperationsDisabled.edit().Reset(false);
     for (const auto* kDef : Definitions::GetUnitOperation_XP2Definitions()) {
         const int eOperation = static_cast<int>(Definitions::GetUnitOperationDefinitions().FindIndex(kDef->GetOperationTypeHash()));
-        if (eOperation < 0 || !m_kOperationsDisabled.get().IsValidIndex(eOperation)) continue;
-        m_kOperationsDisabled.edit()[eOperation] = kDef->IsIsDisabled();
+        if (eOperation > -1 && m_kOperationsDisabled.get().IsValidIndex(eOperation))
+            m_kOperationsDisabled.edit()[eOperation] = kDef->IsIsDisabled();
     }
 }
 
@@ -1069,17 +1069,14 @@ void Instance::SetAttacksRemaining(int iNewAttacksRemaining) {
 
 // Linux XP2 RVA 0x2c27180
 int Instance::GetMaxMoves() const {
-    int iMovement = GetBaseMoves(static_cast<GameCore::DomainTypes>(-1));
-    iMovement += m_kMovementModifiers.get().GetExtraMoves();
-    const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
-    iMovement += kPlayer.GetDiplomacy().GetCurrentDiplomaticMovementModifier();
-    const GameCore::Map::Plot::Instance* pkPlot = GetPlot();
+    int iMovement = GetBaseMoves(static_cast<GameCore::DomainTypes>(-1)) + m_kMovementModifiers.get().GetExtraMoves();
+    iMovement += Context::Globals::GetPlayer(GetOwner()).GetDiplomacy().GetCurrentDiplomaticMovementModifier();
+    const GameCore::Map::Plot::Instance * pkPlot = GetPlot();
     if (pkPlot) {
         if (!IsEmbarked() && pkPlot->GetMovementCost() == 1) {
             iMovement += m_kMovementModifiers.get().GetClearTerrainStartMovement();
         }
-        const auto eTerritory = Rules::Movement::Get().GetDiplomaticTerritory(m_eOwner.get(), pkPlot);
-        if (eTerritory == TerritoryTypes::FRIENDLY_TERRITORY) {
+        if (Rules::Movement::Get().GetDiplomaticTerritory(m_eOwner.get(), pkPlot) == TerritoryTypes::FRIENDLY_TERRITORY) {
             iMovement += m_kMovementModifiers.get().GetFriendlyTerritoryStartMovement();
         } else if (Rules::Movement::Get().GetDiplomaticTerritory(m_eOwner.get(), pkPlot) == TerritoryTypes::ENEMY_TERRITORY) {
             iMovement += m_kMovementModifiers.get().GetEnemyTerritoryStartMovement();
@@ -1836,42 +1833,53 @@ int Instance::GetRangedCombat() const {
 
 // Linux XP2 RVA 0x2c288d0
 int Instance::GetBombardCombat() const {
-    const GameCore::Definition::Unit* pkDefinition = GetDefinition();
     int iBombardStrength = 0;
-    if (pkDefinition) iBombardStrength = pkDefinition->GetBombard();
-    int iModifier = GetCombatModifiers().GetBombardStrengthModifier();
-    if (iModifier < 0) iModifier = 0;
-    iBombardStrength += iModifier;
+    const GameCore::Definition::Unit * pkDefinition = GetDefinition();
+    if (pkDefinition) {
+        iBombardStrength = pkDefinition->GetBombard();
+    }
+    const int iModifier = GetCombatModifiers().GetBombardStrengthModifier();
+    if (iModifier > 0) {
+        iBombardStrength += iModifier;
+    }
     if (iBombardStrength > 0) {
         if (GetMilitaryFormation() == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
-            int iCorpsModifier = Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
+            const int iCorpsModifier = Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
             iBombardStrength += iCorpsModifier;
         } else if (GetMilitaryFormation() == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
-            int iArmyModifier = Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
+            const int iArmyModifier = Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
             iBombardStrength += iArmyModifier;
         }
     }
-    if (iBombardStrength > 0) iBombardStrength += GetEraStrengthModifier();
+    if (iBombardStrength > 0) {
+        iBombardStrength += GetEraStrengthModifier();
+    }
     return iBombardStrength;
 }
 
 // Linux XP2 RVA 0x2c28960
 int Instance::GetAntiAirCombat() const {
-    const GameCore::Definition::Unit* pkDefinition = GetDefinition();
-    int iAntiAirStrength = pkDefinition ? pkDefinition->GetAntiAirCombat() : 0;
+    int iAntiAirStrength = 0;
+    const GameCore::Definition::Unit * pkDefinition = GetDefinition();
+    if (pkDefinition) {
+        iAntiAirStrength = pkDefinition->GetAntiAirCombat();
+    }
     if (iAntiAirStrength > 0) {
         if (GetMilitaryFormation() == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
-            int iCorpsModifier = Context::Globals::GetParameters()->COMBAT_CORPS_ANTIAIR_STRENGTH_MODIFIER();
+            const int iCorpsModifier = Context::Globals::GetParameters()->COMBAT_CORPS_ANTIAIR_STRENGTH_MODIFIER();
             iAntiAirStrength += iCorpsModifier;
         } else if (GetMilitaryFormation() == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
-            int iArmyModifier = Context::Globals::GetParameters()->COMBAT_ARMY_ANTIAIR_STRENGTH_MODIFIER();
+            const int iArmyModifier = Context::Globals::GetParameters()->COMBAT_ARMY_ANTIAIR_STRENGTH_MODIFIER();
             iAntiAirStrength += iArmyModifier;
         }
-        int iModifier = GetCombatModifiers().GetAntiAirStrengthModifier();
-        if (iModifier < 0) iModifier = 0;
-        iAntiAirStrength += iModifier;
+        const int iModifier = GetCombatModifiers().GetAntiAirStrengthModifier();
+        if (iModifier > 0) {
+            iAntiAirStrength += iModifier;
+        }
     }
-    if (iAntiAirStrength > 0) iAntiAirStrength += GetEraStrengthModifier();
+    if (iAntiAirStrength > 0) {
+        iAntiAirStrength += GetEraStrengthModifier();
+    }
     return iAntiAirStrength;
 }
 

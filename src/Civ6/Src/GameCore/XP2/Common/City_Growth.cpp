@@ -484,27 +484,27 @@ GameCore::FixedPoint Growth::GetHousingGrowthModifier() const {
 
 // Linux XP2 RVA 0x288ab70
 int Growth::GetAmenities() const {
-    int iReturnValue = 0;
-    if (GameCore::Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xc7762424u)) {
-        const GameCore::Player::Instance & kPlayer =
-            GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
-        iReturnValue = GetAmenitiesFromLuxuries();
-        iReturnValue += GetAmenitiesFromEntertainment();
-        iReturnValue += GetAmenitiesFromEntertainmentModified();
-        iReturnValue += GetAmenitiesFromCivics();
-        iReturnValue += GetAmenitiesFromGreatPeople();
-        iReturnValue += GetAmenitiesFromCityStates();
-        iReturnValue += GetAmenitiesFromReligion();
-        iReturnValue += GetAmenitiesFromNationalParks();
-        iReturnValue += GetAmenitiesFromStartingEra();
-        iReturnValue += GetAmenitiesFromImprovements();
-        iReturnValue += GetAmenitiesFromGovernors();
-        iReturnValue += GetAmenitiesFromDistricts();
-        iReturnValue += GetAmenitiesFromNaturalWonders();
-        iReturnValue += GetAmenitiesFromTraits();
-        iReturnValue -= GetAmenitiesLostFromWarWeariness();
-        iReturnValue -= kPlayer.GetTreasury().GetBankruptcyAmenities();
+    if (!GameCore::Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xc7762424u)) {
+        return 0;
     }
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    int iReturnValue = 0;
+    iReturnValue += GetAmenitiesFromLuxuries();
+    iReturnValue += GetAmenitiesFromEntertainment();
+    iReturnValue += GetAmenitiesFromEntertainmentModified();
+    iReturnValue += GetAmenitiesFromCivics();
+    iReturnValue += GetAmenitiesFromGreatPeople();
+    iReturnValue += GetAmenitiesFromCityStates();
+    iReturnValue += GetAmenitiesFromReligion();
+    iReturnValue += GetAmenitiesFromNationalParks();
+    iReturnValue += GetAmenitiesFromStartingEra();
+    iReturnValue += GetAmenitiesFromImprovements();
+    iReturnValue += GetAmenitiesFromGovernors();
+    iReturnValue += GetAmenitiesFromDistricts();
+    iReturnValue += GetAmenitiesFromNaturalWonders();
+    iReturnValue += GetAmenitiesFromTraits();
+    iReturnValue -= GetAmenitiesLostFromWarWeariness();
+    iReturnValue -= kPlayer.GetTreasury().GetBankruptcyAmenities();
     return iReturnValue;
 }
 
@@ -838,18 +838,19 @@ int Growth::GetAmenitiesFromEntertainment() const {
 
 // Linux XP2 RVA 0x288beb0
 int Growth::GetAmenitiesFromReligion() const {
-    const int iBaseAmenities = m_iAmenitiesFromReligionModifier;
-    if (GetAmenitiesFromReligionAmenitiesFollowers() <= 0 || GetAmenitiesFromReligionMinimumFollowers() <= 0) {
-        return iBaseAmenities;
+    int iReturn = m_iAmenitiesFromReligionModifier;
+    if (GetAmenitiesFromReligionAmenitiesFollowers() > 0 && GetAmenitiesFromReligionMinimumFollowers() > 0) {
+        int iNumReligions = 0;
+        const auto & kCollection = GameCore::Definitions::GetReligionDefinitions();
+        for (auto * const & pkReligion : kCollection) {
+            const auto eReligion = static_cast<GameCore::ReligionTypes>(pkReligion->GetCollectionIndex());
+            if (GetCity().GetReligion().GetNumFollowers(eReligion) >= GetAmenitiesFromReligionMinimumFollowers()) {
+                ++iNumReligions;
+            }
+        }
+        iReturn += GetAmenitiesFromReligionAmenitiesFollowers() * iNumReligions;
     }
-    const auto & kCollection = GameCore::Definitions::GetReligionDefinitions();
-    int iNumReligions = 0;
-    for (auto * pkReligion : kCollection) {
-        const GameCore::ReligionTypes eReligion =
-            static_cast<GameCore::ReligionTypes>(pkReligion->GetCollectionIndex());
-        if (GetCity().GetReligion().GetNumFollowers(eReligion) >= GetAmenitiesFromReligionMinimumFollowers()) ++iNumReligions;
-    }
-    return iBaseAmenities + GetAmenitiesFromReligionAmenitiesFollowers() * iNumReligions;
+    return iReturn;
 }
 
 // Linux XP2 RVA 0x288c090

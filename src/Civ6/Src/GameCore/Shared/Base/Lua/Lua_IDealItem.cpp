@@ -71,22 +71,24 @@ int32 IDealItem::lSetValueType(lua_State* L) {
 
 // Linux XP2 RVA 0x2caa720
 int32 IDealItem::lIsValid(lua_State* L) {
-    auto* item = GetInstance(L, 1, true);
-    const bool hasDeal = lua_gettop(L) > 1 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName());
-    const int index = hasDeal ? 3 : 2;
-    auto* deal = hasDeal ? IDeal::GetInstance(L, 2, true) : nullptr;
-    const bool details = lua_gettop(L) >= index && lua_toboolean(L, index);
-    if (details) {
-        Data::TypedVariantMap results;
-        const int result = static_cast<int>(item->IsValid(deal, &results));
-        lua_pushboolean(L, result == 1);
-        lua_pushinteger(L, result);
-        Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, false);
+    auto * pkInstance = GetInstance(L, 1, true);
+    Diplomacy::Deal::Instance * pkDeal = nullptr;
+    int iParam = 2;
+    if (lua_gettop(L) > 1 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName())) {
+        pkDeal = IDeal::GetInstance(L, 2, true);
+        iParam = 3;
+    }
+    if (lua_gettop(L) >= iParam && lua_toboolean(L, iParam)) {
+        Data::TypedVariantMap kResults;
+        const auto eValidation = pkInstance->IsValid(pkDeal, &kResults);
+        lua_pushboolean(L, static_cast<int>(eValidation) == 1);
+        lua_pushinteger(L, static_cast<int>(eValidation));
+        Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, kResults, false);
         return 3;
     }
-    const int result = static_cast<int>(item->IsValid(deal, nullptr));
-    lua_pushboolean(L, result == 1);
-    lua_pushinteger(L, result);
+    const auto eValidation = pkInstance->IsValid(pkDeal, nullptr);
+    lua_pushboolean(L, static_cast<int>(eValidation) == 1);
+    lua_pushinteger(L, static_cast<int>(eValidation));
     return 2;
 }
 

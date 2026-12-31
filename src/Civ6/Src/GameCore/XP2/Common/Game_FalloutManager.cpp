@@ -544,21 +544,25 @@ void Manager::UpdateFallout() {
 
 // Linux XP2 RVA 0x29a8870
 bool Manager::AddFallout(int plot, int turns) {
-    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return false;
-    const auto* tile = Context::Globals::GetMap()->GetPlot(plot);
-    if (!tile) return false;
-    const int previous = m_Plots.get()[plot].iTurnsRemaining;
-    if (previous > turns) turns = previous;
-    m_Plots.edit()[plot].iTurnsRemaining = turns;
-    const int prevent = m_Plots.get()[plot].bPreventWork;
-    const auto location = tile->GetLocation();
-    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-    Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
-    const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
-    const auto state = visibility.GetRevealedState(tile->GetIndex());
-    if (state == RevealedState::VISIBLE)
-        Reporting::Event::Send(0x8cbda9f3u, tile->GetLocation(), static_cast<int>(state));
-    return true;
+    if (plot >= 0 && plot < static_cast<int>(m_Plots.get().size())) {
+        const Map::Instance * pkMap = Context::Globals::GetMap();
+        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(plot);
+        if (pkPlot) {
+            const int iCurrentTurnsRemaining = m_Plots.get()[plot].iTurnsRemaining;
+            turns = std::max(turns, iCurrentTurnsRemaining);
+            m_Plots.edit()[plot].iTurnsRemaining = turns;
+            const int iPreventsWork = m_Plots.get()[plot].bPreventWork;
+            const PlotCoord plotLoc = pkPlot->GetLocation();
+            Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(plotLoc, turns, iPreventsWork);
+            Reporting::Event::Send(0x8e5e1e95u, plotLoc, turns, iPreventsWork);
+            const RevealedState eState = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(pkPlot->GetIndex());
+            if (eState == RevealedState::VISIBLE) {
+                Reporting::Event::Send(0x8cbda9f3u, pkPlot->GetLocation(), static_cast<int>(eState));
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x29a8b00
@@ -878,20 +882,22 @@ bool GameCore::Game::Fallout::Manager::InitializeVisualState(Component::VisualSt
 
 // Linux XP2 RVA 0x29aa2c0
 bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualStateSequence sequence) {
-    if (sequence != Component::VisualStateSequence::PrePlayer) return true;
-    const auto* map = Context::Globals::GetMap();
-    const int count = static_cast<int>(m_Plots.get().size());
-    for (int i = 0; i < count; ++i) {
-        const int turns = m_Plots.get()[i].iTurnsRemaining;
-        if (turns <= 0) continue;
-        const int prevent = m_Plots.get()[i].bPreventWork;
-        const auto location = map->GetPlotXY(i);
-        Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-        Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
-        const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
-        const auto state = visibility.GetRevealedState(map->GetPlotXY(i));
-        if (state == RevealedState::VISIBLE)
-            Reporting::Event::Send(0x8cbda9f3u, map->GetPlotXY(i), static_cast<int>(state));
+    if (sequence == Component::VisualStateSequence::PrePlayer) {
+        const Map::Instance * pkMap = Context::Globals::GetMap();
+        const int nPlotCount = static_cast<int>(m_Plots.get().size());
+        for (int i = 0; i < nPlotCount; ++i) {
+            const int iTurnsRemaining = m_Plots.get()[i].iTurnsRemaining;
+            if (iTurnsRemaining > 0) {
+                const int iPreventsWork = m_Plots.get()[i].bPreventWork;
+                const PlotCoord plotLoc = pkMap->GetPlotXY(i);
+                Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(plotLoc, iTurnsRemaining, iPreventsWork);
+                Reporting::Event::Send(0x8e5e1e95u, plotLoc, iTurnsRemaining, iPreventsWork);
+                const RevealedState eState = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(pkMap->GetPlotXY(i));
+                if (eState == RevealedState::VISIBLE) {
+                    Reporting::Event::Send(0x8cbda9f3u, pkMap->GetPlotXY(i), static_cast<int>(eState));
+                }
+            }
+        }
     }
     return true;
 }

@@ -1121,20 +1121,25 @@ void GameCore::Barbarian::ClansManager::GrantBoostsFromStolenTechs(
 // Linux XP2 RVA 0x2639930
 void GameCore::Barbarian::ClansManager::OnViewForeignUnit(
     const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkFromPlot) {
-    if (!IsActive() || !pkUnit) return;
-    const GameCore::PlayerTypes eBarbarianPlayer = m_pBarbarianManager->GetPlayer()->GetID();
-    const GameCore::PlayerTypes eTargetPlayer = pkUnit->GetOwner();
-    const auto& kMapUnits = GameCore::Context::Globals::GetMap()->GetUnits();
-    for (int iLayerIndex = 0; iLayerIndex < kMapUnits.GetLayerCount(); ++iLayerIndex) {
-        const auto& kPlotUnits = kMapUnits.GetUnitsByIndex(pkFromPlot->GetLocation(), iLayerIndex);
-        for (const auto& kUnitID : kPlotUnits) {
-            const auto* pkViewingUnit = GameCore::Unit::CManager::GetUnit(kUnitID);
-            if (pkViewingUnit->GetOwner() != eBarbarianPlayer) continue;
-            const int iTribeIndex = pkViewingUnit->GetBarbarianTribeIndex();
-            if (iTribeIndex < 0) continue;
-            auto* pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
-            if (eTargetPlayer != eBarbarianPlayer && pkTribe)
-                pkTribe->AddInciteTarget(eTargetPlayer);
+    if (IsActive() && pkUnit) {
+        const GameCore::PlayerTypes eBarbarianPlayer = m_pBarbarianManager->GetPlayer()->GetID();
+        const GameCore::PlayerTypes eTargetPlayer = pkUnit->GetOwner();
+
+        const auto & kMapUnits = GameCore::Context::Globals::GetMap()->GetUnits();
+        for (int iLayerIndex = 0; iLayerIndex < kMapUnits.GetLayerCount(); ++iLayerIndex) {
+            const auto & kPlotUnits = kMapUnits.GetUnitsByIndex(pkFromPlot->GetLocation(), iLayerIndex);
+            for (const auto & kUnitID : kPlotUnits) {
+                const auto * pkViewingUnit = GameCore::Unit::CManager::GetUnit(kUnitID);
+                if (pkViewingUnit->GetOwner() == eBarbarianPlayer) {
+                    const int iTribeIndex = pkViewingUnit->GetBarbarianTribeIndex();
+                    if (iTribeIndex >= 0) {
+                        auto * pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
+                        if (eTargetPlayer != eBarbarianPlayer && pkTribe) {
+                            pkTribe->AddInciteTarget(eTargetPlayer);
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1569,17 +1574,23 @@ void GameCore::Barbarian::ClansManager::OnTribeBribeExpired(
 
 // Linux XP2 RVA 0x263c460
 void GameCore::Barbarian::ClansManager::OnGameTurnEnded(uint uiCurrentTurn) {
-    for (const auto& kTribe : m_pBarbarianManager->GetTribes()) {
-        if (!kTribe.IsAlive()) continue;
-        const Data::TypedVariant* pkLastRaidProp =
-            kTribe.GetDynamicProperties().FindVariant(0x2e7b14d7u);
-        if (!pkLastRaidProp || uint(*pkLastRaidProp) != uiCurrentTurn) continue;
-        const auto* pkCampPlot = GameCore::Context::Globals::GetMap()->GetPlotUnchecked(
-            kTribe.GetCampLocation());
-        if (!pkCampPlot || pkCampPlot->GetUnitCount() <= 0) continue;
-        auto* pkEditTribe = m_pBarbarianManager->GetTribe(kTribe.GetTribeIndex());
-        pkEditTribe->ExpelForeignUnitsFromCamp();
-        pkEditTribe->CreateDefender(kTribe.GetCampLocation());
+    for (const auto & kTribe : m_pBarbarianManager->GetTribes()) {
+        if (kTribe.IsAlive()) {
+            const Data::TypedVariant * pkLastRaidProp = kTribe.GetDynamicProperties().FindVariant(0x2e7b14d7u);
+            if (pkLastRaidProp) {
+                const uint uiLastTurnRaided = static_cast<uint>(*pkLastRaidProp);
+                if (uiLastTurnRaided == uiCurrentTurn) {
+                    const auto * pkCampPlot = GameCore::Context::Globals::GetMap()->GetPlotUnchecked(kTribe.GetCampLocation());
+                    if (pkCampPlot) {
+                        if (pkCampPlot->GetUnitCount() > 0) {
+                            auto * pkEditTribe = m_pBarbarianManager->GetTribe(kTribe.GetTribeIndex());
+                            pkEditTribe->ExpelForeignUnitsFromCamp();
+                            pkEditTribe->CreateDefender(kTribe.GetCampLocation());
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

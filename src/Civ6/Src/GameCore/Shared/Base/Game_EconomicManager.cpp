@@ -486,22 +486,23 @@ bool Manager::InitializeVisualState(GameCore::Game::Component::VisualStateSequen
 // Linux XP2 RVA 0x2647080
 bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence sequence) {
     if (IsActive()) {
-        if (sequence != GameCore::Game::Component::VisualStateSequence::PostPlayer) return true;
-        const GameCore::Map::Instance & kMap = Map::GetInstance();
-        const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
-        int iResourceCount;
-        unsigned int iResourceHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-        int i;
-        for (i = 0; i < m_iNumResources; ++i) {
-            iResourceCount = kMap.GetResourceCount(static_cast<GameCore::ResourceTypes>(i));
-            m_aMapResources.edit()[static_cast<unsigned int>(i)] = iResourceCount;
-            if (iResourceCount <= 0) continue;
-            const GameCore::Definition::Resource * resource =
-                kResources.At(static_cast<unsigned int>(i));
-            if (resource->GetResourceClassTypeHash() != iResourceHash) continue;
-            HandleLogging(::String::Basic("Initial Resources"),
-                          static_cast<GameCore::ResourceTypes>(i), iResourceCount,
-                          GameCore::PlayerTypes(-1));
+        if (sequence == GameCore::Game::Component::VisualStateSequence::PostPlayer) {
+            const GameCore::Map::Instance & kMap = Map::GetInstance();
+            const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
+            int iResourceCount;
+            unsigned int iResourceHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+            int i;
+            for (i = 0; i < m_iNumResources; ++i) {
+                iResourceCount = kMap.GetResourceCount(static_cast<GameCore::ResourceTypes>(i));
+                m_aMapResources.edit()[static_cast<unsigned int>(i)] = iResourceCount;
+                if (iResourceCount <= 0) continue;
+                const GameCore::Definition::Resource * resource =
+                    kResources.At(static_cast<unsigned int>(i));
+                if (resource->GetResourceClassTypeHash() != iResourceHash) continue;
+                HandleLogging(::String::Basic("Initial Resources"),
+                              static_cast<GameCore::ResourceTypes>(i), iResourceCount,
+                              GameCore::PlayerTypes(-1));
+            }
         }
         return true;
     }
@@ -1404,17 +1405,21 @@ void Manager::OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot,
                                      GameCore::PlayerTypes,
                                      GameCore::ImprovementTypes improvementType, bool) {
     RecalculateValues();
-    const GameCore::Definition::Improvement * improvement =
-        Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    if (!plot || !improvement) return;
-    const GameCore::PlayerTypes player = plot->GetOwner();
-    const GameCore::ResourceTypes resource = plot->GetResourceType();
-    (void)resource;
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-    if (!mode) return;
-    if (mode->IsIndustry()) RemoveIndustry(player, plot->GetLocation());
-    else if (mode->IsCorporation()) RemoveCorporation(player, plot->GetLocation());
+    const auto * kImprovementInfo = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
+    if (kImprovementInfo != nullptr && plot != nullptr) {
+        const GameCore::PlayerTypes ePlayer = plot->GetOwner();
+        const GameCore::ResourceTypes eResource = plot->GetResourceType();
+        (void)eResource;
+        const auto & improvementModeCollection = Definitions::GetImprovement_MODEDefinitions();
+        const auto * improvementModeDef = improvementModeCollection.Find(kImprovementInfo->GetTypeHash());
+        if (improvementModeDef != nullptr) {
+            if (improvementModeDef->IsIndustry()) {
+                RemoveIndustry(ePlayer, plot->GetLocation());
+            } else if (improvementModeDef->IsCorporation()) {
+                RemoveCorporation(ePlayer, plot->GetLocation());
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2648440
@@ -1797,24 +1802,28 @@ int Manager::GetGoldFromMonopolies(GameCore::PlayerTypes player) const {
 
 // Linux XP2 RVA 0x264ba80
 int Manager::GetTourismFromMonopolies(GameCore::PlayerTypes player) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER) return 0;
     int tourismAmount = 0;
-    for (uint i = 0; i < m_aResourceMonopolies.get().size(); ++i) {
-        const ResourceMonopolySummary & summary =
-            m_aResourceMonopolies.get()[i];
-        if (summary.m_ePlayer != player) continue;
-        const int resourceAmount = m_aResourceMonopolies.get()[i].m_iResourceAmount;
-        int multiplier = 1;
-        if (HasIndustryOf(player, static_cast<GameCore::ResourceTypes>(i))) multiplier += 2;
-        if (HasCorporationOf(player, static_cast<GameCore::ResourceTypes>(i))) multiplier += 2;
-        const int amount = multiplier * resourceAmount;
-        int foreignCivs = 0;
-        const GameCore::Player::Manager & players = GameCore::Player::Manager::GetInstance();
-        for (GameCore::PlayerTypes major : players.GetAliveMajorIDs())
-            if (major != player &&
-                GetNumControlledResources(major, static_cast<GameCore::ResourceTypes>(i)) == 0)
-                ++foreignCivs;
-        tourismAmount += amount * foreignCivs;
+    const int baseTourism = 1;
+    const int industryTourism = 2;
+    const int corporationTourism = 2;
+    if (player != GameCore::PlayerTypes::NO_PLAYER) {
+        for (uint i = 0; i < m_aResourceMonopolies.get().size(); ++i) {
+            const ResourceMonopolySummary & summary =
+                m_aResourceMonopolies.get()[i];
+            if (summary.m_ePlayer != player) continue;
+            const int resourceAmount = m_aResourceMonopolies.get()[i].m_iResourceAmount;
+            int multiplier = baseTourism;
+            if (HasIndustryOf(player, static_cast<GameCore::ResourceTypes>(i))) multiplier += industryTourism;
+            if (HasCorporationOf(player, static_cast<GameCore::ResourceTypes>(i))) multiplier += corporationTourism;
+            const int amount = multiplier * resourceAmount;
+            int foreignCivs = 0;
+            const GameCore::Player::Manager & players = GameCore::Player::Manager::GetInstance();
+            for (GameCore::PlayerTypes major : players.GetAliveMajorIDs())
+                if (major != player &&
+                    GetNumControlledResources(major, static_cast<GameCore::ResourceTypes>(i)) == 0)
+                    ++foreignCivs;
+            tourismAmount += amount * foreignCivs;
+        }
     }
     return tourismAmount;
 }

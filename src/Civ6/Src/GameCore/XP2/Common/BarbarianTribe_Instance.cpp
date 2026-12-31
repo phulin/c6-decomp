@@ -503,20 +503,21 @@ void Instance::AdjustForceNeeded(uint & numMelee, uint & numRanged, uint & numSi
 
 // Linux XP2 RVA 0x2827830
 bool Instance::HasUnit(const char * tag) const {
-    const auto* tags = Context::Globals::GetTags();
-    if (!tag) return false;
-    const auto& definitions = Definitions::GetUnitDefinitions();
-    auto unit = definitions.begin();
-    const auto end = definitions.end();
-    for (; unit != end; ++unit) {
-        if (!tags->HasTag((*unit)->GetTypeHash(), tag)) continue;
-        if (!m_player->GetUnits().CanEverTrain(UnitTypes((*unit)->GetCollectionIndex()))) continue;
-        if ((*unit)->GetPrereqTechReference()) {
-            if (!m_player->GetTechs().HasTech(TechTypes((*unit)->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+    const auto * const & globalTags = Context::Globals::GetTags();
+    if (tag) {
+        for (const auto & unitDef : Definitions::GetUnitDefinitions()) {
+            if (globalTags->HasTag(unitDef->GetTypeHash(), tag)) {
+                if (m_player->GetUnits().CanEverTrain(static_cast<UnitTypes>(unitDef->GetCollectionIndex()))) {
+                    if (!unitDef->GetPrereqTechReference() ||
+                        m_player->GetTechs().HasTech(static_cast<TechTypes>(unitDef->GetPrereqTechReference()->GetCollectionIndex()))) {
+                        if (!unitDef->GetPrereqCivicReference() ||
+                            m_player->GetCulture().HasCivic(static_cast<CivicTypes>(unitDef->GetPrereqCivicReference()->GetCollectionIndex()))) {
+                            return true;
+                        }
+                    }
+                }
+            }
         }
-        if ((*unit)->GetPrereqCivicReference() &&
-            !m_player->GetCulture().HasCivic(CivicTypes((*unit)->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
-        return true;
     }
     return false;
 }
@@ -604,56 +605,58 @@ bool Instance::CreateDefender(const PlotCoord & location) {
 
 // Linux XP2 RVA 0x2826c10
 bool Instance::StartCityAttackBehaviorTree(const AI::GameModifierAnalysis & trigger) {
-    if (m_raidingBehaviorTree != IDType(-1) || m_cityAttackBehaviorTree != IDType(-1)) return false;
-    const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const char * operation = name->GetTribeTypeReference()->GetCityAttackOperation();
-    auto & military = m_player->GetMilitaryAI();
-    const uint operationHash = Utilities::MakeHash(operation);
-    auto * started = military.StartMilitaryOperation(operationHash, trigger.City->GetLocation(), true);
-    if (started) {
-        started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
-        started->SetEnemyPlayer(trigger.City->GetOwner());
-        auto & behaviorManager = m_player->GetBehaviorTreeManager();
-        auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
-        if (behaviorTree) {
-            behaviorTree->AssignTrigger(trigger);
-            String::Basic ownerName;
-            ownerName.Format("Tribe %d", m_tribeIndex);
-            behaviorTree->ChangeOwnerName(ownerName);
-            m_cityAttackBehaviorTree = behaviorTree->GetTreeId();
+    if (m_raidingBehaviorTree == IDType(-1) && m_cityAttackBehaviorTree == IDType(-1)) {
+        const char * opName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCityAttackOperation();
+
+        auto & militaryAi = m_player->GetMilitaryAI();
+        const uint opHash = Utilities::MakeHash(opName);
+        auto * op = militaryAi.StartMilitaryOperation(opHash, trigger.City->GetLocation(), true);
+        if (op) {
+            op->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+            op->SetEnemyPlayer(trigger.City->GetOwner());
+            auto * tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
+            if (tree) {
+                tree->AssignTrigger(trigger);
+
+                String::Basic treeOwner;
+                treeOwner.Format("Tribe %d", m_tribeIndex);
+                tree->ChangeOwnerName(treeOwner);
+                m_cityAttackBehaviorTree = tree->GetTreeId();
+            }
+            Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
+            return true;
         }
-        Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
-        return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2826d80
 bool Instance::StartRaidingBehaviorTree(const AI::GameModifierAnalysis & trigger) {
-    if (m_raidingBehaviorTree != IDType(-1) || m_cityAttackBehaviorTree != IDType(-1)) return false;
-    const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const char * treeName = name->GetRaidingBehaviorTree();
-    if (!treeName) {
-        const auto * fallbackName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-        treeName = fallbackName->GetTribeTypeReference()->GetRaidingBehaviorTree();
-    }
-    auto & military = m_player->GetMilitaryAI();
-    const uint treeHash = Utilities::MakeHash(treeName);
-    auto * started = military.StartMilitaryOperation(treeHash, trigger.City->GetLocation(), true);
-    if (started) {
-        started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
-        auto & behaviorManager = m_player->GetBehaviorTreeManager();
-        auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
-        if (behaviorTree) {
-            behaviorTree->AssignTrigger(trigger);
-            String::Basic ownerName;
-            ownerName.Format("Tribe %d", m_tribeIndex);
-            behaviorTree->ChangeOwnerName(ownerName);
-            m_raidingBehaviorTree = behaviorTree->GetTreeId();
+    if (m_raidingBehaviorTree == IDType(-1) && m_cityAttackBehaviorTree == IDType(-1)) {
+        const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+        const char * treeName = name->GetRaidingBehaviorTree();
+        if (!treeName) {
+            const auto * fallbackName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+            treeName = fallbackName->GetTribeTypeReference()->GetRaidingBehaviorTree();
         }
-        ResetRaidScore();
-        Context::Globals::GetGame()->GetSignals().OnBarbarianRaidStarted.Dispatch(m_tribeName, trigger.City);
-        return true;
+        auto & military = m_player->GetMilitaryAI();
+        const uint treeHash = Utilities::MakeHash(treeName);
+        auto * started = military.StartMilitaryOperation(treeHash, trigger.City->GetLocation(), true);
+        if (started) {
+            started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+            auto & behaviorManager = m_player->GetBehaviorTreeManager();
+            auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
+            if (behaviorTree) {
+                behaviorTree->AssignTrigger(trigger);
+                String::Basic ownerName;
+                ownerName.Format("Tribe %d", m_tribeIndex);
+                behaviorTree->ChangeOwnerName(ownerName);
+                m_raidingBehaviorTree = behaviorTree->GetTreeId();
+            }
+            ResetRaidScore();
+            Context::Globals::GetGame()->GetSignals().OnBarbarianRaidStarted.Dispatch(m_tribeName, trigger.City);
+        }
+        return started != nullptr;
     }
     return false;
 }

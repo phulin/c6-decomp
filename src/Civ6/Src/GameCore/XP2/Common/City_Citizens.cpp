@@ -358,24 +358,29 @@ int Citizens::GetPlotForcedWorkers(const GameCore::Map::Plot::Instance* pPlot) c
 void Citizens::ForceWorkerToPlot(const GameCore::Map::Plot::Instance* pPlot) {
     int iIndex = CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot);
     int maxPop = m_pCity->GetPopulation();
-    const GameCore::Map::Plot::Instance* loopPlot;
+    const GameCore::Map::Plot::Instance * loopPlot;
     for (uint i = 0; i < CityHexspace::GetNumPlots() && maxPop > 0; ++i) {
         loopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (loopPlot) {
-            const int forcedWorkersOnOtherPlot = GetPlotForcedWorkers(loopPlot);
-            maxPop -= static_cast<int>(i) == iIndex ? 0 : forcedWorkersOnOtherPlot;
+            int forcedWorkersOnOtherPlot = GetPlotForcedWorkers(loopPlot);
+            if (static_cast<int>(i) != iIndex) {
+                maxPop -= forcedWorkersOnOtherPlot;
+            }
         }
     }
-    const bool hasPopulation = maxPop > 0;
-    if (iIndex < 0 || !hasPopulation || iIndex >= static_cast<int>(m_aiForcedWorkingPlot.size())) return;
-    const int iForcedWorkersHere = GetPlotForcedWorkers(pPlot);
-    const int capacity = static_cast<int>(GetPlotWorkerCapacity(pPlot));
-    const int iPrevWorkers = GetPlotIndexWorkers(iIndex);
-    int& forcedWorkers = m_aiForcedWorkingPlot[iIndex];
-    ++forcedWorkers;
-    if (iForcedWorkersHere >= capacity || maxPop <= iForcedWorkersHere) forcedWorkers = 0;
-    SendPlotIndexWorkerChange(iIndex, iPrevWorkers);
-    ReallocateCitizens();
+    if (maxPop > 0 && iIndex >= 0 && iIndex < static_cast<int>(m_aiForcedWorkingPlot.size())) {
+        int iForcedWorkersHere = GetPlotForcedWorkers(pPlot);
+        maxPop -= iForcedWorkersHere;
+        int capacity = static_cast<int>(GetPlotWorkerCapacity(pPlot));
+        int iPrevWorkers = GetPlotIndexWorkers(iIndex);
+        if (maxPop > 0 && iForcedWorkersHere < capacity) {
+            m_aiForcedWorkingPlot[iIndex]++;
+        } else {
+            m_aiForcedWorkingPlot[iIndex] = 0;
+        }
+        SendPlotIndexWorkerChange(iIndex, iPrevWorkers);
+        ReallocateCitizens();
+    }
 }
 
 // Linux XP2 RVA 0x286f660

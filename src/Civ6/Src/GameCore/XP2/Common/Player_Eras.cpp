@@ -149,26 +149,24 @@ void Eras::Initialize(GameCore::Player::Instance * pkPlayer) {
 
 // Linux XP2 RVA 0x2aee770
 void Eras::SetEra(GameCore::EraTypes eEra) {
-    const auto era = Types::GetIndex(eEra);
-    if (m_eEra != era) {
+    eEra = Types::GetIndex(eEra);
+    if (m_eEra != eEra) {
         const auto oldEra = m_eEra.get();
-        CopyAssignment(m_eEra, era);
+        CopyAssignment(m_eEra, eEra);
 
-        m_pkPlayer->GetSignals().OnPlayerEraChanged.Dispatch(m_pkPlayer.edit(),
-                                                              static_cast<EraTypes>(era));
+        m_pkPlayer->GetSignals().OnPlayerEraChanged.Dispatch(m_pkPlayer.edit(), eEra);
         if (auto* game = Context::Globals::EditGame()) {
-            game->GetSignals().OnPlayerChangeEra.Dispatch(m_pkPlayer->GetID(), oldEra,
-                                                           static_cast<EraTypes>(era));
+            game->GetSignals().OnPlayerChangeEra.Dispatch(m_pkPlayer->GetID(), oldEra, eEra);
         }
 
         const auto& cities = m_pkPlayer->GetCities();
         for (auto city = cities.begin(); city != cities.end(); ++city) {
             Reporting::Event::Send(0x8d005711u,
-                                   city->GetComponentID(), static_cast<int>(era));
+                                   city->GetComponentID(), static_cast<int>(eEra));
         }
 
         Reporting::Event::Send(0x8152eau,
-                               static_cast<int>(m_pkPlayer->GetID()), static_cast<int>(era));
+                               static_cast<int>(m_pkPlayer->GetID()), static_cast<int>(eEra));
     }
 }
 

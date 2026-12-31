@@ -429,50 +429,53 @@ void Instance::ChangeLandResourceCount(GameCore::ResourceTypes eIndex, int iChan
 
 // Linux XP2 RVA 0x2a482b0
 int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
-    const auto featureType = Types::GetIndex(eFeature);
-    int count = 0;
-    if (featureType != GameCore::FeatureTypes(-1)) {
-        const int plotCount = GetPlotCount();
-        if (plotCount == 0) return count;
-        for (int plotIndex = 0; plotIndex != plotCount; ++plotIndex) {
-            const Feature::Instance feature = GetPlotUnchecked(plotIndex)->GetFeature();
-            if (feature.GetType() != featureType) continue;
-            if (!feature.GetLayout()) {
-                ++count;
-                continue;
+    eFeature = Types::GetIndex(eFeature);
+    if (eFeature != GameCore::FeatureTypes(-1)) {
+        int iCount = 0;
+        const uint uiPlotCount = GetPlotCount();
+        for (uint i = 0; i < uiPlotCount; ++i) {
+            const Map::Plot::Instance * pkPlot = GetPlotUnchecked(i);
+            const Feature::Instance kFeature = pkPlot->GetFeature();
+            if (kFeature.GetType() == eFeature) {
+                if (kFeature.GetLayout()) {
+                    if (kFeature.GetLayout()->GetLowestPlotIndex() == i) {
+                        ++iCount;
+                    }
+                } else {
+                    ++iCount;
+                }
             }
-            count += plotIndex == feature.GetLayout()->GetLowestPlotIndex();
         }
-        return count;
+        return iCount;
     }
-    return count;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a48520
 bool Instance::RestoreVisibility(Player::Visibility::VisibilityMask ePlotUpdateMask) {
-    auto & visibility = GetPlayerVisibility();
-    const auto observer = Context::Globals::GetLocalObserver();
-    const auto & observerVisibility = Context::Globals::GetPlayerVisibility(observer);
-    const int plotCount = GetPlotCount();
-    if (plotCount > 0) {
-        ePlotUpdateMask = static_cast<Player::Visibility::VisibilityMask>(
-            ePlotUpdateMask & ~Player::Visibility::VISIBILITY_MASK_RESOURCES);
-        for (int plotIndex = 0; plotIndex < plotCount; ++plotIndex) {
-            const auto revealedState = observerVisibility.GetRevealedState(plotIndex);
-            if (revealedState != GameCore::RevealedState(0))
-                visibility.RefreshVisibility(observer, plotIndex, revealedState, ePlotUpdateMask);
+    bool bResult = true;
+    ePlotUpdateMask = static_cast<Player::Visibility::VisibilityMask>(ePlotUpdateMask & ~Player::Visibility::VISIBILITY_MASK_RESOURCES);
+    auto & kPlayerVisManager = GetPlayerVisibility();
+    const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
+    const auto & kPlayerVis = Context::Globals::GetPlayerVisibility(ePlayer);
+    const int iNumPlots = GetPlotCount();
+    for (int iI = 0; iI < iNumPlots; ++iI) {
+        const RevealedState eState = kPlayerVis.GetRevealedState(iI);
+        if (eState != RevealedState(0)) {
+            kPlayerVisManager.RefreshVisibility(ePlayer, iI, eState, ePlotUpdateMask);
         }
     }
-    bool restored = GetResourceBuilder().RestoreVisibility();
-    restored &= GetImprovementBuilder().RestoreVisibility();
-    restored &= GetRouteBuilder().RestoreVisibility();
-    return restored;
+    bResult &= GetResourceBuilder().RestoreVisibility();
+    bResult &= GetImprovementBuilder().RestoreVisibility();
+    bResult &= GetRouteBuilder().RestoreVisibility();
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2a48600
 bool Instance::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
     if (ePrevPlayer == GameCore::PlayerTypes(-1))
         return RestoreVisibility(Player::Visibility::VISIBILITY_MASK_ALL);
+    bool bResult = true;
     auto & visibility = GetPlayerVisibility();
     const auto observer = Context::Globals::GetLocalObserver();
     if (observer != ePrevPlayer) {
@@ -485,12 +488,11 @@ bool Instance::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
                 visibility.RefreshVisibility(observer, plotIndex, revealedState,
                     Player::Visibility::VISIBILITY_MASK_ALL);
         }
-        bool swapped = GetResourceBuilder().SwapVisibility(ePrevPlayer);
-        swapped &= GetImprovementBuilder().SwapVisibility(ePrevPlayer);
-        swapped &= GetRouteBuilder().SwapVisibility(ePrevPlayer);
-        return swapped;
+        bResult &= GetResourceBuilder().SwapVisibility(ePrevPlayer);
+        bResult &= GetImprovementBuilder().SwapVisibility(ePrevPlayer);
+        bResult &= GetRouteBuilder().SwapVisibility(ePrevPlayer);
     }
-    return true;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2a488e0

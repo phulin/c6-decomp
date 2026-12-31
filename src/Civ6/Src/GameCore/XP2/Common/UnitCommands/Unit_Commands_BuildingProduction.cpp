@@ -122,21 +122,24 @@ bool BuildingProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
 bool BuildingProduction::CanAddProduction(const GameCore::Unit::Instance* pkUnit,
                                           GameCore::BuildingTypes eBuilding,
                                           int& iPercentAdded) {
-    const auto& productionDefinitions = GameCore::Definitions::GetBuilding_BuildChargeProductionDefinitions();
-    auto production = productionDefinitions.begin();
-    const auto productionEnd = productionDefinitions.end();
-    for (; production != productionEnd; ++production) {
-        const auto* chargeProduction = *production;
-        const auto* building = GameCore::Definitions::GetBuildingDefinitions().Find(
-            chargeProduction->GetBuildingType());
-        if (building == nullptr || building->GetCollectionIndex() != static_cast<uint32>(eBuilding)) continue;
-
-        const auto* unit = GameCore::Definitions::GetUnitDefinitions().Find(
-            chargeProduction->GetUnitType());
-        if (unit == nullptr || unit->GetCollectionIndex() != static_cast<uint32>(pkUnit->GetType())) continue;
-
-        iPercentAdded = chargeProduction->GetPercentProductionPerCharge();
-        return true;
+    const auto & kBuildChargeDefs = GameCore::Definitions::GetBuilding_BuildChargeProductionDefinitions();
+    for (const auto * pBuildChargeDef : kBuildChargeDefs) {
+        const auto & kBuildingDefs = GameCore::Definitions::GetBuildingDefinitions();
+        const auto * const pBuildingDef = kBuildingDefs.Find(pBuildChargeDef->GetBuildingType());
+        if (pBuildingDef != nullptr) {
+            const auto eBuildChargeBuilding = static_cast<GameCore::BuildingTypes>(pBuildingDef->GetCollectionIndex());
+            if (eBuildChargeBuilding == eBuilding) {
+                const auto & kUnitDefs = GameCore::Definitions::GetUnitDefinitions();
+                const auto * const pUnitDef = kUnitDefs.Find(pBuildChargeDef->GetUnitType());
+                if (pUnitDef != nullptr) {
+                    const auto eBuildChargeUnit = static_cast<GameCore::UnitTypes>(pUnitDef->GetCollectionIndex());
+                    if (eBuildChargeUnit == pkUnit->GetType()) {
+                        iPercentAdded = pBuildChargeDef->GetPercentProductionPerCharge();
+                        return true;
+                    }
+                }
+            }
+        }
     }
     return false;
 }

@@ -291,29 +291,28 @@ int Resources::CountLocalResources(GameCore::ResourceClassTypes eResourceClass) 
 
 // Linux XP2 RVA 0x28c68f0
 int Resources::CountLocalResourceTypes(GameCore::ResourceTypes eResourceType, bool bImproved) const {
-    const auto & city = GetCity();
-    const auto & player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
-    int count = 0;
-    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
-    for (int i = 0; i < numPlots; ++i) {
-        const auto * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
-        if (plot == nullptr) continue;
-
-        const auto * workingCity = GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(plot->GetLocation());
-        if (workingCity == nullptr) continue;
-        if (workingCity->GetID() != GetCity().GetID()) continue;
-
-        const auto visibleResource = player.GetResources().GetVisibleResource(plot->GetResourceType());
-        if (visibleResource == GameCore::ResourceTypes::NO_RESOURCE) continue;
-        if (visibleResource != eResourceType) continue;
-        if (bImproved) {
-            if (plot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT) continue;
-            count += !plot->IsImprovementPillaged();
-            continue;
+    const Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    int iCount = 0;
+    const int iNumPlotsAroundCity = GameCore::City::CityHexspace::GetNumPlots();
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const auto * pPlot = GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), iI);
+        if (pPlot != nullptr) {
+            const auto * pWorkingCity = GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(pPlot->GetLocation());
+            if (pWorkingCity != nullptr && pWorkingCity->GetID() == GetCity().GetID()) {
+                const auto eResource = kPlayer.GetResources().GetVisibleResource(pPlot->GetResourceType());
+                if (eResource != GameCore::ResourceTypes::NO_RESOURCE && eResource == eResourceType) {
+                    if (bImproved) {
+                        if (pPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT && !pPlot->IsImprovementPillaged()) {
+                            ++iCount;
+                        }
+                    } else {
+                        ++iCount;
+                    }
+                }
+            }
         }
-        ++count;
     }
-    return count;
+    return iCount;
 }
 
 // Linux XP2 RVA 0x28c6a40

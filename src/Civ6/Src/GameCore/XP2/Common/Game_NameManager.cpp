@@ -492,16 +492,18 @@ bool NameManager::FindCapitalCityName(Database::IDatabaseConnection1 * db, bool 
                                       GameCore::LocalizationString & name) {
     if (isCapital && !String::IsNullOrEmpty(civilization) && !String::IsNullOrEmpty(leader)) {
         GameCore::LocalizationString capital;
-        Database::QueryPtr query(db->Query(("SELECT CapitalName from CivilizationLeaders where CivilizationType = ? AND LeaderType = ? LIMIT 1"), -1));
-        if (query) {
+        const char * szSQL = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? AND LeaderType = ? LIMIT 1";
+        Database::QueryPtr query(db->Query(szSQL, -1));
+        if (query != nullptr) {
             query->BindText(1, civilization, -1);
             query->BindText(2, leader, -1);
             if (query->Step()) capital = query->GetText(0);
             query->Reset();
         }
         if (capital.GetLength() == 0) {
-            Database::QueryPtr query(db->Query(("SELECT CapitalName from CivilizationLeaders where CivilizationType = ? LIMIT 1"), -1));
-            if (query > 0) {
+            const char * szSQL = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? LIMIT 1";
+            Database::QueryPtr query(db->Query(szSQL, -1));
+            if (query != nullptr) {
                 query->BindText(1, civilization, -1);
                 if (query->Step()) capital = query->GetText(0);
                 query->Reset();
@@ -701,16 +703,8 @@ bool NameManager::GetUnitNamePart(const GameCore::Unit::Instance & unit, uint pa
             [](const UnitNamePart & lhs, const UnitNamePart & rhs) {
                 return std::get<0>(lhs) < std::get<0>(rhs);
             });
-#ifdef _WIN32
         const auto count = static_cast<unsigned short>(range.second - range.first);
-        if (!count) return false;
-#else
-        // Clang 6 checks the low 16 bits of the element count before shifting.
-        const auto bytes = reinterpret_cast<const char*>(range.second.base()) -
-                           reinterpret_cast<const char*>(range.first.base());
-        if ((bytes & 0xffff0) == 0) return false;
-        const auto count = static_cast<unsigned short>(bytes >> 4);
-#endif
+        if (count == 0) return false;
         const unsigned short r = rndFcn(count, "NameManager::GetUnitNamePart");
         const UnitNamePart & value = range.first[r];
         out = std::get<1>(value);
@@ -746,14 +740,15 @@ uint NameManager::GetUnitNamePrefix(const GameCore::Unit::Instance & unit) {
 
 // Linux XP2 RVA 0x2a00da0
 uint NameManager::GetUnitNameSuffix(const GameCore::Unit::Instance & unit) {
-    const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
-    const GameCore::Definition::Unit * const & unitDefinition =
-        unitDefinitions.Find(static_cast<uint32_t>(unit.GetType()));
     uint result = 0x5f1e0fcd;
+    const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+    const GameCore::Definition::Unit * const & unitDefinition = unitDefinitions.Find(static_cast<uint32_t>(unit.GetType()));
     if (unitDefinition) {
         const uint domainHash = unitDefinition->GetDomainHash();
         const uint promotionHash = unitDefinition->GetPromotionClassHash();
-        if (domainHash == 0xb6e1baac) {
+
+        switch (domainHash) {
+        case 0xb6e1baac:
             switch (promotionHash) {
             case 0x30fa72c3: result = 0x597a3134; break;
             case 0xf3d8b4e2: result = 0x9558e8d2; break;
@@ -765,10 +760,13 @@ uint NameManager::GetUnitNameSuffix(const GameCore::Unit::Instance & unit) {
             case 0xf056b486:
             case 0x15780fde: result = 0x61ad12f2; break;
             }
-        } else if (domainHash == 0x643eada3) {
+            break;
+        case 0x643eada3:
             result = 0x1968f1d9;
-        } else if (domainHash == 0x5397d46f) {
+            break;
+        case 0x5397d46f:
             result = 0xd866c6eb;
+            break;
         }
     }
     return result;

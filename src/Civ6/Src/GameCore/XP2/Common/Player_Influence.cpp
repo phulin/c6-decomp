@@ -1497,7 +1497,7 @@ void Influence::ManageIndividualLevies() {
         if (unit.IsLevied() && !unit.IsDelayedDeath() && unit.GetOriginalOwner() != unit.GetOwner()) {
             const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
             const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
-            if (pLevyTurn && pLevyDuration &&
+            if (pLevyDuration && pLevyTurn &&
                 static_cast<int>(*pLevyTurn) + static_cast<int>(*pLevyDuration) <=
                     Context::Globals::GetGame()->GetCurrentGameTurn())
                 unitsToReturn.push_back(unit.GetComponentID());

@@ -680,26 +680,28 @@ bool Instance::IsBesieged() const {
 
 // Linux XP2 RVA 0x2920650
 GameCore::BuildingTypes Instance::GetFirstPillagableBuilding() const {
+    BuildingTypes eReturnValue = static_cast<BuildingTypes>(-1);
+    int iMaxCost = -1;
     const GameCore::Definition::BuildingCollection & buildings = Definitions::GetBuildingDefinitions();
-    if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) return static_cast<BuildingTypes>(-1);
-    const auto * pkDefinition = Definitions::GetDistrictDefinitions().At(uint(GetType()));
-    if (!pkDefinition->IsInternalOnly()) {
-        const auto * pkCity = GetCity();
-        GameCore::City::BuildingTypeArray kBuildingList;
-        pkCity->GetBuildings().GetBuildingsAtLocation(GetPlot()->GetIndex(), kBuildingList);
-        BuildingTypes eReturnValue = static_cast<BuildingTypes>(-1);
-        int iMaxCost = -1;
-        for (BuildingTypes it : kBuildingList) {
-            BuildingTypes eBuilding = it;
-            if (pkCity->GetBuildings().IsPillaged(eBuilding)) continue;
-            int iCost = buildings.At(uint(eBuilding))->GetCost();
-            const int iPreviousMaxCost = iMaxCost;
-            if (iCost >= iMaxCost) iMaxCost = iCost;
-            if (iCost > iPreviousMaxCost) eReturnValue = eBuilding;
+
+    if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0) {
+        if (!Definitions::GetDistrictDefinitions().At(uint(GetType()))->IsInternalOnly()) {
+            const auto * pkCity = GetCity();
+            GameCore::City::BuildingTypeArray kBuildingList;
+            pkCity->GetBuildings().GetBuildingsAtLocation(GetPlot()->GetIndex(), kBuildingList);
+            for (BuildingTypes it : kBuildingList) {
+                BuildingTypes eBuilding = it;
+                if (!pkCity->GetBuildings().IsPillaged(eBuilding)) {
+                    int iCost = buildings.At(uint(eBuilding))->GetCost();
+                    if (iCost > iMaxCost) {
+                        iMaxCost = iCost;
+                        eReturnValue = eBuilding;
+                    }
+                }
+            }
         }
-        return eReturnValue;
     }
-    return static_cast<BuildingTypes>(-1);
+    return eReturnValue;
 }
 
 // Linux XP2 RVA 0x2920880

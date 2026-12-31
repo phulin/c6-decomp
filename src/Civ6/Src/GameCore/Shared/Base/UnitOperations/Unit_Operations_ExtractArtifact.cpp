@@ -94,24 +94,23 @@ bool ExtractArtifact::CanStart(const GameCore::Unit::Instance * pkUnit,
                                const GameCore::Map::Plot::Instance * pkPlot,
                                bool,
                                ResultsType *) const {
-    bool canStart = false;
-    const auto * unit = GameCore::Definitions::GetUnitDefinitions().At(
-        static_cast<unsigned>(pkUnit->GetType()));
-    if (!unit || !unit->IsExtractsArtifacts()) return canStart;
-    if (pkUnit->GetArchaeology().GetArtifactIndex() >= 0) return canStart;
-
-    const auto & resources = GameCore::Definitions::GetResourceDefinitions();
-    const auto * resource = resources.Find(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"));
-    const auto antiquitySite = resource->GetCollectionIndex();
-    canStart = true;
-    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(antiquitySite)) {
-        resource = resources.Find(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK"));
-        const auto shipwreck = resource->GetCollectionIndex();
-        if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(shipwreck) ||
-            !pkUnit->GetArchaeology().IsCanExtractSeaArtifacts())
-            canStart = false;
+    const auto * pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+    if (!pkUnitInfo || !pkUnitInfo->IsExtractsArtifacts()) {
+        return false;
     }
-    return canStart;
+    if (pkUnit->GetArchaeology().GetArtifactIndex() >= 0) {
+        return false;
+    }
+    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+    const auto eLandResource = static_cast<GameCore::ResourceTypes>(kResources.Find(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"))->GetCollectionIndex());
+    if (pkPlot->GetResourceType() == eLandResource) {
+        return true;
+    }
+    const auto eSeaResource = static_cast<GameCore::ResourceTypes>(kResources.Find(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK"))->GetCollectionIndex());
+    if (pkPlot->GetResourceType() == eSeaResource && pkUnit->GetArchaeology().IsCanExtractSeaArtifacts()) {
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d9d990

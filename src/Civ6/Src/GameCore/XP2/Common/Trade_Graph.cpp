@@ -1160,18 +1160,21 @@ void Graph::RemoveRouteByUnit(Player::UnitID unit, CityRouteInfo & removedRoute)
 
 // Linux XP2 RVA 0x2bf9c20
 void Graph::RemoveRoutesByPlayerPair(PlayerTypes fromPlayer, PlayerTypes toPlayer, CityRouteInfoArray & removedRoutes) {
-    for (auto* edge : m_kEdgeMap) {
-        const auto& from = edge->m_kFromVertex.get();
-        const auto& to = edge->m_kToVertex.get();
-        if (from.GetPlayer() != fromPlayer || to.GetPlayer() != toPlayer) continue;
-        if (!edge->m_bHasActiveRoute.get() || from.m_eType != Vertex::VertexTypes::VERTEX_CITY ||
-            to.m_eType != Vertex::VertexTypes::VERTEX_CITY) continue;
-        CityRouteInfo removed;
-        removed.m_kRoute = edge->m_kMostRecentRoute.get();
-        removed.m_kOriginCity = from.AsCityID();
-        removed.m_kDestinationCity = to.AsCityID();
-        removedRoutes.push_back(removed);
-        edge->RemoveCurrentRoute();
+    for (auto * pEdge : m_kEdgeMap) {
+            const auto & originVertex = pEdge->m_kFromVertex.get();
+            const auto & destinationVertex = pEdge->m_kToVertex.get();
+            if (fromPlayer == originVertex.GetPlayer() && toPlayer == destinationVertex.GetPlayer()) {
+                if (pEdge->m_bHasActiveRoute.get()) {
+                    if (originVertex.m_eType == Vertex::VertexTypes::VERTEX_CITY && destinationVertex.m_eType == Vertex::VertexTypes::VERTEX_CITY) {
+                        CityRouteInfo cityRouteInfo;
+                        cityRouteInfo.m_kRoute = pEdge->m_kMostRecentRoute.get();
+                        cityRouteInfo.m_kOriginCity = originVertex.AsCityID();
+                        cityRouteInfo.m_kDestinationCity = destinationVertex.AsCityID();
+                        removedRoutes.push_back(cityRouteInfo);
+                        pEdge->RemoveCurrentRoute();
+                    }
+                }
+            }
     }
 }
 

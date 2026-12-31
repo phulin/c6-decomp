@@ -956,23 +956,31 @@ bool Units::CanEmbark(UnitTypes eUnit) const {
     if (Context::Globals::GetParameters()->UNLOCK_EMBARKATION()) return true;
     if (HasEmbarkUnitPass(eUnit)) return true;
 
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
-    if (!unit) return false;
+    const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    if (pkUnitDefinition) {
+        const auto & kTechs = Definitions::GetTechnologyDefinitions();
+        for (auto it = kTechs.begin(); it != kTechs.end(); ++it) {
+            if (m_pkParent->GetTechs().HasTech(TechTypes((*it)->GetCollectionIndex()))) {
+                if ((*it)->IsEmbarkAll()) {
+                    return true;
+                }
+                if ((*it)->GetEmbarkUnitType() && std::strcmp((*it)->GetEmbarkUnitType(), pkUnitDefinition->GetUnitType()) == 0) {
+                    return true;
+                }
+            }
+        }
 
-    const auto& technologies = Definitions::GetTechnologyDefinitions();
-    for (auto it = technologies.begin(); it != technologies.end(); ++it) {
-        if (!m_pkParent->GetTechs().HasTech(TechTypes((*it)->GetCollectionIndex()))) continue;
-        if ((*it)->IsEmbarkAll()) return true;
-        if ((*it)->GetEmbarkUnitType() &&
-            std::strcmp((*it)->GetEmbarkUnitType(), unit->GetUnitType()) == 0) return true;
-    }
-
-    const auto& civics = Definitions::GetCivicDefinitions();
-    for (auto it = civics.begin(); it != civics.end(); ++it) {
-        if (!m_pkParent->GetCulture().HasCivic(CivicTypes((*it)->GetCollectionIndex()))) continue;
-        if ((*it)->IsEmbarkAll()) return true;
-        if ((*it)->GetEmbarkUnitType() &&
-            std::strcmp((*it)->GetEmbarkUnitType(), unit->GetUnitType()) == 0) return true;
+        const auto & kCivics = Definitions::GetCivicDefinitions();
+        for (auto it = kCivics.begin(); it != kCivics.end(); ++it) {
+            if (m_pkParent->GetCulture().HasCivic(CivicTypes((*it)->GetCollectionIndex()))) {
+                if ((*it)->IsEmbarkAll()) {
+                    return true;
+                }
+                if ((*it)->GetEmbarkUnitType() && std::strcmp((*it)->GetEmbarkUnitType(), pkUnitDefinition->GetUnitType()) == 0) {
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }
@@ -1271,30 +1279,30 @@ uint Units::GetNextExtractingArchaeologistID() const {
 
 // Linux XP2 RVA 0x2ba6d00
 bool Units::ChangeBasePromotionCount(UnitTypes eUnit, UnitPromotionTypes ePromotion, int iDelta) {
-    if (eUnit == UnitTypes(-1) || ePromotion == UnitPromotionTypes(-1)) return false;
-
-    bool found = false;
-    for (uint i = 0; i < m_BasePromotions.get().size(); ++i) {
-        BasePromotion entry = m_BasePromotions.edit()[i];
-        if (entry.m_eUnit == eUnit && entry.m_ePromotion == ePromotion) {
-            entry.m_iCount += iDelta;
-            found = true;
-            if (entry.m_iCount <= 0) {
-                m_BasePromotions.edit().erase(&entry);
-                break;
+    if (eUnit != UnitTypes(-1) && ePromotion != UnitPromotionTypes(-1)) {
+        bool bPromotionFound = false;
+        for (uint i = 0; i < m_BasePromotions.get().size(); ++i) {
+            BasePromotion promotion = m_BasePromotions.edit()[i];
+            if (promotion.m_eUnit == eUnit && promotion.m_ePromotion == ePromotion) {
+                promotion.m_iCount += iDelta;
+                bPromotionFound = true;
+                if (promotion.m_iCount <= 0) {
+                    m_BasePromotions.edit().erase(&promotion);
+                    break;
+                }
             }
         }
+        if (!bPromotionFound && iDelta > 0) {
+            BasePromotion promotionEntry;
+            promotionEntry.m_eUnit = eUnit;
+            promotionEntry.m_ePromotion = ePromotion;
+            promotionEntry.m_iCount = iDelta;
+            m_BasePromotions.edit().push_back(promotionEntry);
+            bPromotionFound = true;
+        }
+        return bPromotionFound;
     }
-
-    if (iDelta > 0 && !found) {
-        BasePromotion entry;
-        entry.m_eUnit = eUnit;
-        entry.m_ePromotion = ePromotion;
-        entry.m_iCount = iDelta;
-        m_BasePromotions.edit().push_back(entry);
-        found = true;
-    }
-    return found;
+    return false;
 }
 
 // Linux XP2 RVA 0x2ba6e10

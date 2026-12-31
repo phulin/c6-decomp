@@ -763,20 +763,21 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x2842230
 void Manager::RemoveRequirement(const GameEffects::RequirementSetReference& requirement) {
-    if (!m_RequirementSets.empty()) {
-        auto& first = m_RequirementSets.front();
-        auto& requirementSet = std::get<1>(first);
+    for (auto & it : m_RequirementSets) {
+        auto & requirementSet = std::get<1>(it);
+        auto & handle = std::get<0>(it);
         if (requirementSet == requirement) {
-            requirementSet->GetOnStateChanged().Unsubscribe(std::get<0>(first));
-            requirementSet = GameEffects::RequirementSetReference();
+            requirementSet->GetOnStateChanged().Unsubscribe(handle);
+            requirementSet = nullptr;
         }
+        break;
     }
-    const auto end = std::remove_if(m_RequirementSets.begin(), m_RequirementSets.end(),
+    const auto it = std::remove_if(m_RequirementSets.begin(), m_RequirementSets.end(),
         // Linux XP2 RVA 0x28498f0
         [](const std::tuple<Message::Handle, GameEffects::RequirementSetReference>& entry) {
             return !std::get<1>(entry);
         });
-    m_RequirementSets.erase(end, m_RequirementSets.end());
+    m_RequirementSets.erase(it, m_RequirementSets.end());
 }
 
 // Linux XP2 RVA 0x2842390
@@ -1322,22 +1323,15 @@ void Manager::OnCityPopulationChanged(const GameCore::City::Instance* city, int,
 void Manager::OnDOW(const GameCore::Player::Instance* initiator, const GameCore::Player::Instance* target,
                     WarTypes war, const GameCore::Definition::BoostReference& kBoost) {
     if (kBoost->GetBoostReference()->GetBoostValue() == 53) {
-        switch (war) {
-        case WarTypes::DEFENSIVE_PACT:
-        case WarTypes::EMERGENCY_WAR:
-        case WarTypes::JOINT_WAR:
-        case WarTypes::SURPRISE_WAR:
-        case WarTypes::FORMAL_WAR:
-            return;
-        default:
-            break;
+        if (war != WarTypes::FORMAL_WAR && war != WarTypes::SURPRISE_WAR && war != WarTypes::JOINT_WAR &&
+            war != WarTypes::DEFENSIVE_PACT && war != WarTypes::EMERGENCY_WAR) {
+            auto & kPlayer1 = Context::Globals::GetPlayer(initiator->GetID());
+            TriggerBoost(kBoost, &kPlayer1);
         }
-    } else if (kBoost->GetBoostReference()->GetBoostValue() == 27) {
-        if (!initiator->IsMajor()) return;
-        TriggerBoost(kBoost, &Context::Globals::GetPlayer(target->GetID()));
-        return;
-    } else return;
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(initiator->GetID()));
+    } else if (kBoost->GetBoostReference()->GetBoostValue() == 27 && initiator->IsMajor()) {
+        auto & kPlayer2 = Context::Globals::GetPlayer(target->GetID());
+        TriggerBoost(kBoost, &kPlayer2);
+    }
 }
 
 // Linux XP2 RVA 0x2844750
