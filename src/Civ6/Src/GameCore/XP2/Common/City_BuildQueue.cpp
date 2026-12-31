@@ -3868,14 +3868,12 @@ void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * p
     const auto& kLocation = pFront->GetLocation();
     const auto* pkMap = Context::Globals::GetMap();
     const int plotID = pkMap->GetPlotIndex(kLocation);
-    if (Rules::Movement::Get().IsOccupiedByEnemy(kPlayer.GetID(), plotID, true) == true) PopFront();
+    if (Rules::Movement::Get().IsOccupiedByEnemy(kPlayer.GetID(), plotID, true)) PopFront();
 
     kParams.xTotalBonuses *= GetDistrictProductionMultiplier(eDistrictType);
-    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
-    const auto iDistrictBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-        GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PRODUCTION);
-    const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iDistrictBonus) * 0.01f);
+    const FixedPoint xGovernmentBonus(1.0f + float(
+        Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION) +
+        Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PRODUCTION)) * 0.01f);
     kParams.xTotalBonuses *= xGovernmentBonus;
 
     if (IsZoningPlotRiver(eDistrictType)) kParams.xTotalBonuses *= m_xRiverDistrictProductionMultiplier;

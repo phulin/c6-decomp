@@ -662,24 +662,30 @@ int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTyp
             }
         }
     }
-    if (!GameCore::Context::Globals::GetGame()) return 0;
+    const GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
+    if (!pGame) return 0;
+
     const GameCore::Definition::GreatPersonClass *const pClassInfo =
         GameCore::Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
     if (!pClassInfo) return 0;
     const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
     if (!pUnitInfo) return 0;
-    if (!pUnitInfo->IsFoundReligion()) return iMaximum;
-    int iTotalFollowerBeliefs = 0;
-    int iTotalOtherBeliefs = 0;
-    for (const GameCore::Definition::Belief *const pBeliefInfo :
-            GameCore::Definitions::GetBeliefDefinitions()) {
-        const GameCore::BeliefClassTypes eBeliefClass =
-            GameCore::Definition::Utility::NameToBeliefClassType(pBeliefInfo->GetBeliefClassTypeHash());
-        if (eBeliefClass == GameCore::BeliefClassTypes::BELIEF_CLASS_FOLLOWER) ++iTotalFollowerBeliefs;
-        else if (eBeliefClass != GameCore::BeliefClassTypes::NO_BELIEF_CLASS) ++iTotalOtherBeliefs;
+
+    if (pUnitInfo->IsFoundReligion()) {
+        int iTotalFollowerBeliefs = 0;
+        int iTotalOtherBeliefs = 0;
+        for (const GameCore::Definition::Belief *const pBeliefInfo :
+                GameCore::Definitions::GetBeliefDefinitions()) {
+            const GameCore::BeliefClassTypes eBeliefClass =
+                GameCore::Definition::Utility::NameToBeliefClassType(pBeliefInfo->GetBeliefClassTypeHash());
+            if (eBeliefClass == GameCore::BeliefClassTypes::BELIEF_CLASS_FOLLOWER) ++iTotalFollowerBeliefs;
+            else if (eBeliefClass != GameCore::BeliefClassTypes::NO_BELIEF_CLASS) ++iTotalOtherBeliefs;
+        }
+
+        const int iMaximumByBeliefs = std::min(iTotalOtherBeliefs, iTotalFollowerBeliefs);
+        iMaximum = std::min(iMaximum, iMaximumByBeliefs);
     }
-    const int iMaximumByBeliefs = std::min(iTotalOtherBeliefs, iTotalFollowerBeliefs);
-    return std::min(iMaximum, iMaximumByBeliefs);
+    return iMaximum;
 }
 
 // Linux XP2 RVA 0x29d28d0
@@ -1383,45 +1389,48 @@ void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
 void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
                                GameCore::GreatPersonIndividualTypes eIndividual) {
     if (CanRejectPerson(ePlayer, eIndividual)) {
+        GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
         const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
         TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
-        if (!pEntry || !pEntry->IsValid()) return;
-        const int iCost = GetRejectCost(ePlayer, eIndividual);
-        pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
-        m_vRejectionList.edit().push_back(RejectionEntry(eIndividual, ePlayer));
-        GameCore::Context::Globals::GetPlayer(ePlayer).EditGreatPeoplePoints().ChangePointsTotal(eClass, GameCore::FixedPoint(-iCost));
-        pEntry->m_iCost = std::max(0, pEntry->m_iCost - iCost);
-        GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
-        GameCore::FixedPoint xBestPoints(-1);
-        for (const GameCore::Player::Instance *const pCandidate :
-                GameCore::Context::Globals::GetPlayerManager().EditAlive()) {
-            if (!pCandidate || !CanClaimPerson(pCandidate->GetID(), eIndividual)) continue;
-            const GameCore::FixedPoint xPoints =
-                pCandidate->GetGreatPeoplePoints().GetPointsTotal(eClass);
-            if (xPoints > xBestPoints) {
-                xBestPoints = xPoints;
-                eBestPlayer = pCandidate->GetID();
-            }
-        }
-        if (eBestPlayer != GameCore::PlayerTypes::NO_PLAYER) {
-            ClaimPerson(eBestPlayer, eIndividual);
-        } else {
-            bool bNobodyCanEarn = true;
-            for (const GameCore::PlayerTypes eAlivePlayer :
-                    GameCore::Context::Globals::GetPlayerManager().GetAliveIDs()) {
-                if (CanEverEarnIndividual(eAlivePlayer, eIndividual, nullptr)) {
-                    bNobodyCanEarn = false;
-                    break;
+        if (pEntry && pEntry->IsValid()) {
+            const int iCost = GetRejectCost(ePlayer, eIndividual);
+            pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
+            m_vRejectionList.edit().push_back(RejectionEntry(eIndividual, ePlayer));
+            kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, GameCore::FixedPoint(-iCost));
+            pEntry->m_iCost = std::max(pEntry->m_iCost - iCost, 0);
+            GameCore::FixedPoint xBestPoints(-1);
+            GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
+            for (const GameCore::Player::Instance *const pCandidate :
+                    GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+                if (pCandidate && CanClaimPerson(pCandidate->GetID(), eIndividual)) {
+                    const GameCore::FixedPoint xPoints =
+                        pCandidate->GetGreatPeoplePoints().GetPointsTotal(eClass);
+                    if (xPoints > xBestPoints) {
+                        xBestPoints = xPoints;
+                        eBestPlayer = pCandidate->GetID();
+                    }
                 }
             }
-            if (bNobodyCanEarn) {
-                pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
-                auto* const pGame = GameCore::Context::Globals::GetGame();
-                if (pGame) pEntry->m_iTurnGranted = pGame->GetCurrentGameTurn();
-                RemoveAndReplacePerson(*pEntry);
+            if (eBestPlayer != GameCore::PlayerTypes::NO_PLAYER) {
+                ClaimPerson(eBestPlayer, eIndividual);
+            } else {
+                bool bNobodyCanEarn = true;
+                for (const GameCore::PlayerTypes eAlivePlayer :
+                        GameCore::Context::Globals::GetPlayerManager().GetAliveIDs()) {
+                    if (CanEverEarnIndividual(eAlivePlayer, eIndividual, nullptr)) {
+                        bNobodyCanEarn = false;
+                        break;
+                    }
+                }
+                if (bNobodyCanEarn) {
+                    pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
+                    auto* const pGame = GameCore::Context::Globals::GetGame();
+                    if (pGame) pEntry->m_iTurnGranted = pGame->GetCurrentGameTurn();
+                    RemoveAndReplacePerson(*pEntry);
+                }
             }
+            GameCore::Reporting::Event::Send(0x49ebbfc5);
         }
-        GameCore::Reporting::Event::Send(0x49ebbfc5);
     }
 }
 

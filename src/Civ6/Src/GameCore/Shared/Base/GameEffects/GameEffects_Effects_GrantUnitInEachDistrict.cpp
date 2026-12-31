@@ -70,33 +70,33 @@ bool GrantUnitInEachDistrict::Apply(GameEffects::UnitReference object) {
 
     GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(m_UnitType));
     const GameCore::Map::Plot::Instance * plot = object->GetPlot();
-    if (plot == nullptr) return true;
+    if (plot != nullptr) {
 
-    const GameCore::Player::CityID owningCity = plot->GetCityAttributes().GetOwningCity();
-    if (!owningCity.IsValid()) return true;
+        const GameCore::Player::CityID owningCity = plot->GetCityAttributes().GetOwningCity();
+        if (owningCity.IsValid()) {
 
-    const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(owningCity);
-    if (city == nullptr) return true;
+            const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(owningCity);
+            if (city != nullptr) {
 
-    const GameCore::City::Districts & districts = city->GetDistricts();
-    const auto districtIterator = districts.begin();
-    const auto districtEnd = districts.end();
-    for (auto iterator = districtIterator; iterator != districtEnd; ++iterator) {
-        const GameCore::District::Instance * district = city->GetDistricts().GetDistrictByID(*iterator);
-        const GameCore::PlayerTypes cityOwner = city->GetOwner();
-        const GameCore::PlayerTypes unitOwner = object->GetOwner();
-        if (district == nullptr) continue;
-        if (!district->IsComplete()) continue;
-        if (district->IsDefensible() && m_bIgnoreCenter) continue;
-        if (district->HasGarrisonedUnit() || cityOwner == unitOwner) continue;
+                for (const auto & districtID : city->GetDistricts()) {
+                    const GameCore::District::Instance * district = city->GetDistricts().GetDistrictByID(districtID);
+                    const GameCore::PlayerTypes cityOwner = city->GetOwner();
+                    const GameCore::PlayerTypes unitOwner = object->GetOwner();
+                    if (district == nullptr) continue;
+                    if (!district->IsComplete()) continue;
+                    if (district->IsDefensible() && m_bIgnoreCenter) continue;
+                    if (district->HasGarrisonedUnit() || cityOwner == unitOwner) continue;
 
-        const GameCore::PlotCoord location = district->GetPlot()->GetLocation();
-        if (!location.IsValid()) continue;
-        if (district->GetPlot()->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes(-1)) continue;
+                    const GameCore::PlotCoord location = district->GetPlot()->GetLocation();
+                    if (!location.IsValid()) continue;
+                    if (district->GetPlot()->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes(-1)) continue;
 
-        GameCore::Unit::Instance * created = GameCore::Unit::Manager::Edit().InitUnit(&player, unitType, location);
-        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(created, nullptr);
-        player.EditStats().UnitConstructed(created);
+                    GameCore::Unit::Instance * created = GameCore::Unit::Manager::Edit().InitUnit(&player, unitType, location);
+                    GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(created, nullptr);
+                    player.EditStats().UnitConstructed(created);
+                }
+            }
+        }
     }
     return true;
 }

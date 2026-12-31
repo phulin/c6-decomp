@@ -417,25 +417,24 @@ bool RandomEvents::ChangeVolcanoStatus(GameCore::RealismSettingTypes eRealism) {
         Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
     auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
     bool bReturnValue = false;
+    const int iTotalVolcanoes = kFeatureManager.GetNumNormalVolcanoes(false);
     const int iTotalNamedVolcanoes = kFeatureManager.GetNumNormalVolcanoes(true);
-    int iGameTurns = GetExpectedGameTurns();
-    const bool bEnoughActiveVolcanoes = iTotalNamedVolcanoes > 0 && iGameTurns > 0;
-    if (bEnoughActiveVolcanoes) {
+    const int iGameTurns = GetExpectedGameTurns();
+    if (iTotalNamedVolcanoes > 0 && iGameTurns > 0) {
         const auto* pRealismSetting = Definitions::GetRealismSettingDefinitions().At(
             static_cast<unsigned int>(eRealism));
         if (pRealismSetting) {
-            const int iDesiredPercent = pRealismSetting->GetPercentVolcanoesActive();
-            int iTurnsBetweenChanges = iGameTurns / (kFeatureManager.GetNumNormalVolcanoes(false) * 2);
-            const int iTotalGameChanges = kFeatureManager.GetNumActiveVolcanoes();
-
-            if (kFeatureManager.GetPercentVolcanoesActive() < iDesiredPercent) {
-                const bool bEnoughActiveVolcanoes = iTotalNamedVolcanoes <= iTotalGameChanges;
-                if (!bEnoughActiveVolcanoes) {
-                    int iActiveVolcanoShortfall = pRealismSetting->GetPercentVolcanoesActive();
-                    iActiveVolcanoShortfall -= kFeatureManager.GetPercentVolcanoesActive();
+            const int iCurrentPercent = kFeatureManager.GetPercentVolcanoesActive();
+            const bool bEnoughActiveVolcanoes = iCurrentPercent >= pRealismSetting->GetPercentVolcanoesActive();
+            const int iTotalGameChanges = iTotalVolcanoes * 2;
+            int iTurnsBetweenChanges = iGameTurns / iTotalGameChanges;
+            if (!bEnoughActiveVolcanoes) {
+                if (iTotalNamedVolcanoes - kFeatureManager.GetNumActiveVolcanoes() > 0) {
+                    int iActiveVolcanoShortfall = pRealismSetting->GetPercentVolcanoesActive() - kFeatureManager.GetPercentVolcanoesActive();
                     iActiveVolcanoShortfall *= iTotalNamedVolcanoes;
                     if (iActiveVolcanoShortfall >= 200)
                         iTurnsBetweenChanges /= iActiveVolcanoShortfall / 100;
+
                     const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
                         static_cast<unsigned short>(iTurnsBetweenChanges), "Active Volcano Roll");
                     if (iDieRoll == 0) {
@@ -443,7 +442,7 @@ bool RandomEvents::ChangeVolcanoStatus(GameCore::RealismSettingTypes eRealism) {
                         bReturnValue = true;
                     }
                 }
-            } else if (iTotalGameChanges > 0) {
+            } else if (kFeatureManager.GetNumActiveVolcanoes() > 0) {
                 const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
                     static_cast<unsigned short>(iTurnsBetweenChanges), "Active Volcano Roll");
                 if (iDieRoll == 0) {
@@ -505,12 +504,14 @@ void RandomEvents::ApplyEvent(const GameCore::Game::PossibleEvent& kEventIn) {
         GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
         kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn +
             Rules::Economic::Get().AdjustForGameSpeed(pkEvent->GetDuration());
-    } else if (eEffectOperator == Operator::FIRE || eEffectOperator == Operator::METEOR_SHOWER ||
-               eEffectOperator == Operator::SOLAR_FLARE || eEffectOperator == Operator::COMET_STRIKE ||
-               eEffectOperator == Operator::ONE_OFF) {
+    } else if (eEffectOperator == Operator::ONE_OFF ||
+               eEffectOperator == Operator::COMET_STRIKE ||
+               eEffectOperator == Operator::FIRE ||
+               eEffectOperator == Operator::METEOR_SHOWER ||
+               eEffectOperator == Operator::SOLAR_FLARE) {
         GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
         kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
-    } else if (pNaturalWonderInfo && eEffectOperator == Operator::FEATURE) {
+    } else if (eEffectOperator == Operator::FEATURE && pNaturalWonderInfo) {
         kFeatureManager.TriggerNaturalWonderEvent(kEvent, kThisTurnEvent);
     } else if (eEffectOperator == Operator::NUCLEAR_ACCIDENT) {
         GameCore::Game::Fallout::Manager::GetInstance().TriggerNuclearAccident(kEvent, kThisTurnEvent);
@@ -1200,15 +1201,16 @@ int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes
                 static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
             int iDamage = iMin + iDieRoll;
             if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
+                auto& kPlayerUnit = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
                 if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
                     auto& kPlotPlayer = Context::Globals::GetPlayer(
                         pkMap->GetPlot(iPlotIndex)->GetOwner());
-                    if (Context::Globals::GetPlayer(pkLoopUnit->GetOwner()).GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
+                    if (kPlayerUnit.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
                         int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
                         iDamage = iDamage * (100 + iModified) / 100;
                     }
                 }
-                if (Context::Globals::GetPlayer(pkLoopUnit->GetOwner()).GetRandomEventNoUnitDamage(eEvent))
+                if (kPlayerUnit.GetRandomEventNoUnitDamage(eEvent))
                     iDamage = 0;
                 iAffectedPlayer = pkLoopUnit->GetOwner();
             }

@@ -96,48 +96,45 @@ bool PlayerDefaultDefeat::OnInitialize(const GameEffects::RequirementParameters 
 GameEffects::RequirementState PlayerDefaultDefeat::Test() {
     if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER) return GameEffects::RequirementState::NeverMet;
 
-    auto state = GameEffects::RequirementState::NotMet;
     const auto subject = GetSubject();
     const auto * playerInterface = subject
         ? subject->QueryInterface<GameEffects::IPlayerInterface>()
         : nullptr;
     const auto * player = playerInterface ? playerInterface->GetPlayer() : nullptr;
     if (player) {
-        bool hasCities = false;
         if (!m_bIgnoreCities) {
             const auto & cities = player->GetCities();
-            if (cities.GetPeakCities() != 0) {
-                hasCities = true;
+            if (cities.GetPeakCities() > 0) {
                 const auto hasLivingCity = std::any_of(cities.begin(), cities.end(),
                     // Linux XP2 RVA 0x2400670
                     [](const GameCore::City::Instance & city) { return !city.IsDelayedDeath(); });
-                if (!hasLivingCity) state = GameEffects::RequirementState::AlwaysMet;
+                return hasLivingCity ? GameEffects::RequirementState::NotMet : GameEffects::RequirementState::AlwaysMet;
             }
         }
 
-        if (!hasCities && !m_bIgnoreUnits) {
+        if (!m_bIgnoreUnits) {
             const auto & units = player->GetUnits();
-            if (units.GetPeakUnits() != 0) {
+            if (units.GetPeakUnits() > 0) {
                 if (m_SettlerType != GameCore::UnitTypes::NO_UNIT) {
                     const auto hasLivingSettler = std::any_of(units.begin(), units.end(),
                         // Linux XP2 RVA 0x2400680
                         [this](const GameCore::Unit::Instance & unit) {
                             return !unit.IsDead() && !unit.IsDelayedDeath() && unit.GetType() == m_SettlerType;
                         });
-                    if (!hasLivingSettler) state = GameEffects::RequirementState::AlwaysMet;
+                    if (!hasLivingSettler) return GameEffects::RequirementState::AlwaysMet;
                 } else {
                     const auto hasLivingUnit = std::any_of(units.begin(), units.end(),
                         // Linux XP2 RVA 0x24006c0
                         [](const GameCore::Unit::Instance & unit) {
                             return !unit.IsDead() && !unit.IsDelayedDeath();
                         });
-                    if (!hasLivingUnit) state = GameEffects::RequirementState::AlwaysMet;
+                    if (!hasLivingUnit) return GameEffects::RequirementState::AlwaysMet;
                 }
             }
         }
     }
 
-    return state;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237d770

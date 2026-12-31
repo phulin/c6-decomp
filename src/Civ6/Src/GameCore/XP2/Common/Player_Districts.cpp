@@ -1000,32 +1000,16 @@ void Districts::AwardDistrictCreateYield(GameCore::DistrictTypes eDistrict,
                     if (Context::Globals::ObserverCanSeePlayer(GetPlayer().GetID())) {
                         Localization::String text;
                         if (it->m_eYield == GameCore::YIELD_GOLD) {
-                            {
-                                const Localization::String label =
-                                    Localization::Lookup("LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION");
-                                text = label;
-                            }
+                            text = Localization::Lookup("LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION");
                             text << iAmount;
                         } else if (it->m_eYield == GameCore::YIELD_FAITH) {
-                            {
-                                const Localization::String label =
-                                    Localization::Lookup("LOC_GOOYDHUT_LARGE_FAITH_DESCRIPTION");
-                                text = label;
-                            }
+                            text = Localization::Lookup("LOC_GOOYDHUT_LARGE_FAITH_DESCRIPTION");
                             text << iAmount;
                         } else if (it->m_eYield == GameCore::YIELD_SCIENCE) {
-                            {
-                                const Localization::String label =
-                                    Localization::Lookup("LOC_GOODYHUT_LARGE_SCIENCE_DESCRIPTION");
-                                text = label;
-                            }
+                            text = Localization::Lookup("LOC_GOODYHUT_LARGE_SCIENCE_DESCRIPTION");
                             text << iAmount;
                         } else if (it->m_eYield == GameCore::YIELD_CULTURE) {
-                            {
-                                const Localization::String label =
-                                    Localization::Lookup("LOC_GOODYHUT_LARGE_CULTURE_DESCRIPTION");
-                                text = label;
-                            }
+                            text = Localization::Lookup("LOC_GOODYHUT_LARGE_CULTURE_DESCRIPTION");
                             text << iAmount;
                         }
                         const auto kOwningCityID = pkPlot->GetCityAttributes().GetOwningCity();

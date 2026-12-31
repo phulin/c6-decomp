@@ -417,7 +417,7 @@ GameAttribute Treasury::CalculateGoldYield(bool bIncludeSteps) const {
     }
 
     const GameCore::Player::Cities& kPlayerCities = GetPlayer().GetCities();
-    if (kPlayerCities.GetCount()) {
+    if (kPlayerCities.GetCount() > 0) {
         TrackedValue fromCities(false, FixedPoint(0));
         decltype(kPlayerCities.Begin()) cityIt;
         cityIt = kPlayerCities.Begin();
@@ -429,7 +429,7 @@ GameAttribute Treasury::CalculateGoldYield(bool bIncludeSteps) const {
     }
 
     const int iValuePerTourism = Context::Globals::GetParameters()->NATIONAL_PARK_GOLD_YIELD_PER_TOURISM();
-    if (iValuePerTourism > 0 && kPlayerCities.GetCount()) {
+    if (iValuePerTourism > 0 && kPlayerCities.GetCount() > 0) {
         int iParkValue = 0;
         decltype(kPlayerCities.Begin()) cityIt;
         cityIt = kPlayerCities.Begin();

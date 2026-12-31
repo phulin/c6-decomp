@@ -204,7 +204,8 @@ bool HeroBaseHandler::CanStart(const GameCore::Unit::Instance* pkUnit,
         }
     }
 
-    return allowed || bIsExclusionTest;
+    if (bIsExclusionTest) return true;
+    return allowed;
 }
 
 // Linux XP2 RVA 0x2d844e0

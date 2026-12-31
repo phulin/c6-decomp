@@ -87,7 +87,7 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
 namespace GameCore::Configuration::Player {
-extern Data::VariantKey Key_SlotStatus;
+extern const Data::VariantKey Key_SlotStatus;
 }
 
 namespace GameCore::Messages {
@@ -145,16 +145,15 @@ void PlayerSwap::Execute() const {
         firstPlayer.SetSlotStatus(secondStatus);
     }
 
-    const uint slotStatusKey = GameCore::Configuration::Player::Key_SlotStatus;
     GameCore::Reporting::ConfigurationEvent::Send(
         GameCore::Reporting::ConfigurationEvent::Type(0x6d134254u,
-                                                      slotStatusKey),
+                                                      GameCore::Configuration::Player::Key_SlotStatus),
         m_firstPlayer,
         GameCore::Context::Globals::EditContext()
             ->EditConfiguration().EditRootValues());
     GameCore::Reporting::ConfigurationEvent::Send(
         GameCore::Reporting::ConfigurationEvent::Type(0x6d134254u,
-                                                      slotStatusKey),
+                                                      GameCore::Configuration::Player::Key_SlotStatus),
         m_secondPlayer,
         GameCore::Context::Globals::EditContext()
             ->EditConfiguration().EditRootValues());

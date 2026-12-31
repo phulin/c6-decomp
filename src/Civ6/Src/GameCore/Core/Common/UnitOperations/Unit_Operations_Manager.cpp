@@ -490,14 +490,13 @@ bool Manager::CanStart(const GameCore::Unit::Instance* pkUnit,
         }
     }
 
-    if (!pkPlot) {
-        pkPlot = pkUnit->GetPlot();
-        if (!pkPlot) {
-            return false;
-        }
+    const auto* pkOperationPlot = pkPlot ? pkPlot : pkUnit->GetPlot();
+    if (!pkOperationPlot) {
+        return false;
     }
-    return GetHandler(kOperation.eOperation)->CanStart(
-        pkUnit, kOperation, pkPlot, bIsExclusionTest, pkResults);
+
+    const auto* pkHandler = GetHandler(kOperation.eOperation);
+    return pkHandler->CanStart(pkUnit, kOperation, pkOperationPlot, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2da2340

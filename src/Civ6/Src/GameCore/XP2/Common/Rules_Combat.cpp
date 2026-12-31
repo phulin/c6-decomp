@@ -925,8 +925,8 @@ FixedPoint Instance::GetTerritoryBonus(
     FixedPoint xReturnValue(0);
     const int iFriendlyTerritoryCombatMod =
         pkUnit->GetCombatModifiers().GetFriendlyTerritoryCombatMod();
-    if (eCombatType != CombatTypes::COMBAT_AIR &&
-        iFriendlyTerritoryCombatMod != 0 &&
+    if (iFriendlyTerritoryCombatMod != 0 &&
+        eCombatType != CombatTypes::COMBAT_AIR &&
         pkDefensePlot->GetOwner() == pkUnit->GetOwner()) {
         if (pkResults) {
             Localization::String szString = Localization::Lookup(

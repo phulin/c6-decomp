@@ -637,6 +637,7 @@ GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
     return eDiscoveredHero;
 }
 
+// Linux XP2 RVA 0x269d390
 GameCore::HeroClassTypes Heroes::NewContinentAttemptDiscoverHero(
     GameCore::ContinentTypes eContinent, bool bForce) {
     if (!CanDiscoverHeroes())
@@ -645,36 +646,37 @@ GameCore::HeroClassTypes Heroes::NewContinentAttemptDiscoverHero(
         return static_cast<GameCore::HeroClassTypes>(-1);
 
     GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
-    if (pkGame->GetCurrentGameTurn() < 2) return static_cast<GameCore::HeroClassTypes>(-1);
+    if (pkGame->GetCurrentGameTurn() <= 1) return static_cast<GameCore::HeroClassTypes>(-1);
 
-    bool bSuccess = bForce;
+    bool bSuccess = true;
     if (!bForce) {
         FixedPoint iChance(Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NEW_CONTINENT() < 0
             ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NEW_CONTINENT());
         iChance = Rules::Economic::Get().AdjustForGameSpeedInverted(iChance);
-        if (iChance >= FixedPoint(100)) {
-            bSuccess = true;
-        } else {
+        if (!(iChance >= FixedPoint(100))) {
             const int iRoll = pkGame->GetRandNum(
                 100, "Rolling for chance to discover a Hero via New Continent");
-            bSuccess = iChance.AsInt() >= iRoll;
+            if (iRoll > iChance.AsInt()) bSuccess = false;
         }
     }
 
-    if (!bSuccess) return static_cast<GameCore::HeroClassTypes>(-1);
-    const GameCore::HeroClassTypes eDiscoveredHero = GetNextHeroClassDiscovery();
-    if (eDiscoveredHero == static_cast<GameCore::HeroClassTypes>(-1))
-        return static_cast<GameCore::HeroClassTypes>(-1);
+    if (bSuccess) {
+        const GameCore::HeroClassTypes eDiscoveredHero = GetNextHeroClassDiscovery();
+        if (eDiscoveredHero != static_cast<GameCore::HeroClassTypes>(-1)) {
 
-    GameCore::Player::HeroDiscoverySourceData kSourceData;
-    kSourceData.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_NEW_CONTINENT;
-    kSourceData.iSourceID = static_cast<int>(eContinent);
-    SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
-    Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
-        String::Basic("Discovered by: New Continent"));
-    return eDiscoveredHero;
+            GameCore::Player::HeroDiscoverySourceData kSourceData;
+            kSourceData.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_NEW_CONTINENT;
+            kSourceData.iSourceID = static_cast<int>(eContinent);
+            SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
+            Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
+                String::Basic("Discovered by: New Continent"));
+        }
+        return eDiscoveredHero;
+    }
+    return static_cast<GameCore::HeroClassTypes>(-1);
 }
 
+// Linux XP2 RVA 0x269d590
 GameCore::HeroClassTypes Heroes::NaturalWonderAttemptDiscoverHero(
     GameCore::FeatureTypes eNaturalWonderFeature, bool bForce) {
     if (!CanDiscoverHeroes()) return static_cast<GameCore::HeroClassTypes>(-1);
@@ -682,31 +684,29 @@ GameCore::HeroClassTypes Heroes::NaturalWonderAttemptDiscoverHero(
         return static_cast<GameCore::HeroClassTypes>(-1);
 
     GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
-    bool bSuccess = bForce;
+    bool bSuccess = true;
     if (!bForce) {
         FixedPoint iChance(Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NATURAL_WONDER() < 0
             ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NATURAL_WONDER());
         iChance = Rules::Economic::Get().AdjustForGameSpeedInverted(iChance);
-        if (iChance >= FixedPoint(100)) {
-            bSuccess = true;
-        } else {
+        if (!(iChance >= FixedPoint(100))) {
             const int iRoll = pkGame->GetRandNum(
                 100, "Rolling for chance to discover a Hero via Natural Wonder");
-            bSuccess = iChance.AsInt() >= iRoll;
+            if (iRoll > iChance.AsInt()) bSuccess = false;
         }
     }
 
     if (!bSuccess) return static_cast<GameCore::HeroClassTypes>(-1);
     const GameCore::HeroClassTypes eDiscoveredHero = GetNextHeroClassDiscovery();
-    if (eDiscoveredHero == static_cast<GameCore::HeroClassTypes>(-1))
-        return static_cast<GameCore::HeroClassTypes>(-1);
+    if (eDiscoveredHero != static_cast<GameCore::HeroClassTypes>(-1)) {
 
-    GameCore::Player::HeroDiscoverySourceData kSourceData;
-    kSourceData.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_NATURAL_WONDER;
-    kSourceData.iSourceID = static_cast<int>(eNaturalWonderFeature);
-    SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
-    Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
-        String::Basic("Discovered by: Natural Wonder"));
+        GameCore::Player::HeroDiscoverySourceData kSourceData;
+        kSourceData.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_NATURAL_WONDER;
+        kSourceData.iSourceID = static_cast<int>(eNaturalWonderFeature);
+        SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
+        Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
+            String::Basic("Discovered by: Natural Wonder"));
+    }
     return eDiscoveredHero;
 }
 

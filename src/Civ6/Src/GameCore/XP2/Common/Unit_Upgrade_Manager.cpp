@@ -282,47 +282,50 @@ int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
 
 // Linux XP2 RVA 0x2c49380
 Instance* Manager::GoodyHutUpgradeUnit(Instance* pkUnit) {
-    if (!GameCore::Rules::Units::Get().CanUpgradeUnitWithGoodyHut(pkUnit)) return pkUnit;
+    if (GameCore::Rules::Units::Get().CanUpgradeUnitWithGoodyHut(pkUnit)) {
 
-    GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const UnitTypes eUpgradeType = GameCore::Rules::Units::Get().GetUpgradeUnitTypeForGoodyHut(pkUnit);
-    const int iDamage = pkUnit->GetDamage();
-    const int iExperience = pkUnit->GetExperience().GetExperiencePoints();
-    const int iLevel = pkUnit->GetExperience().GetLevel();
-    const bool bCanPromote = pkUnit->GetExperience().CanPromote();
-    const int iBuildCharges = pkUnit->GetBuildCharges();
+        GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+        const UnitTypes eUpgradeType = GameCore::Rules::Units::Get().GetUpgradeUnitTypeForGoodyHut(pkUnit);
+        const int iDamage = pkUnit->GetDamage();
+        const int iExperience = pkUnit->GetExperience().GetExperiencePoints();
+        const int iLevel = pkUnit->GetExperience().GetLevel();
+        const bool bCanPromote = pkUnit->GetExperience().CanPromote();
+        const int iBuildCharges = pkUnit->GetBuildCharges();
 
-    GameCore::Map::Plot::Instance* pkPlot = GameCore::Map::Edit().EditPlot(pkUnit->GetLocation());
-    if (pkPlot) {
-        GameCore::Map::Edit().GetImprovementBuilder().SetImprovementType(
-            pkPlot,
-            static_cast<GameCore::ImprovementTypes>(-1), static_cast<GameCore::PlayerTypes>(-1),
-            static_cast<GameCore::DirectionTypes>(-1), false);
+        GameCore::Map::Plot::Instance* pkPlot = GameCore::Map::Edit().EditPlot(pkUnit->GetLocation());
+        if (pkPlot) {
+            auto& kImprovementBuilder = GameCore::Map::Edit().GetImprovementBuilder();
+            kImprovementBuilder.SetImprovementType(
+                pkPlot,
+                static_cast<GameCore::ImprovementTypes>(-1), static_cast<GameCore::PlayerTypes>(-1),
+                static_cast<GameCore::DirectionTypes>(-1), false);
+        }
+
+        Instance* pkUpgradedUnit = GameCore::Unit::Manager::Edit().InitUnit(&kPlayer, eUpgradeType, pkUnit->GetLocation());
+        if (pkUpgradedUnit) {
+
+            GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
+            pkUpgradedUnit->SetEmbarked(pkUnit->IsEmbarked());
+            if (iDamage > 0) pkUpgradedUnit->SetDamage(iDamage);
+            if (iLevel > 0) pkUpgradedUnit->EditExperience().SetLevel(iLevel);
+            if (iExperience > 0) pkUpgradedUnit->EditExperience().ChangeExperience(iExperience);
+            if (iBuildCharges > 0) pkUpgradedUnit->ChangeBuildCharges(iBuildCharges);
+            pkUpgradedUnit->EditExperience().ResetCanPromote(bCanPromote);
+
+            const int iPromotionCount = static_cast<int>(GameCore::Definitions::GetUnitPromotionDefinitions().GetCount());
+            std::vector<GameCore::UnitPromotionTypes> promotions;
+            for (int i = 0; i < iPromotionCount; ++i) {
+                if (pkUnit->GetExperience().HasPromotion(static_cast<GameCore::UnitPromotionTypes>(i)))
+                    promotions.push_back(static_cast<GameCore::UnitPromotionTypes>(i));
+            }
+            for (GameCore::UnitPromotionTypes ePromotion : promotions)
+                pkUpgradedUnit->EditExperience().SetPromotion(ePromotion);
+
+            pkUpgradedUnit->SetProcessedTurn(true);
+            return pkUpgradedUnit;
+        }
     }
-
-    GameCore::Unit::Manager& kUnitManager = GameCore::Unit::Manager::Edit();
-    Instance* pkUpgradedUnit = kUnitManager.InitUnit(&kPlayer, eUpgradeType, pkUnit->GetLocation());
-    if (!pkUpgradedUnit) return pkUnit;
-
-    GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
-    pkUpgradedUnit->SetEmbarked(pkUnit->IsEmbarked());
-    if (iDamage > 0) pkUpgradedUnit->SetDamage(iDamage);
-    if (iLevel > 0) pkUpgradedUnit->EditExperience().SetLevel(iLevel);
-    if (iExperience > 0) pkUpgradedUnit->EditExperience().ChangeExperience(iExperience);
-    if (iBuildCharges > 0) pkUpgradedUnit->ChangeBuildCharges(iBuildCharges);
-    pkUpgradedUnit->EditExperience().ResetCanPromote(bCanPromote);
-
-    const int iPromotionCount = static_cast<int>(GameCore::Definitions::GetUnitPromotionDefinitions().GetCount());
-    std::vector<GameCore::UnitPromotionTypes> promotions;
-    for (int i = 0; i < iPromotionCount; ++i) {
-        if (pkUnit->GetExperience().HasPromotion(static_cast<GameCore::UnitPromotionTypes>(i)))
-            promotions.push_back(static_cast<GameCore::UnitPromotionTypes>(i));
-    }
-    for (GameCore::UnitPromotionTypes ePromotion : promotions)
-        pkUpgradedUnit->EditExperience().SetPromotion(ePromotion);
-
-    pkUpgradedUnit->SetProcessedTurn(true);
-    return pkUpgradedUnit;
+    return pkUnit;
 }
 
 // Linux XP2 RVA 0x2c49340

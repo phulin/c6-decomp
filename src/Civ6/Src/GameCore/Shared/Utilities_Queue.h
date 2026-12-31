@@ -189,10 +189,15 @@ bool Queue<T, N>::Contains(const T& cmp) const { return Find(cmp) != m_kNodes.en
 // Linux XP2 template Queue.operator!=
 template<class T, int N>
 bool Queue<T, N>::operator!=(const Queue<T, 4>& rhs) const {
-    if (N == 4) if (static_cast<const void*>(&rhs) == this) return false;
-    if (GetSize() != rhs.GetSize()) return true;
-    for (uint i = 0; i < GetSize(); ++i)
-        if (*GetAt(i) != *rhs.GetAt(i)) return true;
+    if (N != 4 || static_cast<const void*>(&rhs) != this) {
+        uint n = GetSize();
+        if (n != rhs.GetSize()) return true;
+        for (uint i = 0; i < n; ++i) {
+            const T* lhsNode = GetAt(i);
+            const T* rhsNode = rhs.GetAt(i);
+            if (*lhsNode != *rhsNode) return true;
+        }
+    }
     return false;
 }
 
@@ -203,9 +208,10 @@ void Queue<T, N>::Clear() { m_kNodes.clear(); }
 // Linux XP2 template Queue.PopFront
 template<class T, int N>
 void Queue<T, N>::PopFront() {
-    const auto n = m_kNodes.size();
+    auto n = m_kNodes.size();
     if (n > 1) {
-        for (uint i = 0; i < n - 1; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
+        --n;
+        for (uint i = 0; i < n; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
         m_kNodes.pop_back();
     } else {
         m_kNodes.clear();
@@ -226,14 +232,15 @@ void Queue<T, N>::PushBack(const T& node) { m_kNodes.push_back(node); }
 // Linux XP2 template Queue.PushFront
 template<class T, int N>
 void Queue<T, N>::PushFront(const T& node) {
-    const auto n = m_kNodes.size();
-    if (!n) {
+    uint n = m_kNodes.size();
+    if (n > 0) {
+        m_kNodes.push_back();
+        uint i = n;
+        while (i--) m_kNodes[i + 1] = std::move(m_kNodes[i]);
+        m_kNodes[0] = node;
+    } else {
         m_kNodes.push_back(node);
-        return;
     }
-    m_kNodes.push_back();
-    for (uint i = n; i; --i) m_kNodes[i] = std::move(m_kNodes[i - 1]);
-    m_kNodes[0] = node;
 }
 
 // Linux XP2 template Queue.PushBackRange
@@ -268,28 +275,33 @@ void Queue<T, N>::PushFront(const Queue<T, 4>& other) {
 // Linux XP2 template Queue.InsertAt
 template<class T, int N>
 void Queue<T, N>::InsertAt(uint index, const T& node) {
-    const auto n = m_kNodes.size();
-    if (!n || index >= n) {
+    uint n = m_kNodes.size();
+    if (n > 0 && index < n) {
+        m_kNodes.push_back();
+        uint src = n - 1;
+        uint i = n - index;
+        while (i--) {
+            m_kNodes[src + 1] = std::move(m_kNodes[src]);
+            --src;
+        }
+        m_kNodes[index] = node;
+    } else {
         m_kNodes.push_back(node);
-        return;
     }
-    m_kNodes.push_back();
-    const uint count = n - index;
-    for (uint i = count; i; --i)
-        m_kNodes[index + i] = std::move(m_kNodes[index + i - 1]);
-    m_kNodes[index] = node;
 }
 
 // Linux XP2 template Queue.RemoveAt
 template<class T, int N>
 void Queue<T, N>::RemoveAt(uint index) {
-    const auto n = m_kNodes.size();
+    uint n = m_kNodes.size();
     if (!n) return;
     // Even an out-of-bounds index falls through to the final pop.
     if (index < n && n > 1) {
-        const uint count = n - index - 1;
-        for (uint i = count; i; --i)
-            m_kNodes[n - 1 - i] = std::move(m_kNodes[n - 1 - i + 1]);
+        uint i = n - index - 1;
+            while (i--) {
+                m_kNodes[index] = std::move(m_kNodes[index + 1]);
+                ++index;
+            }
     }
     m_kNodes.pop_back();
 }
@@ -297,12 +309,16 @@ void Queue<T, N>::RemoveAt(uint index) {
 // Linux XP2 RVA 0x2da3170
 template<class T, int N>
 void Queue<T, N>::Remove(const T* node) {
-    const auto count = m_kNodes.size();
-    for (uint i = 0; i < count; ++i) {
-        if (&m_kNodes[i] != node) continue;
-        for (; i < count - 1; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
-        m_kNodes.pop_back();
-        break;
+    uint n = m_kNodes.size();
+    if (n > 0) {
+        for (uint i = 0; i < n; ++i) {
+            if (node == &m_kNodes[i]) {
+                --n;
+                for (; i < n; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
+                m_kNodes.pop_back();
+                break;
+            }
+        }
     }
 }
 

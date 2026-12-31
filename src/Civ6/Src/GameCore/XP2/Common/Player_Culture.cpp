@@ -1092,7 +1092,7 @@ GameAttribute Culture::CalculateCultureYield(bool bIncludeSteps) const {
     }
 
     const GameCore::Player::Cities& kPlayerCities = GetPlayer().GetCities();
-    if (kPlayerCities.GetCount() != 0) {
+    if (kPlayerCities.GetCount() > 0) {
         TrackedValue fromCities(bIncludeSteps, GameCore::FixedPoint(0));
         decltype(kPlayerCities.Begin()) cityIt;
         cityIt = kPlayerCities.Begin();

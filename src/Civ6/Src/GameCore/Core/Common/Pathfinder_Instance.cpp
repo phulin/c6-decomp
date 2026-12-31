@@ -153,20 +153,20 @@ void GameCore::Pathfinder::Instance::Initialize(
     m_pData = params.pData;
     m_iColumns = params.iColumns;
     m_iRows = params.iRows;
-    m_iXstart = m_iYstart = m_iXdest = m_iYdest = -1;
+    m_iYdest = m_iXdest = m_iYstart = m_iXstart = -1;
     m_iInfo = 0;
     m_bWrapX = params.bWrapX;
     m_bWrapY = params.bWrapY;
     m_bForceReset = false;
     m_bAbort = false;
-    m_pOpen = m_pOpenTail = m_pClosed = m_pBest = nullptr;
+    m_pBest = m_pClosed = m_pOpenTail = m_pOpen = nullptr;
     m_kStack.reserve(16);
     const char * file = C6_GAME_FILE(R"(Core\Common\Pathfinder_Instance.cpp)", "Core/Common/Pathfinder_Instance.cpp");
     const std::size_t pointerBytes = static_cast<std::size_t>(m_iColumns) * sizeof(WorkingNode *);
     const std::size_t rowBytes = static_cast<std::size_t>(m_iRows) * sizeof(WorkingNode);
-    m_ppaaNodes = static_cast<WorkingNode **>(Platform::MallocAligned(pointerBytes, 64, file, 0xc5, 0x33, 0));
+    m_ppaaNodes = static_cast<WorkingNode **>(Platform::MallocAligned(pointerBytes, 64, file, C6_SOURCE_LINE(0xc3, 0xc5), 0x33, 0));
     for (int x = 0; x < m_iColumns; ++x) {
-        m_ppaaNodes[x] = static_cast<WorkingNode *>(Platform::MallocAligned(rowBytes, 64, file, 0xc8, 0x33, 0));
+        m_ppaaNodes[x] = static_cast<WorkingNode *>(Platform::MallocAligned(rowBytes, 64, file, C6_SOURCE_LINE(0xc6, 0xc8), 0x33, 0));
         for (int y = 0; y < m_iRows; ++y) {
             new (m_ppaaNodes[x] + y) WorkingNode();
             m_ppaaNodes[x][y].m_iX = static_cast<short>(x);
@@ -175,14 +175,14 @@ void GameCore::Pathfinder::Instance::Initialize(
     }
     const int iRows = m_iRows;
     if (iRows) {
-      const int iColumns = m_iColumns;
-      if (iColumns) {
-        if (auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x2a318542)) {
-            log->Message("Pathfinder Allocation, rows %d, columns %d, column buffer %d, row buffer %d, total %d",
-                         m_iRows, m_iColumns, static_cast<int>(pointerBytes), static_cast<int>(rowBytes),
-                         static_cast<int>(static_cast<std::size_t>(m_iColumns) * rowBytes));
+        const int iColumns = m_iColumns;
+        if (iColumns) {
+            if (auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x2a318542)) {
+                log->Message("Pathfinder Allocation, rows %d, columns %d, column buffer %d, row buffer %d, total %d",
+                             m_iRows, m_iColumns, static_cast<int>(pointerBytes), static_cast<int>(rowBytes),
+                             static_cast<int>(static_cast<std::size_t>(m_iColumns) * rowBytes));
+            }
         }
-      }
     }
 }
 

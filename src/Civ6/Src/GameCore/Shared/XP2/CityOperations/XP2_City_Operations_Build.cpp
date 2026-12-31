@@ -139,51 +139,45 @@ bool Build::CanStart(const GameCore::City::Instance * pkCity,
     const GameCore::City::Operations::Operation & kRequest, bool bIsExclusionTest,
     GameCore::City::Operations::ResultsType * pkResults) const {
     const auto * parameters = GameCore::City::Operations::Build::GetParameters(kRequest);
-    if (!parameters) return false;
-
-    const auto & queue = pkCity->GetBuildQueue();
-    bool canStart = false;
-    switch (kRequest.eDirective) {
-    case 0:
-        canStart = queue.CanTrain(parameters->GetUnitType(), bIsExclusionTest, pkResults,
-            parameters->GetMilitaryFormationType(), false, false);
-        if (canStart && !bIsExclusionTest &&
-            parameters->GetUnitType() != static_cast<GameCore::UnitTypes>(-1)) {
-            if (const auto * unit = GameCore::Definitions::GetUnitDefinitions().At(
-                    static_cast<uint>(parameters->GetUnitType()))) {
-                if (GameCore::Definition::Utility::NameToFormationClassType(
-                        unit->GetFormationClassHash()) != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN &&
-                    GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetUnits().GetBannedProductionYield() ==
-                        GameCore::YIELD_PRODUCTION) {
-                    if (pkResults) {
-                        Localization::String text("LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_PRODUCTION");
-                        GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (parameters) {
+        const auto & queue = pkCity->GetBuildQueue();
+        if (kRequest.eDirective == 1) {
+            return queue.CanConstruct(parameters->GetBuildingType(), bIsExclusionTest,
+                parameters->GetLocation(), pkResults, false, false, false, false, false);
+        } else if (kRequest.eDirective == 0) {
+            bool canStart = queue.CanTrain(parameters->GetUnitType(), bIsExclusionTest, pkResults,
+                parameters->GetMilitaryFormationType(), false, false);
+            if (canStart && !bIsExclusionTest &&
+                parameters->GetUnitType() != static_cast<GameCore::UnitTypes>(-1)) {
+                if (const auto * unit = GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<uint>(parameters->GetUnitType()))) {
+                    if (GameCore::Definition::Utility::NameToFormationClassType(
+                            unit->GetFormationClassHash()) != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN &&
+                        GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetUnits().GetBannedProductionYield() ==
+                            GameCore::YIELD_PRODUCTION) {
+                        if (pkResults) {
+                            Localization::String text("LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_PRODUCTION");
+                            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+                        }
+                        canStart = false;
                     }
-                    canStart = false;
                 }
             }
+            return canStart;
+        } else if (kRequest.eDirective == 2) {
+            return queue.CanZone(parameters->GetDistrictType(), bIsExclusionTest,
+                parameters->GetLocation(), pkResults);
+        } else if (kRequest.eDirective == 3) {
+            return queue.CanAdvance(parameters->GetProjectType(), bIsExclusionTest, pkResults, false);
+        } else if (kRequest.eDirective == 7) {
+            return true;
+        } else if (kRequest.eDirective == 8) {
+            return true;
+        } else if (kRequest.eDirective == 9) {
+            return true;
         }
-        break;
-    case 1:
-        canStart = queue.CanConstruct(parameters->GetBuildingType(), bIsExclusionTest,
-            parameters->GetLocation(), pkResults, false, false, false, false, false);
-        break;
-    case 2:
-        canStart = queue.CanZone(parameters->GetDistrictType(), bIsExclusionTest,
-            parameters->GetLocation(), pkResults);
-        break;
-    case 3:
-        canStart = queue.CanAdvance(parameters->GetProjectType(), bIsExclusionTest, pkResults, false);
-        break;
-    case 7:
-    case 8:
-    case 9:
-        canStart = true;
-        break;
-    default:
-        return false;
     }
-    return canStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2824330

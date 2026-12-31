@@ -128,16 +128,16 @@ void Cities::Enact(uint dealId) {
     for (GameCore::PlayerTypes playerID : Player::Manager::GetInstance().GetAliveMajorIDs())
         tempWarmonger[static_cast<int>(playerID)] = pkCity->GetLastWarmongerPenalty(playerID);
 
-    if (pkCity->GetOwner() == pkCity->GetOriginalOwner() &&
-        pkCity->GetOwner() == pkCity->GetOwnerBeforeOccupation()) {
-        pkCity = City::Manager::Transfer(pkCity, m_eToPlayer,
-                                         static_cast<GameCore::CityTransferTypes>(0x9368ee51));
-    } else {
-        pkCity = City::Manager::Transfer(pkCity, m_eToPlayer,
-                                         static_cast<GameCore::CityTransferTypes>(0x9368ee51));
+    bool bSetJustConquered = false;
+    if (pkCity->GetOwner() != pkCity->GetOriginalOwner() ||
+        pkCity->GetOwner() != pkCity->GetOwnerBeforeOccupation())
+        bSetJustConquered = true;
+
+    pkCity = City::Manager::Transfer(pkCity, m_eToPlayer,
+        static_cast<GameCore::CityTransferTypes>(0x9368ee51));
+    if (bSetJustConquered) {
         pkCity->SetJustConqueredFrom(m_eFromPlayer);
-        Reporting::Notification::Send(m_eToPlayer, 0xdac0133b,
-                                      pkCity->GetLocation());
+        Reporting::Notification::Send(m_eToPlayer, 0xdac0133b, pkCity->GetLocation());
     }
 
     for (GameCore::PlayerTypes playerID : Player::Manager::GetInstance().GetAliveMajorIDs())

@@ -288,16 +288,20 @@ inline void TrackedValue::AddStep(TrackedValue&& value, const char* key) {
     AddStep(std::move(value), 0, 0, key);
 }
 inline void TrackedValue::AddStep(TrackedValue&& value, TrackedValueId id, TrackedValuePriority priority, const char* key) {
-    if (m_IncludeSteps && value.Value() != FixedPointT<8>{0})
-        AddStep(std::move(value), id, priority, Localization::Lookup(key));
-    else
+    if (m_IncludeSteps && value.Value() != FixedPointT<8>{0}) {
+        Localization::String description = Localization::Lookup(key);
+        AddStep(std::move(value), id, priority, std::move(description));
+    } else
         m_Value += value.Value();
 }
 inline void TrackedValue::AddStep(const char* key) {
     AddStep(0, 0, key);
 }
 inline void TrackedValue::AddStep(TrackedValueId id, TrackedValuePriority priority, const char* key) {
-    if (m_IncludeSteps) AddStep(id, priority, Localization::Lookup(key));
+    if (m_IncludeSteps) {
+        Localization::String description = Localization::Lookup(key);
+        AddStep(id, priority, std::move(description));
+    }
 }
 inline void TrackedValue::AddStep(TrackedValue&& value, unsigned int id, int priority, Localization::String&& label) {
     m_Value += value.Value();

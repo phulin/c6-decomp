@@ -167,8 +167,8 @@ inline void WorkingNodeCacheData::SetNumFriendlyUnitsOfType(unsigned int uiCount
 
 namespace GameCore::Pathfinder {
 inline WorkingNode::WorkingNode() {
-    m_pParent = m_pNext = m_pPrev = nullptr;
-    m_iX = m_iY = -1;
+    m_pPrev = m_pNext = m_pParent = nullptr;
+    m_iY = m_iX = -1;
     m_xTotalCost = 0;
     m_xKnownCost = 0;
     m_xExitCost = 0;

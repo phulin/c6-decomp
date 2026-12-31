@@ -385,49 +385,57 @@ void Citizens::ForceWorkerToPlot(const GameCore::Map::Plot::Instance* pPlot) {
 
 // Linux XP2 RVA 0x286f660
 uint Citizens::GetPlotWorkerCapacity(const GameCore::Map::Plot::Instance* pPlot) const {
-    int capacity = 0;
-    if (!pPlot) return capacity;
-    if (pPlot->GetLocation() == GetCity().GetLocation()) return capacity;
-    if (GameCore::Map::GetInstance().GetCityPlots().GetWorkingCity(pPlot->GetLocation()) != m_pCity.get()) return capacity;
-    if (pPlot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING) return capacity;
+    if (!pPlot || pPlot->GetLocation() == GetCity().GetLocation() ||
+        GameCore::Map::GetInstance().GetCityPlots().GetWorkingCity(pPlot->GetLocation()) != m_pCity.get() ||
+        pPlot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING) return 0;
     if (pPlot->IsImpassable()) {
-        if (pPlot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return capacity;
-        const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pPlot->GetOwner());
-        if (!kPlayer.GetTerrainWorkImpassable(pPlot->GetTerrainType())) return capacity;
+        if (pPlot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+            const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pPlot->GetOwner());
+            if (!kPlayer.GetTerrainWorkImpassable(pPlot->GetTerrainType())) return 0;
+        } else {
+            return 0;
+        }
     }
+
+    const GameCore::PlayerTypes ePlayer = GetCity().GetOwner();
     if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pPlot->GetIndex())
-        && !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(pPlot->GetOwner(), pPlot->GetIndex())) return capacity;
+        && !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(pPlot->GetOwner(), pPlot->GetIndex())) return 0;
+
     bool bHasYield = false;
     for (int i = 0; i < GameCore::NUM_YIELD_TYPES && !bHasYield; ++i) {
-        if (pPlot->GetYield(static_cast<GameCore::YieldTypes>(i), GetCity().GetOwner(), false) > 0) bHasYield = true;
+        if (pPlot->GetYield(static_cast<GameCore::YieldTypes>(i), ePlayer, false) > 0) bHasYield = true;
     }
-    if (!bHasYield) return capacity;
-    const auto& improvementRef = GameCore::Definitions::GetImprovementDefinitions().Find(
-        static_cast<unsigned int>(pPlot->GetImprovementType()));
-    if (improvementRef && !improvementRef->IsWorkable()) return capacity;
-    if (pPlot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT) {
-        if (!pPlot->GetCityAttributes().IsDistrictComplete()) return capacity;
-        const GameCore::District::Instance* pkDistrict = m_pCity->GetDistricts().GetDistrictAt(pPlot->GetLocation());
-        if (pkDistrict && pkDistrict->IsPillaged()) return capacity;
-        const auto& districtRef = GameCore::Definitions::GetDistrictDefinitions().At(
-            static_cast<unsigned int>(pPlot->GetCityAttributes().GetDistrictType()));
-        if (districtRef && districtRef->GetCitizenSlots().IsValid()) {
-            capacity = districtRef->GetCitizenSlots().Get();
-        }
-        ::Types::Vector<GameCore::BuildingTypes,
-            ::Types::LinearAlloc::DefaultInline<GameCore::BuildingTypes, 3, 1, 0>> districtBuildings;
-        GetCity().GetBuildings().GetBuildingsAtLocation(pPlot->GetIndex(), districtBuildings);
-        for (const GameCore::BuildingTypes buildingType : districtBuildings) {
-            if (GetCity().GetBuildings().IsPillaged(buildingType)) continue;
-            const auto& buildingRef = GameCore::Definitions::GetBuildingDefinitions().At(
-                static_cast<unsigned int>(buildingType));
-            if (buildingRef && buildingRef->GetCitizenSlots().IsValid()) {
-                capacity += buildingRef->GetCitizenSlots().Get();
+    if (bHasYield) {
+        const auto& improvementRef = GameCore::Definitions::GetImprovementDefinitions().Find(
+            static_cast<unsigned int>(pPlot->GetImprovementType()));
+        if (!improvementRef || improvementRef->IsWorkable()) {
+            if (pPlot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT) {
+                int capacity = 0;
+                if (!pPlot->GetCityAttributes().IsDistrictComplete()) return 0;
+                const GameCore::District::Instance* pkDistrict = m_pCity->GetDistricts().GetDistrictAt(pPlot->GetLocation());
+                if (pkDistrict && pkDistrict->IsPillaged()) return 0;
+                const auto& districtRef = GameCore::Definitions::GetDistrictDefinitions().At(
+                    static_cast<unsigned int>(pPlot->GetCityAttributes().GetDistrictType()));
+                if (districtRef && districtRef->GetCitizenSlots().IsValid()) {
+                    capacity = districtRef->GetCitizenSlots().Get();
+                }
+                ::Types::Vector<GameCore::BuildingTypes,
+                    ::Types::LinearAlloc::DefaultInline<GameCore::BuildingTypes, 3, 1, 0>> districtBuildings;
+                GetCity().GetBuildings().GetBuildingsAtLocation(pPlot->GetIndex(), districtBuildings);
+                for (const GameCore::BuildingTypes buildingType : districtBuildings) {
+                    if (GetCity().GetBuildings().IsPillaged(buildingType)) continue;
+                    const auto& buildingRef = GameCore::Definitions::GetBuildingDefinitions().At(
+                        static_cast<unsigned int>(buildingType));
+                    if (buildingRef && buildingRef->GetCitizenSlots().IsValid()) {
+                        capacity += buildingRef->GetCitizenSlots().Get();
+                    }
+                }
+                return static_cast<uint>(capacity);
             }
+            return GameCore::Context::Globals::GetParameters()->CITY_NORMAL_PLOT_WORKER_CAPACITY();
         }
-        return static_cast<uint>(capacity);
     }
-    return GameCore::Context::Globals::GetParameters()->CITY_NORMAL_PLOT_WORKER_CAPACITY();
+    return 0;
 }
 
 // Linux XP2 RVA 0x286fa30

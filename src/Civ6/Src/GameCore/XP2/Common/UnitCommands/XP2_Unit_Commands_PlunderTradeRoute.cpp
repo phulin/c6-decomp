@@ -149,39 +149,38 @@ void PlunderTradeRoute::Start(GameCore::Unit::Instance* pkUnit,
     const auto* plot = pkUnit->GetPlot();
     const auto* map = GameCore::Context::Globals::GetMap();
     const auto* game = GameCore::Context::Globals::GetGame();
-    if (!plot || !map || !game) return;
+    if (plot && map && game) {
 
-    if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        GameCore::Reporting::Event::Send(
-            0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
-    }
-
-    const auto domain = plot->IsWater() ? GameCore::DomainTypes::DOMAIN_SEA
-                                        : GameCore::DomainTypes::DOMAIN_LAND;
-    auto& tradeManager = GameCore::Trade::Manager::Edit();
-    const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 1);
-    auto unitIt = units.begin();
-    const auto unitEnd = units.end();
-    for (; unitIt != unitEnd; ++unitIt) {
-        auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitIt->GetOwner());
-        auto* otherUnit = otherPlayer.GetUnits().Find(unitIt->GetID());
-        if (!otherUnit) continue;
-        if (otherUnit->GetOwner() == pkUnit->GetOwner()) continue;
-
-        if (otherPlayer.GetTrade().IsAnyonePlunder()) {
-            tradeManager.PlunderTrader(*pkUnit, *otherUnit, player.GetID());
-            otherPlayer.EditUnits().DelayedDestroy(otherUnit);
-            GameCore::Player::Congress::Edit(player.GetID()).ChangeDiplomaticFavor(
-                otherPlayer.GetTrade().GetAnyonePlunderFavor(),
-                GameCore::FavorChangeReason::PLUNDER);
-        } else if (player.IsAtWarWith(otherPlayer.GetID()) &&
-                   !otherUnit->GetTrade().IsImmuneToPlunder(domain)) {
-            tradeManager.PlunderTrader(*pkUnit, *otherUnit, player.GetID());
-            otherPlayer.EditUnits().DelayedDestroy(otherUnit);
+        if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+            GameCore::Reporting::Event::Send(
+                0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
         }
+
+        const auto domain = plot->IsWater() ? GameCore::DomainTypes::DOMAIN_SEA
+                                            : GameCore::DomainTypes::DOMAIN_LAND;
+        auto& tradeManager = GameCore::Trade::Manager::Edit();
+        const auto& kMapUnits = map->GetUnits();
+        for (const auto& kTraderID : kMapUnits.GetUnits(plot->GetX(), plot->GetY(), 1)) {
+            auto& otherPlayer = GameCore::Context::Globals::GetPlayer(kTraderID.GetOwner());
+            auto* otherUnit = otherPlayer.GetUnits().Find(kTraderID.GetID());
+            if (otherUnit && otherUnit->GetOwner() != pkUnit->GetOwner()) {
+
+                if (otherPlayer.GetTrade().IsAnyonePlunder()) {
+                    tradeManager.PlunderTrader(*pkUnit, *otherUnit, player.GetID());
+                    otherPlayer.EditUnits().DelayedDestroy(otherUnit);
+                    GameCore::Player::Congress::Edit(player.GetID()).ChangeDiplomaticFavor(
+                        otherPlayer.GetTrade().GetAnyonePlunderFavor(),
+                        GameCore::FavorChangeReason::PLUNDER);
+                } else if (player.IsAtWarWith(otherPlayer.GetID()) &&
+                           !otherUnit->GetTrade().IsImmuneToPlunder(domain)) {
+                    tradeManager.PlunderTrader(*pkUnit, *otherUnit, player.GetID());
+                    otherPlayer.EditUnits().DelayedDestroy(otherUnit);
+                }
+            }
+        }
+        pkUnit->FinishMoves();
+        BaseHandler::Start(pkUnit, kCommand);
     }
-    pkUnit->FinishMoves();
-    BaseHandler::Start(pkUnit, kCommand);
 }
 
 // Linux XP2 RVA 0x2d93a30

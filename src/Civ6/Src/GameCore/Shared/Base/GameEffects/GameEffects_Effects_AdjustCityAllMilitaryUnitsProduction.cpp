@@ -67,20 +67,17 @@ bool AdjustCityAllMilitaryUnitsProduction::Apply(GameEffects::CityReference city
                 GameCore::Utilities::MakeHash(szFormationClass)) == GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN)
             continue;
 
-        bool bIsValid = false;
-        if (!unitInfo->GetPrereqCivicReference()) {
-            bIsValid = true;
-        } else {
+        bool bIsValid = true;
+        if (unitInfo->GetPrereqCivicReference()) {
             int iCivicEra = unitInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
-            bIsValid = startChronologyIndex <= iCivicEra && endChronologyIndex >= iCivicEra;
+            if (startChronologyIndex > iCivicEra || endChronologyIndex < iCivicEra) bIsValid = false;
         }
+
         if (unitInfo->GetPrereqTechReference()) {
             int iTechEra = unitInfo->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
-            int techMatches = 0;
-            if (endChronologyIndex >= iTechEra) techMatches = bIsValid;
-            if (startChronologyIndex <= iTechEra) bIsValid = techMatches;
-            else bIsValid = false;
+            if (startChronologyIndex > iTechEra || endChronologyIndex < iTechEra) bIsValid = false;
         }
+
         if (unitInfo->GetPromotionClass()) {
             if (std::strcmp(m_PromotionClass.c_str(), "XXX_NO_PROMOTION_CLASS_GIVEN_XXX") != 0) {
                 const char * szPromotionClass = unitInfo->GetPromotionClass();
@@ -110,20 +107,17 @@ bool AdjustCityAllMilitaryUnitsProduction::Remove(GameEffects::CityReference cit
                 GameCore::Utilities::MakeHash(szFormationClass)) == GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN)
             continue;
 
-        bool bIsValid = false;
-        if (!unitInfo->GetPrereqCivicReference()) {
-            bIsValid = true;
-        } else {
+        bool bIsValid = true;
+        if (unitInfo->GetPrereqCivicReference()) {
             int iCivicEra = unitInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
-            bIsValid = startChronologyIndex <= iCivicEra && endChronologyIndex >= iCivicEra;
+            if (startChronologyIndex > iCivicEra || endChronologyIndex < iCivicEra) bIsValid = false;
         }
+
         if (unitInfo->GetPrereqTechReference()) {
             int iTechEra = unitInfo->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
-            int techMatches = 0;
-            if (endChronologyIndex >= iTechEra) techMatches = bIsValid;
-            if (startChronologyIndex <= iTechEra) bIsValid = techMatches;
-            else bIsValid = false;
+            if (startChronologyIndex > iTechEra || endChronologyIndex < iTechEra) bIsValid = false;
         }
+
         if (unitInfo->GetPromotionClass()) {
             if (std::strcmp(m_PromotionClass.c_str(), "XXX_NO_PROMOTION_CLASS_GIVEN_XXX") != 0) {
                 const char * szPromotionClass = unitInfo->GetPromotionClass();

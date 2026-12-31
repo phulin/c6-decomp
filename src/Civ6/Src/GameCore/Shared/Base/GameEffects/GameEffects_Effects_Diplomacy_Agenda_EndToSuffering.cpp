@@ -40,8 +40,7 @@ bool DiplomacyAgendaEndToSuffering::DiplomacySimpleEffect_Initialize(
 bool DiplomacyAgendaEndToSuffering::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     int diploAdjustment = 0;
     const int iNumCities = object->GetStats().GetNumCities();
-    const bool bIsMajor = object->IsMajor();
-    if (iNumCities > 0 && bIsMajor) {
+    if (object->IsMajor() && iNumCities > 0) {
         const uint holySiteHash = GameCore::Utilities::MakeHash("DISTRICT_HOLY_SITE");
         const GameCore::Definition::District * const pAchievementDistrictInfo =
             GameCore::Definitions::GetDistrictDefinitions().Find(holySiteHash);
@@ -53,17 +52,15 @@ bool DiplomacyAgendaEndToSuffering::Apply(const GameEffects::PlayerReference & o
             const int iAverageCitySize = GameCore::City::Manager::GetGameAverageCitySize();
             int iNumLargeCities = 0;
             GameCore::Player::Cities & kPlayerCities = object->EditCities();
-            for (auto it = kPlayerCities.Begin(); it != kPlayerCities.End(); ++it)
-                iNumLargeCities += it->GetPopulation() > iAverageCitySize;
+            for (auto it = kPlayerCities.Begin(); it != kPlayerCities.End(); ++it) {
+                if (it->GetPopulation() > iAverageCitySize) ++iNumLargeCities;
+            }
 
-            const float fHolySitePercentage = float(iNumHolySites) / iNumCities;
-            const bool bDisappointingHolySites =
-                fHolySitePercentage < m_fDisappointingHolySitePercentage;
-            const float fLargeCityPercentage = float(iNumLargeCities) / iNumCities;
-            const bool bAboveTargetHolySites = fHolySitePercentage > m_fTargetHolySitePercentage;
-            const bool bAboveTargetLargeCities = fLargeCityPercentage > m_fTargetLargeCityPercentage;
-            const bool bDisappointingLargeCities =
-                fLargeCityPercentage < m_fDisappointingLargeCityPercentage;
+            
+            const bool bAboveTargetHolySites = (static_cast<float>(iNumHolySites) / static_cast<float>(iNumCities)) > m_fTargetHolySitePercentage;
+            const bool bDisappointingHolySites = (static_cast<float>(iNumHolySites) / static_cast<float>(iNumCities)) < m_fDisappointingHolySitePercentage;
+            const bool bAboveTargetLargeCities = (static_cast<float>(iNumLargeCities) / static_cast<float>(iNumCities)) > m_fTargetLargeCityPercentage;
+            const bool bDisappointingLargeCities = (static_cast<float>(iNumLargeCities) / static_cast<float>(iNumCities)) < m_fDisappointingLargeCityPercentage;
 
             if (bDisappointingHolySites && bDisappointingLargeCities)
                 diploAdjustment = m_iMaxNegativeModifier;
@@ -72,8 +69,8 @@ bool DiplomacyAgendaEndToSuffering::Apply(const GameEffects::PlayerReference & o
             else if ((bDisappointingHolySites && !bAboveTargetLargeCities) ||
                      (bDisappointingLargeCities && !bAboveTargetHolySites))
                 diploAdjustment = m_iMaxNegativeModifier / 2;
-            else if ((bAboveTargetLargeCities && !bDisappointingHolySites) ||
-                     (bAboveTargetHolySites && !bDisappointingLargeCities))
+            else if ((!bDisappointingHolySites && bAboveTargetLargeCities) ||
+                     (!bDisappointingLargeCities && bAboveTargetHolySites))
                 diploAdjustment = m_iMaxPositiveModifier / 2;
         }
     }

@@ -298,8 +298,10 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
             GetLocation(), static_cast<int>(currentOwner));
     }
 
-    if (eOwner != static_cast<GameCore::PlayerTypes>(-1) && GameCore::Player::Manager::Get().IsValid(eOwner)) {
-        m_kVariants.m_eImprovementOwner = static_cast<GameCore::Map::Plot::PackedPlayerType>(eOwner);
+    if (!(eOwner != static_cast<GameCore::PlayerTypes>(-1) && GameCore::Player::Manager::Get().IsValid(eOwner)))
+        eOwner = static_cast<GameCore::PlayerTypes>(-1);
+    m_kVariants.m_eImprovementOwner = static_cast<GameCore::Map::Plot::PackedPlayerType>(eOwner);
+    if (eOwner != static_cast<GameCore::PlayerTypes>(-1)) {
         kPlayerVisibility.ChangeVisibilityCount(eOwner, GetIndex(), 1,
             static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
             GameCore::Player::ComponentID());
@@ -313,9 +315,6 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
         GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(eOwner);
         GameCore::Player::Improvements& kPlayerImprovements = kPlayer.EditImprovements();
         kPlayerImprovements.AddImprovement(GetIndex());
-    } else {
-        m_kVariants.m_eImprovementOwner = static_cast<GameCore::Map::Plot::PackedPlayerType>(-1);
-        eOwner = static_cast<GameCore::PlayerTypes>(-1);
     }
     GameCore::Reporting::Event::Send(0xa625c726u,
         GetLocation(), static_cast<int>(eOwner));

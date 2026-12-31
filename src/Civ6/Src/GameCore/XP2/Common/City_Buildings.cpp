@@ -683,17 +683,18 @@ void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
 
 // Linux XP2 RVA 0x2865780
 int Buildings::GetYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
-    int iDistrictCopyBonus = 0;
+    int iReturnValue = 0;
     const auto& kBuildings = Definitions::GetBuildingDefinitions();
     const auto* buildingInfo = kBuildings.At(static_cast<uint>(eBuilding));
     GameCore::YieldTypes eOldYield = YieldTypes::NO_YIELD;
     GameCore::YieldTypes eNewYield = YieldTypes::NO_YIELD;
+    int iDistrictCopyBonus = 0;
     for (const auto& pCopyInfo : buildingInfo->GetYieldDistrictCopyReference()) {
         if (!pCopyInfo) continue;
         eOldYield = static_cast<YieldTypes>(pCopyInfo->GetOldYieldTypeReference()->GetCollectionIndex());
         eNewYield = static_cast<YieldTypes>(pCopyInfo->GetNewYieldTypeReference()->GetCollectionIndex());
     }
-    if (eNewYield == eYield && eOldYield != YieldTypes::NO_YIELD) {
+    if (eOldYield != YieldTypes::NO_YIELD && eNewYield == eYield) {
         const auto* districtInfo = buildingInfo->GetPrereqDistrictReference();
         if (districtInfo) {
             const auto eDistrict = static_cast<DistrictTypes>(districtInfo->GetCollectionIndex());
@@ -712,9 +713,10 @@ int Buildings::GetYieldChange(GameCore::BuildingTypes eBuilding, GameCore::Yield
             }
         }
     }
-    int iReturnValue = iDistrictCopyBonus + iWonderBonus;
+    iReturnValue = iDistrictCopyBonus + iWonderBonus;
     const auto change = FindYieldChange(eBuilding, eYield);
-    if (change != m_aYieldChanges.end()) iReturnValue += change->m_iModifier;
+    if (change != m_aYieldChanges.end())
+        return change->m_iModifier + iReturnValue;
     return iReturnValue;
 }
 

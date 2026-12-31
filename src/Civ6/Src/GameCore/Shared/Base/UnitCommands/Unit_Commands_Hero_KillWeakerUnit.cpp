@@ -196,51 +196,48 @@ bool HeroKillWeakerUnit::PlotHasValidTarget(
 
 // Linux XP2 RVA 0x2d879e0
 void HeroKillWeakerUnit::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
-    if (!pkUnit) return;
+    if (pkUnit) {
+        const auto owner = pkUnit->GetOwner();
+        const auto combat = pkUnit->GetCombat(true);
+        const auto& location = GetParameters(kCommand.pkParameters)->AsLocation();
+        if (location.IsValid()) {
+            const auto* map = GameCore::Context::Globals::GetMap();
+            if (map) {
+                const auto& kMapUnits = map->GetUnits();
+                const auto& occupants = kMapUnits.GetUnits(location);
+                GameCore::Player::ComponentID selected;
+                for (const auto& unit : occupants) {
+                    if (unit.GetOwner() != owner) {
+                        const auto* target = GameCore::Unit::CManager::GetUnit(unit);
+                        if (target) {
+                            if (target->IsCombat()) {
+                                if (target->GetCombat(true) < combat) {
+                                    if (selected.IsInvalid()) selected = unit;
+                                    if (target->GetDomain() == pkUnit->GetDomain()) {
+                                        selected = unit;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
 
-    const auto owner = pkUnit->GetOwner();
-    const auto combat = pkUnit->GetCombat(true);
-    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
-    if (!location.IsValid()) return;
-
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return;
-
-    const auto& occupants = map->GetUnits().GetUnits(location);
-    GameCore::Player::ComponentID selected;
-    auto unit = occupants.begin();
-    const auto end = occupants.end();
-    for (; unit != end; ++unit) {
-        if (unit->GetOwner() == owner) continue;
-
-        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
-        if (!target) continue;
-        if (!target->IsCombat()) continue;
-        if (target->GetCombat(true) >= combat) continue;
-
-        if (selected.IsInvalid()) selected = *unit;
-        if (target->GetDomain() == pkUnit->GetDomain()) {
-            selected = *unit;
-            break;
+                if (selected.IsValid()) {
+                    auto& player = GameCore::Context::Globals::GetPlayer(selected.GetOwner());
+                    auto& kPlayerUnits = player.EditUnits();
+                    auto* target = kPlayerUnits.Find(selected.GetID());
+                    if (target) {
+                        GameCore::Reporting::Event::Send(0x58692e31u, target->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+                        player.EditUnits().DelayedDestroy(target);
+                        GameCore::Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
+                            pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+                        HeroBaseHandler::Start(pkUnit, kCommand);
+                    }
+                }
+            }
         }
     }
-
-    if (!selected.IsValid()) return;
-
-    auto& player = GameCore::Context::Globals::GetPlayer(selected.GetOwner());
-    auto* target = player.EditUnits().Find(selected.GetID());
-    if (!target) return;
-
-    GameCore::Reporting::Event::Send(
-        0x58692e31u, target->GetLocation(),
-        pkUnit->GetX(), pkUnit->GetY());
-    player.EditUnits().DelayedDestroy(target);
-
-    GameCore::Reporting::Event::Send(
-        0x81748a58u, pkUnit->GetComponentID(),
-        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
-
-    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 // Linux XP2 RVA 0x2d87d10

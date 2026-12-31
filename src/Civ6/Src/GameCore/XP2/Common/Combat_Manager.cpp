@@ -1103,42 +1103,57 @@ Unit::Instance* Manager::GetBestInterceptor(const PlotCoord& kLocation, const Un
     const auto* map = Context::Globals::GetMap();
     const uint layer = pkAttacker ? pkAttacker->GetLocationLayer() : 0;
     const auto& units = map->GetUnits().GetUnits(kLocation, layer);
+    Unit::Instance* best = nullptr;
     const auto* visibility = eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & USE_ATTACKER_VISIBLITY)
         ? &Context::Globals::GetPlayerVisibility(eAttackingPlayer) : nullptr;
-    Unit::Instance* best = nullptr;
     for (auto it = units.begin(); it != units.end(); ++it) {
         auto* unit = Unit::CManager::EditUnit(*it);
-        if (!unit || unit->IsDelayedDeath()) continue;
-        if (unit->GetOwner() == eAttackingPlayer) continue;
-        if (unit->GetDomain() != DomainTypes::DOMAIN_AIR) continue;
-        if (unit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT) continue;
-        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
-        if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
-            !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
-        if ((!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) || unit == pkAttacker) continue;
-        if (visibility && !visibility->IsVisible(unit)) continue;
-        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
-        if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && pkDefender != unit)
-            best = unit;
+        if (unit && !unit->IsDelayedDeath() && unit->GetOwner() != eAttackingPlayer) {
+            if (unit->GetDomain() == DomainTypes::DOMAIN_AIR) {
+                if (unit->GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT) {
+                    if (eDefendingPlayer == PlayerTypes::NO_PLAYER || unit->GetOwner() == eDefendingPlayer) {
+                        if (!(uiOptions & MUST_BE_AT_WAR) || eAttackingPlayer == PlayerTypes::NO_PLAYER || IsEnemy(unit->GetOwner(), eAttackingPlayer)) {
+                            if (((uiOptions & CAN_BE_NON_COMBAT) || unit->IsCombat()) && unit != pkAttacker) {
+                                if (!visibility || visibility->IsVisible(unit)) {
+                                    if (!(uiOptions & MUST_BE_ABLE_TO_MOVE) || (unit->CanMove() && !unit->IsCargo())) {
+                                        if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker)) {
+                                            if (pkDefender != unit) best = unit;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
-    if (best) return best;
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto& adjacentUnits = map->GetUnits().GetUnits(
-            map->GetAdjacentPlotLocation(kLocation, static_cast<DirectionTypes>(direction)), layer);
-        for (auto it = adjacentUnits.begin(); it != adjacentUnits.end(); ++it) {
-            auto* unit = Unit::CManager::EditUnit(*it);
-            if (!unit || unit->IsDelayedDeath()) continue;
-            if (unit->GetOwner() == eAttackingPlayer) continue;
-            if (unit->GetDomain() != DomainTypes::DOMAIN_AIR) continue;
-            if (unit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT) continue;
-            if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
-            if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
-                !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
-            if ((!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) || unit == pkAttacker) continue;
-            if (visibility && !visibility->IsVisible(unit)) continue;
-            if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
-            if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && pkDefender != unit)
-                best = unit;
+    if (!best) {
+        for (int i = 0; i < 6; ++i) {
+            const auto& adjacentUnits = map->GetUnits().GetUnits(
+                map->GetAdjacentPlotLocation(kLocation, static_cast<DirectionTypes>(i)), layer);
+            for (auto it = adjacentUnits.begin(); it != adjacentUnits.end(); ++it) {
+                auto* unit = Unit::CManager::EditUnit(*it);
+                if (unit && !unit->IsDelayedDeath() && unit->GetOwner() != eAttackingPlayer) {
+                    if (unit->GetDomain() == DomainTypes::DOMAIN_AIR) {
+                        if (unit->GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT) {
+                            if (eDefendingPlayer == PlayerTypes::NO_PLAYER || unit->GetOwner() == eDefendingPlayer) {
+                                if (!(uiOptions & MUST_BE_AT_WAR) || eAttackingPlayer == PlayerTypes::NO_PLAYER || IsEnemy(unit->GetOwner(), eAttackingPlayer)) {
+                                    if (((uiOptions & CAN_BE_NON_COMBAT) || unit->IsCombat()) && unit != pkAttacker) {
+                                        if (!visibility || visibility->IsVisible(unit)) {
+                                            if (!(uiOptions & MUST_BE_ABLE_TO_MOVE) || (unit->CanMove() && !unit->IsCargo())) {
+                                                if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker)) {
+                                                    if (pkDefender != unit) best = unit;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     return best;
@@ -2985,9 +3000,10 @@ bool Manager::GenerateCityICBMCombatResults(Results* pkCombatResults, bool bUseA
                 targetPlot, attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, nullptr,
                 MEMBER_DEFENDER);
         }
-        damageToAttacker = Rules::Combat::Get().CalculateUnitVsUnitDamage(attackerStrength,
+        const int damageFromAntiAir = Rules::Combat::Get().CalculateUnitVsUnitDamage(attackerStrength,
             attackerStrengthModifier, antiAirStrength, antiAirStrengthModifier, bUseAverageDamage);
-        pkCombatResults->SetDamageFrom(MEMBER_ANTI_AIR, damageToAttacker);
+        damageToAttacker = damageFromAntiAir;
+        pkCombatResults->SetDamageFrom(MEMBER_ANTI_AIR, damageFromAntiAir);
         combatProposals.ForgetCombat(antiAirHandle);
     }
 

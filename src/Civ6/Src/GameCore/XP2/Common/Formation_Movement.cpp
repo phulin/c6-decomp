@@ -852,8 +852,8 @@ int Movement::BreadthFirstPathValid(GameCore::Pathfinder::WorkingNode * parent,
     PathNodeInitializeCache(parent, node, data, pointer, finder);
     CalculateMovementPoints(parent, node, pointer, finder);
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
-    if (parent && parent->m_kCostCacheData.bContainsVisibleEnemyDefender) return 0;
     const auto * formation = static_cast<const Formation::Instance *>(pointer);
+    if (parent && parent->m_kCostCacheData.bContainsVisibleEnemyDefender) return 0;
     bool forcedStop = false;
     const auto & player = Context::Globals::GetPlayer(formation->GetOwner());
     const auto * plot = Context::Globals::GetMap()->GetPlot(PlotCoord(node->m_iX, node->m_iY));

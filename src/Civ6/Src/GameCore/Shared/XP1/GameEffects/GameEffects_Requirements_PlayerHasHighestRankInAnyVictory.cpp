@@ -51,38 +51,37 @@ bool PlayerHasHighestRankInAnyVictory::OnInitialize(const RequirementParameters&
 // Linux XP2 RVA 0x23bde80
 RequirementState PlayerHasHighestRankInAnyVictory::Test() {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return RequirementState::NotMet;
-    const auto& object = GetSubject();
-    const auto* subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) return RequirementState::NotMet;
-    const auto id = subject->GetPlayerId();
-    const auto* game = context->GetGame();
-    if (!game) return RequirementState::NotMet;
-    const auto& majors = game->GetPlayerManager().GetAliveMajors();
-    for (const auto* victory : GameCore::Definitions::GetVictoryDefinitions()) {
-        const auto* player = game->GetPlayerManager().GetValidPlayer(id);
-        int current = 0, total = INT_MAX;
-        const auto& manager = game->GetVictoryManager();
-        const auto team = player->GetTeam();
-        manager.GetVictoryProgress(team, static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()),
-                                   current, total);
-        const float progress = static_cast<float>(current) / static_cast<float>(total);
-        for (const auto* rival : majors) {
-            int other = 0, target = INT_MAX;
-            const auto rivalTeam = rival->GetTeam();
-            if (rivalTeam == player->GetTeam()) continue;
-            const auto& victories = game->GetVictoryManager();
-            const auto competitor = rival->GetTeam();
-            victories.GetVictoryProgress(competitor, static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()),
-                                          other, target);
-            if (static_cast<float>(other) / static_cast<float>(target) >= progress) {
-                goto nextVictory;
+    if (context) {
+        const auto& object = GetSubject();
+        const auto* subject = object->QueryInterface<IPlayerInterface>();
+        if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+        if (subject) {
+            const auto id = subject->GetPlayerId();
+            const auto* game = context->GetGame();
+            if (game) {
+                const auto& majors = game->GetPlayerManager().GetAliveMajors();
+                for (const auto* victory : GameCore::Definitions::GetVictoryDefinitions()) {
+                    const auto* player = game->GetPlayerManager().GetValidPlayer(id);
+                    int current = 0, total = INT_MAX;
+                    game->GetVictoryManager().GetVictoryProgress(player->GetTeam(), static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()),
+                                               current, total);
+                    const float progress = static_cast<float>(current) / static_cast<float>(total);
+                    bool bBest = true;
+                    for (const auto* rival : majors) {
+                        int other = 0, target = INT_MAX;
+                        if (rival->GetTeam() != player->GetTeam()) {
+                            game->GetVictoryManager().GetVictoryProgress(rival->GetTeam(),
+                                static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()), other, target);
+                            if (static_cast<float>(other) / static_cast<float>(target) >= progress) {
+                                bBest = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (bBest) return RequirementState::Met;
+                }
             }
         }
-        return RequirementState::Met;
-nextVictory:
-        ;
     }
     return RequirementState::NotMet;
 }

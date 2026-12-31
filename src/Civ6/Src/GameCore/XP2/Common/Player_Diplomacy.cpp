@@ -1858,12 +1858,10 @@ void Diplomacy::MakePeaceWith(PlayerTypes recipient, bool overrideChecks) {
 
 // Linux XP2 RVA 0x2aa67b0
 void Diplomacy::IndividualMakePeaceWith(PlayerTypes eRecipient, bool isTeamPeace) {
-    const bool bIgnoreTurnLimit = GetPlayer().GetInfluence().HasSuzerain() | isTeamPeace;
-    if (CanMakePeaceWith(eRecipient, bIgnoreTurnLimit, nullptr) == false) return;
+    if (CanMakePeaceWith(eRecipient, GetPlayer().GetInfluence().HasSuzerain() || isTeamPeace, nullptr) == false) return;
 
     Instance& recipient = Context::Globals::GetPlayer(eRecipient);
-    auto&& v_ = Game::DiplomaticRelations::Edit();
-    v_.SetAtWar(
+    Game::DiplomaticRelations::Edit().SetAtWar(
         GetPlayer().GetID(), eRecipient, static_cast<WarTypes>(-1));
 
     if (recipient.GetInfluence().CanReceiveInfluence()) {
@@ -2267,52 +2265,43 @@ int Diplomacy::GetCurrentDiplomaticYieldModifier(GameCore::YieldTypes yield) con
     int maxModifier = 0;
     int stackedModifier = 0;
     for (const auto& modifier : m_aDiplomaticYieldModifiers.get()) {
-        if (modifier.m_eYieldType != yield) continue;
-
-        const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        int lastTurn = 0;
-        switch (modifier.m_eSource) {
-        case DiplomaticYieldSources::LIBERATION:
-            lastTurn = m_iTurnLastCityLiberated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::WAR_DECLARATION_INITIATED:
-            lastTurn = m_iTurnLastWarInitiated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::WAR_DECLARATION_RECEIVED:
-            lastTurn = m_iTurnLastWarReceived.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::SURPRISE_WAR_INITIATED:
-            lastTurn = m_iTurnLastSurpriseWarInitiated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::LIBERATION_WAR_INITIATED:
-            lastTurn = m_iTurnLastLiberationWarInitiated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
-            lastTurn = m_iTurnLastTerritorialWarInitiated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::CITY_CAPTURED:
-            lastTurn = m_iTurnLastCityCaptured.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
-            lastTurn = m_iTurnLastProtectorateWarInitiated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        default:
-            continue;
+        bool bModifierActive = false;
+        if (modifier.m_eYieldType == yield) {
+            const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+            switch (modifier.m_eSource) {
+            case DiplomaticYieldSources::LIBERATION:
+                if (m_iTurnLastCityLiberated.get() > 0 && m_iTurnLastCityLiberated.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            case DiplomaticYieldSources::WAR_DECLARATION_INITIATED:
+                if (m_iTurnLastWarInitiated.get() > 0 && m_iTurnLastWarInitiated.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            case DiplomaticYieldSources::WAR_DECLARATION_RECEIVED:
+                if (m_iTurnLastWarReceived.get() > 0 && m_iTurnLastWarReceived.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            case DiplomaticYieldSources::SURPRISE_WAR_INITIATED:
+                if (m_iTurnLastSurpriseWarInitiated.get() > 0 && m_iTurnLastSurpriseWarInitiated.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            case DiplomaticYieldSources::LIBERATION_WAR_INITIATED:
+                if (m_iTurnLastLiberationWarInitiated.get() > 0 && m_iTurnLastLiberationWarInitiated.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
+                if (m_iTurnLastProtectorateWarInitiated.get() > 0 && m_iTurnLastProtectorateWarInitiated.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
+                if (m_iTurnLastTerritorialWarInitiated.get() > 0 && m_iTurnLastTerritorialWarInitiated.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            case DiplomaticYieldSources::CITY_CAPTURED:
+                if (m_iTurnLastCityCaptured.get() > 0 && m_iTurnLastCityCaptured.get() + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+                break;
+            }
         }
 
-        if (lastTurn + modifier.m_iTurnsActive < currentTurn) continue;
-        if (modifier.m_bStackWithOtherDiploYieldModifiers) {
-            stackedModifier += modifier.m_iYieldModifier;
-        } else if (modifier.m_iYieldModifier > maxModifier) {
-            maxModifier = modifier.m_iYieldModifier;
+        if (bModifierActive) {
+            if (modifier.m_bStackWithOtherDiploYieldModifiers) {
+                stackedModifier += modifier.m_iYieldModifier;
+            } else if (modifier.m_iYieldModifier > maxModifier) {
+                maxModifier = modifier.m_iYieldModifier;
+            }
         }
     }
     return stackedModifier + maxModifier;

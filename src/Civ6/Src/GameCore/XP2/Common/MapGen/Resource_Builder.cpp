@@ -171,52 +171,49 @@ bool Builder::SetResourceType(GameCore::Map::Plot::Instance * pkPlot,
 // Linux XP2 RVA 0x2d0c230
 bool Builder::UpdateRevealedAt(const GameCore::Map::Plot::Instance * pkPlot,
                                GameCore::PlayerTypes eForPlayer) {
-    if (eForPlayer == static_cast<GameCore::PlayerTypes>(-1))
-        return false;
+    if (eForPlayer != static_cast<GameCore::PlayerTypes>(-1)) {
 
-    auto & kVisManager = Context::Globals::EditPlayerVisibility();
-    if (eForPlayer != GameCore::PlayerTypes::OBSERVER_ID &&
-        !GameCore::Player::Manager::GetInstance().IsAlive(eForPlayer))
-        return false;
+        auto & kVisManager = Context::Globals::EditPlayerVisibility();
+        if (!(eForPlayer != GameCore::PlayerTypes::OBSERVER_ID && !GameCore::Player::Manager::GetInstance().IsAlive(eForPlayer))) {
 
-    const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
-        Context::Globals::GetPlayerVisibility(eForPlayer);
-    const GameCore::RevealedState eVisState =
-        kPlayerVisibility.GetRevealedState(pkPlot->GetIndex());
-    if (eVisState == GameCore::RevealedState::NOT_REVEALED)
-        return false;
+            const GameCore::RevealedState eVisState =
+                Context::Globals::GetPlayerVisibility(eForPlayer).GetRevealedState(pkPlot->GetIndex());
+            if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
 
-    bool bChanged;
-    if (eForPlayer == GameCore::PlayerTypes::OBSERVER_ID) {
-        bChanged = kVisManager.SetRevealedResourceType(
-            eForPlayer, pkPlot->GetIndex(), pkPlot->GetResourceType());
-    } else {
-        GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(eForPlayer);
-        bChanged = kVisManager.SetRevealedResourceType(
-            eForPlayer, pkPlot->GetIndex(),
-            kPlayer.GetResources().GetVisibleResource(pkPlot->GetResourceType()));
-        GameCore::Game::Instance * pGame = Context::Globals::GetGame();
-        pGame->GetSignals().OnTileResourceVisibilityChanged.Dispatch(
-            &kPlayer, pkPlot->GetResourceType());
+                bool bChanged;
+                if (eForPlayer == GameCore::PlayerTypes::OBSERVER_ID) {
+                    bChanged = kVisManager.SetRevealedResourceType(
+                        eForPlayer, pkPlot->GetIndex(), pkPlot->GetResourceType());
+                } else {
+                    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(eForPlayer);
+                    bChanged = kVisManager.SetRevealedResourceType(
+                        eForPlayer, pkPlot->GetIndex(),
+                        kPlayer.GetResources().GetVisibleResource(pkPlot->GetResourceType()));
+                    GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+                    pGame->GetSignals().OnTileResourceVisibilityChanged.Dispatch(
+                        &kPlayer, pkPlot->GetResourceType());
+                }
+
+                if (!(Context::Globals::GetLocalObserver() != eForPlayer || kVisManager.AreVisibilityUpdateMessagesDisabled() || !bChanged)) {
+
+                    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
+                        Reporting::Event::Send(0x195088c7,
+                                               pkPlot->GetLocation());
+                        Reporting::Event::Send(
+                            0x9aea8529, pkPlot->GetLocation(),
+                            static_cast<int>(eVisState));
+                    } else {
+                        Reporting::Event::Send(
+                            0x265857f7,
+                            Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
+                            Reporting::Value(0x74c62f28, -1));
+                    }
+                    return true;
+                }
+            }
+        }
     }
-
-    if (Context::Globals::GetLocalObserver() != eForPlayer ||
-        kVisManager.AreVisibilityUpdateMessagesDisabled() || !bChanged)
-        return false;
-
-    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
-        Reporting::Event::Send(0x195088c7,
-                               pkPlot->GetLocation());
-        Reporting::Event::Send(
-            0x9aea8529, pkPlot->GetLocation(),
-            static_cast<int>(eVisState));
-    } else {
-        Reporting::Event::Send(
-            0x265857f7,
-            Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
-            Reporting::Value(0x74c62f28, -1));
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d0c470

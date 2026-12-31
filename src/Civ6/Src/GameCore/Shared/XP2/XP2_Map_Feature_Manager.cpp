@@ -904,36 +904,38 @@ void Manager::SetVolcanoActive(bool bMustBeNamed) {
     int iCount = 0;
     for (auto it = m_aVolcanoes.edit().begin();
          it != m_aVolcanoes.edit().end(); ++it) {
-        if (it->IsActive()) continue;
-        if (bMustBeNamed && it->m_eVolcano == static_cast<NamedVolcanoTypes>(-1)) continue;
-        if (iCount++ < iDieRoll) continue;
-        it->m_iTurnActive = iGameTurn;
-        const GameCore::PlotCoord kLocation =
-            GameCore::Map::GetInstance().GetPlotXY(it->m_iPlotIndex);
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xfc5eac6eu, 0x43086f87u),
-            GameCore::Reporting::Value(0x8c468e3cu, kLocation),
-            GameCore::Reporting::Value(0x15808e44u, true),
-            GameCore::Reporting::Value(0xf36f4928u, static_cast<int>(
-                GameCore::Context::Globals::GetMap()->GetPlayerVisibility()
-                    .GetVisibility(GameCore::Context::Globals::GetLocalObserver())
-                    .GetRevealedState(static_cast<uint>(it->m_iPlotIndex)))));
+        if (!it->IsActive() && (!bMustBeNamed || it->m_eVolcano != static_cast<NamedVolcanoTypes>(-1))) {
+            if (iCount >= iDieRoll) {
+                it->m_iTurnActive = iGameTurn;
+                const GameCore::PlotCoord kLocation =
+                    GameCore::Map::GetInstance().GetPlotXY(it->m_iPlotIndex);
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0xfc5eac6eu, 0x43086f87u),
+                    GameCore::Reporting::Value(0x8c468e3cu, kLocation),
+                    GameCore::Reporting::Value(0x15808e44u, true),
+                    GameCore::Reporting::Value(0xf36f4928u, static_cast<int>(
+                        GameCore::Context::Globals::GetMap()->GetPlayerVisibility()
+                            .GetVisibility(GameCore::Context::Globals::GetLocalObserver())
+                            .GetRevealedState(static_cast<uint>(it->m_iPlotIndex)))));
 
-        Localization::String szMessage;
-        Localization::String szSummary;
-        szMessage = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_VOLCANO_ACTIVE_MESSAGE"));
-        szSummary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_VOLCANO_ACTIVE_SUMMARY"));
-        szSummary << GetVolcanoName(it->m_iPlotIndex);
-        for (GameCore::Player::Instance * const & kPlayer :
-             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
-            GameCore::Reporting::Notification::Send(
-                kPlayer->GetID(), 0x83a55269u,
-                kLocation, szMessage, szSummary);
+                Localization::String szMessage;
+                Localization::String szSummary;
+                szMessage = static_cast<const Localization::String &>(
+                    Localization::Lookup("LOC_NOTIFICATION_VOLCANO_ACTIVE_MESSAGE"));
+                szSummary = static_cast<const Localization::String &>(
+                    Localization::Lookup("LOC_NOTIFICATION_VOLCANO_ACTIVE_SUMMARY"));
+                szSummary << GetVolcanoName(it->m_iPlotIndex);
+                for (GameCore::Player::Instance * const & kPlayer :
+                     GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                    if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
+                    GameCore::Reporting::Notification::Send(
+                        kPlayer->GetID(), 0x83a55269u,
+                        kLocation, szMessage, szSummary);
+                }
+                break;
+            }
+            ++iCount;
         }
-        break;
     }
 }
 

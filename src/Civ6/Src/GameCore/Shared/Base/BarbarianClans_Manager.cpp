@@ -1423,11 +1423,11 @@ GameCore::UnitTypes GameCore::Barbarian::ClansManager::SelectBestTribeHireUnit(
 
     if (aBestAvailableUnits.size() <= 0)
         return static_cast<GameCore::UnitTypes>(-1);
+    const auto& kUnitInfos = GameCore::Definitions::GetUnitDefinitions();
     GameCore::UnitTypes eBestUnit = static_cast<GameCore::UnitTypes>(-1);
     int iBestCombat = 0;
     int iBestMoves = 0;
     {
-        const auto& kUnitInfos = GameCore::Definitions::GetUnitDefinitions();
         for (const auto eEvalUnit : aBestAvailableUnits) {
             if (int(eEvalUnit) == -1) continue;
             const auto* pkEvalUnitInfo = kUnitInfos.At(static_cast<uint>(eEvalUnit));
@@ -1440,7 +1440,7 @@ GameCore::UnitTypes GameCore::Barbarian::ClansManager::SelectBestTribeHireUnit(
             } else if (iEvalCombat == iBestCombat) {
                 const int iClaimingTribeIndex = GetUniqueUnitClaimTribe(eEvalUnit);
                 const int iTribeIndex = kTribe.GetTribeIndex();
-                if (iEvalMoves > iBestMoves || iClaimingTribeIndex == iTribeIndex)
+                if (iClaimingTribeIndex == iTribeIndex || iEvalMoves > iBestMoves)
                     bFoundBetter = true;
             }
             if (bFoundBetter) {

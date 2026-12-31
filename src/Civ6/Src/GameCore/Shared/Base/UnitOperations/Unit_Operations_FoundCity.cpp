@@ -124,7 +124,8 @@ void FoundCity::Start(Unit::Instance * pkUnit, const Node &, StartData & kCaller
             static_cast<uint32_t>(pkUnit->GetPlot()->GetFeatureType()));
         if (pFeature && pFeature->IsRemovable()) {
             Reporting::Event::Send(0x878cd252u, pkUnit->GetLocation(), 0);
-            Context::Globals::EditMap()->GetTerrainBuilder().SetFeatureType(
+            auto & kBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
+            kBuilder.SetFeatureType(
                 Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), FeatureTypes::NO_FEATURE,
                 DirectionTypes::NO_DIRECTION);
         }
@@ -149,8 +150,8 @@ void FoundCity::Start(Unit::Instance * pkUnit, const Node &, StartData & kCaller
         const auto * pReligion = Game::Religion::Get().GetReligion(eReligion);
         if (pReligion) {
             const bool bAutoSpreads = pReligion->IsAutoSpreadsToNewCities();
-            if (pCity) {
-                if (bAutoSpreads) {
+            if (bAutoSpreads) {
+                if (pCity) {
                     const FixedPoint xPressure =
                         pCity->GetReligion().PressureNeededForMajority(eReligion) * FixedPoint(2);
                     pCity->EditReligion().AddReligiousPressure(

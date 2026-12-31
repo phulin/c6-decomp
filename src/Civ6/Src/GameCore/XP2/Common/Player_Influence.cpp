@@ -1218,49 +1218,50 @@ void Influence::OnPlayerResourcesChanged(GameCore::Player::Instance * player,
                                          ResourceTypes resource,
                                          ResourceOwnershipTypes ownershipType,
                                          int amountChanged) {
-    if (!player || player->GetID() != GetPlayer().GetID() ||
-        ownershipType != ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED || amountChanged == 0) return;
+    if (player && player->GetID() == GetPlayer().GetID() &&
+        ownershipType == ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED && amountChanged != 0) {
 
-    if (HasSuzerain()) {
-        auto & suzerain = Context::Globals::EditPlayer(GetSuzerain());
-        const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
-            Definitions::GetResourceDefinitions().At(unsigned(resource))->GetTypeHash());
-        if (consumption && consumption->IsAccumulate()) {
-            if (amountChanged > 0) {
-                suzerain.EditResources().ChangeResourceAmount(
-                    resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
-                player->EditResources().ChangeResourceAmount(
-                    resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -amountChanged);
-            }
-        } else if (amountChanged > 0) {
-            suzerain.EditResources().BeginImportResource(resource, amountChanged);
-        } else {
-            suzerain.EditResources().EndImportResource(resource, -amountChanged);
-        }
-    }
-    if (Definition::Utility::IsResourceStrategic(resource)) {
-        for (unsigned i = 0; i < m_aiCopyStrategicsCount.get().size(); ++i) {
-            if (m_aiCopyStrategicsCount.get()[i] <= 0) continue;
+        if (HasSuzerain()) {
+            auto & suzerain = Context::Globals::EditPlayer(GetSuzerain());
             const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
                 Definitions::GetResourceDefinitions().At(unsigned(resource))->GetTypeHash());
-            if (!consumption || !consumption->IsAccumulate()) continue;
-            const PlayerTypes eStrategicRecipient = PlayerTypes(i);
-            if (eStrategicRecipient == player->GetID()) continue;
-            auto & kStrategicRecipient = Context::Globals::EditPlayer(eStrategicRecipient);
-            if (amountChanged > 0) {
-                kStrategicRecipient.EditResources().ChangeResourceAmount(
-                    resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
+            if (consumption && consumption->IsAccumulate()) {
+                if (amountChanged > 0) {
+                    suzerain.EditResources().ChangeResourceAmount(
+                        resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
+                    player->EditResources().ChangeResourceAmount(
+                        resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -amountChanged);
+                }
+            } else if (amountChanged > 0) {
+                suzerain.EditResources().BeginImportResource(resource, amountChanged);
+            } else if (amountChanged < 0) {
+                suzerain.EditResources().EndImportResource(resource, -amountChanged);
             }
         }
-    }
-    if (Definition::Utility::IsResourceLuxury(resource)) {
-        for (unsigned i = 0; i < m_aiCopyLuxuriesCount.get().size(); ++i) {
-            if (m_aiCopyLuxuriesCount.get()[i] <= 0) continue;
-            const PlayerTypes eLuxuryRecipient = PlayerTypes(i);
-            if (eLuxuryRecipient == player->GetID()) continue;
-            auto & recipient = Context::Globals::EditPlayer(eLuxuryRecipient);
-            if (amountChanged > 0) recipient.EditResources().BeginImportResource(resource, amountChanged);
-            else if (amountChanged < 0) recipient.EditResources().EndImportResource(resource, -amountChanged);
+        if (Definition::Utility::IsResourceStrategic(resource)) {
+            for (unsigned i = 0; i < m_aiCopyStrategicsCount.get().size(); ++i) {
+                if (m_aiCopyStrategicsCount.get()[i] <= 0) continue;
+                const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
+                    Definitions::GetResourceDefinitions().At(unsigned(resource))->GetTypeHash());
+                if (!consumption || !consumption->IsAccumulate()) continue;
+                const PlayerTypes eStrategicRecipient = PlayerTypes(i);
+                if (eStrategicRecipient == player->GetID()) continue;
+                auto & kStrategicRecipient = Context::Globals::EditPlayer(eStrategicRecipient);
+                if (amountChanged > 0) {
+                    kStrategicRecipient.EditResources().ChangeResourceAmount(
+                        resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
+                }
+            }
+        }
+        if (Definition::Utility::IsResourceLuxury(resource)) {
+            for (unsigned i = 0; i < m_aiCopyLuxuriesCount.get().size(); ++i) {
+                if (m_aiCopyLuxuriesCount.get()[i] <= 0) continue;
+                const PlayerTypes eLuxuryRecipient = PlayerTypes(i);
+                if (eLuxuryRecipient == player->GetID()) continue;
+                auto & recipient = Context::Globals::EditPlayer(eLuxuryRecipient);
+                if (amountChanged > 0) recipient.EditResources().BeginImportResource(resource, amountChanged);
+                else if (amountChanged < 0) recipient.EditResources().EndImportResource(resource, -amountChanged);
+            }
         }
     }
 }

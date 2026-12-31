@@ -492,7 +492,7 @@ GameAttribute Techs::CalculateScienceYield(bool bIncludeSteps) const {
     }
 
     const auto& cities = GetPlayer().GetCities();
-    if (cities.GetCount() != 0) {
+    if (cities.GetCount() > 0) {
         TrackedValue cityYields(bIncludeSteps, GameCore::FixedPoint(0));
         RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator city;
         city = cities.Begin();
@@ -827,6 +827,7 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
             0xf621c5acu,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
 
+        bCompleted = true;
         {
             Data::TypedVariantVectorMap variables;
             variables.SetVariant(0x772a31a3u, static_cast<int>(eTech));
@@ -842,7 +843,6 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
                 message, summary, variables);
         }
 
-        bCompleted = true;
     } else {
         GameCore::Reporting::Event::Send(
             0x48062f97u,
@@ -852,7 +852,7 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
     if (bCompleted && eTech == GetResearchingTech()) {
         auto& queue = m_kResearchQueue.edit();
         queue.PopFront();
-        while (queue.GetSize() && HasTech(*queue.Front())) {
+        while (queue.GetSize() > 0 && HasTech(*queue.Front())) {
             queue.PopFront();
         }
     }

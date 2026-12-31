@@ -1562,8 +1562,11 @@ void CityChangesReligionMomentDispatcher::OnSignal(
     GameCore::ReligionTypes eOldReligion,
     GameCore::ReligionTypes eNewReligion) {
     auto * game = GameCore::Context::Globals::EditGame();
-    if (pkCity && eNewReligion != eOldReligion &&
-        eNewReligion != GameCore::ReligionTypes::NO_RELIGION && game) {
+    if (!game) return;
+    if (eNewReligion == GameCore::ReligionTypes::NO_RELIGION) return;
+    if (eNewReligion == eOldReligion) return;
+    if (!pkCity) return;
+    {
         const auto & religion = GameCore::Game::Religion::Get();
         const auto * newReligion = religion.GetReligion(eNewReligion);
         if (!newReligion) return;

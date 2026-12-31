@@ -101,46 +101,49 @@ void SpyRecruitPartisans::Register() {
 // Linux XP2 RVA 0x2dbfae0
 bool SpyRecruitPartisans::CanStart(const Unit::Instance *pkUnit, const Operation &,
         const Map::Plot::Instance *pkPlot, bool, ResultsType *pkResults) const {
-    if (!pkUnit) return false;
-    const Definition::UnitReference pkUnitInfo = Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
-    if (!pkUnit->GetLocation().IsValid()) return false;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-    if (!pkPlot->IsCity()) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-            pkUnit->GetOwner())) return false;
-    if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
-            CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
+    if (pkUnit) {
+        const Definition::UnitReference pkUnitInfo = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitInfo) {
+            if (!pkUnitInfo->IsSpy()) return false;
+        }
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
+        if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
+                CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
 
-    if (!pkPlot->GetLocation().IsValid()) return false;
-    const auto *pkCity = City::CManager::GetCity(
-        pkPlot->GetCityAttributes().GetOwningCity());
-    const Definition::UnitOperationCollection &kOperations =
-        Definitions::GetUnitOperationDefinitions();
-    const Definition::UnitOperation *rOperationDef = kOperations.Find(GetHash());
-    if (rOperationDef) {
-        const Definition::DistrictReference pDistrict =
-            rOperationDef->GetTargetDistrictReference();
-        if (pDistrict) {
-            const DistrictTypes eDistrict =
-                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
-            if (HasDistrictsToRecruit(pkCity)) {
-                if (pkResults) {
-                    using DestinationFixedArray = ::Types::Vector<unsigned int,
-                        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-                    DestinationFixedArray kDestinations;
-                    const District::Instance *pkDistrict =
-                        pkCity->GetDistricts().GetDistrict(eDistrict, true);
-                    if (Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
-                            pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
-                        return false;
-                    kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
-                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(),
-                        kDestinations.size());
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        const auto *pkCity = City::CManager::GetCity(
+            pkPlot->GetCityAttributes().GetOwningCity());
+        const Definition::UnitOperationCollection &kOperations =
+            Definitions::GetUnitOperationDefinitions();
+        const Definition::UnitOperation *rOperationDef = kOperations.Find(GetHash());
+        if (rOperationDef) {
+            const Definition::DistrictReference pDistrict =
+                rOperationDef->GetTargetDistrictReference();
+            if (pDistrict) {
+                const DistrictTypes eDistrict =
+                    static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+                if (HasDistrictsToRecruit(pkCity)) {
+                    if (pkResults) {
+                        using DestinationFixedArray = ::Types::Vector<unsigned int,
+                            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                        DestinationFixedArray kDestinations;
+                        const District::Instance *pkDistrict =
+                            pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                        if (Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                                pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
+                            return false;
+                        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(),
+                            kDestinations.size());
+                    }
+                    return true;
                 }
-                return true;
             }
         }
     }

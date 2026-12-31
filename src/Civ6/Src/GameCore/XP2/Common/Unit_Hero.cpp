@@ -122,9 +122,9 @@ void Hero::DoEndTurn() {
             if (instance.GetCulturalIdentity().GetLoyalty() >= GameCore::FixedPoint(maximum)) continue;
 
             const GameCore::FixedPoint change = heroes.CalculateLoyaltyChangePerTurn(instance, unit);
-            if (change != GameCore::FixedPoint(0)) {
-                GameCore::City::CManager::EditCity(instance.GetComponentID())
-                    ->EditCulturalIdentity().ChangeLoyalty(change);
+            if (change != 0) {
+                auto* pkEditCity = GameCore::City::CManager::EditCity(instance.GetComponentID());
+                pkEditCity->EditCulturalIdentity().ChangeLoyalty(change);
 
                 Localization::String text = change > GameCore::FixedPoint(0)
                     ? Localization::Lookup("LOC_HEROES_LOYALTY_FLYOVER_POS")
@@ -149,7 +149,8 @@ void Hero::DoEndTurn() {
 
     if (unit->GetDynamicProperties().GetVariant(0xe222b493u)) {
         const int maximumFortifyTurns = GameCore::Context::Globals::GetParameters()->FORTIFY_TURN_MAX();
-        GameCore::Unit::CManager::EditUnit(unit->GetComponentID())->SetFortifyTurns(maximumFortifyTurns);
+        auto* pkEditUnit = GameCore::Unit::CManager::EditUnit(unit->GetComponentID());
+        pkEditUnit->SetFortifyTurns(maximumFortifyTurns);
     }
 }
 
