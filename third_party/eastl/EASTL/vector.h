@@ -708,7 +708,7 @@ namespace eastl
 
 	#if EASTL_MOVE_SEMANTICS_ENABLED
 		template <typename T, typename Allocator>
-__forceinline 		typename vector<T, Allocator>::this_type&
+		typename vector<T, Allocator>::this_type&
 		vector<T, Allocator>::operator=(this_type&& x)
 		{
 			if(&x != this)
@@ -910,26 +910,32 @@ __forceinline 		typename vector<T, Allocator>::this_type&
 	{
 		if((n == npos) || (n <= (size_type)(mpEnd - mpBegin))) // If new capacity <= size...
 		{
-			if(n == 0)  // Very often n will be 0, and clear will be faster than resize and use less stack space.
-				clear();
-			else if(n < (size_type)(mpEnd - mpBegin))
+			size_type nNewSize = (size_type)(mpEnd - mpBegin);
+			if(n < nNewSize)
 			{
-				eastl::destruct(mpBegin + n, mpEnd);
-				mpEnd = mpBegin + n;
+				DoDestroyValues(mpBegin + n, mpEnd);
+				mpEnd    = mpBegin + n;
+				nNewSize = n;
 			}
 
-			shrink_to_fit();
+			pointer const pNewData = DoReallocMove(nNewSize, mpBegin, mpBegin + nNewSize);
+			DoDestroyValues(mpBegin, mpEnd);
+			DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
+
+			mpBegin    = pNewData;
+			mpCapacity = pNewData + nNewSize;
+			mpEnd      = mpCapacity;
 		}
 		else // Else new capacity > size.
 		{
-			pointer const pNewData = DoRealloc(n, mpBegin, mpEnd, should_move_tag());
-			eastl::destruct(mpBegin, mpEnd);
+			pointer const pNewData = DoReallocMove(n, mpBegin, mpEnd);
+			DoDestroyValues(mpBegin, mpEnd);
 			DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
 
 			const ptrdiff_t nPrevSize = mpEnd - mpBegin;
 			mpBegin    = pNewData;
+			mpCapacity = pNewData + n;
 			mpEnd      = pNewData + nPrevSize;
-			mpCapacity = mpBegin + n;
 		}
 	}
 

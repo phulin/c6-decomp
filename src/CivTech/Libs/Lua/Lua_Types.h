@@ -383,6 +383,17 @@ const Table::Field& Table::Field::operator=(T value) {
     return *this;
 }
 
+namespace Details {
+
+// An enum reaches the stack as an integer.
+template<class Analog>
+void PushConverted(lua_State* L, const Analog& value, std::true_type) { Push(L, static_cast<int>(value)); }
+
+template<class Analog>
+void PushConverted(lua_State* L, const Analog& value, std::false_type) { Push(L, value); }
+
+} // namespace Details
+
 // Linux XP2 RVA 0x2779780
 // Linux XP2 RVA 0x277eae0
 // Linux XP2 RVA 0x277eeb0
@@ -398,9 +409,7 @@ void Table::SetField(int index, T value) {
         Analog converted = Details::ToLuaAnalog<Analog>::Convert(value);
         if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
             L->m_callStack.growApiStack(L, 1);
-        C6If(std::is_enum<Analog>(),
-            [&](auto id) { Details::Push(L, static_cast<int>(id(converted))); },
-            [&](auto id) { Details::Push(L, id(converted)); });
+        Details::PushConverted(L, converted, std::is_enum<Analog>());
         lua_rawseti(L, -2, index);
         lua_pop(L, 1);
     }
@@ -428,20 +437,20 @@ void Table::SetField(const Value& key, T value) {
     if (L != key.GetLuaState()) {
         Details::Error("Key sent to Lua::Table::SetField belongs to a different lua state");
     } else if (Push()) {
-        if (!key.Push()) {
-            Details::Error("Invalid key sent to Lua::Table::SetField");
-        } else if (lua_isnil(L, -1)) {
-            lua_pop(L, 1);
-            Details::Error("nil key sent to Lua::Table::SetField");
+        if (key.Push()) {
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                Details::Error("nil key sent to Lua::Table::SetField");
+            } else {
+                using Analog = Details::LuaAnalog_<T>;
+                Analog converted = Details::ToLuaAnalog<Analog>::Convert(value);
+                if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
+                    L->m_callStack.growApiStack(L, 1);
+                Details::PushConverted(L, converted, std::is_enum<Analog>());
+                lua_rawset(L, -3);
+            }
         } else {
-            using Analog = Details::LuaAnalog_<T>;
-            Analog converted = Details::ToLuaAnalog<Analog>::Convert(value);
-            if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
-                L->m_callStack.growApiStack(L, 1);
-            C6If(std::is_enum<Analog>(),
-                [&](auto id) { Details::Push(L, static_cast<int>(id(converted))); },
-                [&](auto id) { Details::Push(L, id(converted)); });
-            lua_rawset(L, -3);
+            Details::Error("Invalid key sent to Lua::Table::SetField");
         }
         lua_pop(L, 1);
     }

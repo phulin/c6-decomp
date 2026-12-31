@@ -152,8 +152,10 @@ int32_t IGameEffects::lGetModifierCount(lua_State* L) {
     int count = 0;
     // Linux XP2 RVA 0x2cbaa70
     ::ExecuteGameCore([&] {
-        if (auto* game = GetInstance(nullptr, 0))
-            count = static_cast<int>(game->GetModifierSystem().GetAllModifiers().size());
+        if (auto* game = GetInstance(nullptr, 0)) {
+            const auto all = game->GetModifierSystem().GetAllModifiers();
+            count = static_cast<int>(all.size());
+        }
     });
     lua_pushinteger(L, count);
     return 1;
@@ -357,7 +359,10 @@ int32_t IGameEffects::lGetModifierSubjectCount(lua_State* L) {
     ::ExecuteGameCore([&] {
         if (auto* game = GetInstance(nullptr, 0)) {
             const auto modifier = game->GetModifierSystem().GetModifier(id);
-            if (modifier) count = static_cast<int>(modifier->GetSubjects().size());
+            if (modifier) {
+                const auto subjects = modifier->GetSubjects();
+                count = static_cast<int>(subjects.size());
+            }
         }
     });
     lua_pushinteger(L, count);
@@ -408,7 +413,10 @@ int32_t IGameEffects::lGetModifierTrackedObjectCount(lua_State* L) {
     ::ExecuteGameCore([&] {
         if (auto* game = GetInstance(nullptr, 0)) {
             const auto modifier = game->GetModifierSystem().GetModifier(id);
-            if (modifier) count = static_cast<int>(modifier->GetTrackedObjects().size());
+            if (modifier) {
+                const auto objects = modifier->GetTrackedObjects();
+                count = static_cast<int>(objects.size());
+            }
         }
     });
     lua_pushinteger(L, count);
@@ -656,8 +664,10 @@ int32_t IGameEffects::lGetRequirementCount(lua_State* L) {
     int count = 0;
     // Linux XP2 RVA 0x2cbbd30
     ::ExecuteGameCore([&] {
-        if (auto* game = GetInstance(nullptr, 0))
-            count = static_cast<int>(game->GetRequirementSystem().GetAllRequirements().size());
+        if (auto* game = GetInstance(nullptr, 0)) {
+            const auto all = game->GetRequirementSystem().GetAllRequirements();
+            count = static_cast<int>(all.size());
+        }
     });
     lua_pushinteger(L, count);
     return 1;

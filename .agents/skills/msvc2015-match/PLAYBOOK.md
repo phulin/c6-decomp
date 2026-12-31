@@ -500,3 +500,18 @@ that file and compare each instance with the DLL. Findings so far:
   `allocate(n, flags)` without an alignment.
 - `ListNodeBase::remove` relinks `mpPrev` first, and `list::operator=` contains
   the assignment loop itself.
+- `vector::operator=(this_type&&)` is an ordinary function. Forcing it inline
+  moves an alignment pad in every `FAutoVariable<vector>::reset`.
+
+## Read alignment pads and register saves as branch estimates
+
+An extra pad before a join label, or a callee-saved register stored late, means
+MSVC guessed a different likely path. Compare `if (x) { ... } return` with an
+early `return` before looking for other causes (`ReflectedIDContainer::AddAt`,
+0xb1450). In an `if`/`else if` chain, the branch laid out last usually came from
+an outer `else` (`Lua::Table::SetField`, 0xa0690).
+
+## Name a returned container before asking for its size
+
+After `const auto all = GetAll(); all.size()` MSVC reads the local's stack slot.
+After `GetAll().size()` it reads through the returned pointer in `rax`.

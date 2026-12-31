@@ -311,18 +311,16 @@ uint ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::Capacity() cons
 // Linux XP2 RVA 0x27f41c0
 template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
 void ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::AddBlock() {
-    if (m_kBlocks.size() * InstancesPerBlock <= IndexBitsMask) {
-        auto* pkBlock = static_cast<BlockHeader*>(
-            Platform::Malloc(sizeof(BlockHeader) + InstancesPerBlock * sizeof(T), "../../../Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h", 0x12d, 1, 0));
-        if (pkBlock) {
-            m_kBlocks.push_back(pkBlock);
-            for (unsigned i = 0; i < InstancesPerBlock; ++i) {
-                BlockEntry& entry = pkBlock->m_aEntries[i];
-                entry.m_pObject = nullptr;
-                entry.m_kLink.m_pPrev = nullptr;
-                entry.m_kLink.m_pNext = nullptr;
-            }
-        }
+    if (m_kBlocks.size() * InstancesPerBlock >= IndexBitsMask + 1) return;
+    auto* pkBlock = static_cast<BlockHeader*>(
+        Platform::Malloc(sizeof(BlockHeader) + InstancesPerBlock * sizeof(T), "../../../Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h", 0x12d, 1, 0));
+    if (!pkBlock) return;
+    m_kBlocks.push_back(pkBlock);
+    for (unsigned i = 0; i < InstancesPerBlock; ++i) {
+        BlockEntry& entry = pkBlock->m_aEntries[i];
+        entry.m_pObject = nullptr;
+        entry.m_kLink.m_pNext = nullptr;
+        entry.m_kLink.m_pPrev = nullptr;
     }
 }
 
@@ -335,10 +333,7 @@ void ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::Reserve(uint ui
         const uint uiNeeded = uiCount - Capacity();
         uint uiBlocks = uiNeeded / InstancesPerBlock;
         if (uiBlocks * InstancesPerBlock < uiNeeded) ++uiBlocks;
-        while (uiBlocks) {
-            AddBlock();
-            --uiBlocks;
-        }
+        while (uiBlocks--) AddBlock();
     }
 }
 
@@ -350,28 +345,27 @@ T * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::AddAt(GameCore::
     const uint uiIndex = id & ((1u << IndexBitsTotal) - 1);
     Reserve(uiIndex + 1);
     const uint uiBlock = uiIndex / InstancesPerBlock;
-    const int uiSlot = uiIndex - uiBlock * InstancesPerBlock;
-    T* pkStorage = reinterpret_cast<T*>(m_kBlocks[uiBlock] + 1) + uiSlot;
-    BlockEntry& entry = m_kBlocks[uiBlock]->m_aEntries[uiSlot];
-    T* pkObject = entry.m_pObject;
-    if (!pkObject) {
-        pkObject = pkStorage;
-        entry.m_pObject = pkObject;
-        new (static_cast<void*>(pkObject)) T;
-        ++m_uiCount;
-        if (!m_pHeadAllocatedEntry) {
-            m_pHeadAllocatedEntry = &entry;
-            m_pTailAllocatedEntry = &entry;
-            entry.m_kLink.m_pNext = nullptr;
-            entry.m_kLink.m_pPrev = nullptr;
-        } else {
-            m_pTailAllocatedEntry->m_kLink.m_pNext = &entry;
-            entry.m_kLink.m_pNext = nullptr;
-            entry.m_kLink.m_pPrev = m_pTailAllocatedEntry;
-            m_pTailAllocatedEntry = &entry;
-        }
-        if (uiIndex > m_uiLastIndex) m_uiLastIndex = uiIndex;
+    const uint uiSlot = uiIndex - uiBlock * InstancesPerBlock;
+    BlockHeader* pkBlock = m_kBlocks[uiBlock];
+    T* pkObject = reinterpret_cast<T*>(pkBlock + 1) + uiSlot;
+    BlockEntry& entry = pkBlock->m_aEntries[uiSlot];
+    if (entry.m_pObject) return entry.m_pObject;
+
+    entry.m_pObject = pkObject;
+    new (static_cast<void*>(pkObject)) T;
+    ++m_uiCount;
+    if (!m_pHeadAllocatedEntry) {
+        m_pHeadAllocatedEntry = &entry;
+        m_pTailAllocatedEntry = &entry;
+        entry.m_kLink.m_pNext = nullptr;
+        entry.m_kLink.m_pPrev = nullptr;
+    } else {
+        m_pTailAllocatedEntry->m_kLink.m_pNext = &entry;
+        entry.m_kLink.m_pNext = nullptr;
+        entry.m_kLink.m_pPrev = m_pTailAllocatedEntry;
+        m_pTailAllocatedEntry = &entry;
     }
+    if (uiIndex > m_uiLastIndex) m_uiLastIndex = uiIndex;
     return pkObject;
 }
 
