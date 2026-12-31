@@ -1305,20 +1305,20 @@ bool Instance::IsAllowIncomingRegionalStacking(GameCore::YieldTypes eYield) cons
 void Instance::ChangeAllowIncomingRegionalStackingCount(GameCore::YieldTypes eYield, int iDelta) {
     if (eYield == YieldTypes::NO_YIELD || int(eYield) >= NUM_YIELD_TYPES) return;
     auto& count = m_aAllowIncomingRegionalStackingCounts.edit()[int(eYield)];
-    count = static_cast<int>(unsigned(count) + iDelta);
+    count += iDelta;
 }
 
 // Linux XP2 RVA 0x28974c0
 void Instance::ChangeYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
     auto& value = m_aYieldModifiers.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
 // Linux XP2 RVA 0x2897580
 void Instance::ChangeFollowerYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
     auto& value = m_aFollowerYieldModifiers.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
@@ -1331,7 +1331,7 @@ void Instance::ChangeYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, 
 // Linux XP2 RVA 0x2897720
 void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
     auto& value = m_aYieldChanges.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 

@@ -261,7 +261,11 @@ void Resources::CreatePossible(const GameCore::Diplomacy::Deal::Instance * pkFor
         Resources * item = Create();
         item->SetPlayers(eFromPlayer, eToPlayer);
         const auto * consumption = kResourceConsumptions.Find(kResource->GetTypeHash());
-        item->m_iDuration = consumption && consumption->IsAccumulate() ? 0 : 30;
+        if (consumption && consumption->IsAccumulate()) {
+            item->m_iDuration = 0;
+        } else {
+            item->m_iDuration = 30;
+        }
         item->SetResource(eResource);
         item->m_iAmount = amount;
         std::unique_ptr<Instance> itemBase(item);

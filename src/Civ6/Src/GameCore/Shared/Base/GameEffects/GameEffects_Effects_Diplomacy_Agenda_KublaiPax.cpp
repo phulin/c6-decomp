@@ -61,9 +61,9 @@ bool DiplomacyAgendaKublaiPax::Apply(const GameEffects::PlayerReference & object
         const int opponentGoldPerTurn = (object->GetTreasury().GetGoldYield() -
             object->GetTreasury().CalculateTotalMaintenance(false).Value()).AsInt();
         if (opponentGoldPerTurn > currentGoldPerTurn * 1.25f) {
-            diploAdjustment = int(unsigned(diploAdjustment) + unsigned(m_gptBonus));
+            diploAdjustment += m_gptBonus;
         } else if (opponentGoldPerTurn < currentGoldPerTurn * 0.75f) {
-            diploAdjustment = int(unsigned(diploAdjustment) + unsigned(m_gptPenalty));
+            diploAdjustment += m_gptPenalty;
         }
     }
     SetModifierValue(diploAdjustment);

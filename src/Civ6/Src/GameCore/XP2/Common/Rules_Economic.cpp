@@ -317,8 +317,7 @@ FixedPoint Instance::GetHappinessGrowthModifier(HappinessTypes type) {
     const FixedPoint zero(0);
     if (type != HappinessTypes::NO_HAPPINESS_LEVEL) {
         const auto* row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
-        if (!row || !row->GetGrowthModifier().IsValid()) return zero;
-        return FixedPoint(row->GetGrowthModifier().Get());
+        if (row && row->GetGrowthModifier().IsValid()) return FixedPoint(row->GetGrowthModifier().Get());
     }
     return zero;
 }
@@ -366,7 +365,7 @@ int Instance::GetDiplomaticActionCost(uint actionHash) {
 
 // Linux XP2 RVA 0x2be5250
 int Instance::GetFavorCostOfVotes(int votes) {
-    const uint count = votes < 0 ? 0u - static_cast<uint>(votes) : static_cast<uint>(votes);
+    const uint count = std::abs(votes);
     const uint previousCount = count - 1;
     return AdjustForGameSpeed(5) * count * previousCount;
 }

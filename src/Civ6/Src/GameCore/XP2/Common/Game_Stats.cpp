@@ -422,7 +422,7 @@ void Stats::OnCombatOccuredBeforeSignal(const Combat::Results& result) {
     if ((result.GetUnit(Combat::MEMBER_ATTACKER) && result.GetUnit(Combat::MEMBER_ATTACKER)->IsDelayedDeath()) ||
         (result.GetUnit(Combat::MEMBER_DEFENDER) && result.GetUnit(Combat::MEMBER_DEFENDER)->IsDelayedDeath())) {
         int& killed = m_NumUnitsKilled.edit();
-        killed = static_cast<int>(killed + 1u);
+        ++killed;
     }
 }
 

@@ -731,7 +731,7 @@ IStream& operator>>(IStream& loadFrom, GameEffects::Instance& instance) {
         }
     }
 
-    if (version <= 2) {
+    if (version < 3) {
         GameEffects::ModifierSystem& modifierSystem = instance.GetModifierSystem();
         loadFrom >> modifierSystem;
         if (version >= 2) {

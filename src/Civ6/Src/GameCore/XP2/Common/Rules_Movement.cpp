@@ -292,10 +292,8 @@ void Instance::AlongRoute(GameCore::Formation::MovementCost::Values& values) {
     const auto* from_route = GameCore::Definitions::GetRouteDefinitions().At(
         static_cast<uint32_t>(values.pkFromPlot->GetRouteType()));
     if (!to_route || !from_route) return;
-    const float to_cost = to_route->GetMovementCost();
-    const float from_cost = from_route->GetMovementCost();
-    const auto* route = to_cost > from_cost ? to_route : from_route;
-    const auto movement_cost = GameCore::FixedPoint(route->GetMovementCost());
+    const auto movement_cost = GameCore::FixedPoint(to_route->GetMovementCost() > from_route->GetMovementCost()
+        ? to_route->GetMovementCost() : from_route->GetMovementCost());
     values.UpdateSoftMaximumCost(movement_cost);
 }
 

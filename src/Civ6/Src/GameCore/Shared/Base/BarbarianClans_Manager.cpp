@@ -1382,8 +1382,9 @@ int GameCore::Barbarian::ClansManager::GetRaidClanGoldReward(int, GameCore::Play
     if (!pkImprovementInfo) return 0;
     const int iBaseReward = pkImprovementInfo->GetDispersalGold();
     const int iPlayerBonus = kPlayer.GetTreasury().GetGoldDispersalForImprovmenet(eCampImprovement).AsInt();
-    const int iGold = iBaseReward + iPlayerBonus;
-    return iGold ? GameCore::Rules::Economic::Get().AdjustForGameSpeed(iGold) : 0;
+    int iGold = iBaseReward + iPlayerBonus;
+    if (iGold) iGold = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iGold);
+    return iGold;
 }
 
 // Linux XP2 RVA 0x263a9b0

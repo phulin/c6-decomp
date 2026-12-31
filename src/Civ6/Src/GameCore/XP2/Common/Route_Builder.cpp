@@ -448,7 +448,6 @@ void Builder::UpgradePlayerRoutes(GameCore::PlayerTypes ePlayer) {
     GameCore::Map::IInstance* pkMap = Context::Globals::EditMap();
     if (!pkMap) return;
     const int iNumPlots = pkMap->GetPlotCount();
-    if (0 >= iNumPlots) return;
 
     for (int iI = 0; iI < iNumPlots; ++iI) {
         GameCore::Map::Plot::Instance* pkPlot =

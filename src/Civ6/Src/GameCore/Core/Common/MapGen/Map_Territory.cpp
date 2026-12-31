@@ -162,8 +162,13 @@ bool Instance::Read(Serialization::IStream& in) {
     auto* counts = &m_aFeatureCounts.front();
     Serialization::ReadIndexHashArray(in, counts, Definitions::GetFeatureDefinitions());
     in >> m_szName;
-    m_kCentroid.x = m_iPlotCount ? m_kCentroidDelta.x / m_iPlotCount : -1;
-    m_kCentroid.y = m_iPlotCount ? m_kCentroidDelta.y / m_iPlotCount : -1;
+    if (m_iPlotCount != 0) {
+        m_kCentroid.x = m_kCentroidDelta.x / m_iPlotCount;
+        m_kCentroid.y = m_kCentroidDelta.y / m_iPlotCount;
+    } else {
+        m_kCentroid.x = -1;
+        m_kCentroid.y = -1;
+    }
     return true;
 }
 
@@ -190,9 +195,9 @@ void Instance::Reset() {
     m_iFeatureCount = 0;
     m_bIsLake = false;
     m_bIsSea = false;
-    m_Boundaries.m_iNorthEdge = 0;
     m_Boundaries.m_iSouthEdge = 0;
     m_Boundaries.m_iEastEdge = 0;
+    m_Boundaries.m_iNorthEdge = 0;
     m_Boundaries.m_iWestEdge = 0;
     m_szName = Localization::String::Empty;
     m_aFeatureCounts.clear();

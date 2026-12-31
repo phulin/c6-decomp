@@ -1138,13 +1138,13 @@ inline void Diplomacy::SetAllianceTourismMultiplier(int rate) { m_AllianceTouris
 namespace GameCore::Player {
 inline void Diplomacy::ChangeNumCitiesLiberated(GameCore::PlayerTypes other, int delta) {
     auto& count = m_iCitiesLiberated.edit()[static_cast<std::int64_t>(other)];
-    count = int(unsigned(count) + unsigned(delta));
+    count += delta;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeNumCitiesRazed(GameCore::PlayerTypes other, int delta) {
     auto& count = m_iCitiesRazed.edit()[static_cast<std::int64_t>(other)];
-    count = int(unsigned(count) + unsigned(delta));
+    count += delta;
 }
 }
 namespace GameCore::Player {

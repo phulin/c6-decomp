@@ -27,10 +27,10 @@ void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x2387110
 bool PlayerLeaderTagMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     GameEffects::ArgumentProcessor args(parameters);
     const std::string tag = args.GetStringValue("Tag", "");
 
-    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     if (tag.size() > 0) {
         GameEffects::IPlayerInterface* playerInterface =
             GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();

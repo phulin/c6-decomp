@@ -908,7 +908,7 @@ namespace GameCore::Game::Fallout {
 // Linux XP2 RVA 0x29a8830
 void Manager::UpdateNuclearReactorStatus() {
     for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
-        it->iBuildingAge = static_cast<int>(it->iBuildingAge + 1u);
+        ++it->iBuildingAge;
 }
 
 // Linux XP2 RVA 0x29a8ed0

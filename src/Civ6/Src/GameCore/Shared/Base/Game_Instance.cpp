@@ -641,7 +641,7 @@ int Instance::GetGameEndTurn() const {
 // Linux XP2 RVA 0x2661df0
 void Instance::SetPaused(bool gamePaused) {
     CopyAssignment(m_gamePaused, gamePaused);
-    GameCore::Reporting::Event::Send(0x562fd140u, int(gamePaused));
+    GameCore::Reporting::Event::Send(0x562fd140u, gamePaused ? 1 : 0);
 }
 
 // Linux XP2 RVA 0x2661e30

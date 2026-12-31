@@ -673,8 +673,8 @@ void GameEventHandler::OnUnitGoodyHutTriggered_AttachGameEffects(const GameEffec
 // Linux XP2 RVA 0x23e68c0
 void GameEventHandler::OnAllianceEnded_DetachGameEffects(const GameEffects::AllianceReference& alliance) {
     const auto& c6b31 = alliance; auto& first = std::get<0>(c6b31); (void)first; auto& second = std::get<1>(c6b31); (void)second; auto& type = std::get<2>(c6b31); (void)type;
-    if (second == GameCore::PlayerTypes::NO_PLAYER || first == GameCore::PlayerTypes::NO_PLAYER
-        || type == GameCore::AllianceTypes(-1)) return;
+    if (type == GameCore::AllianceTypes(-1) || first == GameCore::PlayerTypes::NO_PLAYER
+        || second == GameCore::PlayerTypes::NO_PLAYER) return;
 
     auto object = MakeObject(alliance);
     auto& system = m_GameEffects.GetModifierSystem();
@@ -839,11 +839,11 @@ void GameEventHandler::OnGreatPersonCreated_AttachGameEffects(GameCore::Unit::In
 
 // Linux XP2 RVA 0x23e6580
 void GameEventHandler::OnAllianceStarted_AttachGameEffects(const GameEffects::AllianceReference& alliance) {
-    const auto second = std::get<1>(alliance);
     const auto first = std::get<0>(alliance);
+    const auto second = std::get<1>(alliance);
     const auto type = std::get<2>(alliance);
-    if (second == GameCore::PlayerTypes::NO_PLAYER || first == GameCore::PlayerTypes::NO_PLAYER
-        || type == GameCore::AllianceTypes(-1)) return;
+    if (type == GameCore::AllianceTypes(-1) || first == GameCore::PlayerTypes::NO_PLAYER
+        || second == GameCore::PlayerTypes::NO_PLAYER) return;
     auto& database = m_GameEffects.GetDatabaseUtility();
     const char* query = "SELECT ModifierId from AllianceEffects where AllianceType = ? AND LevelRequirement <= ? ORDER BY ModifierId;";
     auto& system = m_GameEffects.GetModifierSystem();

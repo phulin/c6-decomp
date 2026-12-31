@@ -1289,7 +1289,8 @@ void Manager::RemoveTribe(int iTribeIndex) {
         m_managingCampsDirectly = true;
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
             plot, ImprovementTypes(-1), PlayerTypes::NO_PLAYER, DirectionTypes(-1), false);
-        m_numCamps -= 1u;
+        const uint numCamps = m_numCamps - 1u;
+        m_numCamps = numCamps > 0 ? numCamps : 0;
         m_managingCampsDirectly = false;
         tribe.SetAlive(false);
         break;

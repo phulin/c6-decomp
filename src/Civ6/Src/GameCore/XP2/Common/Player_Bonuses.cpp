@@ -200,8 +200,8 @@ void Bonuses::ChangeFlatBonus(GameCore::GovernmentBonusTypes eBonus, int iDelta)
 // Linux XP2 RVA 0x2a567c0
 void Bonuses::Initialize(GameCore::Player::IInstance* player) {
     m_pPlayer = static_cast<Instance*>(player);
-    m_syncArchive.SetID(m_pPlayer->IsScratch() ? UINT32_MAX :
-        ComponentID(m_pPlayer->GetID(), 0, ComponentID::PLAYER_BONUSES).GetBits());
+    m_syncArchive.SetID(!m_pPlayer->IsScratch() ?
+        ComponentID(m_pPlayer->GetID(), 0, ComponentID::PLAYER_BONUSES).GetBits() : UINT32_MAX);
     Reset();
 }
 

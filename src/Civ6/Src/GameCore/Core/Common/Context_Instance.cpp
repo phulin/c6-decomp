@@ -759,13 +759,13 @@ bool Instance::ValidateDatabase(Database::IDatabaseConnection1* database) const 
 void Instance::StartupGame() {
     m_pkDefinitions.reset(new (Platform::GetMemBlockType(),
         kSourceFile,
-        0x20c, 51, 0) GameCore::Definition::Repository);
+        C6_SOURCE_LINE(529, 524), 51, 0) GameCore::Definition::Repository);
     m_pkCapabilities.reset(new (Platform::GetMemBlockType(),
         kSourceFile,
-        0x20d, 51, 0) GameCore::Game::Capabilities::Manager(m_pGameplayDatabase.get()));
+        C6_SOURCE_LINE(530, 525), 51, 0) GameCore::Game::Capabilities::Manager(m_pGameplayDatabase.get()));
     m_pkTags.reset(new (Platform::GetMemBlockType(),
         kSourceFile,
-        0x20e, 51, 0) GameCore::Tag::Repository(m_pGameplayDatabase.get()));
+        C6_SOURCE_LINE(531, 526), 51, 0) GameCore::Tag::Repository(m_pGameplayDatabase.get()));
     m_pkDefinitions->Initialize(m_pGameplayDatabase.get());
     GameCore::IndexSerializer::Initialize();
     if (m_pkGame) return;

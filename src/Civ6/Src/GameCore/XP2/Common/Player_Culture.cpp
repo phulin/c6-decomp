@@ -3501,7 +3501,7 @@ GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) co
 
         iModifiers -= kPlayer.GetCulture().GetOverallTourismReduction();
         if (iModifiers < -100) iModifiers = -100;
-        xTourismThisTurn = xTourismThisTurn * GameCore::FixedPoint(100 + iModifiers)
+        xTourismThisTurn = xTourismThisTurn * GameCore::FixedPoint(iModifiers + 100)
             / GameCore::FixedPoint(100);
     }
     xTourismThisTurn += m_axCachedAllianceTourismBonus.get();

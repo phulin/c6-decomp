@@ -188,11 +188,12 @@ bool Instance::AddResponse(PlayerTypes eFromPlayer, uint uiResponseKey,
     if (const Statement::Instance* pkResponseStatement = GetResponseStatement(eFromPlayer)) {
         pkStatement = pkResponseStatement->MakeResponse(eResponseType);
     } else {
-        const PlayerTypes eToPlayer = eFromPlayer == m_eFromPlayer ? m_eToPlayer : m_eFromPlayer;
+        const PlayerTypes eToPlayer = m_eFromPlayer == eFromPlayer ? m_eToPlayer : m_eFromPlayer;
         pkStatement = Manager::Create(Statement::Types::Type::RESPONSE, eFromPlayer, eToPlayer, nullptr);
         pkStatement->SetResponseType(eResponseType);
     }
-    return Add(pkStatement);
+    Add(pkStatement);
+    return true;
 }
 
 // Linux XP2 RVA 0x2917910

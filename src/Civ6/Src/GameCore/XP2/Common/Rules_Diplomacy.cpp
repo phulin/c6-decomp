@@ -148,7 +148,7 @@ bool Instance::AlliesShareVisibility() {
 void Instance::ViewPlot(GameCore::PlayerTypes viewer, const GameCore::Map::Plot::Instance* plot,
                         int revealed_from_plot, bool, GameCore::RevealedState state,
                         GameCore::Player::ComponentID viewing_object) {
-    if (!plot || state == GameCore::RevealedState::NOT_REVEALED) return;
+    if (state == GameCore::RevealedState::NOT_REVEALED || !plot) return;
 
     const GameCore::PlayerTypes owner = plot->GetOwner();
     if (!GameCore::Player::Manager::GetInstance().IsValid(owner)) return;

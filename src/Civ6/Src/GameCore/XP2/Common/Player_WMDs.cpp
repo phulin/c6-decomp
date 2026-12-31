@@ -165,7 +165,7 @@ void WMDs::ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta) {
     const int index = int(Types::GetIndex(eWMD));
     if (index == -1) return;
     auto& count = m_aiWMDs.edit()[index];
-    count = int(unsigned(count) + unsigned(iDelta));
+    count += iDelta;
     Context::Globals::GetGame()->GetSignals().OnWMDCountChanged.Dispatch(m_pkParent, index, iDelta);
     Reporting::Event::Send(0x23f12549u,
         int(m_pkParent->GetID()), index);

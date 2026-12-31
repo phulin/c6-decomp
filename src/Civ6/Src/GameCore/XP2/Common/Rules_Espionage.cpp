@@ -684,13 +684,12 @@ bool Instance::ArePoliceInPosition(Unit::Instance* spy) {
         if (district->GetTravelTime() > maxTravelTime) maxTravelTime = district->GetTravelTime();
     }
     if (maxTravelTime == 0) return false;
-    ++maxTravelTime;
     Utilities::WeightedVector<DistrictTypes, 1> escapeRouteCovered;
     for (auto* district : districtDefinitions) {
         if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true) &&
             district->GetTravelTime() > 0) {
             const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
-            escapeRouteCovered.push_back(type, maxTravelTime - district->GetTravelTime());
+            escapeRouteCovered.push_back(type, maxTravelTime + 1 - district->GetTravelTime());
         }
     }
     Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
@@ -797,7 +796,9 @@ int Instance::GetNumRollsForResult(int low, int high) {
 
 // Linux XP2 RVA 0x2be9920
 int Instance::ComputeEscapeNeededDieRoll(Unit::Instance* spy, Unit::Instance* counter, bool police) {
+#ifndef _MSC_VER
     Context::Globals::GetPlayer(spy->GetOwner());
+#endif
     const int base = Context::Globals::GetParameters()->ESPIONAGE_ESCAPE_BASE_CHANCE();
     const int level = spy->GetExperience().GetLevel() - 1;
     int boost = level * Context::Globals::GetParameters()->ESPIONAGE_ESCAPE_LEVEL_BOOST();

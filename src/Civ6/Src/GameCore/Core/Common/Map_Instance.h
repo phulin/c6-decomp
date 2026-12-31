@@ -284,8 +284,8 @@ inline GameCore::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
 }
 
 inline const GameCore::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
-    if (static_cast<uint>(iIndex) >= m_aPlots.get().size()) return nullptr;
-    return &m_aPlots.get()[iIndex];
+    if (static_cast<uint>(iIndex) < m_aPlots.get().size()) return &m_aPlots.get()[iIndex];
+    return nullptr;
 }
 
 inline GameCore::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {

@@ -521,9 +521,9 @@ bool Manager::FindNewPath(Player::CityID originCity, Player::CityID destinationC
     bool success = false;
     const PlotIndexArray * pReversePath = m_kGraph.GetPathToCity(destinationCity, originCity);
     if (pReversePath) {
+        success = true;
         for (auto reverseItr = pReversePath->rbegin(); reverseItr != pReversePath->rend(); ++reverseItr)
             pathPlots.push_back(*reverseItr);
-        success = true;
     } else {
         Pathfinder::ResultNodeArray kReversePath;
         success = Movement::TestPath(originCity.GetOwner(), pOriginCity->GetLocation(),
@@ -1724,7 +1724,7 @@ int Manager::GetEarliestEndTurnForRoute(int startTurn) const {
         if (expansion && expansion->GetTradeRouteMinimumEndTurnChange().IsValid())
             end += Rules::Economic::Get().AdjustForGameSpeed(expansion->GetTradeRouteMinimumEndTurnChange().Get());
     }
-    if (end <= startTurn) return startTurn + 1;
+    if (end <= startTurn) end = startTurn + 1;
     return end;
 }
 
@@ -1743,13 +1743,12 @@ int Manager::CheckRoadAlongPath(const PlotIndexArray & pathPlots) const {
         if (route == RouteTypes::NO_ROUTE) return 0;
         const auto id = static_cast<unsigned>(route);
         if (!routes.At(id)) continue;
-        const int value = routes.At(id)->GetPlacementValue();
         if (!found) {
-            minimum = value;
+            minimum = routes.At(id)->GetPlacementValue();
             found = true;
-        } else if (value >= minimum) continue;
-        minimum = value;
-
+        } else {
+            minimum = std::min(minimum, routes.At(id)->GetPlacementValue());
+        }
     }
     return minimum;
 }

@@ -367,7 +367,7 @@ inline const ::Data::TypedVariantMap & GameCore::District::Instance::GetDynamicP
 namespace GameCore::District {
 inline void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
     auto& value = m_aYieldChanges.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
 }
 }
 namespace GameCore::District {
@@ -378,7 +378,7 @@ inline int Instance::GetYieldChange(GameCore::YieldTypes eYield) const {
 namespace GameCore::District {
 inline void Instance::ChangeBaseYieldChange(GameCore::YieldTypes eYield, int iDelta) {
     auto& value = m_aBaseYieldChanges.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
 }
 }
 namespace GameCore::District {
@@ -389,7 +389,7 @@ inline int Instance::GetBaseYieldChange(GameCore::YieldTypes eYield) const {
 namespace GameCore::District {
 inline void Instance::ChangeAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
     auto& value = m_aYieldAdjacencyModifiers.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
 }
 }
 namespace GameCore::District {

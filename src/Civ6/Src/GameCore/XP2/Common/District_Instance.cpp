@@ -547,7 +547,7 @@ void Instance::SetExtraRegionalYield(GameCore::YieldTypes eYield, int iValue) {
 void Instance::ChangeExtraRegionalYield(GameCore::YieldTypes eYield, int iDelta) {
     if (!(eYield > YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES)) return;
     auto& value = m_aExtraRegionalYields.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
 }
 
 // Linux XP2 RVA 0x291f440
@@ -560,7 +560,7 @@ int Instance::GetExtraRegionalYield(GameCore::YieldTypes eYield) const {
 void Instance::ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
     if (!(eYield > YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES)) return;
     auto& value = m_aTourismAdjacencyYieldModifier.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
+    value += iDelta;
 }
 
 // Linux XP2 RVA 0x291f4b0
@@ -851,16 +851,17 @@ int Instance::GetAdjacencyYield(GameCore::YieldTypes eYield, bool bIncludeMultip
 // Linux XP2 RVA 0x291ebd0
 int Instance::GetBaseYield(GameCore::YieldTypes eYield) const {
     if (IsPillaged()) return 0;
-    unsigned total = GetYieldChange(eYield);
+    int total = GetYieldChange(eYield);
     for (const auto& row : m_aYieldAdjacencyMirrors.get()) {
         if (row.m_eYieldToGrant != eYield) continue;
-        unsigned value = Context::Globals::GetMap()->GetImprovementYields().GetYieldFrom(GetType(), row.m_eYieldToMirror, GetPlot(), nullptr);
+        int value = Context::Globals::GetMap()->GetImprovementYields().GetYieldFrom(GetType(), row.m_eYieldToMirror, GetPlot(), nullptr);
         value += GetBaseYieldChange(row.m_eYieldToMirror);
         value += GetAppealYield(row.m_eYieldToMirror);
         const int modifier = GetAdjacencyYieldModifier(row.m_eYieldToMirror);
-        total += modifier ? static_cast<int>(value * (100u + modifier)) / 100 : static_cast<int>(value);
+        if (modifier) value = value * (100 + modifier) / 100;
+        total += value;
     }
-    return static_cast<int>(total);
+    return total;
 }
 
 // Linux XP2 RVA 0x291edc0
@@ -879,7 +880,7 @@ void Instance::AddYieldAdjacencyBonusMirror(GameCore::YieldTypes eYieldToMirror,
             return row.m_eYieldToMirror == eYieldToMirror && row.m_eYieldToGrant == eYieldToGrant;
         });
     if (it != m_aYieldAdjacencyMirrors.edit().end()) {
-        it->m_iMirrorCount = static_cast<int>(unsigned(it->m_iMirrorCount) + 1);
+        ++it->m_iMirrorCount;
         return;
     }
     AdjacencyBonusMirror row;

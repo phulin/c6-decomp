@@ -1438,7 +1438,7 @@ int Buildings::GetYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameC
 void Buildings::ChangeWonderYieldChange(GameCore::YieldTypes eYield, int iChange) {
     for (auto& row : m_aWonderYieldChanges) {
         if (row.m_eYield != eYield) continue;
-        row.m_iModifier = static_cast<int>(unsigned(row.m_iModifier) + iChange);
+        row.m_iModifier += iChange;
         return;
     }
     const WonderYieldModifier row{eYield, iChange};

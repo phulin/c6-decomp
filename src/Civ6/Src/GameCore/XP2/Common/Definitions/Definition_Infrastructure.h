@@ -5580,7 +5580,8 @@ auto DefinitionReferenceCollection<T>::cend() const -> const_iterator {
 // Linux XP2 template DefinitionReferenceCollection.At
 template<class T>
 const T* DefinitionReferenceCollection<T>::At(uint32 index) const {
-    return index < m_Items.size() ? m_Items[index] : nullptr;
+    if (index < m_Items.size()) return m_Items[index];
+    return nullptr;
 }
 
 // Linux XP2 template DefinitionReferenceCollection.Contains
@@ -5714,7 +5715,8 @@ auto DefinitionCollection<T>::cend() const -> const_iterator {
 // Linux XP2 template DefinitionCollection.At
 template<class T>
 const T* DefinitionCollection<T>::At(uint32_t index) const {
-    return index < m_Definitions.size() ? m_Definitions[index] : nullptr;
+    if (index < m_Definitions.size()) return m_Definitions[index];
+    return nullptr;
 }
 
 // Linux XP2 template DefinitionCollection.AtRow
@@ -5854,7 +5856,8 @@ void DefinitionCollectionWithTypeIndex<T>::push_back(T* value) {
 // Linux XP2 template DefinitionCollectionWithTypeIndex.At
 template<class T>
 const T* DefinitionCollectionWithTypeIndex<T>::At(uint32_t index) const {
-    return index < m_Definitions.size() ? m_Definitions[index] : nullptr;
+    if (index < m_Definitions.size()) return m_Definitions[index];
+    return nullptr;
 }
 
 // Linux XP2 template DefinitionCollectionWithTypeIndex.AtRow

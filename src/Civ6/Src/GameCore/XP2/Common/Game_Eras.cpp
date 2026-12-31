@@ -1317,11 +1317,8 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
      if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentThresholds.get().size())) return;
      if (m_vCurrentThresholds.get()[iPlayer].vThresholdShifts.size() != 11) return;
 
-     int iNonCapitalCitiesCount;
-     if (static_cast<int>(kPlayer.GetCities().GetCount()) <= 0)
-         iNonCapitalCitiesCount = 0;
-     else
-         iNonCapitalCitiesCount = kPlayer.GetCities().GetCount() - 1;
+     const int iNonCapitalCitiesCount = 0 > static_cast<int>(kPlayer.GetCities().GetCount()) - 1
+         ? 0 : static_cast<int>(kPlayer.GetCities().GetCount()) - 1;
      m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[0] = iNonCapitalCitiesCount *
          Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY();
 

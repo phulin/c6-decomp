@@ -89,7 +89,7 @@ RequirementState CityHasBuilding::Test() {
         if (city) {
             const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
             const auto type = owner.GetCities().GetBuildBuilding(m_BuildingType);
-            if (city->GetBuildings().HasBuilding(type) && !city->GetBuildings().IsPillaged(type))
+            if (city->GetBuildings().HasBuilding(type) == true && !city->GetBuildings().IsPillaged(type))
                 return RequirementState::Met;
         }
     }

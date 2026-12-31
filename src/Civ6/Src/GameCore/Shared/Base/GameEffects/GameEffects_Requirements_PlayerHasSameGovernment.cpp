@@ -55,8 +55,9 @@ RequirementState PlayerHasSameGovernment::Test() {
         if (target) {
             const auto* context = owner->GetPlayer();
             const auto* subject = target->GetPlayer();
-            const auto government = context->GetCulture().GetCurrentGovernment();
-            if (government == subject->GetCulture().GetCurrentGovernment())
+            const auto& ownerCulture = context->GetCulture();
+            const auto& targetCulture = subject->GetCulture();
+            if (ownerCulture.GetCurrentGovernment() == targetCulture.GetCurrentGovernment())
                 return RequirementState::Met;
         }
     }

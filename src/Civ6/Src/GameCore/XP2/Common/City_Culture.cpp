@@ -540,10 +540,8 @@ int Culture::GetTourismFromDistricts() const {
         District::Instance* pkDistrict = GetCity().GetDistricts().Find(districtID);
         if (pkDistrict != nullptr) {
             iReturnValue += pkDistrict->GetTourismChange();
-            if (0 < GameCore::NUM_YIELD_TYPES) {
-                for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
-                    iReturnValue += pkDistrict->CalculateTourismAdjacencyYieldModifier(static_cast<YieldTypes>(iYieldLoop));
-            }
+            for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
+                iReturnValue += pkDistrict->CalculateTourismAdjacencyYieldModifier(static_cast<YieldTypes>(iYieldLoop));
         }
     }
     return iReturnValue;

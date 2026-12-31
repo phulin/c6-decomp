@@ -856,7 +856,7 @@ void Growth::ChangeFeatureAppealModifier(GameCore::FeatureTypes eFeature, int iC
         if (unsigned(it->m_iModifier) == -unsigned(iChange)) {
             RemoveFeatureAppealModifier(eFeature);
         } else {
-            it->m_iModifier = int(unsigned(it->m_iModifier) + unsigned(iChange));
+            it->m_iModifier += iChange;
         }
     } else {
         GameCore::City::FeatureAppealModifier kModifier{eFeature, iChange};

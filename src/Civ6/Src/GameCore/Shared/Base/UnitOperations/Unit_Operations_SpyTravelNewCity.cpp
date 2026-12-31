@@ -224,9 +224,8 @@ bool SpyTravelNewCity::IsValidTeleportDestination(const Unit::Instance * pkUnit,
                 static_cast<uint>(pkUnit->GetType()));
             if (pkUnitDefinition) {
                 const bool isSpy = pkUnitDefinition->IsSpy();
-                const auto cityOwner = pkCity->GetOwner();
                 if (isSpy) {
-                    const auto & cityOwnerPlayer = Context::Globals::GetPlayer(cityOwner);
+                    const auto & cityOwnerPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
                     const bool isMajor = cityOwnerPlayer.IsMajor();
                     if (cityOwnerPlayer.GetID() == pkUnit->GetOwner()) return true;
                     if (cityOwnerPlayer.GetTeam() == static_cast<TeamTypes>(-1)) return true;
@@ -236,7 +235,7 @@ bool SpyTravelNewCity::IsValidTeleportDestination(const Unit::Instance * pkUnit,
                         Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTeam()) return false;
                     canTeleport = isMajor;
                 } else {
-                    canTeleport = cityOwner == pkUnit->GetOwner();
+                    canTeleport = pkCity->GetOwner() == pkUnit->GetOwner();
                 }
             }
 

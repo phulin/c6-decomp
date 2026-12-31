@@ -3836,11 +3836,16 @@ void Diplomacy::SendWarningTo(GameCore::PlayerTypes player, uint warningHash,
     if (!HasFavorFor(warningHash)) return;
 
     const GameCore::PlayerTypes fromPlayer = m_pPlayer->GetID();
-    auto* statement = GameCore::Diplomacy::Statement::Warning::Create(
-        hiddenAgenda
-            ? GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_HIDDEN_AGENDA_WARNING
-            : GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_WARNING,
-        fromPlayer, player, &stateInfo);
+    GameCore::Diplomacy::Statement::Instance* statement;
+    if (hiddenAgenda) {
+        statement = GameCore::Diplomacy::Statement::Warning::Create(
+            GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_HIDDEN_AGENDA_WARNING,
+            fromPlayer, player, &stateInfo);
+    } else {
+        statement = GameCore::Diplomacy::Statement::Warning::Create(
+            GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_WARNING,
+            fromPlayer, player, &stateInfo);
+    }
     if (GameCore::Diplomacy::Manager::RequestSession(statement)) {
         const GameCore::Player::Instance* myPlayer = &GetPlayer();
         const GameCore::Player::Instance* theirPlayer = &Context::Globals::GetPlayer(player);

@@ -40,7 +40,11 @@ bool GrantRelic::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     const auto source = args.GetStringValue("RelicSource", "");
-    m_eRelicSource = GameCore::RelicSource(source == "" ? UINT32_MAX : GameCore::Utilities::MakeHash(source.c_str()));
+    if (source == "") {
+        m_eRelicSource = GameCore::RelicSource(-1);
+    } else {
+        m_eRelicSource = GameCore::RelicSource(GameCore::Utilities::MakeHash(source.c_str()));
+    }
     return true;
 }
 

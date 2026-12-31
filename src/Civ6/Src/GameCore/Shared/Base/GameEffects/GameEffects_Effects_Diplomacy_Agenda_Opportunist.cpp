@@ -62,9 +62,9 @@ void DiplomacyAgendaOpportunist::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x2363a70
 const char * DiplomacyAgendaOpportunist::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const int value = int(other) == -1 ? 0 : GetCurrentValue(other);
-    return value > 0 ? "LOC_DIPLO_MODIFIER_BACKSTABBER_USED_SURPRISE_WAR"
-                      : "LOC_DIPLO_MODIFIER_BACKSTABBER_NOT_AT_WAR";
+    const int value = other != GameCore::PlayerTypes::NO_PLAYER ? GetCurrentValue(other) : 0;
+    if (value > 0) return "LOC_DIPLO_MODIFIER_BACKSTABBER_USED_SURPRISE_WAR";
+    return "LOC_DIPLO_MODIFIER_BACKSTABBER_NOT_AT_WAR";
 }
 
 // Linux XP2 RVA 0x2363cc0

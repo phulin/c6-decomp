@@ -135,8 +135,7 @@ int StartPositioner::GetStartPositionByIndex(int iIndex,
                                              const GameCore::Map::StartPosInfo& kInfo) const {
     for (const auto& entry : m_StartPositions) {
         if (entry.second == kInfo) {
-            if (iIndex <= 0) return entry.first;
-            --iIndex;
+            if (iIndex-- <= 0) return entry.first;
         }
     }
     return -1;
@@ -625,8 +624,9 @@ void StartPositioner::DivideMajorRegions() {
 void StartPositioner::DivideMapIntoMajorRegions(int iNumMajorCivs, unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, bool bStartLargestLandmassOnly) {
     Initialize();
     ComputeTileFertilityValues();
-    CreateMajorRegions(uiMinMajorCivFertility, uiMinMinorCivFertility,
-                       bStartLargestLandmassOnly ? FindLargestLandmass() : -1);
+    int iLandmass = -1;
+    if (bStartLargestLandmassOnly) iLandmass = FindLargestLandmass();
+    CreateMajorRegions(uiMinMajorCivFertility, uiMinMinorCivFertility, iLandmass);
     m_iNumMajorCivs = iNumMajorCivs;
     ComputeNumMajorDivisionsNeeded(iNumMajorCivs);
     DivideMajorRegions();

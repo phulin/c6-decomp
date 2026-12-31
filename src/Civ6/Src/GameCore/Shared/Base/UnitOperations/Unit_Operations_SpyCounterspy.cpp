@@ -164,19 +164,18 @@ void SpyCounterspy::Start(Unit::Instance * pkUnit, const Node & kNode, StartData
 
     const auto & definitions = Definitions::GetUnitOperationDefinitions();
     const auto * definition = definitions.Find(GetHash());
-    if (!definition) {
+    if (definition) {
+        const int turns = Rules::Economic::Get().AdjustForGameSpeed(definition->GetTurns());
+        pkUnit->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(GetHash()));
+        pkUnit->EditEspionage().SetOperationEndTurn(
+            Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+        kCallerData.bAction = true;
+        Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
+                               pkUnit->GetComponentID(), 0);
+    } else {
         kCallerData.bDelete = true;
-        return;
     }
-
-    const int turns = Rules::Economic::Get().AdjustForGameSpeed(definition->GetTurns());
-    pkUnit->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(GetHash()));
-    pkUnit->EditEspionage().SetOperationEndTurn(
-        Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
-    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
-    kCallerData.bAction = true;
-    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
-                           pkUnit->GetComponentID(), 0);
 }
 
 // Linux XP2 RVA 0x2dae0e0

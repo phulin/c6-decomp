@@ -128,10 +128,10 @@ IStream& operator>>(IStream& stream, GameCore::Player::Stats& value) {
     ReadVersioned(stream, value.m_iEmergenciesJoined, version, 22, 0);
     ReadVersioned(stream, value.m_iTotalGovernorsAppointed, version, 17, 0);
     ReadVersioned(stream, value.m_iTotalGovernorAssignments, version, 17, 0);
-    if (version >= 20 && version <= 26) {
+    if (version >= 20 && version < 27) {
         int points;
         stream >> points;
-        if (version <= 25) points <<= 1;
+        if (version < 26) points <<= 1;
         value.m_iDiplomaticVictoryPoints.edit() =
             TrackedValue(true, FixedPointT<8>(points));
     } else {
@@ -1106,7 +1106,7 @@ int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
 
 // Linux XP2 RVA 0x2b820a0
 void Stats::ChangeWMDCityHits(int iDelta) {
-    m_iWMDCityHits = int(unsigned(m_iWMDCityHits.get()) + unsigned(iDelta));
+    m_iWMDCityHits += iDelta;
     Context::Globals::GetGame()->GetSignals().OnWMDCityHitsChanged.Dispatch(&GetPlayer(), m_iWMDCityHits.get());
 }
 

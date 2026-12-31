@@ -26,9 +26,9 @@ void DiplomacyAgendaShortLifeGlory::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23ac360
 const char * DiplomacyAgendaShortLifeGlory::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const int value = int(other) == -1 ? 0 : GetCurrentValue(other);
-    return value > 0 ? "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_AT_WAR"
-                      : "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_NOT_AT_WAR";
+    const int value = other != GameCore::PlayerTypes::NO_PLAYER ? GetCurrentValue(other) : 0;
+    if (value > 0) return "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_AT_WAR";
+    return "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_NOT_AT_WAR";
 }
 
 // Linux XP2 RVA 0x23ac550

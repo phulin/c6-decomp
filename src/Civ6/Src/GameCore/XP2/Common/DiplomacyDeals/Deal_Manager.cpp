@@ -431,14 +431,13 @@ void Manager::CreatePossibleDealItems(const Instance* pkForDeal, PlayerTypes eTh
 // Linux XP2 RVA 0x2c75270
 void Manager::GetPossibleDealItems(const Instance* pkForDeal, PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer,
                                    Item::Types eType, uint uiSubType, ItemArray& kItems) {
-    if (eType == Item::Types::NONE) return;
     if (eType == Item::Types::ALL) {
         ItemCreatorMap::const_iterator itr = ms_kItemCreatorMap.begin();
         for (; itr != ms_kItemCreatorMap.end(); ++itr)
             CreatePossibleDealItems(pkForDeal, eThisPlayer, eOtherPlayer, static_cast<Item::Types>((*itr).first), uiSubType, kItems);
-        return;
+    } else if (eType != Item::Types::NONE) {
+        CreatePossibleDealItems(pkForDeal, eThisPlayer, eOtherPlayer, eType, uiSubType, kItems);
     }
-    CreatePossibleDealItems(pkForDeal, eThisPlayer, eOtherPlayer, eType, uiSubType, kItems);
 }
 
 // Linux XP2 RVA 0x2c75370

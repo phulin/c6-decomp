@@ -1541,7 +1541,8 @@ void Achievements::OnTechBoostTriggered(Player::Instance* pkPlayer, TechTypes eT
         if (!technologyEra) return;
         const auto* playerEra = Definitions::GetEraDefinitions().Find(static_cast<uint>(pkPlayer->GetEra()));
         if (playerEra && playerEra->GetChronologyIndex() > technologyEra->GetChronologyIndex()) {
-            if (m_iPlayerTechBoostsPastCurrentEra++ >= 4) UnlockAchievement(pkPlayer->GetID(), "STK4_ACHIEVEMENT_02");
+            ++m_iPlayerTechBoostsPastCurrentEra;
+            if (m_iPlayerTechBoostsPastCurrentEra >= 5) UnlockAchievement(pkPlayer->GetID(), "STK4_ACHIEVEMENT_02");
         }
     }
 }

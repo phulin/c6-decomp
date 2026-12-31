@@ -43,8 +43,8 @@ bool ConsiderGovernmentChange::IsExpired() const {
     const auto& culture = player.GetCulture();
     const bool starting = Player::Initializer::GetStartingGovernmentNotification(
         *Context::Globals::GetConfiguration(), player);
-    if (player.GetCities().GetCount() && culture.CivicCompletedThisTurn() &&
-        (starting | culture.CivicUnlocksGovernment(culture.GetCivicCompletedThisTurn())) &&
+    if (player.GetCities().GetCount() > 0 && culture.CivicCompletedThisTurn() &&
+        (culture.CivicUnlocksGovernment(culture.GetCivicCompletedThisTurn()) || starting) &&
         !culture.GovernmentChangeConsidered()) return false;
     return true;
 }

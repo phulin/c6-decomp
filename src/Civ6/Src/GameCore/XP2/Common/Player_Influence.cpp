@@ -479,7 +479,7 @@ void Influence::IncrementCopyStrategicsCount(PlayerTypes toPlayer) {
     const unsigned index = unsigned(toPlayer);
     if (hasPlayer && index <= 63 && toPlayer != GetPlayer().GetID()) {
         auto& count = m_aiCopyStrategicsCount.edit()[index];
-        count = int(unsigned(count) + 1u);
+        ++count;
     }
 }
 
@@ -489,7 +489,7 @@ void Influence::DecrementCopyStrategicsCount(PlayerTypes toPlayer) {
     const unsigned index = unsigned(toPlayer);
     if (hasPlayer && index <= 63 && toPlayer != GetPlayer().GetID()) {
         auto& count = m_aiCopyStrategicsCount.edit()[index];
-        count = int(unsigned(count) - 1u);
+        --count;
     }
 }
 
@@ -571,9 +571,9 @@ bool Influence::CanGiveTokensToPlayer(PlayerTypes toPlayer) const {
 // Linux XP2 RVA 0x2b21140
 bool Influence::GiveTokenToPlayer(PlayerTypes toPlayer) {
     if (GetTokensToGive() <= 0) return false;
-    if (!GiveFreeTokenToPlayer(toPlayer)) return false;
-    ChangeTokensToGive(-1);
-    return true;
+    const bool tokenGiven = GiveFreeTokenToPlayer(toPlayer);
+    if (tokenGiven) ChangeTokensToGive(-1);
+    return tokenGiven;
 }
 
 // Linux XP2 RVA 0x2b21660
@@ -1059,7 +1059,7 @@ void Influence::IncrementCopyLuxuriesCount(PlayerTypes toPlayer) {
     const unsigned index = unsigned(toPlayer);
     const bool before = m_aiCopyLuxuriesCount.get()[index] > 0;
     auto& count = m_aiCopyLuxuriesCount.edit()[index];
-    count = int(unsigned(count) + 1u);
+    ++count;
     const bool after = m_aiCopyLuxuriesCount.get()[index] > 0;
     if (!before && after) {
         auto& recipient = Context::Globals::EditPlayer(toPlayer);
@@ -1082,7 +1082,7 @@ void Influence::DecrementCopyLuxuriesCount(PlayerTypes toPlayer) {
     const unsigned index = unsigned(toPlayer);
     const bool before = m_aiCopyLuxuriesCount.get()[index] > 0;
     auto& count = m_aiCopyLuxuriesCount.edit()[index];
-    count = int(unsigned(count) - 1u);
+    --count;
     const bool after = m_aiCopyLuxuriesCount.get()[index] > 0;
     if (before && !after) {
         auto& recipient = Context::Globals::EditPlayer(toPlayer);
@@ -1524,11 +1524,10 @@ void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
     sender->EditDiplomacy().MakePeaceWith(GetPlayer().GetID(), true);
     int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
     const int mostTokensReceived = GetMostTokensReceived();
-    const int tokensRequired = minimumTokensRequired > mostTokensReceived
-        ? minimumTokensRequired : mostTokensReceived + 1;
+    if (minimumTokensRequired < mostTokensReceived + 1) minimumTokensRequired = mostTokensReceived + 1;
     if (!CanReceiveInfluence() ||
         !Context::Globals::GetPlayer(fromPlayer).GetInfluence().CanGiveTokensToAnyPlayer()) return;
-    SetTokensReceived(fromPlayer, tokensRequired);
+    SetTokensReceived(fromPlayer, minimumTokensRequired);
 }
 
 } // namespace GameCore::Player

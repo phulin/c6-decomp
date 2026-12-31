@@ -1128,9 +1128,9 @@ void Instance::SetFormation(GameCore::Formation::Instance* newFormation) {
 // Linux XP2 RVA 0x2c280f0
 bool Instance::CanCyclePast() const {
     if (!GetLocation().IsValid() || IsDelayedDeath() || !GetFormation()) return true;
-    if (NeedsAttention() || HasAdjacentMove()) return false;
-    if (GameCore::Unit::Commands::Manager::Edit().HoldCycling(this)) return false;
-    return !GameCore::Unit::Operations::Manager::Edit().HoldCycling(this);
+    return !NeedsAttention() && !HasAdjacentMove() &&
+           !GameCore::Unit::Commands::Manager::Edit().HoldCycling(this) &&
+           !GameCore::Unit::Operations::Manager::Edit().HoldCycling(this);
 }
 
 // Linux XP2 RVA 0x2c27ff0

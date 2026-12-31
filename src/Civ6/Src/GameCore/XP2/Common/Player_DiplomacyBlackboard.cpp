@@ -278,7 +278,7 @@ bool DiplomaticModifierTracker::Initialize(FixedPoint value, FixedPoint max, Fix
 
 // Linux XP2 RVA 0x2adb110
 void DiplomaticModifierTracker::Update() {
-    m_accumulationTurnCount = int(unsigned(m_accumulationTurnCount) + 1);
+    ++m_accumulationTurnCount;
     if (m_isActive) {
         if (m_accumulationTurnCount >= m_incrementTurns && m_currentValue != m_maxValue) {
             m_accumulationTurnCount = 0;
