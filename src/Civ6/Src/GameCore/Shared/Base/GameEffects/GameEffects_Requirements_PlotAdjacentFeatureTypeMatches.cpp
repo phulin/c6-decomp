@@ -74,7 +74,7 @@ bool PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize(
 
 // Linux XP2 RVA 0x238a510
 void PlotAdjacentFeatureTypeMatches::OnFeaturePlacedOrRemoved(GameCore::FeatureTypes feature) {
-    if (m_eFeatureType == feature) SetState(true);
+    if (feature == m_eFeatureType) SetState(true);
 }
 
 // Linux XP2 RVA 0x238a4e0

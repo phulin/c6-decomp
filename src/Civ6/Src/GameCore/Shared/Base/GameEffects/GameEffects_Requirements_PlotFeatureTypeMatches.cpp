@@ -59,7 +59,7 @@ bool PlotFeatureTypeMatches::PlotRequirement_OnInitialize(const RequirementParam
 
 // Linux XP2 RVA 0x238d260
 void PlotFeatureTypeMatches::OnFeaturePlacedOrRemoved(GameCore::FeatureTypes feature) {
-    if (feature == m_eFeatureType) Invalidate();
+    if (m_eFeatureType == feature) Invalidate();
 }
 
 // Linux XP2 RVA 0x238cfa0

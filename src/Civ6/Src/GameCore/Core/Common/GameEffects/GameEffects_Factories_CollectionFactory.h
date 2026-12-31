@@ -200,7 +200,7 @@ public:
     // XP2 declaration 0x2570730
     // XP2 declaration 0x2570fd0
     // XP2 declaration 0x2571000
-    virtual ~CollectionFactory();
+    virtual ~CollectionFactory() = default;
     // XP2 declaration 0x243e190
     // XP2 declaration 0x2456c30
     // XP2 declaration 0x24576f0
@@ -579,9 +579,6 @@ template<class CollectionType>
 CollectionFactory<CollectionType>::CollectionFactory()
     : m_TypeId(GameCore::Utilities::MakeHash(CollectionType::GetTypeName())) {}
 
-// Linux XP2 template CollectionFactory.Destroy
-template<class CollectionType>
-CollectionFactory<CollectionType>::~CollectionFactory() = default;
 
 // Linux XP2 template CollectionFactory.GetTypeId
 template<class CollectionType>

@@ -24,7 +24,7 @@ bool RequirementSetIsMet::OnInitialize(const RequirementParameters& parameters) 
     if (m_RequirementSet) {
         m_OnRequirementSetStateChangedHandle = m_RequirementSet->GetOnStateChanged().Subscribe(
             [this](const IRequirementSet*, RequirementState, RequirementState state) {
-                if (SimpleRequirement::GetState() != state || state == RequirementState::MetOnce)
+                if (state != SimpleRequirement::GetState() || state == RequirementState::MetOnce)
                     Invalidate();
             });
         return true;

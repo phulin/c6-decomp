@@ -824,9 +824,11 @@ void SerializeToSequenceContainer(IStream& stream, eastl::list<T>& container) {
     container.clear();
     unsigned count = 0;
     stream >> count;
-    for (unsigned i = 0; i < count; ++i) {
-        container.push_back();
-        stream >> container.back();
+    if (count) {
+        for (unsigned i = 0; i < count; ++i) {
+            container.push_back();
+            stream >> container.back();
+        }
     }
 }
 

@@ -424,9 +424,6 @@ void VariantVector::Copy(const VariantVector& source) {
 // Linux Civ6 VA 0x3969e30
 VariantVector::VariantVector() {}
 
-// Linux Civ6 VA 0x396b5a0 0x396b5d0
-VariantVector::~VariantVector() = default;
-
 // Linux Civ6 VA 0x396b5f0
 VariantContainerTypes VariantVector::GetType() const { return VariantContainerTypes::VARIANT_VECTOR; }
 

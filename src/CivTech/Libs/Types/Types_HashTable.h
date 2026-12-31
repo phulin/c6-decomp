@@ -732,7 +732,7 @@ template<class Value>
 void HashTable_Base<Value>::Clear() {
     m_nElements = 0;
     m_nMaxProbe = 0;
-    for (size_t index = 0; index < m_nCapacity; ++index) m_pHashes[index] = ~0u;
+    for (uint index = 0; index < m_nCapacity; ++index) m_pHashes[index] = ~0u;
 }
 
 // Linux XP2 RVA 0x2bfe7d0

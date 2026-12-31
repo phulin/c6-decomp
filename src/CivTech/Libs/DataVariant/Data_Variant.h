@@ -515,7 +515,8 @@ namespace Data {
 class VariantVector : public VariantContainer {
 public:
     VariantVector();
-    ~VariantVector() override;
+    // Linux Civ6 VA 0x396b5a0 0x396b5d0
+    ~VariantVector() override = default;
     VariantContainerTypes GetType() const override;
     void SetManager(VariantManager*) override;
     Variant* AddVariant(bool);
@@ -555,7 +556,8 @@ enum class VariantValueType : short;
 class TypedVariantKeyedContainer : public VariantContainer {
 public:
     TypedVariantKeyedContainer();
-    ~TypedVariantKeyedContainer() override;
+    // Linux Civ6 VA 0x3971740
+    ~TypedVariantKeyedContainer() override = default;
     // XP2 declaration 0x27bde40
     TypedVariantManager* GetManager() override;
     const TypedVariantManager* GetManager() const override;
@@ -1423,9 +1425,6 @@ namespace Data {
 
 // Linux Civ6 VA 0x3961fd0
 inline TypedVariantKeyedContainer::TypedVariantKeyedContainer() {}
-
-// Linux Civ6 VA 0x3971740
-inline TypedVariantKeyedContainer::~TypedVariantKeyedContainer() {}
 
 // Civ6 exports only the mutable overload. Both return the same field.
 inline const TypedVariantManager* TypedVariantKeyedContainer::GetManager() const {
