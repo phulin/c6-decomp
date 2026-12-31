@@ -474,3 +474,25 @@ before and after the edit. Reserve platform conditionals for demonstrated
 changes in game behavior. Add a case here when it teaches a reusable decision.
 Give the distinguishing symptom, the shared source change, why each compiler
 can accept it, a safety condition, and a checked example or counterexample.
+
+## Dispatch on tags instead of generic lambdas
+
+`C6If` with `[&](auto id)` lambdas makes MSVC build a closure and route every
+operand through it, which changes evaluation order even after inlining. When a
+template needs a compile-time choice, use two overloads selected by
+`C6Bool<true>`/`C6Bool<false>`. Both compilers then see the plain statement
+(`ReadVersioned`, 0x245b30 and 0x340bc0).
+
+## Test EASTL bodies in a small source file
+
+The 2024 DLL uses older container bodies than the public 3.05 release. Match
+its bytes, not the release and not the 2020 map (names and signatures only).
+Explicitly instantiate the container for a few element types, compile only
+that file and compare each instance with the DLL. Findings so far:
+
+- `vector::DoInsertValues` reads `mpEnd` and `position` directly. A local copy
+  lets MSVC relate source and destination and merges the loop pointers.
+- `vector::DoAssignValues` allocates and fills directly, without a temporary.
+- `move` on scalars passes the byte distance to `memmove` with no empty check.
+- `fill`/`fill_n` on 16-bit and wider integers use the generic loop.
+- Hinted tree inserts take `iterator`, which is passed by hidden reference.
