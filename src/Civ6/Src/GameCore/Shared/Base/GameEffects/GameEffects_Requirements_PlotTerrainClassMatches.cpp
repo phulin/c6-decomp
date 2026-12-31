@@ -57,17 +57,17 @@ bool PlotTerrainClassMatches::PlotRequirement_OnInitialize(
 // Linux XP2 RVA 0x238ff00
 GameEffects::RequirementState PlotTerrainClassMatches::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
-    if (!plot || static_cast<uint32_t>(m_eTerrainClass) == 0)
-        return GameEffects::RequirementState::NeverMet;
-
-    const auto* terrain = GameCore::Definitions::GetTerrainDefinitions().Find(
+    if (!plot || static_cast<uint32_t>(m_eTerrainClass) == 0) return GameEffects::RequirementState::NeverMet;
+    const auto& definitions = GameCore::Definitions::GetTerrainDefinitions();
+    const auto* terrain = definitions.Find(
         static_cast<uint32_t>(plot->GetTerrainType()));
-    if (!terrain) return GameEffects::RequirementState::NeverMet;
-
-    const auto& classes = terrain->GetTerrainClasses();
-    for (auto it = classes.begin(), end = classes.end(); it != end; ++it) {
-        if ((*it)->GetTerrainClassTypeHash() == static_cast<uint32_t>(m_eTerrainClass))
-            return GameEffects::RequirementState::AlwaysMet;
+    if (terrain) {
+        const auto& classes = terrain->GetTerrainClasses();
+        for (auto it = classes.begin(), end = classes.end(); it != end; ++it) {
+            if ((*it)->GetTerrainClassTypeHash() == static_cast<uint32_t>(m_eTerrainClass))
+                return GameEffects::RequirementState::AlwaysMet;
+        }
+        return GameEffects::RequirementState::NeverMet;
     }
     return GameEffects::RequirementState::NeverMet;
 }

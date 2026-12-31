@@ -661,8 +661,8 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint) {
 // Linux XP2 RVA 0x2dd32b0
 void Manager::RebuildVolcanoMap() {
     m_mVolcanoes.clear();
-    uint uiIndex = 0;
     const auto & volcanoes = m_aVolcanoes.get();
+    uint uiIndex = 0;
     for (auto it = volcanoes.begin(); it != volcanoes.end(); ++uiIndex, ++it)
         m_mVolcanoes[(*it).m_iPlotIndex] = uiIndex;
 

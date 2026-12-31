@@ -83,12 +83,11 @@ GameCore::FixedPoint Instance::GetNumberHolyCitiesCombatBonus(
                     Localization::String text = Localization::Lookup(
                         "LOC_COMBAT_PREVIEW_NUMBER_HOLY_CITIES_CONVERTED_BONUS_DESC");
                     if (eCombatType == GameCore::CombatTypes::COMBAT_RELIGIOUS) {
-                        const Localization::String religiousText = Localization::Lookup(
+                        text = Localization::Lookup(
                             "LOC_COMBAT_PREVIEW_NUMBER_HOLY_CITIES_CONVERTED_RELIGIOUS_BONUS_DESC");
-                        text = religiousText;
                     }
                     text << bonus.AsInt();
-                    if (pkResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER) == pkUnit) {
+                    if (pkUnit == pkResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
                         pkResults->AddPreviewText(GameCore::Combat::MEMBER_ATTACKER,
                             GameCore::Combat::Member::MODIFIER, text);
                     } else {

@@ -76,26 +76,22 @@ GameEffects::RequirementState PlotWonderEra::TestPlot(const GameCore::Map::Plot:
     if (!plot) return GameEffects::RequirementState::NeverMet;
 
     const auto& attributes = GameCore::City::CManager::GetAttributes(plot);
-    if (attributes.GetWonderType() == GameCore::BuildingTypes::NO_BUILDING)
-        return GameEffects::RequirementState::NotMet;
-
-    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
-    const auto* building = buildings.Find(static_cast<unsigned>(attributes.GetWonderType()));
-    if (!building) return GameEffects::RequirementState::NotMet;
-
-    GameCore::EraTypes era = static_cast<GameCore::EraTypes>(-1);
-    if (building->GetPrereqTechReference() && building->GetPrereqTechReference()->GetEraReference()) {
-        era = static_cast<GameCore::EraTypes>(building->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex());
+    if (attributes.GetWonderType() != GameCore::BuildingTypes::NO_BUILDING) {
+        const auto* building = GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<unsigned>(attributes.GetWonderType()));
+        if (!building) return GameEffects::RequirementState::NotMet;
+        GameCore::EraTypes era = static_cast<GameCore::EraTypes>(-1);
+        if (building->GetPrereqTechReference() && building->GetPrereqTechReference()->GetEraReference()) {
+            era = static_cast<GameCore::EraTypes>(building->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex());
+        }
+        if (building->GetPrereqCivicReference() && building->GetPrereqCivicReference()->GetEraReference()) {
+            era = static_cast<GameCore::EraTypes>(building->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex());
+        }
+        if (era == static_cast<GameCore::EraTypes>(-1)) return GameEffects::RequirementState::NotMet;
+        if (m_EraAtLeastIndex != static_cast<GameCore::EraTypes>(-1) && era < m_EraAtLeastIndex) return GameEffects::RequirementState::NotMet;
+        if (m_EraAtMostIndex != static_cast<GameCore::EraTypes>(-1) && era > m_EraAtMostIndex) return GameEffects::RequirementState::NotMet;
+        return GameEffects::RequirementState::Met;
     }
-    if (building->GetPrereqCivicReference() && building->GetPrereqCivicReference()->GetEraReference()) {
-        era = static_cast<GameCore::EraTypes>(building->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex());
-    }
-    if (era == static_cast<GameCore::EraTypes>(-1)) return GameEffects::RequirementState::NotMet;
-    if (m_EraAtLeastIndex != static_cast<GameCore::EraTypes>(-1) && era < m_EraAtLeastIndex)
-        return GameEffects::RequirementState::NotMet;
-    if (m_EraAtMostIndex != static_cast<GameCore::EraTypes>(-1) && era > m_EraAtMostIndex)
-        return GameEffects::RequirementState::NotMet;
-    return GameEffects::RequirementState::Met;
+    return GameEffects::RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -160,8 +160,7 @@ bool HeroNavalGoldRaid::CanStart(const GameCore::Unit::Instance* pkUnit, const C
 // Linux XP2 RVA 0x2d88480
 void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
-
-    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
+    const auto& location = GetParameters(kCommand.pkParameters)->AsLocation();
     if (!location.IsValid()) return;
     const auto* map = GameCore::Context::Globals::GetMap();
     if (!map) return;

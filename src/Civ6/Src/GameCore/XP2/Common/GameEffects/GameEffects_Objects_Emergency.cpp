@@ -107,11 +107,13 @@ const GameCore::PlayerTypes Emergency::GetPlayerId() const {
 
 // Linux XP2 RVA 0x23eb340
 GameCore::City::Instance * Emergency::EditCity() {
-    const auto* event = GameCore::Emergency::Manager::Get().GetEmergency(m_Emergency);
+    const auto& instance = GameCore::Emergency::Manager::Get();
+    const auto* event = instance.GetEmergency(m_Emergency);
     if (!event) return nullptr;
     const auto city = GameCore::Emergency::Instance::CITY_ID;
-    if (event->GetData(city) == event->GetDataEnd()) return nullptr;
-    return GameCore::City::CManager::EditCityAt(*event->GetData(city));
+    if (event->GetData(city) != event->GetDataEnd())
+        return GameCore::City::CManager::EditCityAt(*event->GetData(city));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23eb3c0

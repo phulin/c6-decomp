@@ -71,8 +71,7 @@ const GameCore::Governor::Instance * Governor::GetGovernor() const {
 GameCore::City::Instance * Governor::EditCity() {
     auto* player = Governor::EditPlayer();
     auto* governor = Governor::EditGovernor();
-    if (!player || !governor) return nullptr;
-    return GameCore::Player::Governors::Edit(player).EditAssignedCity(governor);
+    return !player || !governor ? nullptr : GameCore::Player::Governors::Edit(player).EditAssignedCity(governor);
 }
 
 // Linux XP2 RVA 0x23ec2d0

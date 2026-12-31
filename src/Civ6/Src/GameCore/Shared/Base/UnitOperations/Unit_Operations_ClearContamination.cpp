@@ -67,12 +67,15 @@ void ClearContamination::Register() {
 
 // Linux XP2 RVA 0x2d99c90
 bool ClearContamination::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance * pkPlot, bool, ResultsType *) const {
-    if (pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() || !pkUnit->CanMove()) return false;
+    if (pkUnit->GetBuildCharges() <= 0) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (!pkUnit->CanMove()) return false;
     if (!Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex())) return false;
 
     const Player::PropertyValue * property = Player::Manager::GetInstance().FindProperty(
         pkUnit->GetOwner(), 0x457dea47u);
-    return property == nullptr || static_cast<bool>(*property);
+    if (property == nullptr || static_cast<bool>(*property)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d99d20

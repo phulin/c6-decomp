@@ -115,10 +115,13 @@ uint Instance::GetDistrictCostGroup(DistrictTypes type) {
 // Linux XP2 RVA 0x26adb20
 uint Instance::GetProjectCostGroup(ProjectTypes type) {
     const auto* row = Definitions::GetProjectDefinitions().At(static_cast<uint>(type));
-    const auto* property = row->FindProperty(0x49a686f6); // COST_PROGRESSION_GROUP
-    if (!property) return 0;
-    const std::string name(static_cast<const char*>(*property));
-    return Utilities::MakeHash(name.c_str());
+    const auto* property = row->FindProperty(0x49a686f6);
+    // COST_PROGRESSION_GROUP
+    if (property) {
+        const std::string name(static_cast<const char*>(*property));
+        return Utilities::MakeHash(name.c_str());
+    }
+    return 0;
 }
 
 } // namespace GameCore::Rules::Economic::Shared

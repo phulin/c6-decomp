@@ -119,8 +119,7 @@ void SpreadDissent::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
 
     Localization::String message;
     {
-        const auto& localizedMessage = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
-        message = localizedMessage;
+        message = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
     }
     message << loyaltyChange;
     GameCore::Reporting::Event::Send(
@@ -132,10 +131,7 @@ void SpreadDissent::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
         GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 
     pkUnit->ChangeActionCharges(-1);
-    if (pkUnit->GetActionCharges() > 0) {
-        GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
-        pkUnit->EditFormation()->FinishMoves();
-    } else {
+    if (pkUnit->GetActionCharges() <= 0) {
         GameCore::Reporting::Event::Send(
             0xc1300ee7u, pkUnit->GetComponentID(), 0);
         const auto relic = pkUnit->GetReligion().IsRelicUponDeath();
@@ -143,6 +139,9 @@ void SpreadDissent::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
             player.EditReligion().CreateRelic(GameCore::PlotCoord(pkUnit->GetLocation()), relic);
         }
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
+        pkUnit->EditFormation()->FinishMoves();
     }
     BaseHandler::Start(pkUnit, kCommand);
 }

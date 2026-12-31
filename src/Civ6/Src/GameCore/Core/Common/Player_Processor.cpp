@@ -349,10 +349,10 @@ bool Processor::AnyNeedTurnActivate() {
 // Linux XP2 RVA 0x2b5b840
 bool Processor::SetTurnComplete(Instance & kPlayer, bool bState, Events::TurnRequest::RequestSubTypes eRequestType) {
     ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())] = bState;
-    if (bState) {
+    if (bState == true) {
         auto& players = Manager::GetInstance();
         // XP2 calls the completing player's turn manager once per valid slot.
-        for (int i = 0; i < 64; ++i) {
+        for (unsigned int i = 0; i < 64; ++i) {
             if (players.IsValid(PlayerTypes(i)) && kPlayer.IsAlive()) {
                 kPlayer.EditTurnManager().DoSetTurnComplete(eRequestType);
             }

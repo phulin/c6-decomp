@@ -284,14 +284,10 @@ void SpyFomentUnrest::ResolveFomentUnrest(Unit::Instance *pkUnit, City::Instance
 
     const int baseLoyaltyChange = Context::Globals::GetParameters()->ESPIONAGE_FOMENT_UNREST_BASE_LOYALTY_CHANGE();
     const int levelLoyaltyChange = Context::Globals::GetParameters()->ESPIONAGE_FOMENT_UNREST_LEVEL_LOYALTY_CHANGE();
-    const int loyaltyChange = baseLoyaltyChange + pkUnit->GetExperience().GetLevel() * levelLoyaltyChange;
-    const FixedPoint loyalty(loyaltyChange);
-
+    const FixedPoint loyalty((baseLoyaltyChange + pkUnit->GetExperience().GetLevel() * levelLoyaltyChange));
     const int baseIdentityChange = Context::Globals::GetParameters()->ESPIONAGE_FOMENT_UNREST_BASE_IDENTITY_CHANGE();
     const int levelIdentityChange = Context::Globals::GetParameters()->ESPIONAGE_FOMENT_UNREST_LEVEL_IDENTITY_CHANGE();
-    const int identityChange = baseIdentityChange + pkUnit->GetExperience().GetLevel() * levelIdentityChange;
-    const FixedPoint identity(identityChange);
-
+    const FixedPoint identity((baseIdentityChange + pkUnit->GetExperience().GetLevel() * levelIdentityChange));
     pkCity->EditCulturalIdentity().ChangeLoyalty(loyalty);
     pkCity->EditCulturalIdentity().ChangeAccumulatedIdentity(pkUnit->GetOwner(), identity);
 }

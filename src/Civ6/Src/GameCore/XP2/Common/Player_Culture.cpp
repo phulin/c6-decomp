@@ -3643,8 +3643,8 @@ void Culture::Reset() {
     m_iTurnAdopted = 0;
     m_iAnarchyEndTurn = -1;
     m_bGovernmentChangeConsidered = false;
-
-    const auto governmentCount = GameCore::Definitions::GetGovernmentDefinitions().GetCount();
+    const auto& definitions = GameCore::Definitions::GetGovernmentDefinitions();
+    const auto governmentCount = definitions.GetCount();
     m_abGovernmentUnlocked.edit().clear();
     m_abGovernmentUnlocked.edit().resize(governmentCount, false);
     m_aiGovernmentUsageCount.edit().clear();

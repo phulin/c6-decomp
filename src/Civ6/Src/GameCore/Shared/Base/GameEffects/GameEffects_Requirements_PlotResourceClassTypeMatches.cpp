@@ -70,9 +70,9 @@ const char* PlotResourceClassTypeMatches::GetTypeName() {
 // Linux XP2 RVA 0x238f5b0
 GameEffects::RequirementState PlotResourceClassTypeMatches::TestPlot(
     const GameCore::Map::Plot::Instance * plot) {
+    auto state = GameEffects::RequirementState::NotMet;
     auto resource = GameCore::Definitions::GetResourceDefinitions().At(
         static_cast<unsigned int>(plot->GetResourceType()));
-    auto state = GameEffects::RequirementState::NotMet;
     if (resource && !std::strcmp(resource->GetResourceClassType(), m_ResourceClassType.c_str()))
         state = GameEffects::RequirementState::Met;
     return state;

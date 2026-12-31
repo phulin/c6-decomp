@@ -642,8 +642,8 @@ int Treasury::GetBuildingMaintenance() const {
 
 // Linux XP2 RVA 0x2b9c180
 TrackedValue Treasury::CalculateDistrictMaintenance(bool bIncludeSteps) const {
-    const GameCore::Player::Stats& stats = GetPlayer().GetStats();
     TrackedValue value(bIncludeSteps, FixedPoint(0));
+    const GameCore::Player::Stats& stats = GetPlayer().GetStats();
     const auto& districts = Definitions::GetDistrictDefinitions();
     for (auto* const& dist : districts) {
         int iMaintPer = dist->GetMaintenance();

@@ -3453,7 +3453,7 @@ void UnitTourismBombMomentDispatcher::OnSignal(const GameCore::Unit::Instance* p
 
     if (const auto* map = GameCore::Context::Globals::GetMap()) {
         if (const auto* plot = map->GetPlot(kLocation)) {
-            const auto& owningCity = plot->GetCityAttributes().GetOwningCity();
+            const auto owningCity = plot->GetCityAttributes().GetOwningCity();
             if (owningCity.IsValid()) {
                 if (const auto* city = GameCore::City::CManager::GetCity(owningCity)) {
                     GameCore::LocalizationString cityName(city->GetName());

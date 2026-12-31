@@ -179,7 +179,7 @@ void HeroRestoreUnitMoves::Start(GameCore::Unit::Instance* pkUnit, const Command
     if (!pkUnit) return;
 
     const auto owner = pkUnit->GetOwner();
-    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
+    const auto& location = GetParameters(kCommand.pkParameters)->AsLocation();
     if (!location.IsValid()) return;
 
     const auto* map = Context::Globals::GetMap();

@@ -145,8 +145,7 @@ void MoveTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData &) {
     const auto * pkPlot = GetTargetPlot(pkUnit, kNode);
     if (pkPlot) {
         const auto eOwner = pkUnit->GetOwner();
-        const auto & kVisibility = Context::Globals::GetPlayerVisibility(eOwner);
-        if (!kVisibility.IsVisible(pkPlot->GetIndex())) {
+        if (!Context::Globals::GetPlayerVisibility(eOwner).IsVisible(pkPlot->GetIndex())) {
             auto * pkParameters = kNode.pkParameters.get();
             if (pkParameters) {
                 pkParameters->SetModifiers(pkParameters->GetModifiers() & ~0x10u);

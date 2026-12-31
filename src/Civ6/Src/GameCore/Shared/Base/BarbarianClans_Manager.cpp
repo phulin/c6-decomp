@@ -495,13 +495,11 @@ void GameCore::Barbarian::ClansManager::OnTribeHired(
     const auto kLocation = pkTribe->GetCampLocation();
     Localization::String szMessage;
     {
-        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_HIRED_MESSAGE");
-        szMessage = szMessageLookup;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_HIRED_MESSAGE");
     }
     Localization::String szSummary;
     {
-        const auto& szSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_HIRED_SUMMARY");
-        szSummary = szSummaryLookup;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_HIRED_SUMMARY");
     }
     szSummary << strPlayer;
     szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
@@ -516,8 +514,7 @@ void GameCore::Barbarian::ClansManager::OnTribeHired(
     }
     ::String::Basic sLogString("");
     {
-        auto szPlayerName = Localization::Lookup(strPlayer);
-        sLogString.Format("Hired by %s", szPlayerName.toUTF8());
+        sLogString.Format("Hired by %s", Localization::Lookup(strPlayer).toUTF8());
     }
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
@@ -535,13 +532,11 @@ void GameCore::Barbarian::ClansManager::OnTribeRansomed(
     const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
     Localization::String szMessage;
     {
-        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_UNIT_RANSOMED_MESSAGE");
-        szMessage = szMessageLookup;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_UNIT_RANSOMED_MESSAGE");
     }
     Localization::String szSummary;
     {
-        const auto& szSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_UNIT_RANSOMED_SUMMARY");
-        szSummary = szSummaryLookup;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_UNIT_RANSOMED_SUMMARY");
     }
     szSummary << strPlayer;
     szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
@@ -557,10 +552,7 @@ void GameCore::Barbarian::ClansManager::OnTribeRansomed(
     }
     ::String::Basic sLogString("");
     {
-        auto szPlayerName = Localization::Lookup(strPlayer);
-        const char* strPlayerName = szPlayerName.toUTF8();
-        auto szUnitName = Localization::Lookup(strUnit);
-        sLogString.Format("Ransom Paid by %s for unit %s", strPlayerName, szUnitName.toUTF8());
+        sLogString.Format("Ransom Paid by %s for unit %s", Localization::Lookup(strPlayer).toUTF8(), Localization::Lookup(strUnit).toUTF8());
     }
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
@@ -954,7 +946,8 @@ int GameCore::Barbarian::ClansManager::SelectNextTribeToClaimUniqueUnit() {
     const int iSelectedTribeIndex = aWeightedTribeIndices.ChooseByWeight(
         &fcn, "[ClansManager::AttemptNextTribeUniqueUnitClaim] Choosing Tribe");
     auto* pkTribe = m_pBarbarianManager->GetTribe(iSelectedTribeIndex);
-    return pkTribe ? iSelectedTribeIndex : -1;
+    if (pkTribe) return iSelectedTribeIndex;
+    return -1;
 }
 
 // Linux XP2 RVA 0x2638980
@@ -1161,10 +1154,11 @@ void GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(
 // Linux XP2 RVA 0x2639b50
 bool GameCore::Barbarian::ClansManager::CanTribeTrainUnit(
     const GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnitType) const {
-    if (!pkTribe || int(eUnitType) == -1) return false;
+    if (!pkTribe) return false;
+    if (int(eUnitType) == -1) return false;
     const int iClaimingTribeIdx = GetUniqueUnitClaimTribe(eUnitType);
     if (iClaimingTribeIdx == pkTribe->GetTribeIndex()) return true;
-    return IsUnitAllowedByTribeData(pkTribe, eUnitType);
+    return IsUnitAllowedByTribeData(pkTribe, eUnitType) ? true : false;
 }
 
 // Linux XP2 RVA 0x2639c20

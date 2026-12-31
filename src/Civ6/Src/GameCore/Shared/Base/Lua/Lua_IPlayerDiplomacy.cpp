@@ -120,11 +120,12 @@ int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State* L) {
 int32 IPlayerDiplomacy::lSetHasMet(lua_State* L) {
     auto* self = GetInstance(L, 1, true);
     const auto other = PlayerTypes(lua_tointeger(L, 2));
-    if (self->HasMet(other))
-        self->SetHasMet(other);
-    else
+    if (!self->HasMet(other))
         Player::Manager::GetInstance().Meet(self->GetPlayer().GetID(), other, nullptr, {});
-    return 1; // XP2 leaves the existing stack top as the result.
+    else
+        self->SetHasMet(other);
+    return 1;
+    // XP2 leaves the existing stack top as the result.
 }
 
 // Linux XP2 RVA 0x2cd8d80

@@ -46,7 +46,8 @@ bool DiplomacySettledCities::HasNewIncursions(GameCore::PlayerTypes otherPlayer,
     const GameCore::PlayerTypes owner = GetOwner()->GetID();
     const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
         otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, sinceTurn, nullptr);
-    return count > 0;
+    if (count > 0) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2367aa0

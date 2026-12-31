@@ -202,19 +202,22 @@ HeroBaseHandler::TargetResult HeroGrantRandomTechBoost::AnalyzePlotTarget(
             const auto owningCity = kPlot.GetCityAttributes().GetOwningCity();
             const auto* city = City::CManager::GetCity(owningCity);
             const auto& used = city->GetDynamicProperties().GetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH);
-            return used ? HeroBaseHandler::INVALID_CITY_COMMAND_USED : HeroBaseHandler::VALID_CITY;
+            if (used)
+                return HeroBaseHandler::INVALID_CITY_COMMAND_USED;
+            return HeroBaseHandler::VALID_CITY;
         }
     }
 
     const auto improvementType = kPlot.GetImprovementType();
-    if (improvementType == static_cast<GameCore::ImprovementTypes>(-1)) return HeroBaseHandler::NO_TARGET;
-    const auto campHash = Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
-    const auto campType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
-        GameCore::HashID(static_cast<int>(campHash)));
-    if (improvementType != campType) return HeroBaseHandler::NO_TARGET;
-
-    const auto& used = kPlot.GetDynamicProperties().GetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH);
-    return used ? HeroBaseHandler::INVALID_IMPROVEMENT_COMMAND_USED : HeroBaseHandler::VALID_IMPROVEMENT;
+    if (improvementType != static_cast<GameCore::ImprovementTypes>(-1)) {
+        const auto campHash = Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
+        const auto campType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
+            GameCore::HashID(static_cast<int>(campHash)));
+        if (improvementType != campType) return HeroBaseHandler::NO_TARGET;
+        const auto& used = kPlot.GetDynamicProperties().GetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH);
+        return used ? HeroBaseHandler::INVALID_IMPROVEMENT_COMMAND_USED : HeroBaseHandler::VALID_IMPROVEMENT;
+    }
+    return HeroBaseHandler::NO_TARGET;
 }
 
 // Linux XP2 RVA 0x2d873b0

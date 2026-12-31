@@ -89,13 +89,15 @@ bool SimpleRequirement::Initialize(const RequirementParameters& parameters) {
     m_Definition = parameters.Definition;
     m_Context = parameters.Context;
     m_Subject = parameters.Subject;
-    if (!OnInitialize(parameters)) return false;
-    SimpleRequirement::Activate();
-    if (m_Definition->IsTriggered())
-        SimpleRequirement::ForceState(RequirementState::NotMet);
-    else
-        SetState(false);
-    return true;
+    if (OnInitialize(parameters)) {
+        SimpleRequirement::Activate();
+        if (m_Definition->IsTriggered())
+            SimpleRequirement::ForceState(RequirementState::NotMet);
+        else
+            SetState(false);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x233ad80
