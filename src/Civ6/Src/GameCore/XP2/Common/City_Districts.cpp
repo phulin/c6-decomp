@@ -475,7 +475,11 @@ const GameCore::District::Instance * Districts::GetDistrictByIndex(uint uiIndex)
 
 // Linux XP2 RVA 0x2886450
 GameCore::District::Instance * Districts::EditDistrictByIndex(uint uiIndex) {
-    if (uiIndex < m_kDistricts.size()) return EditOwnerDistricts().Find(m_kDistricts.at(uiIndex));
+    if (uiIndex < m_kDistricts.size()) {
+        auto& ownerDistricts = EditOwnerDistricts();
+        const auto districtType = m_kDistricts.at(uiIndex);
+        return ownerDistricts.Find(districtType);
+    }
     return nullptr;
 }
 
