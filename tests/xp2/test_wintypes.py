@@ -12,6 +12,43 @@ def closure(c):
 
 
 class ClosureTests(unittest.TestCase):
+    def test_verified_table_binding_accepts_unique_independent_install(self):
+        table = winnames.FUNC + closure('a') + '@@6B@'
+        self.assertEqual(wintypes.verified_table_bindings(
+            {table:{128}}, {table:{128}}, {}, set()), {table:128})
+
+    def test_verified_table_binding_rejects_ambiguous_table_address(self):
+        table = winnames.FUNC + closure('a') + '@@6B@'
+        self.assertFalse(wintypes.verified_table_bindings(
+            {table:{128, 256}}, {table:{128}}, {}, set()))
+
+    def test_verified_table_binding_requires_independent_install(self):
+        table = winnames.FUNC + closure('a') + '@@6B@'
+        self.assertFalse(wintypes.verified_table_bindings(
+            {table:{128}}, {}, {}, set()))
+
+    def test_verified_table_binding_does_not_override_existing_name(self):
+        table = winnames.FUNC + closure('a') + '@@6B@'
+        self.assertFalse(wintypes.verified_table_bindings(
+            {table:{128}}, {table:{128}}, {table:256}, set()))
+
+    def test_verified_table_binding_rejects_layout_only_name(self):
+        table = winnames.FUNC + closure('a') + '@@6B@'
+        self.assertFalse(wintypes.verified_table_bindings(
+            {table:{128}}, {table:{128}}, {}, {table}))
+
+    def test_verified_table_binding_rejects_two_tables_at_one_address(self):
+        first, second = (winnames.FUNC + closure(tag) + '@@6B@' for tag in 'ab')
+        proposed = {first:{128}, second:{128}}
+        installs = {first:{128}, second:{128}}
+        self.assertFalse(wintypes.verified_table_bindings(proposed, installs, {}, set()))
+
+    def test_verified_table_binding_rejects_address_owned_by_another_table(self):
+        table = winnames.FUNC + closure('a') + '@@6B@'
+        known = {winnames.FUNC + closure('b') + '@@6B@':128}
+        self.assertFalse(wintypes.verified_table_bindings(
+            {table:{128}}, {table:{128}}, known, set()))
+
     def test_alignment_only_bridges_equal_length_gaps_with_matching_capture(self):
         first, last = ('copy', 'move', 'a'), ('copy', 'move', 'z')
         before = [first, ('x', 'y', 'b'), last]
