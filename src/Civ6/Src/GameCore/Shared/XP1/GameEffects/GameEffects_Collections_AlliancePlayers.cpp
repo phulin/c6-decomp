@@ -31,13 +31,14 @@ AlliancePlayers::~AlliancePlayers() {
 bool AlliancePlayers::GetItems(ModifierObjectReferenceList& items) {
     auto& players = GameCore::Player::Manager::GetInstance();
     auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
-    if (!owner) return true;
-    const auto alliance = owner->GetAlliance();
-    auto* first = players.EditValidPlayer(std::get<0>(alliance));
-    auto* second = players.EditValidPlayer(std::get<1>(alliance));
-    items.reserve(2);
-    if (first && first->IsAlive()) items.emplace_back(MakeObject(first));
-    if (second && second->IsAlive()) items.emplace_back(MakeObject(second));
+    if (owner) {
+        const auto alliance = owner->GetAlliance();
+        auto* first = players.EditValidPlayer(std::get<0>(alliance));
+        auto* second = players.EditValidPlayer(std::get<1>(alliance));
+        items.reserve(2);
+        if (first && first->IsAlive()) items.emplace_back(MakeObject(first));
+        if (second && second->IsAlive()) items.emplace_back(MakeObject(second));
+    }
     return true;
 }
 

@@ -179,8 +179,12 @@ std::size_t roundedSize(std::size_t bytes) {
 
 // Linux Civ6 VA 0x3c428f2
 void* operator new(std::size_t bytes, int, const char*, int, int, int) {
+#ifdef _MSC_VER
+    return _aligned_malloc(roundedSize(bytes), 16);
+#else
     const std::size_t size = roundedSize(bytes);
     return size ? ::operator new(size) : nullptr;
+#endif
 }
 
 // Linux Civ6 VA 0x3c4292f

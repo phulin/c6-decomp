@@ -41,21 +41,22 @@ TeamDistricts::~TeamDistricts() {
 bool TeamDistricts::GetItems(ModifierObjectReferenceList& items) {
     const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
-    if (!owner) return true;
-    const auto team = owner->GetTeam();
-    std::size_t count = 0;
-    for (const auto* player : players) {
-        if (!player->IsAlive() || player->GetTeam() != team) continue;
-        count += player->GetDistricts().GetCount();
-    }
-    items.reserve(count);
-    for (const auto* player : players) {
-        if (!player->IsAlive() || player->GetTeam() != team) continue;
-        player->GetUnits();
-        const auto& roster = player->GetDistricts();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& district = *it;
-            if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
+    if (owner) {
+        const auto team = owner->GetTeam();
+        std::size_t count = 0;
+        for (const auto* player : players) {
+            if (!player->IsAlive() || player->GetTeam() != team) continue;
+            count += player->GetDistricts().GetCount();
+        }
+        items.reserve(count);
+        for (const auto* player : players) {
+            if (!player->IsAlive() || player->GetTeam() != team) continue;
+            player->GetUnits();
+            const auto& roster = player->GetDistricts();
+            for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                const auto& district = *it;
+                if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
+            }
         }
     }
     return true;

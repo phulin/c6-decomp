@@ -256,7 +256,7 @@ IStream& operator>>(IStream& loadFrom,
         loadFrom >> city;
         GameCore::PlayerTypes owner = static_cast<GameCore::PlayerTypes>(-1);
         const GameCore::Map::Plot::Instance* plot = GameCore::Context::Globals::GetMap()->GetPlot(index);
-        if (version > 2) loadFrom >> owner;
+        if (version >= 3) loadFrom >> owner;
         else if (plot) owner = plot->GetImprovementOwner();
         if (plot) {
             const GameEffects::ImprovementReference reference(city, plot, improvement, owner);

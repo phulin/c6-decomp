@@ -615,3 +615,33 @@ the order: `GetBits() < rhs.GetBits()` loads the left side first, and
 A template's static constant is folded unless an `extern template` declaration
 covers it. String buffers read `Base<ASCII>::Terminator` from the DLL's data because
 that member is explicitly instantiated in another file. Clang folds it in both cases.
+
+## Guards, null checks and argument evaluation
+
+Each entry below was confirmed by matching the same source on both platforms.
+
+- **Where registers are saved shows whether a guard returned early.** With
+  `if (!owner) return true;`, MSVC saves only what the guard needs, stores the
+  other registers after the test, and duplicates the epilogue. With
+  `if (owner) { ... } return true;`, it saves everything at entry and has one
+  epilogue. Clang usually emits the same code for both. This pattern fixed the
+  GameEffects collection functions as a family.
+- **`test rdx,rdx` on an element read from a container** comes from a pointer
+  with a check: `const auto* unit = &*it; if (unit && ...)`. Clang drops the
+  check because a reference cannot be null, so Linux gives no sign of it.
+- **A struct copied from one stack slot to another before a call** is a named
+  local passed by value. A direct call expression reuses its result slot.
+- **A constant zero set up before a test** shows where the variable was
+  declared. `int count = 0;` before the lookup differs from after it.
+- **`[r14]` read again after a call** means the loop variable is a reference
+  (`auto* const& player`). `const auto* const&` over a list of mutable pointers
+  makes a temporary on Clang, so it does not reload there.
+- **`mov eax,1` / `xor eax,eax` instead of `mov al,1` or `setb`** comes from an
+  inlined `return a && b;`. Two return statements give `mov al,1`.
+- **Arguments are evaluated right to left.** If the last argument's call comes
+  first, the calls were written directly in the argument list.
+- **The result in the wrong register for `cond ? &*it : nullptr`** is often
+  `if (cond) return &*it; return nullptr;`.
+- **`sub eax,3; cmp eax,1`** is an explicit range test on an unsigned value.
+  A `switch` gives `add eax,-3`.
+- **`cmp byte,1; jne`** is `flag == true`, also for captured flags in lambdas.

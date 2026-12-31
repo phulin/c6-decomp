@@ -38,8 +38,8 @@ bool AllUnits::GetItems(ModifierObjectReferenceList& items) {
     for (const auto* player : GameCore::Player::Manager::GetInstance().GetAlive()) {
         const auto& roster = player->GetUnits();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
+            const auto* unit = &*it;
+            if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
         }
     }
     return true;

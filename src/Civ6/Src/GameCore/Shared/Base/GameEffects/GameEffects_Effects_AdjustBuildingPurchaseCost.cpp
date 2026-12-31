@@ -33,24 +33,22 @@ bool AdjustBuildingPurchaseCost::Initialize(const GameEffects::EffectParameters 
 
 // Linux XP2 RVA 0x23454f0
 bool AdjustBuildingPurchaseCost::Apply(GameEffects::CityReference object) {
-    if (object->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+    if (object->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return true;
         const auto building = GameCore::Context::Globals::GetPlayer(object->GetOwner())
                                   .GetCities().GetBuildBuilding(m_eBuildingType);
         if (building != GameCore::BuildingTypes::NO_BUILDING)
             object->EditGold().ChangeBuildingCostModifier(building, m_iAmount);
-    }
     return true;
 }
 
 // Linux XP2 RVA 0x2345550
 bool AdjustBuildingPurchaseCost::Remove(GameEffects::CityReference object) {
-    if (object->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+    if (object->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return true;
         const auto building = GameCore::Context::Globals::GetPlayer(object->GetOwner())
                                   .GetCities().GetBuildBuilding(m_eBuildingType);
         if (building != GameCore::BuildingTypes::NO_BUILDING)
             object->EditGold().ChangeBuildingCostModifier(
                 building, static_cast<int>(0u - static_cast<unsigned int>(m_iAmount)));
-    }
     return true;
 }
 

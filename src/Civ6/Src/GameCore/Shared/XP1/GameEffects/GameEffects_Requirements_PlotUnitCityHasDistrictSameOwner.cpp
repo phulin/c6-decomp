@@ -109,11 +109,11 @@ GameEffects::RequirementState PlotUnitCityHasDistrictSameOwner::TestPlot(
 void PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated(
     const GameCore::District::Instance* district) {
     const auto* view = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
-    if (!district || !view) return;
-    const auto* plot = view->GetPlot();
-    if (!plot) return;
-    if (plot->GetCityAttributes().GetOwningCity() == district->GetCity()->GetComponentID())
-        Invalidate();
+    if (view && district) {
+        const auto* plot = view->GetPlot();
+        if (plot && plot->GetCityAttributes().GetOwningCity() == district->GetCity()->GetComponentID())
+            Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements

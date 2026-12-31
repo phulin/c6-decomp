@@ -38,20 +38,21 @@ TeamCities::~TeamCities() {
 bool TeamCities::GetItems(ModifierObjectReferenceList& items) {
     const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
-    if (!owner) return true;
-    const auto team = owner->GetTeam();
-    std::size_t count = 0;
-    for (const auto* player : players) {
-        if (!player->IsAlive() || player->GetTeam() != team) continue;
-        count += player->GetCities().GetCount();
-    }
-    items.reserve(count);
-    for (const auto* player : players) {
-        if (!player->IsAlive() || player->GetTeam() != team) continue;
-        const auto& roster = player->GetCities();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& city = *it;
-            if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
+    if (owner) {
+        const auto team = owner->GetTeam();
+        std::size_t count = 0;
+        for (const auto* player : players) {
+            if (!player->IsAlive() || player->GetTeam() != team) continue;
+            count += player->GetCities().GetCount();
+        }
+        items.reserve(count);
+        for (const auto* player : players) {
+            if (!player->IsAlive() || player->GetTeam() != team) continue;
+            const auto& roster = player->GetCities();
+            for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                const auto& city = *it;
+                if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
+            }
         }
     }
     return true;

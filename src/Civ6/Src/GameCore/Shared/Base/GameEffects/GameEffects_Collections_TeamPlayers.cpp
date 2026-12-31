@@ -35,13 +35,14 @@ TeamPlayers::~TeamPlayers() {
 bool TeamPlayers::GetItems(ModifierObjectReferenceList& items) {
     const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
-    if (!owner) return true;
-    const auto team = owner->GetTeam();
-    items.reserve(players.size());
-    for (const auto* player : players) {
-        if (!player->IsAlive()) continue;
-        if (player->GetTeam() != team) continue;
-        items.emplace_back(MakeObject(player));
+    if (owner) {
+        const auto team = owner->GetTeam();
+        items.reserve(players.size());
+        for (const auto* player : players) {
+            if (!player->IsAlive()) continue;
+            if (player->GetTeam() != team) continue;
+            items.emplace_back(MakeObject(player));
+        }
     }
     return true;
 }

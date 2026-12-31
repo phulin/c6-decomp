@@ -35,6 +35,24 @@ using Entry = eastl::pair<const unsigned int, TypedVariant>;
 
 } // namespace
 
+// Linux Civ6 VA 0x395eeb0
+TypedVariant::TypedVariant(TypedVariantMap* map, uint flags) {
+    m_type.m_type = VariantValueType::dvt_TypedVariantMap;
+    m_value.Set(map, flags);
+}
+
+// Linux Civ6 VA 0x395eef0
+TypedVariant::TypedVariant(VariantMap* map, uint flags) {
+    m_type.m_type = VariantValueType::dvt_VariantMap;
+    m_value.Set(map, flags);
+}
+
+// Linux Civ6 VA 0x395ef30
+TypedVariant::TypedVariant(TypedVariantVector* vector, uint flags) {
+    m_type.m_type = VariantValueType::dvt_TypedVariantVector;
+    m_value.Set(vector, flags);
+}
+
 // Linux Civ6 VA 0x395f070
 TypedVariantMap::TypedVariantMap() { SetManager(&ms_DefaultTypedManager); }
 
@@ -102,8 +120,8 @@ const TypedVariant* TypedVariantMap::GetVariantAtIndex(unsigned int index, unsig
 // Linux Civ6 VA 0x395f5c0
 TypedVariant* TypedVariantMap::GetVariantAtIndex(unsigned int index, unsigned int* key) {
     if (index < variants.size()) {
-        for (auto entry = variants.begin(); entry != variants.end(); ++entry, --index) {
-            if (index == 0) {
+        for (auto entry = variants.begin(); entry != variants.end(); ++entry) {
+            if (index-- == 0) {
                 if (key) *key = (*entry).first;
                 return &(*entry).second;
             }
@@ -226,7 +244,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned int key, TypedVariantMap* val
         variant = &(*added.first).second;
         *variant = std::move(source);
     }
-    SignalKeyValueChanged(key, variant);
+    if (variant) SignalKeyValueChanged(key, variant);
     return variant;
 }
 
@@ -244,7 +262,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned int key, TypedVariantVectorMa
         variant = &(*added.first).second;
         *variant = std::move(source);
     }
-    SignalKeyValueChanged(key, variant);
+    if (variant) SignalKeyValueChanged(key, variant);
     return variant;
 }
 
@@ -262,7 +280,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned int key, VariantMap* value) {
         variant = &(*added.first).second;
         *variant = std::move(source);
     }
-    SignalKeyValueChanged(key, variant);
+    if (variant) SignalKeyValueChanged(key, variant);
     return variant;
 }
 
@@ -280,7 +298,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned int key, TypedVariantVector* 
         variant = &(*added.first).second;
         *variant = std::move(source);
     }
-    SignalKeyValueChanged(key, variant);
+    if (variant) SignalKeyValueChanged(key, variant);
     return variant;
 }
 
@@ -290,36 +308,29 @@ void TypedVariantMap::Clear(TypedVariant& variant) { variant.DestroySelf(manager
 // Linux Civ6 VA 0x39606b0
 TypedVariant* TypedVariantMap::SetVariant(unsigned int key, VariantValueType type, const void* data, unsigned int size,
                                           unsigned int count, unsigned int flags) {
-    TypedVariant* variant;
+    TypedVariant* variant = nullptr;
+    const unsigned int bytes = size * count;
     auto entry = variants.find(key);
     if (entry != variants.end()) {
-        TypedVariant& stored = (*entry).second;
+        variant = &(*entry).second;
         if (!(flags & static_cast<unsigned int>(Flags::OwnsMemory))) {
-            GetManager()->FreeArrayBuffer(&stored.m_value);
-            GetManager()->CreateVariant(stored, type, data, size, count, flags);
-            variant = &(*entry).second;
+            GetManager()->FreeArrayBuffer(&variant->m_value);
+            GetManager()->CreateVariant(*variant, type, data, size, count, flags);
         } else {
-            const unsigned int bytes = count * size;
-            stored.SetType(type);
+            variant->SetType(type);
             if (bytes) {
-                if (stored.GetValue().HasFlag(Flags::OwnsMemory) && stored.GetValue().m_pBuffer) {
-                    if (stored.GetElementSize() * stored.GetElementCount() < bytes) {
-                        if (!manager->ResizeArrayBuffer(size, count, &stored.m_value)
-                            && !manager->CreateArrayBuffer(size, count, &stored.m_value)) return nullptr;
+                if (variant->GetValue().HasFlag(Flags::OwnsMemory) && variant->GetValue().m_pBuffer) {
+                    if (variant->GetElementSize() * variant->GetElementCount() < bytes) {
+                        if (!manager->ResizeArrayBuffer(size, count, &variant->m_value)
+                            && !manager->CreateArrayBuffer(size, count, &variant->m_value)) return nullptr;
                     }
-                } else if (!manager->CreateArrayBuffer(size, count, &stored.m_value)) {
+                } else if (!manager->CreateArrayBuffer(size, count, &variant->m_value)) {
                     return nullptr;
                 }
-                if (data) {
-                    Platform::memcpy(stored.m_value.m_pBuffer, data, bytes);
-                    variant = &(*entry).second;
-                } else {
-                    variant = &(*entry).second;
-                }
+                if (data) Platform::memcpy(variant->m_value.m_pBuffer, data, bytes);
             } else {
-                manager->FreeArrayBuffer(&stored.m_value);
-                stored.m_value.Set(0, 0, nullptr, 0);
-                variant = &(*entry).second;
+                manager->FreeArrayBuffer(&variant->m_value);
+                variant->m_value.Set(0, 0, nullptr, 0);
             }
         }
     } else {
@@ -329,7 +340,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned int key, VariantValueType typ
         variant = &(*added.first).second;
         *variant = std::move(source);
     }
-    SignalKeyValueChanged(key, variant);
+    if (variant) SignalKeyValueChanged(key, variant);
     return variant;
 }
 
@@ -351,7 +362,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned int key, const TypedVariant& 
         variant = &(*added.first).second;
         *variant = std::move(source);
     }
-    SignalKeyValueChanged(key, variant);
+    if (variant) SignalKeyValueChanged(key, variant);
     return variant;
 }
 
@@ -368,7 +379,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned int key, TypedVariant&& value
         variant = &(*added.first).second;
         *variant = std::move(value);
     }
-    SignalKeyValueChanged(key, variant);
+    if (variant) SignalKeyValueChanged(key, variant);
     return variant;
 }
 
@@ -405,12 +416,9 @@ TypedVariant* TypedVariantMap::CreateVariantType(unsigned int key, VariantValueT
         auto added = variants.insert(CONST_ENTRY(key, TypedVariant()));
         variant = &(*added.first).second;
         variant->SetType(type);
-        switch (type) {
-        case VariantValueType::dvt_TypedVariantVectorMap: GetManager()->CreateVariantVectorMap(*variant); break;
-        case VariantValueType::dvt_TypedVariantVector: GetManager()->CreateVariantVector(*variant); break;
-        case VariantValueType::dvt_TypedVariantMap: GetManager()->CreateVariantMap(*variant); break;
-        default: break;
-        }
+        if (type == VariantValueType::dvt_TypedVariantVectorMap) GetManager()->CreateVariantVectorMap(*variant);
+        else if (type == VariantValueType::dvt_TypedVariantVector) GetManager()->CreateVariantVector(*variant);
+        else if (type == VariantValueType::dvt_TypedVariantMap) GetManager()->CreateVariantMap(*variant);
     }
     return variant;
 }

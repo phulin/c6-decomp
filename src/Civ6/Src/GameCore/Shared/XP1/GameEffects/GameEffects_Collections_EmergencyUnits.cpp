@@ -35,31 +35,34 @@ bool EmergencyUnits::GetItems(ModifierObjectReferenceList& items) {
     auto& manager = GameCore::Emergency::Manager::Edit();
     auto& players = GameCore::Player::Manager::GetInstance();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-    if (!owner) return true;
-    auto* emergency = manager.EditEmergency(owner->GetEmergency());
-    if (!emergency) return true;
-    auto* target = players.EditValidPlayer(emergency->GetTarget());
-    int count = 0;
-    if (target && target->IsAlive()) count = target->GetUnits().GetCount();
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
-        auto* player = players.EditValidPlayer(*it);
-        if (player && player->IsAlive()) count += player->GetUnits().GetCount();
-    }
-    items.reserve(count);
-    if (target && target->IsAlive()) {
-        const auto& roster = target->GetUnits();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
-        }
-    }
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
-        auto* player = players.EditValidPlayer(*it);
-        if (!player || !player->IsAlive()) continue;
-        const auto& roster = player->GetUnits();
-        for (auto unitIt = roster.Begin(); unitIt != roster.End(); ++unitIt) {
-            const auto& unit = *unitIt;
-            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
+    if (owner) {
+        const auto emergencyID = owner->GetEmergency();
+        auto* emergency = manager.EditEmergency(emergencyID);
+        if (emergency) {
+            int count = 0;
+            auto* target = players.EditValidPlayer(emergency->GetTarget());
+            if (target && target->IsAlive()) count = target->GetUnits().GetCount();
+            for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+                auto* player = players.EditValidPlayer(*it);
+                if (player && player->IsAlive()) count += player->GetUnits().GetCount();
+            }
+            items.reserve(count);
+            if (target && target->IsAlive()) {
+                const auto& roster = target->GetUnits();
+                for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                    const auto* unit = &*it;
+                    if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
+                }
+            }
+            for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+                auto* player = players.EditValidPlayer(*it);
+                if (!player || !player->IsAlive()) continue;
+                const auto& roster = player->GetUnits();
+                for (auto unitIt = roster.Begin(); unitIt != roster.End(); ++unitIt) {
+                    const auto* unit = &*unitIt;
+                    if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
+                }
+            }
         }
     }
     return true;

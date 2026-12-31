@@ -200,7 +200,7 @@ class TypedVariant {
     ::Data::ArrayVariant m_value;
 public:
     // XP2 declaration 0x2429580
-    TypedVariant() = default;
+    TypedVariant() {}
     ~TypedVariant();
     // XP2 declaration 0x2d40340
     TypedVariant(bool bValue);
@@ -1320,12 +1320,6 @@ inline TypedVariant::TypedVariant(int64 value) { Set(value); }
 
 // Linux Civ6 VA 0x3962290
 inline TypedVariant::TypedVariant(uint64 value) { Set(value); }
-
-// Linux Civ6 VA 0x3964ae0
-inline TypedVariant::TypedVariant(TypedVariantVectorMap* map, uint flags) {
-    m_type.m_type = VariantValueType::dvt_TypedVariantVectorMap;
-    m_value.Set(map, flags);
-}
 
 // Linux Civ6 VA 0x396a6e0
 inline Variant::Variant() : m_uiValue(0) {}

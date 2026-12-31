@@ -95,12 +95,14 @@ void HandleCPCallError(lua_State* L, int result) {
 
 // Linux Civ6 VA 0x3bf22e0
 bool CCallWithErrorHandling(lua_State* L, lua_CFunction function, void* data) {
+    bool succeeded = false;
     ms_CriticalSection.Enter();
-    bool succeeded = true;
-    if (const int result = lua_cpcall(L, function, data)) {
+    const int result = lua_cpcall(L, function, data);
+    if (result != 0) {
         HandleCPCallError(L, result);
         lua_pop(L, 1);
-        succeeded = false;
+    } else {
+        succeeded = true;
     }
     ms_CriticalSection.Leave();
     return succeeded;

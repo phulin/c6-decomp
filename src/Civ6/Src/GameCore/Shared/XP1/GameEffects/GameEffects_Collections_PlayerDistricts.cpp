@@ -31,13 +31,15 @@ PlayerDistricts::~PlayerDistricts() {
 // Linux XP2 RVA 0x239f4e0
 bool PlayerDistricts::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
-    if (!owner) return true;
-    const auto* player = owner->GetPlayer();
-    if (!player) return true;
-    const auto& roster = player->GetDistricts();
-    for (auto it = roster.Begin(); it != roster.End(); ++it) {
-        const auto& district = *it;
-        if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
+    if (owner) {
+        const auto* player = owner->GetPlayer();
+        if (player) {
+            const auto& roster = player->GetDistricts();
+            for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                const auto& district = *it;
+                if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
+            }
+        }
     }
     return true;
 }

@@ -851,8 +851,8 @@ TypedVariant::operator const TypedVariantKeyedContainer*() const {
 
 // Linux Civ6 VA 0x39673f0
 TypedVariant::operator TypedVariantKeyedContainer*() {
-    if (m_type.GetType() == VariantValueType::dvt_TypedVariantMap || m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap)
-        return static_cast<TypedVariantKeyedContainer*>(m_value.m_pBuffer);
+    if (m_type.GetType() == VariantValueType::dvt_TypedVariantMap) return m_value.m_pkTypedVariantMap;
+    if (m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap) return m_value.m_pkTypedVariantVectorMap;
     return nullptr;
 }
 

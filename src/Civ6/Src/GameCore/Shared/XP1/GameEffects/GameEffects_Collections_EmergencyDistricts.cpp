@@ -36,31 +36,32 @@ bool EmergencyDistricts::GetItems(ModifierObjectReferenceList& items) {
     auto& manager = GameCore::Emergency::Manager::Edit();
     auto& players = GameCore::Player::Manager::GetInstance();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-    if (!owner) return true;
-    auto* emergency = manager.EditEmergency(owner->GetEmergency());
-    if (emergency) {
-        if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
-            const auto* player = players.EditValidPlayer(emergency->GetTarget());
-            if (player) {
+    if (owner) {
+        const auto emergencyID = owner->GetEmergency();
+        auto* emergency = manager.EditEmergency(emergencyID);
+        if (emergency) {
+            if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+                const auto* player = players.EditValidPlayer(emergency->GetTarget());
+                if (player) {
+                    const auto& districts = player->GetDistricts();
+                    for (auto it = districts.Begin(); it != districts.End(); ++it) {
+                        const auto& district = *it;
+                        if (!district.IsMarkedForDelete() && district.IsComplete())
+                            items.emplace_back(MakeObject(&district));
+                    }
+                }
+            }
+            for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+                const auto* player = players.EditValidPlayer(*it);
+                if (!player) continue;
                 const auto& districts = player->GetDistricts();
-                for (auto it = districts.Begin(); it != districts.End(); ++it) {
-                    const auto& district = *it;
+                for (auto districtIt = districts.Begin(); districtIt != districts.End(); ++districtIt) {
+                    const auto& district = *districtIt;
                     if (!district.IsMarkedForDelete() && district.IsComplete())
                         items.emplace_back(MakeObject(&district));
                 }
             }
         }
-        for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
-            const auto* player = players.EditValidPlayer(*it);
-            if (!player) continue;
-            const auto& districts = player->GetDistricts();
-            for (auto districtIt = districts.Begin(); districtIt != districts.End(); ++districtIt) {
-                const auto& district = *districtIt;
-                if (!district.IsMarkedForDelete() && district.IsComplete())
-                    items.emplace_back(MakeObject(&district));
-            }
-        }
-        return true;
     }
     return true;
 }

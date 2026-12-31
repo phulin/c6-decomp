@@ -23,6 +23,12 @@ template TypedVariant* TypedVariantVectorMap::SetVariant(
 
 namespace Data {
 
+// Linux Civ6 VA 0x3964ae0
+TypedVariant::TypedVariant(TypedVariantVectorMap* map, uint flags) {
+    m_type.m_type = VariantValueType::dvt_TypedVariantVectorMap;
+    m_value.Set(map, flags);
+}
+
 // Linux Civ6 VA 0x3964a00
 KeyedTypedVariant::KeyedTypedVariant() : m_key(0) {}
 
@@ -254,9 +260,9 @@ TypedVariant* TypedVariantVectorMap::SetVariant(unsigned int key, TypedVariantVe
     TypedVariant* variant;
     auto entry = FindEntry(key);
     if (entry != entries.end()) {
+        Clear(entry->m_kVariant);
+        entry->m_kVariant.Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &entry->m_kVariant;
-        Clear(*variant);
-        variant->Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
     } else {
         TypedVariant source(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &InsertEntry(key, std::move(source))->m_kVariant;
@@ -273,9 +279,9 @@ TypedVariant* TypedVariantVectorMap::SetVariant(unsigned int key, TypedVariantMa
     TypedVariant* variant;
     auto entry = FindEntry(key);
     if (entry != entries.end()) {
+        Clear(entry->m_kVariant);
+        entry->m_kVariant.Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &entry->m_kVariant;
-        Clear(*variant);
-        variant->Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
     } else {
         TypedVariant source(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &InsertEntry(key, std::move(source))->m_kVariant;
@@ -289,9 +295,9 @@ TypedVariant* TypedVariantVectorMap::SetVariant(unsigned int key, VariantMap* va
     TypedVariant* variant;
     auto entry = FindEntry(key);
     if (entry != entries.end()) {
+        Clear(entry->m_kVariant);
+        entry->m_kVariant.Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &entry->m_kVariant;
-        Clear(*variant);
-        variant->Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
     } else {
         TypedVariant source(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &InsertEntry(key, std::move(source))->m_kVariant;
@@ -305,9 +311,9 @@ TypedVariant* TypedVariantVectorMap::SetVariant(unsigned int key, TypedVariantVe
     TypedVariant* variant;
     auto entry = FindEntry(key);
     if (entry != entries.end()) {
+        Clear(entry->m_kVariant);
+        entry->m_kVariant.Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &entry->m_kVariant;
-        Clear(*variant);
-        variant->Set(value, static_cast<unsigned int>(Flags::OwnsMemory));
     } else {
         TypedVariant source(value, static_cast<unsigned int>(Flags::OwnsMemory));
         variant = &InsertEntry(key, std::move(source))->m_kVariant;

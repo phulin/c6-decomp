@@ -40,7 +40,8 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23571b0
 bool AdjustUnitEraStrengthModifier::Apply(GameEffects::UnitReference object) {
-    if (object->GetCombat(false) > 0) object->ChangeEraStrengthModifier(m_Amount);
+    auto& unit = *object;
+    if (unit.GetCombat(false) > 0) unit.ChangeEraStrengthModifier(m_Amount);
     return true;
 }
 

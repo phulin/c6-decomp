@@ -31,13 +31,15 @@ PlayerUnits::~PlayerUnits() {
 // Linux XP2 RVA 0x2342070
 bool PlayerUnits::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
-    if (!owner) return true;
-    const auto* player = owner->GetPlayer();
-    if (!player) return true;
-    const auto& roster = player->GetUnits();
-    for (auto it = roster.Begin(); it != roster.End(); ++it) {
-        const auto& unit = *it;
-        if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
+    if (owner) {
+        const auto* player = owner->GetPlayer();
+        if (player) {
+            const auto& roster = player->GetUnits();
+            for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                const auto* unit = &*it;
+                if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
+            }
+        }
     }
     return true;
 }

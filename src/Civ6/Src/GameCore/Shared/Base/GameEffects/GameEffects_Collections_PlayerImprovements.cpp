@@ -33,12 +33,13 @@ bool PlayerImprovements::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto* player = owner->GetPlayer();
-    if (!player) return true;
-    for (int index : player->GetImprovements().GetImprovementPlots()) {
-        const auto* plot = map->GetPlot(index);
-        if (!plot || plot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT ||
-            plot->GetImprovement().IsPillaged()) continue;
-        items.emplace_back(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
+    if (player) {
+        for (int index : player->GetImprovements().GetImprovementPlots()) {
+            const auto* plot = map->GetPlot(index);
+            if (!plot || plot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT ||
+                plot->GetImprovement().IsPillaged()) continue;
+            items.emplace_back(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
+        }
     }
     return true;
 }

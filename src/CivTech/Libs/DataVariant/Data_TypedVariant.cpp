@@ -74,7 +74,7 @@ void TypedVariant::Copy(const TypedVariant& source, TypedVariantManager* manager
         Set(map, static_cast<uint>(Flags::OwnsMemory));
     } else if (source.m_value.HasFlag(Flags::ValueIsArray)) {
         const void* buffer = source.m_value.m_pBuffer;
-        if (manager && buffer) {
+        if (buffer && manager) {
             manager->CreateVariant(*this, source.GetType(), source.m_value.m_pBuffer, source.GetElementSize(),
                                    source.GetElementCount(), static_cast<uint>(Flags::OwnsMemory));
         }
@@ -121,24 +121,6 @@ TypedVariant::TypedVariant(TypedVariant&& source) {
     m_type = source.m_type;
     m_value = source.m_value;
     source.Clear();
-}
-
-// Linux Civ6 VA 0x395eeb0
-TypedVariant::TypedVariant(TypedVariantMap* map, uint flags) {
-    m_type.m_type = VariantValueType::dvt_TypedVariantMap;
-    m_value.Set(map, flags);
-}
-
-// Linux Civ6 VA 0x395eef0
-TypedVariant::TypedVariant(VariantMap* map, uint flags) {
-    m_type.m_type = VariantValueType::dvt_VariantMap;
-    m_value.Set(map, flags);
-}
-
-// Linux Civ6 VA 0x395ef30
-TypedVariant::TypedVariant(TypedVariantVector* vector, uint flags) {
-    m_type.m_type = VariantValueType::dvt_TypedVariantVector;
-    m_value.Set(vector, flags);
 }
 
 } // namespace Data

@@ -35,18 +35,18 @@ PlayerCityStateUnits::~PlayerCityStateUnits() {
 
 // Linux XP2 RVA 0x239ef70
 bool PlayerCityStateUnits::GetItems(ModifierObjectReferenceList& items) {
-    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     const auto& minors = GameCore::Player::Manager::GetInstance().GetAliveMinors();
-    if (!owner) return true;
-    const auto end = minors.end();
-    auto player = minors.begin();
-    for (; player != end; ++player) {
-        if (owner->GetPlayer()->GetID() != (*player)->GetInfluence().GetSuzerain()) continue;
-        const auto& roster = (*player)->GetUnits();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& unit = *it;
-            if (unit.IsDelayedDeath()) continue;
-            items.emplace_back(MakeObject(&unit));
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (owner) {
+        const auto* player = owner->GetPlayer();
+        for (auto* const& minor : minors) {
+            if (minor->GetInfluence().GetSuzerain() == player->GetID()) {
+                const auto& roster = minor->GetUnits();
+                for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                    const auto* unit = &*it;
+                    if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
+                }
+            }
         }
     }
     return true;
@@ -81,16 +81,16 @@ bool PlayerCityStateUnits::OnInitialize(const CollectionParameters& parameters) 
             if (previous == id) {
                 const auto& units = minor->GetUnits();
                 for (auto it = units.Begin(); it != units.End(); ++it) {
-                    const auto& unit = *it;
-                    if (!unit.IsDelayedDeath()) SimpleCollection::RemoveItem(MakeObject(&unit));
+                    const auto* unit = &*it;
+                    if (unit && !unit->IsDelayedDeath()) SimpleCollection::RemoveItem(MakeObject(unit));
                 }
                 return;
             }
             if (current != id) return;
             const auto& units = minor->GetUnits();
             for (auto it = units.Begin(); it != units.End(); ++it) {
-                const auto& unit = *it;
-                if (!unit.IsDelayedDeath()) SimpleCollection::AddItem(MakeObject(&unit));
+                const auto* unit = &*it;
+                if (unit && !unit->IsDelayedDeath()) SimpleCollection::AddItem(MakeObject(unit));
             }
         });
     // Linux XP2 RVA 0x240e140

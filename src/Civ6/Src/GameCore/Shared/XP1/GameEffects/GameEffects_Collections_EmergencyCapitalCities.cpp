@@ -45,21 +45,24 @@ bool EmergencyCapitalCities::GetItems(ModifierObjectReferenceList& items) {
     auto& manager = GameCore::Emergency::Manager::Edit();
     auto& players = GameCore::Player::Manager::GetInstance();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-    if (!owner) return true;
-    auto* emergency = manager.EditEmergency(owner->GetEmergency());
-    if (!emergency) return true;
-    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
-        auto* player = players.EditValidPlayer(emergency->GetTarget());
-        if (player) {
-            const auto* city = player->GetCities().GetCapitalCity();
-            if (city) items.emplace_back(MakeObject(city));
+    if (owner) {
+        const auto emergencyID = owner->GetEmergency();
+        auto* emergency = manager.EditEmergency(emergencyID);
+        if (emergency) {
+            if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+                auto* player = players.EditValidPlayer(emergency->GetTarget());
+                if (player) {
+                    const auto* city = player->GetCities().GetCapitalCity();
+                    if (city) items.emplace_back(MakeObject(city));
+                }
+            }
+            for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+                auto* player = players.EditValidPlayer(*it);
+                if (!player) continue;
+                const auto* city = player->GetCities().GetCapitalCity();
+                if (city) items.emplace_back(MakeObject(city));
+            }
         }
-    }
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
-        auto* player = players.EditValidPlayer(*it);
-        if (!player) continue;
-        const auto* city = player->GetCities().GetCapitalCity();
-        if (city) items.emplace_back(MakeObject(city));
     }
     return true;
 }

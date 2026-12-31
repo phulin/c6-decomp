@@ -38,27 +38,29 @@ AllianceUnits::~AllianceUnits() {
 bool AllianceUnits::GetItems(ModifierObjectReferenceList& items) {
     auto& players = GameCore::Player::Manager::GetInstance();
     auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
-    if (!owner) return true;
-    const auto alliance = owner->GetAlliance();
-    auto* first = players.EditValidPlayer(std::get<0>(alliance));
-    auto* second = players.EditValidPlayer(std::get<1>(alliance));
-    if (!first || !second) return true;
-    int count = 0;
-    if (first->IsAlive()) count += first->GetUnits().GetCount();
-    if (second->IsAlive()) count += second->GetUnits().GetCount();
-    items.reserve(count);
-    if (first->IsAlive()) {
-        const auto& roster = first->GetUnits();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
-        }
-    }
-    if (second->IsAlive()) {
-        const auto& roster = second->GetUnits();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
+    if (owner) {
+        const auto alliance = owner->GetAlliance();
+        auto* first = players.EditValidPlayer(std::get<0>(alliance));
+        auto* second = players.EditValidPlayer(std::get<1>(alliance));
+        int count = 0;
+        if (first && second) {
+                if (first->IsAlive()) count += first->GetUnits().GetCount();
+            if (second->IsAlive()) count += second->GetUnits().GetCount();
+            items.reserve(count);
+            if (first->IsAlive()) {
+                const auto& roster = first->GetUnits();
+                for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                    const auto* unit = &*it;
+                    if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
+                }
+            }
+            if (second->IsAlive()) {
+                const auto& roster = second->GetUnits();
+                for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                    const auto* unit = &*it;
+                    if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
+                }
+            }
         }
     }
     return true;

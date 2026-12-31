@@ -38,20 +38,21 @@ TeamUnits::~TeamUnits() {
 bool TeamUnits::GetItems(ModifierObjectReferenceList& items) {
     const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
-    if (!owner) return true;
-    const auto team = owner->GetTeam();
-    std::uint64_t count = 0;
-    for (const auto* player : players) {
-        if (!player->IsAlive() || player->GetTeam() != team) continue;
-        count += player->GetUnits().GetCount();
-    }
-    items.reserve(count);
-    for (const auto* player : players) {
-        if (!player->IsAlive() || player->GetTeam() != team) continue;
-        const auto& roster = player->GetUnits();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
+    if (owner) {
+        const auto team = owner->GetTeam();
+        std::uint64_t count = 0;
+        for (const auto* player : players) {
+            if (!player->IsAlive() || player->GetTeam() != team) continue;
+            count += player->GetUnits().GetCount();
+        }
+        items.reserve(count);
+        for (const auto* player : players) {
+            if (!player->IsAlive() || player->GetTeam() != team) continue;
+            const auto& roster = player->GetUnits();
+            for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                const auto* unit = &*it;
+                if (unit && !unit->IsDelayedDeath()) items.emplace_back(MakeObject(unit));
+            }
         }
     }
     return true;

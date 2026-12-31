@@ -296,7 +296,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
                     ResourceUsageType::RESOURCE_USAGE_UNIT);
             }
             const int iChange = pkCity->GetPopulationUnitCreated(eUnit);
-            if (pkCity->GetPopulation() + iChange >= 2)
+            if (pkCity->GetPopulation() + iChange > 1)
                 pkCity->ChangePopulation(iChange);
         }
     } else if (pkParameters->eDirective == 1) {
@@ -331,7 +331,9 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
             const GameCore::Definition::DistrictReference pDistrictInfo =
                 Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict));
             if (pDistrictInfo) {
+#ifndef _MSC_VER
                 GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
+#endif
                 GameCore::Map::Plot::Instance* pkDistrictPlot = Context::Globals::EditMap()->EditPlot(location);
                 if (pkDistrictPlot) {
                     GameCore::YieldTypes ePurchaseYield = pkParameters->eYieldType;
