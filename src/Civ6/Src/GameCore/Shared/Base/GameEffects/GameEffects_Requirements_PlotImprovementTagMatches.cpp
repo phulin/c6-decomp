@@ -60,20 +60,20 @@ bool PlotImprovementTagMatches::PlotRequirement_OnInitialize(
 // Linux XP2 RVA 0x238dce0
 GameEffects::RequirementState PlotImprovementTagMatches::TestPlot(
     const GameCore::Map::Plot::Instance * plot) {
-    const auto improvementType = plot->GetImprovementType();
-    if (improvementType == GameCore::ImprovementTypes::NO_IMPROVEMENT)
-        return GameEffects::RequirementState::NotMet;
-    if (plot->IsImprovementPillaged()) return GameEffects::RequirementState::NotMet;
-
-    const auto * improvement = GameCore::Definitions::GetImprovementDefinitions().At(
-        static_cast<unsigned int>(improvementType));
-    if (!improvement) return GameEffects::RequirementState::NotMet;
-
-    const auto improvementHash = improvement->GetTypeHash();
-    const auto * tags = GameCore::Context::Globals::GetTags();
-    return tags->HasTag(improvementHash, m_Tag)
-        ? GameEffects::RequirementState::Met
-        : GameEffects::RequirementState::NotMet;
+    GameEffects::RequirementState state = GameEffects::RequirementState::NotMet;
+    const auto eImprovement = plot->GetImprovementType();
+    if (eImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT && !plot->IsImprovementPillaged()) {
+        const auto* const definition = GameCore::Definitions::GetImprovementDefinitions().At(
+            static_cast<unsigned int>(eImprovement));
+        if (definition) {
+            const unsigned int typeName = definition->GetTypeHash();
+            const auto* tags = GameCore::Context::Globals::GetTags();
+            if (tags->HasTag(typeName, m_Tag)) {
+                state = GameEffects::RequirementState::Met;
+            }
+        }
+    }
+    return state;
 }
 
 // Linux XP2 RVA 0x238dd60

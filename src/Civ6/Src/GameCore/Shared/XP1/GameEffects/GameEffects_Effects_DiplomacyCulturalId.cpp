@@ -17,18 +17,18 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23abc90
 bool DiplomacyCulturalId::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    const auto & stats = object->GetStats();
-    int netCityGain = stats.GetNumCitiesAnnexed() - stats.GetNumCitiesRevolted();
-    if (netCityGain > m_netCityGainUpperBound)
-        netCityGain = m_netCityGainUpperBound;
-    if (m_netCityGainLowerBound >= netCityGain)
-        netCityGain = m_netCityGainLowerBound;
-    netCityGain *= m_netCityGainMultiplier;
-    SetModifierValue(netCityGain);
-    if (netCityGain)
+    const auto& playerStats = object->GetStats();
+    int netCityGain = playerStats.GetNumCitiesAnnexed() - playerStats.GetNumCitiesRevolted();
+    netCityGain = std::min(m_netCityGainUpperBound, netCityGain);
+    netCityGain = std::max(m_netCityGainLowerBound, netCityGain);
+
+    int currentScore = netCityGain * m_netCityGainMultiplier;
+    SetModifierValue(currentScore);
+    if (currentScore != 0) {
         DiplomacySimpleEffect::Apply(object, modifierId);
-    else
+    } else {
         DiplomacySimpleEffect::Remove(object, modifierId);
+    }
     return true;
 }
 

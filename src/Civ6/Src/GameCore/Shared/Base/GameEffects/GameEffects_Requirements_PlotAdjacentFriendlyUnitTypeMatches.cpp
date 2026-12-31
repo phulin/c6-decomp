@@ -122,12 +122,14 @@ RequirementState PlotAdjacentFriendlyUnitTypeMatches::Test() {
 // Linux XP2 RVA 0x238b300
 bool PlotAdjacentFriendlyUnitTypeMatches::TestUnit(
         GameCore::PlayerTypes observer, const GameCore::Unit::Instance* pUnit) const {
-    const auto& owner = GameCore::Context::Globals::GetPlayer(pUnit->GetOwner());
-    if (pUnit->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return false;
-
-    const auto type = pUnit->GetType();
-    if (type == m_eUnitType || pUnit->GetType() == owner.GetUnits().GetBuildUnit(m_eUnitType)) {
-        if (IsFriendlyUnit(observer, GameCore::Context::Globals::GetPlayer(pUnit->GetOwner()))) return true;
+    const auto& kOwner = GameCore::Context::Globals::GetPlayer(pUnit->GetOwner());
+    if (pUnit->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+        if (pUnit->GetType() == m_eUnitType || pUnit->GetType() == kOwner.GetUnits().GetBuildUnit(m_eUnitType)) {
+            const auto& kUnitOwner = GameCore::Context::Globals::GetPlayer(pUnit->GetOwner());
+            if (IsFriendlyUnit(observer, kUnitOwner)) {
+                return true;
+            }
+        }
     }
     return false;
 }
@@ -176,9 +178,9 @@ void PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved(
 // Linux XP2 RVA 0x238b540
 bool PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit(
         GameCore::PlayerTypes observer, const GameCore::Player::Instance& other) const {
-    if (other.GetID() == observer) return true;
-    if (other.GetInfluence().GetSuzerain() == observer) return true;
-    return other.GetDiplomacy().HasAllied(observer);
+    if (observer == other.GetID()) return true;
+    if (observer == other.GetInfluence().GetSuzerain()) return true;
+    return other.GetDiplomacy().HasAllied(observer) == true;
 }
 
 } // namespace GameEffects::Requirements

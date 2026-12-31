@@ -603,11 +603,7 @@ inline const GameCore::Map::River::PlotIndexPairVector & River::Instance::GetEdg
 
 namespace GameCore::Map::River {
 inline bool Instance::IsPlotFloodable(int plotIndex) const {
-    if (!IsFloodable()) return false;
-    auto it = m_aFloodplainIndices.begin();
-    const auto end = m_aFloodplainIndices.end();
-    for (; it != end && *it != plotIndex; ++it) {}
-    return it != m_aFloodplainIndices.end();
+    return IsFloodable() && std::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), plotIndex) != m_aFloodplainIndices.end();
 }
 }
 namespace GameCore::Map {

@@ -120,6 +120,7 @@ int32 ICityTrade::lRouteYieldsHelper(lua_State* L, const eastl::vector<FixedPoin
         lua_setfield(L, -2, "YieldIndex");
         lua_rawseti(L, -2, row);
     }
+
     return 1;
 }
 

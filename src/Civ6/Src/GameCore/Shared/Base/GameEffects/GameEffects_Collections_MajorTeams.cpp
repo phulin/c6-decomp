@@ -30,15 +30,20 @@ MajorTeams::~MajorTeams() {
 
 // Linux XP2 RVA 0x2340930
 bool MajorTeams::GetItems(ModifierObjectReferenceList& items) {
-    const auto& players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    items.reserve(players.size());
-    for (const auto* player : players) {
-        const auto team = player->GetTeam();
-        if (!player->IsAlive()) continue;
-        items.emplace_back(MakeObject(team));
+    const auto& playerManager = GameCore::Player::Manager::GetInstance();
+    const auto& majorPlayers = playerManager.GetAliveMajors();
+
+    items.reserve(majorPlayers.size());
+    for (auto* pkPlayer : majorPlayers) {
+        const auto eTeam = pkPlayer->GetTeam();
+        if (pkPlayer->IsAlive()) {
+            items.emplace_back(MakeObject(eTeam));
+        }
     }
+
     ASL::StdLib::Sort::sort(items.begin(), items.end());
-    items.erase(std::unique(items.begin(), items.end()), items.end());
+    auto it = std::unique(items.begin(), items.end());
+    items.erase(it, items.end());
     return true;
 }
 

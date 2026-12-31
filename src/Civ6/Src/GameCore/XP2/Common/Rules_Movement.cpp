@@ -324,34 +324,35 @@ void Instance::CrossingPortal(GameCore::Formation::MovementCost::Values& values)
 
 // Linux XP2 RVA 0x2bed9f0
 void Instance::Embarking(GameCore::Formation::MovementCost::Values& values) {
-    if (!values.pkToPlot || !values.pkFromPlot) return;
-    if (!values.pFormation) return;
-    if (!values.pFormation->CanEmbark()) return;
-    bool destination_is_water = values.pkToPlot->IsWater();
-    if (!destination_is_water) return;
-    if (values.pkToPlot->HasCityAttributes()) {
-        destination_is_water &= !values.pkToPlot->GetCityAttributes().IsDomainValid(values.pFormation->GetDomain());
-    }
-    if (!destination_is_water) return;
-    if (values.pkFromPlot->IsWater()) return;
-    bool free_embark = false;
-    const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
-    const auto to_type = values.pkToPlot->GetCityAttributes().GetDistrictType();
-    if (from_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
-        free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
-            static_cast<uint32_t>(from_type))->IsFreeEmbark();
-    }
-    if (to_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
-        free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
-            static_cast<uint32_t>(to_type))->IsFreeEmbark();
-    }
-    if (!free_embark) free_embark = values.pFormation->GetIgnoreShores();
-    if (!free_embark) {
-        values.ChangeRegularCost(GameCore::FixedPoint(
-            GameCore::Context::Globals::GetParameters()->MOVEMENT_EMBARK_COST()));
-    }
-    if (values.xBaseMoves < values.xMovesRemaining) {
-        values.ChangeToPlotExitCost(values.xMovesRemaining - values.xBaseMoves);
+    if (values.pkToPlot && values.pkFromPlot && values.pFormation && values.pFormation->CanEmbark()) {
+        bool bToPlotIsWater = values.pkToPlot->IsWater();
+        if (bToPlotIsWater && values.pkToPlot->HasCityAttributes()) {
+            if (values.pkToPlot->GetCityAttributes().IsDomainValid(values.pFormation->GetDomain()))
+                bToPlotIsWater = false;
+        }
+
+        const bool bEmbarking = bToPlotIsWater && !values.pkFromPlot->IsWater();
+        if (bEmbarking) {
+            bool free_embark = false;
+            const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
+            const auto to_type = values.pkToPlot->GetCityAttributes().GetDistrictType();
+            if (from_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
+                free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
+                    static_cast<uint32_t>(from_type))->IsFreeEmbark();
+            }
+            if (to_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
+                free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
+                    static_cast<uint32_t>(to_type))->IsFreeEmbark();
+            }
+            if (!free_embark) free_embark = values.pFormation->GetIgnoreShores();
+            if (!free_embark) {
+                values.ChangeRegularCost(GameCore::FixedPoint(
+                    GameCore::Context::Globals::GetParameters()->MOVEMENT_EMBARK_COST()));
+            }
+            if (values.xBaseMoves < values.xMovesRemaining) {
+                values.ChangeToPlotExitCost(values.xMovesRemaining - values.xBaseMoves);
+            }
+        }
     }
 }
 

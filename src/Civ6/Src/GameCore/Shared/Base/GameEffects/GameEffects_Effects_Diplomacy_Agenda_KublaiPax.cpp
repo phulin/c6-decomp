@@ -25,11 +25,13 @@ void DiplomacyAgendaKublaiPax::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2362a50
 const char * DiplomacyAgendaKublaiPax::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    if (int(other) == -1) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KUBLAI_PAX_POSITIVE";
-    const int value = GetCurrentValue(other);
-    return value >= 0
-        ? "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KUBLAI_PAX_POSITIVE"
-        : "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KUBLAI_PAX_NEGATIVE";
+    int curVal = (other != GameCore::PlayerTypes::NO_PLAYER) ? GetCurrentValue(other) : 0;
+    if (curVal >= 0) {
+        return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KUBLAI_PAX_POSITIVE";
+    } else if (curVal < 0) {
+        return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KUBLAI_PAX_NEGATIVE";
+    }
+    return "";
 }
 
 // Linux XP2 RVA 0x2362a90

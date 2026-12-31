@@ -28,15 +28,17 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23dc260
 bool DiplomacyNewWarmonger::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    const int grievances = GetOwner()->GetDiplomacy().GetGrievancesFromPlayer(object->GetID());
-    int value = 0;
-    if (grievances > 0) {
-        value = grievances * m_PercentOfGrievances / -100;
-        if (value < m_LowerLimit)
-            value = m_LowerLimit;
+    int iNewScore = 0;
+
+    const auto& kDiplomacy = GetOwner()->GetDiplomacy();
+    int iOriginalScore = kDiplomacy.GetGrievancesFromPlayer(object->GetID());
+    if (iOriginalScore > 0) {
+        iNewScore = iOriginalScore * m_PercentOfGrievances / -100;
+        iNewScore = std::max(iNewScore, m_LowerLimit);
     }
-    SetModifierValue(value);
-    return DiplomacySimpleEffect::Apply(object, modifierId);
+    SetModifierValue(iNewScore);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
 }
 
 // Linux XP2 RVA 0x23dc2e0

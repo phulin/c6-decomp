@@ -2345,11 +2345,14 @@ Message::Handle ms_hMessage;
 
 // Linux XP2 RVA 0x29c2140
 void Handler(const Unit::Instance* unit, const City::Instance*) {
-    if (!Context::Globals::GetPlayer(unit->GetOwner()).IsMajor()) return;
-    if (!Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()))->IsFoundCity()) return;
-    auto* gossip = Item::Create(unit->GetOwner());
-    gossip->data.eUnit = unit->GetType();
-    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+    if (Context::Globals::GetPlayer(unit->GetOwner()).IsMajor()) {
+        const auto& kUnits = Definitions::GetUnitDefinitions();
+        if (kUnits.At(static_cast<uint>(unit->GetType()))->IsFoundCity()) {
+            auto* pkItem = Item::Create(unit->GetOwner());
+            pkItem->data.eUnit = unit->GetType();
+            Manager::Edit().AddGossipItem(OccurrenceRef(pkItem));
+        }
+    }
 }
 
 // Linux XP2 RVA 0x29c22c0

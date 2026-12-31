@@ -183,7 +183,8 @@ int32 IDistrict::lGetCity(lua_State* L) {
 
 // Linux XP2 RVA 0x2781b20
 int32 IDistrict::lGetComponentID(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
+    const auto* pkInstance = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, pkInstance->GetComponentID());
     return 1;
 }
 

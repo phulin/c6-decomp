@@ -154,37 +154,42 @@ Build::Build() {
 // Linux XP2 RVA 0x2821a30
 void Build::Start(GameCore::City::Instance * pkCity, const Request & kOperation) {
     const auto *pkParameters = GetParameters(kOperation);
-    if (!pkParameters) return;
-
-    auto & kQueue = pkCity->EditBuildQueue();
-    bool bCanStart = false;
-    switch (kOperation.eDirective) {
-    case 0:
-        bCanStart = kQueue.CanTrain(pkParameters->GetUnitType(), false, nullptr,
-            GameCore::MilitaryFormationTypes(0), false, false);
-        break;
-    case 1:
-        bCanStart = kQueue.CanConstruct(pkParameters->GetBuildingType(), false,
-            pkParameters->GetLocation(), nullptr, false, false, false, false, false);
-        break;
-    case 2:
-        bCanStart = kQueue.CanZone(pkParameters->GetDistrictType(), false,
-            pkParameters->GetLocation(), nullptr);
-        break;
-    case 3:
-        bCanStart = kQueue.CanAdvance(pkParameters->GetProjectType(), false, nullptr, false);
-        break;
-    case 7:
-    case 8:
-    case 9:
-        bCanStart = true;
-        break;
-    default:
-        return;
+    if (pkParameters) {
+        auto & kQueue = pkCity->EditBuildQueue();
+        if (kOperation.eDirective == 1) {
+            if (kQueue.CanConstruct(pkParameters->GetBuildingType(), false,
+                    pkParameters->GetLocation(), nullptr, false, false, false, false, false)) {
+                kQueue.Add(kOperation, kOperation.eInsertMode,
+                    kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
+            }
+        } else if (kOperation.eDirective == 0) {
+            if (kQueue.CanTrain(pkParameters->GetUnitType(), false, nullptr,
+                    GameCore::MilitaryFormationTypes(0), false, false)) {
+                kQueue.Add(kOperation, kOperation.eInsertMode,
+                    kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
+            }
+        } else if (kOperation.eDirective == 2) {
+            if (kQueue.CanZone(pkParameters->GetDistrictType(), false,
+                    pkParameters->GetLocation(), nullptr)) {
+                kQueue.Add(kOperation, kOperation.eInsertMode,
+                    kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
+            }
+        } else if (kOperation.eDirective == 3) {
+            if (kQueue.CanAdvance(pkParameters->GetProjectType(), false, nullptr, false)) {
+                kQueue.Add(kOperation, kOperation.eInsertMode,
+                    kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
+            }
+        } else if (kOperation.eDirective == 7) {
+            kQueue.Add(kOperation, kOperation.eInsertMode,
+                kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
+        } else if (kOperation.eDirective == 8) {
+            kQueue.Add(kOperation, kOperation.eInsertMode,
+                kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
+        } else if (kOperation.eDirective == 9) {
+            kQueue.Add(kOperation, kOperation.eInsertMode,
+                kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
+        }
     }
-    if (bCanStart)
-        kQueue.Add(kOperation, kOperation.eInsertMode,
-            kOperation.iQueueDestinationLocation, kOperation.iQueueSourceLocation);
 }
 
 // Linux XP2 RVA 0x2821b60
@@ -193,32 +198,24 @@ bool Build::CanStart(const GameCore::City::Instance * pkCity, const Operation & 
     const auto *pkParameters = GetParameters(kRequest);
     if (pkParameters) {
         const auto & kQueue = pkCity->GetBuildQueue();
-        bool bCanStart = false;
-        switch (kRequest.eDirective) {
-        case 0:
-            bCanStart = kQueue.CanTrain(pkParameters->GetUnitType(), bIsExclusionTest, pkResults,
-                GameCore::MilitaryFormationTypes(0), false, false);
-            break;
-        case 1:
-            bCanStart = kQueue.CanConstruct(pkParameters->GetBuildingType(), bIsExclusionTest,
+        if (kRequest.eDirective == 1) {
+            return kQueue.CanConstruct(pkParameters->GetBuildingType(), bIsExclusionTest,
                 pkParameters->GetLocation(), pkResults, false, false, false, false, false);
-            break;
-        case 2:
-            bCanStart = kQueue.CanZone(pkParameters->GetDistrictType(), bIsExclusionTest,
+        } else if (kRequest.eDirective == 0) {
+            return kQueue.CanTrain(pkParameters->GetUnitType(), bIsExclusionTest, pkResults,
+                GameCore::MilitaryFormationTypes(0), false, false);
+        } else if (kRequest.eDirective == 2) {
+            return kQueue.CanZone(pkParameters->GetDistrictType(), bIsExclusionTest,
                 pkParameters->GetLocation(), pkResults);
-            break;
-        case 3:
-            bCanStart = kQueue.CanAdvance(pkParameters->GetProjectType(), bIsExclusionTest, pkResults, false);
-            break;
-        case 7:
-        case 8:
-        case 9:
-            bCanStart = true;
-            break;
-        default:
-            return false;
+        } else if (kRequest.eDirective == 3) {
+            return kQueue.CanAdvance(pkParameters->GetProjectType(), bIsExclusionTest, pkResults, false);
+        } else if (kRequest.eDirective == 7) {
+            return true;
+        } else if (kRequest.eDirective == 8) {
+            return true;
+        } else if (kRequest.eDirective == 9) {
+            return true;
         }
-        return bCanStart;
     }
     return false;
 }

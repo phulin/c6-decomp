@@ -84,10 +84,12 @@ bool GameTurnAtLeast::IsTurnAtLeast() const {
 void GameTurnAtLeast::PushTextArguments(LocalizedString& str) const {
     const auto* view = GetSubject()->QueryInterface<IGameInterface>();
     if (view) {
-        const int turn = view->GetGame()->GetCurrentGameTurn();
-        str.PushArgument(turn - view->GetGame()->GetGameStartTurn());
+        const int elapsedTurns = view->GetGame()->GetCurrentGameTurn() - view->GetGame()->GetGameStartTurn();
+        str.PushArgument(elapsedTurns);
         str.NameArgument(str.GetArgumentCount(), "ElapsedTurns");
-        str.PushArgument(SubRequirementStateIcon(IsTurnAtLeast() ? SubRequirementState::Completed : SubRequirementState::InProgress));
+        const auto reqStatus = IsTurnAtLeast() ? SubRequirementState::Completed : SubRequirementState::InProgress;
+        const char* statusIconName = SubRequirementStateIcon(reqStatus);
+        str.PushArgument(statusIconName);
         str.NameArgument(str.GetArgumentCount(), "StatusIcon");
     }
 }

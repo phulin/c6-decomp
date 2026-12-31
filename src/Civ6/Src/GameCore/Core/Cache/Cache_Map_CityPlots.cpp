@@ -155,14 +155,18 @@ uint CityPlots::GetPurchasedPlots(const GameCore::Player::CityID & kID, GameCore
 
 // Linux XP2 RVA 0x27bb5b0
 const GameCore::Cache::Map::Plot::CityAttributes & CityPlots::GetAttributes(uint uiIndex) {
-    const unsigned int index = ms_kCityAttributeCache.is_element_valid(uiIndex) ? uiIndex : 0;
-    return ms_kCityAttributeCache[index].data;
+    if (ms_kCityAttributeCache.is_element_valid(uiIndex)) {
+        return ms_kCityAttributeCache[uiIndex].data;
+    }
+    return ms_kCityAttributeCache[0].data;
 }
 
 // Linux XP2 RVA 0x27bb5f0
 GameCore::Cache::Map::Plot::CityAttributes & CityPlots::EditAttributes(uint uiIndex) {
-    if (!ms_kCityAttributeCache.is_element_valid(uiIndex))
-        uiIndex = ms_kCityAttributeCache.Alloc();
+    if (ms_kCityAttributeCache.is_element_valid(uiIndex)) {
+        return ms_kCityAttributeCache[uiIndex].data;
+    }
+    uiIndex = ms_kCityAttributeCache.Alloc();
     return ms_kCityAttributeCache[uiIndex].data;
 }
 

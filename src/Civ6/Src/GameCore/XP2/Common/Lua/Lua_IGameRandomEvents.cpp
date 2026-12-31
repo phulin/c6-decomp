@@ -38,7 +38,8 @@ void IGameRandomEvents::RegisterMembers(lua_State* L) {
 // Linux XP2 RVA 0x2cbe290
 int32 IGameRandomEvents::lGetCurrentAffectedCities(lua_State * L) {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    auto currentAffectedCities = GetInstance(L, 1)->GetCurrentAffectedCities();
+    auto& kInstance = *GetInstance(L, 1);
+    auto currentAffectedCities = kInstance.GetCurrentAffectedCities();
     lua_createtable(L, currentAffectedCities.size(), 0);
     int i2 = 1;
     for (auto& value : currentAffectedCities) {

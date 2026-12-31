@@ -123,12 +123,18 @@ int32 IPlayerCities::lMembers(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd64a0
 int32 IPlayerCities::lMembersAux(lua_State* L) {
-    auto* collection = GetInstance(L, 1, true);
+    auto* pkInstance = GetInstance(L, 1, true);
     int index = lua_tointeger(L, 2);
-    const auto* member = index ? collection->GetList().NextIndex(&index) : collection->GetList().BeginIndex(&index);
-    if (member) {
+
+    const City::Instance* pkCity;
+    if (index != 0) {
+        pkCity = pkInstance->GetList().NextIndex(&index);
+    } else {
+        pkCity = pkInstance->GetList().BeginIndex(&index);
+    }
+    if (pkCity) {
         lua_pushinteger(L, index);
-        ICity::Push(L, const_cast<City::Instance*>(member));
+        ICity::Push(L, const_cast<City::Instance*>(pkCity));
         return 2;
     }
     return 0;
@@ -202,11 +208,17 @@ int32 IPlayerCities::lCreate(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd6840
 int32 IPlayerCities::lIsValidFoundLocation(lua_State* L) {
-    auto* cities = GetInstance(L, 1, true);
-    const int x = luaL_optinteger(L, 2, -1);
-    const int y = luaL_optinteger(L, 3, -1);
-    lua_pushboolean(L, x >= 0 && y >= 0 &&
-        int(City::Placement::IsValidFoundLocation(cities->GetPlayer().GetID(), x, y)) == 1);
+    auto* pkInstance = GetInstance(L, 1, true);
+    int iPlotX = luaL_optinteger(L, 2, -1);
+    int iPlotY = luaL_optinteger(L, 3, -1);
+    bool validFoundLoc = false;
+    if (iPlotX > -1 && iPlotY > -1) {
+        const auto canFound = City::Placement::IsValidFoundLocation(pkInstance->GetPlayer().GetID(), iPlotX, iPlotY);
+        if (static_cast<int>(canFound) == 1) {
+            validFoundLoc = true;
+        }
+    }
+    lua_pushboolean(L, validFoundLoc);
     return 1;
 }
 

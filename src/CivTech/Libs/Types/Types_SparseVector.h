@@ -110,18 +110,20 @@ void SparseVector<T, A>::clear() {
 // Linux XP2 RVA 0x27bb6e0
 template<class T, class A>
 unsigned SparseVector<T, A>::Alloc() {
-    unsigned index = m_uiFirstEmpty;
-    if (index == ms_uiAnchorNodeIndex) {
-        index = m_vec.size();
-        m_vec[m_vec.push_back()].SV_SetDeleted(false);
+    unsigned uiPos;
+    if (m_uiFirstEmpty == ms_uiAnchorNodeIndex) {
+        uiPos = m_vec.size();
+        unsigned uiIndex = m_vec.push_back();
+        m_vec[uiIndex].SV_SetDeleted(false);
     } else {
-        auto& node = m_vec[index];
-        m_uiFirstEmpty = node.SV_GetNext();
-        ::new (&node) T();
-        node.SV_SetDeleted(false);
+        uiPos = m_uiFirstEmpty;
+        T* pTemp = &m_vec[uiPos];
+        m_uiFirstEmpty = pTemp->SV_GetNext();
+        ::new (pTemp) T();
+        pTemp->SV_SetDeleted(false);
     }
     ++m_uiSize;
-    return index;
+    return uiPos;
 }
 
 // Linux XP2 RVA 0x2d4de50
@@ -198,7 +200,7 @@ void SparseVector<T, A>::Free(unsigned uiIndex) {
     T& node = m_vec[uiIndex];
     node.SV_Free();
     node.SV_SetDeleted(true);
-    if (m_uiFirstEmpty > uiIndex) {
+    if (uiIndex < m_uiFirstEmpty) {
         node.SV_SetNext(m_uiFirstEmpty);
         m_uiFirstEmpty = uiIndex;
     } else {

@@ -137,12 +137,9 @@ bool IsInCircle(const GameCore::PlotCoord& aIn, const GameCore::PlotCoord& bIn,
     const int a21 = aIn.y - d.y;
     const int a22 = bIn.y - d.y;
     const int a23 = cIn.y - d.y;
-    float a31 = HexMagnitudeSq(aIn);
-    a31 -= HexMagnitudeSq(d);
-    float a32 = HexMagnitudeSq(bIn);
-    a32 -= HexMagnitudeSq(d);
-    float a33 = HexMagnitudeSq(cIn);
-    a33 -= HexMagnitudeSq(d);
+    const float a31 = HexMagnitudeSq(aIn) - HexMagnitudeSq(d);
+    const float a32 = HexMagnitudeSq(bIn) - HexMagnitudeSq(d);
+    const float a33 = HexMagnitudeSq(cIn) - HexMagnitudeSq(d);
     return a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32 -
            a11 * a32 * a23 - a12 * a33 * a21 - a13 * a31 * a22 > 0;
 }
@@ -316,15 +313,15 @@ int MapAnalysis::orientation(const GameCore::PlotCoord& a,
 bool MapAnalysis::onSegment(const GameCore::PlotCoord& a,
                             const GameCore::PlotCoord& x,
                             const GameCore::PlotCoord& y) {
-    if (a == x) return false;
-    if (a == y) return false;
-    const int projectedX = x.x * 2 + x.y;
-    const int projectedY = y.x * 2 + y.y;
-    const int projected = a.y + a.x * 2;
-    return projected <= (projectedX > projectedY ? projectedX : projectedY) &&
-        projected >= (projectedX < projectedY ? projectedX : projectedY) &&
+    if (a == x || a == y) return false;
+
+    if ((a.x * 2 + a.y) <= ((x.x * 2 + x.y) > (y.x * 2 + y.y) ? (x.x * 2 + x.y) : (y.x * 2 + y.y)) &&
+        (a.x * 2 + a.y) >= ((x.x * 2 + x.y) < (y.x * 2 + y.y) ? (x.x * 2 + x.y) : (y.x * 2 + y.y)) &&
         a.y <= (x.y > y.y ? x.y : y.y) &&
-        a.y >= (x.y < y.y ? x.y : y.y) ? true : false;
+        a.y >= (x.y < y.y ? x.y : y.y)) {
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2cf1890
@@ -418,19 +415,16 @@ void MapAnalysis::MakeAndSortVerts() {
 // Linux XP2 RVA 0x2cf78f0
 void MapAnalysis::MergeRegionSinglePass(eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>& scratchSpace) {
     scratchSpace.clear();
-    auto& regions = m_regions;
-    scratchSpace.reserve(regions.size() / 2 + 1);
-    for (uint i = 0; i < regions.size(); i += 2) {
-        if (i < regions.size() - 1) {
-            scratchSpace.push_back(GameCore::Map::MergeRegion(m_verts, regions[i], regions[i + 1]));
+    scratchSpace.reserve(m_regions.size() / 2 + 1);
+    for (uint i = 0; i < m_regions.size(); i += 2) {
+        if (i < m_regions.size() - 1) {
+            scratchSpace.push_back(GameCore::Map::MergeRegion(m_verts, m_regions[i], m_regions[i + 1]));
         } else {
-            scratchSpace.push_back(std::move(regions[i]));
+            scratchSpace.push_back(std::move(m_regions[i]));
         }
     }
     if (scratchSpace.size() == 1) scratchSpace.set_capacity(1);
-    eastl::vector<GameCore::Map::MergeRegion, eastl::allocator> previous(std::move(regions));
-    regions = std::move(scratchSpace);
-    scratchSpace = std::move(previous);
+    std::swap(m_regions, scratchSpace);
 }
 
 // Linux XP2 RVA 0x2cf6f80
@@ -774,19 +768,17 @@ void MapAnalysis::CleanGraph() {
 
 // Linux XP2 RVA 0x2cf6e50
 void MapAnalysis::MakeRegions() {
-    const uint extra = m_verts.size() % 3;
-    const uint reserveSize = m_verts.size() / 3 + (extra != 0);
-    m_regions.reserve(reserveSize);
+    int mod = m_verts.size() % 3;
+    int numRegionsNeeded = m_verts.size() / 3 + (mod != 0 ? 1 : 0);
+    m_regions.reserve(numRegionsNeeded);
     for (uint i = 0; i < m_verts.size();) {
-        if (extra == 1 && i == 0) goto pair;
-        if (i + 3 > m_verts.size() && extra) goto pair;
-        m_regions.push_back(MergeRegion(m_verts, i, i + 1, int(i + 2)));
-        i += 3;
-        goto next;
-    pair:
-        m_regions.push_back(MergeRegion(m_verts, i, i + 1, -1));
-        i += 2;
-    next:;
+        if ((i == 0 && mod == 1) || (i + 3 > m_verts.size() && mod != 0)) {
+            m_regions.push_back(MergeRegion(m_verts, i, i + 1, -1));
+            i += 2;
+        } else {
+            m_regions.push_back(MergeRegion(m_verts, i, i + 1, i + 2));
+            i += 3;
+        }
     }
 }
 

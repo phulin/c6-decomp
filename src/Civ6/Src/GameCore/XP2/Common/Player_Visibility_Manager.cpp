@@ -291,13 +291,13 @@ bool Manager::SetGroupRevealed(VisibilityGroup eGroup, PlayerTypes ePlayer, int 
 // Linux XP2 RVA 0x2bc3080
 bool Manager::ChangeGroupHiddenVisibilityCount(VisibilityGroup eGroup, PlayerTypes ePlayer, int iPlotIndex, HiddenVisibilityTypes eHiddenType, int iChange) {
     if (iChange != 0) {
-        auto& kVisibility = EditVisibility(ePlayer);
+        Visibility::Instance& kVisibility = EditVisibility(ePlayer);
         auto* pkLayerEntry = kVisibility.EditLayerEntry(
             eGroup, iPlotIndex, m_aHiddenTypeToLayerID[static_cast<int>(eHiddenType)]);
         if (pkLayerEntry) {
-            const bool bOldHiddenVisible = *pkLayerEntry > 0;
-            const int iNewCount = *pkLayerEntry + static_cast<int16>(iChange);
-            *pkLayerEntry = iNewCount > 0 ? static_cast<int16>(iNewCount) : 0;
+            bool bOldHiddenVisible = *pkLayerEntry > 0;
+            int iNewCount = *pkLayerEntry + static_cast<int16>(iChange);
+            *pkLayerEntry = static_cast<int16>(iNewCount >= 0 ? iNewCount : 0);
             if (bOldHiddenVisible != (iNewCount > 0)) return true;
         }
     }
@@ -887,6 +887,8 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
 
 // Linux XP2 RVA 0x2bc1180
 void Manager::InitializeCachedValues() {
+    const uint uiPlotCount = m_uiGridWidth * m_uiGridHeight;
+
     m_pkNoVisibility.reset(new (Platform::GetMemBlockType(),
         kSourceFile,
         227, 0x33, 0) Instance());
@@ -903,8 +905,10 @@ void Manager::InitializeCachedValues() {
             m_pkAllVisibility->AddLayer(static_cast<VisibilityGroup>(group), 0xd180288f).Clear(-1);
             m_pkAllVisibility->AddLayer(static_cast<VisibilityGroup>(group), 0xa8a6f95c).Clear(-1);
         }
-        m_pkAllVisibility->AddLayer(static_cast<VisibilityGroup>(group), m_aHiddenTypeToLayerID[0]);
-        for (uint i = 0; i < (m_uiGridWidth * m_uiGridHeight); ++i) {
+        for (int iHiddenLayer = 0; iHiddenLayer < 1; ++iHiddenLayer) {
+            m_pkAllVisibility->AddLayer(static_cast<VisibilityGroup>(group), m_aHiddenTypeToLayerID[iHiddenLayer]);
+        }
+        for (uint i = 0; i < uiPlotCount; ++i) {
             m_pkAllVisibility->SetGroupRevealed(static_cast<VisibilityGroup>(group), i, true);
             m_pkAllVisibility->SetGroupVisibilityCount(static_cast<VisibilityGroup>(group), i, 1);
         }
@@ -959,7 +963,9 @@ void Manager::InitializePlayer(GameCore::PlayerTypes ePlayer) {
                 instance->AddLayer(static_cast<VisibilityGroup>(group), 0xd180288f).Clear(-1);
                 instance->AddLayer(static_cast<VisibilityGroup>(group), 0xa8a6f95c).Clear(-1);
             }
-            instance->AddLayer(static_cast<VisibilityGroup>(group), m_aHiddenTypeToLayerID[0]);
+            for (int iHiddenLayer = 0; iHiddenLayer < 1; ++iHiddenLayer) {
+                instance->AddLayer(static_cast<VisibilityGroup>(group), m_aHiddenTypeToLayerID[iHiddenLayer]);
+            }
         }
     }
     m_uiPlayerCount = static_cast<uint>(playerManager.GetWasEverAliveIDs().size());

@@ -46,16 +46,18 @@ bool DiplomacyAgendaAmbiorixArmy::DiplomacySimpleEffect_Initialize(const GameEff
 
 // Linux XP2 RVA 0x235ffb0
 bool DiplomacyAgendaAmbiorixArmy::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    const int ours = GetOwner()->GetStats().GetNumCombatUnits();
+    int diploAdjustment = 0;
+    const auto& owner = GetOwner();
+    int numUnitsOwned = owner->GetStats().GetNumCombatUnits();
     if (m_deltaUnits <= 0) m_deltaUnits = 1;
-    const int theirs = object->GetStats().GetNumCombatUnits();
-    int value = 0;
-    if (ours >= m_minUnitsNeeded || theirs >= m_minUnitsNeeded) {
-        const int steps = int(unsigned(theirs) - unsigned(ours)) / m_deltaUnits;
-        const int minimum = int(0u - m_maxSteps);
-        value = int(unsigned(std::min(m_maxSteps, std::max(minimum, steps))) * m_adjustPerStep);
+    int numObjectUnits = object->GetStats().GetNumCombatUnits();
+    if (numUnitsOwned >= m_minUnitsNeeded || numObjectUnits >= m_minUnitsNeeded) {
+        int steps = (numObjectUnits - numUnitsOwned) / m_deltaUnits;
+        steps = std::min(m_maxSteps, std::max(-m_maxSteps, steps));
+        diploAdjustment = steps * m_adjustPerStep;
     }
-    SetModifierValue(value);
+
+    SetModifierValue(diploAdjustment);
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 

@@ -22,7 +22,8 @@ inline void hks_obj_newinteger(int value, HksObject* object) {
 // Linux XP2 RVA 0x276dd80
 inline int hks_obj_type(const HksObject* object) {
     const hksUint32 type = object->t & TYPE_MASK;
-    return type == TIFUNCTION || type == TCFUNCTION ? LUA_TFUNCTION : static_cast<int>(type);
+    if (type == TIFUNCTION || type == TCFUNCTION) return LUA_TFUNCTION;
+    return type;
 }
 
 // Linux XP2 RVA 0x276df50

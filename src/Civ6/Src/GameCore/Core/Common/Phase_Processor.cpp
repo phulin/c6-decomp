@@ -121,16 +121,15 @@ void Processor::InitializeTurnPhaseData() {
     for (const auto& turnPhase : turnPhases) {
         if (static_cast<GameCore::TurnPhaseTypes>(turnPhase->GetTurnPhaseTypeHash()) ==
             kConfiguration.GetTurnPhaseType()) {
-            auto phase = turnPhase;
-            ms_phaseDefinitions.push_back(std::move(phase));
+            ms_phaseDefinitions.push_back(turnPhase);
         }
     }
-    eastl::sort(ms_phaseDefinitions.begin(), ms_phaseDefinitions.end(),
-        // Linux XP2 RVA 0x2a55800
-        [](const GameCore::Definition::TurnPhase* const& left,
-           const GameCore::Definition::TurnPhase* const& right) {
-            return left->GetPhaseOrder() < right->GetPhaseOrder();
-        });
+    // Linux XP2 RVA 0x2a55800
+    auto sortOnPhaseOrder = [](const GameCore::Definition::TurnPhase* const& left,
+                               const GameCore::Definition::TurnPhase* const& right) {
+        return left->GetPhaseOrder() < right->GetPhaseOrder();
+    };
+    eastl::sort(ms_phaseDefinitions.begin(), ms_phaseDefinitions.end(), sortOnPhaseOrder);
 }
 
 // Linux XP2 RVA 0x2a547c0

@@ -263,7 +263,8 @@ int32 IUnit::lGetTrade(lua_State* L) {
 
 // Linux XP2 RVA 0x27adb90
 int32 IUnit::lGetComponentID(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
+    const Cache::Unit::Instance* pkInstance = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, pkInstance->GetComponentID());
     return 1;
 }
 
@@ -297,7 +298,8 @@ int32 IUnit::lGetPursuingSpyName(lua_State* L) {
 int32 IUnit::lGetAirUnits(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
     eastl::vector<const Unit::Instance*> airUnits;
-    lua_pushboolean(L, unit->GetAirUnits(&airUnits));
+    bool bResult = unit->GetAirUnits(&airUnits);
+    lua_pushboolean(L, bResult);
     lua_createtable(L, airUnits.size(), 0);
     int index = 1;
     for (auto airUnit = airUnits.begin(); airUnit != airUnits.end(); ++airUnit) {

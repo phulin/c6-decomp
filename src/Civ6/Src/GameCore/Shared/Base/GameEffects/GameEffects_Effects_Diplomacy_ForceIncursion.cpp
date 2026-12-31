@@ -29,22 +29,25 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2366ed0
 bool DiplomacyForceIncursion::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    const GameCore::PlayerTypes other = object->GetID();
-    const GameCore::FixedPoint watch = GetOwner()->GetDiplomaticAI().GetMinimalForceStrengthToWatch();
-    const GameCore::FixedPoint worry = GetOwner()->GetDiplomaticAI().GetMinimalForceStrengthToWorry();
-    const GameCore::FixedPoint strength(
-        GetOwner()->GetMilitaryAI().GetRegionalStrengthOf(other));
+    const GameCore::PlayerTypes otherPlayer = object->GetID();
+    GameCore::FixedPoint smallForce = GetOwner()->GetDiplomaticAI().GetMinimalForceStrengthToWatch();
+    GameCore::FixedPoint largeForce = GetOwner()->GetDiplomaticAI().GetMinimalForceStrengthToWorry();
+    GameCore::FixedPoint strengthInRegion(GetOwner()->GetMilitaryAI().GetRegionalStrengthOf(otherPlayer));
 
-    int value = 0;
-    if (!(strength < GameCore::FixedPoint(0.5f) * watch)) {
-        if (strength < watch)
-            value = -1;
-        else if (strength < worry)
-            value = -2;
-        else
-            value = strength < GameCore::FixedPoint(2) * worry ? -3 : -4;
+    int expectedModifier;
+    if (strengthInRegion < GameCore::FixedPoint(0.5f) * smallForce) {
+        expectedModifier = 0;
+    } else if (strengthInRegion < smallForce) {
+        expectedModifier = -1;
+    } else if (strengthInRegion < largeForce) {
+        expectedModifier = -2;
+    } else if (strengthInRegion < GameCore::FixedPoint(2) * largeForce) {
+        expectedModifier = -3;
+    } else {
+        expectedModifier = -4;
     }
-    SetModifierValue(value);
+
+    SetModifierValue(expectedModifier);
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 

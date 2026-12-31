@@ -376,8 +376,7 @@ inline bool Instance::IsRevealedToGroup(VisibilityGroup eGroup, uint uiPlotIndex
 namespace GameCore::Map::Player::Visibility {
 inline Instance::Layer * Instance::EditLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) {
     if (eGroup == EXPLICIT) {
-        auto& layers = m_aExplicitLayers;
-        return uiLayerIndex < layers.get().size() ? &layers.edit()[uiLayerIndex] : nullptr;
+        return uiLayerIndex < m_aExplicitLayers.get().size() ? &m_aExplicitLayers.edit()[uiLayerIndex] : nullptr;
     }
     if (eGroup == COMBINED) {
         auto& layers = m_aCombinedLayers;
@@ -413,7 +412,7 @@ inline uint Instance::GetLayerIndexID(uint uiIndex) const {
 }
 namespace GameCore::Map::Player::Visibility {
 inline void Instance::SetGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iCount) {
-    if (eGroup == EXPLICIT || eGroup == COMBINED) m_aPlotVisibilityLayers[eGroup]->SetCount(uiPlotIndex, iCount);
+    if (static_cast<uint>(eGroup) < GROUP_COUNT) m_aPlotVisibilityLayers[eGroup]->SetCount(uiPlotIndex, iCount);
 }
 }
 namespace GameCore::Map::Player::Visibility {

@@ -857,19 +857,22 @@ void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroCla
 // Linux XP2 RVA 0x28f1940
 void Achievements::OnTradingPostChanged(const City::Instance&, PlayerTypes ePlayer, bool) {
     if (!CanUnlockAchievements()) return;
-    const auto& player = Globals::GetPlayer(ePlayer);
-    int posts = 0;
-    for (const auto id : Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        if (id == ePlayer) continue;
-        const auto civilizationType = Globals::GetPlayer(id).GetCivilizationType();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-        if (civilization && (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_BRAZIL") == 0 ||
-                             Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_INDIA") == 0 ||
-                             Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_JAPAN") == 0)) {
-            posts += player.GetTrade().HasTradingPostInOpponentCity(id, false);
+    const auto& pkMajor = Globals::GetPlayer(ePlayer);
+    int iNumSpecialCivs = 0;
+    for (const PlayerTypes eRecipientMajor : Globals::GetPlayerManager().GetAliveMajorIDs()) {
+        if (ePlayer != eRecipientMajor) {
+            CivilizationTypes eCiv = Globals::GetPlayer(eRecipientMajor).GetCivilizationType();
+            const auto* civ = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(eCiv));
+            if (civ && (Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_BRAZIL") == 0 ||
+                        Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_INDIA") == 0 ||
+                        Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_JAPAN") == 0)) {
+                if (pkMajor.GetTrade().HasTradingPostInOpponentCity(eRecipientMajor, false)) {
+                    ++iNumSpecialCivs;
+                }
+            }
         }
     }
-    if (posts == 3) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_02");
+    if (iNumSpecialCivs == 3) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_02");
 }
 
 // Linux XP2 RVA 0x28f1af0
@@ -3338,17 +3341,19 @@ void Achievements::OnEmergencyStarted(PlayerTypes ePlayer, EmergencyTypes eEmerg
 // Linux XP2 RVA 0x2900620
 void Achievements::OnEmergencyEnded(PlayerTypes eTarget, EmergencyTypes eEmergency, int) {
     if (!CanUnlockAchievements()) return;
-    const auto* emergency = Emergency::Manager::Get().GetEmergency(eTarget, eEmergency);
-    const auto& configuration = m_Context->GetConfiguration();
-    const auto* members = emergency->GetMemberPlayers();
-    const auto count = emergency->GetNumMembers();
-    for (uint i = 0; i < count; ++i) {
-        const auto& member = configuration.GetPlayerConfiguration(static_cast<uint>(members[i]));
-        const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(member.GetLeaderTypeID()));
-        if (member.GetID() == Globals::GetLocalPlayer() &&
-            Platform::strcmp(leader->GetLeaderType(), "LEADER_LAURIER") == 0 && emergency->IsGoalCompleted()) {
-            UnlockAchievement(member.GetID(), "VSV_ACHIEVEMENT_22");
-            return;
+    const auto* const emergencyInstance = Emergency::Manager::Get().GetEmergency(eTarget, eEmergency);
+    const auto& config = m_Context->GetConfiguration();
+    const PlayerTypes* memberList = emergencyInstance->GetMemberPlayers();
+    uint numMembers = emergencyInstance->GetNumMembers();
+    for (uint um = 0; um < numMembers; ++um) {
+        PlayerTypes player = memberList[um];
+        const auto& playerConfig = config.GetPlayerConfiguration(static_cast<uint>(player));
+        const auto* const leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(playerConfig.GetLeaderTypeID()));
+        if (playerConfig.GetID() == Globals::GetLocalPlayer()) {
+            if (Platform::strcmp(leader->GetLeaderType(), "LEADER_LAURIER") == 0 && emergencyInstance->IsGoalCompleted()) {
+                UnlockAchievement(playerConfig.GetID(), "VSV_ACHIEVEMENT_22");
+                break;
+            }
         }
     }
 }
@@ -3632,13 +3637,17 @@ void Achievements::OnWorldCongressResolutionApply(Congress::Manager&, const Cong
 // Linux XP2 RVA 0x2901a00
 void Achievements::OnUnitMoved(Unit::Instance* pUnit, const PlotCoord& before, const PlotCoord& after) {
     if (!CanUnlockAchievements()) return;
-    const auto* map = Globals::GetMap();
-    const auto* from = map->GetPlot(before);
-    const auto* to = map->GetPlot(after);
-    if (from && to && from->GetOwner() != to->GetOwner() &&
-        Globals::GetPlayer(pUnit->GetOwner()).GetDiplomacy().IsAtWarWith(to->GetOwner()) &&
-        map->GetPlotDistance(before, after) > 1) {
-        UnlockAchievement(pUnit->GetOwner(), "VSV_ACHIEVEMENT_16");
+    const Map::Instance* pkMap = Globals::GetMap();
+    const Map::Plot::Instance* pBefore = pkMap->GetPlot(before);
+    const Map::Plot::Instance* pAfter = pkMap->GetPlot(after);
+    if (pBefore && pAfter && pBefore->GetOwner() != pAfter->GetOwner()) {
+        Player::Instance& player = Globals::GetPlayer(pUnit->GetOwner());
+        if (player.GetDiplomacy().IsAtWarWith(pAfter->GetOwner())) {
+            const int distance = pkMap->GetPlotDistance(before, after);
+            if (distance > 1) {
+                UnlockAchievement(pUnit->GetOwner(), "VSV_ACHIEVEMENT_16");
+            }
+        }
     }
 }
 
@@ -3728,10 +3737,17 @@ void Achievements::OnUnitFormationChanged(const Unit::Instance* pUnit) {
 
 // Linux XP2 RVA 0x28faa40
 void Achievements::OnCityLostToDarkAge(const City::Instance* pkCity) {
-    if (!Game::Capabilities::Manager::Get().HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) return;
-    const auto owner = pkCity->GetOwner();
-    if (owner == Globals::GetLocalPlayer() && Game::Eras::Get().HasDarkAge(owner)) {
-        if (m_iPlayerCitiesLostInDarkAge++ >= 3) UnlockAchievement(owner, "STK3_ACHIEVEMENT_05");
+    const auto& kCapabilities = Game::Capabilities::Manager::Get();
+    if (kCapabilities.HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) {
+        const PlayerTypes eCityOwner = pkCity->GetOwner();
+        if (eCityOwner == Globals::GetLocalPlayer()) {
+            if (Game::Eras::Get().HasDarkAge(eCityOwner)) {
+                ++m_iPlayerCitiesLostInDarkAge;
+                if (m_iPlayerCitiesLostInDarkAge >= 4) {
+                    UnlockAchievement(eCityOwner, "STK3_ACHIEVEMENT_05");
+                }
+            }
+        }
     }
 }
 

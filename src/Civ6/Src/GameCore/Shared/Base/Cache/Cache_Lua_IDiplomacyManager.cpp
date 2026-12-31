@@ -184,10 +184,10 @@ int32 IDiplomacyManager::lGetSessionInfo(lua_State* L) {
     if (!session) session = Diplomacy::Manager::FindClosedSession(id);
     if (!session) return 0;
     lua_createtable(L, 0, 2);
-    lua_pushstring(L, "FromPlayer");
+    lua_pushliteral(L, "FromPlayer");
     lua_pushinteger(L, static_cast<int>(session->GetFromPlayer()));
     lua_rawset(L, -3);
-    lua_pushstring(L, "ToPlayer");
+    lua_pushliteral(L, "ToPlayer");
     lua_pushinteger(L, static_cast<int>(session->GetToPlayer()));
     lua_rawset(L, -3);
     return 1;

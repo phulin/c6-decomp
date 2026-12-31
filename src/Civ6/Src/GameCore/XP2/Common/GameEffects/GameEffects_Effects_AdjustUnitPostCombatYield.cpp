@@ -36,17 +36,17 @@ void GameEffects::Effects::AdjustUnitPostCombatYield::AfterUpdate(int modifierId
 // Linux XP2 RVA 0x23d8560
 bool GameEffects::Effects::AdjustUnitPostCombatYield::Apply(
     const GameEffects::ModifierObjectReference & object, int) {
-    auto * owner = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
-    auto * proposedCombat = object->TryQueryInterface<GameEffects::IProposedCombatInterface>();
-    if (!owner || !proposedCombat) return false;
-
-    const auto * player = owner->GetPlayer();
-    auto * combat = proposedCombat->EditCombat();
-    if (!player || !combat) return false;
-
-    combat->AddPostCombatYield(
-        player->GetID(), m_eYield, m_iPercentDefeatedStrength,
-        m_bOnlyWhenDefeatedEarlierEraUnit, m_bReligiousCombat);
+    auto* playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    auto* combatInterface = object->TryQueryInterface<GameEffects::IProposedCombatInterface>();
+    if (combatInterface && playerInterface) {
+        const auto* player = playerInterface->GetPlayer();
+        auto* combat = combatInterface->EditCombat();
+        if (player && combat) {
+            combat->AddPostCombatYield(
+                player->GetID(), m_eYield, m_iPercentDefeatedStrength,
+                m_bOnlyWhenDefeatedEarlierEraUnit, m_bReligiousCombat);
+        }
+    }
     return false;
 }
 

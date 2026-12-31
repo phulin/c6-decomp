@@ -806,33 +806,36 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
 
 // Linux XP2 RVA 0x2827260
 void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance * city) {
-    if (m_scoutingBehaviorTree != IDType(-1) || !city ||
-        !Player::Manager::GetInstance().IsMajor(city->GetOwner())) return;
-    Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
-    AI::GameModifierAnalysis trigger;
-    trigger.Unit = unit;
-    trigger.City = city;
-    trigger.Count = m_tribeIndex;
-    trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
-    trigger.Plot = Context::Globals::GetMap()->GetPlotUnchecked(m_campLocation);
-    trigger.UnitList.push_back(unit->GetID());
-    const char * treeName = Definitions::GetBarbarianTribeNameDefinitions().At(
-        uint(m_tribeName))->GetScoutingBehaviorTree();
-    if (!treeName) {
-        treeName = Definitions::GetBarbarianTribeNameDefinitions().At(
-            uint(m_tribeName))->GetTribeTypeReference()->GetScoutingBehaviorTree();
+    if (m_scoutingBehaviorTree == IDType(-1) && city) {
+        if (Player::Manager::GetInstance().IsMajor(city->GetOwner())) {
+            Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+            AI::GameModifierAnalysis trigger;
+            trigger.Unit = unit;
+            trigger.City = city;
+            trigger.Count = m_tribeIndex;
+            trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
+            trigger.Plot = Context::Globals::GetMap()->GetPlotUnchecked(m_campLocation);
+            trigger.UnitList.push_back(unit->GetID());
+            const char * treeName = Definitions::GetBarbarianTribeNameDefinitions().At(
+                uint(m_tribeName))->GetScoutingBehaviorTree();
+            if (!treeName) {
+                treeName = Definitions::GetBarbarianTribeNameDefinitions().At(
+                    uint(m_tribeName))->GetTribeTypeReference()->GetScoutingBehaviorTree();
+            }
+            auto & behaviorManager = m_player->GetBehaviorTreeManager();
+            auto * tree = behaviorManager.CreateOneUseBehaviorTree(treeName, "Barbarian Behavior");
+            if (tree) {
+                tree->AssignTrigger(trigger);
+                tree->AddToAiControl(*m_player, AI::Control::ControlPriority(3));
+                m_scoutingBehaviorTree = tree->GetTreeId();
+            }
+            const_cast<Unit::Instance *>(unit)->SetBarbarianTargetPlayer(city->GetOwner());
+            Context::Globals::GetGame()->GetSignals().OnBarbarianSpottedCity.Dispatch(m_tribeName, city);
+            const auto spotted = Utilities::MakeHash("BARBARIAN_SPOTTED_CITY");
+            const auto raid = Utilities::MakeHash("BARBARIAN_RAID_STARTED");
+            Reporting::Event::Send(0xb19dd18bu, city->GetComponentID(), unit->GetComponentID());
+        }
     }
-    auto * tree = m_player->GetBehaviorTreeManager().CreateOneUseBehaviorTree(treeName, "Barbarian Behavior");
-    if (tree) {
-        tree->AssignTrigger(trigger);
-        tree->AddToAiControl(*m_player, AI::Control::ControlPriority(3));
-        m_scoutingBehaviorTree = tree->GetTreeId();
-    }
-    const_cast<Unit::Instance *>(unit)->SetBarbarianTargetPlayer(city->GetOwner());
-    Context::Globals::GetGame()->GetSignals().OnBarbarianSpottedCity.Dispatch(m_tribeName, city);
-    [[maybe_unused]] const auto spotted = Utilities::MakeHash("BARBARIAN_SPOTTED_CITY");
-    [[maybe_unused]] const auto raid = Utilities::MakeHash("BARBARIAN_RAID_STARTED");
-    Reporting::Event::Send(0xb19dd18bu, city->GetComponentID(), unit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2827ba0

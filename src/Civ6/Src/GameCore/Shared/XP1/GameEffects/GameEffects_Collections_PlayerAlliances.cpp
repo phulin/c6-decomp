@@ -31,17 +31,20 @@ PlayerAlliances::~PlayerAlliances() {
 
 // Linux XP2 RVA 0x239e180
 bool PlayerAlliances::GetItems(ModifierObjectReferenceList& items) {
-    GameCore::Context::Globals::GetMap();
-    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
-    if (!owner || !owner->GetPlayer()) return false;
-    for (const auto* other : GameCore::Context::Globals::GetPlayerManager().GetAliveMajors()) {
-        if (!other || !GameCore::Game::DiplomaticRelations::Get().IsAllied(owner->GetPlayerId(), other->GetID()))
-            continue;
-        const auto* player = owner->GetPlayer();
-        auto type = GameCore::Game::DiplomaticRelations::Get().GetAllianceType(owner->GetPlayerId(), other->GetID());
-        items.emplace_back(MakeObject(MakeAllianceReference(player, other, type)));
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+
+    auto* playerInterface = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (playerInterface && playerInterface->GetPlayer()) {
+        for (auto* pOtherPlayer : GameCore::Context::Globals::GetPlayerManager().GetAliveMajors()) {
+            if (pOtherPlayer &&
+                GameCore::Game::DiplomaticRelations::Get().IsAllied(playerInterface->GetPlayerId(), pOtherPlayer->GetID())) {
+                items.emplace_back(MakeObject(MakeAllianceReference(playerInterface->GetPlayer(), pOtherPlayer,
+                    GameCore::Game::DiplomaticRelations::Get().GetAllianceType(playerInterface->GetPlayerId(), pOtherPlayer->GetID()))));
+            }
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x239e370

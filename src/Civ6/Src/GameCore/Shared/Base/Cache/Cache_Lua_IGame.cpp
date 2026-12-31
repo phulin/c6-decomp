@@ -510,23 +510,35 @@ int32 IGame::lGetTechs(lua_State * L) {
 
 // Linux XP2 RVA 0x2787a60
 int32 IGame::lIsDefeatEnabled(lua_State * L) {
-    uint type = static_cast<uint>(-1);
-    const int argument = lua_type(L, 1);
-    if (argument == LUA_TNUMBER) type = lua_tointeger(L, 1);
-    else if (argument == LUA_TSTRING) type = GameCore::Utilities::MakeHash(lua_tostring(L, 1));
-    else luaL_error(L, "Invalid argument type.  Expected number or string.");
-    lua_pushboolean(L, GetInstance(L, 1)->GetVictoryManager().IsDefeatEnabled(static_cast<GameCore::DefeatTypes>(type)));
+    int iDefeatType = -1;
+    int eType = lua_type(L, 1);
+    if (eType == LUA_TNUMBER) {
+        iDefeatType = lua_tointeger(L, 1);
+    } else if (eType == LUA_TSTRING) {
+        iDefeatType = static_cast<int>(GameCore::Utilities::MakeHash(lua_tostring(L, 1)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+
+    const bool bEnabled = GetInstance(L, 1)->GetVictoryManager().IsDefeatEnabled(static_cast<GameCore::DefeatTypes>(iDefeatType));
+    lua_pushboolean(L, bEnabled);
     return 1;
 }
 
 // Linux XP2 RVA 0x27879d0
 int32 IGame::lIsVictoryEnabled(lua_State * L) {
-    uint type = static_cast<uint>(-1);
-    const int argument = lua_type(L, 1);
-    if (argument == LUA_TNUMBER) type = lua_tointeger(L, 1);
-    else if (argument == LUA_TSTRING) type = GameCore::Utilities::MakeHash(lua_tostring(L, 1));
-    else luaL_error(L, "Invalid argument type.  Expected number or string.");
-    lua_pushboolean(L, GetInstance(L, 1)->GetVictoryManager().IsVictoryEnabled(static_cast<GameCore::VictoryTypes>(type)));
+    int iVictoryType = -1;
+    int eType = lua_type(L, 1);
+    if (eType == LUA_TNUMBER) {
+        iVictoryType = lua_tointeger(L, 1);
+    } else if (eType == LUA_TSTRING) {
+        iVictoryType = static_cast<int>(GameCore::Utilities::MakeHash(lua_tostring(L, 1)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+
+    const bool bEnabled = GetInstance(L, 1)->GetVictoryManager().IsVictoryEnabled(static_cast<GameCore::VictoryTypes>(iVictoryType));
+    lua_pushboolean(L, bEnabled);
     return 1;
 }
 
@@ -551,33 +563,41 @@ namespace GameCore::Cache::Lua {
 
 int32 IGame::lGetDefeatRequirements(lua_State* L) {
     const auto owner = PlayerTypes(luaL_checkinteger(L, 1));
-    int typeValue = -1;
-    switch (lua_type(L, 2)) {
-    case 3: typeValue = lua_tointeger(L, 2); break;
-    case 4: typeValue = int(Utilities::MakeHash(lua_tostring(L, 2))); break;
-    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+
+    int iDefeatType = -1;
+    int eType = lua_type(L, 2);
+    if (eType == LUA_TNUMBER) {
+        iDefeatType = lua_tointeger(L, 2);
+    } else if (eType == LUA_TSTRING) {
+        iDefeatType = static_cast<int>(Utilities::MakeHash(lua_tostring(L, 2)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
-    const auto type = DefeatTypes(typeValue);
-    int value = -1;
-    const auto set = GetInstance(L, 1)->GetVictoryManager().GetDefeatRequirements(type, owner);
-    if (set) value = set->GetInstanceId();
-    lua_pushinteger(L, value);
+
+    int iRequirementSet = -1;
+    const auto kRequirements = GetInstance(L, 1)->GetVictoryManager().GetDefeatRequirements(static_cast<DefeatTypes>(iDefeatType), owner);
+    if (kRequirements) iRequirementSet = kRequirements->GetInstanceId();
+    lua_pushinteger(L, iRequirementSet);
     return 1;
 }
 
 int32 IGame::lGetVictoryRequirements(lua_State* L) {
     const auto owner = TeamTypes(luaL_checkinteger(L, 1));
-    int typeValue = -1;
-    switch (lua_type(L, 2)) {
-    case 3: typeValue = lua_tointeger(L, 2); break;
-    case 4: typeValue = int(Utilities::MakeHash(lua_tostring(L, 2))); break;
-    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+
+    int iVictoryType = -1;
+    int eType = lua_type(L, 2);
+    if (eType == LUA_TNUMBER) {
+        iVictoryType = lua_tointeger(L, 2);
+    } else if (eType == LUA_TSTRING) {
+        iVictoryType = static_cast<int>(Utilities::MakeHash(lua_tostring(L, 2)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
-    const auto type = VictoryTypes(typeValue);
-    int value = -1;
-    const auto set = GetInstance(L, 1)->GetVictoryManager().GetVictoryRequirements(type, owner);
-    if (set) value = set->GetInstanceId();
-    lua_pushinteger(L, value);
+
+    int iRequirementSet = -1;
+    const auto kRequirements = GetInstance(L, 1)->GetVictoryManager().GetVictoryRequirements(static_cast<VictoryTypes>(iVictoryType), owner);
+    if (kRequirements) iRequirementSet = kRequirements->GetInstanceId();
+    lua_pushinteger(L, iRequirementSet);
     return 1;
 }
 

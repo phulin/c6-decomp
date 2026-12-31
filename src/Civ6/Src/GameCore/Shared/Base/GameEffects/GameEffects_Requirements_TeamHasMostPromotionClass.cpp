@@ -35,24 +35,35 @@ void TeamHasMostPromotionClass::OnGameTurnStarted() { Invalidate(); }
 // Linux XP2 RVA 0x2393d50
 bool TeamHasMostPromotionClass::CheckUnitCount(
     int & subjectCount, GameEffects::Requirements::Victory::TeamListPtrVec & tiedTeams) const {
-    const auto * context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return false;
-    const auto & subject = GetSubject();
-    const auto * team = subject->QueryInterface<ITeamInterface>();
-    if (!team) team = subject->QueryInterface<ITeamInterface>();
-    if (!team) return false;
-    const auto * game = context->GetGame();
-    if (!game) return false;
-    const auto * members = team->GetTeamPlayers();
-    if (!members) return false;
-    subjectCount = static_cast<int>(CountPromotionClass(members));
-    const auto & teams = game->GetPlayerManager().GetTeamPlayersMap();
-    for (auto teamIt = teams.begin(); teamIt != teams.end(); ++teamIt) {
-        const int count = static_cast<int>(CountPromotionClass(&teamIt->second));
-        if (count > subjectCount) return false;
-        if (count == subjectCount) tiedTeams.push_back(&teamIt->second);
+    const auto* gameInterface = GetContext()->QueryInterface<IGameInterface>();
+    if (gameInterface) {
+        const auto& subject = GetSubject();
+        const auto* teamInterface = subject->QueryInterface<ITeamInterface>();
+        if (!teamInterface) {
+            teamInterface = subject->QueryInterface<ITeamInterface>();
+        }
+
+        if (teamInterface) {
+            const auto* game = gameInterface->GetGame();
+            if (game) {
+                const auto* teamPlayers = teamInterface->GetTeamPlayers();
+                if (teamPlayers) {
+                    subjectCount = CountPromotionClass(teamPlayers);
+                    const auto& teamPlayersMap = game->GetPlayerManager().GetTeamPlayersMap();
+                    for (auto teamListIter = teamPlayersMap.begin(); teamListIter != teamPlayersMap.end(); ++teamListIter) {
+                        int curTeamUnits = CountPromotionClass(&teamListIter->second);
+                        if (curTeamUnits > subjectCount) {
+                            return false;
+                        } else if (curTeamUnits == subjectCount) {
+                            tiedTeams.push_back(&teamListIter->second);
+                        }
+                    }
+                    return true;
+                }
+            }
+        }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2393ec0

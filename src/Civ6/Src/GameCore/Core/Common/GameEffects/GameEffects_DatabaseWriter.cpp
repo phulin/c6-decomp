@@ -103,7 +103,7 @@ void DatabaseWriter::WriteTypeInfo(const char* type, const TypeInfo& info, bool*
 // Linux XP2 RVA 0x2327950
 void DatabaseWriter::WriteNullOrString(
     std::unique_ptr<::Database::IDatabaseQuery1>& query, unsigned int index, const char* value) {
-    if (value && *value) query->BindText(index, value, -1);
+    if (value && strlen(value) > 0) query->BindText(index, value, -1);
     else query->BindNULL(index);
 }
 

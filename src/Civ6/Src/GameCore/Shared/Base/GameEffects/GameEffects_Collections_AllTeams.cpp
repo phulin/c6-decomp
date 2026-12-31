@@ -34,13 +34,16 @@ AllTeams::~AllTeams() {
 
 // Linux XP2 RVA 0x233ee40
 bool AllTeams::GetItems(ModifierObjectReferenceList& items) {
-    const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
-    items.reserve(players.size());
-    for (const auto* player : players) {
-        if (!player->IsAlive()) continue;
-        items.emplace_back(MakeObject(player->GetTeam()));
+    const auto& playerManager = GameCore::Player::Manager::GetInstance();
+    const auto& alivePlayers = playerManager.GetAlive();
+    items.reserve(alivePlayers.size());
+    for (auto* pkPlayer : alivePlayers) {
+        if (pkPlayer->IsAlive()) {
+            items.emplace_back(MakeObject(pkPlayer->GetTeam()));
+        }
     }
-    items.erase(std::unique(items.begin(), items.end()), items.end());
+    auto it = std::unique(items.begin(), items.end());
+    items.erase(it, items.end());
     return true;
 }
 

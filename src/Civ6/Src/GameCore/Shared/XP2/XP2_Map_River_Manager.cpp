@@ -455,45 +455,39 @@ bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTy
 
 // Linux XP2 RVA 0x2de5ee0
 bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) const {
-    auto&& v_ = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * definition = v_.Find(static_cast<uint32_t>(eEvent));
-    if (definition) {
-        const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-        if (plot) {
-            const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-            auto player = players.begin();
-            const auto end = players.end();
-            while (player != end) {
-                if ((*player)->GetID() == plot->GetOwner())
-                    return (*player)->GetAvoidedRandomEvents(eEvent);
-                ++player;
+    const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto * pEvent = pRandomEvents.Find(static_cast<uint32_t>(eEvent));
+    if (pEvent) {
+        const auto * pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+        if (pkPlot) {
+            for (GameCore::Player::Instance * const & kPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                if (kPlayer->GetID() == pkPlot->GetOwner()) {
+                    if (kPlayer->GetAvoidedRandomEvents(eEvent) == true) return true;
+                    return false;
+                }
             }
-            return false;
         }
-        return false;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2de5fe0
 FixedPoint RiverDataModel::GetFloodPeriod(int iPlotIndex, int iMinSeverity) const {
-    FixedPoint total(0);
+    FixedPoint inversePeriod(0);
     if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
-        for (RiverID id : m_aRiverFloodPlains.get()[iPlotIndex]) {
-            const Instance * river = GetRiverByID(id);
-            if (!river || !river->IsPlotFloodable(iPlotIndex)) continue;
-
-            const auto & periods = river->GetFloodPeriods();
-            if (static_cast<int>(periods.size()) < iMinSeverity) continue;
-            auto period = periods.begin() + iMinSeverity;
-            while (period < periods.end()) {
-                total += FixedPoint(100) / *period;
-                ++period;
+        for (const auto& riverId : m_aRiverFloodPlains.get()[iPlotIndex]) {
+            const Instance* pkRiver = GetRiverByID(riverId);
+            if (pkRiver && pkRiver->IsPlotFloodable(iPlotIndex)) {
+                const auto& floodPeriods = pkRiver->GetFloodPeriods();
+                if (static_cast<int>(floodPeriods.size()) >= iMinSeverity) {
+                    for (auto period = floodPeriods.begin() + iMinSeverity; period < floodPeriods.end(); ++period) {
+                        inversePeriod += FixedPoint(100) / *period;
+                    }
+                }
             }
         }
     }
-    if (total > FixedPoint(0)) return FixedPoint(100) / total;
-    return FixedPoint(-1);
+    return inversePeriod > FixedPoint(0) ? FixedPoint(100) / inversePeriod : FixedPoint(-1);
 }
 
 // Linux XP2 RVA 0x2de4e60
@@ -733,13 +727,13 @@ const int RiverManager_CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2de6830
 void Manager::InitializeModel() {
-    auto& model = EditRiverModel();
-    auto* plots = &model.m_aRiverPlots;
-    if (!plots->get().IsEmpty()) return;
-    RiverIDVector empty;
-    const int count = Context::Globals::GetMap()->GetPlotCount();
-    plots->edit().Initialize(count, empty);
-    model.m_aRiverFloodPlains.edit().Initialize(count, empty);
+    auto& kModel = EditRiverModel();
+    if (kModel.m_aRiverPlots.get().IsEmpty()) {
+        RiverIDVector emptyVec;
+        const int numPlots = Context::Globals::GetMap()->GetPlotCount();
+        kModel.m_aRiverPlots.edit().Initialize(numPlots, emptyVec);
+        kModel.m_aRiverFloodPlains.edit().Initialize(numPlots, emptyVec);
+    }
 }
 
 // Linux XP2 RVA 0x2de68c0
@@ -886,37 +880,33 @@ void Manager::MarkFlooded(GameCore::NamedRiverTypes eRiver, int iSeverity, int i
 void Manager::DamageAllStructures(GameCore::NamedRiverTypes eRiver) {
     auto & kRandEvts = GameCore::Game::RandomEvents::Edit();
     const auto * pkRiver = GetRiver(eRiver);
-    const auto & aPlots = pkRiver->m_aFloodplainIndices;
-    auto itr = aPlots.begin();
-    const auto end = aPlots.end();
-    while (itr != end) {
-        const int iPlotIndex = *itr;
-        auto * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
-        if (pkPlot->GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1))
+#ifdef _MSC_VER
+    if (!pkRiver) return;
+#endif
+    for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
+        GameCore::Map::Plot::Instance * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
+        if (pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1)) {
             kRandEvts.PillageDistrict(iPlotIndex);
-        if (pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1))
+        }
+        if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
             kRandEvts.PillageImprovement(iPlotIndex);
-        ++itr;
+        }
     }
 }
 
 // Linux XP2 RVA 0x2de9690
 bool Manager::IsFloodplainRevealed(GameCore::NamedRiverTypes eRiver,
                                    GameCore::PlayerTypes ePlayer) const {
+    bool bReturnValue = false;
     const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
     const GameCore::Map::River::Instance * pkRiver = GetRiver(eRiver);
-    if (!pkRiver) return false;
-    const auto & floodplains = pkRiver->m_aFloodplainIndices;
-    auto itr = floodplains.begin();
-    const auto end = floodplains.end();
-    bool bReturnValue = false;
-    while (itr != end) {
-        const int iPlotIndex = *itr;
-        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) {
-            bReturnValue = true;
-            break;
+    if (pkRiver) {
+        for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
+            if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) {
+                bReturnValue = true;
+                break;
+            }
         }
-        ++itr;
     }
     return bReturnValue;
 }

@@ -46,11 +46,14 @@ bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& para
 
 // Linux XP2 RVA 0x23afed0
 RequirementState AllianceSharesSecretSociety::Test() {
-    const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
-    if (alliance) {
-        const auto  c6b37 = alliance->GetAlliance(); auto& first = std::get<0>(c6b37); (void)first; auto& second = std::get<1>(c6b37); (void)second; auto& type = std::get<2>(c6b37); (void)type;
-        const auto society = GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(first, second);
-        if (society != GameCore::SecretSocietyTypes::NO_SECRET_SOCIETY) return RequirementState::Met;
+    const auto* allianceInterface = GetContext()->QueryInterface<IAllianceInterface>();
+    if (allianceInterface) {
+        const auto alliance = allianceInterface->GetAlliance();
+        const GameCore::PlayerTypes playera = std::get<0>(alliance);
+        const GameCore::PlayerTypes playerb = std::get<1>(alliance);
+        if (GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(playera, playerb) != GameCore::SecretSocietyTypes::NO_SECRET_SOCIETY) {
+            return RequirementState::Met;
+        }
     }
     return RequirementState::NotMet;
 }

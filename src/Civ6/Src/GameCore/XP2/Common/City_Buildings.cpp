@@ -1118,17 +1118,24 @@ bool Buildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPe
 
 // Linux XP2 RVA 0x2868500
 int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
-    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-    if (building ||
-        !HasBuilding(static_cast<BuildingTypes>(building->GetCollectionIndex())) ||
-        IsPillaged(static_cast<BuildingTypes>(building->GetCollectionIndex()))) {
-        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetBuildingTypeHash());
-        if (xp2 && xp2->GetCostMultiplierPerTile() > 0 && xp2->GetCostMultiplierPerSeaLevel() > 0)
-            return Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
-                &GetCity(), xp2->GetCostMultiplierPerTile(), xp2->GetCostMultiplierPerSeaLevel());
-        return building->GetMaintenance();
+    int iReturnValue = 0;
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    const auto buildingInfo = kBuildings.Find(static_cast<uint>(eBuilding));
+    if (buildingInfo) {
+        if (HasBuilding(static_cast<BuildingTypes>(buildingInfo->GetCollectionIndex())) &&
+            !IsPillaged(static_cast<BuildingTypes>(buildingInfo->GetCollectionIndex()))) {
+            const Definition::Building_XP2* const buildingDefXp2 =
+                Definitions::GetBuilding_XP2Definitions().Find(buildingInfo->GetBuildingTypeHash());
+            if (buildingDefXp2 && buildingDefXp2->GetCostMultiplierPerTile() > 0 &&
+                buildingDefXp2->GetCostMultiplierPerSeaLevel() > 0) {
+                iReturnValue = Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
+                    &GetCity(), buildingDefXp2->GetCostMultiplierPerTile(), buildingDefXp2->GetCostMultiplierPerSeaLevel());
+            } else {
+                iReturnValue = buildingInfo->GetMaintenance();
+            }
+        }
     }
-    return 0;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2867710
@@ -1476,15 +1483,22 @@ int Buildings::GetYieldChangeFromFeature(GameCore::FeatureTypes eFeature, GameCo
 
 // Linux XP2 RVA 0x2864ab0
 void Buildings::ChangeExtraGreatWorkSlots(GameCore::BuildingTypes eBuilding, GameCore::GreatWorkSlotTypes eSlot, int iAmount) {
-    auto it = m_aExtraGreatWorks.begin();
-    const auto end = m_aExtraGreatWorks.end();
-    while (it != end && (it->m_eBuilding != eBuilding || it->m_eSlot != eSlot)) ++it;
-    if (it == end) {
-        const ExtraGreatWorkSlots row{eBuilding, eSlot, iAmount};
-        m_aExtraGreatWorks.push_back(row);
+    bool bFound = false;
+    for (auto& it : m_aExtraGreatWorks) {
+        if (it.m_eBuilding == eBuilding && it.m_eSlot == eSlot) {
+            it.m_iAmount += iAmount;
+            bFound = true;
+            break;
+        }
     }
-    else it->m_iAmount = static_cast<int>(unsigned(it->m_iAmount) + iAmount);
-    if (iAmount && HasBuilding(eBuilding)) {
+    if (!bFound) {
+        ExtraGreatWorkSlots kExtraSlots;
+        kExtraSlots.m_eBuilding = eBuilding;
+        kExtraSlots.m_eSlot = eSlot;
+        kExtraSlots.m_iAmount = iAmount;
+        m_aExtraGreatWorks.push_back(kExtraSlots);
+    }
+    if (iAmount != 0 && HasBuilding(eBuilding)) {
         RemoveGreatWorkSlots(eBuilding);
         AddGreatWorkSlots(eBuilding);
     }
@@ -1606,12 +1620,13 @@ int Buildings::GetTourismFromWonders() const {
 
 // Linux XP2 RVA 0x2863880
 void Buildings::RemoveAllBuildings() {
-    Context::Globals::GetGame()->GetSignals();
-    Map::GetInstance();
-    const auto begin = m_aiBuildingLoc.begin();
-    const auto end = m_aiBuildingLoc.end();
-    int index = 0;
-    for (auto it = begin; it != end; ++it, ++index) RemoveBuilding(BuildingTypes(index));
+    int eBuilding = 0;
+    auto& kSignals = Context::Globals::GetGame()->GetSignals();
+    const Map::Instance& kMap = Map::GetInstance();
+    for (short uiBuildingLoc : m_aiBuildingLoc) {
+        RemoveBuilding(static_cast<BuildingTypes>(eBuilding));
+        ++eBuilding;
+    }
 }
 
 // Linux XP2 RVA 0x2863c30

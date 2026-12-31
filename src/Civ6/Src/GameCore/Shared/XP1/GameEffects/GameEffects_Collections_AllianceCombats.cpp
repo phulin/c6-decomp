@@ -42,6 +42,9 @@ bool AllianceCombats::OnInitialize(const CollectionParameters& parameters) {
     m_PlayerA = std::get<0>(alliance);
     m_PlayerB = std::get<1>(alliance);
     m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
+#ifdef _MSC_VER
+    if (m_CombatProposals)
+#endif
     m_CombatProposalAdded = m_CombatProposals->GetCombatProposedEvent().Subscribe(
         // Linux XP2 RVA 0x240b220
         [this](const ModifierObjectReference& object) { OnCombatProposed(object); });

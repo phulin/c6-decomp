@@ -762,37 +762,49 @@ bool Instance::IsFreshWater() const {
 int Instance::GetMovementCost() const {
     if (IsCity()) return Context::Globals::GetParameters()->CITY_MOVEMENT_COST();
 
-    const auto* pkTerrain = Definitions::GetTerrainDefinitions().At(
-        static_cast<uint>(GetTerrainType()));
-    if (!pkTerrain) return INT_MAX;
-    int iReturnValue = pkTerrain->GetMovementCost();
+    int iReturnValue = INT_MAX;
 
-    const GameCore::FeatureTypes eFeature = GetFeatureType();
-    if (eFeature != GameCore::FeatureTypes::NO_FEATURE) {
-        const auto* pkFeature = Definitions::GetFeatureDefinitions().At(
-            static_cast<uint>(eFeature));
-        if (pkFeature) iReturnValue += pkFeature->GetMovementChange();
-    }
+    const auto* pkTerrain = Definitions::GetTerrainDefinitions().At(static_cast<uint>(GetTerrainType()));
+    if (pkTerrain) {
+        iReturnValue = pkTerrain->GetMovementCost();
 
-    const GameCore::ImprovementTypes eImprovement = GetImprovementType();
-    if (eImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
-        const auto* pkImprovement = Definitions::GetImprovementDefinitions().At(
-            static_cast<uint>(eImprovement));
-        if (pkImprovement) iReturnValue += pkImprovement->GetMovementChange();
+        FeatureTypes eFeature = GetFeatureType();
+        if (eFeature != FeatureTypes::NO_FEATURE) {
+            const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+            if (pkFeature) {
+                iReturnValue += pkFeature->GetMovementChange();
+            }
+        }
+
+        ImprovementTypes eImprovement = GetImprovementType();
+        if (eImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+            const auto* pkImprovement = Definitions::GetImprovementDefinitions().At(static_cast<uint>(eImprovement));
+            if (pkImprovement) {
+                iReturnValue += pkImprovement->GetMovementChange();
+            }
+        }
     }
     return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2bc95d0
 int Instance::GetDefenseModifier() const {
-    if (GetTerrainType() == GameCore::TerrainTypes::NO_TERRAIN) return 0;
-    const auto* pkTerrain = Definitions::GetTerrainDefinitions().At(
-        static_cast<uint>(GetTerrainType()));
-    int iDefenseModifier = pkTerrain->GetDefenseModifier();
-    if (GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE) {
-        const auto* pkFeature = Definitions::GetFeatureDefinitions().At(
-            static_cast<uint>(GetFeatureType()));
-        iDefenseModifier += pkFeature->GetDefenseModifier();
+    int iDefenseModifier = 0;
+    if (GetTerrainType() == GameCore::TerrainTypes::NO_TERRAIN) return iDefenseModifier;
+
+    const auto pkTerrain = Definitions::GetTerrainDefinitions().At(static_cast<uint>(GetTerrainType()));
+    int iTerrainMod = pkTerrain->GetDefenseModifier();
+    if (iTerrainMod != 0) {
+        iDefenseModifier = iTerrainMod;
+    }
+
+    FeatureTypes eFeature = GetFeatureType();
+    if (eFeature != GameCore::FeatureTypes::NO_FEATURE) {
+        const auto pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(GetFeatureType()));
+        int iFeatureMod = pkFeature->GetDefenseModifier();
+        if (iFeatureMod != 0) {
+            iDefenseModifier += iFeatureMod;
+        }
     }
     return iDefenseModifier;
 }
@@ -867,13 +879,13 @@ bool Instance::SharesAdjacentArea(const GameCore::Map::Plot::Instance* pPlot) co
 
 // Linux XP2 RVA 0x2bc9930
 bool Instance::IsAdjacent(const GameCore::Map::Plot::Instance* pPlot) const {
-    if (pPlot) {
-        const auto* pkMap = Context::Globals::GetMap();
-        for (int iI = 0; iI < 6; ++iI) {
-            const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-                m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
-            if (pAdjacentPlot == pPlot) return true;
-        }
+    if (!pPlot) return false;
+
+    const auto* pkMap = Context::Globals::GetMap();
+    for (int iI = 0; iI < 6; ++iI) {
+        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
+        if (pAdjacentPlot == pPlot) return true;
     }
     return false;
 }

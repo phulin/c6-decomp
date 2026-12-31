@@ -70,29 +70,31 @@ GameCore::EraTypes Instance::GetLastEra() {
 
 // Linux XP2 RVA 0x26add40
 GameCore::EraTypes Instance::GetNextEra(GameCore::EraTypes currentEra) {
-    auto nextEra = GameCore::EraTypes(-1);
-    if (currentEra != GameCore::EraTypes(-1)) {
-        const auto* current = GameCore::Definitions::GetEraDefinitions().Find(
-            static_cast<std::uint32_t>(currentEra));
-        if (current) {
-            const int currentChronology = current->GetChronologyIndex();
+    auto nextEra = GameCore::EraTypes::NO_ERA;
+    if (currentEra != GameCore::EraTypes::NO_ERA) {
+        const auto* const currentEraInfo = GameCore::Definitions::GetEraDefinitions().Find(static_cast<uint>(currentEra));
+        if (currentEraInfo) {
+            const int currentChronology = currentEraInfo->GetChronologyIndex();
             int highestChronology = 0;
             int nextChronology = INT_MAX;
-            for (auto* era : GameCore::Definitions::GetEraDefinitions()) {
-                if (era) {
-                    if (era->GetChronologyIndex() > highestChronology)
-                        highestChronology = era->GetChronologyIndex();
-                    if (era->GetChronologyIndex() > currentChronology &&
-                        era->GetChronologyIndex() < nextChronology) {
-                        nextChronology = era->GetChronologyIndex();
-                        nextEra = static_cast<GameCore::EraTypes>(era->GetCollectionIndex());
+            for (const auto* eraInfo : GameCore::Definitions::GetEraDefinitions()) {
+                if (eraInfo) {
+                    if (eraInfo->GetChronologyIndex() > highestChronology)
+                        highestChronology = eraInfo->GetChronologyIndex();
+
+                    if (eraInfo->GetChronologyIndex() > currentChronology && eraInfo->GetChronologyIndex() < nextChronology) {
+                        nextChronology = eraInfo->GetChronologyIndex();
+                        nextEra = static_cast<GameCore::EraTypes>(eraInfo->GetCollectionIndex());
                     }
                 }
             }
-            if (currentChronology == highestChronology && nextEra == GameCore::EraTypes(-1))
+
+            if (nextEra == GameCore::EraTypes::NO_ERA && currentChronology == highestChronology) {
                 return currentEra;
+            }
         }
-        nextEra = nextEra != currentEra && nextEra != GameCore::EraTypes(-1) ? nextEra : currentEra;
+
+        nextEra = (currentEra != nextEra && nextEra != GameCore::EraTypes::NO_ERA) ? nextEra : currentEra;
     }
     return nextEra;
 }

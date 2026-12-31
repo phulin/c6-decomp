@@ -133,13 +133,18 @@ void PromoteUnit::AddPromotableUnit(const Player::ComponentID& unitID) {
 
 // Linux XP2 RVA 0x2d31aa0
 void PromoteUnit::RemovePromotableUnit(const Player::ComponentID& unitID) {
-    if (!(unitID != Player::ComponentID(nullptr))) return;
-    for (auto it = m_aPromotableUnits.begin(); it != m_aPromotableUnits.end();) {
-        if (*it == unitID) {
-            it = m_aPromotableUnits.erase(it);
-            if (GetTarget() == unitID && m_aPromotableUnits.size()) SetTarget(m_aPromotableUnits[0]);
-        } else {
-            ++it;
+    if (unitID != Player::ComponentID(nullptr)) {
+        for (auto it = m_aPromotableUnits.begin(); it != m_aPromotableUnits.end();) {
+            if (*it == unitID) {
+                it = m_aPromotableUnits.erase(it);
+                if (GetTarget() == unitID) {
+                    if (m_aPromotableUnits.size() > 0) {
+                        SetTarget(m_aPromotableUnits[0]);
+                    }
+                }
+            } else {
+                ++it;
+            }
         }
     }
 }

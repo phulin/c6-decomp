@@ -1,6 +1,12 @@
 #pragma once
 
 #include <cstddef>
+
+#ifdef _MSC_VER
+#define HKS_FORCEINLINE __forceinline
+#else
+#define HKS_FORCEINLINE inline __attribute__((always_inline))
+#endif
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h"
 
 enum HksType { LUA_TNONE = -1, LUA_TNIL = 0, LUA_TBOOLEAN = 1, LUA_TLIGHTUSERDATA = 2, LUA_TNUMBER = 3, LUA_TSTRING = 4, LUA_TTABLE = 5, LUA_TFUNCTION = 6, LUA_TUSERDATA = 7, LUA_TTHREAD = 8, LUA_TUI64 = 11, LUA_TSTRUCT = 12, };
@@ -54,6 +60,9 @@ inline int lua_setmetatable(lua_State*, int);
 int luaL_error(lua_State*, const char*, ...);
 inline std::size_t lua_objlen(lua_State* L, int index);
 inline void lua_pushlstring(lua_State* L, const char* text, std::size_t length);
+HKS_FORCEINLINE void lua_pushlstring_forceinlined(lua_State* L, const char* text, std::size_t length);
+
+#define lua_pushliteral(L, text) lua_pushlstring_forceinlined(L, "" text, sizeof(text) - 1)
 int luaL_ref(lua_State* L, int table);
 void luaL_unref(lua_State* L, int table, int reference);
 int lua_equal(lua_State* L, int left, int right);

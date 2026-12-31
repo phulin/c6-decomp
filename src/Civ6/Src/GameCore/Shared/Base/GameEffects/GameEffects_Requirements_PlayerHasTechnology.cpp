@@ -96,8 +96,8 @@ bool PlayerHasTechnology::GetProgress(int & current, int & total) const {
 
     total = 0;
     current = 0;
-    auto& player = GameCore::Context::Globals::GetPlayerManager().GetPlayer(m_PlayerId);
-    const auto& techs = player.GetTechs();
+    auto& players = GameCore::Context::Globals::GetPlayerManager();
+    const auto& techs = players.GetPlayer(m_PlayerId).GetTechs();
     TechTypesSet visited;
     std::function<void(GameCore::TechTypes)> visitTech =
         // Linux XP2 RVA 0x2403cf0

@@ -29,12 +29,17 @@ PlayerGovernors::~PlayerGovernors() {
 
 // Linux XP2 RVA 0x239f810
 bool PlayerGovernors::GetItems(ModifierObjectReferenceList& items) {
-    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
-    if (!owner) return true;
-    const auto* player = owner->GetPlayer();
-    const auto& governors = GameCore::Player::Governors::Get(player).GetGovernors();
-    for (auto governor = governors.Begin(); governor != governors.End(); governor++)
-        items.emplace_back(MakeObject(&*governor, GovernorSubType::Base, 0));
+    auto* playerInterface = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (playerInterface) {
+        const auto* player = playerInterface->GetPlayer();
+        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(player);
+        const auto& governors = kPlayerGovernors.GetGovernors();
+
+        for (auto it = governors.Begin(); it != governors.End(); it++) {
+            const auto* pkGovernor = &*it;
+            items.emplace_back(MakeObject(pkGovernor, GovernorSubType::Base, 0));
+        }
+    }
     return true;
 }
 

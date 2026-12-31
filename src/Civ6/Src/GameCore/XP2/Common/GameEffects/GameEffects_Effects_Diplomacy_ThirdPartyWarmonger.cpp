@@ -31,16 +31,17 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23dc550
 bool DiplomacyThirdPartyWarmonger::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    const int againstMe = GetTotalGrievancesAgainst(GetOwner()->GetID(), object->GetID());
-    const int againstThem = GetTotalGrievancesAgainst(object->GetID(), GetOwner()->GetID());
-    int value = 0;
-    if (againstMe < againstThem) {
-        value = (againstMe - againstThem) * m_PercentOfGrievanceDelta / 100;
-        if (value < m_LowerLimit)
-            value = m_LowerLimit;
+    int iGrievancesAgainstMe = GetTotalGrievancesAgainst(GetOwner()->GetID(), object->GetID());
+    int iGrievancesAgainstThem = GetTotalGrievancesAgainst(object->GetID(), GetOwner()->GetID());
+
+    int iNewScore = 0;
+    if (iGrievancesAgainstMe < iGrievancesAgainstThem) {
+        iNewScore = (iGrievancesAgainstMe - iGrievancesAgainstThem) * m_PercentOfGrievanceDelta / 100;
+        iNewScore = std::max(iNewScore, m_LowerLimit);
     }
-    SetModifierValue(value);
-    return DiplomacySimpleEffect::Apply(object, modifierId);
+    SetModifierValue(iNewScore);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
 }
 
 // Linux XP2 RVA 0x23dc6a0

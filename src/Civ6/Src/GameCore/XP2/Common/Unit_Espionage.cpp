@@ -350,32 +350,21 @@ AutoVariableString Espionage::toString() const {
 Localization::String GameCore::Unit::Espionage::GetLootName() const {
     const auto& greatWorkDefinitions = GameCore::Definitions::GetGreatWorkDefinitions();
     const auto& technologyDefinitions = GameCore::Definitions::GetTechnologyDefinitions();
-    auto result = Localization::Lookup("LOC_ESPIONAGE_NO_LOOT");
+    Localization::String result = Localization::Lookup("LOC_ESPIONAGE_NO_LOOT");
 
     if (GetSiphonedGold() > 0) {
-        {
-            result = Localization::Lookup("LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_GOLD");
-        }
+        result = Localization::Lookup("LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_GOLD");
         result << GetSiphonedGold();
-        return result;
-    }
-
-    if (GetStolenBoost() != -1) {
-        {
-            result = Localization::Lookup("LOC_ESPIONAGE_ESCAPE_BOOST_LOOT");
-        }
+    } else if (GetStolenBoost() != -1) {
+        result = Localization::Lookup("LOC_ESPIONAGE_ESCAPE_BOOST_LOOT");
         result << technologyDefinitions.At(static_cast<uint32_t>(GetStolenBoost()))->GetName();
-        return result;
-    }
-
-    if (GetStolenGreatWork() != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+    } else if (GetStolenGreatWork() != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
         const auto& culture = GameCore::Game::Culture::Get();
         const auto type = culture.GetGreatWorks()[
             static_cast<uint32_t>(GetStolenGreatWork())].m_eType;
         (void)type;
         result = greatWorkDefinitions.At(static_cast<uint32_t>(GetStolenGreatWork()))->GetName();
     }
-
     return result;
 }
 

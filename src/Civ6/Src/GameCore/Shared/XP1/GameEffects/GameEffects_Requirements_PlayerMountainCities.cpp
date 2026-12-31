@@ -96,15 +96,32 @@ void PlayerMountainCities::OnCityConquered(GameCore::PlayerTypes, const GameCore
 
 // Linux XP2 RVA 0x23c1470
 bool PlayerMountainCities::IsMountainWithinXTiles(const GameCore::Map::Plot::Instance * pkPlot, int iRange) {
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (-iRange > iRange) return false;
-    for (int dx = -iRange; dx <= iRange; ++dx) {
-        for (int dy = -iRange; dy <= iRange; ++dy) {
-            const auto* plot = map->GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), dx, dy, iRange);
-            if (plot && plot->IsMountain()) return true;
+#ifdef _MSC_VER
+    if (pkPlot) {
+    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    for (int iDX = -iRange; iDX <= iRange; ++iDX) {
+        for (int iDY = -iRange; iDY <= iRange; ++iDY) {
+            const auto* pLoopPlot = pkMap->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, iRange);
+            if (pLoopPlot && pLoopPlot->IsMountain()) {
+                return true;
+            }
+        }
+    }
+    }
+    return false;
+#else
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    for (int iDX = -iRange; iDX <= iRange; ++iDX) {
+        for (int iDY = -iRange; iDY <= iRange; ++iDY) {
+            const auto* pLoopPlot = pkMap->GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), iDX, iDY, iRange);
+            if (pLoopPlot && pLoopPlot->IsMountain()) {
+                return true;
+            }
         }
     }
     return false;
+#endif
 }
 
 // Linux XP2 RVA 0x23c1310

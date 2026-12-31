@@ -311,9 +311,12 @@ int32 ICity::lGetYield(lua_State* L) {
 
 // Linux XP2 RVA 0x2771a60
 int32 ICity::lGetYieldToolTip(lua_State* L) {
-    auto* city = GetInstance(L, 1, true);
-    if (city) {
-        lua_pushstring(L, city->GetYieldToolTip(Utility::GetTypeHash(L, 2)).c_str());
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (pkInstance) {
+        int eYieldType = Utility::GetTypeHash(L, 2);
+
+        std::string str = pkInstance->GetYieldToolTip(eYieldType);
+        lua_pushstring(L, str.c_str());
         return 1;
     }
     return 0;
@@ -321,11 +324,13 @@ int32 ICity::lGetYieldToolTip(lua_State* L) {
 
 // Linux XP2 RVA 0x2771ae0
 int32 ICity::lGetBuildingYield(lua_State* L) {
-    auto* city = GetInstance(L, 1, true);
-    if (city) {
-        const uint building = Utility::GetTypeHash(L, 2);
-        const uint yield = Utility::GetTypeHash(L, 3);
-        lua_pushnumber(L, city->GetBuildingYield(building, yield).AsFloat());
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (pkInstance) {
+        int iBuildingType = Utility::GetTypeHash(L, 2);
+        int iYieldType = Utility::GetTypeHash(L, 3);
+
+        FixedPoint xYield = pkInstance->GetBuildingYield(iBuildingType, iYieldType);
+        lua_pushnumber(L, xYield.AsFloat());
         return 1;
     }
     return 0;

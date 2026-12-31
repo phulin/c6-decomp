@@ -278,9 +278,11 @@ int Resolution::GetPlayerVotes(PlayerTypes voter) const {
 
 // Linux XP2 RVA 0x2c56d10
 bool Resolution::SetPlayerVotes(PlayerTypes voter, int votes) {
-    if (static_cast<uint>(voter) >= 64) return false;
-    iPlayerVotes[static_cast<int>(voter)] = votes < 0 ? 0 : votes;
-    return true;
+    if (static_cast<uint>(voter) <= 63) {
+        iPlayerVotes[static_cast<int>(voter)] = std::max(votes, 0);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c583c0
@@ -897,11 +899,18 @@ void ResolutionReligionTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes
 
 // Linux XP2 RVA 0x2c58fd0
 void ResolutionReligionTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
-    const auto& definitions = Game::Religion::Get();
+    const auto& gameReligions = Game::Religion::Get();
     for (uint i = 0; i < m_chosenTargets.size(); ++i) {
-        if (static_cast<uint>(m_chosenTargets[i]) == UINT32_MAX) output[i].Empty();
-        else if (const auto* row = definitions.GetReligion(m_chosenTargets[i])) output[i] = row->GetName().c_str();
-        else output[i].Empty();
+        if (static_cast<int>(m_chosenTargets[i]) != -1) {
+            const Game::ReligionData* const pkReligion = gameReligions.GetReligion(m_chosenTargets[i]);
+            if (pkReligion) {
+                output[i] = pkReligion->GetName().c_str();
+            } else {
+                output[i].Empty();
+            }
+        } else {
+            output[i].Empty();
+        }
     }
 }
 

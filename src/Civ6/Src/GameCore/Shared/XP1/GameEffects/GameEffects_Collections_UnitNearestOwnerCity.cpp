@@ -38,7 +38,8 @@ bool UnitNearestOwnerCity::GetItems(ModifierObjectReferenceList& items) {
         const auto* player = playerInterface->GetPlayer();
         const auto* unit = unitInterface->GetUnit();
         if (unit && unit->GetPlot()) {
-            const auto* city = player->GetCities().FindClosest(unit->GetPlot(), true, player->GetID());
+            const auto& cities = player->GetCities();
+            const auto* city = cities.FindClosest(unit->GetPlot(), true, player->GetID());
             if (city) items.emplace_back(MakeObject(city));
         }
     } else {

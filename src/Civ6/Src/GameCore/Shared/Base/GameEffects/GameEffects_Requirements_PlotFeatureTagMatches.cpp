@@ -69,16 +69,19 @@ bool PlotFeatureTagMatches::PlotRequirement_OnInitialize(const GameEffects::Requ
 
 // Linux XP2 RVA 0x238cf20
 GameEffects::RequirementState PlotFeatureTagMatches::TestPlot(const GameCore::Map::Plot::Instance * plot) {
-    const auto featureType = plot->GetFeatureType();
-    if (featureType == GameCore::FeatureTypes::NO_FEATURE) return GameEffects::RequirementState::NotMet;
-
-    const auto * feature = GameCore::Definitions::GetFeatureDefinitions().At(static_cast<unsigned int>(featureType));
-    if (!feature) return GameEffects::RequirementState::NotMet;
-
-    const auto featureHash = feature->GetTypeHash();
-    return GameCore::Context::Globals::GetTags()->HasTag(featureHash, m_Tag)
-        ? GameEffects::RequirementState::Met
-        : GameEffects::RequirementState::NotMet;
+    RequirementState state = RequirementState::NotMet;
+    const auto eFeature = plot->GetFeatureType();
+    if (eFeature != GameCore::FeatureTypes::NO_FEATURE) {
+        const auto* const definition = GameCore::Definitions::GetFeatureDefinitions().At(static_cast<unsigned int>(eFeature));
+        if (definition) {
+            const unsigned int typeName = definition->GetTypeHash();
+            const auto* tags = GameCore::Context::Globals::GetTags();
+            if (tags->HasTag(typeName, m_Tag)) {
+                state = RequirementState::Met;
+            }
+        }
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements

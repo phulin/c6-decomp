@@ -796,22 +796,22 @@ void Manager::RemovePlotYield(int iPlotIndex, GameCore::YieldTypes eYield,
 // Linux XP2 RVA 0x2dd3c90
 int Manager::ComputePlotYieldDrop(int iPlotIndex, GameCore::YieldTypes eYield,
                                   int iPercentChance) {
-    const GameCore::Map::Plot::Instance * pkPlot =
-        GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (iPercentChance > 0 && pkPlot) {
-        const int iExistingYield = m_aPlotExtraYields.get()[iPlotIndex][static_cast<int>(eYield)];
+    int iReturnValue = 0;
+    const GameCore::Map::Plot::Instance * pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    if (pkPlot && iPercentChance > 0) {
+        if (iPercentChance > 100) iPercentChance = 100;
+        int iExistingYield = m_aPlotExtraYields.get()[iPlotIndex][static_cast<int>(eYield)];
         if (iExistingYield > 0) {
-            if (iPercentChance >= 101) iPercentChance = 100;
-            const int iTotalChanceHundredths = iExistingYield * iPercentChance;
-            const int iPossibleRemovalChance = iTotalChanceHundredths / 100;
-            const int iRemainderChance =
-                iTotalChanceHundredths - iPossibleRemovalChance * 100;
-            const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(
-                100, "Remove Fertility Chance");
-            return iPossibleRemovalChance + (iRemainderChance > iDiceRoll);
+            int iTotalChanceHundredths = iExistingYield * iPercentChance;
+            iReturnValue = iTotalChanceHundredths / 100;
+            int iPossibleRemovalChance = iTotalChanceHundredths - iReturnValue * 100;
+            int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(100, "Remove Fertility Chance");
+            if (iDiceRoll < iPossibleRemovalChance) {
+                ++iReturnValue;
+            }
         }
     }
-    return 0;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2dd3d50
@@ -1740,10 +1740,10 @@ void Manager::AddNaturalWonderVolcano(
     newItem.m_aPlotIndices = aPlotIndices;
     newItem.m_eNaturalWonderVolcano = eFeature;
     m_aNaturalWonderVolcanoes.edit().push_back(newItem);
-    const uint uiVolcanoIndex = static_cast<uint>(m_aNaturalWonderVolcanoes.get().size() - 1);
-    const uint uiVolcanoFlag = NW_VOLCANO_FLAG;
-    for (int iPlotIndex : aPlotIndices)
-        m_mVolcanoes[iPlotIndex] = (uiVolcanoIndex | uiVolcanoFlag);
+    const uint uiVolcanoIndex = static_cast<uint>(m_aNaturalWonderVolcanoes.get().size() - 1) | NW_VOLCANO_FLAG;
+    for (int iPlotIndex : aPlotIndices) {
+        m_mVolcanoes[iPlotIndex] = uiVolcanoIndex;
+    }
 }
 
 // Linux XP2 RVA 0x2dd7f90
@@ -1760,29 +1760,29 @@ const GameCore::Map::Feature::PlotIndexVector & Manager::GetNaturalWonderVolcano
 
 // Linux XP2 RVA 0x2dd5c30
 void Manager::MarkErupted(GameCore::NamedVolcanoTypes eVolcano, int iSeverity, int iTurn) {
-    for (auto it = m_aVolcanoes.edit().begin();
-         it != m_aVolcanoes.edit().end(); ++it) {
-        if (it->m_eVolcano != eVolcano) continue;
-        GameCore::Map::Feature::Eruption kEruption;
-        kEruption.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
-        kEruption.m_iTurn = iTurn;
-        kEruption.m_iDuration = GetDefaultEruptionDuration(
-            static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
-        it->SetErupting(kEruption);
+    decltype(m_aVolcanoes.edit().begin()) it;
+    for (it = m_aVolcanoes.edit().begin(); it != m_aVolcanoes.edit().end(); ++it) {
+        if (it->m_eVolcano == eVolcano) {
+            GameCore::Map::Feature::Eruption kEruption;
+            kEruption.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
+            kEruption.m_iTurn = iTurn;
+            kEruption.m_iDuration = GetDefaultEruptionDuration(kEruption.m_eSeverity);
+            it->SetErupting(kEruption);
+        }
     }
 }
 
 // Linux XP2 RVA 0x2dd8060
 void Manager::MarkEruptedNaturalWonder(GameCore::FeatureTypes eFeature, int iSeverity, int iTurn) {
-    for (auto it = m_aNaturalWonderVolcanoes.edit().begin();
-         it != m_aNaturalWonderVolcanoes.edit().end(); ++it) {
-        if (it->m_eNaturalWonderVolcano != eFeature) continue;
-        GameCore::Map::Feature::Eruption kEruption;
-        kEruption.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
-        kEruption.m_iTurn = iTurn;
-        kEruption.m_iDuration = GetDefaultEruptionDuration(
-            static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
-        it->SetErupting(kEruption);
+    decltype(m_aNaturalWonderVolcanoes.edit().begin()) it;
+    for (it = m_aNaturalWonderVolcanoes.edit().begin(); it != m_aNaturalWonderVolcanoes.edit().end(); ++it) {
+        if (it->m_eNaturalWonderVolcano == eFeature) {
+            GameCore::Map::Feature::Eruption kEruption;
+            kEruption.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
+            kEruption.m_iTurn = iTurn;
+            kEruption.m_iDuration = GetDefaultEruptionDuration(kEruption.m_eSeverity);
+            it->SetErupting(kEruption);
+        }
     }
 }
 
@@ -1890,24 +1890,19 @@ const IVolcano * Manager::GetVolcanoAt(int iPlotIndex) const {
 
 // Linux XP2 RVA 0x2dd63a0
 int Manager::GetPercentVolcanoesActive() const {
-    Game::GetInstance().GetCurrentGameTurn();
-    uint active = 0, total = 0;
-    const auto& volcanoes = m_aVolcanoes.get();
-    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
-        if (it->IsActive()) ++active;
-        ++total;
+    int iTotalCount = 0;
+    int iCountActive = 0;
+    int iGameTurn = Game::GetInstance().GetCurrentGameTurn();
+    for (auto it = m_aVolcanoes.get().begin(); it != m_aVolcanoes.get().end(); ++it) {
+        if (it->IsActive()) ++iCountActive;
+        ++iTotalCount;
     }
-    const auto& naturalWonderVolcanoes = m_aNaturalWonderVolcanoes.get();
-    auto naturalWonder = naturalWonderVolcanoes.begin();
-    if (naturalWonder != naturalWonderVolcanoes.end()) {
-        do {
-            if (naturalWonder->IsActive()) ++active;
-            ++total;
-            ++naturalWonder;
-        } while (naturalWonder != naturalWonderVolcanoes.end());
-        return active * 100 / total;
+    for (auto it = m_aNaturalWonderVolcanoes.get().begin(); it != m_aNaturalWonderVolcanoes.get().end(); ++it) {
+        if (it->IsActive()) ++iCountActive;
+        ++iTotalCount;
     }
-    return total ? active * 100 / total : 100;
+    if (iTotalCount < 1) return 100;
+    return iCountActive * 100 / iTotalCount;
 }
 
 // Linux XP2 RVA 0x2dd6490
@@ -2108,8 +2103,10 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2dd6c90
 int Feature::Manager::GetDefaultEruptionDuration(GameCore::RandomEventSeverityTypes eSeverity) {
-    if (eSeverity == static_cast<RandomEventSeverityTypes>(2)) return 3;
-    return eSeverity == static_cast<RandomEventSeverityTypes>(1) ? 2 : 1;
+    if (eSeverity == static_cast<RandomEventSeverityTypes>(0)) return 1;
+    else if (eSeverity == static_cast<RandomEventSeverityTypes>(1)) return 2;
+    else if (eSeverity == static_cast<RandomEventSeverityTypes>(2)) return 3;
+    return 1;
 }
 
 } // namespace GameCore::Map

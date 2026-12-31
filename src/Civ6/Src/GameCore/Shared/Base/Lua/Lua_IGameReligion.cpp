@@ -82,10 +82,11 @@ void IGameReligion::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x2cbef50
 int32 IGameReligion::lGetReligions(lua_State* L) {
-    const auto& rows = GetInstance(L, 1, true)->GetReligions();
-    lua_createtable(L, int(rows.size()), 0);
+    auto* pkInstance = GetInstance(L, 1, true);
+    const auto& kReligions = pkInstance->GetReligions();
+    lua_createtable(L, static_cast<int>(kReligions.size()), 0);
     int index = 1;
-    for (const auto& row : rows) {
+    for (const auto& row : kReligions) {
         lua_createtable(L, 0, 4);
         lua_pushinteger(L, int(row.m_eReligion));
         lua_setfield(L, -2, "Religion");
@@ -95,9 +96,9 @@ int32 IGameReligion::lGetReligions(lua_State* L) {
         lua_setfield(L, -2, "CustomName");
         const int beliefCount = int(row.m_Beliefs.size());
         lua_createtable(L, beliefCount, 0);
-        for (int slot = 0; slot < beliefCount;) {
+        for (int slot = 0; slot < beliefCount; ++slot) {
             lua_pushinteger(L, int(row.m_Beliefs[slot]));
-            lua_rawseti(L, -2, ++slot);
+            lua_rawseti(L, -2, slot + 1);
         }
         lua_setfield(L, -2, "Beliefs");
         lua_rawseti(L, -2, index++);

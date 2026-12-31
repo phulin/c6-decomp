@@ -115,21 +115,18 @@ int32 ICityBuildQueue::lGetCurrentProductionTypeHash(lua_State* L) {
 
 // Linux XP2 RVA 0x27748d0
 int32 ICityBuildQueue::lGetTurnsLeft(lua_State* L) {
-    auto* queue = GetInstance(L, 1, true);
-    int turns;
-    if (lua_gettop(L) >= 2) {
-        const uint type = Utility::GetTypeHash(L, 2);
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (lua_gettop(L) > 1) {
+        const uint eProductionType = Utility::GetTypeHash(L, 2);
         if (lua_isnumber(L, 3)) {
-            const uint modifier = lua_tointeger(L, 3);
-            static_cast<void>(modifier);
-            turns = queue->GetTurnsLeft(HashID(type), lua_tointeger(L, 3));
-        } else {
-            turns = queue->GetTurnsLeft(HashID(type));
+            int modifier = lua_tointeger(L, 3);
+            lua_pushinteger(L, pkInstance->GetTurnsLeft(HashID(eProductionType), lua_tointeger(L, 3)));
+            return 1;
         }
-    } else {
-        turns = queue->GetTurnsLeft();
+        lua_pushinteger(L, pkInstance->GetTurnsLeft(HashID(eProductionType)));
+        return 1;
     }
-    lua_pushinteger(L, turns);
+    lua_pushinteger(L, pkInstance->GetTurnsLeft());
     return 1;
 }
 

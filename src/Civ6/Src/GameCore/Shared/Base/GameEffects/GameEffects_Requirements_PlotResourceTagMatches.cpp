@@ -39,17 +39,19 @@ bool PlotResourceTagMatches::PlotRequirement_OnInitialize(const RequirementParam
 
 // Linux XP2 RVA 0x238f7a0
 RequirementState PlotResourceTagMatches::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    const auto resourceType = plot->GetResourceType();
-    if (resourceType == GameCore::ResourceTypes::NO_RESOURCE) return RequirementState::NotMet;
-
-    const auto* resource = GameCore::Definitions::GetResourceDefinitions().At(
-        static_cast<unsigned int>(resourceType));
-    if (!resource) return RequirementState::NotMet;
-
-    const auto typeHash = resource->GetTypeHash();
-    return GameCore::Context::Globals::GetTags()->HasTag(typeHash, m_Tag)
-        ? RequirementState::Met
-        : RequirementState::NotMet;
+    RequirementState state = RequirementState::NotMet;
+    const auto eResource = plot->GetResourceType();
+    if (eResource != GameCore::ResourceTypes::NO_RESOURCE) {
+        const auto* const definition = GameCore::Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(eResource));
+        if (definition) {
+            const unsigned int typeName = definition->GetTypeHash();
+            const auto* tags = GameCore::Context::Globals::GetTags();
+            if (tags->HasTag(typeName, m_Tag)) {
+                state = RequirementState::Met;
+            }
+        }
+    }
+    return state;
 }
 
 // Linux XP2 RVA 0x238f690

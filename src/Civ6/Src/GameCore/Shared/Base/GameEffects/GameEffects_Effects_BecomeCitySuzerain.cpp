@@ -39,16 +39,25 @@ bool BecomeCitySuzerain::Initialize(const GameEffects::EffectParameters & parame
 
 // Linux XP2 RVA 0x235e7a0
 bool BecomeCitySuzerain::Apply(GameEffects::UnitReference object) {
-    if (!object || !object->GetPlot()) return false;
-
-    auto & owner = GameCore::Player::Manager::GetInstance().EditPlayer(object->GetOwner());
-    auto & cityState = GameCore::Player::Manager::GetInstance().EditPlayer(object->GetPlot()->GetOwner());
-    if (!cityState.IsValid() || !owner.IsValid()) return false;
-    if (!cityState.IsMinor() || !owner.IsMajor()) return false;
-
-    cityState.EditInfluence().GrantPlayerSuzerainship(object->GetOwner());
-    if (m_bRemoveOthers) cityState.EditInfluence().RemoveNonSuzerainTokens();
-    return true;
+    if (object && object->GetPlot()) {
+#ifdef _MSC_VER
+        auto* pOwnerPlayer = GameCore::Player::Manager::GetInstance().EditValidPlayer(object->GetOwner());
+        auto* pCityPlayer = GameCore::Player::Manager::GetInstance().EditValidPlayer(object->GetPlot()->GetOwner());
+        if (!(pOwnerPlayer && pCityPlayer)) return false;
+#else
+        auto* pOwnerPlayer = &GameCore::Player::Manager::GetInstance().EditPlayer(object->GetOwner());
+        auto* pCityPlayer = &GameCore::Player::Manager::GetInstance().EditPlayer(object->GetPlot()->GetOwner());
+#endif
+        if (pCityPlayer->IsValid() && pOwnerPlayer->IsValid() && pCityPlayer->IsMinor() && pOwnerPlayer->IsMajor()) {
+            pCityPlayer->EditInfluence().GrantPlayerSuzerainship(object->GetOwner());
+            if (m_bRemoveOthers) {
+                pCityPlayer->EditInfluence().RemoveNonSuzerainTokens();
+            }
+            return true;
+        }
+        return false;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x235e890

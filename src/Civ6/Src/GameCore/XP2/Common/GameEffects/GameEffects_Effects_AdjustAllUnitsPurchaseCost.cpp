@@ -33,51 +33,40 @@ bool AdjustAllUnitsPurchaseCost::Initialize(const GameEffects::EffectParameters 
 
 // Linux XP2 RVA 0x23cd620
 bool AdjustAllUnitsPurchaseCost::Apply(GameEffects::CityReference object) {
-    const auto & units = GameCore::Definitions::GetUnitDefinitions();
-    auto it = units.begin();
-    const auto end = units.end();
-    while (it != end) {
-        const auto unitIndex = (*it)->GetCollectionIndex();
-        if (unitIndex != UINT32_MAX) {
-            const auto * domain = (*it)->GetDomain();
-            if (domain && (m_UnitDomain == domain || m_UnitDomain == ""
-                           || m_UnitDomain == "DOMAIN_ALL")) {
-                if (GameCore::Definition::Utility::NameToFormationClassType(
-                        (*it)->GetFormationClassHash())
-                        != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN
-                    || m_bCivilian) {
-                    object->EditGold().ChangeUnitCostModifier(
-                        GameCore::UnitTypes(unitIndex), m_iAmount);
+    const auto& pUnits = GameCore::Definitions::GetUnitDefinitions();
+    for (const auto& unitInfo : pUnits) {
+        const auto eUnitType = static_cast<GameCore::UnitTypes>(unitInfo->GetCollectionIndex());
+        if (eUnitType != GameCore::UnitTypes::NO_UNIT) {
+            const char* szDomain = unitInfo->GetDomain();
+            if (szDomain) {
+                if (m_UnitDomain == szDomain || m_UnitDomain == "" || m_UnitDomain == "DOMAIN_ALL") {
+                    const auto eFormationClass = GameCore::Definition::Utility::NameToFormationClassType(unitInfo->GetFormationClassHash());
+                    if ((eFormationClass != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN && m_bCivilian == false) || m_bCivilian == true) {
+                        object->EditGold().ChangeUnitCostModifier(eUnitType, m_iAmount);
+                    }
                 }
             }
         }
-        ++it;
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23cd7e0
 bool AdjustAllUnitsPurchaseCost::Remove(GameEffects::CityReference object) {
-    const auto & units = GameCore::Definitions::GetUnitDefinitions();
-    auto it = units.begin();
-    const auto end = units.end();
-    while (it != end) {
-        const auto unitIndex = (*it)->GetCollectionIndex();
-        if (unitIndex != UINT32_MAX) {
-            const auto * domain = (*it)->GetDomain();
-            if (domain && (m_UnitDomain == domain || m_UnitDomain == ""
-                           || m_UnitDomain == "DOMAIN_ALL")) {
-                if (GameCore::Definition::Utility::NameToFormationClassType(
-                        (*it)->GetFormationClassHash())
-                        != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN
-                    || m_bCivilian) {
-                    object->EditGold().ChangeUnitCostModifier(
-                        GameCore::UnitTypes(unitIndex),
-                        static_cast<int>(0u - static_cast<unsigned int>(m_iAmount)));
+    const auto& pUnits = GameCore::Definitions::GetUnitDefinitions();
+    for (const auto& unitInfo : pUnits) {
+        const auto eUnitType = static_cast<GameCore::UnitTypes>(unitInfo->GetCollectionIndex());
+        if (eUnitType != GameCore::UnitTypes::NO_UNIT) {
+            const char* szDomain = unitInfo->GetDomain();
+            if (szDomain) {
+                if (m_UnitDomain == szDomain || m_UnitDomain == "" || m_UnitDomain == "DOMAIN_ALL") {
+                    const auto eFormationClass = GameCore::Definition::Utility::NameToFormationClassType(unitInfo->GetFormationClassHash());
+                    if ((eFormationClass != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN && m_bCivilian == false) || m_bCivilian == true) {
+                        object->EditGold().ChangeUnitCostModifier(eUnitType, -m_iAmount);
+                    }
                 }
             }
         }
-        ++it;
     }
     return true;
 }

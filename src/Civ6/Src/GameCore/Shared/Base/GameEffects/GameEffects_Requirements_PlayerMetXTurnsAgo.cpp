@@ -54,13 +54,14 @@ PlayerMetXTurnsAgo::~PlayerMetXTurnsAgo() {
 
 // Linux XP2 RVA 0x2387d00
 RequirementState PlayerMetXTurnsAgo::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (context->GetPlayer()->GetDiplomacy().HasMet(subject->GetPlayerId())) {
-        const int met = context->GetPlayer()->GetDiplomacy().GetMetTurn(subject->GetPlayerId());
-        if (met + m_iTurnsAgo <= turn) return RequirementState::AlwaysMet;
+    const auto* ownerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* playerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (ownerInterface && playerInterface) {
+        const int iCurrentGameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (ownerInterface->GetPlayer()->GetDiplomacy().HasMet(playerInterface->GetPlayerId()) &&
+            ownerInterface->GetPlayer()->GetDiplomacy().GetMetTurn(playerInterface->GetPlayerId()) + m_iTurnsAgo <= iCurrentGameTurn) {
+            return RequirementState::AlwaysMet;
+        }
     }
     return RequirementState::NotMet;
 }

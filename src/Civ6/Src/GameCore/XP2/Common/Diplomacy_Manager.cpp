@@ -463,18 +463,10 @@ bool Manager::HasPendingActions() {
 // Linux XP2 RVA 0x2913ef0
 bool Manager::HasPendingAction(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
     for (const PendingAction & kAction : ms_kPendingActions) {
-        switch (eDirection) {
-        case ANY_DIRECTION:
-            if (kAction.GetFromPlayer() == ePlayer || ePlayer == kAction.GetToPlayer()) return true;
-            break;
-        case OUTGOING:
-            if (kAction.GetFromPlayer() == ePlayer) return true;
-            break;
-        case INCOMING:
-            if (kAction.GetToPlayer() == ePlayer) return true;
-            break;
-        default:
-            break;
+        if ((eDirection == ANY_DIRECTION && (kAction.GetFromPlayer() == ePlayer || kAction.GetToPlayer() == ePlayer)) ||
+            (eDirection == OUTGOING && kAction.GetFromPlayer() == ePlayer) ||
+            (eDirection == INCOMING && kAction.GetToPlayer() == ePlayer)) {
+            return true;
         }
     }
     return false;

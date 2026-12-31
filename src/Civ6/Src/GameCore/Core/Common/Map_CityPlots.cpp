@@ -99,13 +99,16 @@ CityPlots::~CityPlots() {
 
 // Linux XP2 RVA 0x2a41890
 const GameEffects::PlotYieldData* CityPlots::GetPlotYieldData(int index) const {
-    const auto* plot = m_pkParent->GetPlot(index);
-    if (plot) {
-        auto* game = Context::Globals::GetGame();
-        if (!game->GetGameEffects()) return nullptr;
-        const auto& yields = game->GetGameEffects()->GetPlotYields();
-        const auto handle = plot->GetCityAttributes().GetPlotYieldEffect();
-        return handle ? yields.GetPlotYields(handle) : nullptr;
+    const auto* pkPlot = m_pkParent->GetPlot(index);
+    if (pkPlot) {
+        auto* pGame = Context::Globals::GetGame();
+        if (pGame->GetGameEffects()) {
+            const auto& plotYields = pGame->GetGameEffects()->GetPlotYields();
+            const uint32 uiPlotYieldEffectHandle = pkPlot->GetCityAttributes().GetPlotYieldEffect();
+            if (uiPlotYieldEffectHandle != 0) {
+                return plotYields.GetPlotYields(uiPlotYieldEffectHandle);
+            }
+        }
     }
     return nullptr;
 }
@@ -158,11 +161,13 @@ void CityPlots::SetWorkingCity(PlotCoord location, PlayerTypes player, int cityI
 
 // Linux XP2 RVA 0x2a41d20
 const City::Instance* CityPlots::GetWorkingCity(PlotCoord location) const {
-    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (plot) {
-        const auto id = plot->GetCityAttributes().GetWorkingCity();
-        if (!id.IsValid()) return nullptr;
-        return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    const auto* pkPlot = m_pkParent->GetPlot(location.x, location.y);
+    if (pkPlot) {
+        const auto kEntry = pkPlot->GetCityAttributes().GetWorkingCity();
+        if (kEntry.IsValid()) {
+            const auto& kPlayer = Context::Globals::GetPlayer(kEntry.GetOwner());
+            return kPlayer.GetCities().Find(kEntry.GetID());
+        }
     }
     return nullptr;
 }
@@ -195,11 +200,13 @@ void CityPlots::SetPurchasedByCity(PlotCoord location, PlayerTypes player, int c
 
 // Linux XP2 RVA 0x2a41fc0
 const City::Instance* CityPlots::GetPurchasedByCity(PlotCoord location) const {
-    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (plot) {
-        const auto id = plot->GetCityAttributes().GetOwningCity();
-        if (!id.IsValid()) return nullptr;
-        return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    const auto* pkPlot = m_pkParent->GetPlot(location.x, location.y);
+    if (pkPlot) {
+        const auto kEntry = pkPlot->GetCityAttributes().GetOwningCity();
+        if (kEntry.IsValid()) {
+            const auto& kPlayer = Context::Globals::GetPlayer(kEntry.GetOwner());
+            return kPlayer.GetCities().Find(kEntry.GetID());
+        }
     }
     return nullptr;
 }
@@ -222,9 +229,11 @@ uint CityPlots::GetPurchasedPlots(const GameCore::Player::CityID& id, CityPlotAr
 
 // Linux XP2 RVA 0x2a421b0
 void CityPlots::SetPurchasedPlots(const GameCore::Player::CityID& id, const CityPlotArray& plots) {
-    auto* city = Context::Globals::GetGame()->GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    auto* pGame = Context::Globals::GetGame();
+    auto& player = pGame->GetPlayer(id.GetOwner());
+    auto* city = player.GetCities().Find(id.GetID());
     if (!city) return;
-    auto& yields = Context::Globals::GetGame()->GetGameEffects()->GetPlotYields();
+    auto& yields = pGame->GetGameEffects()->GetPlotYields();
     for (auto it = plots.begin(); it != plots.end(); ++it) {
         auto* plot = m_pkParent->EditPlot(*it);
         if (!plot) continue;
@@ -263,8 +272,10 @@ const Plot::CityAttributes& CityPlots::GetAttributes(uint index) {
 
 // Linux XP2 RVA 0x2a42540
 Plot::CityAttributes& CityPlots::EditAttributes(uint index) {
-    if (!ms_kCityAttributeCache.is_element_valid(index))
-        index = ms_kCityAttributeCache.Alloc();
+    if (ms_kCityAttributeCache.is_element_valid(index)) {
+        return ms_kCityAttributeCache[index].data;
+    }
+    index = ms_kCityAttributeCache.Alloc();
     return ms_kCityAttributeCache[index].data;
 }
 
@@ -275,14 +286,19 @@ uint CityPlots::AllocateAttributes() {
 
 // Linux XP2 RVA 0x2a42590
 void CityPlots::DeallocateAttributes(uint index) {
-    if (!index || !ms_kCityAttributeCache.is_element_valid(index)) return;
-    const auto effect = ms_kCityAttributeCache[index].data.GetPlotYieldEffect();
-    if (effect) {
-        auto* game = Context::Globals::GetGame();
-        auto* effects = game->GetGameEffects();
-        if (effects) effects->GetPlotYields().RemovePlotYields(effect);
+    if (index != 0 && ms_kCityAttributeCache.is_element_valid(index)) {
+        auto& kAttribs = ms_kCityAttributeCache[index].data;
+        uint32 uiPlotYieldEffectHandle = kAttribs.GetPlotYieldEffect();
+        if (uiPlotYieldEffectHandle != 0) {
+            auto* pGame = Context::Globals::GetGame();
+            auto* gameEffects = pGame->GetGameEffects();
+            if (gameEffects) {
+                auto& plotYields = gameEffects->GetPlotYields();
+                plotYields.RemovePlotYields(uiPlotYieldEffectHandle);
+            }
+        }
+        ms_kCityAttributeCache.Free(index);
     }
-    ms_kCityAttributeCache.Free(index);
 }
 
 // Linux XP2 RVA 0x2a41bb0

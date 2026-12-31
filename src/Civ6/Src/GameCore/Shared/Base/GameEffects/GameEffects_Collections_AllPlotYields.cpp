@@ -35,6 +35,9 @@ bool AllPlotYields::GetItems(ModifierObjectReferenceList& items) {
 // Linux XP2 RVA 0x233eca0
 bool AllPlotYields::OnInitialize(const CollectionParameters& parameters) {
     m_PlotYields = &parameters.GameEffects.GetPlotYields();
+#ifdef _MSC_VER
+    if (m_PlotYields)
+#endif
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
         // Linux XP2 RVA 0x23fa460
         [this](const ModifierObjectReference& object) {

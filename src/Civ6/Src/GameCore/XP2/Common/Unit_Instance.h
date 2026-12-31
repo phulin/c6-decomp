@@ -1062,11 +1062,13 @@ inline void GameCore::Unit::CombatModifiers::SetCaptureCombatUnits(bool value) {
 inline void GameCore::Unit::CombatModifiers::SetCapturedCombatUnitType(GameCore::UnitTypes value) { this->m_eCapturedCombatUnitType = value; }
 inline int GameCore::Unit::CombatModifiers::GetHigherDiploVizCombatModifier() const { return m_iHigherDiploVizCombatMod; }
 inline void GameCore::Unit::CombatModifiers::ChangeHigherDiploVizCombatModifier(int iDelta) {
-    m_iHigherDiploVizCombatMod = std::clamp(m_iHigherDiploVizCombatMod + iDelta, 0, 100);
+    m_iHigherDiploVizCombatMod += iDelta;
+    m_iHigherDiploVizCombatMod = m_iHigherDiploVizCombatMod < 0 ? 0 : (m_iHigherDiploVizCombatMod > 100 ? 100 : m_iHigherDiploVizCombatMod);
 }
 inline int GameCore::Unit::CombatModifiers::GetEachDiploVizCombatModifier() const { return m_iEachDiploVizCombatMod; }
 inline void GameCore::Unit::CombatModifiers::ChangeEachDiploVizCombatModifier(int iDelta) {
-    m_iEachDiploVizCombatMod = std::clamp(m_iEachDiploVizCombatMod + iDelta, 0, 100);
+    m_iEachDiploVizCombatMod += iDelta;
+    m_iEachDiploVizCombatMod = m_iEachDiploVizCombatMod < 0 ? 0 : (m_iEachDiploVizCombatMod > 100 ? 100 : m_iEachDiploVizCombatMod);
 }
 inline int GameCore::Unit::CombatModifiers::GetAdjacentLevyCombatModifier() const { return m_iAdjacentLevyCombatModifier; }
 inline void GameCore::Unit::CombatModifiers::ChangeAdjacentLevyCombatModifier(int value) { this->m_iAdjacentLevyCombatModifier += value; }
@@ -1098,7 +1100,7 @@ inline void GameCore::Unit::CombatModifiers::ChangeDirectLoyaltyDamage(int iDelt
     m_iDirectLoyaltyDamage += iDelta;
     const int maximum = GameCore::Context::Globals::GetParameters()->UNIT_MAX_DIRECT_LOYALTY_DAMAGE();
     m_iDirectLoyaltyDamage = m_iDirectLoyaltyDamage < 0 ? 0 :
-        (m_iDirectLoyaltyDamage <= maximum ? m_iDirectLoyaltyDamage : maximum);
+        (m_iDirectLoyaltyDamage > maximum ? maximum : m_iDirectLoyaltyDamage);
 }
 inline int GameCore::Unit::CombatModifiers::GetCombatStrengthModifier() const { return m_iCombatStrengthModifier; }
 inline void GameCore::Unit::CombatModifiers::ChangeCombatStrengthModifier(int value) { this->m_iCombatStrengthModifier += value; }

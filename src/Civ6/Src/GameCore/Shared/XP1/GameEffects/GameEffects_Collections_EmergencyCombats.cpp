@@ -42,6 +42,9 @@ bool EmergencyCombats::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return false;
     m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
+#ifdef _MSC_VER
+    if (m_CombatProposals)
+#endif
     m_CombatProposalAdded = m_CombatProposals->GetCombatProposedEvent().Subscribe(
         // Linux XP2 RVA 0x240c870
         [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
@@ -50,20 +53,23 @@ bool EmergencyCombats::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x239c460
 bool EmergencyCombats::ObjectRelevant(const ModifierObjectReference& object) const {
-    auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-    if (!owner) return false;
-    auto* emergency = GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency());
-    if (emergency) {
-        auto* proposal = object->QueryInterface<IProposedCombatInterface>();
-        if (!proposal) return false;
-        const auto* combat = proposal->GetCombat();
-        if (combat->AttackingUnit && emergency->ContainsPlayerID(combat->AttackingUnit->GetOwner())) goto relevant;
-        if (combat->AttackingDistrict && emergency->ContainsPlayerID(combat->AttackingDistrict->GetOwner())) goto relevant;
-        if (combat->DefendingUnit && emergency->ContainsPlayerID(combat->DefendingUnit->GetOwner())) goto relevant;
-        if (combat->DefendingDistrict && emergency->ContainsPlayerID(combat->DefendingDistrict->GetOwner())) goto relevant;
-        return false;
-    relevant:
-        return true;
+    auto* emergencyInterface = GetOwner()->QueryInterface<IEmergencyInterface>();
+    if (emergencyInterface) {
+        auto& emergencyManager = GameCore::Emergency::Manager::Edit();
+        const auto& emergencyRef = emergencyInterface->GetEmergency();
+        auto* pInstance = emergencyManager.EditEmergency(emergencyRef);
+        if (pInstance) {
+            auto* combatInterface = object->QueryInterface<IProposedCombatInterface>();
+            if (combatInterface) {
+                const auto* combat = combatInterface->GetCombat();
+                if ((combat->AttackingUnit && pInstance->ContainsPlayerID(combat->AttackingUnit->GetOwner())) ||
+                    (combat->AttackingDistrict && pInstance->ContainsPlayerID(combat->AttackingDistrict->GetOwner())) ||
+                    (combat->DefendingUnit && pInstance->ContainsPlayerID(combat->DefendingUnit->GetOwner())) ||
+                    (combat->DefendingDistrict && pInstance->ContainsPlayerID(combat->DefendingDistrict->GetOwner()))) {
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }

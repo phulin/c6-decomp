@@ -41,6 +41,9 @@ bool CityPlotYields::OnInitialize(const CollectionParameters& parameters) {
         m_CityId = city->GetCityComponentId();
     if (!m_CityId.IsValid()) return false;
     m_PlotYields = &parameters.GameEffects.GetPlotYields();
+#ifdef _MSC_VER
+    if (m_PlotYields)
+#endif
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
         // Linux XP2 RVA 0x23faaf0
         [this](const ModifierObjectReference& object) {

@@ -192,21 +192,20 @@ bool SpySiphonFunds::TurnStartCheck(Unit::Instance * pkUnit) {
         return true;
     }
 
-    if (pkUnit->GetEspionage().GetOperationEndTurn() > 0) {
-        if (pkUnit->GetEspionage().GetOperationEndTurn() <=
-                Context::Globals::GetGame()->GetCurrentGameTurn()) {
-            ResolveOperation(pkUnit);
-            return true;
+    if (pkUnit->GetEspionage().GetOperationEndTurn() > 0 &&
+        pkUnit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn()) {
+        ResolveOperation(pkUnit);
+        return true;
+    } else {
+        const auto * currentCity = City::CManager::GetCity(
+            pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+        if (currentCity) {
+            const auto xYield = currentCity->GetYield(YIELD_GOLD);
+            const int iValue = (xYield.AsInt() + 1) * Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit);
+            const int amount = iValue + pkUnit->GetEspionage().GetSiphonedGold();
+            if (amount > 1) pkUnit->EditEspionage().ChangeSiphonedGold(-amount);
         }
     }
-
-    const auto * currentCity = City::CManager::GetCity(
-        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    if (!currentCity) return false;
-
-    const int amount = (currentCity->GetYield(YIELD_GOLD).AsInt() + 1) * Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit) +
-        pkUnit->GetEspionage().GetSiphonedGold();
-    if (amount > 1) pkUnit->EditEspionage().ChangeSiphonedGold(-amount);
     return false;
 }
 

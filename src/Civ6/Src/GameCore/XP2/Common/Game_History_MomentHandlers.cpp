@@ -1103,25 +1103,25 @@ void HandleSignal(const Player::Instance* pkInitator,
                   const Player::Instance* pkRecipient,
                   WarTypes eWarType,
                   bool bIsJointWar) {
-    if (!Context::Globals::EditGame()) return;
-    auto& history = Manager::Edit();
-    if (!pkInitator || !pkRecipient || !pkInitator->IsMajor() || !pkRecipient->IsMajor()) return;
-    switch (eWarType) {
-    case WarTypes::JOINT_WAR:
-    case WarTypes::SURPRISE_WAR:
-    case WarTypes::DEFENSIVE_PACT:
-    case WarTypes::NO_WAR:
-    case WarTypes::EMERGENCY_WAR:
-    case WarTypes::SUZERAIN_WAR:
-    case WarTypes::FORMAL_WAR:
-        return;
-    default:
-        break;
+    const auto* pkGame = Context::Globals::EditGame();
+    if (!pkGame) return;
+
+    auto& kHistoryManager = Manager::Edit();
+    if (pkInitator && pkRecipient && pkInitator->IsMajor() && pkRecipient->IsMajor()) {
+        if (eWarType != WarTypes::NO_WAR &&
+            eWarType != WarTypes::SURPRISE_WAR &&
+            eWarType != WarTypes::FORMAL_WAR &&
+            eWarType != WarTypes::DEFENSIVE_PACT &&
+            eWarType != WarTypes::JOINT_WAR &&
+            eWarType != WarTypes::SUZERAIN_WAR &&
+            eWarType != WarTypes::EMERGENCY_WAR) {
+            MomentTypes eMoment = MomentTypes::MOMENT_WAR_DECLARED_USING_CASUS_BELLI;
+            Moment kMoment(eMoment, pkInitator->GetID(), PlotCoord());
+            kMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER, static_cast<int>(pkRecipient->GetID()));
+            kMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_WAR, static_cast<int>(eWarType));
+            kHistoryManager.HandleMoment(kMoment);
+        }
     }
-    Moment moment(MomentTypes::MOMENT_WAR_DECLARED_USING_CASUS_BELLI, pkInitator->GetID(), PlotCoord());
-    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER, static_cast<int>(pkRecipient->GetID()));
-    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_WAR, static_cast<int>(eWarType));
-    history.HandleMoment(moment);
 }
 
 } // namespace GameCore::Game::History::OnWarDeclared
@@ -1195,24 +1195,19 @@ void ArtifactExtracted::OnSignal(const GameCore::Unit::Instance* pkUnit,
                                  GameCore::GreatWorkTypes eGreatWork) {
     if (!pkUnit || !pkPlot || eGreatWork == GameCore::GreatWorkTypes::NO_GREATWORK) return;
 
-    GameCore::MomentTypes type = GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED;
+    GameCore::MomentTypes eMoment = GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED;
     if (pkPlot->IsWater()) {
-        type = GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST_IN_WORLD;
-        if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
-            type = GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED;
-            if (!HasMoment(GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST_IN_WORLD,
-                           pkUnit->GetOwner()) &&
-                !HasMoment(GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST,
-                           pkUnit->GetOwner())) {
-                type = GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST;
-            }
+        if (!HasMoment(GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST_IN_WORLD, GameCore::PlayerTypes::NO_PLAYER)) {
+            eMoment = GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST_IN_WORLD;
+        } else if (!HasMoment(GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST_IN_WORLD, pkUnit->GetOwner()) &&
+                   !HasMoment(GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST, pkUnit->GetOwner())) {
+            eMoment = GameCore::MomentTypes::MOMENT_ARTIFACT_EXTRACTED_SHIPWRECK_FIRST;
         }
     }
 
-    Moment moment(type, pkUnit->GetOwner(), pkPlot->GetLocation());
-    moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_GREAT_WORK,
-                        static_cast<int>(eGreatWork));
-    HandleMoment(moment);
+    Moment kMoment(eMoment, pkUnit->GetOwner(), pkPlot->GetLocation());
+    kMoment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_GREAT_WORK, static_cast<int>(eGreatWork));
+    HandleMoment(kMoment);
 }
 
 } // namespace GameCore::Game::History

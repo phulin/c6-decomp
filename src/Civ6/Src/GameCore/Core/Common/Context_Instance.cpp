@@ -412,6 +412,9 @@ GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
 
 // Linux XP2 RVA 0x290bbf0
 GameCore::Serializer::Result Instance::Write(::Serialization::OStream& saveTo) const {
+#ifdef _MSC_VER
+    if (m_pkGame) {
+#endif
     saveTo << CurrentVersion;
     ::Data::TypedVariantMap metaData;
     MakeMetaData(metaData);
@@ -421,6 +424,10 @@ GameCore::Serializer::Result Instance::Write(::Serialization::OStream& saveTo) c
     ::Serialization::operator<<(saveTo, *m_pkTutorial);
     ::Serialization::operator<<(saveTo, *m_Achievements);
     return GameCore::Serializer::Result::OK;
+#ifdef _MSC_VER
+    }
+    return GameCore::Serializer::Result::NOT_SAVE_GAME;
+#endif
 }
 
 // Linux XP2 RVA 0x290bca0
@@ -466,25 +473,28 @@ void Instance::MakeMetaData(::Data::TypedVariantMap& metaData) const {
 
 // Linux XP2 RVA 0x290bf00
 GameCore::Serializer::Result Instance::ReadMetaData(const ::Data::TypedVariantMap& metaData) {
-    const uint savedMajorVersion = metaData.GetVariant(0xfd1bbf76).operator unsigned int();
-    (void)metaData.GetVariant(0x4e33fe49).operator unsigned int();
-    ::Types::GUID savedGuid;
-    Platform::ClearGUID(savedGuid);
-    const ::Data::TypedVariant* variant = metaData.FindVariant(0xf4e540d8);
-    if (variant) {
-        const char* gameCoreId = variant->operator const char*();
-        if (gameCoreId) savedGuid = Platform::StringToGUID(gameCoreId);
+    GameCore::Serializer::Result eResult = GameCore::Serializer::Result::OK;
+
+    uint uiSavedMajorVersion = metaData.GetVariant(0xfd1bbf76);
+    uint uiSavedMinorVersion = metaData.GetVariant(0x4e33fe49);
+    ::Types::GUID kSavedDLLGUID;
+    Platform::ClearGUID(kSavedDLLGUID);
+    const ::Data::TypedVariant* pkVariant = metaData.FindVariant(0xf4e540d8);
+    if (pkVariant) {
+        const char* pszGameCoreID = *pkVariant;
+        if (pszGameCoreID) kSavedDLLGUID = Platform::StringToGUID(pszGameCoreID);
     }
-    uint currentMajorVersion = 0;
-    uint currentMinorVersion = 0;
-    GetSerializationVersion(&currentMajorVersion, &currentMinorVersion, nullptr);
-    const ::Types::GUID dllGuid = GetDLLGUID();
-    GameCore::Serializer::Result result = GameCore::Serializer::Result::OK;
-    if (savedMajorVersion > currentMajorVersion ||
-        (!Platform::IsEmptyGUID(savedGuid) && savedGuid != dllGuid)) {
-        result = GameCore::Serializer::Result::VERSION_MISMATCH;
+
+    uint uiCanReadMajorVersion = 0;
+    uint uiCanReadMinorVersion = 0;
+    GetSerializationVersion(&uiCanReadMajorVersion, &uiCanReadMinorVersion, nullptr);
+    ::Types::GUID kDLLGUID = GetDLLGUID();
+
+    if (uiSavedMajorVersion > uiCanReadMajorVersion ||
+        (!Platform::IsEmptyGUID(kSavedDLLGUID) && kSavedDLLGUID != kDLLGUID)) {
+        eResult = GameCore::Serializer::Result::VERSION_MISMATCH;
     }
-    return result;
+    return eResult;
 }
 
 // Linux XP2 RVA 0x290c320

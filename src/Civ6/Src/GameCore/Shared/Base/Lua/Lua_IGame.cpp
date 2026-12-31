@@ -223,11 +223,14 @@ int32 IGame::lGetComponentID(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb2c80
 int32 IGame::lGetRandNum(lua_State* L) {
-    auto* game = GetInstance(L, 1);
-    const int limit = lua_tointeger(L, 1);
-    const char* reason = lua_tostring(L, 2);
-    lua_pushinteger(L, game && static_cast<unsigned int>(static_cast<unsigned short>(limit))
-        ? game->GetRandNum(static_cast<unsigned short>(limit), reason) : 0);
+    auto* pkInstance = GetInstance(L, 1);
+    IntRange iRange = static_cast<IntRange>(lua_tointeger(L, 1));
+    const char* pszRollName = lua_tostring(L, 2);
+    IntRange iRoll = 0;
+    if (iRange > 0 && pkInstance) {
+        iRoll = pkInstance->GetRandNum(iRange, pszRollName);
+    }
+    lua_pushinteger(L, iRoll);
     return 1;
 }
 
@@ -272,61 +275,77 @@ int32 IGame::lSetProperty(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb2dc0
 int32 IGame::lIsVictoryEnabled(lua_State* L) {
-    int type = -1;
-    switch (lua_type(L, 1)) {
-    case 3: type = lua_tointeger(L, 1); break;
-    case 4: type = int(Utilities::MakeHash(lua_tostring(L, 1))); break;
-    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+    int iVictoryType = -1;
+    int eType = lua_type(L, 1);
+    if (eType == LUA_TNUMBER) {
+        iVictoryType = lua_tointeger(L, 1);
+    } else if (eType == LUA_TSTRING) {
+        iVictoryType = static_cast<int>(Utilities::MakeHash(lua_tostring(L, 1)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
-    auto& victory = GetInstance(L, 1)->GetVictoryManager();
-    lua_pushboolean(L, victory.IsVictoryEnabled(VictoryTypes(type)));
+
+    const bool bEnabled = GetInstance(L, 1)->GetVictoryManager().IsVictoryEnabled(static_cast<VictoryTypes>(iVictoryType));
+    lua_pushboolean(L, bEnabled);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb2e50
 int32 IGame::lIsDefeatEnabled(lua_State* L) {
-    int type = -1;
-    switch (lua_type(L, 1)) {
-    case 3: type = lua_tointeger(L, 1); break;
-    case 4: type = int(Utilities::MakeHash(lua_tostring(L, 1))); break;
-    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+    int iDefeatType = -1;
+    int eType = lua_type(L, 1);
+    if (eType == LUA_TNUMBER) {
+        iDefeatType = lua_tointeger(L, 1);
+    } else if (eType == LUA_TSTRING) {
+        iDefeatType = static_cast<int>(Utilities::MakeHash(lua_tostring(L, 1)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
-    auto& victory = GetInstance(L, 1)->GetVictoryManager();
-    lua_pushboolean(L, victory.IsDefeatEnabled(DefeatTypes(type)));
+
+    const bool bEnabled = GetInstance(L, 1)->GetVictoryManager().IsDefeatEnabled(static_cast<DefeatTypes>(iDefeatType));
+    lua_pushboolean(L, bEnabled);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb2ee0
 int32 IGame::lGetDefeatRequirements(lua_State* L) {
     const auto owner = PlayerTypes(luaL_checkinteger(L, 1));
-    int typeValue = -1;
-    switch (lua_type(L, 2)) {
-    case 3: typeValue = lua_tointeger(L, 2); break;
-    case 4: typeValue = int(Utilities::MakeHash(lua_tostring(L, 2))); break;
-    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+
+    int iDefeatType = -1;
+    int eType = lua_type(L, 2);
+    if (eType == LUA_TNUMBER) {
+        iDefeatType = lua_tointeger(L, 2);
+    } else if (eType == LUA_TSTRING) {
+        iDefeatType = static_cast<int>(Utilities::MakeHash(lua_tostring(L, 2)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
-    const auto type = DefeatTypes(typeValue);
-    int value = -1;
-    const auto set = GetInstance(L, 1)->GetVictoryManager().GetDefeatRequirements(type, owner);
-    if (set) value = set->GetInstanceId();
-    lua_pushinteger(L, value);
+
+    int iRequirementSet = -1;
+    const auto kRequirements = GetInstance(L, 1)->GetVictoryManager().GetDefeatRequirements(static_cast<DefeatTypes>(iDefeatType), owner);
+    if (kRequirements) iRequirementSet = kRequirements->GetInstanceId();
+    lua_pushinteger(L, iRequirementSet);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb2fc0
 int32 IGame::lGetVictoryRequirements(lua_State* L) {
     const auto owner = TeamTypes(luaL_checkinteger(L, 1));
-    int typeValue = -1;
-    switch (lua_type(L, 2)) {
-    case 3: typeValue = lua_tointeger(L, 2); break;
-    case 4: typeValue = int(Utilities::MakeHash(lua_tostring(L, 2))); break;
-    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+
+    int iVictoryType = -1;
+    int eType = lua_type(L, 2);
+    if (eType == LUA_TNUMBER) {
+        iVictoryType = lua_tointeger(L, 2);
+    } else if (eType == LUA_TSTRING) {
+        iVictoryType = static_cast<int>(Utilities::MakeHash(lua_tostring(L, 2)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
-    const auto type = VictoryTypes(typeValue);
-    int value = -1;
-    const auto set = GetInstance(L, 1)->GetVictoryManager().GetVictoryRequirements(type, owner);
-    if (set) value = set->GetInstanceId();
-    lua_pushinteger(L, value);
+
+    int iRequirementSet = -1;
+    const auto kRequirements = GetInstance(L, 1)->GetVictoryManager().GetVictoryRequirements(static_cast<VictoryTypes>(iVictoryType), owner);
+    if (kRequirements) iRequirementSet = kRequirements->GetInstanceId();
+    lua_pushinteger(L, iRequirementSet);
     return 1;
 }
 
@@ -346,14 +365,13 @@ int32 IGame::lGetWinningTeam(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb3120
 int32 IGame::lGetVictoryProgressForTeam(lua_State* L) {
-    VictoryTypes eVictoryType;
+    VictoryTypes eVictoryType = VictoryTypes::NO_VICTORY;
     if (lua_isnumber(L, 1)) {
         eVictoryType = VictoryTypes(lua_tointeger(L, 1));
     } else if (lua_isstring(L, 1)) {
         eVictoryType = VictoryTypes(Utilities::MakeHash(lua_tostring(L, 1)));
     } else {
         luaL_error(L, "Invalid argument type.  Expected number or string.");
-        eVictoryType = VictoryTypes(-1);
     }
 
     const TeamTypes iTeamType = TeamTypes(luaL_checkinteger(L, 2));

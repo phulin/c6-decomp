@@ -777,29 +777,28 @@ City::Instance * Cities::Find(IDType id) const {
 GameCore::City::Instance * Cities::FindClosest(
     const GameCore::Map::Plot::Instance * pkPlot, bool bCheckOwner,
     GameCore::PlayerTypes eOwningPlayer) const {
+    const GameCore::City::Instance * pkCity = nullptr;
     if (bCheckOwner && pkPlot->GetOwner() == eOwningPlayer) {
-        const auto cityID = pkPlot->GetCityAttributes().GetOwningCity().GetID();
-        if (cityID != uint(-1)) {
-            auto * pkCity = Find(cityID);
-            if (pkCity) return pkCity;
+        const uint purchaseCityID = pkPlot->GetCityAttributes().GetOwningCity().GetID();
+        if (purchaseCityID != uint(-1)) {
+            pkCity = Find(purchaseCityID);
         }
     }
-    const auto & kMap = GameCore::Map::GetInstance();
-    const auto kFromLocation = pkPlot->GetLocation();
-    GameCore::City::Instance * pkClosestCity = nullptr;
-    int iClosestDistance = 0x7fffffff;
-    decltype(Begin()) it;
-    it = Begin();
-    while (it != End()) {
-        const auto & kCity = *it;
-        const int iDistance = kMap.GetPlotDistance(kFromLocation, kCity.GetLocation());
-        if (iDistance < iClosestDistance) {
-            iClosestDistance = iDistance;
-            pkClosestCity = const_cast<GameCore::City::Instance *>(&kCity);
+    if (!pkCity) {
+        const auto & kMap = GameCore::Map::GetInstance();
+        int iClosestDistance = 0x7fffffff;
+        const auto kFromLocation = pkPlot->GetLocation();
+        decltype(Begin()) it;
+        for (it = Begin(); it != End(); it++) {
+            const auto & kCity = *it;
+            const int iDistance = kMap.GetPlotDistance(kFromLocation, kCity.GetLocation());
+            if (iDistance < iClosestDistance) {
+                pkCity = &kCity;
+                iClosestDistance = iDistance;
+            }
         }
-        it++;
     }
-    return pkClosestCity;
+    return const_cast<GameCore::City::Instance *>(pkCity);
 }
 
 // Linux XP2 RVA 0x2a59cb0

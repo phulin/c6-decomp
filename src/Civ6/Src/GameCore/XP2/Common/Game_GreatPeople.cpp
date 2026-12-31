@@ -376,27 +376,29 @@ void GreatPeople::GetActionEffectText(GreatPersonIndividualTypes eIndividual, St
 // Linux XP2 RVA 0x29d2240
 void GreatPeople::GetPassiveEffectText(GreatPersonIndividualTypes eIndividual, String::Basic& sText) const {
     sText = "";
-    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
-
-    auto* game = Context::Globals::GetGame();
-    const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
-    if (!game || !individual) return;
-
-    if (individual->GetBirthEffectTextOverride()) {
-        sText = Localization::Lookup(individual->GetBirthEffectTextOverride()).toUTF8();
-        return;
-    }
-    auto* effects = game->GetGameEffects();
-    if (!effects) return;
-
-    auto& provider = effects->GetTextProvider();
-    const char* query = GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql();
-    auto modifiers = effects->GetDatabaseUtility().GetModifierDefinitions(query, individual->GetGreatPersonIndividualType());
-    for (const auto& modifier : modifiers) {
-        String::Basic summary(provider.GetSummary(modifier->GetId()).toUTF8());
-        if (summary.GetLength() > 0) {
-            if (sText.GetLength() > 0) sText += " ";
-            sText += summary;
+    if (eIndividual != static_cast<GreatPersonIndividualTypes>(-1)) {
+        auto* const pkGame = Context::Globals::GetGame();
+        const auto* const pkIndividualInfo = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+        if (pkGame && pkIndividualInfo) {
+            if (pkIndividualInfo->GetBirthEffectTextOverride()) {
+                sText = Localization::Lookup(pkIndividualInfo->GetBirthEffectTextOverride()).toUTF8();
+            } else {
+                auto* const pkGameEffects = pkGame->GetGameEffects();
+                if (pkGameEffects) {
+                    const auto& kTextProvider = pkGameEffects->GetTextProvider();
+                    const auto& kDatabaseUtility = pkGameEffects->GetDatabaseUtility();
+                    auto kModifiers = kDatabaseUtility.GetModifierDefinitions(GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(), pkIndividualInfo->GetGreatPersonIndividualType());
+                    for (auto& kModifierInfo : kModifiers) {
+                        String::Basic sModifierText(kTextProvider.GetSummary(kModifierInfo->GetId()).toUTF8());
+                        if (sModifierText.GetLength() > 0) {
+                            if (sText.GetLength() > 0) {
+                                sText += " ";
+                            }
+                            sText += sModifierText;
+                        }
+                    }
+                }
+            }
         }
     }
 }

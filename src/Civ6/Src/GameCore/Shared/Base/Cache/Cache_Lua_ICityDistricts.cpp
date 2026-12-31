@@ -66,14 +66,18 @@ void ICityDistricts::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x277a300
 int32 ICityDistricts::lMembersAux(lua_State* L) {
-    auto* districts = GetInstance(L, 1, true);
-    const int index = lua_tointeger(L, 2);
-    if (index < static_cast<int>(districts->GetList().size())) {
-        if (auto* district = districts->Find(districts->GetList()[index])) {
-            lua_pushinteger(L, index + 1);
-            IDistrict::Push(L, district);
-            return 2;
-        }
+    auto* pkInstance = GetInstance(L, 1, true);
+    int index = lua_tointeger(L, 2);
+
+    Cache::District::Instance* pkDistrict = nullptr;
+    if (index < static_cast<int>(pkInstance->GetList().size())) {
+        pkDistrict = const_cast<Cache::District::Instance*>(pkInstance->Find(pkInstance->GetList()[index]));
+        ++index;
+    }
+    if (pkDistrict) {
+        lua_pushinteger(L, index);
+        IDistrict::Push(L, pkDistrict);
+        return 2;
     }
     return 0;
 }

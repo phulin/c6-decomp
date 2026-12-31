@@ -48,20 +48,28 @@ PlayerReligionNotReceived::~PlayerReligionNotReceived() {
 
 // Linux XP2 RVA 0x23889b0
 RequirementState PlayerReligionNotReceived::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto type = subject->GetPlayer()->GetReligion().GetReligionTypeCreated();
-    if (type <= GameCore::ReligionTypes::RELIGION_PANTHEON) return RequirementState::NotMet;
-    const auto* religion = GameCore::Game::Religion::Get().GetReligion(type);
-    if (!religion) return RequirementState::Met;
-    const unsigned turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (static_cast<int>(turn - religion->m_iTurnFounded) < m_foundingDelay) return RequirementState::NotMet;
-    const auto& player = GameCore::Context::Globals::GetPlayer(context->GetPlayerId());
-    for (const auto& city : player.GetCities()) {
-        if (city.GetReligion().GetMajorityReligion() == type) return RequirementState::NotMet;
+    const auto* receivingPlayerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* spreadingPlayerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (receivingPlayerInterface && spreadingPlayerInterface) {
+        const auto eSpreadReligion = spreadingPlayerInterface->GetPlayer()->GetReligion().GetReligionTypeCreated();
+        if (eSpreadReligion > GameCore::ReligionTypes::RELIGION_PANTHEON) {
+            const auto* const pkReligion = GameCore::Game::Religion::Get().GetReligion(eSpreadReligion);
+            if (pkReligion) {
+                if (GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - pkReligion->m_iTurnFounded < m_foundingDelay) {
+                    return RequirementState::NotMet;
+                }
+
+                const auto& kReceivingPlayer = GameCore::Context::Globals::GetPlayer(receivingPlayerInterface->GetPlayerId());
+                for (const auto& city : kReceivingPlayer.GetCities()) {
+                    if (city.GetReligion().GetMajorityReligion() == eSpreadReligion) {
+                        return RequirementState::NotMet;
+                    }
+                }
+            }
+            return RequirementState::Met;
+        }
     }
-    return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2388b00

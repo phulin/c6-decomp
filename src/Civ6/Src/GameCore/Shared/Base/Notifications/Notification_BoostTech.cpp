@@ -19,8 +19,12 @@ static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d29230
 bool BoostTech::IsDuplicate(const Instance& kCompareTo) const {
-    return GetType() == kCompareTo.GetType() &&
-        int(GetParameters().GetVariant(0x772a31a3)) == int(kCompareTo.GetParameters().GetVariant(0x772a31a3));
+    if (GetType() == kCompareTo.GetType()) {
+        const auto thisTech = static_cast<TechTypes>(static_cast<int>(GetParameters().GetVariant(0x772a31a3)));
+        const auto otherTech = static_cast<TechTypes>(static_cast<int>(kCompareTo.GetParameters().GetVariant(0x772a31a3)));
+        return thisTech == otherTech;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d292c0

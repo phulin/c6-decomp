@@ -595,20 +595,28 @@ int GetNumberOrHash(lua_State* L, int index) {
 // Linux XP2 RVA 0x2ce83b0
 bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
     if (lua_istable(L, index)) {
-        lua_rawgeti(L, index, 1);
-        int type = lua_type(L, -1);
-        for (int i = 2; ; ++i) {
-            if (type == 3) {
+        int i = 1;
+        lua_rawgeti(L, index, i);
+        int t = lua_type(L, -1);
+        while (t != LUA_TNIL) {
+            switch (t) {
+            case LUA_TNUMBER:
                 out.push_back(lua_tointeger(L, -1));
-            } else if (type == 4) {
-                if (const char* name = lua_tostring(L, -1))
-                    out.push_back(static_cast<int>(GameCore::Utilities::MakeHash(name)));
-            } else if (type == 0) {
+                break;
+            case LUA_TSTRING: {
+                const char* str = lua_tostring(L, -1);
+                if (str) {
+                    out.push_back(static_cast<int>(GameCore::Utilities::MakeHash(str)));
+                }
                 break;
             }
+            default:
+                break;
+            }
+            ++i;
             lua_pop(L, 1);
             lua_rawgeti(L, index, i);
-            type = lua_type(L, -1);
+            t = lua_type(L, -1);
         }
         lua_pop(L, 1);
         return true;

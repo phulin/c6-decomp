@@ -135,15 +135,15 @@ __forceinline int ToBoolean(const HksObject* object) {
     }
 }
 
-__forceinline hksUint32 Rotate(hksUint32 value, int bits) {
+HKS_FORCEINLINE hksUint32 Rotate(hksUint32 value, int bits) {
     return value << bits | value >> (32 - bits);
 }
 
-__forceinline hksUint32 WordAt(const unsigned char* bytes, int index) {
+HKS_FORCEINLINE hksUint32 WordAt(const unsigned char* bytes, int index) {
     return reinterpret_cast<const hksUint32*>(bytes)[index];
 }
 
-__forceinline void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsigned char* bytes) {
+HKS_FORCEINLINE void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsigned char* bytes) {
     a += WordAt(bytes, 0);
     b += WordAt(bytes, 1);
     c += WordAt(bytes, 2);
@@ -156,7 +156,7 @@ __forceinline void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsi
 }
 
 // Bob Jenkins' lookup3, over at most the first 31 characters.
-__forceinline hksUint32 HashString(const char* text, std::size_t length) {
+HKS_FORCEINLINE hksUint32 HashString(const char* text, std::size_t length) {
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(text);
     hksUint32 a, b, c;
     a = b = c = 0x6b6f7265 + static_cast<hksUint32>(length);
@@ -257,6 +257,18 @@ inline void hksi_lua_pushlstring(lua_State* L, const char* text, std::size_t len
     HksObject* const top = L->m_apistack.top;
     *top = value;
     L->m_apistack.top = top + 1;
+}
+
+// The variant behind lua_pushliteral: the hash of a literal key folds to a constant.
+HKS_FORCEINLINE void hksi_lua_pushlstring_forceinlined(lua_State* L, const char* text, std::size_t length) {
+    const HksObject value = hks_obj_newlstringhashed(L, text, length, HashString(text, length));
+    HksObject* const top = L->m_apistack.top;
+    *top = value;
+    L->m_apistack.top = top + 1;
+}
+
+HKS_FORCEINLINE void lua_pushlstring_forceinlined(lua_State* L, const char* text, std::size_t length) {
+    hksi_lua_pushlstring_forceinlined(L, text, length);
 }
 
 inline void popref_(lua_State* L, int count) {

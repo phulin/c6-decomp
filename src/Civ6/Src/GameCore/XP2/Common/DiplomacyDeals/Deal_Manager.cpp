@@ -183,14 +183,13 @@ namespace _INTERNAL {
 
 // Linux XP2 RVA 0x2c73a50
 void RemoveDealFromPlayers(Instance* deal) {
-    for (auto playerDeals = ms_aPlayerDeals.begin(); playerDeals != ms_aPlayerDeals.end(); ++playerDeals) {
-        auto dealIterator = playerDeals->m_aDeals.begin();
-        while (dealIterator != playerDeals->m_aDeals.end()) {
-            if (*dealIterator == deal) {
-                playerDeals->m_aDeals.erase(dealIterator);
+    for (auto itrPlayer = ms_aPlayerDeals.begin(); itrPlayer != ms_aPlayerDeals.end(); ++itrPlayer) {
+        auto& aDeals = itrPlayer->m_aDeals;
+        for (auto itr = aDeals.begin(); itr != aDeals.end(); ++itr) {
+            if (*itr == deal) {
+                aDeals.erase(itr);
                 break;
             }
-            ++dealIterator;
         }
     }
 }
@@ -521,13 +520,13 @@ void Manager::UpdateDiploModifiers(Instance* pkDeal, PlayerTypes eFromPlayer, Pl
 void Manager::RemoveExpiredDeals() {
     auto itr = ms_aDeals.begin();
     while (itr != ms_aDeals.end()) {
-        if (!itr->get()->IsExpired()) {
+        if ((*itr)->IsExpired()) {
+            Reporting::Event::Send(0xe2f6f44f, static_cast<int>((*itr)->GetPlayer1()),
+                                  static_cast<int>((*itr)->GetPlayer2()), static_cast<int>((*itr)->GetID()));
+            itr = _INTERNAL::RemoveDeal(itr);
+        } else {
             ++itr;
-            continue;
         }
-        Reporting::Event::Send(0xe2f6f44f, static_cast<int>(itr->get()->GetPlayer1()),
-                              static_cast<int>(itr->get()->GetPlayer2()), static_cast<int>(itr->get()->GetID()));
-        itr = _INTERNAL::RemoveDeal(itr);
     }
 }
 
@@ -649,20 +648,23 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
 // Linux XP2 RVA 0x2c74fb0
 ProposalAction Manager::ProcessDeal(ProposalAction eAction, PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
                                     const Instance& kDeal, bool bIsEvaluation) {
-    RemovePendingDeal(eFromPlayer, eToPlayer);
     if (eAction == ProposalAction::CLOSED) {
+        RemovePendingDeal(eFromPlayer, eToPlayer);
         RemoveNotifications(eFromPlayer, eToPlayer);
         return ProposalAction::CLOSED;
     }
+
+    RemovePendingDeal(eFromPlayer, eToPlayer);
     if (eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
-        eAction == ProposalAction::REJECTED_PERMANENT)
+        eAction == ProposalAction::REJECTED_PERMANENT) {
         RemoveNotifications(eFromPlayer, eToPlayer);
+    }
 
     SetWorkingDeal(Direction::OUTGOING, eFromPlayer, eToPlayer, kDeal);
     SetWorkingDeal(Direction::INCOMING, eToPlayer, eFromPlayer, kDeal);
     if (Player::Manager::GetInstance().IsAlive(eToPlayer)) {
-        Player::Instance& player = Player::Manager::GetInstance().GetPlayer(eToPlayer);
-        if (player.IsAI()) return player.GetDiplomaticAI().ProcessDeal(eAction, kDeal, bIsEvaluation);
+        Player::Instance& kToPlayer = Player::Manager::GetInstance().GetPlayer(eToPlayer);
+        if (kToPlayer.IsAI()) return kToPlayer.GetDiplomaticAI().ProcessDeal(eAction, kDeal, bIsEvaluation);
         if (eAction == ProposalAction::ACCEPTED) EnactWorkingDeal(eFromPlayer, eToPlayer, nullptr);
     }
     return ProposalAction::CLOSED;

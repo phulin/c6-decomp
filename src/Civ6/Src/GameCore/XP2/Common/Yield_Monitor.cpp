@@ -71,20 +71,19 @@ void Instance::Initialize() {
 
 // Linux XP2 RVA 0x2c660f0
 void Instance::InitializePlotYields() {
-    const auto& map = GameCore::Map::GetInstance();
-    const int plotCount = map.GetPlotCount();
-    const auto observer = GameCore::Context::Globals::GetLocalObserver();
-    m_PlotYields.resize(plotCount);
-    if (plotCount <= 0) return;
+    const auto& rMap = GameCore::Map::GetInstance();
+    const int iPlotCount = rMap.GetPlotCount();
+    const auto eObserver = GameCore::Context::Globals::GetLocalObserver();
 
-    const auto* yieldCount = &NUM_YIELD_TYPES;
-    for (int plotIndex = 0; plotIndex != static_cast<unsigned int>(plotCount); ++plotIndex) {
-        auto& yields = m_PlotYields[plotIndex];
-        const auto* plot = map.GetPlot(static_cast<int>(plotIndex));
-        yields.Reset(0);
-        for (int yieldIndex = 0; yieldIndex < *yieldCount; ++yieldIndex) {
-            yields[yieldIndex] = plot->GetYield(
-                static_cast<GameCore::YieldTypes>(yieldIndex), observer, false);
+    m_PlotYields.resize(iPlotCount);
+
+    for (int iPlot = 0; iPlot < iPlotCount; ++iPlot) {
+        auto& pYields = m_PlotYields[iPlot];
+        const auto* pPlot = rMap.GetPlot(iPlot);
+        pYields.Reset(0);
+
+        for (int iYieldType = 0; iYieldType < NUM_YIELD_TYPES; ++iYieldType) {
+            pYields[iYieldType] = pPlot->GetYield(static_cast<GameCore::YieldTypes>(iYieldType), eObserver, false);
         }
     }
 }

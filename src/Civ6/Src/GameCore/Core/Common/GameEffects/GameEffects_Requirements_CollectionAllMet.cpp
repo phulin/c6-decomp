@@ -18,6 +18,7 @@ void CollectionAllMet::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2338d20
 bool CollectionAllMet::GetProgress(int& current, int& total) const {
     const auto& items = GetRequirements();
+
     if (items.size() == 0) {
         current = 1;
         total = 1;
@@ -25,15 +26,17 @@ bool CollectionAllMet::GetProgress(int& current, int& total) const {
         // Nonempty collections accumulate into the incoming total.
         current = 0;
         for (const auto& item : items) {
-            auto set = std::get<1>(item);
-            if (!set) continue;
-            int value = 0, maximum = 0;
-            if (set->GetProgress(value, maximum)) {
-                current += value;
-                total += maximum;
-            } else {
-                ++total;
-                if (set->IsMet()) ++current;
+            auto req = std::get<1>(item);
+            if (req) {
+                int c = 0;
+                int t = 0;
+                if (req->GetProgress(c, t)) {
+                    current += c;
+                    total += t;
+                } else {
+                    ++total;
+                    if (req->IsMet()) ++current;
+                }
             }
         }
     }

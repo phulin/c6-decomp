@@ -218,7 +218,16 @@ void Manager::Update(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2d2f330
 EndTurnBlockingTypes Manager::GetEndTurnBlocking(PlayerTypes ePlayer) const {
-    return GetPlayerNotifications(ePlayer).GetEndTurnBlocking();
+#ifdef _MSC_VER
+    if (static_cast<uint>(ePlayer) < m_apPlayerNotifications.size()) {
+        const auto& kNotifications = GetPlayerNotifications(ePlayer);
+        return kNotifications.GetEndTurnBlocking();
+    }
+    return static_cast<EndTurnBlockingTypes>(0);
+#else
+    const auto& kNotifications = GetPlayerNotifications(ePlayer);
+    return kNotifications.GetEndTurnBlocking();
+#endif
 }
 
 // Linux XP2 RVA 0x2d2f350
@@ -242,7 +251,14 @@ Instance* Manager::FindEndTurnBlocking(EndTurnBlockingTypes eBlockingType, Playe
 
 // Linux XP2 RVA 0x2d2f450
 bool Manager::HasEndTurnBlocking(EndTurnBlockingTypes eBlockingType, PlayerTypes ePlayer) const {
-    if (ePlayer != PlayerTypes::NO_PLAYER) return GetPlayerNotifications(ePlayer).HasEndTurnBlocking(eBlockingType);
+#ifdef _MSC_VER
+    if (static_cast<uint>(ePlayer) < m_apPlayerNotifications.size()) {
+#else
+    if (ePlayer != PlayerTypes::NO_PLAYER) {
+#endif
+        const auto& kNotifications = GetPlayerNotifications(ePlayer);
+        return kNotifications.HasEndTurnBlocking(eBlockingType);
+    }
     return false;
 }
 
@@ -334,15 +350,22 @@ void Manager::SendAutoNotify(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2d2f5a0
 void Manager::ProcessAutoActivate(PlayerTypes ePlayer) {
-    const auto* config = Context::Globals::GetConfiguration();
-    if (!AcceptsNotifications(ePlayer)) return;
-    if (!Player::Manager::GetInstance().GetPlayer(ePlayer).IsTurnActive()) return;
-    auto& list = EditPlayerNotifications(ePlayer);
-    using Severity = Notifications::Severity::Types;
-    const auto minimum = config->IsNetworkMultiplayer() ? Severity::VERY_HIGH : Severity::LOW;
-    while (auto* entry = list.FindAutoActivate(minimum)) {
-        if (entry->IsLocked()) break;
-        entry->Activate(false);
+    const auto& kConfiguration = *Context::Globals::GetConfiguration();
+    if (AcceptsNotifications(ePlayer)) {
+        if (Player::Manager::GetInstance().GetPlayer(ePlayer).IsTurnActive()) {
+            auto& kNotifications = EditPlayerNotifications(ePlayer);
+            // Only the most urgent notifications interrupt a network game.
+            auto eAtOrAbove = Notifications::Severity::Types::LOW;
+            if (kConfiguration.IsNetworkMultiplayer()) eAtOrAbove = Notifications::Severity::Types::VERY_HIGH;
+            Instance* pkInstance;
+            do {
+                pkInstance = kNotifications.FindAutoActivate(eAtOrAbove);
+                if (pkInstance) {
+                    if (pkInstance->IsLocked()) break;
+                    pkInstance->Activate(false);
+                }
+            } while (pkInstance);
+        }
     }
 }
 

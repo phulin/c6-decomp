@@ -574,19 +574,25 @@ int32 IPlayer::lGetScoringScenario3(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd2d20
 int32 IPlayer::lChangeScoringScenario1(lua_State* L) {
-    GetPlayerInstance(L)->ChangeScoringScenario1(luaL_optinteger(L, 2, 0));
+    Player::Instance* pkInstance = GetPlayerInstance(L);
+    int iDelta = luaL_optinteger(L, 2, 0);
+    pkInstance->ChangeScoringScenario1(iDelta);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd2d60
 int32 IPlayer::lChangeScoringScenario2(lua_State* L) {
-    GetPlayerInstance(L)->ChangeScoringScenario2(luaL_optinteger(L, 2, 0));
+    Player::Instance* pkInstance = GetPlayerInstance(L);
+    int iDelta = luaL_optinteger(L, 2, 0);
+    pkInstance->ChangeScoringScenario2(iDelta);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd2da0
 int32 IPlayer::lChangeScoringScenario3(lua_State* L) {
-    GetPlayerInstance(L)->ChangeScoringScenario3(luaL_optinteger(L, 2, 0));
+    Player::Instance* pkInstance = GetPlayerInstance(L);
+    int iDelta = luaL_optinteger(L, 2, 0);
+    pkInstance->ChangeScoringScenario3(iDelta);
     return 1;
 }
 

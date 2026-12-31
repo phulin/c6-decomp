@@ -20,12 +20,13 @@ static PoolType ms_InstancePool;
 // Linux XP2 RVA 0x2d2b950
 bool DedicationQuest::IsDuplicate(const Instance& kCompareTo) const {
     if (GetType() == kCompareTo.GetType()) {
-        const int first = m_kParameters.GetVariant(0xf06a2af2);
-        const int second = m_kParameters.GetVariant(0x876d1a64);
-        const int otherFirst = kCompareTo.GetParameters().GetVariant(0xf06a2af2);
-        const int otherSecond = kCompareTo.GetParameters().GetVariant(0x876d1a64);
-        if (first == otherFirst) return second == otherSecond;
-        return false;
+        PlayerTypes eThisPlayer0 = static_cast<PlayerTypes>(static_cast<int>(m_kParameters.GetVariant(0xf06a2af2)));
+        int eEraScore1 = m_kParameters.GetVariant(0x876d1a64);
+        PlayerTypes eComparePlayer0 = static_cast<PlayerTypes>(static_cast<int>(kCompareTo.GetParameters().GetVariant(0xf06a2af2)));
+        int eEraScore2 = kCompareTo.GetParameters().GetVariant(0x876d1a64);
+        if (eThisPlayer0 == eComparePlayer0 && eEraScore1 == eEraScore2) {
+            return true;
+        }
     }
     return false;
 }

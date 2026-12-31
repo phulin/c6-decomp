@@ -39,16 +39,19 @@ static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2c940
 bool FillCivicSlot::IsExpired() const {
-    const auto& player = GetPlayer();
-    const auto& culture = player.GetCulture();
-    const bool noCities = Context::Globals::GetParameters()->POLICY_REQUIRE_CITIES() &&
-        !player.GetCities().GetCount();
-    if (culture.IsInAnarchy() || noCities) return true;
-    bool open = culture.GetNumPolicySlotsOpen() > 0;
-    if (Context::Globals::GetParameters()->GOVERNMENT_ALLOW_EMPTY_POLICY_SLOTS())
-        open = culture.GetNumPolicySlotsOpen() == culture.GetNumPolicySlots();
-    const bool canFill = culture.CanFillAllPolicySlots();
-    if (canFill && open) return false;
+    const auto& kPlayer = GetPlayer();
+    const auto& kCulture = kPlayer.GetCulture();
+
+    const bool policiesEnabled = !Context::Globals::GetParameters()->POLICY_REQUIRE_CITIES() || kPlayer.GetCities().GetCount() > 0;
+    const bool bCultureActive = !kCulture.IsInAnarchy();
+    if (policiesEnabled && bCultureActive) {
+        bool bSlotsNeedFilling = kCulture.GetNumPolicySlotsOpen() > 0;
+        if (Context::Globals::GetParameters()->GOVERNMENT_ALLOW_EMPTY_POLICY_SLOTS()) {
+            bSlotsNeedFilling = kCulture.GetNumPolicySlotsOpen() == kCulture.GetNumPolicySlots();
+        }
+        const bool bEnoughPoliciesToFill = kCulture.CanFillAllPolicySlots();
+        if (bSlotsNeedFilling && bEnoughPoliciesToFill) return false;
+    }
     return true;
 }
 

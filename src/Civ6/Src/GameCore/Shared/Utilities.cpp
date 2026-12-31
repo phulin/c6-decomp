@@ -71,8 +71,9 @@ extern const AliasArray ms_kEmptyAliasArray{};
 
 // Linux XP2 RVA 0x2d57890
 void MakeShuffledArray(int * piShuffle, int iNum, GameCore::Random & rand_wincompatible) {
-    if (0 < iNum) {
-        for (int i = 0; i < iNum; ++i) piShuffle[i] = i;
+    int iI;
+    for (iI = 0; iI < iNum; iI++) {
+        piShuffle[iI] = iI;
     }
     ShuffleArray<int>(piShuffle, iNum, rand_wincompatible);
 }

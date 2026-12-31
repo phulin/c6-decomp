@@ -18,21 +18,6 @@ void ExecuteGameCore(T func) {
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
 }
 
-namespace GameCore::Lua {
-
-// XP2 inlines lua_pushlstring_forceinlined and hksi_lua_pushlstring_forceinlined
-// at 0x2cb91f8. The caller supplies the folded hash for each literal.
-inline __attribute__((always_inline)) void PushLiteralKey(
-    lua_State* L, const char* key, std::size_t length, unsigned hash) {
-    const HksObject obj = hks_obj_newlstringhashed(L, key, length, hash);
-    auto* top = L->m_apistack.top;
-    top->t = obj.t;
-    top->v = obj.v;
-    L->m_apistack.top = top + 1;
-}
-
-} // namespace GameCore::Lua
-
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
@@ -202,36 +187,36 @@ int32_t IGameEffects::lGetModifierDefinition(lua_State* L) {
     if (definition) {
         lua_createtable(L, 0, 7);
         const int top = lua_gettop(L);
-        PushLiteralKey(L, "Id", 2, 0xbd6852ec);
+        lua_pushliteral(L, "Id");
         lua_pushstring(L, definition->GetId().c_str());
         lua_rawset(L, top);
-        PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
+        lua_pushliteral(L, "Type");
         lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
         lua_rawset(L, top);
-        PushLiteralKey(L, "OwnerRequirementSetId", 21, 0x4e6b76e7);
+        lua_pushliteral(L, "OwnerRequirementSetId");
         const auto ownerRequirementSetId = definition->GetOwnerRequirementSetId();
-        if (!ownerRequirementSetId.empty()) {
+        if (ownerRequirementSetId.length() > 0) {
             lua_pushstring(L, ownerRequirementSetId.c_str());
         } else {
             lua_pushnil(L);
         }
         lua_rawset(L, top);
-        PushLiteralKey(L, "SubjectRequirementSetId", 23, 0x3567c54a);
+        lua_pushliteral(L, "SubjectRequirementSetId");
         const auto subjectRequirementSetId = definition->GetSubjectRequirementSetId();
-        if (!subjectRequirementSetId.empty()) {
+        if (subjectRequirementSetId.length() > 0) {
             lua_pushstring(L, subjectRequirementSetId.c_str());
         } else {
             lua_pushnil(L);
         }
         lua_rawset(L, top);
-        PushLiteralKey(L, "IsPermanent", 11, 0xc0016d0e);
+        lua_pushliteral(L, "IsPermanent");
         lua_pushboolean(L, definition->IsPermanent());
         lua_rawset(L, top);
-        PushLiteralKey(L, "IsRunOnce", 9, 0xd9e7ca50);
+        lua_pushliteral(L, "IsRunOnce");
         lua_pushboolean(L, definition->IsRunOnce());
         lua_rawset(L, top);
         const auto& args = definition->GetArguments();
-        PushLiteralKey(L, "Arguments", 9, 0x55753017);
+        lua_pushliteral(L, "Arguments");
         lua_createtable(L, 0, static_cast<int>(args.size()));
         const int argsTop = lua_gettop(L);
         for (const auto& arg : args) {
@@ -484,16 +469,17 @@ int32_t IGameEffects::lGetModifierTrackedOjectRequirementSet(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb8a60
 int32_t IGameEffects::lGetModifierText(lua_State* L) {
-    if ((lua_gettop(L) | 1) != 3)
+    const int top = lua_gettop(L);
+    if (top != 2 && top != 3)
         luaL_error(L, "Invalid number of arguments.  Expected - modifier_instance or modifier_id, key, [object_instance]");
     const char* definitionId = nullptr;
     int id = 0;
     int objectId = 0;
     const int type = lua_type(L, 1);
-    if (type == 3) {
+    if (type == LUA_TNUMBER) {
         id = static_cast<int>(lua_tointeger(L, 1));
         objectId = static_cast<int>(lua_tointeger(L, 3));
-    } else if (type == 4) {
+    } else if (type == LUA_TSTRING) {
         definitionId = lua_tostring(L, 1);
     } else {
         luaL_error(L, "Invalid argument type.  Expected number or string.");
@@ -525,16 +511,17 @@ int32_t IGameEffects::lGetModifierText(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb8bf0
 int32_t IGameEffects::lGetModifierTextKey(lua_State* L) {
-    if ((lua_gettop(L) | 1) != 3)
+    const int top = lua_gettop(L);
+    if (top != 2 && top != 3)
         luaL_error(L, "Invalid number of arguments.  Expected - modifier_instance or modifier_id, context");
     int id = 0;
     const char* key = nullptr;
     const char* context = luaL_checklstring(L, 2, nullptr);
     std::string value;
     const int type = lua_type(L, 1);
-    if (type == 3) {
+    if (type == LUA_TNUMBER) {
         id = static_cast<int>(lua_tointeger(L, 1));
-    } else if (type == 4) {
+    } else if (type == LUA_TSTRING) {
         key = lua_tostring(L, 1);
     } else {
         luaL_error(L, "Invalid argument type.  Expected number or string.");
@@ -717,22 +704,22 @@ int32_t IGameEffects::lGetRequirementDefinition(lua_State* L) {
     if (definition) {
         lua_createtable(L, 0, 5);
         const int top = lua_gettop(L);
-        PushLiteralKey(L, "Id", 2, 0xbd6852ec);
+        lua_pushliteral(L, "Id");
         lua_pushstring(L, definition->GetId().c_str());
         lua_rawset(L, top);
-        PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
+        lua_pushliteral(L, "Type");
         lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
         lua_rawset(L, top);
-        PushLiteralKey(L, "IsInverse", 9, 0x9476e1cd);
+        lua_pushliteral(L, "IsInverse");
         lua_pushboolean(L, definition->IsInverse());
         lua_rawset(L, top);
-        PushLiteralKey(L, "Triggered", 9, 0xf380df5b);
+        lua_pushliteral(L, "Triggered");
         lua_pushinteger(L, definition->IsTriggered());
         lua_rawset(L, top);
-        PushLiteralKey(L, "Likeliness", 10, 0xee4ab304);
+        lua_pushliteral(L, "Likeliness");
         lua_pushinteger(L, definition->GetLikeliness());
         lua_rawset(L, top);
-        PushLiteralKey(L, "Arguments", 9, 0x55753017);
+        lua_pushliteral(L, "Arguments");
         const auto& args = definition->GetArguments();
         lua_createtable(L, 0, static_cast<int>(args.size()));
         const int argsTop = lua_gettop(L);
@@ -900,14 +887,15 @@ int32_t IGameEffects::lGetRequirementInnerRequirementSets(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb9890
 int32_t IGameEffects::lGetRequirementText(lua_State* L) {
-    if ((lua_gettop(L) | 1) != 3)
+    const int top = lua_gettop(L);
+    if (top != 2 && top != 3)
         luaL_error(L, "Invalid number of arguments.  Expected - requirement_instance or requirment_id, key");
     int id = -1;
     const char* definitionId = nullptr;
     const int type = lua_type(L, 1);
-    if (type == 3) {
+    if (type == LUA_TNUMBER) {
         id = static_cast<int>(lua_tointeger(L, 1));
-    } else if (type == 4) {
+    } else if (type == LUA_TSTRING) {
         definitionId = lua_tostring(L, 1);
     } else {
         luaL_error(L, "Invalid argument type.  Expected number or string.");
@@ -937,16 +925,17 @@ int32_t IGameEffects::lGetRequirementText(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb99f0
 int32_t IGameEffects::lGetRequirementTextKey(lua_State* L) {
-    if ((lua_gettop(L) | 1) != 3)
+    const int top = lua_gettop(L);
+    if (top != 2 && top != 3)
         luaL_error(L, "Invalid number of arguments.  Expected - requirement_instance or requirement_id, context");
     int id = -1;
     const char* key = nullptr;
     const char* context = luaL_checklstring(L, 2, nullptr);
     std::string value;
     const int type = lua_type(L, 1);
-    if (type == 3) {
+    if (type == LUA_TNUMBER) {
         id = static_cast<int>(lua_tointeger(L, 1));
-    } else if (type == 4) {
+    } else if (type == LUA_TSTRING) {
         key = lua_tostring(L, 1);
     } else {
         luaL_error(L, "Invalid argument type.  Expected number or string.");
@@ -1027,19 +1016,20 @@ int32_t IGameEffects::lGetRequirementSetDefinition(lua_State* L) {
     if (definition) {
         lua_createtable(L, 0, 3);
         const int top = lua_gettop(L);
-        PushLiteralKey(L, "Id", 2, 0xbd6852ec);
+        lua_pushliteral(L, "Id");
         lua_pushstring(L, definition->GetId().c_str());
         lua_rawset(L, top);
-        PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
+        lua_pushliteral(L, "Type");
         lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
         lua_rawset(L, top);
         const auto& members = definition->GetRequirements();
-        PushLiteralKey(L, "Requirements", 12, 0xd862f97f);
+        lua_pushliteral(L, "Requirements");
         lua_createtable(L, static_cast<int>(members.size()), 0);
+        const int requirementsTop = lua_gettop(L);
         int index = 1;
         for (const auto& member : members) {
             lua_pushstring(L, member.c_str());
-            lua_rawseti(L, lua_gettop(L), index++);
+            lua_rawseti(L, requirementsTop, index++);
         }
         lua_rawset(L, top);
         return 1;
