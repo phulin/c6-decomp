@@ -493,12 +493,12 @@ bool Instance::Initialize() {
     if (auto* logging = Globals::GetLogging())
         logging->SetLogFileName(0x2a318542, L"GameCore.log", 5, nullptr);
     Globals::ms_pkCurrentContext = this;
+    const auto configurationDatabaseUri = Globals::GetEngineUtility()->GetConfigurationDatabaseUri();
     m_pConfigurationDatabase.reset(Database::CreateConnection(
-        Globals::GetEngineUtility()->GetConfigurationDatabaseUri(), 0x41,
-        new GameCore::DatabaseLogger("Configuration")));
+        configurationDatabaseUri, 0x41, new GameCore::DatabaseLogger("Configuration")));
+    const auto gameplayDatabaseUri = Globals::GetEngineUtility()->GetGameplayDatabaseUri();
     m_pGameplayDatabase.reset(Database::CreateConnection(
-        Globals::GetEngineUtility()->GetGameplayDatabaseUri(), 0x41,
-        new GameCore::DatabaseLogger("Gameplay")));
+        gameplayDatabaseUri, 0x41, new GameCore::DatabaseLogger("Gameplay")));
     Globals::ms_pkConfiguration = &EditConfiguration();
     m_pkScriptingManager = CreateScriptingManager();
     m_pkScriptingManager->Initialize();
