@@ -40,7 +40,7 @@ bool DiplomacyAgendaOptimusPrinceps::Apply(const GameEffects::PlayerReference & 
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                 ++numActivePlayers;
-                ranking += pkPlayer->GetStats().GetNumOwnedTiles() > otherPlayerStrength;
+                if (pkPlayer->GetStats().GetNumOwnedTiles() > otherPlayerStrength) ++ranking;
             }
         }
 

@@ -51,25 +51,28 @@ bool AssignGameProperty::Apply(GameEffects::GameReference object) {
 // Linux XP2 RVA 0x235da80
 bool AssignGameProperty::Remove(GameEffects::GameReference object) {
     auto& properties = object->EditDynamicProperties();
-    if (m_RemoveValue.empty()) {
-        properties.RemoveVariant(m_Key);
-        return true;
+    if (m_RemoveValue.size() > 0) {
+        switch (GameEffects::LexicalConversion::GetLexicalType(m_Value)) {
+        case GameEffects::LexicalConversion::LexicalType::Integer: {
+            int value = 0;
+            GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+            properties.SetVariant(m_Key, value);
+            return true;
+        }
+        case GameEffects::LexicalConversion::LexicalType::Real: {
+            float value = 0;
+            GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+            properties.SetVariant(m_Key, value);
+            return true;
+        }
+        case GameEffects::LexicalConversion::LexicalType::Text:
+            properties.SetVariant(m_Key, m_RemoveValue.c_str());
+            return true;
+        default:
+            return false;
+        }
     }
-
-    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
-    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
-        int value = 0;
-        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
-        properties.SetVariant(m_Key, value);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
-        float value = 0;
-        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
-        properties.SetVariant(m_Key, value);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
-        properties.SetVariant(m_Key, m_RemoveValue.c_str());
-    } else {
-        return false;
-    }
+    properties.RemoveVariant(m_Key);
     return true;
 }
 

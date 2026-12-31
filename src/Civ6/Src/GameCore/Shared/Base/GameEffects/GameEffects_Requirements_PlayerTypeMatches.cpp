@@ -27,19 +27,20 @@ bool PlayerTypeMatches::OnInitialize(const GameEffects::RequirementParameters & 
     const auto leader = static_cast<uint32_t>(arguments.GetDefinitionHash(
         "LeaderType", GameCore::Definitions::GetLeaderDefinitions(), 0));
 
-    const auto * playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!playerInterface) return false;
-
     auto state = GameEffects::RequirementState::NeverMet;
-    const auto * player = playerInterface->GetPlayer();
-    if (player) {
-        if (!civilization || civilization == static_cast<uint32_t>(player->GetConfiguration().GetCivilizationTypeID())) {
-            if (!leader || leader == static_cast<uint32_t>(player->GetConfiguration().GetLeaderTypeID()))
-                state = GameEffects::RequirementState::AlwaysMet;
+    const auto * playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+    if (playerInterface) {
+        const auto * player = playerInterface->GetPlayer();
+        if (player) {
+            if (!civilization || civilization == static_cast<uint32_t>(player->GetConfiguration().GetCivilizationTypeID())) {
+                if (!leader || leader == static_cast<uint32_t>(player->GetConfiguration().GetLeaderTypeID()))
+                    state = GameEffects::RequirementState::AlwaysMet;
+            }
         }
+        SetState(state);
+        return true;
     }
-    SetState(state);
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Requirements

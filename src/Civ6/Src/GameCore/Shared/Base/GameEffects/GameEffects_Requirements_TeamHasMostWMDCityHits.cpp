@@ -132,59 +132,66 @@ unsigned int TeamHasMostWMDCityHits::CountTeamWMDHits(
 // Linux XP2 RVA 0x2395820
 RequirementState TeamHasMostWMDCityHits::Test() {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return RequirementState::NotMet;
-    const auto& subject = GetSubject();
-    const auto* team = subject->QueryInterface<ITeamInterface>();
-    if (!team) team = subject->QueryInterface<ITeamInterface>();
-    if (!team || !context->GetGame()) return RequirementState::NotMet;
-
-    int count = 0;
-    TeamListPtrVec tied;
-    if (!CheckWMDHitCount(count, tied)) return RequirementState::NotMet;
-    if (tied.size() == 0) return RequirementState::Met;
-    const auto* members = team->GetTeamPlayers();
-    const int score = static_cast<int>(CountTeamScore(members));
-    for (auto it = tied.begin(); it != tied.end();) {
-        const int other = static_cast<int>(CountTeamScore(*it));
-        if (other > score) return RequirementState::NotMet;
-        if (other < score) it = tied.erase(it);
-        else ++it;
+    if (context) {
+        const auto& subject = GetSubject();
+        const auto* team = subject->QueryInterface<ITeamInterface>();
+        if (!team) team = subject->QueryInterface<ITeamInterface>();
+        if (team) {
+            if (context->GetGame()) {
+                int count = 0;
+                TeamListPtrVec tied;
+                if (!CheckWMDHitCount(count, tied)) return RequirementState::NotMet;
+                if (tied.size() == 0) return RequirementState::Met;
+                const auto* members = team->GetTeamPlayers();
+                const int score = static_cast<int>(CountTeamScore(members));
+                for (auto it = tied.begin(); it != tied.end();) {
+                    const int other = static_cast<int>(CountTeamScore(*it));
+                    if (other > score) return RequirementState::NotMet;
+                    if (other < score) it = tied.erase(it);
+                    else ++it;
+                }
+                if (tied.size() == 0) return RequirementState::Met;
+                const auto lowest = FindLowestPlayerID(members);
+                for (auto it = tied.begin(); it != tied.end(); ++it)
+                    if (FindLowestPlayerID(*it) < lowest) return RequirementState::NotMet;
+                return RequirementState::Met;
+            }
+        }
     }
-    if (tied.size() == 0) return RequirementState::Met;
-    const auto lowest = FindLowestPlayerID(members);
-    for (auto it = tied.begin(); it != tied.end(); ++it)
-        if (FindLowestPlayerID(*it) < lowest) return RequirementState::NotMet;
-    return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2395270
 void TeamHasMostWMDCityHits::PushTextArguments(LocalizedString& str) const {
     const auto& subject = GetSubject();
     const auto* context = subject->QueryInterface<IGameInterface>();
-    if (!context) return;
-    const auto* team = subject->QueryInterface<ITeamInterface>();
-    if (!team) team = subject->QueryInterface<ITeamInterface>();
-    if (!team) return;
-    const auto* game = context->GetGame();
-    if (!game) return;
-    int hits = 0;
-    TeamListPtrVec tied;
-    const bool leading = CheckWMDHitCount(hits, tied);
-    str.PushArgument(hits);
-    str.NameArgument(str.GetArgumentCount(), "NukedCityCenters");
-    auto state = SubRequirementState::InProgress;
-    if (leading) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
-    str.PushArgument(SubRequirementStateIcon(state));
-    str.NameArgument(str.GetArgumentCount(), "NukeCountStatusIcon");
-    bool nukeWar = false;
-    for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
-        if (player->GetStats().GetWMDCityHits() > 0) {
-            nukeWar = true;
-            break;
+    if (context) {
+        const auto* team = subject->QueryInterface<ITeamInterface>();
+        if (!team) team = subject->QueryInterface<ITeamInterface>();
+        if (team) {
+            const auto* game = context->GetGame();
+            if (game) {
+                int hits = 0;
+                TeamListPtrVec tied;
+                const bool leading = CheckWMDHitCount(hits, tied);
+                str.PushArgument(hits);
+                str.NameArgument(str.GetArgumentCount(), "NukedCityCenters");
+                auto state = SubRequirementState::InProgress;
+                if (leading) state = tied.size() > 0 ? SubRequirementState::Tied : SubRequirementState::Completed;
+                str.PushArgument(SubRequirementStateIcon(state));
+                str.NameArgument(str.GetArgumentCount(), "NukeCountStatusIcon");
+                bool nukeWar = false;
+                for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
+                    if (player->GetStats().GetWMDCityHits() > 0) {
+                        nukeWar = true;
+                        break;
+                    }
+                }
+                str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Completed : SubRequirementState::InProgress));
+                str.NameArgument(str.GetArgumentCount(), "NukeWarStatusIcon");
+            }
         }
     }
-    str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Completed : SubRequirementState::InProgress));
-    str.NameArgument(str.GetArgumentCount(), "NukeWarStatusIcon");
 }
 
 } // namespace GameEffects::Requirements

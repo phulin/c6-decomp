@@ -18,12 +18,11 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2362f80
 bool DiplomacyAgendaLastVikingKing::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    bool result = false;
     int diploAdjustment = 0;
     if (object->IsMajor() && object->GetStats().GetNumOwnedCoastalLandTiles() > 0) {
         const int mainPlayerStrength = GetOwner()->GetStats().GetMilitaryStrength(
             GameCore::DomainTypes::DOMAIN_SEA, true);
-        if (mainPlayerStrength == 0) return result;
+        if (mainPlayerStrength == 0) return false;
 
         const int otherPlayerStrength = object->GetStats().GetMilitaryStrength(
             GameCore::DomainTypes::DOMAIN_SEA, true);
@@ -38,8 +37,8 @@ bool DiplomacyAgendaLastVikingKing::Apply(const GameEffects::PlayerReference & o
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                 ++numActivePlayers;
-                ranking += pkPlayer->GetStats().GetMilitaryStrength(
-                    GameCore::DomainTypes::DOMAIN_SEA, true) > otherPlayerStrength;
+                if (pkPlayer->GetStats().GetMilitaryStrength(
+                    GameCore::DomainTypes::DOMAIN_SEA, true) > otherPlayerStrength) ++ranking;
             }
         }
         if (otherPlayerStrength == 0) ranking = numActivePlayers;
@@ -50,9 +49,7 @@ bool DiplomacyAgendaLastVikingKing::Apply(const GameEffects::PlayerReference & o
         }
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    result = true;
-    return result;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x2362dd0

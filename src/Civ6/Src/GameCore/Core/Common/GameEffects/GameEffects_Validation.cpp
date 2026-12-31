@@ -118,16 +118,17 @@ void Validation::PostInit_CheckCachedModifierDefinitions() {
 // Linux XP2 RVA 0x233d790
 int Validation::Check_NoCityReferences(GameCore::City::Instance* target) {
     int count = 0;
-    if (Logging::GetLogPriority() < Logging::LogPriority::Detailed) return count;
-    auto& objects = GameEffects::GetObjectPool()->GetObjects();
-    for (const auto& entry : objects) {
-        auto object = std::get<1>(entry).lock();
-        if (object) {
-            auto* city = object->TryQueryInterface<ICityInterface>();
-            if (city && city->GetCity() == target) {
-                if (count == 0) Logging::LogWarning("There are outstanding references to this city!");
-                LogAllReferences(object);
-                ++count;
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Detailed) {
+        auto& objects = GameEffects::GetObjectPool()->GetObjects();
+        for (const auto& entry : objects) {
+            auto object = std::get<1>(entry).lock();
+            if (object) {
+                auto* city = object->TryQueryInterface<ICityInterface>();
+                if (city && city->GetCity() == target) {
+                    ++count;
+                    if (count == 1) Logging::LogWarning("There are outstanding references to this city!");
+                    LogAllReferences(object);
+                }
             }
         }
     }
@@ -161,16 +162,17 @@ void Validation::LogAllReferences(const GameEffects::ModifierObjectReference& ob
 // Linux XP2 RVA 0x233db60
 int Validation::Check_NoDistrictReferences(GameCore::District::Instance* target) {
     int count = 0;
-    if (Logging::GetLogPriority() < Logging::LogPriority::Detailed) return count;
-    auto& objects = GameEffects::GetObjectPool()->GetObjects();
-    for (const auto& entry : objects) {
-        auto object = std::get<1>(entry).lock();
-        if (object) {
-            auto* district = object->TryQueryInterface<IDistrictInterface>();
-            if (district && district->GetDistrict() == target) {
-                if (count == 0) Logging::LogWarning("There are outstanding references to this district!");
-                LogAllReferences(object);
-                ++count;
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Detailed) {
+        auto& objects = GameEffects::GetObjectPool()->GetObjects();
+        for (const auto& entry : objects) {
+            auto object = std::get<1>(entry).lock();
+            if (object) {
+                auto* district = object->TryQueryInterface<IDistrictInterface>();
+                if (district && district->GetDistrict() == target) {
+                    ++count;
+                    if (count == 1) Logging::LogWarning("There are outstanding references to this district!");
+                    LogAllReferences(object);
+                }
             }
         }
     }
@@ -180,16 +182,17 @@ int Validation::Check_NoDistrictReferences(GameCore::District::Instance* target)
 // Linux XP2 RVA 0x233dca0
 int Validation::Check_NoPlayerReferences(GameCore::Player::Instance* target) {
     int count = 0;
-    if (Logging::GetLogPriority() < Logging::LogPriority::Detailed) return count;
-    auto& objects = GameEffects::GetObjectPool()->GetObjects();
-    for (const auto& entry : objects) {
-        auto object = std::get<1>(entry).lock();
-        if (object) {
-            auto* player = object->TryQueryInterface<IPlayerInterface>();
-            if (player && player->GetPlayer() == target) {
-                if (count == 0) Logging::LogWarning("There are outstanding references to this player!");
-                LogAllReferences(object);
-                ++count;
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Detailed) {
+        auto& objects = GameEffects::GetObjectPool()->GetObjects();
+        for (const auto& entry : objects) {
+            auto object = std::get<1>(entry).lock();
+            if (object) {
+                auto* player = object->TryQueryInterface<IPlayerInterface>();
+                if (player && player->GetPlayer() == target) {
+                    ++count;
+                    if (count == 1) Logging::LogWarning("There are outstanding references to this player!");
+                    LogAllReferences(object);
+                }
             }
         }
     }
@@ -199,16 +202,17 @@ int Validation::Check_NoPlayerReferences(GameCore::Player::Instance* target) {
 // Linux XP2 RVA 0x233dde0
 int Validation::Check_NoUnitReferences(GameCore::Unit::Instance* target) {
     int count = 0;
-    if (Logging::GetLogPriority() < Logging::LogPriority::Detailed) return count;
-    auto& objects = GameEffects::GetObjectPool()->GetObjects();
-    for (const auto& entry : objects) {
-        auto object = std::get<1>(entry).lock();
-        if (object) {
-            auto* unit = object->TryQueryInterface<IUnitInterface>();
-            if (unit && unit->GetUnit() == target) {
-                if (count == 0) Logging::LogWarning("There are outstanding references to this unit!");
-                LogAllReferences(object);
-                ++count;
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Detailed) {
+        auto& objects = GameEffects::GetObjectPool()->GetObjects();
+        for (const auto& entry : objects) {
+            auto object = std::get<1>(entry).lock();
+            if (object) {
+                auto* unit = object->TryQueryInterface<IUnitInterface>();
+                if (unit && unit->GetUnit() == target) {
+                    ++count;
+                    if (count == 1) Logging::LogWarning("There are outstanding references to this unit!");
+                    LogAllReferences(object);
+                }
             }
         }
     }

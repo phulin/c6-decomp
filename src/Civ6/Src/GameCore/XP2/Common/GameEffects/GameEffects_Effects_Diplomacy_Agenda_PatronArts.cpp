@@ -28,10 +28,10 @@ bool DiplomacyAgendaPatronArts::Apply(const GameEffects::PlayerReference & objec
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                 ++numActivePlayers;
-                ranking += pkPlayer->GetStats().GetNumGreatWorks() > otherPlayerGreatWorks;
+                if (pkPlayer->GetStats().GetNumGreatWorks() > otherPlayerGreatWorks) ++ranking;
             }
         }
-        if (numActivePlayers > 1) {
+        if (numActivePlayers >= 2) {
             if (otherPlayerGreatWorks > 0 &&
                 ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
                 diploAdjustment = m_TopRankingDiploMod;

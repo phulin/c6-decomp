@@ -27,10 +27,10 @@ bool DiplomacyAgendaRavenBanner::Apply(const GameEffects::PlayerReference & obje
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                 ++numActivePlayers;
-                ranking += pkPlayer->GetStats().GetGoldSpentLevying() > otherPlayerLevyGold;
+                if (pkPlayer->GetStats().GetGoldSpentLevying() > otherPlayerLevyGold) ++ranking;
             }
         }
-        if (numActivePlayers > 1) {
+        if (numActivePlayers >= 2) {
             if (otherPlayerLevyGold > 0
                 && ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
                 diploAdjustment = m_TopRankingDiploMod;

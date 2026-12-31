@@ -66,14 +66,14 @@ RequirementState PlotAdjacentToOwnerAtWar::Test() {
 
         auto* ownerPlotIFace = context->QueryInterface<IPlotInterface>();
         auto* subjectPlotIFace = subject->QueryInterface<IPlotInterface>();
-        if (ownerPlotIFace && subjectPlotIFace) {
+        if (!ownerPlotIFace || !subjectPlotIFace) return RequirementState::NeverMet;
+        {
             const auto* map = GameCore::Context::Globals::GetMap();
             int distance = map->GetPlotDistance(ownerPlotIFace->GetPlotLocation(),
                                                 subjectPlotIFace->GetPlotLocation());
             if (distance >= m_MinDistance && distance <= m_MaxDistance) {
-                if (ownerPlayerIFace->GetPlayer()->IsAtWarWith(subjectPlayerIFace->GetPlayerId()))
-                    return RequirementState::Met;
-                return RequirementState::NotMet;
+                return ownerPlayerIFace->GetPlayer()->IsAtWarWith(subjectPlayerIFace->GetPlayerId())
+                    ? RequirementState::Met : RequirementState::NotMet;
             }
             if (ownerPlotIFace->IsFixedLocation() && subjectPlotIFace->IsFixedLocation())
                 return RequirementState::NeverMet;

@@ -59,34 +59,24 @@ bool AdjustBuildingProduction::Apply(GameEffects::CityReference city) {
     auto & buildQueue = city->EditBuildQueue();
     auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
 
-    auto district = m_Districts.begin();
-    const auto districtEnd = m_Districts.end();
-    while (district != districtEnd) {
-        if (*district != GameCore::DistrictTypes(-1)) {
+    for (const auto & district : m_Districts) {
+        if (district != GameCore::DistrictTypes(-1)) {
             const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
-            auto building = buildings.begin();
-            const auto buildingEnd = buildings.end();
-            while (building != buildingEnd) {
-                const auto * definition = *building;
+            for (const auto * definition : buildings) {
                 if (definition->GetPrereqDistrict() &&
                     definition->GetPrereqDistrictReference()->GetCollectionIndex() ==
-                        static_cast<uint32>(*district)) {
+                        static_cast<uint32>(district)) {
                     buildQueue.ChangeProductionModifier(
                         GameCore::BuildingTypes(definition->GetCollectionIndex()), m_ProductionModifier);
                 }
-                ++building;
             }
         }
-        ++district;
     }
 
-    auto building = m_Buildings.begin();
-    const auto buildingEnd = m_Buildings.end();
-    while (building != buildingEnd) {
-        const auto actualBuilding = player.GetCities().GetBuildBuilding(*building);
+    for (const auto & building : m_Buildings) {
+        const auto actualBuilding = player.GetCities().GetBuildBuilding(building);
         if (actualBuilding != GameCore::BuildingTypes(-1))
             buildQueue.ChangeProductionModifier(actualBuilding, m_ProductionModifier);
-        ++building;
     }
     return true;
 }
@@ -96,36 +86,26 @@ bool AdjustBuildingProduction::Remove(GameEffects::CityReference city) {
     auto & buildQueue = city->EditBuildQueue();
     auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
 
-    auto district = m_Districts.begin();
-    const auto districtEnd = m_Districts.end();
-    while (district != districtEnd) {
-        if (*district != GameCore::DistrictTypes(-1)) {
+    for (const auto & district : m_Districts) {
+        if (district != GameCore::DistrictTypes(-1)) {
             const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
-            auto building = buildings.begin();
-            const auto buildingEnd = buildings.end();
-            while (building != buildingEnd) {
-                const auto * definition = *building;
+            for (const auto * definition : buildings) {
                 if (definition->GetPrereqDistrict() &&
                     definition->GetPrereqDistrictReference()->GetCollectionIndex() ==
-                        static_cast<uint32>(*district)) {
+                        static_cast<uint32>(district)) {
                     buildQueue.ChangeProductionModifier(
                         GameCore::BuildingTypes(definition->GetCollectionIndex()),
-                        static_cast<int>(0u - static_cast<unsigned int>(m_ProductionModifier)));
+                        -m_ProductionModifier);
                 }
-                ++building;
             }
         }
-        ++district;
     }
 
-    auto building = m_Buildings.begin();
-    const auto buildingEnd = m_Buildings.end();
-    while (building != buildingEnd) {
-        const auto actualBuilding = player.GetCities().GetBuildBuilding(*building);
+    for (const auto & building : m_Buildings) {
+        const auto actualBuilding = player.GetCities().GetBuildBuilding(building);
         if (actualBuilding != GameCore::BuildingTypes(-1))
             buildQueue.ChangeProductionModifier(
-                actualBuilding, static_cast<int>(0u - static_cast<unsigned int>(m_ProductionModifier)));
-        ++building;
+                actualBuilding, -m_ProductionModifier);
     }
     return true;
 }

@@ -67,78 +67,70 @@ bool AdjustUnitIgnoreTerrainCost::Initialize(const GameEffects::EffectParameters
 
 // Linux XP2 RVA 0x2358f10
 bool AdjustUnitIgnoreTerrainCost::Apply(GameEffects::UnitReference object) {
-    if (m_Type >= 0) {
-        if (m_IsTerrain) {
-            object->SetIgnoreTerrain(GameCore::TerrainTypes(m_Type), m_Ignore);
-            return true;
-        }
-        if (m_IsFeature) {
-            object->SetIgnoreFeature(GameCore::FeatureTypes(m_Type), m_Ignore);
-            return true;
-        }
-        return false;
-    }
-
-    if (m_Type == -1) {
-        const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
-        for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
-            object->SetIgnoreTerrain(GameCore::TerrainTypes((*terrain)->GetCollectionIndex()), m_Ignore);
-        }
-        const auto& features = GameCore::Definitions::GetFeatureDefinitions();
-        for (auto feature = features.begin(); feature != features.end(); ++feature) {
-            object->SetIgnoreFeature(GameCore::FeatureTypes((*feature)->GetCollectionIndex()), m_Ignore);
-        }
-    } else if (m_Type == -2) {
-        const auto& features = GameCore::Definitions::GetFeatureDefinitions();
-        for (auto feature = features.begin(); feature != features.end(); ++feature) {
-            if ((*feature)->IsForest()) {
-                object->SetIgnoreFeature(GameCore::FeatureTypes((*feature)->GetCollectionIndex()), m_Ignore);
-            }
-        }
-    } else if (m_Type == -3) {
-        const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
-        for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
-            if ((*terrain)->IsHills()) {
+    if (m_Type < 0) {
+        if (m_Type == -1) {
+            const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
+            for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
                 object->SetIgnoreTerrain(GameCore::TerrainTypes((*terrain)->GetCollectionIndex()), m_Ignore);
             }
+            const auto& features = GameCore::Definitions::GetFeatureDefinitions();
+            for (auto feature = features.begin(); feature != features.end(); ++feature) {
+                object->SetIgnoreFeature(GameCore::FeatureTypes((*feature)->GetCollectionIndex()), m_Ignore);
+            }
+        } else if (m_Type == -3) {
+            const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
+            for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
+                if ((*terrain)->IsHills()) {
+                    object->SetIgnoreTerrain(GameCore::TerrainTypes((*terrain)->GetCollectionIndex()), m_Ignore);
+                }
+            }
+        } else if (m_Type == -2) {
+            const auto& features = GameCore::Definitions::GetFeatureDefinitions();
+            for (auto feature = features.begin(); feature != features.end(); ++feature) {
+                if ((*feature)->IsForest()) {
+                    object->SetIgnoreFeature(GameCore::FeatureTypes((*feature)->GetCollectionIndex()), m_Ignore);
+                }
+            }
         }
+    } else if (m_IsTerrain) {
+        object->SetIgnoreTerrain(GameCore::TerrainTypes(m_Type), m_Ignore);
+    } else if (m_IsFeature) {
+        object->SetIgnoreFeature(GameCore::FeatureTypes(m_Type), m_Ignore);
+    } else {
+        return false;
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23590d0
 bool AdjustUnitIgnoreTerrainCost::Remove(GameEffects::UnitReference object) {
-    if (m_Type >= 0) {
-        if (m_IsTerrain) {
-            object->SetIgnoreTerrain(GameCore::TerrainTypes(m_Type), !m_Ignore);
-            return true;
-        }
-        if (m_IsFeature) {
-            object->SetIgnoreFeature(GameCore::FeatureTypes(m_Type), !m_Ignore);
-            return true;
-        }
-        return false;
-    }
-
-    if (m_Type == -1) {
-        const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
-        for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
-            object->SetIgnoreTerrain(GameCore::TerrainTypes((*terrain)->GetCollectionIndex()), !m_Ignore);
-        }
-    } else if (m_Type == -2) {
-        const auto& features = GameCore::Definitions::GetFeatureDefinitions();
-        for (auto feature = features.begin(); feature != features.end(); ++feature) {
-            if ((*feature)->IsForest()) {
-                object->SetIgnoreFeature(GameCore::FeatureTypes((*feature)->GetCollectionIndex()), !m_Ignore);
-            }
-        }
-    } else if (m_Type == -3) {
-        const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
-        for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
-            if ((*terrain)->IsHills()) {
+    if (m_Type < 0) {
+        if (m_Type == -1) {
+            const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
+            for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
                 object->SetIgnoreTerrain(GameCore::TerrainTypes((*terrain)->GetCollectionIndex()), !m_Ignore);
             }
+        } else if (m_Type == -3) {
+            const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
+            for (auto terrain = terrains.begin(); terrain != terrains.end(); ++terrain) {
+                if ((*terrain)->IsHills()) {
+                    object->SetIgnoreTerrain(GameCore::TerrainTypes((*terrain)->GetCollectionIndex()), !m_Ignore);
+                }
+            }
+        } else if (m_Type == -2) {
+            const auto& features = GameCore::Definitions::GetFeatureDefinitions();
+            for (auto feature = features.begin(); feature != features.end(); ++feature) {
+                if ((*feature)->IsForest()) {
+                    object->SetIgnoreFeature(GameCore::FeatureTypes((*feature)->GetCollectionIndex()), !m_Ignore);
+                }
+            }
         }
+    } else if (m_IsTerrain) {
+        object->SetIgnoreTerrain(GameCore::TerrainTypes(m_Type), !m_Ignore);
+    } else if (m_IsFeature) {
+        object->SetIgnoreFeature(GameCore::FeatureTypes(m_Type), !m_Ignore);
+    } else {
+        return false;
     }
     return true;
 }

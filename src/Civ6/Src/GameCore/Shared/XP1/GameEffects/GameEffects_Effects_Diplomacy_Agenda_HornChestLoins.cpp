@@ -25,26 +25,30 @@ void DiplomacyAgendaHornChestLoins::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23ac0e0
 bool DiplomacyAgendaHornChestLoins::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    if (2 * GetOwner()->GetStats().GetNumCorps() == -3 * GetOwner()->GetStats().GetNumArmy()) return false;
-
     int diploAdjustment = 0;
+    const int corpsStrength = 2 * GetOwner()->GetStats().GetNumCorps();
+    const int armyStrength = 3 * GetOwner()->GetStats().GetNumArmy();
+    if (corpsStrength + armyStrength == 0) return false;
     if (object->IsMajor()) {
         if (m_eCantBuildCivic != GameCore::CivicTypes(-1) &&
             !object->GetCulture().HasCivic(m_eCantBuildCivic)) {
             diploAdjustment = m_CantBuildDiploMod;
         } else {
-            const int mainPlayerStrength =
-                2 * object->GetStats().GetNumCorps() + 3 * object->GetStats().GetNumArmy();
-            if (mainPlayerStrength != 0) {
+            int mainPlayerStrength = 2 * object->GetStats().GetNumCorps();
+            mainPlayerStrength += 3 * object->GetStats().GetNumArmy();
+            if (mainPlayerStrength == 0) {
+                diploAdjustment = m_BottomRankingDiploMod;
+            } else {
                 int ranking = 1;
                 int numActivePlayers = 1;
                 for (const GameCore::Player::Instance * pkPlayer :
                      GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                     if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                         ++numActivePlayers;
-                        const int thisPlayerStrength =
-                            2 * pkPlayer->GetStats().GetNumCorps() + 3 * pkPlayer->GetStats().GetNumArmy();
-                        ranking += thisPlayerStrength > mainPlayerStrength;
+                        const int thisPlayerCorps = 2 * pkPlayer->GetStats().GetNumCorps();
+                        const int thisPlayerArmy = 3 * pkPlayer->GetStats().GetNumArmy();
+                        const int thisPlayerStrength = thisPlayerCorps + thisPlayerArmy;
+                        if (thisPlayerStrength > mainPlayerStrength) ++ranking;
                     }
                 }
                 if (ranking <= std::max(1, int((1.0f - m_TopPercentage) * numActivePlayers))) {
@@ -52,8 +56,6 @@ bool DiplomacyAgendaHornChestLoins::Apply(const GameEffects::PlayerReference & o
                 } else if (ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
                     diploAdjustment = m_BottomRankingDiploMod;
                 }
-            } else {
-                diploAdjustment = m_BottomRankingDiploMod;
             }
         }
     }

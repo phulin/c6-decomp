@@ -99,29 +99,34 @@ bool PlayerHasMostPromotionClass::OnInitialize(
 // Linux XP2 RVA 0x2383ee0
 RequirementState PlayerHasMostPromotionClass::Test() {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return RequirementState::NotMet;
-    const auto& object = GetSubject();
-    const auto* subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject || !context->GetGame()) return RequirementState::NotMet;
-    const auto* player = subject->GetPlayer();
-    const auto id = player->GetID();
-    int count;
-    PlayerInstancePtrVec tied;
-    if (!CheckUnitCount(count, tied)) return RequirementState::NotMet;
-    if (tied.size() == 0) return RequirementState::Met;
-    const int score = player->GetScore();
-    for (auto it = tied.begin(); it != tied.end();) {
-        const int other = (*it)->GetScore();
-        if (other > score) return RequirementState::NotMet;
-        if (other < score) it = tied.erase(it);
-        else ++it;
+    if (context) {
+        const auto& object = GetSubject();
+        const auto* subject = object->QueryInterface<IPlayerInterface>();
+        if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+        if (subject) {
+            if (context->GetGame()) {
+                const auto* player = subject->GetPlayer();
+                const auto id = player->GetID();
+                int count;
+                PlayerInstancePtrVec tied;
+                if (!CheckUnitCount(count, tied)) return RequirementState::NotMet;
+                if (tied.size() == 0) return RequirementState::Met;
+                const int score = player->GetScore();
+                for (auto it = tied.begin(); it != tied.end();) {
+                    const int other = (*it)->GetScore();
+                    if (other > score) return RequirementState::NotMet;
+                    if (other < score) it = tied.erase(it);
+                    else ++it;
+                }
+                if (tied.size() == 0) return RequirementState::Met;
+                for (auto it = tied.begin(); it != tied.end(); ++it) {
+                    if ((*it)->GetID() < id) return RequirementState::NotMet;
+                }
+                return RequirementState::Met;
+            }
+        }
     }
-    if (tied.size() == 0) return RequirementState::Met;
-    for (auto it = tied.begin(); it != tied.end(); ++it) {
-        if ((*it)->GetID() < id) return RequirementState::NotMet;
-    }
-    return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23840a0
@@ -135,30 +140,33 @@ void PlayerHasMostPromotionClass::OnUnitCreatedOrDestroyed(GameCore::Unit::Insta
 void PlayerHasMostPromotionClass::PushTextArguments(LocalizedString& str) const {
     const auto& subject = GetSubject();
     const auto* context = subject->QueryInterface<IGameInterface>();
-    if (!context) return;
-    const auto* view = subject->QueryInterface<IPlayerInterface>();
-    if (!view) view = subject->QueryInterface<IPlayerInterface>();
-    if (!view) return;
-    const auto* game = context->GetGame();
-    if (!game) return;
-    int count;
-    PlayerInstancePtrVec tied;
-    const bool hasMost = CheckUnitCount(count, tied);
-    auto state = SubRequirementState::InProgress;
-    if (hasMost) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
-    str.PushArgument(SubRequirementStateIcon(state));
-    str.NameArgument(str.GetArgumentCount(), "PromotionStatusIcon");
-    str.PushArgument(count);
-    str.NameArgument(str.GetArgumentCount(), "NumPromotionClass");
-    bool nukeWar = false;
-    for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
-        if (player->GetStats().GetWMDCityHits() > 0) {
-            nukeWar = true;
-            break;
+    if (context) {
+        const auto* view = subject->QueryInterface<IPlayerInterface>();
+        if (!view) view = subject->QueryInterface<IPlayerInterface>();
+        if (view) {
+            const auto* game = context->GetGame();
+            if (game) {
+                int count;
+                PlayerInstancePtrVec tied;
+                const bool hasMost = CheckUnitCount(count, tied);
+                auto state = SubRequirementState::InProgress;
+                if (hasMost) state = tied.size() > 0 ? SubRequirementState::Tied : SubRequirementState::Completed;
+                str.PushArgument(SubRequirementStateIcon(state));
+                str.NameArgument(str.GetArgumentCount(), "PromotionStatusIcon");
+                str.PushArgument(count);
+                str.NameArgument(str.GetArgumentCount(), "NumPromotionClass");
+                bool nukeWar = false;
+                for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
+                    if (player->GetStats().GetWMDCityHits() > 0) {
+                        nukeWar = true;
+                        break;
+                    }
+                }
+                str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Failed : SubRequirementState::Completed));
+                str.NameArgument(str.GetArgumentCount(), "NoNukeWarStatusIcon");
+            }
         }
     }
-    str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Failed : SubRequirementState::Completed));
-    str.NameArgument(str.GetArgumentCount(), "NoNukeWarStatusIcon");
 }
 
 } // namespace GameEffects::Requirements

@@ -36,6 +36,7 @@ void OpponentIsFreeCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b6a30
 bool OpponentIsFreeCity::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     const GameEffects::ArgumentProcessor args(parameters);
+    auto state = GameEffects::RequirementState::NeverMet;
     const auto * owner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     if (!owner) {
         return false;
@@ -45,25 +46,20 @@ bool OpponentIsFreeCity::OnInitialize(const GameEffects::RequirementParameters &
         return false;
     }
     const auto * player = owner->GetPlayer();
-    auto state = GameEffects::RequirementState::NeverMet;
     const auto * combat = subject->GetCombat();
     if (combat->PlayerIsAttacking(player->GetID())) {
         if (combat->DefendingDistrict &&
             GameCore::Player::Manager::GetInstance().IsFreeCities(combat->DefendingDistrict->GetOwner())) {
             state = GameEffects::RequirementState::AlwaysMet;
         } else if (combat->DefendingUnit) {
-            state = GameCore::Player::Manager::GetInstance().IsFreeCities(combat->DefendingUnit->GetOwner())
-                ? GameEffects::RequirementState::AlwaysMet
-                : GameEffects::RequirementState::NeverMet;
+            if (GameCore::Player::Manager::GetInstance().IsFreeCities(combat->DefendingUnit->GetOwner())) state = GameEffects::RequirementState::AlwaysMet;
         }
     } else {
         if (combat->AttackingDistrict &&
             GameCore::Player::Manager::GetInstance().IsFreeCities(combat->AttackingDistrict->GetOwner())) {
             state = GameEffects::RequirementState::AlwaysMet;
         } else if (combat->AttackingUnit) {
-            state = GameCore::Player::Manager::GetInstance().IsFreeCities(combat->AttackingUnit->GetOwner())
-                ? GameEffects::RequirementState::AlwaysMet
-                : GameEffects::RequirementState::NeverMet;
+            if (GameCore::Player::Manager::GetInstance().IsFreeCities(combat->AttackingUnit->GetOwner())) state = GameEffects::RequirementState::AlwaysMet;
         }
     }
     SetState(state);

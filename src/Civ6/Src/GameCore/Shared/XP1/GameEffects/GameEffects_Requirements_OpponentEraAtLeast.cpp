@@ -66,9 +66,7 @@ bool OpponentEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& 
         if (unit != static_cast<GameCore::UnitTypes>(-1)) {
             const auto era = GameCore::Rules::Era::Get().GetEraOfPrereqs(unit);
             if (era != static_cast<GameCore::EraTypes>(-1)) {
-                state = era < m_MinimumEra
-                    ? GameEffects::RequirementState::NeverMet
-                    : GameEffects::RequirementState::AlwaysMet;
+                if (era >= m_MinimumEra) state = GameEffects::RequirementState::AlwaysMet;
             }
         }
     }

@@ -32,7 +32,7 @@ bool DiplomacyAgendaQueenNile::Apply(const GameEffects::PlayerReference & object
         if (otherPlayerStrength > (1.0f + m_EquivalentMilitaryPercentage) * mainPlayerStrength) {
             diploAdjustment = m_BetterMilitaryBonus;
         } else if (otherPlayerStrength < (1.0f - m_EquivalentMilitaryPercentage) * mainPlayerStrength) {
-            diploAdjustment = 0u - m_BetterMilitaryBonus;
+            diploAdjustment = -m_BetterMilitaryBonus;
         }
 
         int numActivePlayers = 1;
@@ -40,8 +40,8 @@ bool DiplomacyAgendaQueenNile::Apply(const GameEffects::PlayerReference & object
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                 ++numActivePlayers;
-                ranking += pkPlayer->GetStats().GetMilitaryStrength(
-                    static_cast<GameCore::DomainTypes>(-1), false) > otherPlayerStrength;
+                if (pkPlayer->GetStats().GetMilitaryStrength(
+                    static_cast<GameCore::DomainTypes>(-1), false) > otherPlayerStrength) ++ranking;
             }
         }
         if (ranking <= m_TopMilitaryPercentage * numActivePlayers) {

@@ -34,18 +34,21 @@ bool DiplomacyAgendaCanadianExpeditionary::Apply(const GameEffects::PlayerRefere
     if (object->IsMajor()) {
         const int mainPlayerEmergencies = GetOwner()->GetStats().GetEmergenciesJoined();
         const int otherPlayerEmergencies = object->GetStats().GetEmergenciesJoined();
-        int ranking = 1;
         int numActivePlayers = 1;
+        int ranking = 1;
         for (const GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
-                ++ranking;
-                numActivePlayers += pkPlayer->GetStats().GetEmergenciesJoined() > otherPlayerEmergencies;
+                ++numActivePlayers;
+                if (pkPlayer->GetStats().GetEmergenciesJoined() > otherPlayerEmergencies) ++ranking;
             }
         }
-        if (ranking > 1) {
-            if (otherPlayerEmergencies > 0) diploAdjustment = m_TopRankingDiploMod;
-            else if (mainPlayerEmergencies > 0 && numActivePlayers >= (1.0f - m_BottomPercentage) * ranking)
+        if (numActivePlayers >= 2) {
+            if (otherPlayerEmergencies > 0 &&
+                std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
+                diploAdjustment = m_TopRankingDiploMod;
+            } else if (mainPlayerEmergencies > 0 && ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
                 diploAdjustment = m_BottomRankingDiploMod;
+            }
         }
     }
     SetModifierValue(diploAdjustment);

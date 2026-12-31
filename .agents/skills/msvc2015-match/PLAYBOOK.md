@@ -748,3 +748,9 @@ difference.
 - An early `if (amount == 0) return false;` and a nested `if (amount != 0) { ... return true; } return false;` choose
   different saved registers on MSVC. The nested form lets it delay the saves.
 - If helpers such as `SubRequirementStateIcon` are inlined in the DLL, include their source file in a single-file trial.
+- Counting in ranking loops: `if (x > y) ++ranking;` compiles to `jle; inc`. `ranking += x > y` compiles to `setg; add`.
+- `a * 2 + b * 3 == 0` in one expression folds to a compare with `-3 * b`. An `add` followed directly by `jne` means separate
+  steps, such as two named locals or `strength += 3 * b`.
+- `x->GetStats()` read again from memory for each call means separate statements. One expression reuses the first load.
+- `lea r, [count - 1]` with a later `inc` means the count was raised before the test: `++count; if (count == 1) ...`.
+- `cond ? 1 : 2` on `size() == 0` may become `neg; sbb`. If the DLL has `sete; inc`, write `size() > 0 ? Tied : Completed`.
