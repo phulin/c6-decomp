@@ -768,7 +768,7 @@ OStream& operator<<(OStream& saveTo, const GameEffects::RequirementSystem& requi
         if (req->IsEphemeral()) continue;
         const auto& definition = req->GetDefinition();
         if (!definition) continue;
-        if (definition->GetId().empty()) continue;
+        if (!(definition->GetId().size() > 0)) continue;
         const auto& subject = req->GetSubject();
         const auto& context = req->GetContext();
         if (!subject) continue;
@@ -782,7 +782,7 @@ OStream& operator<<(OStream& saveTo, const GameEffects::RequirementSystem& requi
         if (req->IsEphemeral()) continue;
         const auto& definition = req->GetDefinition();
         if (!definition) continue;
-        if (definition->GetId().empty()) continue;
+        if (!(definition->GetId().size() > 0)) continue;
         const auto& subject = req->GetSubject();
         const auto& context = req->GetContext();
         if (!subject) continue;

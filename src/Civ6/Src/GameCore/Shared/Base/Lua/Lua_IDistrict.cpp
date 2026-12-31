@@ -144,8 +144,7 @@ int32 IDistrict::lSetPillaged(lua_State * L) {
         const auto value = lua_toboolean(L, 2);
         auto* city = instance->EditCity();
         if (city) {
-            auto& districts = city->EditDistricts();
-            districts.SetPillaged(instance, value, static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::CityTransferTypes>(-1));
+            city->EditDistricts().SetPillaged(instance, value, static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::CityTransferTypes>(-1));
             return 0;
         }
         return 0;

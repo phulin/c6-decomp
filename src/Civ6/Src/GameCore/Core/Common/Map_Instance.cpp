@@ -292,7 +292,9 @@ bool Instance::Write(Serialization::OStream & saveTo) const {
     saveTo << GetFeaturePlots();
     saveTo << m_aPlots.get();
     saveTo << GetUnits();
-    return WriteComponents(saveTo);
+    bool bResult = true;
+    bResult &= WriteComponents(saveTo);
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2a47010

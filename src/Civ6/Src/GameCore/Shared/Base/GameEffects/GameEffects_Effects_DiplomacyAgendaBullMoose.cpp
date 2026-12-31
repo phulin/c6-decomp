@@ -45,7 +45,7 @@ bool DiplomacyAgendaBullMoose::Apply(const GameEffects::PlayerReference & object
         if (plot->GetOwner() == object->GetID()) {
             if (plot->GetAppeal() >= 4) {
                 ++plotsOfGoodAppeal;
-            } else if (plot->GetAppeal() < 2) {
+            } else if (plot->GetAppeal() <= 1) {
                 ++plotsOfBadAppeal;
             }
         }

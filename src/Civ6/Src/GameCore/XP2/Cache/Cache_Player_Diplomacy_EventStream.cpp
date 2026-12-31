@@ -146,10 +146,8 @@ void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
         auto& player = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer);
-        auto& diplomacy = player.EditDiplomacy();
-        diplomacy.Update(value.data, true);
-        auto& diplomaticAI = player.EditDiplomaticAI();
-        diplomaticAI.Update(value.data, true);
+        player.EditDiplomacy().Update(value.data, true);
+        player.EditDiplomaticAI().Update(value.data, true);
         Destroy(uiID);
     }
 }

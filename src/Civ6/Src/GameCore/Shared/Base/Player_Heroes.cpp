@@ -486,7 +486,7 @@ bool Heroes::AIAttemptDiscoverHero() {
     if (xOverallChance > FixedPoint(0)) {
         const int iRoll = pkGame->GetRandNum(
             100, "Rolling for AI overall chance to discover Heroes");
-        if (xOverallChance.AsInt() < iRoll) return false;
+        if (iRoll > xOverallChance.AsInt()) return false;
     }
     return true;
 }

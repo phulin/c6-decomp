@@ -119,7 +119,7 @@ void Manager::OnCityProductionChanged(uint hEvent, const GameCore::Events::Event
 void Manager::OnGreatPersonActivated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     const auto owner = pkEventData->kUnit1.GetOwner();
     auto& instance = GameCore::Player::Manager::GetInstance();
-    if (owner != static_cast<GameCore::PlayerTypes>(-1) && instance.IsValid(owner)) PublishUpdate(hEvent, owner);
+    if (instance.IsValid(owner) && owner != static_cast<GameCore::PlayerTypes>(-1)) PublishUpdate(hEvent, owner);
 }
 
 // Linux XP2 RVA 0x27e8cb0

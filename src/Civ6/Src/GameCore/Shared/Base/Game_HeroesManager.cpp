@@ -1048,7 +1048,7 @@ void HeroesManager::OnEncounterUnit(const PlayerTypes ePlayer, const UnitTypes e
 }
 
 void HeroesManager::OnUnitTriggerGoodyHut(const Unit::Instance* pkUnit, const GoodyHutTypes eGoodyHut) {
-    if (!pkUnit || eGoodyHut == GoodyHutTypes(-1))
+    if (eGoodyHut == GoodyHutTypes(-1) || !pkUnit)
         return;
     Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     if (!player.IsMajor())

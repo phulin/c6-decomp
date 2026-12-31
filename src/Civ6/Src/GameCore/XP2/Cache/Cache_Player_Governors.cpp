@@ -113,8 +113,7 @@ bool Governors::HasTitleBeenConsidered() const {
 const GameCore::Cache::City::Instance * Governors::GetAssignedCity(GameCore::Cache::Governor::Instance * pkGovernor) const {
     if (pkGovernor) {
         auto* city = GameCore::Cache::City::Manager::GetCity(pkGovernor->GetAssignedCityID());
-        if (!city) return nullptr;
-        return city;
+        if (city) return city;
     }
     return nullptr;
 }

@@ -68,7 +68,7 @@ bool DiplomacyAgendaLawgiver::Apply(const GameEffects::PlayerReference & object,
                 if (ComputeLawgiverStatus(pkPlayer) > mainPlayerLawgiver) ++ranking;
             }
         }
-        if (numActivePlayers > 1) {
+        if (numActivePlayers >= 2) {
             if (ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
                 diploAdjustment = m_TopRankingDiploMod;
             } else if (mainPlayerLawgiver < 100 &&

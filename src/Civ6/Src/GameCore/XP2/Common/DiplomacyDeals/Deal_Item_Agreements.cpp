@@ -210,7 +210,12 @@ bool Agreements::IsAssociatedWith(const Instance& other) const {
 
     if (GetAgreementType() == AgreementTypes::MAKE_PEACE &&
         other.GetType() == static_cast<uint>(Types::CITIES)) {
-        if (static_cast<const Cities&>(other).GetCity()->IsOccupied(true)) return true;
+        const auto* city = static_cast<const Cities&>(other).GetCity();
+#ifdef _MSC_VER
+        // The 2024 build allows a deal item whose city no longer exists.
+        if (!city) return false;
+#endif
+        if (city->IsOccupied(true)) return true;
     }
     return false;
 }

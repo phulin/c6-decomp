@@ -59,7 +59,7 @@ namespace GameCore::Cache::Lua {
 
 void IPlayerVisibility::Register(lua_State* L) {
     if (!ms_pkInitializer)
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(), "Cache_Lua_IPlayerVisibility.cpp", 28, 51, 0) IPlayerVisibility());
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(), "Cache_Lua_IPlayerVisibility.cpp", C6_SOURCE_LINE(56, 28), 51, 0) IPlayerVisibility());
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
 }
 

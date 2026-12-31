@@ -225,7 +225,7 @@ inline GameCore::Map::StartPosInfo StartPosInfo::None() {
 }
 namespace GameCore::Map {
 inline bool StartPosInfo::operator==(const GameCore::Map::StartPosInfo & rhs) const {
-    return m_eType == rhs.m_eType && std::memcmp(&m_ePlayer, &rhs.m_ePlayer, sizeof(m_ePlayer)) == 0;
+    return m_eType == rhs.m_eType && m_ePlayer == rhs.m_ePlayer;
 }
 }
 namespace GameCore::Map {

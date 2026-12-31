@@ -21,7 +21,7 @@ void IGameReligion::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
             C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IGameReligion.cpp)", "Shared/Base/Cache/Cache_Lua_IGameReligion.cpp"),
-            30, 51, 0) IGameReligion());
+            C6_SOURCE_LINE(25, 30), 51, 0) IGameReligion());
     }
 }
 

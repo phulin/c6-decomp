@@ -55,7 +55,7 @@ RequirementState PlayerHasMet::Test() {
 void PlayerHasMet::OnPlayersMet(GameEffects::PlayerReference a, GameEffects::PlayerReference b) {
     const auto* owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((owner == a && subject == b) || (owner == b && subject == a))
+    if ((owner == a && subject == b) || (subject == a && owner == b))
         Invalidate();
 }
 

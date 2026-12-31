@@ -694,14 +694,11 @@ bool Context::SetCivilizationDefaults(::Data::TypedVariantMap * pkConfig, GameCo
 
 // Linux XP2 RVA 0x2c7e4a0
 void Context::SetProfileParameter(uint uiParameter, const ::Data::TypedVariant & kValue) {
-    if (uiParameter != 0x8654a066) {
-        if (uiParameter == 0xe30f371e) {
-            GameCore::Stopwatch::SetGlobalEnabled(static_cast<bool>(kValue));
-            return;
-        }
-        return;
+    if (uiParameter == 0xe30f371e) {
+        GameCore::Stopwatch::SetGlobalEnabled(static_cast<bool>(kValue));
+    } else if (uiParameter == 0x8654a066) {
+        GameCore::Stopwatch::SetLoggingDepth(static_cast<int>(kValue));
     }
-    GameCore::Stopwatch::SetLoggingDepth(static_cast<int>(kValue));
 }
 
 // Linux XP2 RVA 0x2c7d300

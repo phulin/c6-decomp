@@ -183,7 +183,7 @@ void GameCore::Random::Lock() {
 
 // Linux XP2 RVA 0x2d48eb0
 void GameCore::Random::Unlock() {
-    if (m_uiLockCount != 0) {
+    if (m_uiLockCount >= 1) {
         --m_uiLockCount;
     }
 }

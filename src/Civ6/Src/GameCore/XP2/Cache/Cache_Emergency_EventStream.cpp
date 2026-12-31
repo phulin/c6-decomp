@@ -70,7 +70,8 @@ void Manager::Uninitialize() {
 // Linux XP2 RVA 0x2728cf0
 uint Manager::AddManager(bool bChildObjects) {
     GameCore::Cache::Emergency::EventStream::ManagerEntry managerEntry;
-    GameCore::Cache::Emergency::Manager::Fill(&GameCore::Emergency::Manager::Get(), managerEntry.m_kVariants, true);
+    const auto& manager = GameCore::Emergency::Manager::Get();
+    GameCore::Cache::Emergency::Manager::Fill(&manager, managerEntry.m_kVariants, true);
     return static_cast<uint>(ms_aManagerEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Emergency::EventStream::ManagerEntry>(managerEntry)));
 }
 
