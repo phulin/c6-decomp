@@ -512,7 +512,7 @@ void Buildings::Reset() {
     m_aBuildingNameOverrides.clear();
 
     for (const auto& kPrereq : kPrereqs) {
-        if (static_cast<unsigned short>(kPrereq->GetNumSupported()) == 0xffff) continue;
+        if (static_cast<short>(kPrereq->GetNumSupported()) == -1) continue;
         const auto* buildingReference = kPrereq->GetPrereqBuildingReference();
         if (!buildingReference) continue;
         m_aiNumUnitsSupported[buildingReference->GetCollectionIndex()] =

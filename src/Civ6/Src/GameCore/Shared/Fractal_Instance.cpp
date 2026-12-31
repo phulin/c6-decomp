@@ -60,7 +60,7 @@ namespace GameCore::Fractal {
 // Linux XP2 RVA 0x2d32b30
 void Instance::Initialize(int iNewXs, int iNewYs, int iGrain, GameCore::Random& random,
                           int iFlags, Instance* pRifts, int iFracXExp, int iFracYExp) {
-    InitializeInternal(iNewXs, iNewYs, iGrain, random, nullptr, 0, iFlags, pRifts,
+    InitializeInternal(iNewXs, iNewYs, iGrain, random, nullptr, -1, iFlags, pRifts,
                        iFracXExp, iFracYExp);
 }
 

@@ -858,7 +858,7 @@ int Instance::GetBaseYield(GameCore::YieldTypes eYield) const {
         value += GetBaseYieldChange(row.m_eYieldToMirror);
         value += GetAppealYield(row.m_eYieldToMirror);
         const int modifier = GetAdjacencyYieldModifier(row.m_eYieldToMirror);
-        if (modifier) value = value * (100 + modifier) / 100;
+        if (modifier) value = (value * (modifier + 100)) / 100;
         total += value;
     }
     return total;

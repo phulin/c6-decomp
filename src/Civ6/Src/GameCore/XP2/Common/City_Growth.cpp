@@ -872,7 +872,8 @@ void Growth::RemoveFeatureAppealModifier(GameCore::FeatureTypes eFeature) {
     } else {
         const auto kModifier = m_aFeatureAppealModifiers[m_aFeatureAppealModifiers.size() - 1];
         m_aFeatureAppealModifiers.pop_back();
-        *it = kModifier;
+        it->m_eFeature = kModifier.m_eFeature;
+        it->m_iModifier = kModifier.m_iModifier;
     }
 }
 

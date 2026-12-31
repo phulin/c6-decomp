@@ -555,12 +555,9 @@ bool Gold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
 void Gold::SetUnitFaithPurchaseByTag(std::string& kTag, bool bNewValue) {
     const auto& units = Definitions::GetUnitDefinitions();
     for (const auto& unit : units) {
-    auto&& r_ = Game::HeroesManager::Get();
-        if (r_.IsActive()) {
-            const auto index = unit->GetCollectionIndex();
-            if (static_cast<int>(r_.GetUnitHeroClassType(GameCore::UnitTypes(index))) == -1) {
-
-            }
+        if (Game::HeroesManager::Get().IsActive()) {
+            const auto eUnit = UnitTypes(unit->GetCollectionIndex());
+            if (static_cast<int>(Game::HeroesManager::Get().GetUnitHeroClassType(eUnit)) != -1) continue;
         }
         const uint unitType = unit->GetTypeHash();
         const auto* tags = Context::Globals::GetTags();

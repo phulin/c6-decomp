@@ -1522,8 +1522,8 @@ void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
     if (!sender) return;
     sender->EditDiplomacy().MakePeaceWith(GetPlayer().GetID(), true);
     int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
-    const int mostTokensReceived = GetMostTokensReceived();
-    if (minimumTokensRequired < mostTokensReceived + 1) minimumTokensRequired = mostTokensReceived + 1;
+    const int mostTokensReceived = GetMostTokensReceived() + 1;
+    if (minimumTokensRequired < mostTokensReceived) minimumTokensRequired = mostTokensReceived;
     if (!CanReceiveInfluence() ||
         !Context::Globals::GetPlayer(fromPlayer).GetInfluence().CanGiveTokensToAnyPlayer()) return;
     SetTokensReceived(fromPlayer, minimumTokensRequired);

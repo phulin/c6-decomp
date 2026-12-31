@@ -60,7 +60,7 @@ def large_build(key, files, digest):
     source.write_text(''.join(f'#include "{file}"\n' for file in files))
     temporary = str(target) + '.new'
     try:
-        timeout = 900 if key == 'all' else None
+        timeout = 1800 if key == 'all' else None
         _, rc, log, elapsed = run.run(source.name, temporary, timeout=timeout)
         print(key, len(files), 'rc', rc, round(elapsed), 's', flush=True)
         if rc != 0:

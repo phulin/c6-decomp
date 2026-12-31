@@ -234,8 +234,8 @@ Resolution::Resolution(ResolutionTypes resolution) {
     for (int& option : iSelectedOption) option = -1;
     for (int& votes : iPlayerVotes) votes = 0;
     eWinningPlayer = PlayerTypes::NO_PLAYER;
-    InitializeTarget(resolution == ResolutionTypes::NO_RESOLUTION ? UINT32_MAX
-        : Definitions::GetResolutionDefinitions().At(static_cast<uint>(resolution))->GetTargetKindHash());
+    InitializeTarget(resolution != ResolutionTypes::NO_RESOLUTION
+        ? Definitions::GetResolutionDefinitions().At(static_cast<uint>(resolution))->GetTargetKindHash() : UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2c55c90

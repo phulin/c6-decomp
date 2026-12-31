@@ -368,7 +368,7 @@ void Instance::Update(const GameCore::Cache::Player::EventStream::PlayerEntry & 
 
 // Linux XP2 RVA 0x27e2fe0
 int Instance::GetCategoryScore(int eCategory) const {
-    auto* at = GameCore::Definitions::GetScoringCategoryDefinitions().At(eCategory);
+    const GameCore::Definition::ScoringCategoryReference at = GameCore::Definitions::GetScoringCategoryDefinitions().At(eCategory);
     if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) {
         auto& scoring = GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).GetScoring();
         return scoring.GetCategoryScore(at);

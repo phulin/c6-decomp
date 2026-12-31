@@ -397,9 +397,8 @@ void Culture::DoBorderExpansion() {
                     const Map::Plot::Instance* nextPlot = nullptr;
                     if (m_iNextBuyablePlot != -1) {
                         nextPlot = Context::Globals::GetMap()->GetPlot(m_iNextBuyablePlot);
-                        if (nextPlot != nullptr && nextPlot->GetOwner() != PlayerTypes(-1)) nextPlot = nullptr;
                     }
-                    if (nextPlot == nullptr) nextPlot = GetNextBuyablePlot();
+                    if (nextPlot == nullptr || nextPlot->GetOwner() != PlayerTypes(-1)) nextPlot = GetNextBuyablePlot();
                     if (nextPlot != nullptr) {
                         AnnexPlot(nextPlot->GetLocation());
                         ++m_iPlotsAcquiredFromCulture;
@@ -534,8 +533,8 @@ int Culture::GetTourismFromFeatures() const {
 }
 // Linux XP2 RVA 0x2880f80
 int Culture::GetTourismFromDistricts() const {
-    int iReturnValue = 0;
     const auto& districts = GetCity().GetDistricts();
+    int iReturnValue = 0;
     for (const unsigned int districtID : districts) {
         District::Instance* pkDistrict = GetCity().GetDistricts().Find(districtID);
         if (pkDistrict != nullptr) {

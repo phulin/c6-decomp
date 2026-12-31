@@ -891,7 +891,7 @@ void ClansManager::DoTurnActivate(bool bFirstActivation) {
         const int iTribeIndex = SelectNextTribeToClaimUniqueUnit();
         if (iTribeIndex >= 0) {
             auto* pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
-            if (AttemptTribeClaimUniqueUnit(pkTribe)) {
+            if (pkTribe && AttemptTribeClaimUniqueUnit(pkTribe)) {
                 m_iUniqueUnitClaimCounter = 0;
             }
         }

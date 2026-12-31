@@ -251,8 +251,7 @@ Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationType
 GameCore::FixedPoint Manager::GetResultProbability(GameCore::Rules::EspionageResultTypes eResult, GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation) {
     auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
     auto* value = units.Find(pkUnit->GetID());
-    auto& value2 = GameCore::Rules::Espionage::Get();
-    return value2.GetResultProbability(eResult, eOperation, value, nullptr, kLocation);
+    return GameCore::Rules::Espionage::Get().GetResultProbability(eResult, eOperation, value, nullptr, kLocation);
 }
 
 // Linux XP2 RVA 0x2807890
@@ -271,8 +270,7 @@ int Manager::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::C
 // Linux XP2 RVA 0x2805fd0
 const GameCore::Cache::Unit::Instance * Manager::GetUnit(const GameCore::Player::ComponentID & kUnitID) {
     if (kUnitID.IsValid()) {
-        auto& units = GameCore::Cache::Context::GetPlayer(kUnitID.GetOwner()).GetUnits();
-        return units.Find(kUnitID.GetID());
+        return GameCore::Cache::Context::GetPlayer(kUnitID.GetOwner()).GetUnits().Find(kUnitID.GetID());
     }
     return nullptr;
 }

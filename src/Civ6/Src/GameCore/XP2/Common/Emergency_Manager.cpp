@@ -1531,7 +1531,7 @@ void Manager::CheckMilitaryAllianceStart(PlayerTypes ePreviousOwner, PlayerTypes
     EmergencyItemConstReferences current;
     GetPlayersEmergencies(current, eTarget);
     for (const auto * emergency : current) {
-        if (emergency->eTarget == ePreviousOwner && emergency->eTarget != eTarget) return;
+        if (eTarget != emergency->eTarget && emergency->eTarget == ePreviousOwner) return;
     }
     StartEmergency(eTarget, kEmergency, [city](Instance * emergency) {
         emergency->m_Data.resize(1);

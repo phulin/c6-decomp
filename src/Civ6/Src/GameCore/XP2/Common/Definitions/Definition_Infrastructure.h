@@ -5916,7 +5916,7 @@ const T* DefinitionCollectionWithTypeIndex<T>::Find(const char* name) const {
 template<class T>
 int32_t DefinitionCollectionWithTypeIndex<T>::FindIndex(uint32_t key) const {
     const auto* row = Find(key);
-    return row ? static_cast<int32_t>(row->GetCollectionIndex()) : -1;
+    return (row != nullptr) ? row->GetCollectionIndex() : UINT32_MAX;
 }
 
 // Linux XP2 template DefinitionCollectionWithTypeIndex.FindIndexByName

@@ -97,7 +97,8 @@ void Manager::Read(::Serialization::IStream& stream) {
 // Linux XP2 RVA 0x2bec510
 void Manager::Write(::Serialization::OStream& stream) {
     stream << CurrentVersion;
-    stream << 1u;
+    const uint count = 1;
+    stream << count;
     Placement::Get().Write(stream);
 }
 

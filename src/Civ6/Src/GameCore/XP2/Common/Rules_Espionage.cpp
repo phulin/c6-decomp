@@ -689,7 +689,7 @@ bool Instance::ArePoliceInPosition(Unit::Instance* spy) {
         if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true) &&
             district->GetTravelTime() > 0) {
             const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
-            escapeRouteCovered.push_back(type, maxTravelTime + 1 - district->GetTravelTime());
+            escapeRouteCovered.push_back(type, maxTravelTime - district->GetTravelTime() + 1);
         }
     }
     Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(

@@ -70,8 +70,7 @@ void PlayerDefeated::Initialize(Notifications::Types eType, PlayerTypes ePlayer,
 
 // Linux XP2 RVA 0x2d31440
 bool PlayerDefeated::IsDuplicate(const Instance& kCompareTo) const {
-    if (int(m_kParameters.GetVariant(0xf06a2af2)) == int(kCompareTo.GetParameters().GetVariant(0xf06a2af2)) &&
-        Instance::IsDuplicate(kCompareTo)) return true;
+    if (int(m_kParameters.GetVariant(0xf06a2af2)) == int(kCompareTo.GetParameters().GetVariant(0xf06a2af2))) return Instance::IsDuplicate(kCompareTo);
     return false;
 }
 

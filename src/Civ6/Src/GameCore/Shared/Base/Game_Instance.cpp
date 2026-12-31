@@ -541,7 +541,9 @@ GameCore::Map::Instance * Instance::CreateMap() {
 
 // Linux XP2 RVA 0x26618f0
 bool Instance::RestoreVisibility() {
-    return EditMap().RestoreVisibility(static_cast<GameCore::Map::Player::Visibility::VisibilityMask>(0xff));
+    bool bSuccess = true;
+    bSuccess &= EditMap().RestoreVisibility(static_cast<GameCore::Map::Player::Visibility::VisibilityMask>(0xff));
+    return bSuccess;
 }
 
 // Linux XP2 RVA 0x2661910

@@ -35,10 +35,9 @@ int32 IEmergencyManager::lGetNextBlockingEmergency(lua_State * L) {
     GetInstance(L, 1, true);
     const auto value = lua_tointeger(L, 2);
     auto create = ::Lua::Table::Create(L, 2, 0);
-    auto& value2 = GameCore::Emergency::Manager::Get();
     GameCore::PlayerTypes playerTypes;
     GameCore::EmergencyTypes emergencyTypes;
-    if (value2.GetNextEmergencyThatNeedsPlayerAttention(static_cast<GameCore::PlayerTypes>(value), playerTypes, emergencyTypes)) {
+    if (GameCore::Emergency::Manager::Get().GetNextEmergencyThatNeedsPlayerAttention(static_cast<GameCore::PlayerTypes>(value), playerTypes, emergencyTypes)) {
         create["eTarget"] = playerTypes;
         create["eEmergencyType"] = emergencyTypes;
         create.Push();

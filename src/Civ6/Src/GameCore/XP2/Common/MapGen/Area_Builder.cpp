@@ -204,7 +204,6 @@ int Area::Builder::JoinArea(GameCore::Pathfinder::WorkingNode *,
                 m_pkBuildArea->ChangeNaturalWonderCount(1);
             }
         }
-        return 1;
     }
     return 1;
 }

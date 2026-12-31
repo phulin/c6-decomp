@@ -549,3 +549,69 @@ After `GetAll().size()` it reads through the returned pointer in `rax`.
   subject was not first bound to a named reference.
 - A defaulted in-class destructor doesn't restore the vtable pointer. An empty
   body or an out-of-class default does.
+
+### Expressions that hide the original type or shape
+
+Decompiled source often keeps artifacts that Clang accepts and MSVC exposes.
+Remove these before trying anything else.
+
+- `static_cast<int>(static_cast<unsigned>(x) op y)` and `0u - x` are plain signed
+  arithmetic. The order of the operands matters: `x + 100` and `100 + x` differ.
+- `const auto n = m_n - 1; m_n = n > 0 ? n : 0;` with a value computed twice in the
+  DLL is a `max` macro: `m_n - 1 > 0 ? m_n - 1 : 0`.
+- `x > 0 ? x : 1` against `cmp x,1` is `x > 1 ? x : 1`. Integer forms that give the
+  same value still compare with the constant in the source. The same applies to
+  `size() > 1` against `size() >= 2`, and `version < 18` against `<= 17`.
+- `inc [mem]; cmp [mem],n` is an increment used by value: `++m_n >= n`, `m_n++` or
+  `m_n += 1`. A separate load and `lea` is `++` on a wrapper.
+- `cmp al,1` after a call that returns bool is `X() == true`. `test al,al; setne al`
+  at the end is `if (X()) return true; return false;`, and `sete` is `return !X()`.
+- Hand-expanded `do { } while (++it != end)` loops are range-for loops. When the
+  element is reloaded, bind it as `auto * const & x`; otherwise use `const auto * x`.
+- A copy followed by two scalar stores is a member-by-member assignment.
+
+### Failure values that are not threaded away
+
+`jmp; or eax,-1; cmp eax,-1` or `jmp; xor eax,eax; test eax,eax` means that MSVC
+could not see that the failure value reaches the test.
+
+- A conversion can stop it. `return row ? row->GetCollectionIndex() : UINT32_MAX;`
+  in a function that returns `int` keeps the join, and a signed `-1` removes it.
+- A definition reference held by value, such as `const Definition::CivicReference
+  info = definitions.At(index);`, keeps the join. A pointer removes it. A reference
+  held by value also explains a null that is stored from a register on one path.
+- An accessor written `if (i < n) return a[i]; return nullptr;` puts the null at
+  the end. `return i < n ? a[i] : nullptr;` puts it in the middle.
+
+### Return blocks
+
+- Each `if (...) return false;` statement contributes a jump to a shared failure
+  block. Joining the conditions with `||` changes which block is shared, and there
+  is one block for each set of saved registers. In command handlers, the null and
+  charge tests are joined and each later test has its own statement.
+- `call f; ...; mov al,1` in both branches means that the statement appears in both
+  branches of the source. A tail call `jmp f` means `return f();` inside the
+  condition, with `return false;` after it.
+
+### Order of arguments and object expressions
+
+MSVC evaluates simple arguments before the object expression of a call, and Clang
+evaluates the object first. An ID loaded before `GetPlayer` is called, with Clang
+loading it afterwards, is one chain:
+`GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID())`. A named reference makes both
+compilers load the ID afterwards, and a named ID makes both load it before.
+
+`mov rcx,rax` directly after a singleton getter is also a chained call.
+
+### Comparisons
+
+The operand order of `cmp` normally follows the source, so swap `a == b` when only
+the operands differ. A getter that wraps a union member or a 64-bit ID can reverse
+the order: `GetBits() < rhs.GetBits()` loads the left side first, and
+`m_bits < rhs.m_bits` loads the right side first.
+
+### Constants read from memory
+
+A template's static constant is folded unless an `extern template` declaration
+covers it. String buffers read `Base<ASCII>::Terminator` from the DLL's data because
+that member is explicitly instantiated in another file. Clang folds it in both cases.

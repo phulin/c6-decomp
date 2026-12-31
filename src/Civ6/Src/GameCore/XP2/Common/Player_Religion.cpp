@@ -504,10 +504,7 @@ bool Religion::CanCreatePantheon(bool bCheckFaithTotal) const {
     if (!GameCore::Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xb9fc347cu) || HasCreatedPantheon()) return false;
     if (HasCreatedReligion()) return false;
     if (!m_pGameReligion->CanFoundPantheonThisTurn(GetPlayer().GetID())) return false;
-    if (bCheckFaithTotal) {
-        if (GetFaithBalance() < GameCore::FixedPoint(m_pGameReligion->GetMinimumFaithNextPantheon())) return false;
-        return true;
-    }
+    if (bCheckFaithTotal && GetFaithBalance() < GameCore::FixedPoint(m_pGameReligion->GetMinimumFaithNextPantheon())) return false;
     return true;
 }
 

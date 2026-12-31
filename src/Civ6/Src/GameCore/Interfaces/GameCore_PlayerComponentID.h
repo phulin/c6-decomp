@@ -155,7 +155,7 @@ inline void ComponentID::Set(GameCore::PlayerTypes player, uint value, GameCore:
 }
 namespace GameCore::Player {
 inline bool ComponentID::operator<(const GameCore::Player::ComponentID & rhs) const {
-    return m_bits < rhs.m_bits;
+    return GetBits() < rhs.GetBits();
 }
 }
 namespace GameCore::Player {

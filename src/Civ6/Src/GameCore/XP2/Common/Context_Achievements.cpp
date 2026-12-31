@@ -1541,8 +1541,7 @@ void Achievements::OnTechBoostTriggered(Player::Instance* pkPlayer, TechTypes eT
         if (!technologyEra) return;
         const auto* playerEra = Definitions::GetEraDefinitions().Find(static_cast<uint>(pkPlayer->GetEra()));
         if (playerEra && playerEra->GetChronologyIndex() > technologyEra->GetChronologyIndex()) {
-            ++m_iPlayerTechBoostsPastCurrentEra;
-            if (m_iPlayerTechBoostsPastCurrentEra >= 5) UnlockAchievement(pkPlayer->GetID(), "STK4_ACHIEVEMENT_02");
+            if (++m_iPlayerTechBoostsPastCurrentEra >= 5) UnlockAchievement(pkPlayer->GetID(), "STK4_ACHIEVEMENT_02");
         }
     }
 }
@@ -2148,7 +2147,9 @@ void Achievements::OnUnitKilledInCombat(const Unit::Instance* pkUnit, const Unit
         }
     }
     if (leader && Platform::strcmp("LEADER_AMBIORIX", leader->GetLeaderType()) == 0 && configuration.IsHuman()) {
+#ifndef _MSC_VER
         Globals::GetPlayer(pkKiller->GetOwner());
+#endif
         const auto* killerType = Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkKiller->GetType()));
         const auto* killedType = Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkUnit->GetType()));
         if (killerType && killedType && Platform::strcmp(killerType->GetUnitType(), "UNIT_GAUL_GAESATAE") == 0 &&

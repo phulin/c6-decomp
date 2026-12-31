@@ -680,7 +680,8 @@ bool Manager::AbandonSession(SessionID id, PlayerTypes eFromPlayer) {
         if ((*it)->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
             eFromPlayer == Player::Manager::GetInstance().GetLocalPlayer() ||
             Player::Manager::GetInstance().IsAI(eFromPlayer))) {
-            if (it->get() == GetActiveSession()) ms_pkActiveSession = nullptr;
+            const auto* pkSession = it->get();
+            if (pkSession == GetActiveSession()) ms_pkActiveSession = nullptr;
             delete it->release();
             ms_kOpenSessions.erase(it);
             return true;

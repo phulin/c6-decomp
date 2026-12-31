@@ -235,7 +235,7 @@ protected:
 
 // Linux XP2 RVA 0x2799070
 inline bool IInstance::IsPlot(uint uiIndex) const {
-    return GetPlotCount() > uiIndex;
+    return uiIndex < GetPlotCount();
 }
 
 // Linux XP2 RVA 0x2036a60

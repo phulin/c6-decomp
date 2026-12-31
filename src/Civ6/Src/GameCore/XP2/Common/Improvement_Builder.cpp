@@ -1440,13 +1440,7 @@ bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPlot) {
     if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) return true;
     auto& visibility = Context::Globals::EditMap()->GetPlayerVisibility();
     if (visibility.AreVisibilityUpdateMessagesDisabled()) return true;
-    const auto observer = Context::Globals::GetLocalObserver();
-#ifdef _MSC_VER
-    // The 2024 build passes these two arguments in the wrong order.
-    if (visibility.GetRevealedImprovementType(PlayerTypes(pkPlot->GetIndex()), int(observer)) == improvement) {
-#else
-    if (visibility.GetRevealedImprovementType(observer, pkPlot->GetIndex()) == improvement) {
-#endif
+    if (visibility.GetRevealedImprovementType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == improvement) {
         Reporting::Event::Send(0xf391d7b3, pkPlot->GetLocation(),
             static_cast<int>(visibility.GetVisibility(Context::Globals::GetLocalObserver())
                 .GetRevealedState(pkPlot->GetIndex())));

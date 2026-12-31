@@ -177,6 +177,7 @@ static ItemCreatorMap ms_kItemCreatorMap;
 PendingDealList ms_kPendingDeals;
 static uint ms_uiItemCreatorCount = 0;
 static uint ms_uiNextEnactedDealID = 1000;
+static uint ms_uiNextWorkingDealID = 1;
 
 namespace _INTERNAL {
 
@@ -303,6 +304,7 @@ void Manager::Initialize(GameCore::Game::Instance*) {
 
 // Linux XP2 RVA 0x2c73e50
 void Manager::Uninitialize() {
+    ms_uiNextWorkingDealID = 1;
     ms_uiNextEnactedDealID = 1000;
     ms_uiItemCreatorCount = 0;
     ms_aItemCreators.clear();
@@ -393,8 +395,8 @@ DealRef Manager::CreateDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
 // Linux XP2 RVA 0x2c74420
 DealRef Manager::RemoveWorkingDeal(Direction eDirection, PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer) {
     WorkingDeal* workingDeal = EditPlayerWorkingDeals(eThisPlayer, eOtherPlayer);
-    if (!workingDeal) return DealRef();
-    return std::move(workingDeal->m_pDeal[static_cast<unsigned>(eDirection)]);
+    if (workingDeal) return std::move(workingDeal->m_pDeal[static_cast<unsigned>(eDirection)]);
+    return DealRef();
 }
 
 // Linux XP2 RVA 0x2c744d0

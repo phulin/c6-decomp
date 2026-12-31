@@ -111,7 +111,7 @@ Statement::Instance* Instance::RemoveNextPendingStatement(PlayerTypes ePlayer, P
             do {
                 auto* statement = *it;
                 if (statement->GetFromPlayer() == ePlayer &&
-                    (eOtherPlayer == PlayerTypes::NO_PLAYER || statement->GetToPlayer() == eOtherPlayer)) {
+                    (eOtherPlayer == PlayerTypes::NO_PLAYER || eOtherPlayer == statement->GetToPlayer())) {
                     m_kPendingStatements.erase(it);
                     return statement;
                 }

@@ -67,7 +67,7 @@ const typename Base<E>::CharType* Base<E>::c_str() const { return m_sz; }
 
 // Linux Civ6 VA 0x3c776f4 (ASCII), 0x3c77ede (UTF8)
 template<Encoding E>
-bool Base<E>::IsEmpty() const { return *m_sz == CharType{}; }
+bool Base<E>::IsEmpty() const { return *m_sz == Terminator; }
 
 // Linux Civ6 VA 0x3c775e8 (ASCII), 0x3c77dd2 (UTF8)
 template<Encoding E>

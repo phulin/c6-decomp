@@ -358,7 +358,7 @@ void Instance::RecalculateLocalFoodYield() {
             if (plot && plot->GetOwner() == PlayerTypes::NO_PLAYER)
                 m_iLocalFoodYield += plot->GetYield(YIELD_FOOD);
         });
-    m_iLocalFoodYield = m_iLocalFoodYield > 0 ? m_iLocalFoodYield : 1;
+    m_iLocalFoodYield = m_iLocalFoodYield > 1 ? m_iLocalFoodYield : 1;
 }
 
 // Linux XP2 RVA 0x2827580

@@ -155,7 +155,8 @@ void Instance::ViewPlot(GameCore::PlayerTypes viewer, const GameCore::Map::Plot:
     if (owner == viewer) return;
 
     if (GameCore::Player::Manager::GetInstance().GetPlayer(owner).IsHuman()) {
-        const auto& visibility = Context::Globals::GetPlayerVisibility().GetVisibility(owner);
+        const auto& playerVisibility = Context::Globals::GetPlayerVisibility();
+        const auto& visibility = playerVisibility.GetVisibility(owner);
         if (revealed_from_plot >= 0 && !visibility.IsRevealed(revealed_from_plot)) return;
         GameCore::Player::Manager::GetInstance().Meet(owner, viewer, plot, viewing_object);
     } else {
