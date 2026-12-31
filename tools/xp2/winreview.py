@@ -36,14 +36,23 @@ def type_ids(img):
         if img[target:target+16] in ids:
             yield a,target,ids[img[target:target+16]]
 
+def record_review_correction(r,a,label,proof,changes):
+    status=r.original[a][0]
+    # A review can prove an unnamed in-scope RVA just as directly as it can
+    # correct an estimate. Keep named/direct results immutable; the caller
+    # must still pass its independent reference or type check.
+    allowed=(status=='estimate' or (status=='unnamed' and a in r.unknown))
+    if not allowed or a in r.revised:
+        raise ValueError(('only uncorrected estimates may change',a))
+    r.revised[a]=label
+    changes.append((hex(a),r.original[a][2],label,proof))
+
+
 def check_estimates(r):
     """Use unique type constants and independently checked callback owners."""
     changes=[]
     def revise(a,label,proof):
-        if r.original[a][0]!='estimate' or a in r.revised:
-            raise ValueError(('only uncorrected estimates may change',a))
-        r.revised[a]=label
-        changes.append((hex(a),r.original[a][2],label,proof))
+        record_review_correction(r,a,label,proof,changes)
 
     ids=list(type_ids(r.img))
     if len(ids)!=19 or len({name for a,t,name in ids})!=len(ids):
