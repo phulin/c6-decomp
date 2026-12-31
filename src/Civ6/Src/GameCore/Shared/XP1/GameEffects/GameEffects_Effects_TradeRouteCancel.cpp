@@ -28,8 +28,7 @@ bool TradeRouteCancel::Remove(GameCore::Trade::Route &) {
 
 // Linux XP2 RVA 0x23af640
 bool TradeRouteCancel::Apply(GameCore::Trade::Route & route) {
-    auto& manager = GameCore::Trade::Manager::Edit();
-    manager.CancelRoute(route.GetOriginCity(), route.GetDestinationCity());
+    GameCore::Trade::Manager::Edit().CancelRoute(route.GetOriginCity(), route.GetDestinationCity());
     return true;
 }
 

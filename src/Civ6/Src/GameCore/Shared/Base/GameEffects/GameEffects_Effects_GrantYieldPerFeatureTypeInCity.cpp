@@ -43,15 +43,15 @@ bool GrantYieldPerFeatureTypeInCity::Initialize(const GameEffects::EffectParamet
 // Linux XP2 RVA 0x236f190
 bool GrantYieldPerFeatureTypeInCity::Apply(GameEffects::CityReference object) {
     GameCore::Player::Instance & player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
-    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
     int matchingFeatures = 0;
+    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
     for (int i = 0; i < numPlots; ++i) {
         const GameCore::Map::Plot::Instance * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(object, i);
         if (plot != nullptr) {
             const GameCore::City::Instance * workingCity =
                 GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(plot->GetLocation());
             if (workingCity != nullptr && workingCity->GetID() == object->GetID()) {
-                matchingFeatures += plot->GetFeatureType() == m_Feature;
+                if (plot->GetFeatureType() == m_Feature) ++matchingFeatures;
             }
         }
     }

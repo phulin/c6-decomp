@@ -43,8 +43,8 @@ bool AdjustUnitTradeRoutePlunderImmunity::Remove(GameEffects::UnitReference obje
 // Linux XP2 RVA 0x235bd30
 bool AdjustUnitTradeRoutePlunderImmunity::Initialize(const EffectParameters& parameters) {
     ArgumentProcessor args(parameters);
-    const auto name = args.GetStringValue("DomainType", "");
-    m_DomainType = GameCore::Definition::Utility::NameToDomainType(GameCore::Utilities::MakeHash(name.c_str()));
+    m_DomainType = GameCore::Definition::Utility::NameToDomainType(
+        GameCore::Utilities::MakeHash(args.GetStringValue("DomainType", "").c_str()));
     return true;
 }
 

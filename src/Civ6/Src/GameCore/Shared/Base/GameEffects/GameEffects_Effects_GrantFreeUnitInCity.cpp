@@ -42,15 +42,12 @@ bool GrantFreeUnitInCity::Initialize(const GameEffects::EffectParameters & param
 // Linux XP2 RVA 0x236b490
 bool GrantFreeUnitInCity::Apply(GameEffects::CityReference object) {
     GameCore::Context::Globals::GetPlayer(object->GetOwner());
-    bool success = true;
     for (int i = 0; i < m_Amount; ++i) {
         if (GameCore::City::Manager::CreateUnit(object, m_UnitType, object->GetLocation(),
-                GameCore::MilitaryFormationTypes(0), m_AllowUniqueOverride) == nullptr) {
-            success = false;
-            break;
-        }
+                GameCore::MilitaryFormationTypes(0), m_AllowUniqueOverride) == nullptr)
+            return false;
     }
-    return success;
+    return true;
 }
 
 // Linux XP2 RVA 0x236b510
