@@ -49,19 +49,21 @@ bool PlayerUnits::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto id = owner->GetPlayerId();
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnUnitCreatedEventHandle = signals.OnUnitCreated.Subscribe(
+    const auto added =
         // Linux XP2 RVA 0x23fc1c0
         [this, id](GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
             if (unit->GetOwner() == id)
                 SimpleCollection::AddItem(MakeObject(unit));
-        });
-    m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
+        };
+    const auto removed =
         // Linux XP2 RVA 0x23fc2f0
         [this, id](GameCore::Unit::Instance* unit) {
             if (unit->GetOwner() == id)
                 SimpleCollection::RemoveItem(MakeObject(unit));
-        });
+        };
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitCreatedEventHandle = signals.OnUnitCreated.Subscribe(added);
+    m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(removed);
     return true;
 }
 

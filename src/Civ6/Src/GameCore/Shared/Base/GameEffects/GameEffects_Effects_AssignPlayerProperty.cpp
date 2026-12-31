@@ -28,21 +28,25 @@ bool AssignPlayerProperty::Initialize(const GameEffects::EffectParameters & para
 // Linux XP2 RVA 0x235dda0
 bool AssignPlayerProperty::Apply(GameEffects::PlayerReference object) {
     auto & properties = object->EditDynamicProperties();
-    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
-    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+    switch (GameEffects::LexicalConversion::GetLexicalType(m_Value)) {
+    case GameEffects::LexicalConversion::LexicalType::Integer: {
         int value = 0;
         GameEffects::LexicalConversion::Convert(m_Value, value);
         properties.SetVariant<int>(m_Key, value, Data::VariantValueType::dvt_Int32, 0x1000000u);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        return true;
+    }
+    case GameEffects::LexicalConversion::LexicalType::Real: {
         float value = 0;
         GameEffects::LexicalConversion::Convert(m_Value, value);
         properties.SetVariant<float>(m_Key, value, Data::VariantValueType::dvt_Float, 0x1000000u);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        return true;
+    }
+    case GameEffects::LexicalConversion::LexicalType::Text:
         properties.SetVariant(m_Key, m_Value.c_str());
-    } else {
+        return true;
+    default:
         return false;
     }
-    return true;
 }
 
 // Linux XP2 RVA 0x235de80

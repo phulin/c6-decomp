@@ -158,28 +158,31 @@ void TeamConqueredXCityStates::OnCityReturned(
 void TeamConqueredXCityStates::PushTextArguments(LocalizedString& str) const {
     const auto& subject = GetSubject();
     const auto* context = subject->QueryInterface<IGameInterface>();
-    if (!context) return;
-    const auto* team = subject->QueryInterface<ITeamInterface>();
-    if (!team) team = subject->QueryInterface<ITeamInterface>();
-    if (!team) return;
-    const auto* game = context->GetGame();
-    if (!game) return;
-    const auto* members = team->GetTeamPlayers();
-    if (!members) return;
-    int captured = 0;
-    std::for_each(members->begin(), members->end(),
-        // Linux XP2 RVA 0x2407e90
-        [&captured](const GameCore::Player::Instance* player) {
-            captured += player->GetCities().GetNumCapturedCityStates();
-        });
-    str.PushArgument(captured);
-    str.NameArgument(str.GetArgumentCount(), "CurrentConquered");
-    auto state = SubRequirementState::Failed;
-    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() > 0) {
-        state = captured >= m_conqueredTriggerCount.AsInt() ? SubRequirementState::Completed : SubRequirementState::InProgress;
+    if (context) {
+        const auto* team = subject->QueryInterface<ITeamInterface>();
+        if (!team) team = subject->QueryInterface<ITeamInterface>();
+        if (team) {
+            const auto* game = context->GetGame();
+            if (game) {
+                const auto* members = team->GetTeamPlayers();
+                if (members) {
+                    int captured = 0;
+                    std::for_each(members->begin(), members->end(),
+                        // Linux XP2 RVA 0x2407e90
+                        [&captured](const GameCore::Player::Instance* player) {
+                            captured += player->GetCities().GetNumCapturedCityStates();
+                        });
+                    str.PushArgument(captured);
+                    str.NameArgument(str.GetArgumentCount(), "CurrentConquered");
+                    auto state = SubRequirementState::InProgress;
+                    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0) state = SubRequirementState::Failed;
+                    else if (captured >= m_conqueredTriggerCount.AsInt()) state = SubRequirementState::Completed;
+                    str.PushArgument(SubRequirementStateIcon(state));
+                    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
+                }
+            }
+        }
     }
-    str.PushArgument(SubRequirementStateIcon(state));
-    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 } // namespace GameEffects::Requirements

@@ -51,10 +51,8 @@ bool AdjustUnitStrengthFromCulturalIdentity::Apply(
             if (city) {
                 int identityPercent = city->GetCulturalIdentity()
                     .GetAccumulatedIdentityPercent(playerInterface->GetPlayerId()).AsInt();
-                if (m_iThresholdPercent > 0) {
-                    if (identityPercent > m_iThresholdPercent) identityPercent = m_iThresholdPercent;
-                    amount = identityPercent * m_iMaxAmount / m_iThresholdPercent;
-                }
+                if (identityPercent > m_iThresholdPercent) identityPercent = m_iThresholdPercent;
+                if (m_iThresholdPercent > 0) amount = m_iMaxAmount * identityPercent / m_iThresholdPercent;
             }
         }
         const auto * player = playerInterface->GetPlayer();
@@ -79,10 +77,8 @@ bool AdjustUnitStrengthFromCulturalIdentity::Remove(
             if (city) {
                 int identityPercent = city->GetCulturalIdentity()
                     .GetAccumulatedIdentityPercent(playerInterface->GetPlayerId()).AsInt();
-                if (m_iThresholdPercent > 0) {
-                    if (identityPercent > m_iThresholdPercent) identityPercent = m_iThresholdPercent;
-                    amount = identityPercent * m_iMaxAmount / m_iThresholdPercent;
-                }
+                if (identityPercent > m_iThresholdPercent) identityPercent = m_iThresholdPercent;
+                if (m_iThresholdPercent > 0) amount = m_iMaxAmount * identityPercent / m_iThresholdPercent;
             }
         }
         const auto * player = playerInterface->GetPlayer();

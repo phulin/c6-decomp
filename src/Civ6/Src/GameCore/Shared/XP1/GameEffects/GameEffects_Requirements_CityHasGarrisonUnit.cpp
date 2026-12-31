@@ -62,28 +62,23 @@ CityHasGarrisonUnit::~CityHasGarrisonUnit() {
 RequirementState CityHasGarrisonUnit::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto& districtIDs = city->GetDistricts();
-    for (auto id = districtIDs.begin(), end = districtIDs.end(); id != end; ++id) {
-        const auto* district = city->GetDistricts().GetDistrictByID(*id);
-        if (!district) continue;
-        const auto* movedUnit = pMovedUnit;
-        const bool defensible = district->IsDefensible();
-        if (movedUnit) {
-            if (!defensible) continue;
-            if (district->GetDefinition()->IsInternalOnly()) continue;
-            if (!(district->GetLocation() == pMovedUnit->GetLocation())) continue;
-            if (m_MilitaryFormation != GameCore::MilitaryFormationTypes::NO_MILITARY_FORMATION &&
-                m_MilitaryFormation != pMovedUnit->GetMilitaryFormation()) continue;
-            return RequirementState::Met;
-        } else {
-            if (!defensible) continue;
-            if (!district->HasGarrisonedUnit()) continue;
-            const auto* unit = district->GetGarrisonedUnit();
-            if (!unit) continue;
-            if (m_MilitaryFormation != GameCore::MilitaryFormationTypes::NO_MILITARY_FORMATION &&
-                m_MilitaryFormation != unit->GetMilitaryFormation()) continue;
-            return RequirementState::Met;
+    if (city) {
+        const auto& districtIDs = city->GetDistricts();
+        for (const auto& id : districtIDs) {
+            const auto* district = city->GetDistricts().GetDistrictByID(id);
+            if (district) {
+                if (!pMovedUnit) {
+                    if (district->IsDefensible() && district->HasGarrisonedUnit()) {
+                        const auto* unit = district->GetGarrisonedUnit();
+                        if (unit && (m_MilitaryFormation == GameCore::MilitaryFormationTypes::NO_MILITARY_FORMATION ||
+                            m_MilitaryFormation == unit->GetMilitaryFormation())) return RequirementState::Met;
+                    }
+                } else if (district->IsDefensible() && !district->GetDefinition()->IsInternalOnly() &&
+                    district->GetLocation() == pMovedUnit->GetLocation()) {
+                    if (m_MilitaryFormation == GameCore::MilitaryFormationTypes::NO_MILITARY_FORMATION ||
+                        m_MilitaryFormation == pMovedUnit->GetMilitaryFormation()) return RequirementState::Met;
+                }
+            }
         }
     }
     return RequirementState::NotMet;

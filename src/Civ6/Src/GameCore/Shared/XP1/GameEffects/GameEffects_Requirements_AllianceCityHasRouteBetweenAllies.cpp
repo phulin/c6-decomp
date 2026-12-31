@@ -54,14 +54,16 @@ bool AllianceCityHasRouteBetweenAllies::OnInitialize(const RequirementParameters
 // Linux XP2 RVA 0x23afbd0
 RequirementState AllianceCityHasRouteBetweenAllies::Test() {
     GameCore::Context::Globals::GetGame();
-    const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
+    const auto* view = GetContext()->QueryInterface<IAllianceInterface>();
     auto state = RequirementState::NotMet;
-    if (alliance) {
-        const auto  c6b33 = alliance->GetAlliance(); auto& first = std::get<0>(c6b33); (void)first; auto& second = std::get<1>(c6b33); (void)second; auto& type = std::get<2>(c6b33); (void)type;
-        const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-        const auto* city = view ? view->GetCity() : nullptr;
+    if (view) {
+        const auto alliance = view->GetAlliance();
+        const auto first = std::get<0>(alliance);
+        const auto second = std::get<1>(alliance);
+        const auto* cityView = GetSubject()->QueryInterface<ICityInterface>();
+        const auto* city = cityView ? cityView->GetCity() : nullptr;
         if (city) {
-            const auto ally = city->GetOwner() == first ? second : first;
+            const auto ally = first == city->GetOwner() ? second : first;
             city->GetTrade().IterateOutgoingRoutes(
                 // Linux XP2 RVA 0x240f140
                 [&ally, &state](const GameCore::Trade::Route& route) {

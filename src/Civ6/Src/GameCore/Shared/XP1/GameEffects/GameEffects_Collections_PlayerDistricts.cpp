@@ -49,19 +49,21 @@ bool PlayerDistricts::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto id = owner->GetPlayerId();
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnDistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
+    const auto added =
         // Linux XP2 RVA 0x240e300
         [this, id](GameCore::District::Instance* district, bool) {
             if (district->GetOwner() == id && district->IsComplete() && !district->IsMarkedForDelete())
                 SimpleCollection::AddItem(MakeObject(district));
-        });
-    m_OnDistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(
+        };
+    const auto removed =
         // Linux XP2 RVA 0x240e450
         [this, id](GameCore::District::Instance* district) {
             if (district->GetOwner() == id)
                 SimpleCollection::RemoveItem(MakeObject(district));
-        });
+        };
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(added);
+    m_OnDistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(removed);
     return true;
 }
 

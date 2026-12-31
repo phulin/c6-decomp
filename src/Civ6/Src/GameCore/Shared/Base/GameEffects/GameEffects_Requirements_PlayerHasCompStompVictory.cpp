@@ -79,11 +79,11 @@ void PlayerHasCompStompVictory::AddStatusIcon(const char* statusName,
     const GameCore::Player::List& aliveMajorPlayers,
     GameEffects::Requirements::GetCompStompScoreFunction scoringFunction) const {
     PlayerScoreVec points;
+    auto state = GameEffects::SubRequirementState::InProgress;
     CalculatePoints(points, aliveMajorPlayers, scoringFunction);
     FilterByHighestScore(points);
-
-    auto state = GameEffects::SubRequirementState::InProgress;
-    if (ContainsPlayer(points, localPlayerID)) {
+    const bool leading = ContainsPlayer(points, localPlayerID);
+    if (leading) {
         state = points.size() == 1 ? GameEffects::SubRequirementState::Completed
                                    : GameEffects::SubRequirementState::Tied;
     }

@@ -60,12 +60,13 @@ RequirementState PlayerAtWarWithNeighbor::Test() {
     const auto& diplomacy = subject->GetDiplomacy();
     const auto& manager = GameCore::Emergency::Manager::Get();
     for (const auto& other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        if (!diplomacy.IsAtWarWith(other) || !diplomacy.AreAdjacentEmpires(other)) continue;
-        const auto partner = diplomacy.IsFightingJointWarAgainst(other);
-        if (partner == context->GetID()) continue;
-        if (!manager.GetEmergency(other, GameCore::EmergencyTypes::NO_EMERGENCY) ||
-            !manager.GetEmergency(other, GameCore::EmergencyTypes::NO_EMERGENCY)->ContainsPlayerID(context->GetID()))
-            return RequirementState::Met;
+        if (diplomacy.IsAtWarWith(other) && diplomacy.AreAdjacentEmpires(other)) {
+            if (diplomacy.IsFightingJointWarAgainst(other) != context->GetID()) {
+                if (!manager.GetEmergency(other, GameCore::EmergencyTypes::NO_EMERGENCY) ||
+                    !manager.GetEmergency(other, GameCore::EmergencyTypes::NO_EMERGENCY)->ContainsPlayerID(context->GetID()))
+                    return RequirementState::Met;
+            }
+        }
     }
     return RequirementState::NotMet;
 }

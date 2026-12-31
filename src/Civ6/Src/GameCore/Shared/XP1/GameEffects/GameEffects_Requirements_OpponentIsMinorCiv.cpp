@@ -46,19 +46,17 @@ bool OpponentIsMinorCiv::OnInitialize(const GameEffects::RequirementParameters &
             if (combat->DefendingDistrict &&
                 GameCore::Player::Manager::GetInstance().IsMinor(combat->DefendingDistrict->GetOwner())) {
                 state = GameEffects::RequirementState::AlwaysMet;
-            } else if (combat->DefendingUnit) {
-                state = GameCore::Player::Manager::GetInstance().IsMinor(combat->DefendingUnit->GetOwner())
-                    ? GameEffects::RequirementState::AlwaysMet
-                    : GameEffects::RequirementState::NeverMet;
+            } else if (combat->DefendingUnit &&
+                GameCore::Player::Manager::GetInstance().IsMinor(combat->DefendingUnit->GetOwner())) {
+                state = GameEffects::RequirementState::AlwaysMet;
             }
         } else {
             if (combat->AttackingDistrict &&
                 GameCore::Player::Manager::GetInstance().IsMinor(combat->AttackingDistrict->GetOwner())) {
                 state = GameEffects::RequirementState::AlwaysMet;
-            } else if (combat->AttackingUnit) {
-                state = GameCore::Player::Manager::GetInstance().IsMinor(combat->AttackingUnit->GetOwner())
-                    ? GameEffects::RequirementState::AlwaysMet
-                    : GameEffects::RequirementState::NeverMet;
+            } else if (combat->AttackingUnit &&
+                GameCore::Player::Manager::GetInstance().IsMinor(combat->AttackingUnit->GetOwner())) {
+                state = GameEffects::RequirementState::AlwaysMet;
             }
         }
     }

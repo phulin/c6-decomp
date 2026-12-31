@@ -34,11 +34,11 @@ bool UnitEraTypeMatches::OnInitialize(const RequirementParameters& parameters) {
     const ArgumentProcessor args(parameters);
     const auto era = args.GetDefinitionIndex(
         "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX);
+    auto state = RequirementState::NeverMet;
     const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
     const auto* unit = view ? view->GetUnit() : nullptr;
-    SetState(unit && era == static_cast<unsigned>(unit->GetEra())
-        ? RequirementState::AlwaysMet
-        : RequirementState::NeverMet);
+    if (unit && era == static_cast<unsigned>(unit->GetEra())) state = RequirementState::AlwaysMet;
+    SetState(state);
     return true;
 }
 

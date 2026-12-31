@@ -103,10 +103,9 @@ void PlayerConqueredXCityStates::PushTextArguments(LocalizedString& str) const {
     const int captured = player->GetCities().GetNumCapturedCityStates();
     str.PushArgument(captured);
     str.NameArgument(str.GetArgumentCount(), "CurrentConquered");
-    auto state = SubRequirementState::Failed;
-    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() > 0) {
-        state = captured >= m_conqueredTriggerCount.AsInt() ? SubRequirementState::Completed : SubRequirementState::InProgress;
-    }
+    auto state = SubRequirementState::InProgress;
+    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0) state = SubRequirementState::Failed;
+    else if (captured >= m_conqueredTriggerCount.AsInt()) state = SubRequirementState::Completed;
     str.PushArgument(SubRequirementStateIcon(state));
     str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }

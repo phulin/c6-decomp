@@ -701,3 +701,50 @@ A `std::_Func_impl::_Do_call` whose jump goes to an unnamed body and the
 matching `_Target_type` row are confirmed only after the handler matches. Fix
 the handler first. Order in a handler lambda often comes from locals: read the
 location or manager into a local before the call that uses it.
+
+### Shapes seen repeatedly in game effect code
+
+- **One failure return at the end.** When MSVC saves `rbx`/`rsi` at entry and
+  every failed test shares one exit, nest the success path in `if`s and end
+  with a single `return false`, instead of returning early from each test.
+- **No named references for one-line accessors.** Repeat
+  `object->EditX().ChangeY(...)` in each branch. A chain of `if`/`else if` on
+  an enum member compiles differently from a `switch`.
+- **Empty checks.** `if (m_X.size() <= 0) return false;` gives `cmp 0; ja`.
+- **Per-level arrays.** `i < m_A.size() ? m_A[i] : m_A[0]` selects an lvalue;
+  `i` is `unsigned int`.
+- **Clamp macros.** A nested conditional that repeats its operands,
+  `((v > -m ? v : -m) < m ? (v > -m ? v : -m) : m)`, gives
+  `cmp; cmovg; cmp; jge`.
+- **Erase after `remove_if`.** Name the returned iterator before `erase`.
+- **Count loop from an index loop.** `sub; add 7; shr 3; cmova` means MSVC
+  counted the elements first: use a range-for over the container.
+- **Pointer selected by `cmov`.** `std::min(a, b)` on two named integers keeps
+  both in stack slots and selects an address.
+- **Two tests or one.** Split `a || b` guards into separate `if`s when the
+  target reloads a value or repeats an accessor between the tests.
+- **Callbacks.** If the target builds the closure before it loads the signal's
+  owner, name the lambda first (`const auto handler = [...]`), then take the
+  signal reference, then subscribe.
+
+A Clang trial of one file can show an extra `mov rdi, [...]` before calls such
+as `Instance::GetSignals()`. In the combined GameEffects unit Clang knows the
+callee ignores `this`. Check the combined unit before treating this as a real
+difference.
+
+### More game effect shapes
+
+- `OnInitialize` requirements use a state variable: `auto state = NeverMet; ... if (cond) state = AlwaysMet; SetState(state);`.
+  MSVC shows `mov ebx,3 ... mov ecx,2; cmove`. Declare it before the interface query.
+- Declare `view` outside the `if`. `if (const auto* view = ...)` matches MSVC as well, but adds a Clang landing pad.
+- When MSVC tests a pointer first and Clang tests the other operand first, write one condition:
+  `if (death && type != UINT32_MAX && death->GetType() == type)`. Clang folds the first two and splits them again in its own order.
+- A zero-valued local set early on MSVC but costing Clang a landing pad: declare it after the container and name the
+  following test (`const bool leading = Contains(...)`).
+- A tree of `sub eax,1; je` over `GetLexicalType` is a `switch` returning from every case, with `default: return false`.
+- `size() > 0` gives `cmp; jbe`; `!empty()` gives `cmp; je`.
+- Name both handlers (`added`, `removed`) before `GetSignals()`. Clang alone reports a `GetSignals` difference in a
+  single-file trial; check it in the combined unit.
+- An early `if (amount == 0) return false;` and a nested `if (amount != 0) { ... return true; } return false;` choose
+  different saved registers on MSVC. The nested form lets it delay the saves.
+- If helpers such as `SubRequirementStateIcon` are inlined in the DLL, include their source file in a single-file trial.

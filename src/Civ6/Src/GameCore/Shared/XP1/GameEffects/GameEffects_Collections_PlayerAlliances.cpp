@@ -49,22 +49,24 @@ bool PlayerAlliances::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto id = owner->GetPlayerId();
-    auto& signals = parameters.GameEffects.GetSignals();
-    OnAllianceDeclaredHandle = signals.OnAllianceDeclared.Subscribe(
+    const auto added =
         // Linux XP2 RVA 0x240d680
         [this, id](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
                    GameCore::AllianceTypes type) {
             if (((first && first->GetID() == id) || (second && second->GetID() == id)) &&
                 type != GameCore::AllianceTypes::NO_ALLIANCE)
                 SimpleCollection::AddItem(MakeObject(MakeAllianceReference(first, second, type)));
-        });
-    OnAllianceEndedHandle = signals.OnAllianceEnded.Subscribe(
+        };
+    const auto removed =
         // Linux XP2 RVA 0x240d800
         [this, id](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
                    GameCore::AllianceTypes type) {
             if ((first && first->GetID() == id) || (second && second->GetID() == id))
                 SimpleCollection::RemoveItem(MakeObject(MakeAllianceReference(first, second, type)));
-        });
+        };
+    auto& signals = parameters.GameEffects.GetSignals();
+    OnAllianceDeclaredHandle = signals.OnAllianceDeclared.Subscribe(added);
+    OnAllianceEndedHandle = signals.OnAllianceEnded.Subscribe(removed);
     return true;
 }
 

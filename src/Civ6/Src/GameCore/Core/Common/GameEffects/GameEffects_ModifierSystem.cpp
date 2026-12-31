@@ -207,13 +207,13 @@ int GameEffects::ModifierSystem::GetModifierOwnedByCount(
     const GameEffects::ModifierObjectReference& owner) const {
     int count = 0;
     if (owner) {
-        for (const auto& m : m_Modifiers) {
-            const auto& modifier = m.second;
-            if (!modifier || modifier->GetDefinition()->GetId() != id) continue;
-            const auto& o = modifier->GetOwner();
-            if (o && o->Equals(*owner)) ++count;
+        for (const auto& entry : m_Modifiers) {
+            const auto& modifier = entry.second;
+            if (modifier && modifier->GetDefinition()->GetId() == id) {
+                const auto& modifierOwner = modifier->GetOwner();
+                if (modifierOwner && modifierOwner->Equals(*owner)) ++count;
+            }
         }
-        return count;
     }
     return count;
 }
@@ -426,12 +426,13 @@ GameEffects::ModifierReferenceList GameEffects::ModifierSystem::GetModifiersAffe
 GameEffects::ModifierReferenceList GameEffects::ModifierSystem::GetModifiersOwnedBy(
     const GameEffects::ModifierObjectReference& owner) const {
     ModifierReferenceList modifiers;
-    if (!owner) return modifiers;
-    const std::vector<int>& ownedModifierIds = owner->GetOwnedModifiers();
-    modifiers.reserve(ownedModifierIds.size());
-    for (const int& id : ownedModifierIds) {
-        const auto it = m_Modifiers.find(id);
-        if (it != m_Modifiers.end()) modifiers.emplace_back(it->second);
+    if (owner) {
+        const auto& ownedModifierIds = owner->GetOwnedModifiers();
+        modifiers.reserve(ownedModifierIds.size());
+        for (const auto& id : ownedModifierIds) {
+            const auto it = m_Modifiers.find(id);
+            if (it != m_Modifiers.end()) modifiers.emplace_back(it->second);
+        }
     }
     return modifiers;
 }

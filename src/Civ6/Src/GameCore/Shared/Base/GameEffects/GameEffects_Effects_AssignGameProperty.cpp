@@ -27,21 +27,25 @@ bool AssignGameProperty::Initialize(const GameEffects::EffectParameters & parame
 // Linux XP2 RVA 0x235d9b0
 bool AssignGameProperty::Apply(GameEffects::GameReference object) {
     auto& properties = object->EditDynamicProperties();
-    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
-    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+    switch (GameEffects::LexicalConversion::GetLexicalType(m_Value)) {
+    case GameEffects::LexicalConversion::LexicalType::Integer: {
         int value = 0;
         GameEffects::LexicalConversion::Convert(m_Value, value);
         properties.SetVariant(m_Key, value);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        return true;
+    }
+    case GameEffects::LexicalConversion::LexicalType::Real: {
         float value = 0;
         GameEffects::LexicalConversion::Convert(m_Value, value);
         properties.SetVariant(m_Key, value);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        return true;
+    }
+    case GameEffects::LexicalConversion::LexicalType::Text:
         properties.SetVariant(m_Key, m_Value.c_str());
-    } else {
+        return true;
+    default:
         return false;
     }
-    return true;
 }
 
 // Linux XP2 RVA 0x235da80

@@ -57,14 +57,17 @@ RequirementState CityHasCounterspy::Test() {
     const auto& subject = GetSubject();
     const auto* playerView = subject->QueryInterface<IPlayerInterface>();
     const auto* cityView = subject->QueryInterface<ICityInterface>();
-    if (!playerView || !cityView) return RequirementState::NotMet;
-    const auto* player = playerView->GetPlayer();
-    const auto* city = cityView->GetCity();
-    if (!player || !city || !GameCore::Context::Globals::GetMap()) return RequirementState::NotMet;
-    for (const auto& unit : player->GetUnits()) {
-        if (!unit.GetDefinition()->IsSpy() || unit.IsDelayedDeath() || !unit.GetPlot()) continue;
-        const auto owner = unit.GetPlot()->GetCityAttributes().GetOwningCity();
-        if (owner == city->GetComponentID()) return RequirementState::Met;
+    if (playerView && cityView) {
+        const auto* player = playerView->GetPlayer();
+        const auto* city = cityView->GetCity();
+        if (player && city && GameCore::Context::Globals::GetMap()) {
+            for (const auto& unit : player->GetUnits()) {
+                if (unit.GetDefinition()->IsSpy() && !unit.IsDelayedDeath() && unit.GetPlot()) {
+                    if (unit.GetPlot()->GetCityAttributes().GetOwningCity() == city->GetComponentID())
+                        return RequirementState::Met;
+                }
+            }
+        }
     }
     return RequirementState::NotMet;
 }

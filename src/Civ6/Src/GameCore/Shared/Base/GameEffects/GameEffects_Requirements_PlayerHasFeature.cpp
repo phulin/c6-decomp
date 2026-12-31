@@ -88,16 +88,17 @@ void PlayerHasFeature::OnFeatureChanged(GameCore::Map::Plot::Instance* plot, Gam
 // Linux XP2 RVA 0x2381da0
 RequirementState PlayerHasFeature::Test() {
     const auto* playerObject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!playerObject) return RequirementState::NotMet;
-    const auto* player = playerObject->GetPlayer();
-    auto* kMap = GameCore::Context::Globals::EditMap();
-    auto& kMapCityPlots = kMap->GetCityPlots();
-    for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-        GameCore::Map::CityPlotArray kPlots;
-        kMapCityPlots.GetPurchasedPlots(city->GetComponentID(), kPlots);
-        for (int kCityPlot : kPlots) {
-            const auto* pkPlot = kMap->GetPlot(kCityPlot);
-            if (pkPlot && pkPlot->GetFeatureType() == m_Feature) return RequirementState::Met;
+    if (playerObject) {
+        const auto* player = playerObject->GetPlayer();
+        auto* kMap = GameCore::Context::Globals::EditMap();
+        auto& kMapCityPlots = kMap->GetCityPlots();
+        for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+            GameCore::Map::CityPlotArray kPlots;
+            kMapCityPlots.GetPurchasedPlots(city->GetComponentID(), kPlots);
+            for (int kCityPlot : kPlots) {
+                const auto* pkPlot = kMap->GetPlot(kCityPlot);
+                if (pkPlot && pkPlot->GetFeatureType() == m_Feature) return RequirementState::Met;
+            }
         }
     }
     return RequirementState::NotMet;

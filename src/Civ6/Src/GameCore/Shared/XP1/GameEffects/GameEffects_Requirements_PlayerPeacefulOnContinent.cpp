@@ -55,8 +55,8 @@ RequirementState PlayerPeacefulOnContinent::Test() {
     const auto subjectId = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
     const auto& subject = GameCore::Context::Globals::GetPlayer(subjectId);
     if (context.GetCapitalContinent() == GameCore::ContinentTypes::NO_CONTINENT ||
-        subject.GetCapitalContinent() == GameCore::ContinentTypes::NO_CONTINENT ||
-        context.GetCapitalContinent() != subject.GetCapitalContinent()) return RequirementState::NotMet;
+        subject.GetCapitalContinent() == GameCore::ContinentTypes::NO_CONTINENT) return RequirementState::NotMet;
+    if (context.GetCapitalContinent() != subject.GetCapitalContinent()) return RequirementState::NotMet;
     const auto& relations = GameCore::Game::DiplomaticRelations::Get();
     for (const auto& id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
         if (!relations.StartedWarWith(subjectId, id)) continue;

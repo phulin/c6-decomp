@@ -39,25 +39,27 @@ bool GameHasCivilizationOrLeaderTrait::OnInitialize(const GameEffects::Requireme
 // Linux XP2 RVA 0x23b5630
 GameEffects::RequirementState GameHasCivilizationOrLeaderTrait::Test() {
     const auto * gameInterface = GetSubject()->QueryInterface<GameEffects::IGameInterface>();
-    if (!gameInterface || !gameInterface->GetGame()) return GameEffects::RequirementState::NotMet;
-
-    const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    for (const auto * player : players) {
-        if (!player) continue;
-
-        const auto civilizationId = player->GetConfiguration().GetCivilizationTypeID();
-        const auto * civilization = GameCore::Definitions::GetCivilizationDefinitions().Find(
-            static_cast<unsigned>(civilizationId));
-        const auto leaderId = player->GetConfiguration().GetLeaderTypeID();
-        const auto * leader = GameCore::Definitions::GetLeaderDefinitions().Find(
-            static_cast<unsigned>(leaderId));
-        const auto traitHash = GameCore::Utilities::MakeHash(m_szTrait);
-        const auto * trait = GameCore::Definitions::GetTraitDefinitions().Find(traitHash);
-        if (trait) {
-            if (civilization && civilization->GetTraitCollection().Contains(trait))
-                return GameEffects::RequirementState::Met;
-            if (leader && leader->GetTraitCollection().Contains(trait))
-                return GameEffects::RequirementState::Met;
+    if (gameInterface && gameInterface->GetGame()) {
+        for (const auto * player : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (player) {
+                const auto civilizationId = player->GetConfiguration().GetCivilizationTypeID();
+                const auto& civilizations = GameCore::Definitions::GetCivilizationDefinitions();
+                const auto * civilization = civilizations.Find(
+                    static_cast<unsigned>(civilizationId));
+                const auto leaderId = player->GetConfiguration().GetLeaderTypeID();
+                const auto& leaders = GameCore::Definitions::GetLeaderDefinitions();
+                const auto * leader = leaders.Find(
+                    static_cast<unsigned>(leaderId));
+                const auto traitHash = GameCore::Utilities::MakeHash(m_szTrait);
+                const auto& traits = GameCore::Definitions::GetTraitDefinitions();
+                const auto * trait = traits.Find(traitHash);
+                if (trait) {
+                    if (civilization && civilization->GetTraitCollection().Contains(trait))
+                        return GameEffects::RequirementState::Met;
+                    if (leader && leader->GetTraitCollection().Contains(trait))
+                        return GameEffects::RequirementState::Met;
+                }
+            }
         }
     }
     return GameEffects::RequirementState::NotMet;

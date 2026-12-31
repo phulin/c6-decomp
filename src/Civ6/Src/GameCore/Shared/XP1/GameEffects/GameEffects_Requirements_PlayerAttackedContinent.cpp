@@ -57,13 +57,14 @@ RequirementState PlayerAttackedContinent::Test() {
     if (player == observer) return RequirementState::NeverMet;
     const auto& relations = GameCore::Game::DiplomaticRelations::Get();
     for (const auto& other : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
-        if (player == other || !relations.StartedWarWith(player, other)) continue;
-        if (relations.GetJointWarTarget(player, observer) == other) continue;
-        if (relations.GetWarType(player, other) == GameCore::WarTypes::DEFENSIVE_PACT ||
-            relations.GetWarType(player, other) == GameCore::WarTypes::EMERGENCY_WAR) continue;
-        const auto& target = GameCore::Context::Globals::GetPlayer(other);
-        const auto continent = context.GetCapitalContinent();
-        if (continent == target.GetCapitalContinent()) return RequirementState::Met;
+        if (player != other && relations.StartedWarWith(player, other)) {
+            if (relations.GetJointWarTarget(player, observer) != other &&
+                relations.GetWarType(player, other) != GameCore::WarTypes::DEFENSIVE_PACT &&
+                relations.GetWarType(player, other) != GameCore::WarTypes::EMERGENCY_WAR) {
+                const auto& target = GameCore::Context::Globals::GetPlayer(other);
+                if (context.GetCapitalContinent() == target.GetCapitalContinent()) return RequirementState::Met;
+            }
+        }
     }
     return RequirementState::NotMet;
 }

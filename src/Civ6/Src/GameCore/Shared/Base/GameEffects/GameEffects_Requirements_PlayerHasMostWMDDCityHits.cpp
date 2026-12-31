@@ -67,29 +67,32 @@ bool PlayerHasMostWMDCityHits::OnInitialize(const GameEffects::RequirementParame
 bool PlayerHasMostWMDCityHits::CheckWMDHitCount(
     int& subjectHits, PlayerInstancePtrVec& tiedPlayers) const {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return false;
-    const auto& object = GetSubject();
-    const auto* subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) return false;
-    const auto* game = context->GetGame();
-    if (!game) return false;
+    if (context) {
+        const auto& object = GetSubject();
+        const auto* subject = object->QueryInterface<IPlayerInterface>();
+        if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+        if (subject) {
+            if (const auto* game = context->GetGame()) {
+                const auto* player = subject->GetPlayer();
+                const auto id = player->GetID();
+                subjectHits = player->GetStats().GetWMDCityHits();
+                if (subjectHits < m_minHitsRequired.AsInt()) return false;
 
-    const auto* player = subject->GetPlayer();
-    const auto id = player->GetID();
-    subjectHits = player->GetStats().GetWMDCityHits();
-    if (subjectHits < m_minHitsRequired.AsInt()) return false;
-
-    const auto& players = game->GetPlayerManager().GetAliveMajors();
-    auto it = players.begin();
-    const auto end = players.end();
-    for (; it != end; ++it) {
-        if ((*it)->GetID() == id) continue;
-        const int otherHits = (*it)->GetStats().GetWMDCityHits();
-        if (otherHits > subjectHits) return false;
-        if (otherHits == subjectHits) tiedPlayers.push_back(std::move(*it));
+                const auto& players = game->GetPlayerManager().GetAliveMajors();
+                auto it = players.begin();
+                const auto end = players.end();
+                for (; it != end; ++it) {
+                    if ((*it)->GetID() != id) {
+                        const int otherHits = (*it)->GetStats().GetWMDCityHits();
+                        if (otherHits > subjectHits) return false;
+                        if (otherHits == subjectHits) tiedPlayers.push_back(*it);
+                    }
+                }
+                return true;
+            }
+        }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2384a80

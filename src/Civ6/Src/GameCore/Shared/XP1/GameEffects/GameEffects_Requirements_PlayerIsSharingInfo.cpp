@@ -69,13 +69,14 @@ RequirementState PlayerIsSharingInfo::Test() {
         const auto* context = owner->GetPlayer();
         const auto* subject = target->GetPlayer();
         if (context && subject) {
-            int count = context->GetDiplomacy().HasDeclaredFriendship(subject->GetID());
+            int count = 0;
+            if (context->GetDiplomacy().HasDeclaredFriendship(subject->GetID())) ++count;
             if (context->GetDiplomacy().HasOpenBordersFrom(subject->GetID())) ++count;
-            count += context->GetDiplomacy().HasDelegationAt(subject->GetID());
-            count += context->GetDiplomacy().HasEmbassyAt(subject->GetID());
-            count += subject->GetDiplomacy().HasDelegationAt(context->GetID());
-            count += subject->GetDiplomacy().HasEmbassyAt(context->GetID());
-            if (m_bSharingInfoWell && count > 2) return RequirementState::Met;
+            if (context->GetDiplomacy().HasDelegationAt(subject->GetID())) ++count;
+            if (context->GetDiplomacy().HasEmbassyAt(subject->GetID())) ++count;
+            if (subject->GetDiplomacy().HasDelegationAt(context->GetID())) ++count;
+            if (subject->GetDiplomacy().HasEmbassyAt(context->GetID())) ++count;
+            if (m_bSharingInfoWell && count >= 3) return RequirementState::Met;
             if (!m_bSharingInfoWell && count <= 1) return RequirementState::Met;
         }
     }

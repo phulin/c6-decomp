@@ -49,19 +49,21 @@ bool PlayerCities::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto id = owner->GetPlayerId();
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnCityBuiltEventHandle = signals.OnCityBuilt.Subscribe(
+    const auto added =
         // Linux XP2 RVA 0x240d970
         [this, id](GameCore::City::Instance* city, bool) {
             if (city->GetOwner() == id && !city->IsDelayedDeath())
                 SimpleCollection::AddItem(MakeObject(city));
-        });
-    m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(
+        };
+    const auto removed =
         // Linux XP2 RVA 0x240dab0
         [this, id](GameCore::City::Instance* city) {
             if (city->GetOwner() == id)
                 SimpleCollection::RemoveItem(MakeObject(city));
-        });
+        };
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityBuiltEventHandle = signals.OnCityBuilt.Subscribe(added);
+    m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(removed);
     return true;
 }
 

@@ -38,12 +38,12 @@ bool DistrictTypeMatches::OnInitialize(const GameEffects::RequirementParameters 
     const GameEffects::ArgumentProcessor args(parameters);
     const auto districtType = args.GetDefinitionIndex(
         "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX);
+    auto state = GameEffects::RequirementState::NeverMet;
     const auto * view = GetSubject()->QueryInterface<GameEffects::IDistrictInterface>();
     const auto * district = view ? view->GetDistrict() : nullptr;
-    SetState(district && GameCore::Rules::Districts::Get().AreSameOrReplacement(
-        district->GetType(), static_cast<GameCore::DistrictTypes>(districtType))
-        ? GameEffects::RequirementState::AlwaysMet
-        : GameEffects::RequirementState::NeverMet);
+    if (district && GameCore::Rules::Districts::Get().AreSameOrReplacement(
+        district->GetType(), static_cast<GameCore::DistrictTypes>(districtType)) == true) state = GameEffects::RequirementState::AlwaysMet;
+    SetState(state);
     return true;
 }
 

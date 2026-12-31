@@ -69,22 +69,25 @@ bool PlotUnitTypeMatches::OnInitialize(const RequirementParameters& parameters) 
 // Linux XP2 RVA 0x2390680
 RequirementState PlotUnitTypeMatches::Test() {
     const auto& context = GetContext();
-    if (!context->QueryInterface<IPlotInterface>()) return RequirementState::NotMet;
-    const auto* view = context->TryQueryInterface<IUnitInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* unit = view->GetUnit();
-    const auto* map = GameCore::Context::Globals::GetMap();
-    const auto* plot = map->GetPlot(unit->GetLocation());
-    if (!plot) return RequirementState::NotMet;
-    const auto& units = GameCore::Context::Globals::GetMap()->GetUnits();
-    const auto& ids = units.GetUnits(plot->GetLocation(), static_cast<unsigned>(m_iLayerIndex));
-    for (auto id = ids.begin(); id != ids.end(); ++id) {
-        if (!id->IsValid()) continue;
-        const auto* candidate = GameCore::Unit::CManager::GetUnit(*id);
-        if (!candidate) continue;
-        const auto& owner = GameCore::Context::Globals::GetPlayer(candidate->GetOwner());
-        const auto type = candidate->GetType();
-        if (type == owner.GetUnits().GetBuildUnit(m_eUnitType)) return RequirementState::Met;
+    if (context->QueryInterface<IPlotInterface>()) {
+        if (const auto* view = context->TryQueryInterface<IUnitInterface>()) {
+            const auto* unit = view->GetUnit();
+            const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
+            if (plot) {
+                const auto& units = GameCore::Context::Globals::GetMap()->GetUnits();
+                const auto& ids = units.GetUnits(plot->GetLocation(), static_cast<unsigned>(m_iLayerIndex));
+                for (auto id = ids.begin(); id != ids.end(); ++id) {
+                    if (id->IsValid()) {
+                        const auto* candidate = GameCore::Unit::CManager::GetUnit(*id);
+                        if (candidate) {
+                            const auto& owner = GameCore::Context::Globals::GetPlayer(candidate->GetOwner());
+                            if (candidate->GetType() == owner.GetUnits().GetBuildUnit(m_eUnitType))
+                                return RequirementState::Met;
+                        }
+                    }
+                }
+            }
+        }
     }
     return RequirementState::NotMet;
 }

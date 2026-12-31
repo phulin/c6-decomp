@@ -58,16 +58,11 @@ void PlayerEnvironment::OnTurnStarted(const GameEffects::PlayerReference player)
 RequirementState PlayerEnvironment::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto observer = context->GetID();
-    if (observer == subject->GetID()) return RequirementState::NotMet;
-    unsigned total = 0;
-    total -= static_cast<unsigned>(context->GetStats().GetMetOtherPlayerPlotFeatureRemovedCount(subject->GetID()))
-        * m_iPlotFeatureRemovedValue;
-    total += static_cast<unsigned>(context->GetStats().GetMetOtherPlayerParkConstructedCount(subject->GetID()))
-        * m_iNationalParkConstructedValue;
-    total += static_cast<unsigned>(context->GetStats().GetMetOtherPlayerPlacedForestCount(subject->GetID()))
-        * m_iForestPlacedValue;
-    const int score = static_cast<int>(total);
+    if (context->GetID() == subject->GetID()) return RequirementState::NotMet;
+    int score = 0;
+    score -= context->GetStats().GetMetOtherPlayerPlotFeatureRemovedCount(subject->GetID()) * m_iPlotFeatureRemovedValue;
+    score += context->GetStats().GetMetOtherPlayerParkConstructedCount(subject->GetID()) * m_iNationalParkConstructedValue;
+    score += context->GetStats().GetMetOtherPlayerPlacedForestCount(subject->GetID()) * m_iForestPlacedValue;
     if (m_bBelowThreshold) {
         if (score < m_iOveralExploitationScoreThreshold) return RequirementState::Met;
     } else {

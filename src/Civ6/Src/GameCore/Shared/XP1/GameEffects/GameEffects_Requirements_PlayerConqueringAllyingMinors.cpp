@@ -92,7 +92,8 @@ RequirementState PlayerConqueringAllyingMinors::Test() {
     GameCore::Context::Globals::GetPlayer(observer);
     const auto player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
     const auto& subject = GameCore::Context::Globals::GetPlayer(player);
-    if (subject.GetDiplomacy().HasActiveDOWOnMinor() || subject.GetDiplomacy().HasConqueredMinor())
+    if (subject.GetDiplomacy().HasActiveDOWOnMinor()) return RequirementState::Met;
+    if (subject.GetDiplomacy().HasConqueredMinor())
         return RequirementState::Met;
     for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
         const auto& other = GameCore::Context::Globals::GetPlayer(id);

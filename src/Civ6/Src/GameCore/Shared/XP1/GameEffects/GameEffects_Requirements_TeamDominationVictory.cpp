@@ -80,18 +80,17 @@ bool TeamDominationVictory::GetProgress(int& current, int& total) const {
 
     current = 0;
     total = 0;
-    for (auto player = alive.begin(), end = alive.end(); player != end; ++player) {
-        const auto& cities = (*player)->GetCities();
-        if ((*player)->IsMajor() && !cities.HasEverBuiltACity()) ++total;
-        for (auto city = cities.begin(), end = cities.end(); city != end; ++city) {
-            const auto& instance = *city;
+    for (const auto& player : alive) {
+        const auto& cities = player->GetCities();
+        if (player->IsMajor() && !cities.HasEverBuiltACity()) ++total;
+        for (const auto& instance : cities) {
             if (instance.IsDelayedDeath() && !instance.IsTransferring()) continue;
             if (!instance.IsOriginalCapital()) continue;
             const auto owner = instance.GetOriginalOwner();
             if (!std::any_of(majors.begin(), majors.end(),
                 // Linux XP2 RVA 0x2419020
                 [owner](GameCore::PlayerTypes major) { return major == owner; })) continue;
-            if ((*player)->GetTeam() == m_Team) ++current;
+            if (player->GetTeam() == m_Team) ++current;
             ++total;
         }
     }

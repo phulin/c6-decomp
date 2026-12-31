@@ -23,13 +23,7 @@ bool UnitDeathKilledBySpecificUnitType::OnInitialize(const GameEffects::Requirem
         "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX);
     auto state = GameEffects::RequirementState::NeverMet;
     const auto* death = GetSubject()->TryQueryInterface<GameEffects::IUnitDeathInterface>();
-    if (unitType != UINT32_MAX) {
-        if (death) {
-            state = death->GetKillerUnitType() == GameCore::UnitTypes(unitType)
-                ? GameEffects::RequirementState::AlwaysMet
-                : GameEffects::RequirementState::NeverMet;
-        }
-    }
+    if (death && unitType != UINT32_MAX && death->GetKillerUnitType() == GameCore::UnitTypes(unitType)) state = GameEffects::RequirementState::AlwaysMet;
     if (death) {
         SetState(state);
         return true;

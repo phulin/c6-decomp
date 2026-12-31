@@ -62,28 +62,31 @@ RequirementState PlayerHasMostReligionFollowers::Test() {
 bool PlayerHasMostReligionFollowers::CheckFollowerCount(
     int& subjectCount, PlayerInstancePtrVec& tiedPlayers) const {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return false;
-    const auto& object = GetSubject();
-    const auto* subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) return false;
-    const auto* game = context->GetGame();
-    if (!game) return false;
+    if (context) {
+        const auto& object = GetSubject();
+        const auto* subject = object->QueryInterface<IPlayerInterface>();
+        if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+        if (subject) {
+            if (const auto* game = context->GetGame()) {
+                const auto* player = subject->GetPlayer();
+                const auto id = player->GetID();
+                subjectCount = player->GetStats().GetNumFollowers(true, false);
 
-    const auto* player = subject->GetPlayer();
-    const auto id = player->GetID();
-    subjectCount = player->GetStats().GetNumFollowers(true, false);
-
-    const auto& players = game->GetPlayerManager().GetAliveMajors();
-    auto it = players.begin();
-    const auto end = players.end();
-    for (; it != end; ++it) {
-        if ((*it)->GetID() == id) continue;
-        const int otherCount = (*it)->GetStats().GetNumFollowers(true, false);
-        if (otherCount > subjectCount) return false;
-        if (otherCount == subjectCount) tiedPlayers.push_back(std::move(*it));
+                const auto& players = game->GetPlayerManager().GetAliveMajors();
+                auto it = players.begin();
+                const auto end = players.end();
+                for (; it != end; ++it) {
+                    if ((*it)->GetID() != id) {
+                        const int otherCount = (*it)->GetStats().GetNumFollowers(true, false);
+                        if (otherCount > subjectCount) return false;
+                        if (otherCount == subjectCount) tiedPlayers.push_back(*it);
+                    }
+                }
+                return true;
+            }
+        }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2384110

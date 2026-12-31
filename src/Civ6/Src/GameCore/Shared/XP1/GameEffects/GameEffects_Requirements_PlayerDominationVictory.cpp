@@ -32,16 +32,10 @@ bool PlayerDominationVictory::GetProgress(int& current, int& total) const {
 
     current = 0;
     total = 0;
-    auto player = alive.begin();
-    const auto playerEnd = alive.end();
-    for (; player != playerEnd; ++player) {
-        const auto& cities = (*player)->GetCities();
-        if ((*player)->IsMajor() && !cities.HasEverBuiltACity()) ++total;
-
-        auto city = cities.begin();
-        const auto cityEnd = cities.end();
-        for (; city != cityEnd; ++city) {
-            const auto& instance = *city;
+    for (const auto& player : alive) {
+        const auto& cities = player->GetCities();
+        if (player->IsMajor() && !cities.HasEverBuiltACity()) ++total;
+        for (const auto& instance : cities) {
             if (instance.IsDelayedDeath() && !instance.IsTransferring()) continue;
             if (!instance.IsOriginalCapital()) continue;
 
@@ -53,7 +47,7 @@ bool PlayerDominationVictory::GetProgress(int& current, int& total) const {
                 }))
                 continue;
 
-            if ((*player)->GetID() == m_PlayerId) ++current;
+            if (player->GetID() == m_PlayerId) ++current;
             ++total;
         }
     }

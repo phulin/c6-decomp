@@ -132,20 +132,19 @@ void CityHasResourceTypeImproved::OnPlayerResourcesChanged(
 // Linux XP2 RVA 0x2376f80
 void CityHasResourceTypeImproved::OnPlotChanged(GameCore::Map::Plot::Instance* plot) {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (!plot || !view) return;
-    const auto* city = view->GetCity();
-    if (!city) return;
-
-    const auto& player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    const auto& map = GameCore::Map::GetInstance();
-    const auto cityID = city->GetID();
-    const GameCore::Player::CityID key(player.GetID(), cityID);
-    const auto& cityPlots = map.GetCityPlots();
-    eastl::vector<int> purchased;
-    cityPlots.GetPurchasedPlots(key, purchased);
-    for (auto plotIndex = purchased.begin(), end = purchased.end(); plotIndex != end; ++plotIndex) {
-        const int index = *plotIndex;
-        if (plot->GetIndex() == index) Invalidate();
+    if (view && plot) {
+        if (const auto* city = view->GetCity()) {
+            const auto& player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            const auto& map = GameCore::Map::GetInstance();
+            const auto cityID = city->GetID();
+            const GameCore::Player::CityID key(player.GetID(), cityID);
+            const auto& cityPlots = map.GetCityPlots();
+            eastl::vector<int> purchased;
+            cityPlots.GetPurchasedPlots(key, purchased);
+            for (const int plotIndex : purchased) {
+                if (plot->GetIndex() == plotIndex) Invalidate();
+            }
+        }
     }
 }
 

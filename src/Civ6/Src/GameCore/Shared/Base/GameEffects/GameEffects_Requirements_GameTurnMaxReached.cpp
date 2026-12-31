@@ -75,12 +75,19 @@ void GameTurnMaxReached::PushTextArguments(LocalizedString& str) const {
         const int turn = view->GetGame()->GetCurrentGameTurn();
         str.PushArgument(turn - view->GetGame()->GetGameStartTurn());
         str.NameArgument(str.GetArgumentCount(), "ElapsedTurns");
-        const auto state = IsTurnLimitReached();
         auto icon = SubRequirementState::InProgress;
-        if (state == RequirementState::NeverMet) {
-            icon = SubRequirementState::Failed;
-        } else if (state == RequirementState::AlwaysMet) {
+        switch (IsTurnLimitReached()) {
+        case RequirementState::NotMet:
+            icon = SubRequirementState::InProgress;
+            break;
+        case RequirementState::AlwaysMet:
             icon = SubRequirementState::Completed;
+            break;
+        case RequirementState::NeverMet:
+            icon = SubRequirementState::Failed;
+            break;
+        default:
+            break;
         }
         str.PushArgument(SubRequirementStateIcon(icon));
         str.NameArgument(str.GetArgumentCount(), "StatusIcon");

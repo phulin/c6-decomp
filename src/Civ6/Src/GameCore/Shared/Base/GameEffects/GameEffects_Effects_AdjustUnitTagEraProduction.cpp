@@ -44,19 +44,13 @@ bool AdjustUnitTagEraProduction::Initialize(const GameEffects::EffectParameters 
 // Linux XP2 RVA 0x235bad0
 bool AdjustUnitTagEraProduction::Apply(GameEffects::CityReference object) {
     auto & buildQueue = object->EditBuildQueue();
-    const auto & classTag = m_ClassTag;
-    const auto & units = GameCore::Definitions::GetUnitDefinitions();
-    auto it = units.begin();
-    const auto end = units.end();
-    for (; it != end; ++it) {
-        const auto unitType = (*it)->GetCollectionIndex();
-        const auto * unitClassTag = (*it)->GetPromotionClass();
-        if (!unitClassTag || classTag != unitClassTag)
-            continue;
-        const auto eraType = m_EraType;
-        const auto era = GameCore::Unit::Manager::Get().GetEra(*it);
-        if (eraType == era || m_EraType == GameCore::EraTypes::NO_ERA)
-            buildQueue.ChangeProductionModifier(GameCore::UnitTypes(unitType), m_Amount);
+    for (const auto & unit : GameCore::Definitions::GetUnitDefinitions()) {
+        const auto unitType = GameCore::UnitTypes(unit->GetCollectionIndex());
+        const auto * unitClassTag = unit->GetPromotionClass();
+        if (unitClassTag && m_ClassTag == unitClassTag) {
+            if (m_EraType == GameCore::Unit::Manager::Get().GetEra(unit) || m_EraType == GameCore::EraTypes::NO_ERA)
+                buildQueue.ChangeProductionModifier(unitType, m_Amount);
+        }
     }
     return true;
 }
@@ -64,20 +58,13 @@ bool AdjustUnitTagEraProduction::Apply(GameEffects::CityReference object) {
 // Linux XP2 RVA 0x235bbf0
 bool AdjustUnitTagEraProduction::Remove(GameEffects::CityReference object) {
     auto & buildQueue = object->EditBuildQueue();
-    const auto & classTag = m_ClassTag;
-    const auto & units = GameCore::Definitions::GetUnitDefinitions();
-    auto it = units.begin();
-    const auto end = units.end();
-    for (; it != end; ++it) {
-        const auto unitType = (*it)->GetCollectionIndex();
-        const auto * unitClassTag = (*it)->GetPromotionClass();
-        if (!unitClassTag || classTag != unitClassTag)
-            continue;
-        const auto eraType = m_EraType;
-        const auto era = GameCore::Unit::Manager::Get().GetEra(*it);
-        if (eraType == era || m_EraType == GameCore::EraTypes::NO_ERA)
-            buildQueue.ChangeProductionModifier(
-                GameCore::UnitTypes(unitType), static_cast<int>(0u - static_cast<unsigned int>(m_Amount)));
+    for (const auto & unit : GameCore::Definitions::GetUnitDefinitions()) {
+        const auto unitType = GameCore::UnitTypes(unit->GetCollectionIndex());
+        const auto * unitClassTag = unit->GetPromotionClass();
+        if (unitClassTag && m_ClassTag == unitClassTag) {
+            if (m_EraType == GameCore::Unit::Manager::Get().GetEra(unit) || m_EraType == GameCore::EraTypes::NO_ERA)
+                buildQueue.ChangeProductionModifier(unitType, -m_Amount);
+        }
     }
     return true;
 }

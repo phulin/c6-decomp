@@ -91,7 +91,8 @@ RequirementState PlayerNotInvolvedMinors::Test() {
     GameCore::Context::Globals::GetPlayer(GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID());
     const auto subjectId = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
     const auto& subject = GameCore::Context::Globals::GetPlayer(subjectId);
-    if (subject.GetDiplomacy().HasActiveDOWOnMinor() || subject.GetDiplomacy().HasConqueredMinor())
+    if (subject.GetDiplomacy().HasActiveDOWOnMinor()) return RequirementState::NotMet;
+    if (subject.GetDiplomacy().HasConqueredMinor())
         return RequirementState::NotMet;
     for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
         const auto& player = GameCore::Context::Globals::GetPlayer(id);

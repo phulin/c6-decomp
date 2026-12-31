@@ -29,12 +29,17 @@ void PlayerOwnsObject::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23886d0
 bool PlayerOwnsObject::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto context = GetContext();
     const auto subject = GetSubject();
-    const auto* owner = context && subject ? context->QueryInterface<IPlayerInterface>() : nullptr;
-    const auto* target = owner ? subject->QueryInterface<IPlayerInterface>() : nullptr;
-    const bool met = target && owner->GetPlayer()->GetID() == target->GetPlayer()->GetID();
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    if (context && subject) {
+        if (const auto* owner = context->QueryInterface<IPlayerInterface>()) {
+            if (const auto* target = subject->QueryInterface<IPlayerInterface>()) {
+                if (owner->GetPlayer()->GetID() == target->GetPlayer()->GetID()) state = RequirementState::AlwaysMet;
+            }
+        }
+    }
+    SetState(state);
     return true;
 }
 

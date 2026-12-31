@@ -48,29 +48,30 @@ const char* PlayerHasMostPromotionClass::GetTypeName() {
 bool PlayerHasMostPromotionClass::CheckUnitCount(
     int & subjectCount, GameEffects::Requirements::PlayerInstancePtrVec & tiedPlayers) const {
     const auto * context = GetContext()->QueryInterface<GameEffects::IGameInterface>();
-    if (!context) return false;
-    const auto & subject = GetSubject();
-    const auto * playerInterface = subject->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!playerInterface) playerInterface = subject->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!playerInterface) return false;
-    const auto * game = context->GetGame();
-    if (!game) return false;
-    const auto * player = playerInterface->GetPlayer();
-    const auto playerID = player->GetID();
-    subjectCount = player->GetUnits().GetNumUnitsOfPromotionClass(m_promotionClass.c_str());
-    const auto & aliveMajors = game->GetPlayerManager().GetAliveMajors();
-    auto it = aliveMajors.begin();
-    const auto end = aliveMajors.end();
-    while (it != end) {
-        if ((*it)->GetID() != playerID) {
-            const int count = (*it)->GetUnits().GetNumUnitsOfPromotionClass(m_promotionClass.c_str());
-            if (count > subjectCount) return false;
-            if (count == subjectCount)
-                tiedPlayers.push_back(static_cast<const GameCore::Player::Instance *>(*it));
+    if (context) {
+        const auto & subject = GetSubject();
+        const auto * playerInterface = subject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (!playerInterface) playerInterface = subject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) {
+            if (const auto * game = context->GetGame()) {
+                const auto * player = playerInterface->GetPlayer();
+                const auto playerID = player->GetID();
+                subjectCount = player->GetUnits().GetNumUnitsOfPromotionClass(m_promotionClass.c_str());
+                const auto & aliveMajors = game->GetPlayerManager().GetAliveMajors();
+                auto it = aliveMajors.begin();
+                const auto end = aliveMajors.end();
+                for (; it != end; ++it) {
+                    if ((*it)->GetID() != playerID) {
+                        const int count = (*it)->GetUnits().GetNumUnitsOfPromotionClass(m_promotionClass.c_str());
+                        if (count > subjectCount) return false;
+                        if (count == subjectCount) tiedPlayers.push_back(*it);
+                    }
+                }
+                return true;
+            }
         }
-        ++it;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2383b20

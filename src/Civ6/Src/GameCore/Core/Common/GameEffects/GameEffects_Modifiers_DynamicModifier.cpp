@@ -455,16 +455,22 @@ void DynamicModifier::PushTextArguments(GameEffects::LocalizedString& str,
 bool DynamicModifier::GetMetaDataValue(const std::string& fieldName,
                                        GameEffects::ModifierObjectReference subject,
                                        GameCore::FixedPoint& value) const {
-    if (m_Effect->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value)) return true;
-    return m_Collection && m_Collection->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value);
+    if (!m_Effect->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value)) {
+        if (m_Collection) return m_Collection->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value);
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x23344e0
 bool DynamicModifier::GetMetaDataValue(const std::string& fieldName,
                                        GameEffects::ModifierObjectReference subject,
                                        std::string& value) const {
-    if (m_Effect->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value)) return true;
-    return m_Collection && m_Collection->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value);
+    if (!m_Effect->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value)) {
+        if (m_Collection) return m_Collection->GetMetaDataValue(fieldName, subject, DynamicModifier::GetInstanceId(), value);
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2334610

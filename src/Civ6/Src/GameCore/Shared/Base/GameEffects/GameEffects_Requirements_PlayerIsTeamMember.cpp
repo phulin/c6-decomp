@@ -29,12 +29,17 @@ void PlayerIsTeamMember::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2386fd0
 bool PlayerIsTeamMember::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto context = GetContext();
     const auto subject = GetSubject();
-    const auto* owner = context && subject ? context->QueryInterface<ITeamInterface>() : nullptr;
-    const auto* target = owner ? subject->QueryInterface<IPlayerInterface>() : nullptr;
-    const bool met = target && target->GetPlayer()->GetTeam() == owner->GetTeam();
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    if (context && subject) {
+        if (const auto* owner = context->QueryInterface<ITeamInterface>()) {
+            if (const auto* target = subject->QueryInterface<IPlayerInterface>()) {
+                if (target->GetPlayer()->GetTeam() == owner->GetTeam()) state = RequirementState::AlwaysMet;
+            }
+        }
+    }
+    SetState(state);
     return true;
 }
 

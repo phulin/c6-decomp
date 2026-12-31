@@ -26,22 +26,25 @@ bool AssignDistrictProperty::Initialize(const GameEffects::EffectParameters & pa
 // Linux XP2 RVA 0x235d5c0
 bool AssignDistrictProperty::Apply(GameEffects::DistrictReference object) {
     auto & properties = object->EditDynamicProperties();
-    const GameEffects::LexicalConversion::LexicalType type =
-        GameEffects::LexicalConversion::GetLexicalType(m_Value);
-    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+    switch (GameEffects::LexicalConversion::GetLexicalType(m_Value)) {
+    case GameEffects::LexicalConversion::LexicalType::Integer: {
         int value = 0;
         GameEffects::LexicalConversion::Convert(m_Value, value);
         properties.SetVariant(m_Key, value);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        return true;
+    }
+    case GameEffects::LexicalConversion::LexicalType::Real: {
         float value = 0.0f;
         GameEffects::LexicalConversion::Convert(m_Value, value);
         properties.SetVariant(m_Key, value);
-    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        return true;
+    }
+    case GameEffects::LexicalConversion::LexicalType::Text:
         properties.SetVariant(m_Key, m_Value.c_str());
-    } else {
+        return true;
+    default:
         return false;
     }
-    return true;
 }
 
 // Linux XP2 RVA 0x235d690

@@ -56,11 +56,13 @@ RequirementState PlayerGotGreatPerson::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto a = context->GetStats().GetNumGreatPeopleEarned();
     const auto b = subject->GetStats().GetNumGreatPeopleEarned();
-    const auto delta = static_cast<unsigned>(a) - b;
-    const int magnitude = static_cast<int>(static_cast<int>(delta) < 0 ? 0u - delta : delta);
-    if ((a > 0 || b > 0) && magnitude >= m_MinimumDelta &&
-        (m_GreatPersonRatio > 0 ? b >= a * m_GreatPersonRatio : a >= -(b * m_GreatPersonRatio)))
-        return RequirementState::Met;
+    if ((a > 0 || b > 0) && std::abs(a - b) >= m_MinimumDelta) {
+        if (m_GreatPersonRatio > 0) {
+            if (b >= a * m_GreatPersonRatio) return RequirementState::Met;
+        } else {
+            if (a >= -(b * m_GreatPersonRatio)) return RequirementState::Met;
+        }
+    }
     return RequirementState::NotMet;
 }
 

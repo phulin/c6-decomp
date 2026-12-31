@@ -66,11 +66,13 @@ RequirementState PlayerMilitaryStrengthLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto a = context->GetStats().GetMilitaryStrength(m_MilitaryType, false);
     const auto b = subject->GetStats().GetMilitaryStrength(m_MilitaryType, false);
-    const auto delta = static_cast<unsigned>(a) - b;
-    const int magnitude = static_cast<int>(static_cast<int>(delta) < 0 ? 0u - delta : delta);
-    if ((a > 0 || b > 0) && magnitude >= m_MinimumDelta &&
-        (m_StrengthRatio > 0 ? b >= a * m_StrengthRatio : a >= -(b * m_StrengthRatio)))
-        return RequirementState::Met;
+    if ((a > 0 || b > 0) && std::abs(a - b) >= m_MinimumDelta) {
+        if (m_StrengthRatio > 0) {
+            if (b >= a * m_StrengthRatio) return RequirementState::Met;
+        } else {
+            if (a >= -(b * m_StrengthRatio)) return RequirementState::Met;
+        }
+    }
     return RequirementState::NotMet;
 }
 

@@ -43,20 +43,21 @@ bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove(GameEffects::Ci
 
 // Linux XP2 RVA 0x23467b0
 bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply(GameEffects::CityReference object) {
+    int lakeCount = 0;
     const int buildingLocation = object->GetBuildings().GetBuildingLocation(m_eBuildingType);
-    const auto * map = GameCore::Context::Globals::GetMap();
-    const auto * wonderPlot = map->GetPlot(buildingLocation);
+    const auto * wonderPlot = GameCore::Context::Globals::GetMap()->GetPlot(buildingLocation);
     auto & editMap = *GameCore::Context::Globals::EditMap();
-    if (!wonderPlot) return false;
-
-    int lakeCount = wonderPlot->IsLake();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto * adjacentPlot = editMap.GetAdjacentPlot(
-            wonderPlot->GetX(), wonderPlot->GetY(), static_cast<GameCore::DirectionTypes>(direction));
-        if (adjacentPlot) lakeCount += adjacentPlot->IsLake();
+    if (wonderPlot) {
+        if (wonderPlot->IsLake()) ++lakeCount;
+        for (int direction = 0; direction < 6; ++direction) {
+            const auto * adjacentPlot = editMap.GetAdjacentPlot(
+                wonderPlot->GetX(), wonderPlot->GetY(), static_cast<GameCore::DirectionTypes>(direction));
+            if (adjacentPlot && adjacentPlot->IsLake()) ++lakeCount;
+        }
+        object->EditGrowth().ChangeAmenitiesFromEntertainmentModified(lakeCount);
+        return true;
     }
-    object->EditGrowth().ChangeAmenitiesFromEntertainmentModified(lakeCount);
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects

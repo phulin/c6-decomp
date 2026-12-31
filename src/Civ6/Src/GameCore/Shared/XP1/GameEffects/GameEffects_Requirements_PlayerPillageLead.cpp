@@ -62,10 +62,13 @@ RequirementState PlayerPillageLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
     const auto a = context->GetStats().GetNumtTilesPillaged();
     const auto b = subject->GetStats().GetNumtTilesPillaged();
-    const auto delta = static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b);
-    if ((a > 0 || b > 0) && (delta < 0 ? -delta : delta) >= m_MinimumDelta &&
-        (m_Ratio > 0 ? b >= a * m_Ratio : a >= -(b * m_Ratio)))
-        return RequirementState::Met;
+    if ((a > 0 || b > 0) && std::abs(static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b)) >= m_MinimumDelta) {
+        if (m_Ratio > 0) {
+            if (b >= a * m_Ratio) return RequirementState::Met;
+        } else {
+            if (a >= -(b * m_Ratio)) return RequirementState::Met;
+        }
+    }
     return RequirementState::NotMet;
 }
 
