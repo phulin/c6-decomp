@@ -96,12 +96,14 @@ sequence is clear.
 For an initializer that creates a `weak_ptr` to itself, builds lambdas capturing
 that weak pointer, and then subscribes through `GetSignals()`, compare when the
 signal object is loaded in both targets. In `PlotHasAnyResource`,
-`PlotAnyAdjacentResource` and `PlotHasAnyFeature`, moving the existing
-`auto& signals = parameters.GameEffects.GetSignals();` before `shared_from_this()`
-and closure construction matched both Windows and Linux. The Windows targets
-loaded the signal manager before the callback closures; Clang 6 accepted the
-same early read while keeping each Linux target exact. Preserve the weak capture
-and the number and order of subscriptions.
+`PlotAnyAdjacentResource`, `PlotHasAnyFeature` and
+`PlotResourceClassTypeMatches`, moving the existing
+`auto& signals = parameters.GameEffects.GetSignals();` before weak-pointer and
+closure construction matched both Windows and Linux. Keep any existing argument
+processing before the signal lookup, as in `PlotResourceClassTypeMatches`.
+Windows loaded the signal manager before the callback closures; Clang 6 accepted
+the same early read while keeping each Linux target exact. Preserve the weak
+capture and the number and order of subscriptions.
 
 This does not transfer to every `OnInitialize` or subscription method. A WMD
 initializer without weak-pointer closure construction did not match from similar
