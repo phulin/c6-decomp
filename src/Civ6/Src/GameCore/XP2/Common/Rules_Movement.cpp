@@ -221,23 +221,17 @@ bool Instance::IsBridgeBetweenPlots(const GameCore::Map::Plot::Instance* from,
 // Linux XP2 RVA 0x2bed4f0
 GameCore::TerritoryTypes Instance::GetDiplomaticTerritory(GameCore::PlayerTypes player,
         const GameCore::Map::Plot::Instance* plot) {
-    int territory = -1;
-    if (player != GameCore::PlayerTypes(-1) && plot) {
-        if (plot->GetOwner() == GameCore::PlayerTypes(-1)) {
-            territory = 2;
-        } else if (plot->GetOwner() == player) {
-            territory = 1;
-        } else {
-            auto& requesting_player = GameCore::Context::Globals::GetPlayer(player);
-            auto& owner_player = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
-            if (player == owner_player.GetInfluence().GetSuzerain()) {
-                territory = 1;
-            } else {
-                territory = requesting_player.GetDiplomacy().HasAllied(plot->GetOwner()) ? 1 : 3;
-            }
-        }
+    if (!plot || player == GameCore::PlayerTypes(-1)) return GameCore::TerritoryTypes(-1);
+    if (plot->GetOwner() == GameCore::PlayerTypes(-1)) return GameCore::TerritoryTypes(2);
+    if (plot->GetOwner() == player) return GameCore::TerritoryTypes(1);
+
+    const auto* requesting_player = GameCore::Context::Globals::FindPlayer(player);
+    const auto* owner_player = GameCore::Context::Globals::FindPlayer(plot->GetOwner());
+    if (requesting_player && owner_player) {
+        if (player == owner_player->GetInfluence().GetSuzerain()) return GameCore::TerritoryTypes(1);
+        return GameCore::TerritoryTypes(requesting_player->GetDiplomacy().HasAllied(plot->GetOwner()) ? 1 : 3);
     }
-    return GameCore::TerritoryTypes(territory);
+    return GameCore::TerritoryTypes(2);
 }
 
 // Linux XP2 RVA 0x2bed5a0
@@ -425,19 +419,21 @@ bool Instance::CanDisembarkTo(const GameCore::Formation::Instance* formation,
 
 // Linux XP2 RVA 0x2bee850
 bool Instance::IsOccupiedByEnemy(GameCore::PlayerTypes player, int plot_id, bool major_only) {
-    auto& owner = GameCore::Context::Globals::GetPlayer(player);
-    const auto* map = GameCore::Context::Globals::GetMap();
-    const auto* plot = map->GetPlot(plot_id);
-    if (plot) {
-        const auto& list = map->GetUnits().GetUnits(plot->GetLocation(), uint(0));
-        for (auto it = list.begin(); it != list.end(); ++it) {
-            const auto* unit = GameCore::Unit::CManager::GetUnit(*it);
-            if (!unit || unit->IsDelayedDeath() || !unit->IsCombat()) continue;
-            if (!owner.IsAtWarWith(unit->GetOwner())) continue;
-            if (major_only && !owner.IsMajor()) continue;
-            return true;
+    const auto* owner = GameCore::Context::Globals::FindPlayer(player);
+    if (owner) {
+        const auto* map = GameCore::Context::Globals::GetMap();
+        const auto* plot = map->GetPlot(plot_id);
+        if (plot) {
+            const auto& list = map->GetUnits().GetUnits(plot->GetLocation(), uint(0));
+            for (auto it = list.begin(); it != list.end(); ++it) {
+                const auto* unit = GameCore::Unit::CManager::GetUnit(*it);
+                if (unit && !unit->IsDelayedDeath() && unit->IsCombat()) {
+                    if (owner->IsAtWarWith(unit->GetOwner())) {
+                        if (!major_only || owner->IsMajor()) return true;
+                    }
+                }
+            }
         }
-        return false;
     }
     return false;
 }

@@ -470,7 +470,9 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
     if (static_cast<uint>(ePlayer) >= 64) return;
 
     BaseHandler * pkHandler = CreateHandler(ePlayer, kRequest);
-    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
+    auto * pkPlayer = Context::Globals::FindPlayer(ePlayer);
+    if (!pkPlayer) return;
+    GameCore::Player::Instance & kPlayer = *pkPlayer;
     if (pkHandler) {
         if (CanStart(pkHandler, false, nullptr)) {
             pkHandler->Start();
@@ -544,31 +546,23 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
         kDiplomacy.MakePeaceWith(kSecondPlayer.GetID(), false);
         break;
     }
-    case Types::FOUND_PANTHEON: {
-        GameCore::Game::Religion & kReligion = GameCore::Game::Religion::Edit();
-        const PlayerTypes ePlayerID = kPlayer.GetID();
-        const Data::TypedVariant & pkBelief = kRequest.GetParameters().GetVariant(0xa44b2907u);
-        kReligion.FoundPantheon(ePlayerID, static_cast<GameCore::BeliefTypes>(static_cast<int>(pkBelief)));
+    case Types::FOUND_PANTHEON:
+        GameCore::Game::Religion::Edit().FoundPantheon(kPlayer.GetID(), static_cast<GameCore::BeliefTypes>(
+            static_cast<int>(kRequest.GetParameters().GetVariant(0xa44b2907u))));
         break;
-    }
     case Types::FOUND_RELIGION: {
         const auto eReligion = static_cast<GameCore::ReligionTypes>(
             static_cast<int>(kRequest.GetParameters().GetVariant(0x22a25b8bu)));
         const GameCore::ReligionTypes eReligionIndex =
             static_cast<GameCore::ReligionTypes>(GameCore::Types::GetIndex(eReligion));
         const char * szName = kRequest.GetParameters().GetVariant(0x0addd95fu);
-        GameCore::Game::Religion & kReligion = GameCore::Game::Religion::Edit();
-        const PlayerTypes ePlayerID = kPlayer.GetID();
-        kReligion.FoundReligion(ePlayerID, eReligionIndex, szName);
+        GameCore::Game::Religion::Edit().FoundReligion(kPlayer.GetID(), eReligionIndex, szName);
         break;
     }
-    case Types::ADD_BELIEF: {
-        GameCore::Game::Religion & kReligion = GameCore::Game::Religion::Edit();
-        const PlayerTypes ePlayerID = kPlayer.GetID();
-        const Data::TypedVariant & pkBelief = kRequest.GetParameters().GetVariant(0xa44b2907u);
-        kReligion.AddBelief(ePlayerID, static_cast<GameCore::BeliefTypes>(static_cast<int>(pkBelief)));
+    case Types::ADD_BELIEF:
+        GameCore::Game::Religion::Edit().AddBelief(kPlayer.GetID(), static_cast<GameCore::BeliefTypes>(
+            static_cast<int>(kRequest.GetParameters().GetVariant(0xa44b2907u))));
         break;
-    }
     case Types::GIVE_INFLUENCE_TOKEN: {
         const Data::TypedVariant & pkTarget = kRequest.GetParameters().GetVariant(0x0483191cu);
         const PlayerTypes eTarget = static_cast<PlayerTypes>(static_cast<int>(pkTarget));
@@ -1001,45 +995,47 @@ bool Manager::CanStart(PlayerTypes ePlayer, Types::TypeHash eType, const Paramet
 // Linux XP2 RVA 0x2b57570
 bool Manager::CanStart(PlayerTypes ePlayer, const Request & kRequest, const bool bIsExclusionTest, ResultsType * pkResults) {
     if (!bIsExclusionTest) {
-        auto & kPlayer = Context::Globals::GetPlayer(ePlayer);
-        if (kPlayer.IsTurnActive() && !Phase::Processor::IsAllowStrategicCommands(ePlayer)) {
-            switch (kRequest.m_eType) {
-            case Types::RESEARCH:
-            case Types::PROGRESS_CIVIC:
-            case Types::FOUND_PANTHEON:
-            case Types::FOUND_RELIGION:
-            case Types::ADD_BELIEF:
-            case Types::GIVE_INFLUENCE_TOKEN:
-            case Types::LEVY_MILITARY:
-            case Types::RETURN_LEVIED_MILITARY:
-            case Types::RECRUIT_GREAT_PERSON:
-            case Types::REJECT_GREAT_PERSON:
-            case Types::PATRONIZE_GREAT_PERSON:
-            case Types::UNLOCK_POLICIES:
-            case Types::SET_ESCAPE_ROUTE:
-            case Types::CHOOSE_ARTIFACT_PLAYER:
-            case Types::MOVE_GREAT_WORK:
-            case Types::APPOINT_GOVERNOR:
-            case Types::ASSIGN_GOVERNOR:
-            case Types::PROMOTE_GOVERNOR:
-            case Types::COMMEMORATE:
-            case Types::COMPLIMENT_PRIDE_MOMENT:
-            case Types::REJECT_EMERGENCY:
-            case Types::ACCEPT_EMERGENCY:
-            case Types::NAME_CORPORATION:
-            case Types::HIRE_CLAN:
-            case Types::BRIBE_CLAN:
-            case Types::RANSOM_CLAN:
-            case Types::INCITE_CLAN:
+        const auto * pkPlayer = Context::Globals::FindPlayer(ePlayer);
+        if (!pkPlayer) return false;
+        if (pkPlayer->IsTurnActive() && !Phase::Processor::IsAllowStrategicCommands(ePlayer)) {
+            if (kRequest.m_eType == Types::RESEARCH
+                || kRequest.m_eType == Types::PROGRESS_CIVIC
+                || kRequest.m_eType == Types::FOUND_PANTHEON
+                || kRequest.m_eType == Types::FOUND_RELIGION
+                || kRequest.m_eType == Types::ADD_BELIEF
+                || kRequest.m_eType == Types::GIVE_INFLUENCE_TOKEN
+                || kRequest.m_eType == Types::RECRUIT_GREAT_PERSON
+                || kRequest.m_eType == Types::REJECT_GREAT_PERSON
+                || kRequest.m_eType == Types::PATRONIZE_GREAT_PERSON
+                || kRequest.m_eType == Types::UNLOCK_POLICIES
+                || kRequest.m_eType == Types::LEVY_MILITARY
+                || kRequest.m_eType == Types::RETURN_LEVIED_MILITARY
+                || kRequest.m_eType == Types::SET_ESCAPE_ROUTE
+                || kRequest.m_eType == Types::CHOOSE_ARTIFACT_PLAYER
+                || kRequest.m_eType == Types::MOVE_GREAT_WORK
+                || kRequest.m_eType == Types::APPOINT_GOVERNOR
+                || kRequest.m_eType == Types::ASSIGN_GOVERNOR
+                || kRequest.m_eType == Types::PROMOTE_GOVERNOR
+                || kRequest.m_eType == Types::COMMEMORATE
+                || kRequest.m_eType == Types::COMPLIMENT_PRIDE_MOMENT
+                || kRequest.m_eType == Types::REJECT_EMERGENCY
+                || kRequest.m_eType == Types::ACCEPT_EMERGENCY
+                || kRequest.m_eType == Types::NAME_CORPORATION
+                || kRequest.m_eType == Types::HIRE_CLAN
+                || kRequest.m_eType == Types::BRIBE_CLAN
+                || kRequest.m_eType == Types::RANSOM_CLAN
+                || kRequest.m_eType == Types::INCITE_CLAN) {
                 return false;
-            default:
-                break;
             }
         }
-        if (!kPlayer.IsTurnActive()) return false;
+        if (!pkPlayer->IsTurnActive()) return false;
 
+#ifdef _MSC_VER
+        if (pkPlayer->IsHuman() && GameCore::Game::GetInstance().IsPaused()) return false;
+#else
         const auto & kGame = GameCore::Game::GetInstance();
-        if (kPlayer.IsHuman() && kGame.IsPaused()) return false;
+        if (pkPlayer->IsHuman() && kGame.IsPaused()) return false;
+#endif
     }
     return true;
 }

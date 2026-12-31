@@ -645,3 +645,23 @@ Each entry below was confirmed by matching the same source on both platforms.
 - **`sub eax,3; cmp eax,1`** is an explicit range test on an unsigned value.
   A `switch` gives `add eax,-3`.
 - **`cmp byte,1; jne`** is `flag == true`, also for captured flags in lambdas.
+
+### Named collection references
+
+`mov edx,<index>` before `mov rcx,rax` after a definition getter means that the
+collection was a named reference:
+
+~~~cpp
+const auto& civilizations = Definitions::GetCivilizationDefinitions();
+const auto* civilization = civilizations.Find(type);
+~~~
+
+The chained call `GetCivilizationDefinitions().Find(type)` sets `rcx` first.
+
+### One expression for accessor chains
+
+When the receiver is an accessor call and the arguments read other objects,
+MSVC evaluates the arguments first, from right to left, and Clang evaluates
+the receiver first. If the two builds show these opposite orders, write one
+expression, such as `Religion::Edit().AddBelief(player.GetID(), belief)`,
+rather than named locals.

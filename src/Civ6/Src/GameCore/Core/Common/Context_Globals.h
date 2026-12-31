@@ -68,6 +68,14 @@ public:
     static GameCore::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x290b950
     static GameCore::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer);
+#ifdef _MSC_VER
+    // The 2024 game returns null when there is no game or no such player.
+    static GameCore::Player::Instance * FindPlayer(GameCore::PlayerTypes ePlayer);
+#else
+    __attribute__((always_inline)) static GameCore::Player::Instance * FindPlayer(GameCore::PlayerTypes ePlayer) {
+        return &GetPlayer(ePlayer);
+    }
+#endif
     // XP2 declaration 0x290b970
     static bool IsPlayerHuman(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x290b990

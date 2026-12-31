@@ -208,6 +208,16 @@ GameCore::Player::Instance& Globals::EditPlayer(PlayerTypes ePlayer) {
     return ms_pkCurrentGame->GetPlayer(ePlayer);
 }
 
+#ifdef _MSC_VER
+GameCore::Player::Instance* Globals::FindPlayer(PlayerTypes ePlayer) {
+    if (ms_pkCurrentGame) {
+        auto& players = ms_pkCurrentGame->GetPlayerManager();
+        if (players.IsValid(ePlayer)) return &players.GetPlayer(ePlayer);
+    }
+    return nullptr;
+}
+#endif
+
 // Linux XP2 RVA 0x290b9b0
 const GameCore::Map::Player::Visibility::Instance& Globals::GetPlayerVisibility(PlayerTypes ePlayer) {
     return GetMap()->GetPlayerVisibility(ePlayer);

@@ -146,7 +146,9 @@ void Manager::Destroy(uint uiID) {
 
 // Linux XP2 RVA 0x27ef350
 void Manager::PublishTradeCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
-    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), ::GameCore::Cache::FullCopy);
+    const auto* player = GameCore::Context::Globals::FindPlayer(ePlayer);
+    if (!player) return;
+    const auto add = Add(player, ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xac098bf9, add));
 }

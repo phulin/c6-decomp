@@ -89,25 +89,25 @@ const char* PlayerTurnUnready::ms_szIntanceName = "PlayerTurnUnready";
 void PlayerTurnUnready::Execute() const {
     if (static_cast<unsigned int>(m_ePlayer) >= 64) return;
 
-    GameCore::Player::Instance& player = GameCore::Context::Globals::GetPlayer(m_ePlayer);
-    if (player.CanUnreadyTurn()) {
+    auto* player = GameCore::Context::Globals::FindPlayer(m_ePlayer);
+    if (player && player->CanUnreadyTurn()) {
         if (!GameCore::Player::Processor::RequestTurnUnready(
-                player, GameCore::Events::TurnRequest::RequestSubTypes::MESSAGE_UNREADY)) {
+                *player, GameCore::Events::TurnRequest::RequestSubTypes::MESSAGE_UNREADY)) {
             return;
         }
 
         GameCore::Player::Processor::SetTurnComplete(
-            player, false, GameCore::Events::TurnRequest::RequestSubTypes::NONE);
-        GameCore::Player::Processor::SetTurnActive(player, true);
+            *player, false, GameCore::Events::TurnRequest::RequestSubTypes::NONE);
+        GameCore::Player::Processor::SetTurnActive(*player, true);
 
-        if (player.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
+        if (player->GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
             GameCore::Reporting::Event::Send(
                 0x1100e2cbu,
-                static_cast<int>(player.GetID()));
+                static_cast<int>(player->GetID()));
         } else {
             GameCore::Reporting::Event::Send(
                 0x24e93f28u,
-                static_cast<int>(player.GetID()));
+                static_cast<int>(player->GetID()));
         }
         return;
     }

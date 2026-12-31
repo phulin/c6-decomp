@@ -129,7 +129,14 @@ bool ClearBarbarianCamp::IsCampNearClient(PlayerTypes eClient, PlotCoord kCampLo
     if (!map) return false;
     const auto camp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
     if (int(camp) == -1) return false;
+#ifdef _MSC_VER
+    const auto* player = Context::Globals::FindPlayer(eClient);
+    if (!player) return false;
+    const auto* city = player->GetCities().GetCapitalCity();
+    const auto capital = !city ? PlotCoord() : city->GetLocation();
+#else
     const auto capital = GetClientLocation(eClient);
+#endif
     if (!capital.IsValid()) return false;
     return map->GetPlotDistance(capital, kCampLocation) <= GetMaximumCampDistance();
 }
@@ -140,7 +147,14 @@ bool ClearBarbarianCamp::IsAnyCampNearClient(PlayerTypes eClient) const {
     if (!map) return false;
     const auto camp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
     if (int(camp) == -1) return false;
+#ifdef _MSC_VER
+    const auto* player = Context::Globals::FindPlayer(eClient);
+    if (!player) return false;
+    const auto* city = player->GetCities().GetCapitalCity();
+    const auto capital = !city ? PlotCoord() : city->GetLocation();
+#else
     const auto capital = GetClientLocation(eClient);
+#endif
     if (!capital.IsValid()) return false;
     bool found = false;
     map->IterateNeighbors(capital, GetMaximumCampDistance(), [&found, camp](const Map::Plot::Instance* plot) {

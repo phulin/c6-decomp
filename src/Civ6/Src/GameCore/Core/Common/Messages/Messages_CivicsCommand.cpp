@@ -56,37 +56,34 @@ CivicsCommand::CivicsCommand(
 void CivicsCommand::Execute() const {
     if (static_cast<unsigned int>(m_ePlayer) > 63u) return;
 
-    GameCore::Player::Instance& player =
-        GameCore::Context::Globals::EditPlayer(m_ePlayer);
-    GameCore::Player::Culture& culture = player.EditCulture();
-    bool policyChanged = false;
+#ifdef _MSC_VER
+    auto* player = GameCore::Context::Globals::FindPlayer(m_ePlayer);
+#else
+    auto* player = &GameCore::Context::Globals::EditPlayer(m_ePlayer);
+#endif
+    if (!player) return;
+    GameCore::Player::Culture& culture = player->EditCulture();
     switch (m_eCommand) {
     case ENACT_POLICY:
         culture.SlotPolicy(GameCore::PolicyTypes(m_iData1), m_iData2);
-        policyChanged = true;
+        culture.SetPolicyChangeMade(true);
         break;
     case CHANGE_GOVERNMENT:
         culture.SetCurrentGovernment(GameCore::GovernmentTypes(m_iData1));
         break;
     case CLEAR_POLICY_SLOT:
         culture.ClearPolicySlot(m_iData1);
-        policyChanged = true;
+        culture.SetPolicyChangeMade(true);
         break;
     case MULTI_POLICY_CHANGE: {
         GameCore::Reporting::Event::BeginBlock(0xd559f80du);
-        auto slot = m_kClear.begin();
-        const auto clearEnd = m_kClear.end();
-        for (; slot != clearEnd; ++slot) {
-            culture.ClearPolicySlot(*slot);
+        bool policyChanged = false;
+        for (const auto slot : m_kClear) {
+            culture.ClearPolicySlot(slot);
             policyChanged = true;
         }
-        auto pair = m_kAdd.begin();
-        const auto addEnd = m_kAdd.end();
-        for (; pair != addEnd; ++pair) {
-            if (culture.SlotPolicy(
-                    static_cast<GameCore::PolicyTypes>(
-                        static_cast<unsigned int>(pair->id)),
-                    pair->index)) {
+        for (const auto& pair : m_kAdd) {
+            if (culture.SlotPolicy(static_cast<GameCore::PolicyTypes>(static_cast<unsigned int>(pair.id)), pair.index)) {
                 policyChanged = true;
             }
         }
@@ -94,12 +91,12 @@ void CivicsCommand::Execute() const {
         GameCore::Reporting::Event::Send(
             0xd559f80du,
             static_cast<int>(m_ePlayer));
+        if (policyChanged) culture.SetPolicyChangeMade(true);
         break;
     }
     }
 
-    if (policyChanged) culture.SetPolicyChangeMade(true);
-    if (player.IsHuman()) GameCore::Player::Processor::Update(player);
+    if (player->IsHuman()) GameCore::Player::Processor::Update(*player);
 }
 
 // Linux XP2 RVA 0x2d21fb0

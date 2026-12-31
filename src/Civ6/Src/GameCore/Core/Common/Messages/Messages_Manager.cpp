@@ -265,13 +265,14 @@ bool Manager::HandleSendTurnUnready(
     if (!msg.GetUnreadiesTurn()) return false;
     GameCore::PlayerTypes localPlayerID = GameCore::Context::Globals::GetLocalPlayer();
     if (localPlayerID != GameCore::PlayerTypes::NO_PLAYER) {
-        GameCore::Player::Instance& localPlayer =
-            GameCore::Context::Globals::GetPlayer(localPlayerID);
-        if (!localPlayer.CanUnreadyTurn() || !GameCore::Player::Processor::RequestTurnUnready(
-                localPlayer, GameCore::Events::TurnRequest::RequestSubTypes::APP_UI)) return false;
-        GameCore::Messages::PlayerTurnUnready unreadyMsg(localPlayerID);
-        sendFunction(unreadyMsg);
-        return true;
+        auto* localPlayer = GameCore::Context::Globals::FindPlayer(localPlayerID);
+        if (localPlayer && localPlayer->CanUnreadyTurn()
+            && GameCore::Player::Processor::RequestTurnUnready(
+                *localPlayer, GameCore::Events::TurnRequest::RequestSubTypes::APP_UI)) {
+            GameCore::Messages::PlayerTurnUnready unreadyMsg(localPlayerID);
+            sendFunction(unreadyMsg);
+            return true;
+        }
     }
     return false;
 }

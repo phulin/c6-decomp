@@ -94,16 +94,16 @@ GameTurnComplete::GameTurnComplete(GameCore::PlayerTypes ePlayer)
 
 // Linux XP2 RVA 0x2d232b0
 void GameCore::Messages::GameTurnComplete::Execute() const {
-    if (GameCore::Game::Processor::NeedsTurnAdvance() ||
-        static_cast<unsigned int>(m_ePlayer) > 0x3f) {
-        return;
-    }
-
-    GameCore::Player::Instance& player = GameCore::Context::Globals::GetPlayer(m_ePlayer);
-    GameCore::Player::Processor::SetGameTurnComplete(player, true);
-    GameCore::Game::GetInstance().Update();
-    if (player.IsTurnActive()) {
-        GameCore::Game::GetInstance().Update();
+    if (GameCore::Game::Processor::NeedsTurnAdvance()) return;
+    if (static_cast<unsigned int>(m_ePlayer) < 64 && static_cast<int>(m_ePlayer) >= 0) {
+        auto* player = GameCore::Context::Globals::FindPlayer(m_ePlayer);
+        if (player) {
+            GameCore::Player::Processor::SetGameTurnComplete(*player, true);
+            GameCore::Game::GetInstance().Update();
+            if (player->IsTurnActive()) {
+                GameCore::Game::GetInstance().Update();
+            }
+        }
     }
 }
 

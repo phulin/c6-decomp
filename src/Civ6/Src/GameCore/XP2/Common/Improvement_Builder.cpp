@@ -599,8 +599,9 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
 
 // Linux XP2 RVA 0x2a397f0
 bool Builder::CanEverHave(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer) {
-    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1)) return false;
-    auto* pkPlayer = &Context::Globals::GetPlayer(ePlayer);
+    const GameCore::Player::Instance* pkPlayer = nullptr;
+    if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) pkPlayer = Context::Globals::FindPlayer(ePlayer);
+    if (!pkPlayer) return false;
     const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
     if (!improvement) return false;
     const auto& traitRef = improvement->GetTraitReference();
@@ -609,19 +610,18 @@ bool Builder::CanEverHave(GameCore::ImprovementTypes eImprovement, GameCore::Pla
         const auto& configuration = context->GetConfiguration();
         const auto civilizationType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
                                           .GetCivilizationTypeID();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-            static_cast<unsigned int>(civilizationType));
+        const auto& civilizations = Definitions::GetCivilizationDefinitions();
+        const auto* civilization = civilizations.Find(static_cast<unsigned int>(civilizationType));
         const auto leaderType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
                                     .GetLeaderTypeID();
-        const GameCore::Definition::LeaderReference leader =
-            Definitions::GetLeaderDefinitions().Find(static_cast<unsigned int>(leaderType));
+        const auto& leaders = Definitions::GetLeaderDefinitions();
+        const GameCore::Definition::LeaderReference leader = leaders.Find(static_cast<unsigned int>(leaderType));
         if (!civilization) return false;
         if (!leader) return false;
         if (!civilization->GetTraitCollection().Contains(traitRef) &&
             !leader->GetTraitCollection().Contains(traitRef)) return false;
     }
     return true;
-
 }
 
 // Linux XP2 RVA 0x2a3d0b0
