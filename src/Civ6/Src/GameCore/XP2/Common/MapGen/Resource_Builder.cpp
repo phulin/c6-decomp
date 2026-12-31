@@ -407,8 +407,14 @@ bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance * pkPlot) {
         return true;
 
     const GameCore::PlayerTypes eLocalObserver = Context::Globals::GetLocalObserver();
+#ifdef _MSC_VER
+    // The 2024 build passes these two arguments in the wrong order.
+    if (kVisManager.GetRevealedResourceType(GameCore::PlayerTypes(pkPlot->GetIndex()), int(eLocalObserver)) !=
+        static_cast<GameCore::ResourceTypes>(-1)) {
+#else
     if (kVisManager.GetRevealedResourceType(eLocalObserver, pkPlot->GetIndex()) !=
         static_cast<GameCore::ResourceTypes>(-1)) {
+#endif
         Reporting::Event::Send(0x195088c7,
                                pkPlot->GetLocation());
         Reporting::Event::Send(

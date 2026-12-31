@@ -87,10 +87,12 @@ uint PlayerUnits::GetSize() const {
 GameCore::Interfaces::IUnit1 * PlayerUnits::Get(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const {
     if (m_pkPlayerUnits) {
         RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator it(static_cast<decltype(RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator().data())>(kIter));
-        return new GameCore::Exports::Unit(&*it);
+        auto& kUnit = *it;
+        return new GameCore::Exports::Unit(&kUnit);
     }
     ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::iterator it(static_cast<decltype(ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::iterator().data())>(kIter));
-    return new GameCore::Exports::Unit(&*it);
+    auto& kUnit = *it;
+    return new GameCore::Exports::Unit(&kUnit);
 }
 
 } // namespace GameCore::Exports

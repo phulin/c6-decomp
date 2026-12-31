@@ -79,10 +79,12 @@ uint PlayerCities::GetSize() const {
 GameCore::Interfaces::ICity1 * PlayerCities::Get(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const {
     if (m_pkPlayerCities) {
         RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator it(static_cast<decltype(RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator().data())>(kIter));
-        return new GameCore::Exports::City(&*it);
+        auto& kCity = *it;
+        return new GameCore::Exports::City(&kCity);
     }
     ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator it(static_cast<decltype(ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator().data())>(kIter));
-    return new GameCore::Exports::City(&*it);
+    auto& kCity = *it;
+    return new GameCore::Exports::City(&kCity);
 }
 
 GameCore::Interfaces::IPlayerCities1::CityListConstIterator PlayerCities::Next(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const {

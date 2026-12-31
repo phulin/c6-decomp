@@ -159,7 +159,9 @@ PetTheDog::PetTheDog() {
 // Linux XP2 RVA 0x2d8e190
 void PetTheDog::Start(GameCore::Unit::Instance* pkUnit,
                       const GameCore::Unit::Commands::Command& kCommand) {
+#ifndef _MSC_VER
     GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+#endif
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         GameCore::Reporting::Event::Send(0xb6b48d9cu,
                                          pkUnit->GetX(), pkUnit->GetY());

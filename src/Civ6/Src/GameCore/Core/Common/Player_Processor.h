@@ -126,7 +126,10 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x27a9f20
 inline Processor::UnitCounts::UnitCounts() {
-    m_uiTotalUnits = m_uiCanMoveCount = m_uiAutomatedMoveCount = m_uiNeedsAttentionCount = 0;
+    m_uiTotalUnits = 0;
+    m_uiCanMoveCount = 0;
+    m_uiAutomatedMoveCount = 0;
+    m_uiNeedsAttentionCount = 0;
 }
 
 } // namespace GameCore::Player

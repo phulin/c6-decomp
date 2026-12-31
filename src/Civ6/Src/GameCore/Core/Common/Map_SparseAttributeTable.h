@@ -119,7 +119,7 @@ void SparseAttributeTable<T>::Reserve(uint amount) { m_kAttributes.reserve(amoun
 template<class T>
 const T* SparseAttributeTable<T>::GetAt(int plot) const {
     if (uint(plot) >= m_aIndices.size()) return nullptr;
-    const unsigned short index = m_aIndices[plot];
+    const uint index = m_aIndices[plot];
     return index ? &m_kAttributes[index - 1] : nullptr;
 }
 

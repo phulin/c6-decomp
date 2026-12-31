@@ -1382,9 +1382,9 @@ int Culture::GetNumCivicsCompleted(bool bIncludeRepeatedCivics) const {
 
 // Linux XP2 RVA 0x2a776e0
 void Culture::ReverseBoost(CivicTypes eCivic) {
-    const auto index = Types::GetIndex(eCivic);
-    m_abBoostTriggered.edit()[static_cast<int>(index)] = false;
-    SetCulturalProgress(CivicTypes(index), FixedPoint(0));
+    eCivic = Types::GetIndex(eCivic);
+    m_abBoostTriggered.edit()[static_cast<int>(eCivic)] = false;
+    SetCulturalProgress(eCivic, FixedPoint(0));
 }
 
 // Linux XP2 RVA 0x2a78350

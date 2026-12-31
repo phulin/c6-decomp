@@ -329,7 +329,7 @@ FixedPointT<Precision> FixedPointT<Precision>::AddClamped(const FixedPointT& rhs
             if (overflow) *overflow = true;
             return result;
         }
-    } else if (0u - rhs.m_rawValue > static_cast<unsigned>(m_rawValue) - MAX_NEGATIVE_RAW_VALUE) {
+    } else if (static_cast<unsigned>(~rhs.m_rawValue) + 1 > static_cast<unsigned>(m_rawValue) - MAX_NEGATIVE_RAW_VALUE) {
         result.m_rawValue = MAX_NEGATIVE_RAW_VALUE;
         if (overflow) *overflow = true;
         return result;

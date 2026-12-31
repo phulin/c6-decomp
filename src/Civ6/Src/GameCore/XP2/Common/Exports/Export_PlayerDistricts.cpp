@@ -92,10 +92,12 @@ uint PlayerDistricts::GetSize() const {
 GameCore::Interfaces::IDistrict1 * PlayerDistricts::Get(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const {
     if (m_pkPlayerDistricts) {
         RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator it(static_cast<decltype(RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator().data())>(kIter));
-        return new GameCore::Exports::District(&*it);
+        auto& kDistrict = *it;
+        return new GameCore::Exports::District(&kDistrict);
     }
     ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::iterator it(static_cast<decltype(ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::iterator().data())>(kIter));
-    return new GameCore::Exports::District(&*it);
+    auto& kDistrict = *it;
+    return new GameCore::Exports::District(&kDistrict);
 }
 
 GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator PlayerDistricts::Begin() const {
