@@ -671,14 +671,14 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromReligion() const {
 
 // Linux XP2 RVA 0x2875e20
 GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromInfluenceTokens() const {
-    FixedPoint xIdentityPerTurn(0);
-    if (!GetCity().IsCityState()) return xIdentityPerTurn;
+    FixedPoint xIdentityPerTurn(0); if (GetCity().IsCityState()) {
     const int iIdentityPerToken =
         Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_HIGHEST_INFLUENCE_TOKENS_PER_TOKEN();
     if (iIdentityPerToken) {
         const GameCore::Player::Instance& kCityOwner =
             Context::Globals::GetPlayer(GetCity().GetOwner());
         xIdentityPerTurn += FixedPoint(iIdentityPerToken * kCityOwner.GetInfluence().GetMostTokensReceived());
+    }
     }
     return xIdentityPerTurn;
 }

@@ -618,8 +618,9 @@ int Growth::GetHousingFromWater() const {
         }
     }
     if (HasAqueduct()) {
-        iHousing += GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_BOOST();
-        iHousing = std::max(iHousing, GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_MIN());
+        iHousing = std::max(
+            iHousing + GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_BOOST(),
+            GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_MIN());
     }
     return iHousing + m_iHousingFromWaterModifier;
 }
@@ -634,9 +635,8 @@ int Growth::GetHousingFromBuildings() const {
         if (GetCity().GetBuildings().HasBuilding(eBuilding) &&
             !GetCity().GetBuildings().IsPillaged(eBuilding)) {
             const auto * pkBuilding = kBuildings.At(static_cast<uint32_t>(eBuilding));
-            int iPopulation = pkBuilding->GetHousing();
-            if (iPopulation < 0) iPopulation = 0;
-            iTotalBuildingHousing += iPopulation;
+            const int iPopulation = pkBuilding->GetHousing();
+            if (iPopulation > 0) iTotalBuildingHousing += iPopulation;
         }
     }
     return iTotalBuildingHousing + m_iHousingFromBuildingsModifier;
