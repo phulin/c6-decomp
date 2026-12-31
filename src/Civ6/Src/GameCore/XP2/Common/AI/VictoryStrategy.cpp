@@ -890,11 +890,9 @@ bool VictorySupportFunctions::TouristsTaken(const GameCore::Player::Instance & p
                                              const char *) {
     int touristsNeeded = 0;
     const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    const auto aliveMajorsEnd = aliveMajors.end();
-    auto aliveMajor = aliveMajors.begin();
-    for (; aliveMajorsEnd != aliveMajor; ++aliveMajor) {
-        if ((*aliveMajor)->GetID() != player.GetID()) {
-            touristsNeeded = std::max(touristsNeeded, (*aliveMajor)->GetCulture().GetStaycationers());
+    for (const auto& aliveMajor : aliveMajors) {
+        if (aliveMajor->GetID() != player.GetID()) {
+            touristsNeeded = std::max(touristsNeeded, aliveMajor->GetCulture().GetStaycationers());
         }
     }
     if (touristsNeeded <= 0) return false;

@@ -511,14 +511,12 @@ void Buildings::Reset() {
     m_aYieldChangeFromFeatures.clear();
     m_aBuildingNameOverrides.clear();
 
-    const auto kPrereqsEnd = kPrereqs.end();
-    auto kPrereq = kPrereqs.begin();
-    for (; kPrereqsEnd != kPrereq; ++kPrereq) {
-        if (static_cast<unsigned short>((*kPrereq)->GetNumSupported()) == 0xffff) continue;
-        const auto* buildingReference = (*kPrereq)->GetPrereqBuildingReference();
+    for (const auto& kPrereq : kPrereqs) {
+        if (static_cast<unsigned short>(kPrereq->GetNumSupported()) == 0xffff) continue;
+        const auto* buildingReference = kPrereq->GetPrereqBuildingReference();
         if (!buildingReference) continue;
         m_aiNumUnitsSupported[buildingReference->GetCollectionIndex()] =
-            static_cast<short>((*kPrereq)->GetNumSupported());
+            static_cast<short>(kPrereq->GetNumSupported());
     }
 }
 

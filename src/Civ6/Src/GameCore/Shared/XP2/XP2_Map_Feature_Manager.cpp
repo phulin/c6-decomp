@@ -203,17 +203,15 @@ void Volcano::StoreVolcanoData() {
     const FixedPointT<8> expectedTurns(randomEvents.GetExpectedGameTurns());
     const auto realism = Context::Globals::GetConfiguration()->GetRealism();
     const auto& definitions = Definitions::GetRandomEventDefinitions();
-    const auto end = definitions.end();
-    auto it = definitions.begin();
-    for (; end != it; ++it) {
-        if (!*it || (*it)->GetEffectOperatorTypeHash() != 0x31fbdf53u) continue;
-        const int severity = (*it)->GetSeverity();
+    for (const auto& definition : definitions) {
+        if (!definition || definition->GetEffectOperatorTypeHash() != 0x31fbdf53u) continue;
+        const int severity = definition->GetSeverity();
         while (severity >= static_cast<int>(m_eruptionPeriodsBySeverity.size())) {
             m_eruptionPeriodsBySeverity.push_back(FixedPointT<8>(-1));
             m_eruptionChanceBySeverity.push_back(FixedPointT<8>(0));
         }
         const float frequency = randomEvents.GetFrequency(realism,
-            static_cast<RandomEventTypes>((*it)->GetCollectionIndex()));
+            static_cast<RandomEventTypes>(definition->GetCollectionIndex()));
         if (!(frequency > 0.0f)) continue;
         m_eruptionPeriodsBySeverity[severity] = expectedTurns / FixedPointT<8>(frequency);
         m_eruptionChanceBySeverity[severity] = FixedPointT<8>(100) / m_eruptionPeriodsBySeverity[severity];

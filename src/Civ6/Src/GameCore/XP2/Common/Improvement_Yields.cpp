@@ -492,23 +492,21 @@ GameCore::FixedPoint Yields::GetPlayerBonusTechYieldFrom(GameCore::PlayerTypes p
         return total;
     }
     const auto & changes = definition->GetBonusYieldChanges();
-    const auto end = changes.end();
-    auto it = changes.begin();
-    for (; end != it; ++it) {
-        if (!*it) {
+    for (const auto & change : changes) {
+        if (!change) {
             continue;
         }
-        const auto * yieldReference = (*it)->GetYieldReference();
+        const auto * yieldReference = change->GetYieldReference();
         if (!yieldReference || yieldReference->GetCollectionIndex() != static_cast<unsigned int>(yield)) {
             continue;
         }
-        const auto * techReference = (*it)->GetPrereqTechReference();
+        const auto * techReference = change->GetPrereqTechReference();
         if (!techReference) {
             continue;
         }
         const auto tech = techReference->GetCollectionIndex();
         if (techs.HasTech(static_cast<GameCore::TechTypes>(tech))) {
-            total += GameCore::FixedPoint((*it)->GetBonusYieldChange());
+            total += GameCore::FixedPoint(change->GetBonusYieldChange());
         }
     }
     return total;
@@ -528,23 +526,21 @@ GameCore::FixedPoint Yields::GetPlayerBonusCivicYieldFrom(GameCore::PlayerTypes 
         return total;
     }
     const auto & changes = definition->GetBonusYieldChanges();
-    const auto end = changes.end();
-    auto it = changes.begin();
-    for (; end != it; ++it) {
-        if (!*it) {
+    for (const auto & change : changes) {
+        if (!change) {
             continue;
         }
-        const auto * yieldReference = (*it)->GetYieldReference();
+        const auto * yieldReference = change->GetYieldReference();
         if (!yieldReference || yieldReference->GetCollectionIndex() != static_cast<unsigned int>(yield)) {
             continue;
         }
-        const auto * civicReference = (*it)->GetPrereqCivicReference();
+        const auto * civicReference = change->GetPrereqCivicReference();
         if (!civicReference) {
             continue;
         }
         const auto civic = civicReference->GetCollectionIndex();
         if (culture.HasCivic(static_cast<GameCore::CivicTypes>(civic))) {
-            total += GameCore::FixedPoint((*it)->GetBonusYieldChange());
+            total += GameCore::FixedPoint(change->GetBonusYieldChange());
         }
     }
     return total;

@@ -316,11 +316,9 @@ void Manager::DismissExpired(PlayerTypes ePlayer) {
 void Manager::SendAutoNotify(PlayerTypes ePlayer) {
     if (!AcceptsNotifications(ePlayer)) return;
     const auto& notifications = Definitions::GetNotificationDefinitions();
-    const auto end = notifications.end();
-    auto it = notifications.begin();
-    for (; end != it; ++it) {
-        if (!(*it)->IsAutoNotify()) continue;
-        const auto typeHash = (*it)->GetTypeHash();
+    for (const auto& definition : notifications) {
+        if (!definition->IsAutoNotify()) continue;
+        const auto typeHash = definition->GetTypeHash();
         auto* entry = Create(Notifications::Types(typeHash), ePlayer, true, nullptr);
         if (!entry) continue;
         auto& list = EditPlayerNotifications(ePlayer);

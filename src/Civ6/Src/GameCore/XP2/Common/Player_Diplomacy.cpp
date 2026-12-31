@@ -2375,10 +2375,8 @@ int Diplomacy::GetNumAlliances() const {
     const auto self = m_pPlayer->GetID();
     int count = 0;
     const auto& ids = Manager::GetInstance().GetAliveMajorIDs();
-    const auto begin = ids.begin();
-    const auto end = ids.end();
-    for (auto it = begin; end != it; ++it)
-        if (*it != self && int(Game::DiplomaticRelations::Get().GetAllianceType(self, *it)) != -1) ++count;
+    for (const auto& id : ids)
+        if (id != self && int(Game::DiplomaticRelations::Get().GetAllianceType(self, id)) != -1) ++count;
     return count;
 }
 
@@ -2437,11 +2435,10 @@ void Diplomacy::Uninitialize() {
 // Linux XP2 RVA 0x2aa2e80
 void Diplomacy::DoWarWearinessDecay() {
     const auto& others = Manager::GetInstance().GetAliveMajors();
-    const auto end = others.end();
-    for (auto it = others.begin(); end != it; ++it) {
-        if (!HasMet((*it)->GetID()) || GetWarWearinessFrom((*it)->GetID()) <= 0) continue;
-        const bool war = IsAtWarWith((*it)->GetID());
-        const auto id = (*it)->GetID();
+    for (const auto& other : others) {
+        if (!HasMet(other->GetID()) || GetWarWearinessFrom(other->GetID()) <= 0) continue;
+        const bool war = IsAtWarWith(other->GetID());
+        const auto id = other->GetID();
         const auto* parameters = Context::Globals::GetParameters();
         if (war)
             ChangeWarWearinessFrom(id, static_cast<int>(0u - parameters->WAR_WEARINESS_DECAY_TURN_AT_WAR()), "At War Decay");

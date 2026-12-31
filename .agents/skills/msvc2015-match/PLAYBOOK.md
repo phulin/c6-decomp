@@ -252,6 +252,18 @@ scheduling. The iterators stayed in the same registers, so the final
 `cmp rbx, r15` became `cmp r15, rbx`. Check the comparison again after
 changing how the iterators are initialized.
 
+### Use a range-for with a reference element
+
+If both originals read `begin()` then `end()` and compare the iterator with the
+bound, write `for (const auto& item : items)`. Thirteen Linux functions and five
+Windows functions matched together after replacing hand-written iterator loops
+(`SendAutoNotify`, `ApplyTourism`, `GetNumAlliances`). Keep the reference even
+for pointer or enum elements. With `const auto item`, VS2015 loads the element
+once and may turn the loop into a trip count: look for `sub`, `add 7`, `shr 3`,
+`cmova` before the loop. The reference form reloads `[iterator]` at each use.
+Reversing the comparison to `end != it` hides only the first instruction
+difference and loses Linux.
+
 ## Identify which loop bound controls repetition
 
 If MSVC keeps a byte offset alongside a counter, follow the backward jump.

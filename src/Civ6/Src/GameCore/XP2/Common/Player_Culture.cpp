@@ -3386,16 +3386,14 @@ int Culture::GetTheoreticalTouristsFrom(const GameCore::Player::Instance * pkPla
         GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
     if (iWasEverAliveMajors <= 0) return 0;
     const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    const auto majorEnd = aliveMajors.end();
-    auto major = aliveMajors.begin();
-    for (; majorEnd != major; ++major) {
+    for (const auto& major : aliveMajors) {
         const int iTourismToMoveCitizen =
             GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN();
-        const auto eMajor = (*major)->GetID();
+        const auto eMajor = major->GetID();
         if (eMajor == pkPlayer->GetID()) continue;
-        const bool bHasMet = pkPlayer->GetDiplomacy().HasMet((*major)->GetID());
+        const bool bHasMet = pkPlayer->GetDiplomacy().HasMet(major->GetID());
         if (iTourismToMoveCitizen < 0 || !bHasMet) continue;
-        const auto xTourism = (*major)->GetCulture().GetTourismOn(pkPlayer->GetID());
+        const auto xTourism = major->GetCulture().GetTourismOn(pkPlayer->GetID());
         const int iTourists = xTourism.AsInt() / iTourismToMoveCitizen / iWasEverAliveMajors;
         iTotalTourists += iTourists;
     }
@@ -3629,14 +3627,12 @@ void Culture::RecordTourism() {
 void Culture::ApplyTourism() {
     GetPlayer().GetReligion().GetReligionTypeCreated();
     const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    const auto majorEnd = aliveMajors.end();
-    auto major = aliveMajors.begin();
-    for (; majorEnd != major; ++major) {
-        if (!GetPlayer().GetDiplomacy().HasMet((*major)->GetID())) continue;
+    for (const auto& major : aliveMajors) {
+        if (!GetPlayer().GetDiplomacy().HasMet(major->GetID())) continue;
         m_axCachedAllianceTourismBonus.edit() = GetPlayer().GetDiplomacy().GetTourismFromAlliances();
-        const GameCore::FixedPoint xTourismThisTurn = ComputeTourismOn((*major)->GetID());
-        ChangeTourismOn((*major)->GetID(), xTourismThisTurn);
-        RecomputeTourismOn((*major)->GetID());
+        const GameCore::FixedPoint xTourismThisTurn = ComputeTourismOn(major->GetID());
+        ChangeTourismOn(major->GetID(), xTourismThisTurn);
+        RecomputeTourismOn(major->GetID());
     }
 }
 

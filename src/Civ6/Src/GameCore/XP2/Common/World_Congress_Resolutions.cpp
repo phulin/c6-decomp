@@ -731,10 +731,8 @@ void ResolutionPlayerTarget::FindResolutionOptions() {
 void ResolutionPlayerTarget::GetPossibleResolutionTargetStrings(PlayerTypes player, ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>& output) const {
     output.clear();
     const auto& targets = m_possibleTargets[static_cast<size_t>(player)];
-    auto value = targets.begin();
-    const auto targetsEnd = targets.end();
-    for (; targetsEnd != value; ++value)
-        output.push_back(String::Basic(Player::Manager::GetInstance().GetCivilizationName(*value)));
+    for (const auto& value : targets)
+        output.push_back(String::Basic(Player::Manager::GetInstance().GetCivilizationName(value)));
 }
 
 // Linux XP2 RVA 0x2c586e0
