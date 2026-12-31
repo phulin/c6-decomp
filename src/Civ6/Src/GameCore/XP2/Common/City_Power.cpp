@@ -586,7 +586,7 @@ AutoVariableString Power::toString() const {
     text.reserve(0x100);
     text.sprintf("m_xFreePower = %d, m_xTemporaryPower = %d, m_xRequiredPowerTotal = %d, m_xRequiredPowerFromModifiers = %d, m_bEverGeneratedPower = %d, m_iTurnLastNotifiedNeedPower = %d, ",
         m_xFreePower.AsFloat(), m_xTemporaryPower.AsFloat(), m_xRequiredPowerTotal.AsFloat(),
-        m_xRequiredPowerFromModifiers.AsFloat(), m_bEverGeneratedPower,
+        m_xRequiredPowerFromModifiers.AsFloat(), m_bEverGeneratedPower != false,
         m_iTurnLastNotifiedNeedPower);
     text.append("m_vFreePowerSources = ");
     text << m_vFreePowerSources;
