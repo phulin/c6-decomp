@@ -403,35 +403,40 @@ bool Manager::ReadRecordQueue(Serialization::IStream& in) {
     uint uiVersion;
     in >> uiVersion;
     if (uiVersion > RECORD_STREAM_VERSION) return bResult;
-    uint uiDataSize;
+#ifdef _MSC_VER
+    uint uiQueueSize;
+#else
     uint uiQueueSize = 0;
+#endif
     in >> uiQueueSize;
-    if (uiQueueSize != static_cast<uint>(-1)) {
-        while (uiQueueSize--) {
-            GameCore::Messages::MessageEntry& kEntry =
-                ms_kMessageRecordQueue.push_back();
-            in >> kEntry.m_iSender;
-            in >> kEntry.m_uiTimestamp;
-            in >> uiDataSize;
-            kEntry.m_kData.resize(uiDataSize);
-            Serialization::IStream::ReadRequest kRequest(
-                kEntry.m_kData.size(), 0x10);
-            in.Read(kRequest, kEntry.m_kData.data(), kEntry.m_kData.size());
-        }
-    } else {
+    if (uiQueueSize == static_cast<uint>(-1)) {
         uint uiSizeLeft = in.GetSizeLeft();
         while (uiSizeLeft) {
             GameCore::Messages::MessageEntry& kEntry =
                 ms_kMessageRecordQueue.push_back();
             in >> kEntry.m_iSender;
             in >> kEntry.m_uiTimestamp;
+            uint uiDataSize;
             in >> uiDataSize;
             kEntry.m_kData.resize(uiDataSize);
             Serialization::IStream::ReadRequest kRequest(
                 kEntry.m_kData.size(), 0x10);
             in.Read(kRequest, kEntry.m_kData.data(), kEntry.m_kData.size());
-            const uint uiEntrySize = uiDataSize + 0xc;
-            uiSizeLeft = uiSizeLeft < uiEntrySize ? 0 : uiSizeLeft - uiEntrySize;
+            const uint uiReadSize = uiDataSize + 0xc;
+            uiSizeLeft = uiReadSize <= uiSizeLeft ? uiSizeLeft - uiReadSize : 0;
+        }
+    } else {
+        while (uiQueueSize--) {
+            GameCore::Messages::MessageEntry& kEntry =
+                ms_kMessageRecordQueue.push_back();
+            in >> kEntry.m_iSender;
+            in >> kEntry.m_uiTimestamp;
+            uint uiDataSize;
+            in >> uiDataSize;
+            kEntry.m_kData.resize(uiDataSize);
+            Serialization::IStream::ReadRequest kRequest(
+                kEntry.m_kData.size(), 0x10);
+            in.Read(kRequest, kEntry.m_kData.data(), kEntry.m_kData.size());
         }
     }
     ms_bRecordQueueCanPlayback = true;

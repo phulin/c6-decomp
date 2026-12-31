@@ -791,20 +791,21 @@ String::Basic Heroes::DiscoveryOrderToString() const {
     }
 
     for (auto* const pkHeroInfo : kHeroInfos) {
-        if (!pkHeroInfo) continue;
-        const auto eHeroClass = static_cast<HeroClassTypes>(pkHeroInfo->GetCollectionIndex());
-        bool bFound = false;
-        for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
-            if (entry.m_eHeroClass == eHeroClass) {
-                bFound = true;
-                break;
+        if (pkHeroInfo) {
+            const auto eHeroClass = static_cast<HeroClassTypes>(pkHeroInfo->GetCollectionIndex());
+            bool bFound = false;
+            for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
+                if (entry.m_eHeroClass == eHeroClass) {
+                    bFound = true;
+                    break;
+                }
             }
-        }
-        if (!bFound) {
-            const int iWeight = IsHeroDiscovered(eHeroClass) ? -1 : 0;
-            String::Basic strTemp("");
-            strTemp.Format(",%s,%i", Localization::Lookup(pkHeroInfo->GetName()).toUTF8(), iWeight);
-            strLogString += strTemp;
+            if (!bFound) {
+                const int iWeight = IsHeroDiscovered(eHeroClass) ? -1 : 0;
+                String::Basic strTemp("");
+                strTemp.Format(",%s,%i", Localization::Lookup(pkHeroInfo->GetName()).toUTF8(), iWeight);
+                strLogString += strTemp;
+            }
         }
     }
     return strLogString;

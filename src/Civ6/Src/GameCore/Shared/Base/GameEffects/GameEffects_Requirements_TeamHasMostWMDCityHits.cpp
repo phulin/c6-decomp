@@ -178,7 +178,8 @@ void TeamHasMostWMDCityHits::PushTextArguments(LocalizedString& str) const {
                 str.NameArgument(str.GetArgumentCount(), "NukedCityCenters");
                 auto state = SubRequirementState::InProgress;
                 if (leading) state = tied.size() > 0 ? SubRequirementState::Tied : SubRequirementState::Completed;
-                str.PushArgument(SubRequirementStateIcon(state));
+                const char * countStatusStr = SubRequirementStateIcon(state);
+                str.PushArgument(countStatusStr);
                 str.NameArgument(str.GetArgumentCount(), "NukeCountStatusIcon");
                 bool nukeWar = false;
                 for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
@@ -187,7 +188,9 @@ void TeamHasMostWMDCityHits::PushTextArguments(LocalizedString& str) const {
                         break;
                     }
                 }
-                str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Completed : SubRequirementState::InProgress));
+                const SubRequirementState nuclearWarStatus = nukeWar ? SubRequirementState::Completed : SubRequirementState::InProgress;
+                const char * nuclearWarStr = SubRequirementStateIcon(nuclearWarStatus);
+                str.PushArgument(nuclearWarStr);
                 str.NameArgument(str.GetArgumentCount(), "NukeWarStatusIcon");
             }
         }

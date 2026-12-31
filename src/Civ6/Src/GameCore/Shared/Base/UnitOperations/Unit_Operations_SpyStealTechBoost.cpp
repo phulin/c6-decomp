@@ -121,9 +121,8 @@ bool SpyStealTechBoost::CanStart(const Unit::Instance * pkUnit, const Operation 
                 pkUnit->GetOwner())) return false;
 
         const auto & pkPlayer = Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner());
-        const bool bHasTechToSteal = pkPlayer.GetTechs().GetNumTechsResearched(false) != pkPlayer.GetTechs().NumTechs();
-        if (!bHasTechToSteal) return false;
-        if (bIsExclusionTest) return bHasTechToSteal;
+        if (pkPlayer.GetTechs().GetNumTechsResearched(false) == pkPlayer.GetTechs().NumTechs()) return false;
+        if (bIsExclusionTest) return true;
 
         const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
         const auto & kOperations = Definitions::GetUnitOperationDefinitions();
@@ -141,13 +140,16 @@ bool SpyStealTechBoost::CanStart(const Unit::Instance * pkUnit, const Operation 
             kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
             pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
         }
-        if (_FindBestBoostToSteal(pkUnit->GetOwner(), pkPlot->GetOwner()) !=
-                static_cast<TechTypes>(-1)) return true;
-        if (!pkResults) return false;
+        if (_FindBestBoostToSteal(pkUnit->GetOwner(), pkPlot->GetOwner()) ==
+                static_cast<TechTypes>(-1)) {
+            if (pkResults) {
 
-        const auto szString = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
-        return false;
+                const auto szString = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+        return true;
     }
     return false;
 }
@@ -335,18 +337,18 @@ TechTypes SpyStealTechBoost::_FindBestBoostToSteal(PlayerTypes eSpyingPlayer,
 
 // Linux XP2 RVA 0x2db5500
 TechTypes SpyStealTechBoost::StealBoosts(Unit::Instance * pkUnit) {
+    TechTypes eReturnValue = static_cast<TechTypes>(-1);
     auto & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto & kTechs = Definitions::GetTechnologyDefinitions();
     auto * pkCity = City::CManager::EditCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    const int iNumToSteal = kPlayer.GetEspionage().GetExtraStealTechBoosts();
-    TechTypes eReturnValue = static_cast<TechTypes>(-1);
-    if (iNumToSteal < 0) return eReturnValue;
+    int iNumToSteal = 1;
+    iNumToSteal += kPlayer.GetEspionage().GetExtraStealTechBoosts();
 
-    for (int iI = -1; iI < iNumToSteal; ++iI) {
+    for (int iI = 0; iI < iNumToSteal; ++iI) {
         const auto eTechBoostToSteal = FindBestBoostToSteal(pkUnit->GetOwner(), pkCity->GetOwner());
         if (eTechBoostToSteal != static_cast<TechTypes>(-1)) {
-            if (iI == -1) eReturnValue = eTechBoostToSteal;
+            if (iI == 0) eReturnValue = eTechBoostToSteal;
             Context::Globals::EditPlayer(pkUnit->GetOwner()).EditTechs().TriggerBoost(
                 eTechBoostToSteal, static_cast<BoostSource>(4));
 

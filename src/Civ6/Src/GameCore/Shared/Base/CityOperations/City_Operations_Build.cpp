@@ -473,8 +473,11 @@ bool Build::Read(::Serialization::IStream & loadFrom, Operation & kOperation) {
 
     kOperation.pkParameters = MakeParameters();
     auto *pkParameters = EditParameters(kOperation.pkParameters.get());
-    switch (kOperation.eDirective) {
-    case 0: {
+    if (kOperation.eDirective == 1) {
+        GameCore::BuildingTypes eBuildingType;
+        loadFrom >> eBuildingType;
+        pkParameters->SetBuildingType(eBuildingType);
+    } else if (kOperation.eDirective == 0) {
         GameCore::UnitTypes eUnitType;
         loadFrom >> eUnitType;
         pkParameters->SetUnitType(eUnitType);
@@ -483,28 +486,14 @@ bool Build::Read(::Serialization::IStream & loadFrom, Operation & kOperation) {
             loadFrom >> eMilitaryFormation;
             pkParameters->SetMilitaryFormationType(eMilitaryFormation);
         }
-        break;
-    }
-    case 2: {
+    } else if (kOperation.eDirective == 2) {
         GameCore::DistrictTypes eDistrictType;
         loadFrom >> eDistrictType;
         pkParameters->SetDistrictType(eDistrictType);
-        break;
-    }
-    case 3: {
+    } else if (kOperation.eDirective == 3) {
         GameCore::ProjectTypes eProjectType;
         loadFrom >> eProjectType;
         pkParameters->SetProjectType(eProjectType);
-        break;
-    }
-    case 1: {
-        GameCore::BuildingTypes eBuildingType;
-        loadFrom >> eBuildingType;
-        pkParameters->SetBuildingType(eBuildingType);
-        break;
-    }
-    default:
-        break;
     }
     loadFrom >> pkParameters->uiModifiers;
     loadFrom >> pkParameters->kLocation;

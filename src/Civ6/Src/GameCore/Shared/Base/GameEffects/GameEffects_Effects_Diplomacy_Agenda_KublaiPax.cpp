@@ -46,8 +46,9 @@ bool DiplomacyAgendaKublaiPax::Apply(const GameEffects::PlayerReference & object
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                 ++numActivePlayers;
-                ranking += pkPlayer->GetStats().GetMilitaryStrength(
-                    static_cast<GameCore::DomainTypes>(-1), false) > otherPlayerStrength;
+                if (pkPlayer->GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), false) > otherPlayerStrength) {
+                    ++ranking;
+                }
             }
         }
         if (ranking == 1) {

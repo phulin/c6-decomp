@@ -556,6 +556,9 @@ void Instance::UpdateAttributes() {
         m_xMovesRemaining = xMovesRemaining;
         for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
             const auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
+#if defined(_WIN32)
+            if (!pkUnit) continue;
+#endif
             GameCore::Reporting::Event::Send(0xc50d66d6,
                 pkUnit->GetComponentID(), m_xMovesRemaining.get());
         }

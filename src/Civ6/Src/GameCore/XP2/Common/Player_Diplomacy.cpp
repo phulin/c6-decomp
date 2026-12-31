@@ -1010,12 +1010,8 @@ Diplomacy::Diplomacy()
 void Diplomacy::Initialize(GameCore::Player::Instance * pPlayer,
                            const GameCore::Player::PlayerDiploInitParameters & kParams) {
     m_pPlayer = pPlayer;
-    if (pPlayer->IsParticipant()) {
-        ComponentID id(GetPlayer().GetID(), 0, ComponentID::PLAYER_DIPLOMACY);
-        m_syncArchive.SetID(id.GetBits());
-    } else {
-        m_syncArchive.SetID(0xffffffffu);
-    }
+    m_syncArchive.SetID(pPlayer->IsParticipant()
+        ? ComponentID(GetPlayer().GetID(), 0, ComponentID::PLAYER_DIPLOMACY).GetBits() : 0xffffffffu);
     m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
     if (!pPlayer->IsScratch()) {
         GameCore::Game::Signals & gameSignals = Context::Globals::GetGame()->GetSignals();
@@ -1917,8 +1913,9 @@ void Diplomacy::IndividualMakePeaceWith(PlayerTypes eRecipient, bool isTeamPeace
 // Linux XP2 RVA 0x2aa6ba0
 bool Diplomacy::CanMakePeaceWith(PlayerTypes recipient, bool ignoreTurnLimit,
                                  Data::TypedVariantMap* results) const {
+    const char* actionName = "";
     const auto* action = Definitions::GetDiplomaticActionDefinitions().Find(0x209afa81u);
-    const char* actionName = action ? action->GetName() : "";
+    if (action) actionName = action->GetName();
 
     if (Context::Globals::GetParameters()->DIPLOMACY_WAR_LAST_FOREVER()) {
         if (results) {
@@ -2698,8 +2695,13 @@ void Diplomacy::RecheckVisibilityOn(PlayerTypes player) {
         if (IsVisibilitySourceActive(player, visibilityType)) {
             const auto* definitionXP1 = sourcesXP1.Find(source->GetTypeHash());
             if (source->GetPrereqTechReference() || source->GetTraitReference() ||
-                source->GetGreatPersonIndividualReference() ||
-                (definitionXP1 && definitionXP1->GetTradePostTraitReference())) {
+                source->GetGreatPersonIndividualReference()) {
+                DynamicBonusList additions = GetDynamicVisibility(visibilityType);
+                if (additions.size() != 0) {
+                    visibility += additions[0].m_iAmount;
+                    visibilitySource = visibilityType;
+                }
+            } else if (definitionXP1 && definitionXP1->GetTradePostTraitReference()) {
                 DynamicBonusList additions = GetDynamicVisibility(visibilityType);
                 if (additions.size() != 0) {
                     visibility += additions[0].m_iAmount;
@@ -3195,41 +3197,32 @@ void Diplomacy::AddEspionageIncursion(PlayerTypes otherPlayer) {
 int Diplomacy::GetCurrentDiplomaticMovementModifier() const {
     int modifierTotal = 0;
     for (const auto& modifier : m_aDiplomaticMovementModifiers.get()) {
+        bool bModifierActive = false;
         const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        int lastTurn = 0;
         switch (modifier.m_eSource) {
         case DiplomaticYieldSources::LIBERATION:
-            lastTurn = m_iTurnLastCityLiberated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastCityLiberated.get() > 0 && m_iTurnLastCityLiberated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::WAR_DECLARATION_INITIATED:
-            lastTurn = m_iTurnLastWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastWarInitiated.get() > 0 && m_iTurnLastWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::WAR_DECLARATION_RECEIVED:
-            lastTurn = m_iTurnLastWarReceived.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastWarReceived.get() > 0 && m_iTurnLastWarReceived + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::SURPRISE_WAR_INITIATED:
-            lastTurn = m_iTurnLastSurpriseWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastSurpriseWarInitiated.get() > 0 && m_iTurnLastSurpriseWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::LIBERATION_WAR_INITIATED:
-            lastTurn = m_iTurnLastLiberationWarInitiated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
-            lastTurn = m_iTurnLastTerritorialWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastLiberationWarInitiated.get() > 0 && m_iTurnLastLiberationWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
-            lastTurn = m_iTurnLastProtectorateWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastProtectorateWarInitiated.get() > 0 && m_iTurnLastProtectorateWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
-        default:
-            continue;
+        case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
+if (m_iTurnLastTerritorialWarInitiated.get() > 0 && m_iTurnLastTerritorialWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
+            break;
         }
-        if (lastTurn + modifier.m_iTurnsActive >= currentTurn)
+        if (bModifierActive)
             modifierTotal += modifier.m_iExtraMoves;
     }
     return modifierTotal;
@@ -3240,41 +3233,32 @@ int Diplomacy::GetCurrentDiplomaticCombatModifier(bool religiousCombat) const {
     int modifierTotal = 0;
     for (const auto& modifier : m_aDiplomaticCombatModifiers.get()) {
         if (religiousCombat != modifier.m_bReligiousOnly) continue;
+        bool bModifierActive = false;
         const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        int lastTurn = 0;
         switch (modifier.m_eSource) {
         case DiplomaticYieldSources::LIBERATION:
-            lastTurn = m_iTurnLastCityLiberated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastCityLiberated.get() > 0 && m_iTurnLastCityLiberated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::WAR_DECLARATION_INITIATED:
-            lastTurn = m_iTurnLastWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastWarInitiated.get() > 0 && m_iTurnLastWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::WAR_DECLARATION_RECEIVED:
-            lastTurn = m_iTurnLastWarReceived.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastWarReceived.get() > 0 && m_iTurnLastWarReceived + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::SURPRISE_WAR_INITIATED:
-            lastTurn = m_iTurnLastSurpriseWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastSurpriseWarInitiated.get() > 0 && m_iTurnLastSurpriseWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::LIBERATION_WAR_INITIATED:
-            lastTurn = m_iTurnLastLiberationWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastLiberationWarInitiated.get() > 0 && m_iTurnLastLiberationWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
-            lastTurn = m_iTurnLastTerritorialWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastTerritorialWarInitiated.get() > 0 && m_iTurnLastTerritorialWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
         case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
-            lastTurn = m_iTurnLastProtectorateWarInitiated.get();
-            if (lastTurn <= 0) continue;
+if (m_iTurnLastProtectorateWarInitiated.get() > 0 && m_iTurnLastProtectorateWarInitiated + modifier.m_iTurnsActive >= currentTurn) bModifierActive = true;
             break;
-        default:
-            continue;
         }
-        if (lastTurn + modifier.m_iTurnsActive >= currentTurn)
+        if (bModifierActive)
             modifierTotal += modifier.m_iCombatBonus;
     }
     return modifierTotal;

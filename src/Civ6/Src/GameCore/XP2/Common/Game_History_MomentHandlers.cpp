@@ -1633,34 +1633,34 @@ void CityPopulationChangedMomentDispatcher::OnSignal(const City::Instance* city,
     const auto owner = city->GetOwner();
 
     MomentTypes type;
-    if (population >= 25 && previousPopulation <= 24) {
-        type = MomentTypes::MOMENT_CITY_SIZE_EXTRA_LARGE_FIRST_IN_WORLD;
-        if (HasMoment(type, PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(type, owner)) return;
+    if (previousPopulation < 25 && population >= 25) {
+        if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_EXTRA_LARGE_FIRST_IN_WORLD, PlayerTypes::NO_PLAYER))
+            type = MomentTypes::MOMENT_CITY_SIZE_EXTRA_LARGE_FIRST_IN_WORLD;
+        else if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_EXTRA_LARGE_FIRST_IN_WORLD, owner) && !HasMoment(MomentTypes::MOMENT_CITY_SIZE_EXTRA_LARGE_FIRST, owner))
             type = MomentTypes::MOMENT_CITY_SIZE_EXTRA_LARGE_FIRST;
-            if (HasMoment(MomentTypes::MOMENT_CITY_SIZE_EXTRA_LARGE_FIRST, owner)) return;
-        }
-    } else if (population >= 20 && previousPopulation <= 19) {
-        type = MomentTypes::MOMENT_CITY_SIZE_LARGE_FIRST_IN_WORLD;
-        if (HasMoment(type, PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(type, owner)) return;
+        else
+            return;
+    } else if (previousPopulation < 20 && population >= 20) {
+        if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_LARGE_FIRST_IN_WORLD, PlayerTypes::NO_PLAYER))
+            type = MomentTypes::MOMENT_CITY_SIZE_LARGE_FIRST_IN_WORLD;
+        else if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_LARGE_FIRST_IN_WORLD, owner) && !HasMoment(MomentTypes::MOMENT_CITY_SIZE_LARGE_FIRST, owner))
             type = MomentTypes::MOMENT_CITY_SIZE_LARGE_FIRST;
-            if (HasMoment(MomentTypes::MOMENT_CITY_SIZE_LARGE_FIRST, owner)) return;
-        }
-    } else if (population >= 15 && previousPopulation <= 14) {
-        type = MomentTypes::MOMENT_CITY_SIZE_MEDIUM_FIRST_IN_WORLD;
-        if (HasMoment(type, PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(type, owner)) return;
+        else
+            return;
+    } else if (previousPopulation < 15 && population >= 15) {
+        if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_MEDIUM_FIRST_IN_WORLD, PlayerTypes::NO_PLAYER))
+            type = MomentTypes::MOMENT_CITY_SIZE_MEDIUM_FIRST_IN_WORLD;
+        else if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_MEDIUM_FIRST_IN_WORLD, owner) && !HasMoment(MomentTypes::MOMENT_CITY_SIZE_MEDIUM_FIRST, owner))
             type = MomentTypes::MOMENT_CITY_SIZE_MEDIUM_FIRST;
-            if (HasMoment(MomentTypes::MOMENT_CITY_SIZE_MEDIUM_FIRST, owner)) return;
-        }
-    } else if (population >= 10 && previousPopulation <= 9) {
-        type = MomentTypes::MOMENT_CITY_SIZE_SMALL_FIRST_IN_WORLD;
-        if (HasMoment(type, PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(type, owner)) return;
+        else
+            return;
+    } else if (previousPopulation < 10 && population >= 10) {
+        if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_SMALL_FIRST_IN_WORLD, PlayerTypes::NO_PLAYER))
+            type = MomentTypes::MOMENT_CITY_SIZE_SMALL_FIRST_IN_WORLD;
+        else if (!HasMoment(MomentTypes::MOMENT_CITY_SIZE_SMALL_FIRST_IN_WORLD, owner) && !HasMoment(MomentTypes::MOMENT_CITY_SIZE_SMALL_FIRST, owner))
             type = MomentTypes::MOMENT_CITY_SIZE_SMALL_FIRST;
-            if (HasMoment(MomentTypes::MOMENT_CITY_SIZE_SMALL_FIRST, owner)) return;
-        }
+        else
+            return;
     } else {
         return;
     }

@@ -637,7 +637,8 @@ int RiverDataModel::GetNumFloods() const {
 // Linux XP2 RVA 0x2de56e0
 NamedRiverTypes RiverDataModel::GetRiverForFloodplain(int iPlotIndex) const {
     const auto* river = GetRiverInstanceForFloodplain(iPlotIndex);
-    return river ? river->GetType() : static_cast<NamedRiverTypes>(-1);
+    if (river) return river->GetType();
+    return static_cast<NamedRiverTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2de5c50

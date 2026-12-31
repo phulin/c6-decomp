@@ -967,9 +967,9 @@ bool CoastalLowlandDataModel::HasFloodProtection(const GameCore::Player::CityID&
         }
 
         if (progress) {
-        if (protectingBuilding) *protectingBuilding = bestBuilding;
-        *progress = bestProgress;
-        return bestBuilding != GameCore::BuildingTypes(-1);
+            if (protectingBuilding) *protectingBuilding = bestBuilding;
+            *progress = bestProgress;
+            return bestBuilding != GameCore::BuildingTypes(-1);
         }
         return false;
     }

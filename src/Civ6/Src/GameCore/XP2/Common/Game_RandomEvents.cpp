@@ -986,7 +986,7 @@ int RandomEvents::PillageBuilding(int iPlotIndex, GameCore::PlayerTypes& iAffect
                     } else {
                         auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
                         const auto& kGovernors = GameCore::Player::Governors::Get(kPlayer);
-                            const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
+                        const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
                         if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
                             city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
                             iAffectedPlayer = city->GetOwner();

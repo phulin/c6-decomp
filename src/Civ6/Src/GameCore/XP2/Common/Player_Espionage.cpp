@@ -661,18 +661,10 @@ void Espionage::TurnStartReturnSpies() {
             kSpy.m_kReturnLocation = pkCapital->GetLocation();
             AddReturningSpy(&kSpy);
             Localization::String szSummary;
-            {
-                const Localization::String summary =
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_TO_CAPITAL");
-                szSummary = summary;
-            }
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_TO_CAPITAL");
             szSummary << EditPlayer().GetNameManager().GetCitizenNameFromIndex(kSpy.m_iNameIndex);
             Localization::String szMessage;
-            {
-                const Localization::String message =
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
-                szMessage = message;
-            }
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
             GameCore::Reporting::Notification::Send(
                 GetPlayer().GetID(), 0xc50ce99b,
                 pkCapital->GetLocation(), szMessage, szSummary);

@@ -1111,16 +1111,20 @@ void Techs::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eStart
     const auto& gameTechs = GameCore::Game::Techs::Get();
     if (startEra && endEra) {
         for (auto* const& era : eraDefinitions) {
-            if (era->GetChronologyIndex() < startEra->GetChronologyIndex()) continue;
-            if (era->GetChronologyIndex() > endEra->GetChronologyIndex()) continue;
-            for (const auto* const& tech : era->GetTechCollectionReference()) {
-                if (!tech || !GameCore::Boost::Manager::HasBoost(tech)) continue;
-                auto eTech = static_cast<GameCore::TechTypes>(
-                    tech->GetCollectionIndex());
-                if (gameTechs.HasTech(eTech) && !HasTech(eTech)
-                    && !HasBoostBeenTriggered(eTech)) {
-                    const int weight = 1;
-                    techs.push_back(eTech, weight);
+            if (era->GetChronologyIndex() >= startEra->GetChronologyIndex() && era->GetChronologyIndex() <= endEra->GetChronologyIndex()) {
+                for (const auto* const& tech : era->GetTechCollectionReference()) {
+                    if (tech) {
+                        if (GameCore::Boost::Manager::HasBoost(tech)) {
+                            auto eTech = static_cast<GameCore::TechTypes>(
+                                tech->GetCollectionIndex());
+                            if (gameTechs.HasTech(eTech)) {
+                                if (!HasTech(eTech) && !HasBoostBeenTriggered(eTech)) {
+                                    const int weight = 1;
+                                    techs.push_back(eTech, weight);
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

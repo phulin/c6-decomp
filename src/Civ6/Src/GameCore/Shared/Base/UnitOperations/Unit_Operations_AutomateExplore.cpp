@@ -180,11 +180,12 @@ bool AutomateExplore::Update(Unit::Instance * pkUnit, const Node &, ProcessingDa
                pkUnit->GetLocation() != previous) {
             previous = pkUnit->GetLocation();
         }
-        first = false;
         if (pkUnit->GetLocation() == origin) {
+            first = false;
             pkUnit->FinishMoves();
             break;
         }
+        first = false;
     }
     pkCallerData->bDone = first;
     return false;

@@ -261,11 +261,12 @@ void Instance::Initialize() {
 
 // Linux XP2 RVA 0x2a36cf0
 const GameCore::City::Instance* Instance::GetAssignedCity() const {
+    const GameCore::City::Instance* pkCity = nullptr;
     if (m_AssignedCityID.GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
         const auto& player = GameCore::Context::Globals::GetPlayer(m_AssignedCityID.GetOwner());
-        return player.GetCities().Find(m_AssignedCityID.GetID());
+        pkCity = player.GetCities().Find(m_AssignedCityID.GetID());
     }
-    return nullptr;
+    return pkCity;
 }
 
 // Linux XP2 RVA 0x2a36d50

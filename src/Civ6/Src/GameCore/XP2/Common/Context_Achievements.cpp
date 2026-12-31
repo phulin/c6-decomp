@@ -1019,10 +1019,10 @@ bool Achievements::IsRuleset(const char* name) {
 void Achievements::Check_ExtraLongCanalAchievement(const Map::Plot::Instance* pPlot) {
     const auto& districts = Definitions::GetDistrictDefinitions();
     const auto& buildings = Definitions::GetBuildingDefinitions();
-    const auto* canal = districts.Find("DISTRICT_CANAL");
-    const auto* cityCenter = districts.Find("DISTRICT_CITY_CENTER");
-    const auto* panamaCanal = buildings.Find("BUILDING_PANAMA_CANAL");
-    if (canal && panamaCanal && cityCenter) {
+    const auto& canal = districts.Find("DISTRICT_CANAL");
+    const auto& cityCenter = districts.Find("DISTRICT_CITY_CENTER");
+    const auto& panamaCanal = buildings.Find("BUILDING_PANAMA_CANAL");
+    if (canal != nullptr && panamaCanal != nullptr && cityCenter != nullptr) {
         // City centers, canals and Panama Canals joined to the plot.
         using Canal = std::tuple<int, int, int>;
         const int cityCenterType = cityCenter->GetCollectionIndex();
@@ -1030,28 +1030,28 @@ void Achievements::Check_ExtraLongCanalAchievement(const Map::Plot::Instance* pP
         const int panamaCanalType = panamaCanal->GetCollectionIndex();
         std::function<void(const Map::Plot::Instance*, IntSet&, Canal&)> visit;
         visit = [&](const Map::Plot::Instance* plot, IntSet& visited, Canal& found) {
-                if (!visited.emplace(plot->GetIndex()).second) return;
-                const auto district = static_cast<int>(plot->GetDistrictType());
-                const auto wonder = static_cast<int>(plot->GetCityAttributes().GetWonderType());
-                if (district == cityCenterType) {
-                    ++std::get<0>(found);
-                } else if (district == canalType) {
-                    ++std::get<1>(found);
-                } else if (wonder == panamaCanalType) {
-                    ++std::get<2>(found);
-                } else {
-                    return;
-                }
-                for (int direction = 0; direction < 6; ++direction) {
-                    const auto* adjacent = plot->GetMap().GetAdjacentPlot(plot->GetLocation(),
-                                                                           static_cast<DirectionTypes>(direction));
-                    if (adjacent) visit(adjacent, visited, found);
-                }
-            };
+            if (!visited.emplace(plot->GetIndex()).second) return;
+            const auto district = static_cast<int>(plot->GetDistrictType());
+            const auto wonder = static_cast<int>(plot->GetCityAttributes().GetWonderType());
+            if (district == cityCenterType) {
+                ++std::get<0>(found);
+            } else if (district == canalType) {
+                ++std::get<1>(found);
+            } else if (wonder == panamaCanalType) {
+                ++std::get<2>(found);
+            } else {
+                return;
+            }
+            for (int direction = 0; direction < 6; ++direction) {
+                const auto* adjacent = plot->GetMap().GetAdjacentPlot(plot->GetLocation(),
+                                                                       static_cast<DirectionTypes>(direction));
+                if (adjacent) visit(adjacent, visited, found);
+            }
+        };
         IntSet visited;
         Canal found(0, 0, 0);
         visit(pPlot, visited, found);
-        if (std::get<0>(found) >= 2 && std::get<1>(found) >= 4 && std::get<2>(found) > 0) {
+        if (std::get<0>(found) >= 2 && std::get<1>(found) >= 4 && std::get<2>(found) >= 1) {
             UnlockAchievement(pPlot->GetOwner(), "VSV_ACHIEVEMENT_12");
         }
     }

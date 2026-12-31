@@ -492,38 +492,27 @@ bool BuildQueue::Read(::Serialization::IStream & loadFrom,
     loadFrom >> typeHash;
     ::Serialization::operator>>(loadFrom, kNode.eDirective);
     loadFrom >> kNode.iFlags;
-    switch (kNode.eDirective) {
-    case GameCore::OrderTypes::ORDER_TRAIN: {
+    if (kNode.eDirective == GameCore::OrderTypes::ORDER_CONSTRUCT) {
+        GameCore::BuildingTypes building;
+        ::Serialization::operator>>(loadFrom, building);
+        kNode.SetBuildingType(building);
+    } else if (kNode.eDirective == GameCore::OrderTypes::ORDER_TRAIN) {
         GameCore::UnitTypes unit;
         ::Serialization::operator>>(loadFrom, unit);
         kNode.SetUnitType(unit);
-        if (version > 1) {
+        if (version >= 2) {
             GameCore::MilitaryFormationTypes formation;
             ::Serialization::operator>>(loadFrom, formation);
             kNode.SetMilitaryFormationType(formation);
         }
-        break;
-    }
-    case GameCore::OrderTypes::ORDER_ZONE: {
+    } else if (kNode.eDirective == GameCore::OrderTypes::ORDER_ZONE) {
         GameCore::DistrictTypes district;
         ::Serialization::operator>>(loadFrom, district);
         kNode.SetDistrictType(district);
-        break;
-    }
-    case GameCore::OrderTypes::ORDER_ADVANCE: {
+    } else if (kNode.eDirective == GameCore::OrderTypes::ORDER_ADVANCE) {
         GameCore::ProjectTypes project;
         ::Serialization::operator>>(loadFrom, project);
         kNode.SetProjectType(project);
-        break;
-    }
-    case GameCore::OrderTypes::ORDER_CONSTRUCT: {
-        GameCore::BuildingTypes building;
-        ::Serialization::operator>>(loadFrom, building);
-        kNode.SetBuildingType(building);
-        break;
-    }
-    default:
-        break;
     }
     loadFrom >> kNode.uiModifiers;
     ::Serialization::operator>>(loadFrom, kNode.kLocation);
@@ -649,40 +638,43 @@ void GameCore::City::BuildQueue::Clear() {
 int GameCore::City::BuildQueue::GetBuildingProductionCost(
     GameCore::BuildingTypes eBuilding, GameCore::FeatureTypes eFeature, GameCore::ResourceTypes) const {
     const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(uint(eBuilding));
-    if (!building) return -1;
+    if (building) {
 
-    const FixedPoint productionRate(GameCore::Player::Initializer::GetProductionRate(
-        *GameCore::Context::Globals::GetConfiguration()));
-    const FixedPoint productionFactor =
-        (FixedPoint(100) - productionRate) / FixedPoint(100);
+        const FixedPoint productionRate(GameCore::Player::Initializer::GetProductionRate(
+            *GameCore::Context::Globals::GetConfiguration()));
+        const FixedPoint productionFactor =
+            (FixedPoint(100) - productionRate) / FixedPoint(100);
 
-    int cost = building->GetCost();
-    const auto* buildingXP2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
-        building->GetBuildingTypeHash());
-    if (buildingXP2 && buildingXP2->GetCostMultiplierPerTile() > 0 &&
-        buildingXP2->GetCostMultiplierPerSeaLevel() > 0) {
-        cost *= GameCore::Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
-            &GetCity(), buildingXP2->GetCostMultiplierPerTile(), buildingXP2->GetCostMultiplierPerSeaLevel());
-    }
+        int cost = building->GetCost();
+        const auto* buildingXP2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
+            building->GetBuildingTypeHash());
+        if (buildingXP2 && buildingXP2->GetCostMultiplierPerTile() > 0 &&
+            buildingXP2->GetCostMultiplierPerSeaLevel() > 0) {
+            cost *= GameCore::Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
+                &GetCity(), buildingXP2->GetCostMultiplierPerTile(), buildingXP2->GetCostMultiplierPerSeaLevel());
+        }
 
-    const int gameSpeedCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(cost);
-    const FixedPoint scaledCost = FixedPoint(gameSpeedCost) * productionFactor;
-    int result = scaledCost.AsInt();
+        const int gameSpeedCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(cost);
+        const FixedPoint scaledCost = FixedPoint(gameSpeedCost) * productionFactor;
+        int result = scaledCost.AsInt();
 
-    if (eFeature != GameCore::FeatureTypes(-1)) {
-        const auto* feature = GameCore::Definitions::GetFeatureDefinitions().At(uint(eFeature));
-        const auto removedFeatureCount = feature->GetFeatureRemoveCollection().GetCount();
-        if (feature && !removedFeatureCount) {
-            const auto builderHash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
-            const auto* builder = GameCore::Definitions::GetUnitDefinitions().Find(builderHash);
-            if (builder) {
-                const auto builderType = GameCore::UnitTypes(builder->GetCollectionIndex());
-                result += GetUnitProductionCost(
-                    builderType, GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION) / 2;
+        if (eFeature != GameCore::FeatureTypes(-1)) {
+            const auto* feature = GameCore::Definitions::GetFeatureDefinitions().At(uint(eFeature));
+            const auto removedFeatureCount = feature->GetFeatureRemoveCollection().GetCount();
+            if (feature && !removedFeatureCount) {
+                const auto builderHash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
+                const auto* builder = GameCore::Definitions::GetUnitDefinitions().Find(builderHash);
+                if (builder) {
+                    const auto builderType = GameCore::UnitTypes(builder->GetCollectionIndex());
+                    const int iBuilderCost = GetUnitProductionCost(
+                        builderType, GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+                    result += iBuilderCost / 2;
+                }
             }
         }
+        return result;
     }
-    return result;
+    return -1;
 }
 
 // Linux XP2 RVA 0x285dc00
@@ -1372,18 +1364,19 @@ void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pF
 
 // Linux XP2 RVA 0x285abd0
 bool BuildQueue::OnNewFrontUnit() {
+    bool bResult = false;
     const auto* pFront = Front();
     GameCore::UnitTypes eUnit = pFront->GetUnitType();
     const int eChangedEventOptionType = int(pFront->GetMilitaryFormationType());
     const auto eDirective = pFront->eDirective;
-    bool bResult = false;
     const GameCore::Definition::UnitReference pUnitInfo =
         Definitions::GetUnitDefinitions().At(uint(eUnit));
     if (pUnitInfo) {
         const auto eMilitaryFormation = pFront->GetMilitaryFormationType();
-        bResult = CanTrain(eUnit, false, nullptr, eMilitaryFormation, false, true);
-        if (!bResult) {
+        bResult = true;
+        if (!CanTrain(eUnit, false, nullptr, eMilitaryFormation, false, true)) {
             JustPopFront();
+            bResult = false;
         } else {
             if (pUnitInfo->GetStrategicResource() &&
                 !HasProductionProgress(UnitTypes(pUnitInfo->GetCollectionIndex()))) {
@@ -3914,29 +3907,45 @@ void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * p
 // Linux XP2 RVA 0x284e3e0
 GameCore::BuildingTypes BuildQueue::GetCurrentProductionBuilding() const {
     const auto* node = Front();
-    return node && node->eDirective == OrderTypes::ORDER_CONSTRUCT
-        ? node->GetBuildingType() : BuildingTypes::NO_BUILDING;
+    if (node) {
+        if (node->eDirective == OrderTypes::ORDER_CONSTRUCT) {
+            return node->GetBuildingType();
+        }
+    }
+    return BuildingTypes::NO_BUILDING;
 }
 
 // Linux XP2 RVA 0x2854ca0
 GameCore::DistrictTypes BuildQueue::GetCurrentProductionDistrict() const {
     const auto* node = Front();
-    return node && node->eDirective == OrderTypes::ORDER_ZONE
-        ? node->GetDistrictType() : DistrictTypes::NO_DISTRICT;
+    if (node) {
+        if (node->eDirective == OrderTypes::ORDER_ZONE) {
+            return node->GetDistrictType();
+        }
+    }
+    return DistrictTypes::NO_DISTRICT;
 }
 
 // Linux XP2 RVA 0x2854cd0
 GameCore::UnitTypes BuildQueue::GetCurrentProductionUnit() const {
     const auto* node = Front();
-    return node && node->eDirective == OrderTypes::ORDER_TRAIN
-        ? node->GetUnitType() : UnitTypes::NO_UNIT;
+    if (node) {
+        if (node->eDirective == OrderTypes::ORDER_TRAIN) {
+            return node->GetUnitType();
+        }
+    }
+    return UnitTypes::NO_UNIT;
 }
 
 // Linux XP2 RVA 0x2854d00
 GameCore::ProjectTypes BuildQueue::GetCurrentProductionProject() const {
     const auto* node = Front();
-    return node && node->eDirective == OrderTypes::ORDER_ADVANCE
-        ? node->GetProjectType() : ProjectTypes::NO_PROJECT;
+    if (node) {
+        if (node->eDirective == OrderTypes::ORDER_ADVANCE) {
+            return node->GetProjectType();
+        }
+    }
+    return ProjectTypes::NO_PROJECT;
 }
 
 // Linux XP2 RVA 0x2854d30

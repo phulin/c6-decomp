@@ -1778,9 +1778,9 @@ int Instance::GetCombat(bool bIgnoreEmbarked) const {
     if (pkDefinition) {
         iCombatStrength = pkDefinition->GetCombat();
         if (pkDefinition->IsUseMaxMeleeTrainedStrength()) {
-        if (Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained() > iCombatStrength) {
-            iCombatStrength = Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained();
-        }
+            if (Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained() > iCombatStrength) {
+                iCombatStrength = Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained();
+            }
         }
     }
     if (!bIgnoreEmbarked && IsEmbarked() && !GetCombatModifiers().CanFightWhileEmbarked() &&

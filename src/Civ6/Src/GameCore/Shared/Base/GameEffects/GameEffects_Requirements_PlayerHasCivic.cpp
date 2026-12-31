@@ -143,37 +143,37 @@ void PlayerHasCivic::OnCivicCompleted(const GameCore::Player::Instance* player, 
 // Linux XP2 RVA 0x237ff70
 void PlayerHasCivic::PushTextArguments(LocalizedString& str) const {
     if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER && m_eCivic != GameCore::CivicTypes::NO_CIVIC) {
-    int total = 0;
-    int current = 0;
-    auto & players = GameCore::Context::Globals::GetPlayerManager();
-    const auto & culture = players.GetPlayer(m_PlayerId).GetCulture();
-    CivicTypesSet seen;
-    std::function<void(GameCore::CivicTypes)> visit =
-    // Linux XP2 RVA 0x2401600
-    [&seen, &total, &culture, &current, &visit](GameCore::CivicTypes civic) {
-        seen.insert(civic);
-        ++total;
-        if (culture.HasCivic(civic)) ++current;
-        const auto * definition = GameCore::Definitions::GetCivicDefinitions().At(
-            static_cast<unsigned int>(civic));
-        if (!definition) return;
-        const auto & prerequisites = definition->GetPrereqCivicCollection();
-        auto it = prerequisites.begin();
-        const auto end = prerequisites.end();
-        for (; it != end; ++it) {
-            const auto prerequisite = (*it)->GetPrereqCivicReference()->GetCollectionIndex();
-            const auto prerequisiteCivic = static_cast<GameCore::CivicTypes>(prerequisite);
-            if (seen.find(prerequisiteCivic) == seen.end()) visit(prerequisiteCivic);
-        }
-    };
-    visit(m_eCivic);
-    str.PushArgument(culture.EstimateTurnsTo(m_eCivic));
-    str.NameArgument(str.GetArgumentCount(), "EstimatedTurns");
-    str.PushArgument(current);
-    str.NameArgument(str.GetArgumentCount(), "NumCompleted");
-    str.PushArgument(total);
-    str.NameArgument(str.GetArgumentCount(), "NumTotal");
-}
+        int total = 0;
+        int current = 0;
+        auto & players = GameCore::Context::Globals::GetPlayerManager();
+        const auto & culture = players.GetPlayer(m_PlayerId).GetCulture();
+        CivicTypesSet seen;
+        std::function<void(GameCore::CivicTypes)> visit =
+        // Linux XP2 RVA 0x2401600
+        [&seen, &total, &culture, &current, &visit](GameCore::CivicTypes civic) {
+            seen.insert(civic);
+            ++total;
+            if (culture.HasCivic(civic)) ++current;
+            const auto * definition = GameCore::Definitions::GetCivicDefinitions().At(
+                static_cast<unsigned int>(civic));
+            if (!definition) return;
+            const auto & prerequisites = definition->GetPrereqCivicCollection();
+            auto it = prerequisites.begin();
+            const auto end = prerequisites.end();
+            for (; it != end; ++it) {
+                const auto prerequisite = (*it)->GetPrereqCivicReference()->GetCollectionIndex();
+                const auto prerequisiteCivic = static_cast<GameCore::CivicTypes>(prerequisite);
+                if (seen.find(prerequisiteCivic) == seen.end()) visit(prerequisiteCivic);
+            }
+        };
+        visit(m_eCivic);
+        str.PushArgument(culture.EstimateTurnsTo(m_eCivic));
+        str.NameArgument(str.GetArgumentCount(), "EstimatedTurns");
+        str.PushArgument(current);
+        str.NameArgument(str.GetArgumentCount(), "NumCompleted");
+        str.PushArgument(total);
+        str.NameArgument(str.GetArgumentCount(), "NumTotal");
+    }
 }
 
 } // namespace GameEffects::Requirements

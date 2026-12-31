@@ -695,7 +695,7 @@ void Manager::CalculateSusceptibleTiles() {
 void Manager::AddPlotYield(int iPlotIndex, GameCore::YieldTypes eYield, int iAmount) {
     const GameCore::Map::Plot::Instance * pkPlot =
         GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (iAmount > 0 && pkPlot) {
+    if (pkPlot != nullptr && iAmount > 0) {
         if (GameCore::Context::Globals::GetLocalObserverVisibility().IsVisible(pkPlot->GetLocation())) {
             const GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
             const GameCore::City::Instance * const pkCity =
@@ -750,7 +750,7 @@ void Manager::RemovePlotYield(int iPlotIndex, GameCore::YieldTypes eYield,
                               int iReductionAmount) {
     const GameCore::Map::Plot::Instance * pkPlot =
         GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (iReductionAmount > 0 && pkPlot &&
+    if (pkPlot != nullptr && iReductionAmount > 0 &&
         GameCore::Context::Globals::GetLocalObserverVisibility().IsVisible(pkPlot->GetLocation())) {
         const GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
         const GameCore::City::Instance * const pkCity = GameCore::City::CManager::GetCity(kPlotCity);
@@ -1341,13 +1341,12 @@ int Manager::PopulatePossibleEventsNaturalWonders(
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const auto * pkEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
     const int iSeverity = pkEvent->GetSeverity();
-    const auto & volcanoes = m_aNaturalWonderVolcanoes.get();
-    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
+    for (auto it = m_aNaturalWonderVolcanoes.get().begin(); it != m_aNaturalWonderVolcanoes.get().end(); ++it) {
         if (it->m_eNaturalWonderVolcano == eFeature) {
             const int iPreviousOccurrences = it->GetEruptions(
                 static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
-            const int iFirstTimeOccurrenceBoost =
-                GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
+            int iFirstTimeOccurrenceBoost = GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
+            if (iPreviousOccurrences > 0) iFirstTimeOccurrenceBoost = 0;
             GameCore::Game::PossibleEvent kNewEvent;
             kNewEvent.m_eRandomEvent = eEvent;
             kNewEvent.m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);
@@ -1355,7 +1354,7 @@ int Manager::PopulatePossibleEventsNaturalWonders(
             kNewEvent.m_eNaturalWonderVolcano = it->m_eNaturalWonderVolcano;
             kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
             pkEventList->push_back(kNewEvent);
-            int iWeight = (iPreviousOccurrences > 0 ? 100 : iFirstTimeOccurrenceBoost + 100) *
+            int iWeight = (iFirstTimeOccurrenceBoost + 100) *
                 static_cast<int>(fOccurrences * 10.0f) / 100;
             const int iThisClimateBoost = static_cast<int>(
                 static_cast<float>(iWeight) * static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) *

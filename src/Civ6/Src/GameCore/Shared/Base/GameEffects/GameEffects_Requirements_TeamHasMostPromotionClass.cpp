@@ -204,7 +204,8 @@ void TeamHasMostPromotionClass::PushTextArguments(LocalizedString& str) const {
                 const bool hasMost = CheckUnitCount(count, tied);
                 auto state = SubRequirementState::InProgress;
                 if (hasMost) state = tied.size() > 0 ? SubRequirementState::Tied : SubRequirementState::Completed;
-                str.PushArgument(SubRequirementStateIcon(state));
+                const char * countStatusStr = SubRequirementStateIcon(state);
+                str.PushArgument(countStatusStr);
                 str.NameArgument(str.GetArgumentCount(), "PromotionStatusIcon");
                 str.PushArgument(count);
                 str.NameArgument(str.GetArgumentCount(), "NumPromotionClass");
@@ -215,7 +216,9 @@ void TeamHasMostPromotionClass::PushTextArguments(LocalizedString& str) const {
                         break;
                     }
                 }
-                str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Failed : SubRequirementState::Completed));
+                const SubRequirementState nuclearWarStatus = nukeWar ? SubRequirementState::Failed : SubRequirementState::Completed;
+                const char * nuclearWarStr = SubRequirementStateIcon(nuclearWarStatus);
+                str.PushArgument(nuclearWarStr);
                 str.NameArgument(str.GetArgumentCount(), "NoNukeWarStatusIcon");
             }
         }

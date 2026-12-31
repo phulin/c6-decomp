@@ -398,14 +398,14 @@ void BuildQueue::GetConstructionsAtLocation(int iPlotIndex, GameCore::Cache::Cit
 // Linux XP2 RVA 0x2709730
 void BuildQueue::Check(const GameCore::City::BuildQueue * pkCityBuildQueue, const GameCore::Cache::City::BuildQueue::Values & kValues) {
     // The release sync pass re-queries the lists and discards the results.
-    const auto locations = pkCityBuildQueue->GetConstructionLocationListSize();
+    uint uiSize = pkCityBuildQueue->GetConstructionLocationListSize();
     ConstructionLocationArray plots;
-    plots.resize(locations);
-    pkCityBuildQueue->GetConstructionLocationList(plots.data(), locations);
+    plots.resize(uiSize);
+    pkCityBuildQueue->GetConstructionLocationList(plots.data(), uiSize);
 
     ProductionProgressArray progress;
     ProductionCostArray cost, corps, army, resource, corpsResource, armyResource;
-    uint uiSize = pkCityBuildQueue->GetUnitListSize();
+    uiSize = pkCityBuildQueue->GetUnitListSize();
     progress.resize(uiSize);
     cost.resize(uiSize);
     pkCityBuildQueue->GetUnitsProgress(progress.data(), uiSize);

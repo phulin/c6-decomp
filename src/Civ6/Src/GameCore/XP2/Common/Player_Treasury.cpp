@@ -548,30 +548,31 @@ TrackedValue Treasury::CalculateUnitMaintenance(bool bIncludeSteps) const {
     int iDiscount = GetMaintDiscountPerUnit();
     for (auto* const& unit : units) {
         int iMaintPer = unit->GetMaintenance();
-        if (iMaintPer <= 0) continue;
-        if (iMaintPer > iDiscount) {
-            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
-                GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
-            FixedPoint amount((iMaintPer - iDiscount) * count);
-            value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(), iMaintPer, iDiscount, count);
-        }
-        int iCorpsMaintenanceCost = (FixedPoint(iMaintPer) * FixedPoint(
-            Context::Globals::GetParameters()->UNIT_CORPS_COST_MODIFIER())).Round();
-        if (iCorpsMaintenanceCost > iDiscount) {
-            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
-                GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION, false, false);
-            FixedPoint amount((iCorpsMaintenanceCost - iDiscount) * count);
-            value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(),
-                iCorpsMaintenanceCost, iDiscount, count);
-        }
-        int iArmyMaintenanceCost = (FixedPoint(iMaintPer) * FixedPoint(
-            Context::Globals::GetParameters()->UNIT_ARMY_COST_MODIFIER())).Round();
-        if (iArmyMaintenanceCost > iDiscount) {
-            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
-                GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION, false, false);
-            FixedPoint amount((iArmyMaintenanceCost - iDiscount) * count);
-            value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(),
-                iArmyMaintenanceCost, iDiscount, count);
+        if (iMaintPer > 0) {
+            if (iMaintPer > iDiscount) {
+                int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
+                    GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
+                FixedPoint amount((iMaintPer - iDiscount) * count);
+                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(), iMaintPer, iDiscount, count);
+            }
+            int iCorpsMaintenanceCost = (FixedPoint(iMaintPer) * FixedPoint(
+                Context::Globals::GetParameters()->UNIT_CORPS_COST_MODIFIER())).Round();
+            if (iCorpsMaintenanceCost > iDiscount) {
+                int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
+                    GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION, false, false);
+                FixedPoint amount((iCorpsMaintenanceCost - iDiscount) * count);
+                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(),
+                    iCorpsMaintenanceCost, iDiscount, count);
+            }
+            int iArmyMaintenanceCost = (FixedPoint(iMaintPer) * FixedPoint(
+                Context::Globals::GetParameters()->UNIT_ARMY_COST_MODIFIER())).Round();
+            if (iArmyMaintenanceCost > iDiscount) {
+                int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
+                    GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION, false, false);
+                FixedPoint amount((iArmyMaintenanceCost - iDiscount) * count);
+                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(),
+                    iArmyMaintenanceCost, iDiscount, count);
+            }
         }
     }
     return value;
@@ -679,7 +680,7 @@ void Treasury::DisbandUnit() {
     for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
         const int iMaintenanceCost = unitDefinitions.At(static_cast<uint>(it->GetType()))->GetMaintenance();
         const int iDiscount = iMaintenanceCost > 0 ? GetMaintDiscountPerUnit() : 0;
-        if (iMaintenanceCost > iDiscount) {
+        if (iMaintenanceCost - iDiscount > 0) {
             const int iChildren = ObjectPairing::Manager::GetInstance().GetNumChildren(it->GetComponentID());
             if (iChildren < iNumChildren) {
                 bestCandidateID = it->GetID();

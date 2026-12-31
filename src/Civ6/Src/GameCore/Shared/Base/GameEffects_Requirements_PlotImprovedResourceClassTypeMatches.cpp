@@ -141,42 +141,42 @@ bool PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize(
     GameEffects::ArgumentProcessor args(parameters);
     m_ResourceClassType = args.GetStringValue("ResourceClassType", "");
 
+    auto& signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlotImprovedResourceClassTypeMatches> weak =
         std::static_pointer_cast<PlotImprovedResourceClassTypeMatches>(shared_from_this());
     auto onResourceHarvested = [weak](const GameCore::Map::Plot::Instance* plot,
                                       GameCore::ResourceTypes) {
         if (const auto self = weak.lock()) self->OnResourceChangedConst(plot);
     };
-    auto& signals = parameters.GameEffects.GetSignals();
     m_ResourceHarvestedHandle = signals.OnResourceHarvested.Subscribe(onResourceHarvested);
 
     auto onTileResourceVisibilityChanged =
         [this](GameCore::Player::Instance* const& player, const GameCore::ResourceTypes& resource) {
-            OnTileResourceVisiblityChanged(player, resource);
-        };
+        OnTileResourceVisiblityChanged(player, resource);
+    };
     m_TileResourceVisibilityChangedEventHandle =
         signals.OnTileResourceVisibilityChanged.Subscribe(onTileResourceVisibilityChanged);
 
     auto onImprovementConstructed =
         [this](const GameCore::Map::Plot::Instance* plot,
                const GameCore::ImprovementInitializationParameters& parameters) {
-            OnImprovementConstructedOrDestroyed(plot, parameters.m_eType);
-        };
+        OnImprovementConstructedOrDestroyed(plot, parameters.m_eType);
+    };
     m_ImprovementConstructedEventHandle =
         signals.OnImprovementConstructed.Subscribe(onImprovementConstructed);
 
     auto onImprovementDestroyed =
         [this](const GameCore::Map::Plot::Instance* plot, GameCore::PlayerTypes,
                GameCore::ImprovementTypes improvement, bool) {
-            OnImprovementConstructedOrDestroyed(plot, improvement);
-        };
+        OnImprovementConstructedOrDestroyed(plot, improvement);
+    };
     m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(onImprovementDestroyed);
 
     auto onImprovementChanged =
         // Linux XP2 RVA 0x2642360
         [this](GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
-            OnImprovementConstructedOrDestroyed(plot, improvement);
-        };
+        OnImprovementConstructedOrDestroyed(plot, improvement);
+    };
     m_ImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(onImprovementChanged);
     m_ImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(onImprovementChanged);
     return true;
@@ -186,36 +186,32 @@ bool PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize(
 GameEffects::RequirementState PlotImprovedResourceClassTypeMatches::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
     auto state = GameEffects::RequirementState::NotMet;
-    if (!plot) return state;
-
-    if (plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return state;
-
-    const auto& player = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
-    const auto& resources = player.GetResources();
-    const auto resourceType = plot->GetResourceType();
-    const auto visibleResourceType = resources.GetVisibleResource(resourceType);
-    const auto* visibleResource = GameCore::Definitions::GetResourceDefinitions().Find(
-        static_cast<uint32_t>(visibleResourceType));
-    if (!visibleResource) return state;
-
-    if (std::strcmp(visibleResource->GetResourceClassType(), m_ResourceClassType.c_str()) != 0)
-        return state;
-
-    if (plot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT) return state;
-    if (plot->IsImprovementPillaged()) return state;
-
-    const auto& definitions = GameCore::Definitions::GetImprovementDefinitions();
-    const auto improvementType = plot->GetImprovementType();
-    const auto* improvement = definitions.Find(static_cast<uint32_t>(improvementType));
-    const auto& validResources = improvement->GetValidResources();
-    const auto* resource = GameCore::Definitions::GetResourceDefinitions().Find(
-        static_cast<uint32_t>(visibleResourceType));
-    for (const auto* validResource : validResources) {
-        if (!validResource) continue;
-        const auto* referencedResource = validResource->GetResourceReference();
-        if (referencedResource &&
-            referencedResource->GetResourceTypeHash() == resource->GetResourceTypeHash()) {
-            state = GameEffects::RequirementState::Met;
+    if (plot && plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+        const auto& player = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
+        const auto resourceType = player.GetResources().GetVisibleResource(plot->GetResourceType());
+        const auto* visibleResource = GameCore::Definitions::GetResourceDefinitions().Find(
+            static_cast<uint32_t>(resourceType));
+        if (visibleResource &&
+#ifdef _MSC_VER
+            !m_ResourceClassType.empty() &&
+#endif
+            std::strcmp(visibleResource->GetResourceClassType(), m_ResourceClassType.c_str()) == 0) {
+            if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT && !plot->IsImprovementPillaged()) {
+                const auto* improvement = GameCore::Definitions::GetImprovementDefinitions().Find(
+                    static_cast<uint32_t>(plot->GetImprovementType()));
+                const auto& validResources = improvement->GetValidResources();
+                const auto* resource = GameCore::Definitions::GetResourceDefinitions().Find(
+                    static_cast<uint32_t>(resourceType));
+                for (const auto* const& validResource : validResources) {
+                    if (validResource) {
+                        const auto* const referencedResource = validResource->GetResourceReference();
+                        if (referencedResource &&
+                            referencedResource->GetResourceTypeHash() == resource->GetResourceTypeHash()) {
+                            state = GameEffects::RequirementState::Met;
+                        }
+                    }
+                }
+            }
         }
     }
     return state;

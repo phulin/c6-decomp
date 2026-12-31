@@ -90,38 +90,30 @@ bool RenewAlliance::IsValid() const {
         GameCore::Player::Manager::Get().GetValidPlayer(GetFromPlayer());
     const GameCore::Player::Instance* to =
         GameCore::Player::Manager::Get().GetValidPlayer(GetToPlayer());
-    if (!from || !to)
-        return false;
-    if (from->GetID() == to->GetID())
+    if (!from || !to || from->GetID() == to->GetID())
         return false;
     if (m_bState) {
+        bool bResult = false;
         const GameCore::AllianceTypes allianceType =
             GameCore::Game::DiplomaticRelations::Get().GetAllianceType(
                 from->GetID(), to->GetID());
-        if (allianceType == static_cast<GameCore::AllianceTypes>(-1))
-            return false;
-
-        const GameCore::Definition::Alliance* alliance =
-            GameCore::Definitions::GetAllianceDefinitions().At(
-                static_cast<uint32>(allianceType));
-        if (!alliance)
-            return false;
-
-        const auto& actions = alliance->GetActionCollection();
-        auto action = actions.begin();
-        const auto end = actions.end();
-        while (action != end) {
-            const GameCore::Definition::DiplomaticAction* definition = *action;
-            if (definition) {
-                const auto actionIndex = definition->GetCollectionIndex();
-                const auto& diplomacy = from->GetDiplomacy();
-                return diplomacy.IsDiplomaticActionValid(
-                    static_cast<GameCore::AI::DiplomaticActions>(actionIndex),
-                    to->GetID(), false, false, false, nullptr, true);
+        if (allianceType != static_cast<GameCore::AllianceTypes>(-1)) {
+            const GameCore::Definition::Alliance* alliance =
+                GameCore::Definitions::GetAllianceDefinitions().At(
+                    static_cast<uint32>(allianceType));
+            if (alliance) {
+                for (const auto* const& action : alliance->GetActionCollection()) {
+                    if (action) {
+                        const auto actionType =
+                            static_cast<GameCore::AI::DiplomaticActions>(action->GetCollectionIndex());
+                        bResult = from->GetDiplomacy().IsDiplomaticActionValid(
+                            actionType, to->GetID(), false, false, false, nullptr, true);
+                        break;
+                    }
+                }
             }
-            ++action;
         }
-        return false;
+        return bResult;
     }
     return true;
 }

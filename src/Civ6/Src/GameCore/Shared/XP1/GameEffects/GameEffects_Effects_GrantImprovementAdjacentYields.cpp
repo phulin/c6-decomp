@@ -45,7 +45,6 @@ bool GrantImprovementAdjacentYields::Initialize(const GameEffects::EffectParamet
 bool GrantImprovementAdjacentYields::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
     auto * map = GameCore::Context::Globals::EditMap();
-    bool result = false;
     if (map && plotInterface && plotInterface->GetPlotLocation().IsValid()) {
         GameCore::Map::Improvement::Instance rImprovement =
             map->EditPlot(plotInterface->GetPlotLocation())->EditImprovement();
@@ -53,27 +52,27 @@ bool GrantImprovementAdjacentYields::Apply(const GameEffects::ModifierObjectRefe
             Data::TypedVariant kInternalData;
             auto * pInternalData = static_cast<Data::TypedVariantKeyedContainer *>(
                     rImprovement.EditProperties().GetManager()->CreateVariantMap(kInternalData));
-            if (pInternalData) {
-                for (int dir = 0; dir < 6; ++dir) {
-                    const GameCore::Map::Plot::Instance * neighbor = map->GetAdjacentPlot(
-                        plotInterface->GetPlotLocation(), static_cast<GameCore::DirectionTypes>(dir));
-                    if (neighbor != nullptr) {
-                        for (const auto * pYieldDef : GameCore::Definitions::GetYieldDefinitions()) {
-                            const int32_t iPreviousValue = static_cast<int>(
-                                pInternalData->GetVariant(pYieldDef->GetYieldTypeHash()));
-                            pInternalData->SetVariant(pYieldDef->GetYieldTypeHash(),
-                                iPreviousValue + static_cast<int>(std::int64_t{neighbor->GetYield(
-                                    static_cast<GameCore::YieldTypes>(pYieldDef->GetCollectionIndex()))}
-                                    * m_iScalingFactor / 100));
-                        }
+            if (!pInternalData) return false;
+
+            for (int dir = 0; dir < 6; ++dir) {
+                const GameCore::Map::Plot::Instance * neighbor = map->GetAdjacentPlot(
+                    plotInterface->GetPlotLocation(), static_cast<GameCore::DirectionTypes>(dir));
+                if (neighbor != nullptr) {
+                    for (const auto * pYieldDef : GameCore::Definitions::GetYieldDefinitions()) {
+                        const int32_t iPreviousValue = static_cast<int>(
+                            pInternalData->GetVariant(pYieldDef->GetYieldTypeHash()));
+                        pInternalData->SetVariant(pYieldDef->GetYieldTypeHash(),
+                            iPreviousValue + static_cast<int>(std::int64_t{neighbor->GetYield(
+                                static_cast<GameCore::YieldTypes>(pYieldDef->GetCollectionIndex()))}
+                                * m_iScalingFactor / 100));
                     }
                 }
-                rImprovement.EditProperties().SetVariant(0x877b95f0u, std::move(kInternalData));
-                result = true;
             }
+            rImprovement.EditProperties().SetVariant(0x877b95f0u, std::move(kInternalData));
+            return true;
         }
     }
-    return result;
+    return false;
 }
 
 // Linux XP2 RVA 0x23ae500

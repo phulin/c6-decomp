@@ -662,6 +662,10 @@ void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
         return;
 
     FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
+#ifdef _MSC_VER
+    // The 2024 game keeps the divisor below positive.
+    if (xPressurePerFollower <= FixedPoint(0)) xPressurePerFollower = FixedPoint(1);
+#endif
     int iUnassignedFollowers = iPopulation;
     for (GameCore::City::ReligionInCity & it : cityReligions) {
         FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
@@ -670,8 +674,8 @@ void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
         it.m_xRemainder = it.m_xPressure - FixedPoint(it.m_iFollowers) * xPressurePerFollower;
     }
     for (int iI = 0; iI < iUnassignedFollowers; ++iI) {
-        FixedPoint xLargestRemainder(0);
         GameCore::City::ReligionInCity * itLargestRemainder = nullptr;
+        FixedPoint xLargestRemainder(0);
         for (auto iter = cityReligions.begin(); iter != cityReligions.end(); ++iter) {
             if (iter && iter->m_xRemainder >= xLargestRemainder) {
                 xLargestRemainder = iter->m_xRemainder;

@@ -690,30 +690,33 @@ FixedPoint Manager::GetChanceOfNuclearAccident(const City::Instance* city, int m
     const int numGameTurns = Game::GetInstance().GetGameEndTurn();
     const auto gameRealism = Context::Globals::GetConfiguration()->GetRealism();
 #ifdef _MSC_VER
-    if (const auto* realismSetting = Definitions::GetRealismSettingDefinitions()
-        .Find(static_cast<unsigned>(gameRealism))) {
+    // The 2024 game checks for a missing realism setting.
+    const auto* realismSetting = Definitions::GetRealismSettingDefinitions()
+        .Find(static_cast<unsigned>(gameRealism));
+    if (realismSetting)
 #else
     const auto* realismSetting = Definitions::GetRealismSettingDefinitions()
-        .At(static_cast<unsigned>(gameRealism)); {
+        .At(static_cast<unsigned>(gameRealism));
 #endif
-    const uint realismHash = realismSetting->GetRealismSettingTypeHash();
-    if (reactorAge > 0) {
-        const auto& randomEvents = Definitions::GetRandomEventDefinitions();
-        for (auto* const& randomEvent : randomEvents) {
-            if (randomEvent->GetEffectOperatorTypeHash() == 0x3965526fu &&
-                randomEvent->GetSeverity() >= minimumSeverity && reactorAge > randomEvent->GetMinTurnAtRisk()) {
-                for (auto* const& frequency : randomEvent->GetFrequencyCollection()) {
-                    if (frequency->GetRealismSettingTypeHash() == realismHash) {
-                        baseChancePerTurn = std::max(baseChancePerTurn,
-                            Rules::Economic::Get().AdjustForGameSpeedInverted(FixedPoint(1)) *
-                            FixedPoint(reactorAge - randomEvent->GetMinTurnAtRisk()) *
-                            FixedPoint(frequency->GetOccurrencesPerGame()));
-                        break;
+    {
+        const uint realismHash = realismSetting->GetRealismSettingTypeHash();
+        if (reactorAge > 0) {
+            const auto& randomEvents = Definitions::GetRandomEventDefinitions();
+            for (auto* const& randomEvent : randomEvents) {
+                if (randomEvent->GetEffectOperatorTypeHash() == 0x3965526fu &&
+                    randomEvent->GetSeverity() >= minimumSeverity && reactorAge > randomEvent->GetMinTurnAtRisk()) {
+                    for (auto* const& frequency : randomEvent->GetFrequencyCollection()) {
+                        if (frequency->GetRealismSettingTypeHash() == realismHash) {
+                            baseChancePerTurn = std::max(baseChancePerTurn,
+                                Rules::Economic::Get().AdjustForGameSpeedInverted(FixedPoint(1)) *
+                                FixedPoint(reactorAge - randomEvent->GetMinTurnAtRisk()) *
+                                FixedPoint(frequency->GetOccurrencesPerGame()));
+                            break;
+                        }
                     }
                 }
             }
         }
-    }
     }
     (void)numGameTurns;
     return baseChancePerTurn;

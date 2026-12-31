@@ -55,18 +55,23 @@ bool TestAll::GetProgress(int & current, int & total) const {
 // Linux XP2 RVA 0x2337850
 RequirementState TestAll::Test() {
     const auto& members = SimpleRequirementSet::GetRequirements();
-    RequirementState result = RequirementState::Met;
+    RequirementState state = RequirementState::Met;
     bool has_always = false;
+    bool has_never = false;
     for (const auto& member : members) {
-        const auto state = member->GetState();
-        if (state == RequirementState::NotMet) {
-            result = state;
-        } else if (state == RequirementState::AlwaysMet) {
+        const auto member_state = member->GetState();
+        if (member_state == RequirementState::NotMet) {
+            state = member_state;
+        } else if (member_state == RequirementState::AlwaysMet) {
             has_always = true;
-        } else if (state == RequirementState::NeverMet) {
-            RemoveAllRequirements();
-            return state;
+        } else if (member_state == RequirementState::NeverMet) {
+            has_never = true;
+            break;
         }
+    }
+    if (has_never) {
+        RemoveAllRequirements();
+        return RequirementState::NeverMet;
     }
     if (has_always) {
         RequirementReferenceList removed;
@@ -77,11 +82,11 @@ RequirementState TestAll::Test() {
             }
         }
         for (const auto& member : removed) RemoveRequirement(member);
-        if (members.end() == members.begin()) {
-            result = RequirementState::AlwaysMet;
+        if (members.size() == 0) {
+            state = RequirementState::AlwaysMet;
         }
     }
-    return result;
+    return state;
 }
 
 } // namespace GameEffects::RequirementSets

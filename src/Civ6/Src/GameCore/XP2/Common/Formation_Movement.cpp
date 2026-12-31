@@ -565,9 +565,9 @@ bool Movement::UpdatePathCache(Formation::Instance * formation, const PlotCoord 
                     const PlotCoord kTurnLocation = pkPathNode->GetLocation();
                     const auto * pkTurnDest = pkMap->GetPlot(kTurnLocation);
                     if (pkTurnDest) {
-                        generated = GeneratePath(formation, kTurnLocation, modifiers, false, nullptr) ||
-                            (destination != kTurnLocation &&
-                             GeneratePath(formation, destination, modifiers, false, nullptr));
+                        generated = GeneratePath(formation, kTurnLocation, modifiers, false, nullptr);
+                        if (!generated && destination != kTurnLocation)
+                            generated = GeneratePath(formation, destination, modifiers, false, nullptr);
                     }
                 } else {
                     generated = GeneratePath(formation, destination, modifiers, false, nullptr);

@@ -859,41 +859,39 @@ void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTyp
     auto& owner = Context::Globals::EditPlayer(player);
     auto& units = owner.EditUnits();
     for (auto unitIterator = units.Begin(); unitIterator != units.End(); ++unitIterator) {
-        if (unitIterator->IsDelayedDeath()) continue;
-        const auto definition = unitIterator->GetDefinition();
-        if (!definition) continue;
-        if (!unitIterator->GetDefinition()->IsSpy()) continue;
-        if (!unitIterator->GetPlot()) continue;
-        const auto owningCity = unitIterator->GetPlot()->GetCityAttributes().GetOwningCity();
-        if (!(owningCity == city->GetComponentID())) continue;
+        if (!unitIterator->IsDelayedDeath() && unitIterator->GetDefinition() &&
+            unitIterator->GetDefinition()->IsSpy() && unitIterator->GetPlot()) {
+            if (unitIterator->GetPlot()->GetCityAttributes().GetOwningCity() == city->GetComponentID()) {
+                auto* spy = Unit::CManager::EditUnit(unitIterator->GetComponentID());
+                Unit::Operations::Manager::Edit().Clear(spy);
+                Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+                ResetSpyData(spy);
 
-        auto* spy = Unit::CManager::EditUnit(unitIterator->GetComponentID());
-        Unit::Operations::Manager::Edit().Clear(spy);
-        Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
-        ResetSpyData(spy);
-
-        if (auto* capital = owner.GetCities().GetCapitalCity()) {
-            const PlotCoord location = capital->GetLocation();
-            Unit::Placement::Set(spy, location, 0, 0);
-            Localization::String summary;
-            Localization::String message;
-            if (reason == EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE) {
-                summary = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_SUMMARY"));
-                message = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_MESSAGE"));
-            } else {
-                summary = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_SUMMARY"));
-                message = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_MESSAGE"));
+                auto* const capital = owner.GetCities().GetCapitalCity();
+                if (!capital) {
+                    Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
+                } else {
+                    const PlotCoord location = capital->GetLocation();
+                    Unit::Placement::Set(spy, location, 0, 0);
+                    Localization::String summary;
+                    Localization::String message;
+                    if (reason == EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE) {
+                        summary = static_cast<const Localization::String&>(
+                            Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_SUMMARY"));
+                        message = static_cast<const Localization::String&>(
+                            Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_MESSAGE"));
+                    } else {
+                        summary = static_cast<const Localization::String&>(
+                            Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_SUMMARY"));
+                        message = static_cast<const Localization::String&>(
+                            Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_MESSAGE"));
+                    }
+                    summary << spy->GetName();
+                    summary << city->GetName();
+                    Reporting::Notification::Send(spy->GetOwner(), 0xb89fc9ccu,
+                                                  spy->GetLocation(), message, summary);
+                }
             }
-            summary << spy->GetName();
-            summary << city->GetName();
-            Reporting::Notification::Send(spy->GetOwner(), 0xb89fc9ccu,
-                                          spy->GetLocation(), message, summary);
-        } else {
-            Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
         }
     }
 }

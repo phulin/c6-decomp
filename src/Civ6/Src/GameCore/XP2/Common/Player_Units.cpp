@@ -874,36 +874,44 @@ int Units::GetCost(UnitTypes eUnit) const {
 int Units::RecomputeCost(UnitTypes eUnit) {
     const auto& units = Definitions::GetUnitDefinitions();
     const Definition::UnitReference kUnitInfo = units.At(static_cast<uint>(eUnit));
+#ifdef _MSC_VER
+    // The 2024 game checks for a missing unit first.
+    if (!kUnitInfo) return 0;
+#endif
     CostProgressionModels eModel = Definition::Utility::NameToCostProgressionModel(
         kUnitInfo->GetCostProgressionModelHash());
+#ifdef _MSC_VER
+    int iBaseCost = kUnitInfo->GetCost();
+#else
     int iBaseCost = units.At(static_cast<uint>(eUnit))->GetCost();
+#endif
     int iUpdatedCost = iBaseCost;
     int iParam1 = kUnitInfo->GetCostProgressionParam1();
 
-    switch (eModel) {
-    case CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
-    case CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
-        int iData1 = m_pkParent->GetStats().GetNumUnitsConstructed(eUnit);
-        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
-            eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
-        break;
-    }
-    case CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES: {
-        int iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
-            eUnit, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
-        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
-            eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
-        break;
-    }
-    case CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-        int iData1 = std::max(m_pkParent->GetTechs().GetPercentCompleteAllTechs(),
-                              m_pkParent->GetCulture().GetPercentCompleteAllCivics());
-        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
-            eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
-        break;
-    }
-    default:
-        break;
+    if (eModel != CostProgressionModels::NO_COST_PROGRESSION) {
+        switch (eModel) {
+        case CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
+        case CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
+            int iData1 = m_pkParent->GetStats().GetNumUnitsConstructed(eUnit);
+            iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+                eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
+            break;
+        }
+        case CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES: {
+            int iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
+                eUnit, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
+            iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+                eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
+            break;
+        }
+        case CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
+            int iData1 = std::max(m_pkParent->GetTechs().GetPercentCompleteAllTechs(),
+                                  m_pkParent->GetCulture().GetPercentCompleteAllCivics());
+            iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+                eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
+            break;
+        }
+        }
     }
 
     iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);

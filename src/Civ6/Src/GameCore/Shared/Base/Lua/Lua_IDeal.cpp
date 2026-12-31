@@ -276,8 +276,8 @@ int32 IDeal::lFindItemsByValueType(lua_State* L) {
     auto& kItems = pkInstance->EditItems();
     int iCount = 0;
     for (auto& kItem : kItems) {
-        if (kItem->GetType() == uint(eType) && (!eSubType || kItem->GetSubType() == eSubType))
-            iCount += eValueType == unsigned(kItem->GetValueType());
+        if (kItem->GetType() == uint(eType) && (!eSubType || kItem->GetSubType() == eSubType) && eValueType == unsigned(kItem->GetValueType()))
+                ++iCount;
     }
     if (iCount > 0) {
         lua_createtable(L, iCount, 0);

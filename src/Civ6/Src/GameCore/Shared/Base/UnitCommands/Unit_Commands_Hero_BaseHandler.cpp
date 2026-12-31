@@ -210,10 +210,11 @@ bool HeroBaseHandler::CanStart(const GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d844e0
 int HeroBaseHandler::GetCurrentScaledValue(GameCore::PlayerTypes ePlayer, int iBaseValue,
                                             bool bScaleBySpeed) const {
-    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1) || iBaseValue == 0 ||
-        m_eProgressionModel == static_cast<GameCore::CostProgressionModels>(-1)) {
-        return iBaseValue;
-    }
+    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1)) return iBaseValue;
+
+    if (iBaseValue == 0) return iBaseValue;
+
+    if (m_eProgressionModel == static_cast<GameCore::CostProgressionModels>(-1)) return iBaseValue;
 
     auto& player = GameCore::Context::Globals::EditPlayer(ePlayer);
     const auto* command = GameCore::Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
@@ -243,10 +244,10 @@ int HeroBaseHandler::GetCurrentScaledValue(GameCore::PlayerTypes ePlayer, int iB
     if (bScaleBySpeed) {
         iBaseValue = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iBaseValue);
     }
-    if (iBaseValue < 6) return iBaseValue;
-
-    FixedPointT<8> rounded(static_cast<float>(iBaseValue) / 5.0f);
-    return rounded.Round() * 5;
+    if (iBaseValue > 5) {
+        iBaseValue = FixedPointT<8>(static_cast<float>(iBaseValue) / 5.0f).Round() * 5;
+    }
+    return iBaseValue;
 }
 
 } // namespace GameCore::Unit::Commands

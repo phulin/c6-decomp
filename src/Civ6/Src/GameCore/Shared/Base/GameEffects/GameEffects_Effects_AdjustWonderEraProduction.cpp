@@ -48,36 +48,40 @@ bool AdjustWonderEraProduction::Initialize(const GameEffects::EffectParameters &
 bool AdjustWonderEraProduction::Apply(GameEffects::CityReference city) {
     const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
     const auto & eras = GameCore::Definitions::GetEraDefinitions();
-    int lastEra = 0;
-    if (eras.GetCount()) lastEra = eras.GetCount() - 1;
-    const auto * startEra = m_StartEra == -1 ? eras.At(0) : eras.Find(m_StartEra);
-    const int startChronology = startEra->GetChronologyIndex();
-    const auto * endEra = m_EndEra == -1 ? eras.At(lastEra) : eras.Find(m_EndEra);
-    const int endChronology = endEra->GetChronologyIndex();
 
-    auto it = buildings.begin();
-    const auto end = buildings.end();
-    for (; it != end; ++it) {
-        const auto type = GameCore::BuildingTypes((*it)->GetCollectionIndex());
-        bool matches = false;
-        if (!(*it)->GetPrereqCivicReference()) {
-            matches = true;
-        } else {
-            const auto * civic = (*it)->GetPrereqCivicReference();
-            const int chronology = civic->GetEraReference()->GetChronologyIndex();
-            matches = startChronology <= chronology && endChronology >= chronology;
+    const int lastEra = (eras.GetCount() > 0) ? eras.GetCount() - 1 : 0;
+    const int startChronology = (m_StartEra != -1 ? eras.Find(m_StartEra) : eras.At(0))->GetChronologyIndex();
+    const int endChronology = m_EndEra != -1 ? eras.Find(m_EndEra)->GetChronologyIndex()
+        : eras.At(lastEra)->GetChronologyIndex();
+
+    for (auto * const & building : buildings) {
+        bool isValid = true;
+        const auto type = GameCore::BuildingTypes(building->GetCollectionIndex());
+
+        if (building->GetPrereqCivicReference() != nullptr) {
+            const int civicEra = building->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
+            if (startChronology > civicEra || endChronology < civicEra) {
+                isValid = false;
+            }
         }
-        if ((*it)->GetPrereqTechReference()) {
-            const auto * technology = (*it)->GetPrereqTechReference();
-            const int chronology = technology->GetEraReference()->GetChronologyIndex();
-            int techMatches = 0;
-            if (endChronology >= chronology) techMatches = matches;
-            if (startChronology <= chronology) matches = techMatches;
-            else matches = false;
+
+        if (building->GetPrereqTechReference() != nullptr) {
+            const int techEra = building->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
+            if (startChronology > techEra || endChronology < techEra) {
+                isValid = false;
+            }
         }
-        if (m_bIsWonder && !(*it)->IsIsWonder()) matches = false;
-        if (matches) city->EditBuildQueue().ChangeProductionModifier(type, m_iAmount);
+
+        if (m_bIsWonder == true && !building->IsIsWonder()) {
+            isValid = false;
+        }
+
+        if (isValid == true) {
+            auto & queue = city->EditBuildQueue();
+            queue.ChangeProductionModifier(type, m_iAmount);
+        }
     }
+
     return true;
 }
 
@@ -85,36 +89,40 @@ bool AdjustWonderEraProduction::Apply(GameEffects::CityReference city) {
 bool AdjustWonderEraProduction::Remove(GameEffects::CityReference city) {
     const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
     const auto & eras = GameCore::Definitions::GetEraDefinitions();
-    int lastEra = 0;
-    if (eras.GetCount()) lastEra = eras.GetCount() - 1;
-    const auto * startEra = m_StartEra == -1 ? eras.At(0) : eras.Find(m_StartEra);
-    const int startChronology = startEra->GetChronologyIndex();
-    const auto * endEra = m_EndEra == -1 ? eras.At(lastEra) : eras.Find(m_EndEra);
-    const int endChronology = endEra->GetChronologyIndex();
 
-    auto it = buildings.begin();
-    const auto end = buildings.end();
-    for (; it != end; ++it) {
-        const auto type = GameCore::BuildingTypes((*it)->GetCollectionIndex());
-        bool matches = false;
-        if (!(*it)->GetPrereqCivicReference()) {
-            matches = true;
-        } else {
-            const auto * civic = (*it)->GetPrereqCivicReference();
-            const int chronology = civic->GetEraReference()->GetChronologyIndex();
-            matches = startChronology <= chronology && endChronology >= chronology;
+    const int lastEra = (eras.GetCount() > 0) ? eras.GetCount() - 1 : 0;
+    const int startChronology = (m_StartEra != -1 ? eras.Find(m_StartEra) : eras.At(0))->GetChronologyIndex();
+    const int endChronology = m_EndEra != -1 ? eras.Find(m_EndEra)->GetChronologyIndex()
+        : eras.At(lastEra)->GetChronologyIndex();
+
+    for (auto * const & building : buildings) {
+        bool isValid = true;
+        const auto type = GameCore::BuildingTypes(building->GetCollectionIndex());
+
+        if (building->GetPrereqCivicReference() != nullptr) {
+            const int civicEra = building->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
+            if (startChronology > civicEra || endChronology < civicEra) {
+                isValid = false;
+            }
         }
-        if ((*it)->GetPrereqTechReference()) {
-            const auto * technology = (*it)->GetPrereqTechReference();
-            const int chronology = technology->GetEraReference()->GetChronologyIndex();
-            int techMatches = 0;
-            if (endChronology >= chronology) techMatches = matches;
-            if (startChronology <= chronology) matches = techMatches;
-            else matches = false;
+
+        if (building->GetPrereqTechReference() != nullptr) {
+            const int techEra = building->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
+            if (startChronology > techEra || endChronology < techEra) {
+                isValid = false;
+            }
         }
-        if (m_bIsWonder && !(*it)->IsIsWonder()) matches = false;
-        if (matches) city->EditBuildQueue().ChangeProductionModifier(type, 0 - m_iAmount);
+
+        if (m_bIsWonder == true && !building->IsIsWonder()) {
+            isValid = false;
+        }
+
+        if (isValid == true) {
+            auto & queue = city->EditBuildQueue();
+            queue.ChangeProductionModifier(type, 0 - m_iAmount);
+        }
     }
+
     return true;
 }
 

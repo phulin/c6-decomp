@@ -63,17 +63,22 @@ bool TestAny::GetProgress(int & current, int & total) const {
 RequirementState TestAny::Test() {
     const auto& members = SimpleRequirementSet::GetRequirements();
     RequirementState result = RequirementState::NotMet;
+    bool has_always = false;
     bool has_never = false;
     for (const auto& member : members) {
         const RequirementState state = member->GetState();
         if (state == RequirementState::Met || state == RequirementState::MetOnce) {
             result = RequirementState::Met;
+        } else if (state == RequirementState::AlwaysMet) {
+            has_always = true;
+            break;
         } else if (state == RequirementState::NeverMet) {
             has_never = true;
-        } else if (state == RequirementState::AlwaysMet) {
-            RemoveAllRequirements();
-            return RequirementState::AlwaysMet;
         }
+    }
+    if (has_always) {
+        RemoveAllRequirements();
+        return RequirementState::AlwaysMet;
     }
     if (has_never) {
         RequirementReferenceList removed;

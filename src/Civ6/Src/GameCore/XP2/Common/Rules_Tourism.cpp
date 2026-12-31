@@ -240,38 +240,42 @@ int Tourism::GetTourismBombValueWonders() {
 // Linux XP2 RVA 0x2bf2910
 int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit) {
     int iReturnValue = 0;
-    if (!pkPlot || !pkUnit) return iReturnValue;
-    const auto & kUnitDefinitions = Definitions::GetUnitDefinitions();
-    const auto * pUnitInfo = kUnitDefinitions.Find(static_cast<uint>(pkUnit->GetType()));
-    if (!pUnitInfo) return iReturnValue;
-    const auto & kUnitXP2Definitions = Definitions::GetUnit_XP2Definitions();
-    const auto * pUnitXP2 = kUnitXP2Definitions.Find(pUnitInfo->GetTypeHash());
-    if (!pUnitXP2 || !pUnitXP2->IsTourismBombPossible()) return iReturnValue;
-    iReturnValue = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash())->GetTourismBomb();
+    if (pkPlot && pkUnit) {
+        const auto & kUnitDefinitions = Definitions::GetUnitDefinitions();
+        const auto * pUnitInfo = kUnitDefinitions.Find(static_cast<uint>(pkUnit->GetType()));
+        if (pUnitInfo) {
+            const auto & kUnitXP2Definitions = Definitions::GetUnit_XP2Definitions();
+            const auto * pUnitXP2 = kUnitXP2Definitions.Find(pUnitInfo->GetTypeHash());
+            if (pUnitXP2 && pUnitXP2->IsTourismBombPossible()) {
+                iReturnValue = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash())->GetTourismBomb();
 
-    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> kBuildingList;
-    const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (pkCity) {
-        pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);
-        for (auto it = kBuildingList.begin(), end = kBuildingList.end(); it != end; ++it) {
-            iReturnValue += GetTourismBombValueBuilding(*it);
-        }
-        const auto * pDistrict = pkCity->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
-        if (pDistrict && pDistrict->IsComplete()) {
-            iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueDistrict(pDistrict->GetType());
-        }
-        const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
-        if (eImprovement != static_cast<ImprovementTypes>(-1) && !pkPlot->IsImprovementPillaged()) {
-            iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueImprovement(eImprovement);
-        }
-        if (Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) {
-            iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueNationalPark();
-        }
-        if (pkPlot->IsNaturalWonder()) {
-            iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueNaturalWonder();
-        }
-        if (!pkPlot->GetCityAttributes().IsDistrictPillaged() && pkPlot->GetCityAttributes().IsWonderComplete() == true) {
-            iReturnValue += GetTourismBombValueWonders();
+                ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> kBuildingList;
+                const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+                if (pkCity) {
+                    pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);
+                    for (BuildingTypes it : kBuildingList) {
+                        const BuildingTypes eBuilding = it;
+                        iReturnValue += GetTourismBombValueBuilding(eBuilding);
+                    }
+                    const auto * pDistrict = pkCity->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
+                    if (pDistrict && pDistrict->IsComplete()) {
+                        iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueDistrict(pDistrict->GetType());
+                    }
+                    const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                    if (eImprovement != static_cast<ImprovementTypes>(-1) && !pkPlot->IsImprovementPillaged()) {
+                        iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueImprovement(eImprovement);
+                    }
+                    if (Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) {
+                        iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueNationalPark();
+                    }
+                    if (pkPlot->IsNaturalWonder()) {
+                        iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueNaturalWonder();
+                    }
+                    if (!pkPlot->GetCityAttributes().IsDistrictPillaged() && pkPlot->GetCityAttributes().IsWonderComplete() == true) {
+                        iReturnValue += GetTourismBombValueWonders();
+                    }
+                }
+            }
         }
     }
     return iReturnValue;

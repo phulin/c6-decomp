@@ -108,37 +108,41 @@ bool SpySabotageProduction::CanStart(const Unit::Instance *pkUnit, const Operati
     if (pkUnit) {
         const auto *unitDefinition = Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
-        if (unitDefinition && !unitDefinition->IsSpy()) return false;
-        if (!pkUnit->GetLocation().IsValid()) return false;
-        if (!pkPlot->GetLocation().IsValid()) return false;
-        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-        if (!pkPlot->IsCity()) return false;
-        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-                pkUnit->GetOwner())) return false;
+        if (!unitDefinition || unitDefinition->IsSpy()) {
+            if (pkUnit->GetLocation().IsValid()) {
+                if (pkPlot->GetLocation().IsValid()) {
+                    if (pkPlot->GetOwner() != pkUnit->GetOwner()) {
+                        if (pkPlot->IsCity()) {
+                            if (!Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied( pkUnit->GetOwner())) {
 
-        const auto *pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (HasBuildingToPillage(pkUnit, pkCity)) {
-            using DestinationFixedArray = ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-            DestinationFixedArray kDestinations;
-            const auto &kOperations = Definitions::GetUnitOperationDefinitions();
-            const auto *rOperationDef = kOperations.Find(GetHash());
-            if (rOperationDef) {
-                const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-                const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
-                    static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
-                if (pkDistrict) {
-                    if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-                            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
-                    if (pkResults) {
-                        kDestinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
-                        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                                const auto *pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+                                if (HasBuildingToPillage(pkUnit, pkCity)) {
+                                    using DestinationFixedArray = ::Types::Vector<unsigned int,
+                                        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                                    DestinationFixedArray kDestinations;
+                                    const auto &kOperations = Definitions::GetUnitOperationDefinitions();
+                                    const auto *rOperationDef = kOperations.Find(GetHash());
+                                    if (rOperationDef) {
+                                        const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+                                        const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
+                                            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+                                        if (pkDistrict) {
+                                            if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+                                                    static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
+                                            if (pkResults) {
+                                                kDestinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+                                                pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                                            }
+                                            return true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
-                    return true;
                 }
             }
         }
-        return false;
     }
     return false;
 }

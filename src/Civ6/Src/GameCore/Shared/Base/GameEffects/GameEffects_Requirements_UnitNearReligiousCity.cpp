@@ -118,31 +118,41 @@ RequirementState UnitNearReligiousCity::Test() {
         auto* subjectUnitInterface = subject->TryQueryInterface<IUnitInterface>();
         if (subjectUnitInterface != nullptr) {
             const auto* pkUnit = subjectUnitInterface->GetUnit();
-            const auto* map = GameCore::Context::Globals::GetMap();
-            const auto* pkPlot = map->GetPlot(pkUnit->GetLocation());
-            if (pkPlot != nullptr) {
-                const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-                auto ePlayerReligion = kPlayer.GetReligion().GetReligionTypeCreated();
-                if (ePlayerReligion == GameCore::ReligionTypes::NO_RELIGION &&
-                    kPlayer.GetReligion().GainsFounderBeliefOfMajorityReligion()) {
-                    ePlayerReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
-                }
-                const auto* pkCity = GameCore::City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-                if (pkCity == nullptr || ePlayerReligion == GameCore::ReligionTypes::NO_RELIGION)
-                    return RequirementState::NotMet;
+#ifdef _MSC_VER
+            // The 2024 game checks for a missing unit first.
+            if (pkUnit != nullptr)
+#endif
+            {
+                const auto* map = GameCore::Context::Globals::GetMap();
+                const auto* pkPlot = map->GetPlot(pkUnit->GetLocation());
+                if (pkPlot != nullptr) {
+                    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+                    auto ePlayerReligion = kPlayer.GetReligion().GetReligionTypeCreated();
+                    if (ePlayerReligion == GameCore::ReligionTypes::NO_RELIGION &&
+                        kPlayer.GetReligion().GainsFounderBeliefOfMajorityReligion()) {
+                        ePlayerReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
+                    }
+                    const auto* pkCity = GameCore::City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+                    if (pkCity == nullptr || ePlayerReligion == GameCore::ReligionTypes::NO_RELIGION)
+                        return RequirementState::NotMet;
 
-                if (m_bFriendlyCity) {
-                    auto eCityReligion = pkCity->GetReligion().GetMajorityReligion();
-                    if (pkCity->GetOwner() == pkUnit->GetOwner() && ePlayerReligion == eCityReligion)
-                        return RequirementState::Met;
-                    return RequirementState::NotMet;
-                } else {
-                    auto eCityReligion = pkCity->GetReligion().GetMajorityReligion();
-                    if (pkCity->GetOwner() != pkUnit->GetOwner() && ePlayerReligion == eCityReligion)
-                        return RequirementState::Met;
-                    return RequirementState::NotMet;
+                    if (m_bFriendlyCity) {
+                        auto eCityReligion = pkCity->GetReligion().GetMajorityReligion();
+                        if (pkCity->GetOwner() == pkUnit->GetOwner() && ePlayerReligion == eCityReligion)
+                            return RequirementState::Met;
+                        return RequirementState::NotMet;
+                    } else {
+                        auto eCityReligion = pkCity->GetReligion().GetMajorityReligion();
+                        if (pkCity->GetOwner() != pkUnit->GetOwner() && ePlayerReligion == eCityReligion)
+                            return RequirementState::Met;
+                        return RequirementState::NotMet;
+                    }
                 }
+                return RequirementState::NotMet;
             }
+#ifdef _MSC_VER
+            return RequirementState::NotMet;
+#endif
         }
         return RequirementState::NotMet;
     }

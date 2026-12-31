@@ -323,35 +323,35 @@ bool SpyZombify::CanStart(const Unit::Instance * pkUnit, const Operation &,
         const Map::Plot::Instance * pkPlot, bool, ResultsType * pkResults) const {
     if (pkUnit) {
 
-    const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
-    if (!pkUnit->GetLocation().IsValid()) return false;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-    if (!pkPlot->IsCity()) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-            pkUnit->GetOwner())) return false;
-    if (!pkPlot->GetLocation().IsValid()) return false;
+        const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
 
-    const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
-    const auto * rOperationDef = kOperations.Find(GetHash());
-    if (rOperationDef) {
-    const auto * pDistrict = rOperationDef->GetTargetDistrictReference();
-    if (pDistrict) {
-    const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+        const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * rOperationDef = kOperations.Find(GetHash());
+        if (rOperationDef) {
+            const auto * pDistrict = rOperationDef->GetTargetDistrictReference();
+            if (pDistrict) {
+                const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
 
-    if (pkResults) {
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray kDestinations;
-        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
-        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
-        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
-    }
-    return true;
-    }
-    }
+                if (pkResults) {
+                    using DestinationFixedArray = ::Types::Vector<unsigned int,
+                        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                    DestinationFixedArray kDestinations;
+                    const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                    kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                }
+                return true;
+            }
+        }
     }
     return false;
 }
