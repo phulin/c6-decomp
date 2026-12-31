@@ -51,15 +51,11 @@ bool PlayerHasSameGovernment::OnInitialize(const RequirementParameters& paramete
 RequirementState PlayerHasSameGovernment::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (owner) {
-        if (target) {
-            const auto* context = owner->GetPlayer();
-            const auto* subject = target->GetPlayer();
-            const auto& ownerCulture = context->GetCulture();
-            const auto& targetCulture = subject->GetCulture();
-            if (ownerCulture.GetCurrentGovernment() == targetCulture.GetCurrentGovernment())
-                return RequirementState::Met;
-        }
+    if (owner && target) {
+        const auto* context = owner->GetPlayer();
+        const auto* subject = target->GetPlayer();
+        if (context->GetCulture().GetCurrentGovernment() == subject->GetCulture().GetCurrentGovernment())
+            return RequirementState::Met;
     }
     return RequirementState::NotMet;
 }

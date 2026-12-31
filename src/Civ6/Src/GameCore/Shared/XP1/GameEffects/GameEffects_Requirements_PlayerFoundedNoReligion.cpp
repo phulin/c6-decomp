@@ -46,12 +46,9 @@ bool PlayerFoundedNoReligion::OnInitialize(const RequirementParameters& paramete
 // Linux XP2 RVA 0x23bb040
 RequirementState PlayerFoundedNoReligion::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (view) {
-        const auto* player = view->GetPlayer();
-        if (player && player->GetReligion().GetReligionTypeCreated() != GameCore::ReligionTypes::NO_RELIGION) {
-            return RequirementState::NeverMet;
-        }
-    }
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    if (player && player->GetReligion().GetReligionTypeCreated() != GameCore::ReligionTypes::NO_RELIGION)
+        return RequirementState::NeverMet;
     return RequirementState::Met;
 }
 

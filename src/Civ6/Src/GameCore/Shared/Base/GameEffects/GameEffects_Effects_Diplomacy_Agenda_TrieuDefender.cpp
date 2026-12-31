@@ -22,9 +22,9 @@ void DiplomacyAgendaTrieuDefender::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2364fd0
 const char * DiplomacyAgendaTrieuDefender::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const int value = other != GameCore::PlayerTypes::NO_PLAYER ? GetCurrentValue(other) : 0;
-    if (value < 0) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRIEU_DEFENDER_NEGATIVE";
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRIEU_DEFENDER_POSITIVE";
+    const int value = int(other) == -1 ? 0 : GetCurrentValue(other);
+    return value >= 0 ? "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRIEU_DEFENDER_POSITIVE"
+                      : "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRIEU_DEFENDER_NEGATIVE";
 }
 
 // Linux XP2 RVA 0x23650d0
