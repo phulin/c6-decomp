@@ -1379,7 +1379,7 @@ void Instance::AddCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore:
 
 // Linux XP2 RVA 0x2897fd0
 void Instance::RemoveCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
-    if (!(int(eAdjacentImprovement) != -1 && iYieldChange > 0)) return;
+    if (iYieldChange <= 0 || int(eAdjacentImprovement) == -1) return;
     // The first matching key stops the copy of the remaining rows.
     auto previous = m_aCityTerrainModifierList.edit();
     m_aCityTerrainModifierList.edit().clear();
