@@ -466,7 +466,7 @@ namespace eastl
 		// LWG issue #233 (http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2005/n1780.html)
 		// We follow the same approach as SGI STL/STLPort and use the position as
 		// a forced insertion position for the value when possible.
-		iterator insert(const_iterator position, const value_type& value);
+		iterator insert(iterator position, const value_type& value);
 
 		void insert(std::initializer_list<value_type> ilist);
 
@@ -561,8 +561,8 @@ namespace eastl
 		eastl::pair<iterator, bool> DoInsertKey(const key_type& key, true_type);
 		iterator DoInsertKey(const key_type& key, false_type);
 
-		iterator DoInsertValue(const_iterator position, const value_type& value, true_type);
-		iterator DoInsertValue(const_iterator position, const value_type& value, false_type);
+		iterator DoInsertValue(iterator position, const value_type& value, true_type);
+		iterator DoInsertValue(iterator position, const value_type& value, false_type);
 
 		iterator DoInsertKey(const_iterator position, const key_type& key, true_type);  // By design we return iterator and not a pair.
 		iterator DoInsertKey(const_iterator position, const key_type& key, false_type);
@@ -1117,7 +1117,7 @@ namespace eastl
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::insert(const_iterator position, const value_type& value)
+	rbtree<K, V, C, A, E, bM, bU>::insert(iterator position, const value_type& value)
 		{ return DoInsertValue(position, value, has_unique_keys_type()); }
 
 
@@ -1567,7 +1567,7 @@ namespace eastl
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(const_iterator position, const value_type& value, true_type) // true_type means keys are unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(iterator position, const value_type& value, true_type) // true_type means keys are unique.
 	{
 		extract_key extractKey;
 
@@ -1602,7 +1602,7 @@ namespace eastl
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(const_iterator position, const value_type& value, false_type) // false_type means keys are not unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(iterator position, const value_type& value, false_type) // false_type means keys are not unique.
 	{
 		// This is the pathway for insertion of non-unique keys (multimap and multiset, but not map and set).
 		//

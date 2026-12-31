@@ -166,44 +166,6 @@ namespace eastl
 								   : "cc" );
 		}
 
-	#elif defined(EA_COMPILER_MICROSOFT) && (defined(EA_PROCESSOR_X86) || defined(EA_PROCESSOR_X86_64))
-		#if defined(EA_PROCESSOR_X86_64)
-			template <typename Value>
-			inline void fill(uint64_t* first, uint64_t* last, Value c)
-			{
-				__stosq(first, (uint64_t)c, (size_t)(last - first));
-			}
-
-			template <typename Value>
-			inline void fill(int64_t* first, int64_t* last, Value c)
-			{
-				__stosq((uint64_t*)first, (uint64_t)c, (size_t)(last - first));
-			}
-		#endif
-
-		template <typename Value>
-		inline void fill(uint32_t* first, uint32_t* last, Value c)
-		{
-			__stosd((unsigned long*)first, (unsigned long)c, (size_t)(last - first));
-		}
-
-		template <typename Value>
-		inline void fill(int32_t* first, int32_t* last, Value c)
-		{
-			__stosd((unsigned long*)first, (unsigned long)c, (size_t)(last - first));
-		}
-
-		template <typename Value>
-		inline void fill(uint16_t* first, uint16_t* last, Value c)
-		{
-			__stosw(first, (uint16_t)c, (size_t)(last - first));
-		}
-
-		template <typename Value>
-		inline void fill(int16_t* first, int16_t* last, Value c)
-		{
-			__stosw((uint16_t*)first, (uint16_t)c, (size_t)(last - first));
-		}
 	#endif
 
 
@@ -418,50 +380,6 @@ namespace eastl
 			return first; // first is updated by the code above.
 		}
 
-	#elif defined(EA_COMPILER_MICROSOFT) && (defined(EA_PROCESSOR_X86) || defined(EA_PROCESSOR_X86_64))
-		#if defined(EA_PROCESSOR_X86_64)
-			template <typename Size, typename Value>
-			inline uint64_t* fill_n(uint64_t* first, Size n, Value c)
-			{
-				__stosq(first, (uint64_t)c, (size_t)n);
-				return first + n;
-			}
-
-			template <typename Size, typename Value>
-			inline int64_t* fill_n(int64_t* first, Size n, Value c)
-			{
-				__stosq((uint64_t*)first, (uint64_t)c, (size_t)n);
-				return first + n;
-			}
-		#endif
-
-		template <typename Size, typename Value>
-		inline uint32_t* fill_n(uint32_t* first, Size n, Value c)
-		{
-			__stosd((unsigned long*)first, (unsigned long)c, (size_t)n);
-			return first + n;
-		}
-
-		template <typename Size, typename Value>
-		inline int32_t* fill_n(int32_t* first, Size n, Value c)
-		{
-			__stosd((unsigned long*)first, (unsigned long)c, (size_t)n);
-			return first + n;
-		}
-
-		template <typename Size, typename Value>
-		inline uint16_t* fill_n(uint16_t* first, Size n, Value c)
-		{
-			__stosw(first, (uint16_t)c, (size_t)n);
-			return first + n;
-		}
-
-		template <typename Size, typename Value>
-		inline int16_t* fill_n(int16_t* first, Size n, Value c)
-		{
-			__stosw((uint16_t*)first, (uint16_t)c, (size_t)n);
-			return first + n;
-		}
 	#endif
 
 } // namespace eastl

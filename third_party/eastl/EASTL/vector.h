@@ -1561,8 +1561,13 @@ __forceinline 		typename vector<T, Allocator>::this_type&
 	{
 		if(n > size_type(mpCapacity - mpBegin)) // If n > capacity ...
 		{
-			this_type temp(n, value, mAllocator); // We have little choice but to reallocate with new memory.
-			swap(temp);
+			pointer const pNewData = DoAllocate(n);
+			eastl::uninitialized_fill_n_ptr(pNewData, n, value);
+			DoDestroyValues(mpBegin, mpEnd);
+			DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
+			mpBegin    = pNewData;
+			mpEnd      = mpBegin + n;
+			mpCapacity = mpEnd;
 		}
 		else if(n > size_type(mpEnd - mpBegin)) // If n > size ...
 		{
@@ -1737,8 +1742,6 @@ __forceinline 		typename vector<T, Allocator>::this_type&
 				EASTL_FAIL_MSG("vector::insert -- invalid position");
 		#endif
 
-		// C++11 stipulates that position is const_iterator, but the return value is iterator.
-		iterator destPosition = const_cast<value_type*>(position);
 
 		if(n <= size_type(mpCapacity - mpEnd)) // If n is <= capacity...
 		{
@@ -1746,23 +1749,23 @@ __forceinline 		typename vector<T, Allocator>::this_type&
 			{
 				// To consider: Make this algorithm work more like DoInsertValue whereby a pointer to value is used.
 				const value_type temp  = value;
-				const size_type nExtra = static_cast<size_type>(mpEnd - destPosition);
+				const size_type nExtra = static_cast<size_type>(mpEnd - position);
 
 				iterator const oldEnd = mpEnd;
                 if (n < nExtra)
                 {
-                    eastl::uninitialized_move_ptr(oldEnd - n, oldEnd, oldEnd);
+                    eastl::uninitialized_move_ptr(mpEnd - n, mpEnd, mpEnd);
                     mpEnd += n;
-                    eastl::move_backward(destPosition, oldEnd - n, oldEnd);
-                    eastl::fill(destPosition, destPosition + n, temp);
+                    eastl::move_backward(position, oldEnd - n, oldEnd);
+                    eastl::fill(position, position + n, temp);
                 }
                 else
                 {
-                    eastl::uninitialized_fill_n_ptr(oldEnd, n - nExtra, temp);
+                    eastl::uninitialized_fill_n_ptr(mpEnd, n - nExtra, temp);
                     mpEnd += n - nExtra;
-                    eastl::uninitialized_move_ptr(destPosition, oldEnd, mpEnd);
+                    eastl::uninitialized_move_ptr(position, oldEnd, mpEnd);
                     mpEnd += nExtra;
-                    eastl::fill(destPosition, oldEnd, temp);
+                    eastl::fill(position, oldEnd, temp);
                 }
 			}
 		}
@@ -1777,9 +1780,9 @@ __forceinline 		typename vector<T, Allocator>::this_type&
 				pointer pNewEnd = pNewData;
 				try
 				{
-					pNewEnd = eastl::uninitialized_move_ptr_if_noexcept(mpBegin, destPosition, pNewData);
+					pNewEnd = eastl::uninitialized_move_ptr_if_noexcept(mpBegin, position, pNewData);
 					eastl::uninitialized_fill_n_ptr(pNewEnd, n, value);
-					pNewEnd = eastl::uninitialized_move_ptr_if_noexcept(destPosition, mpEnd, pNewEnd + n);
+					pNewEnd = eastl::uninitialized_move_ptr_if_noexcept(position, mpEnd, pNewEnd + n);
 				}
 				catch(...)
 				{
@@ -1788,9 +1791,9 @@ __forceinline 		typename vector<T, Allocator>::this_type&
 					throw;
 				}
 			#else
-				pointer pNewEnd = eastl::uninitialized_move_ptr(mpBegin, destPosition, pNewData);
+				pointer pNewEnd = eastl::uninitialized_move_ptr(mpBegin, position, pNewData);
 				eastl::uninitialized_fill_n_ptr(pNewEnd, n, value);
-				pNewEnd = eastl::uninitialized_move_ptr(destPosition, mpEnd, pNewEnd + n);
+				pNewEnd = eastl::uninitialized_move_ptr(position, mpEnd, pNewEnd + n);
 			#endif
 
 			DoDestroyValues(mpBegin, mpEnd);

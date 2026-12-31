@@ -167,9 +167,7 @@ namespace eastl
         template<class T>
         static T* do_move(const T* first, const T* last, T* dest)
         {
-            if (first == last) return dest;
-            memmove(dest, first, (last - first) * sizeof(T));
-            return dest + (last - first);
+            return (T*)memmove(dest, first, (size_t)((uintptr_t)last - (uintptr_t)first)) + (last - first);
         }
     };
 
