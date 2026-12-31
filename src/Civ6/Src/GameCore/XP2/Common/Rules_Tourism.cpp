@@ -422,9 +422,9 @@ void Tourism::ResolveAdditionalTourismBombEffects(RockBandResultTypes eResult, U
 
 // Linux XP2 RVA 0x2bf3600
 void Tourism::LevelUpRockBand(Unit::Instance * pkRockBand) {
-    int iNeededExperience = pkRockBand->GetExperience().GetLevel();
-    if (iNeededExperience < Context::Globals::GetParameters()->ROCK_BAND_MAX_PROMOTIONS()) {
-        iNeededExperience = pkRockBand->GetExperience().GetExperienceForNextLevel();
+    if (pkRockBand->GetExperience().GetLevel() <
+        Context::Globals::GetParameters()->ROCK_BAND_MAX_PROMOTIONS()) {
+        const int iNeededExperience = pkRockBand->GetExperience().GetExperienceForNextLevel();
         pkRockBand->EditExperience().ChangeExperience(iNeededExperience);
     } else {
         pkRockBand->EditRockBand().ChangeMaxPromotions(true);
