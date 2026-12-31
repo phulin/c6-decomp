@@ -43,13 +43,14 @@ bool PlayerGovernors::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto id = owner->GetPlayerId();
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnGovernorCreatedEventHandle = signals.OnGovernorAppointed.Subscribe(
+    const auto handler =
         // Linux XP2 RVA 0x240e580
         [this, id](const GameCore::Governor::Instance* governor) {
             if (governor->GetOwner() == id)
                 SimpleCollection::AddItem(MakeObject(governor, GovernorSubType::Base, 0));
-        });
+        };
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGovernorCreatedEventHandle = signals.OnGovernorAppointed.Subscribe(handler);
     return true;
 }
 

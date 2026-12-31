@@ -100,10 +100,7 @@ bool DiplomacyThirdPartyEffects::Apply(const GameEffects::PlayerReference & obje
     default:
         break;
     }
-    if (value < -m_iMaxEffectMagnitude)
-        value = -m_iMaxEffectMagnitude;
-    if (value > m_iMaxEffectMagnitude)
-        value = m_iMaxEffectMagnitude;
+    value = (((value) > (-m_iMaxEffectMagnitude) ? (value) : (-m_iMaxEffectMagnitude)) < m_iMaxEffectMagnitude ? ((value) > (-m_iMaxEffectMagnitude) ? (value) : (-m_iMaxEffectMagnitude)) : m_iMaxEffectMagnitude);
     SetModifierValue(value);
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }

@@ -25,30 +25,22 @@ bool AllDistrictsCultureBomb::Initialize(const GameEffects::EffectParameters & p
 
 // Linux XP2 RVA 0x23d8b00
 bool AllDistrictsCultureBomb::Apply(GameEffects::PlayerReference object) {
-    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
-    auto it = districts.begin();
-    const auto end = districts.end();
-    while (it != end) {
-        if (!(*it)->IsInternalOnly() && !(*it)->IsCityCenter()) {
-            const auto districtType = GameCore::DistrictTypes((*it)->GetCollectionIndex());
+    for (const auto & district : GameCore::Definitions::GetDistrictDefinitions()) {
+        if (!district->IsInternalOnly() && !district->IsCityCenter()) {
+            const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
             object->EditCulture().AddCultureBombTrigger(districtType, true);
         }
-        ++it;
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23d8b80
 bool AllDistrictsCultureBomb::Remove(GameEffects::PlayerReference object) {
-    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
-    auto it = districts.begin();
-    const auto end = districts.end();
-    while (it != end) {
-        if (!(*it)->IsInternalOnly() && !(*it)->IsCityCenter()) {
-            const auto districtType = GameCore::DistrictTypes((*it)->GetCollectionIndex());
+    for (const auto & district : GameCore::Definitions::GetDistrictDefinitions()) {
+        if (!district->IsInternalOnly() && !district->IsCityCenter()) {
+            const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
             object->EditCulture().RemoveCultureBombTrigger(districtType, true);
         }
-        ++it;
     }
     return true;
 }

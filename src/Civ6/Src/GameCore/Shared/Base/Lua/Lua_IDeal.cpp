@@ -224,12 +224,7 @@ int32 IDeal::lFindItemByID(lua_State* L) {
 int32 IDeal::lClearItemsByValue(lua_State* L) {
     auto* deal = GetInstance(L, 1, true);
     if (lua_gettop(L) == 6) {
-        const auto from = PlayerTypes(lua_tointeger(L, 2));
-        const auto to = PlayerTypes(lua_tointeger(L, 3));
-        const auto type = Diplomacy::Deal::Item::Types(lua_tointeger(L, 4));
-        const auto subtype = unsigned(lua_tointeger(L, 5));
-        const auto value = unsigned(lua_tointeger(L, 6));
-        deal->ClearItemsByValue(from, to, type, subtype, value);
+        deal->ClearItemsByValue(PlayerTypes(lua_tointeger(L, 2)), PlayerTypes(lua_tointeger(L, 3)), Diplomacy::Deal::Item::Types(lua_tointeger(L, 4)), unsigned(lua_tointeger(L, 5)), unsigned(lua_tointeger(L, 6)));
     }
     return 0;
 }

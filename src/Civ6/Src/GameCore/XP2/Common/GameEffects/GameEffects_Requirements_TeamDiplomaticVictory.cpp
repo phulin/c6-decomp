@@ -62,19 +62,21 @@ bool TeamDiplomaticVictory::OnInitialize(const GameEffects::RequirementParameter
 
 // Linux XP2 RVA 0x23f3e80
 bool TeamDiplomaticVictory::GetProgress(int& current, int& total) const {
-    if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
-    const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
-    if (!members) return false;
-
-    current = 0;
-    total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
-    for (auto player = members->begin(), end = members->end(); player != end; ++player) {
-        if (*player && (*player)->IsAlive()) {
-            const int playerPoints = (*player)->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
-            current = Platform::Max(current, playerPoints);
+    if (m_Team != GameCore::TeamTypes::NO_TEAM) {
+        const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
+        if (members) {
+            current = 0;
+            total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
+            for (const auto& player : *members) {
+                if (player && player->IsAlive()) {
+                    const int playerPoints = player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+                    current = Platform::Max(current, playerPoints);
+                }
+            }
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x23f41e0

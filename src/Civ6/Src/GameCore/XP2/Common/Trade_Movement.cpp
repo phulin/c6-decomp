@@ -496,10 +496,8 @@ void Movement::MoveTo(GameCore::Formation::Instance * pkFormation, const GameCor
         if (eRouteType != static_cast<RouteTypes>(-1) &&
             pMap->GetRouteBuilder().CanHaveRoute(pLocation, eRouteType)) {
             if (pLocation->GetRouteType() != eRouteType || pLocation->IsRoutePillaged()) {
-                auto * pkEditMap = Context::Globals::EditMap();
-                auto * pkEditMapForPlot = Context::Globals::EditMap();
-                auto * pkEditPlot = pkEditMapForPlot->EditPlot(pLocation->GetIndex());
-                pkEditMap->GetRouteBuilder().SetRouteType(pkEditPlot, eRouteType, pkFormation->GetOwner());
+                Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(
+                    Context::Globals::EditMap()->EditPlot(pLocation->GetIndex()), eRouteType, pkFormation->GetOwner());
             }
         }
         if (pLocation->IsRoute()) {

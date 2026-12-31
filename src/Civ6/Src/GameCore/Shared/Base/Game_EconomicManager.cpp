@@ -468,12 +468,11 @@ void Manager::Reset() {
     m_iNumResources = static_cast<int>(Definitions::GetResourceDefinitions().GetCount());
     m_aResourceMonopolies.edit().clear();
     m_aResourceMonopolies.edit().resize(static_cast<std::uint64_t>(m_iNumResources));
-    auto&& r_ = m_aMapResources.edit();
-    r_.clear();
-    r_.resize(static_cast<unsigned int>(m_iNumResources));
+    m_aMapResources.edit().clear();
+    m_aMapResources.edit().resize(static_cast<unsigned int>(m_iNumResources));
     m_aPlayerControlledResources.edit().clear();
     m_aPlayerControlledResources.edit().resize(64);
-    for (uint i = 0; i < m_aPlayerControlledResources.get().size(); ++i)
+    for (int i = 0; i < m_aPlayerControlledResources.get().size(); ++i)
         m_aPlayerControlledResources.edit()[i].resize(static_cast<unsigned int>(m_iNumResources));
     m_aPlayerIndustries.edit().clear();
     m_aPlayerCorporations.edit().clear();

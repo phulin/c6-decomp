@@ -91,11 +91,11 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2366ca0
 bool DiplomacyEspionage::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
-    const auto owner = GetOwner();
-    const GameCore::PlayerTypes ownerPlayer = owner->GetID();
-    const auto & diplomacy = GameCore::Context::Globals::GetPlayer(ownerPlayer).GetDiplomacy();
-    return diplomacy.GetIncursionsSince(otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SPY_ON_ME,
-                                        sinceTurn, nullptr) > 0;
+    const GameCore::PlayerTypes owner = GetOwner()->GetID();
+    const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
+        otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SPY_ON_ME, sinceTurn, nullptr);
+    if (count > 0) return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects

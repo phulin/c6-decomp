@@ -331,10 +331,10 @@ bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
     auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(kLocation);
     if (pkDistrict && pkDistrict->IsDefensible()) return false;
+    bool bPlotHasCapturableUnit = false;
 
     const auto & kPlotUnits = pkMap->GetUnits().GetUnits(
         pkPlot->GetLocation(), pkUnit->GetLocationLayer());
-    bool bPlotHasCapturableUnit = false;
     auto itr = kPlotUnits.begin();
     for (; itr != kPlotUnits.end(); ++itr) {
         const auto * pkLoopUnit = GameCore::Unit::CManager::GetUnit(*itr);

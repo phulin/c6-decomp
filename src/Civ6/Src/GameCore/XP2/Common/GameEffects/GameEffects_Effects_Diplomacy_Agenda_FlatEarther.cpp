@@ -27,11 +27,11 @@ bool DiplomacyAgendaFlatEarther::Apply(const GameEffects::PlayerReference & obje
         const bool bHasCircumnavigated = object->HasCircumnavigatedWorld();
         diploAdjustment = bHasCircumnavigated ? m_DiploModForCircumnavigation : 0;
 
-        const auto * pkSpaceport = GameCore::Definitions::GetDistrictDefinitions().Find(
+        const auto & kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+        const auto * pkSpaceport = kDistrictDefinitions.Find(
             GameCore::Utilities::MakeHash("DISTRICT_SPACEPORT"));
         if (pkSpaceport) {
-            const auto & kDistricts = object->GetDistricts();
-            const int iNumSpaceports = kDistricts.GetNumDistrictsOfType(
+            const int iNumSpaceports = object->GetDistricts().GetNumDistrictsOfType(
                 static_cast<GameCore::DistrictTypes>(pkSpaceport->GetCollectionIndex()), false, false);
             diploAdjustment += iNumSpaceports * m_DiploModPerSpaceport;
 

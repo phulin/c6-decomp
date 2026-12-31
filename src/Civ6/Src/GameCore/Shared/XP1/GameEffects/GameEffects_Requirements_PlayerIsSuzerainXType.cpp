@@ -65,10 +65,10 @@ void PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken(const GameEffects::Player
 // Linux XP2 RVA 0x23c0d20
 RequirementState PlayerIsSuzerainXType::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    int count = 0;
     if (subject) {
         const auto* player = subject->GetPlayer();
         if (player) {
-            int count = 0;
             const auto& minors = GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors();
             auto minor = minors.begin();
             const auto end = minors.end();
@@ -76,7 +76,8 @@ RequirementState PlayerIsSuzerainXType::Test() {
                 if ((*minor)->GetInfluence().GetSuzerain() == player->GetID()) {
                     const auto& config = GameCore::Context::Globals::GetContext()->GetConfiguration();
                     const auto type = config.GetPlayerConfiguration(static_cast<unsigned>((*minor)->GetID())).GetLeaderTypeID();
-                    const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(type));
+                    const auto& leaders = GameCore::Definitions::GetLeaderDefinitions();
+                    const auto* leader = leaders.Find(static_cast<unsigned>(type));
                     if (leader && leader->GetInheritLeaderReference()->GetCollectionIndex() == static_cast<unsigned>(m_eLeaderType))
                         ++count;
                     if (count >= m_iAmount) return RequirementState::Met;

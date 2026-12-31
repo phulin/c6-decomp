@@ -606,7 +606,8 @@ void Manager::ApplyEmergency(Instance * pEmergency) {
     if (!pEmergency) return;
     FillEmergency(pEmergency);
     ApplyBuffs(pEmergency);
-    const auto * const & pDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+    const auto& definitions = Definitions::GetEmergencyAllianceDefinitions();
+    const auto * const & pDefinition = definitions.At(
         static_cast<uint>(pEmergency->eEmergencyType));
     if (!pDefinition) return;
 
@@ -1222,7 +1223,8 @@ void Manager::ApplyBuffs(Instance * pEmergency) {
 // Linux XP2 RVA 0x2930290
 void Manager::RemoveBuffs(Instance * pEmergency) {
     if (!pEmergency || pEmergency->eEmergencyType == static_cast<EmergencyTypes>(-1)) return;
-    const auto * pEmergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+    const auto& definitions = Definitions::GetEmergencyAllianceDefinitions();
+    const auto& pEmergencyDefinition = definitions.At(
         static_cast<uint>(pEmergency->eEmergencyType));
     if (!pEmergencyDefinition || pEmergencyDefinition->GetEffects().GetCount() == 0) return;
 

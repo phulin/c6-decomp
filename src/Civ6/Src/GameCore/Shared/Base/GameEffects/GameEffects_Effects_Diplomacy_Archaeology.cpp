@@ -93,7 +93,8 @@ bool DiplomacyArchaeology::HasNewIncursions(GameCore::PlayerTypes otherPlayer, u
     const GameCore::PlayerTypes owner = GetOwner()->GetID();
     const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
         otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS, sinceTurn, nullptr);
-    return count > 0;
+    if (count > 0) return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects

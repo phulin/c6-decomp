@@ -54,14 +54,17 @@ void SpecificLeaderEliminated::OnPlayerTurnStart(const GameEffects::PlayerRefere
 // Linux XP2 RVA 0x2391960
 RequirementState SpecificLeaderEliminated::Test() {
     const auto* view = GetContext()->QueryInterface<IGameInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* game = view->GetGame();
-    if (!game || !game->IsInitialized()) return RequirementState::NotMet;
-    for (const auto* player : game->GetPlayerManager().GetWasEverAlive()) {
-        const auto id = player->GetConfiguration().GetLeaderTypeID();
-        const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(id));
-        if (static_cast<unsigned>(m_eSpecificLeader) == leader->GetCollectionIndex() && !player->IsAlive())
-            return RequirementState::AlwaysMet;
+    if (view) {
+        const auto* game = view->GetGame();
+        if (game && game->IsInitialized()) {
+            for (const auto* player : game->GetPlayerManager().GetWasEverAlive()) {
+                const auto id = player->GetConfiguration().GetLeaderTypeID();
+                const auto& leaders = GameCore::Definitions::GetLeaderDefinitions();
+                const auto* leader = leaders.Find(static_cast<unsigned>(id));
+                if (static_cast<unsigned>(m_eSpecificLeader) == leader->GetCollectionIndex() && !player->IsAlive())
+                    return RequirementState::AlwaysMet;
+            }
+        }
     }
     return RequirementState::NotMet;
 }

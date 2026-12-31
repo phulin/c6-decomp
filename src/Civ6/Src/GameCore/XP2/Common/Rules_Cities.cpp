@@ -467,9 +467,9 @@ void Instance::MarkAdjacentCitiesNavigable(GameCore::Map::Plot::Instance* pkPlot
 
 // Linux XP2 RVA 0x2bd6610
 bool Instance::IsAdjacentToCanalWonder(GameCore::PlotCoord kLocation, bool bWonderComplete) {
+    GameCore::BuildingTypes eCanalWonder = static_cast<GameCore::BuildingTypes>(-1);
     const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
     const auto& buildingsXP2 = GameCore::Definitions::GetBuilding_XP2Definitions();
-    GameCore::BuildingTypes eCanalWonder = static_cast<GameCore::BuildingTypes>(-1);
     for (const auto& kBuilding : buildings) {
         const auto* pkBuildingInfo = buildings.Find(kBuilding->GetBuildingTypeHash());
         const auto* pkXP2BuildingInfo = buildingsXP2.Find(pkBuildingInfo->GetBuildingTypeHash());

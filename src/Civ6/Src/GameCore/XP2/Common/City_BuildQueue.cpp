@@ -754,8 +754,8 @@ int GameCore::City::BuildQueue::GetDistrictProductionCost(
 // Linux XP2 RVA 0x28524c0
 int GameCore::City::BuildQueue::GetUnitResourceCost(
     GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
-    int result = 0;
     const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(uint(eUnit));
+    int result = 0;
     if (unit && unit->GetStrategicResource()) {
         const auto& units = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
         int cost = units.GetResourceCost(eUnit, eMilitaryFormation);
@@ -766,7 +766,10 @@ int GameCore::City::BuildQueue::GetUnitResourceCost(
         }
         cost -= discount.AsInt();
         cost -= (m_xStrategicResourceRequirementModifier * GameCore::FixedPoint(cost)).Round();
-        result = cost >= 1 ? cost : 1;
+        if (cost < 1)
+            result = 1;
+        else
+            result = cost;
     }
     return result;
 }

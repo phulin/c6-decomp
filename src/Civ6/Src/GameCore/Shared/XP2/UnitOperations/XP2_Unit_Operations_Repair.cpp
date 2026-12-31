@@ -76,11 +76,13 @@ void Repair::Register() {
 bool Repair::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
     bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (pkUnit->GetBuildCharges() <= 0 || !pkUnit->CanMove()) return false;
+    if (pkUnit->GetBuildCharges() <= 0) return false;
+    if (!pkUnit->CanMove()) return false;
 
     const auto improvementType = pkPlot->GetImprovementType();
-    if (improvementType == static_cast<GameCore::ImprovementTypes>(-1) || !pkPlot->IsImprovementPillaged() ||
-        GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
+    if (improvementType == static_cast<GameCore::ImprovementTypes>(-1)) return false;
+    if (!pkPlot->IsImprovementPillaged()) return false;
+    if (GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
 
     const auto * improvement = GameCore::Definitions::GetImprovementDefinitions().Find(
         static_cast<unsigned>(improvementType));
@@ -113,11 +115,12 @@ bool Repair::CanStart(const GameCore::Unit::Instance * pkUnit,
         bool friendlyTerritory = false;
         if (owner == pkUnit->GetOwner()) {
             friendlyTerritory = true;
+            if (!friendlyTerritory) return false;
         } else {
             const auto & plotOwner = GameCore::Context::Globals::GetPlayer(owner);
             friendlyTerritory = plotOwner.GetInfluence().GetSuzerain() == pkUnit->GetOwner();
+            if (!friendlyTerritory) return false;
         }
-        if (!friendlyTerritory) return false;
     }
     if (bIsExclusionTest) return true;
 

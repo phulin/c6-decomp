@@ -75,10 +75,9 @@ RequirementState UnitInEnemyTerritory::Test() {
     if (!view) return RequirementState::NotMet;
     const auto* unit = view->GetUnit();
     const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
-    if (!plot) return RequirementState::NotMet;
-    if (plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return RequirementState::NotMet;
-    const auto& diplomacy = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetDiplomacy();
-    return diplomacy.IsAtWarWith(plot->GetOwner()) ? RequirementState::Met : RequirementState::NotMet;
+    if (!plot || plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return RequirementState::NotMet;
+    return GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetDiplomacy().IsAtWarWith(plot->GetOwner())
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

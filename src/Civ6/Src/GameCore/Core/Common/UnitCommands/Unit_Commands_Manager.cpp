@@ -232,7 +232,7 @@ bool Manager::GetResults(const GameCore::Unit::Instance* pkUnit,
 bool Manager::HoldCycling(const GameCore::Unit::Instance* pkUnit) {
     const auto& definitions = GameCore::Definitions::GetUnitCommandDefinitions();
     for (auto it = m_aHandlers.begin(); it != m_aHandlers.end(); ++it) {
-        const auto* definition = definitions.Find((*it)->GetHash());
+        const auto& definition = definitions.Find((*it)->GetHash());
         if (!definition || !definition->IsHoldCycling()) continue;
 
         GameCore::Unit::Commands::Command command;

@@ -144,7 +144,7 @@ void SimpleRequirementSet::OnStateInvalid() { SetState(Test(), true); }
 void SimpleRequirementSet::RequirementChangedState(RequirementState inner_state) {
     const auto old = m_State;
     const auto tested = Test();
-    if (inner_state == RequirementState::MetOnce && tested != RequirementState::NotMet && tested != RequirementState::NeverMet) {
+    if (tested != RequirementState::NotMet && tested != RequirementState::NeverMet && inner_state == RequirementState::MetOnce) {
         const auto keep_alive = shared_from_this();
         SetState(RequirementState::MetOnce, false);
         m_OnStateChanged.Dispatch(this, old, m_State);
@@ -209,7 +209,7 @@ namespace GameEffects::RequirementSets {
 
 void SimpleRequirementSet::SetState(RequirementState state, bool bDispatchIfChanged) {
     const auto old = std::exchange(m_State, state);
-    if (old != m_State && bDispatchIfChanged) {
+    if (m_State != old && bDispatchIfChanged) {
         const auto keep_alive = shared_from_this();
         m_OnStateChanged.Dispatch(this, old, m_State);
     }

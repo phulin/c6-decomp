@@ -110,23 +110,22 @@ void DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, 
                                             GameEffects::ModifierObjectReference subject) const {
     if (!subject || !subject->QueryInterface<GameEffects::IPlayerInterface>()) {
         str << GetEffectNameTextKey(GameCore::PlayerTypes(-1)) << 0;
-        return;
+    } else {
+        auto * player = subject->QueryInterface<GameEffects::IPlayerInterface>();
+        const auto * other = player->GetPlayer();
+        if (int(other->GetDiplomacy().GetVisibilityOn(m_playerOwner->GetID())) >= m_ReasonVisibility)
+            str << GetEffectNameTextKey(GameCore::PlayerTypes(other->GetID()));
+        else if (int(other->GetDiplomacy().GetVisibilityOn(m_playerOwner->GetID())) >= m_ScoreVisibility)
+            str << "LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON";
+        else
+            str << "LOC_TOOLTIP_DIPLOMACY_HIDE";
+        str.NameArgument(str.GetArgumentCount(), "diplomaticReason");
+
+        str << m_playerOwner->GetDiplomacy().GetBlackboard().GetDiplomaticModifierFrom(
+            other->GetID(), GameCore::DiplomaticVisibilityTypes(m_ScoreVisibility),
+            GameCore::IDType(modifierId)).AsInt();
+        str.NameArgument(str.GetArgumentCount(), "diplomaticValue");
     }
-
-    auto * player = subject->QueryInterface<GameEffects::IPlayerInterface>();
-    const auto * other = player->GetPlayer();
-    if (int(other->GetDiplomacy().GetVisibilityOn(m_playerOwner->GetID())) >= m_ReasonVisibility)
-        str << GetEffectNameTextKey(GameCore::PlayerTypes(other->GetID()));
-    else if (int(other->GetDiplomacy().GetVisibilityOn(m_playerOwner->GetID())) >= m_ScoreVisibility)
-        str << "LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON";
-    else
-        str << "LOC_TOOLTIP_DIPLOMACY_HIDE";
-    str.NameArgument(str.GetArgumentCount(), "diplomaticReason");
-
-    str << m_playerOwner->GetDiplomacy().GetBlackboard().GetDiplomaticModifierFrom(
-        other->GetID(), GameCore::DiplomaticVisibilityTypes(m_ScoreVisibility),
-        GameCore::IDType(modifierId)).AsInt();
-    str.NameArgument(str.GetArgumentCount(), "diplomaticValue");
 }
 
 // Linux XP2 RVA 0x2366700

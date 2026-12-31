@@ -182,11 +182,9 @@ bool AreaInstance::Read(Serialization::IStream& stream, uint version) {
 // Linux XP2 RVA 0x2bcfd00
 bool AreaInstance::Write(Serialization::OStream& stream) const {
     stream << m_iEntrancePlotIndex;
-    uint exitCount = m_aExitPlots.size();
-    stream << exitCount;
+    stream << m_aExitPlots.size();
     for (uint i = 0; i < m_aExitPlots.size(); ++i) stream << m_aExitPlots[i];
-    uint sourceCount = m_aSourcePlots.size();
-    stream << sourceCount;
+    stream << m_aSourcePlots.size();
     for (uint i = 0; i < m_aSourcePlots.size(); ++i) stream << m_aSourcePlots[i];
     return true;
 }

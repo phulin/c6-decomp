@@ -34,20 +34,19 @@ void OpponentIsDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x237b390
 bool OpponentIsDistrict::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    bool met = false;
     if (owner && subject) {
         const auto* player = owner->GetPlayer();
         const auto* combat = subject->GetCombat();
-        const bool attacking = combat->PlayerIsAttacking(player->GetID());
-        const auto* opponentDistrict = combat->AttackingDistrict;
-        if (attacking) {
-            opponentDistrict = combat->DefendingDistrict;
+        if (combat->PlayerIsAttacking(player->GetID())) {
+            if (combat->DefendingDistrict) state = RequirementState::AlwaysMet;
+        } else if (combat->AttackingDistrict) {
+            state = RequirementState::AlwaysMet;
         }
-        met = opponentDistrict != nullptr;
     }
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

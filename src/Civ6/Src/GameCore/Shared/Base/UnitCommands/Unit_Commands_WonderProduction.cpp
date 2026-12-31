@@ -99,36 +99,40 @@ bool WonderProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
                                 const Command&,
                                 bool,
                                 ResultsType*) {
-    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() ||
-        !pkUnit->CanMove() || GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedWonderPercent() <= 0) return false;
+    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (!pkUnit->CanMove()) return false;
+    if (GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedWonderPercent() <= 0) return false;
 
     const auto* plot = pkUnit->GetPlot();
     if (plot == nullptr) return false;
     if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner())
         return false;
 
-    if (plot->GetCityAttributes().GetWonderType() == static_cast<GameCore::BuildingTypes>(-1) ||
-        plot->GetCityAttributes().IsWonderComplete() == true)
+    if (plot->GetCityAttributes().GetWonderType() == static_cast<GameCore::BuildingTypes>(-1)) return false;
+    if (plot->GetCityAttributes().IsWonderComplete() == true)
         return false;
     auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     const auto& queue = city->GetBuildQueue();
-    if (queue.GetCurrentProductionBuilding() == static_cast<GameCore::BuildingTypes>(-1)) return false;
-    if (queue.GetCurrentProductionBuilding() != plot->GetCityAttributes().GetWonderType()) return false;
+    if (queue.GetCurrentProductionBuilding() != static_cast<GameCore::BuildingTypes>(-1)) {
+        if (queue.GetCurrentProductionBuilding() != plot->GetCityAttributes().GetWonderType()) return false;
 
-    const auto* command = GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash());
-    const auto maxEra = command->GetMaxEra();
-    if (maxEra <= 0) return true;
-    const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(
-        static_cast<uint32>(queue.GetCurrentProductionBuilding()));
-    if (building->GetPrereqCivicReference()) {
-        const auto* civic = building->GetPrereqCivicReference();
-        if (civic->GetEraReference()->GetChronologyIndex() > maxEra) return false;
+        const auto* command = GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash());
+        const auto maxEra = command->GetMaxEra();
+        if (maxEra <= 0) return true;
+        const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(
+            static_cast<uint32>(queue.GetCurrentProductionBuilding()));
+        if (building->GetPrereqCivicReference()) {
+            const auto* civic = building->GetPrereqCivicReference();
+            if (civic->GetEraReference()->GetChronologyIndex() > maxEra) return false;
+        }
+        if (building->GetPrereqTechReference()) {
+            const auto* technology = building->GetPrereqTechReference();
+            if (technology->GetEraReference()->GetChronologyIndex() > maxEra) return false;
+        }
+        return true;
     }
-    if (building->GetPrereqTechReference()) {
-        const auto* technology = building->GetPrereqTechReference();
-        if (technology->GetEraReference()->GetChronologyIndex() > maxEra) return false;
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d924d0

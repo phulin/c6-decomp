@@ -438,9 +438,7 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
                 int iSubChoice = aSubTypes.ChooseByWeight(&rndFcn, "Choosing a Sub Type");
                 const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
                     kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iSubChoice);
-                int iPreviousGoodies = m_aiPlayerGoodies.get()[iChoice];
-                int & iPlayerGoodies = m_aiPlayerGoodies.edit()[iChoice];
-                iPlayerGoodies = iPreviousGoodies + 1;
+                m_aiPlayerGoodies.edit()[iChoice] = m_aiPlayerGoodies.get()[iChoice] + 1;
                 return kSubType;
             }
         }

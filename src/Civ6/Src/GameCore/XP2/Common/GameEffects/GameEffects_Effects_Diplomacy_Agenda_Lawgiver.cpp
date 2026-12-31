@@ -44,14 +44,19 @@ int DiplomacyAgendaLawgiver::ComputeLawgiverStatus(const GameEffects::PlayerRefe
         const GameCore::HappinessTypes eHappiness = kCity.GetGrowth().GetHappiness();
         const GameCore::Definition::Happiness * pkHappinessInfo =
             GameCore::Definitions::GetHappinessDefinitions().At(static_cast<unsigned>(eHappiness));
+#ifdef _MSC_VER
+        if (pkHappinessInfo && pkHappinessInfo->GetNonFoodYieldModifier().IsValid()) {
+#else
         if (pkHappinessInfo->GetNonFoodYieldModifier().IsValid()) {
+#endif
             iTotalLawgiverPoints += static_cast<int>(pkHappinessInfo->GetNonFoodYieldModifier().Get());
         }
         if (kCity.GetOriginalOwner() != kCity.GetOwner())
             iTotalLawgiverPoints += m_BonusIfNotOriginalOwner;
         ++iNumCities;
     }
-    return iNumCities ? iTotalLawgiverPoints / iNumCities : 0;
+    if (iNumCities > 0) return iTotalLawgiverPoints / iNumCities;
+    return 0;
 }
 
 // Linux XP2 RVA 0x23db5d0

@@ -72,17 +72,12 @@ void DemandReceived::OnDemandReceived(
 RequirementState DemandReceived::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-
-    const auto& deals = GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(
-        context->GetPlayerId());
-    auto it = deals.begin();
-    const auto end = deals.end();
-    for (; it != end; ++it) {
-        if ((*it)->GetOtherPlayer(context->GetPlayerId()) ==
-                subject->GetPlayerId() &&
-            (*it)->IsDemand())
-            return RequirementState::Met;
+    if (context && subject) {
+        const auto& deals = GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(context->GetPlayerId());
+        for (auto it = deals.begin(), end = deals.end(); it != end; ++it) {
+            if ((*it)->GetOtherPlayer(context->GetPlayerId()) == subject->GetPlayerId() && (*it)->IsDemand())
+                return RequirementState::Met;
+        }
     }
     return RequirementState::NotMet;
 }

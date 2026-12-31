@@ -94,18 +94,25 @@ void PlayerCoastalCities::OnCityConquered(GameCore::PlayerTypes, const GameCore:
 
 // Linux XP2 RVA 0x23b88e0
 RequirementState PlayerCoastalCities::Test() {
-    const auto observer = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
-    const auto player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
-    GameCore::Context::Globals::GetPlayer(observer);
-    const auto& subject = GameCore::Context::Globals::GetPlayer(player);
-    const int total = static_cast<int>(subject.GetCities().GetCount());
-    if (total <= 0 || total < m_iMinimumCities) return RequirementState::NotMet;
-    unsigned coastal = 0;
-    for (const auto& city : subject.GetCities())
-        if (city.GetPlot()->IsCoastalLand(-1)) ++coastal;
-    const int percent = static_cast<int>(coastal * 100u) / total;
-    if (m_bBelowPercentage ? percent < m_iPercentage : percent > m_iPercentage)
-        return RequirementState::Met;
+    const auto owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(owner);
+    const auto& player = GameCore::Context::Globals::GetPlayer(subject);
+    const int total = static_cast<int>(player.GetCities().GetCount());
+    if (total >= m_iMinimumCities && total > 0) {
+        int count = 0;
+        for (const auto& city : player.GetCities()) {
+            const auto* plot = city.GetPlot();
+#ifdef _MSC_VER
+            if (plot && plot->IsCoastalLand(-1)) ++count;
+#else
+            if (plot->IsCoastalLand(-1)) ++count;
+#endif
+        }
+        const int percent = count * 100 / total;
+        if (m_bBelowPercentage && percent < m_iPercentage) return RequirementState::Met;
+        if (!m_bBelowPercentage && percent > m_iPercentage) return RequirementState::Met;
+    }
     return RequirementState::NotMet;
 }
 

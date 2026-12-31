@@ -93,7 +93,7 @@ void PlayerIsSharingInfo::OnUpdate(const GameEffects::PlayerReference& first,
     const auto first_id = first->GetID();
     const auto second_id = second->GetID();
     if ((context_id == first_id && subject_id == second_id) ||
-        (subject_id == first_id && context_id == second_id))
+        (context_id == second_id && subject_id == first_id))
         Invalidate();
 }
 

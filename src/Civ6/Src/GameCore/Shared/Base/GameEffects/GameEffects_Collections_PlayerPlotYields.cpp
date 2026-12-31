@@ -41,11 +41,13 @@ bool PlayerPlotYields::OnInitialize(const CollectionParameters& parameters) {
         m_ePlayer = player->GetPlayerId();
     if (m_ePlayer != GameCore::PlayerTypes::NO_PLAYER) {
         m_PlotYields = &parameters.GameEffects.GetPlotYields();
-        m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
-            // Linux XP2 RVA 0x23fc080
-            [this](const ModifierObjectReference& object) {
-                if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
-            });
+        if (m_PlotYields) {
+            m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
+                // Linux XP2 RVA 0x23fc080
+                [this](const ModifierObjectReference& object) {
+                    if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
+                });
+        }
         return true;
     }
     return false;

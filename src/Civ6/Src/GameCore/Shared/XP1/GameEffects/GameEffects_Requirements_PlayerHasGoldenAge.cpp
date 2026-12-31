@@ -48,8 +48,14 @@ bool PlayerHasGoldenAge::OnInitialize(const RequirementParameters& parameters) {
 
 // Linux XP2 RVA 0x23bd690
 RequirementState PlayerHasGoldenAge::Test() {
+#ifdef _MSC_VER
+    const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()
+        ? GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer() : nullptr;
+    const auto* game = GetContext() ? GetContext()->QueryInterface<IGameInterface>() : nullptr;
+#else
     const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* game = GetContext()->QueryInterface<IGameInterface>();
+#endif
     if (player && game) {
         if (game->GetGame() && GameCore::Game::Eras::Get().HasGoldenAge(player->GetID()))
             return RequirementState::Met;

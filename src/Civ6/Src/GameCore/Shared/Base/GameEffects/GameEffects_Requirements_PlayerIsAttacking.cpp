@@ -32,15 +32,15 @@ void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2385e10
 bool PlayerIsAttacking::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    bool met = false;
     if (owner && subject) {
         const auto* player = owner->GetPlayer();
         const auto* combat = subject->GetCombat();
-        met = combat->PlayerIsAttacking(player->GetID());
+        if (combat->PlayerIsAttacking(player->GetID())) state = RequirementState::AlwaysMet;
     }
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

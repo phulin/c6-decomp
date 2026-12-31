@@ -111,12 +111,8 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a44690
 int IInstance::GetMaxPlotDistance() const {
-    const auto x = IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1;
-    const auto y = IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1;
-    if (GetPlotDistance(0, 0, x, y) < 1) return 1;
-    const auto maxX = IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1;
-    const auto maxY = IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1;
-    return GetPlotDistance(0, 0, maxX, maxY);
+    if (GetPlotDistance(0, 0, (IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1), (IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1)) < 1) return 1;
+    return GetPlotDistance(0, 0, (IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1), (IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1));
 }
 
 // Linux XP2 RVA 0x2a459a0

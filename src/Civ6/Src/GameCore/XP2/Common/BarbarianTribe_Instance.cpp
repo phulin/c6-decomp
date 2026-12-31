@@ -376,16 +376,15 @@ void Instance::Uninitialize() {
 
 // Linux XP2 RVA 0x2825950
 void Instance::SetWarriorSpawnRate(int rate) {
-    if (rate > 0) {
-        m_turnsBetweenWarriorSpawn = Rules::Economic::Get().AdjustForGameSpeed(rate);
-        return;
-    }
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto* tribe = name->GetTribeTypeReference();
-    const bool custom = name->GetTurnsToWarriorSpawn().IsValid();
-    auto& rules = Rules::Economic::Get();
-    m_turnsBetweenWarriorSpawn = rules.AdjustForGameSpeed(
+    if (rate <= 0) {
+        const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+        const auto& tribe = name->GetTribeTypeReference();
+        const bool custom = name->GetTurnsToWarriorSpawn().IsValid();
+        m_turnsBetweenWarriorSpawn = Rules::Economic::Get().AdjustForGameSpeed(
         custom ? name->GetTurnsToWarriorSpawn().Get() : tribe->GetTurnsToWarriorSpawn());
+    } else {
+        m_turnsBetweenWarriorSpawn = Rules::Economic::Get().AdjustForGameSpeed(rate);
+    }
 }
 
 // Linux XP2 RVA 0x2826980

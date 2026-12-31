@@ -114,14 +114,17 @@ int32 IDealItem::lSetParameterValue(lua_State* L) {
         auto& parameters = item->EditParameters();
         if (lua_gettop(L) < 3) return 0;
         const unsigned key = Utility::GetNumberOrHash(L, 2);
-        if (!key) return 0;
-        if (lua_isnil(L, 3)) {
-            parameters.RemoveVariant(key);
-        } else {
-            auto* value = parameters.CreateVariant(key, Data::VariantValueType::dvt_None,
-                                                   Data::VariantModifierType::dvt_NoModifiers);
-            Context::Globals::GetScriptSystem()->ToVariantValue(
-                L, value, parameters.GetManager(), 3);
+        if (key) {
+            if (lua_isnil(L, 3)) {
+                parameters.RemoveVariant(key);
+                return 0;
+            } else {
+                auto* value = parameters.CreateVariant(key, Data::VariantValueType::dvt_None,
+                                                       Data::VariantModifierType::dvt_NoModifiers);
+                Context::Globals::GetScriptSystem()->ToVariantValue(
+                    L, value, parameters.GetManager(), 3);
+                return 0;
+            }
         }
         return 0;
     }

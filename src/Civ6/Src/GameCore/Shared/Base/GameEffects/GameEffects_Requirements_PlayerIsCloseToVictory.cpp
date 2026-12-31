@@ -45,8 +45,8 @@ RequirementState PlayerIsCloseToVictory::Test() {
     RequirementState result = RequirementState::NotMet;
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (owner && target) {
-        if (owner->GetPlayer()->GetDiplomaticAI().IsMajorThreat(target->GetPlayerId()))
+    if (target) {
+        if (owner && owner->GetPlayer()->GetDiplomaticAI().IsMajorThreat(target->GetPlayerId()))
             result = RequirementState::Met;
     }
     return result;

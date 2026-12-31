@@ -37,16 +37,19 @@ bool UnitCombat::GetItems(ModifierObjectReferenceList& items) {
 bool UnitCombat::OnInitialize(const CollectionParameters& parameters) {
     m_CombatProposals = nullptr;
     auto* owner = GetOwner()->QueryInterface<IUnitInterface>();
-    if (!owner) return false;
-    const auto* unit = owner->GetUnit();
-    if (unit) {
-        m_UnitId = unit->GetComponentID();
-        parameters.GameEffects.GetSignals();
-        m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
-        m_CombatProposalAdded = m_CombatProposals->WhenUnitCombatProposed(m_UnitId,
-            // Linux XP2 RVA 0x23fca90
-            [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
-        return true;
+    if (owner) {
+        const auto* unit = owner->GetUnit();
+        if (unit) {
+            m_UnitId = unit->GetComponentID();
+            parameters.GameEffects.GetSignals();
+            m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
+            if (m_CombatProposals) {
+                m_CombatProposalAdded = m_CombatProposals->WhenUnitCombatProposed(m_UnitId,
+                    // Linux XP2 RVA 0x23fca90
+                    [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
+            }
+            return true;
+        }
     }
     return false;
 }

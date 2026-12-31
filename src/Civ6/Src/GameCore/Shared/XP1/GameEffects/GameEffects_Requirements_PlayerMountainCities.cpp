@@ -114,16 +114,14 @@ RequirementState PlayerMountainCities::Test() {
     GameCore::Context::Globals::GetPlayer(owner);
     const auto& player = GameCore::Context::Globals::GetPlayer(subject);
     const int total = static_cast<int>(player.GetCities().GetCount());
-    if (total <= 0 || total < m_iMinimumCities) return RequirementState::NotMet;
-    int count = 0;
-    for (const auto& city : player.GetCities()) {
-        if (IsMountainWithinXTiles(city.GetPlot(), m_iDistanceToMountain)) ++count;
-    }
-    const int percent = count * 100 / total;
-    if (m_bBelowPercentage) {
-        if (percent < m_iPercentage) return RequirementState::Met;
-    } else if (percent > m_iPercentage) {
-        return RequirementState::Met;
+    if (total >= m_iMinimumCities && total > 0) {
+        int count = 0;
+        for (const auto& city : player.GetCities()) {
+            if (IsMountainWithinXTiles(city.GetPlot(), m_iDistanceToMountain)) ++count;
+        }
+        const int percent = count * 100 / total;
+        if (m_bBelowPercentage && percent < m_iPercentage) return RequirementState::Met;
+        if (!m_bBelowPercentage && percent > m_iPercentage) return RequirementState::Met;
     }
     return RequirementState::NotMet;
 }

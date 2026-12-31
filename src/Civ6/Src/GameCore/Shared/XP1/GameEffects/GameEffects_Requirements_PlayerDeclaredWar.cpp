@@ -118,8 +118,7 @@ void PlayerDeclaredWar::OnPeaceDeclared(
     context->GetDiplomacy();
     const auto * subject = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) {
-        const auto * other = subject == a ? b : a;
-        m_localPlayerWatch = GameCore::PlayerTypes(other->GetID());
+        m_localPlayerWatch = subject == a ? b->GetID() : a->GetID();
         Invalidate();
     }
 }

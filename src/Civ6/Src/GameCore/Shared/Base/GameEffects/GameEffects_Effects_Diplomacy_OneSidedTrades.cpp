@@ -34,13 +34,13 @@ bool DiplomacyOneSidedTrades::Apply(const GameEffects::PlayerReference& object, 
     const int tradeValue = GameCore::Context::Globals::GetPlayer(player)
         .GetDiplomacy().GetBlackboard().GetOneSidedTradeValueTo(GetOwner()->GetID());
 
-    if (tradeValue > 0 && m_TradeValuePerModifierPoint != 0) {
+    if (tradeValue > 0 && m_TradeValuePerModifierPoint > 0) {
         const int currentValue = GetOwner()->GetDiplomacy().GetBlackboard()
             .GetDiplomaticModifierFrom(player, GameCore::DiplomaticVisibilityTypes::NO_VISIBILITY,
                                        modifierId).AsInt();
         const int modifierValue = tradeValue / m_TradeValuePerModifierPoint;
         const int remainingValue = GetMaxValue() - currentValue;
-        SetModifierValue(remainingValue > modifierValue ? modifierValue : remainingValue);
+        SetModifierValue(std::min(modifierValue, remainingValue));
         DiplomacySimpleEffect::Apply(object, modifierId);
         DiplomacySimpleEffect::Remove(object, modifierId);
     }

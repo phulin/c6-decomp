@@ -78,17 +78,16 @@ void AllianceCityHasRouteBetweenAllies::OnRouteChanged(GameCore::Player::CityID 
                                                         GameCore::PlayerTypes receivingPlayer) {
     GameCore::Context::Globals::GetGame();
     const auto* cityInterface = GetSubject()->QueryInterface<ICityInterface>();
-    if (!cityInterface) return;
-
-    const auto* city = cityInterface->GetCity();
-    const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
-    if (!city || !alliance) return;
-
-    const auto  c6b34 = alliance->GetAlliance(); auto& first = std::get<0>(c6b34); (void)first; auto& second = std::get<1>(c6b34); (void)second; auto& type = std::get<2>(c6b34); (void)type;
-    const auto owner = cityInterface->GetCity()->GetOwner();
-    if (citya == city->GetComponentID() &&
-        receivingPlayer == (owner == first ? second : first)) {
-        Invalidate();
+    if (cityInterface) {
+        const auto* city = cityInterface->GetCity();
+        const auto* allianceInterface = GetContext()->QueryInterface<IAllianceInterface>();
+        if (city && allianceInterface) {
+            const auto alliance = allianceInterface->GetAlliance();
+            const auto first = std::get<0>(alliance);
+            const auto second = std::get<1>(alliance);
+            const auto other = first == cityInterface->GetCity()->GetOwner() ? second : first;
+            if (citya == city->GetComponentID() && receivingPlayer == other) Invalidate();
+        }
     }
 }
 
