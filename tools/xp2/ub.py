@@ -13,10 +13,13 @@ from winunits import dh, regular_units
 def uses_game_pch(source):
     # DataVariant sets its floating-point mode before its inline definitions.
     # The game PCH would have compiled them already, using the default mode.
+    # XP2 GameCore entrypoints under Windows still use the game interfaces.
     path = Path(source)
     # The Platform library uses the SDK's locale definitions independently
     # of GameCore, including the char16_t ctype specialization.
-    return not {'Windows', 'DataVariant', 'Platform'}.intersection(path.parts)
+    gamecore_windows = path.parts[:4] == ('Civ6', 'Src', 'GameCore', 'XP2')
+    return not {'DataVariant', 'Platform'}.intersection(path.parts) and (
+        'Windows' not in path.parts or gamecore_windows)
 
 
 def compile_unit(directory, name, source):

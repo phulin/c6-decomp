@@ -3321,6 +3321,9 @@
 "String_4DLLs:String_Functions.obj": [
 "CivTech/Libs/String/Common/String_Functions.cpp"
 ],
+"String_4DLLs:String_Tokenizer.obj": [
+"CivTech/Libs/String/Common/String_Tokenizer.cpp"
+],
 "EASTL:allocator.obj": [
 "CivTech/SDKSources/EASTL/source/allocator.cpp"
 ],
@@ -3377,6 +3380,9 @@
 ],
 "WorldBuilder_RiverUtilities.obj": [
 "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp"
+],
+"CvGameCoreDLL.obj": [
+"Civ6/Src/GameCore/XP2/Windows/CvGameCoreDLL.cpp"
 ]
 },
 "definitions": [

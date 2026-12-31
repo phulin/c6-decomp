@@ -4892,5 +4892,8 @@
 ],
 "WorldBuilder_RiverUtilities.cpp": [
 "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp"
+],
+"CvGameCoreDLL.cpp": [
+"Civ6/Src/GameCore/XP2/Windows/CvGameCoreDLL.cpp"
 ]
 }

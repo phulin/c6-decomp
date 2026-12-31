@@ -11,6 +11,7 @@ import lin
 ROOT = Path(lin.R)
 BUILD = ROOT / 'lin' / 'xp2'
 FLAGS = [*lin.B, '-O1', '-fno-strict-aliasing', '-g']
+HOST_OWNED = {'CivTech/Libs/String/Common/String_Tokenizer.cpp'}
 
 
 def sources(*, windows=False):
@@ -21,7 +22,9 @@ def sources(*, windows=False):
     return {path.as_posix() for path in paths
             if not path.is_relative_to('Host/Scripting')
             and not any(part.startswith('_') for part in path.parts)
-            and (windows or 'Windows' not in path.parts)}
+            and (windows or path.as_posix() not in HOST_OWNED)
+            and (windows or 'Windows' not in path.parts
+                 or path.as_posix() == 'Civ6/Src/GameCore/XP2/Windows/CvGameCoreDLL.cpp')}
 
 
 def groups():
