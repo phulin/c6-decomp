@@ -1135,7 +1135,7 @@ bool Governors::HaveIdleGovernors() const {
 
 void Governors::ChangeNeutralizedIndefinitely(int delta) {
     auto& count = m_iNeutralizedIndefinitely.edit();
-    count = static_cast<int>(static_cast<unsigned>(count) + delta);
+    count += delta;
     for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr) {
         Reporting::Event::Send(0xcb6c9e05u,
             static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()));

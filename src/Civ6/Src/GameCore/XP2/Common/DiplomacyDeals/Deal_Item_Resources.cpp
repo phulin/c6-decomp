@@ -156,9 +156,9 @@ GameCore::Diplomacy::Deal::ValidationResult Resources::IsValid(
                 }
             } else {
                 const auto& toPlayerResources = Context::Globals::GetPlayer(m_eToPlayer).GetResources();
-                if (toPlayerResources.GetResourceStockpileCap(GetResource()) <=
+                if (toPlayerResources.GetResourceStockpileCap(GetResource()) -
                     toPlayerResources.GetResourceAmount(
-                        GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)) {
+                        GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 0) {
                     return ValidationResult::INVALID;
                 }
             }
@@ -335,7 +335,7 @@ int Resources::GetMaxAmount() const {
 
     const auto& receiver = Context::Globals::GetPlayer(m_eToPlayer).GetResources();
     const int owned = receiver.GetResourceAmount(GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    return eastl::min(available, static_cast<int>(static_cast<uint>(receiver.GetResourceStockpileCap(GetResource())) - owned));
+    return eastl::min(available, receiver.GetResourceStockpileCap(GetResource()) - owned);
 }
 
 // Linux XP2 RVA 0x2c72f50

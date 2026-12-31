@@ -227,7 +227,7 @@ inline bool ReligionData::IsAnyoneCondemns() const {
 }
 namespace GameCore::Game {
 inline void ReligionData::ChangeAnyoneCondemnsFavor(int iDelta) {
-    m_iAnyoneCondemnsFavor = static_cast<int>(static_cast<uint>(m_iAnyoneCondemnsFavor) + iDelta);
+    m_iAnyoneCondemnsFavor += iDelta;
 }
 }
 namespace GameCore::Game {
@@ -257,7 +257,7 @@ inline int ReligionData::GetAwardsEnvoyReligiousPressure() const {
 }
 namespace GameCore::Game {
 inline void ReligionData::SetAwardsEnvoyReligiousPressure(int iNewValue) {
-    m_iAwardsEnvoyReligiousPressure = static_cast<int>(static_cast<uint>(m_iAwardsEnvoyReligiousPressure) + iNewValue);
+    m_iAwardsEnvoyReligiousPressure += iNewValue;
 }
 }
 

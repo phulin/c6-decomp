@@ -151,8 +151,7 @@ int Citizens::GetPlotWorkers(const GameCore::PlotCoord & kPlot) const {
 // Linux XP2 RVA 0x2710600
 int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
     if (iCityPlotIndex < 0 || iCityPlotIndex >= static_cast<int>(m_kValues.m_aiWorkingPlot.size())) return 0;
-    return static_cast<int>(static_cast<unsigned>(m_kValues.m_aiWorkingPlot[iCityPlotIndex])
-                            + m_kValues.m_aiForcedWorkingPlot[iCityPlotIndex]);
+    return m_kValues.m_aiWorkingPlot[iCityPlotIndex] + m_kValues.m_aiForcedWorkingPlot[iCityPlotIndex];
 }
 
 } // namespace GameCore::Cache::City

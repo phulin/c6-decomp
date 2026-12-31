@@ -329,7 +329,8 @@ Localization::String SpySiphonFunds::GetOperationDetailText(
         const GameCore::UnitOperationTypes eOperation = static_cast<GameCore::UnitOperationTypes>(GetHash());
         const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCity) {
-            const int iGold = (pkCity->GetYield(YIELD_GOLD).AsInt() + 1) * Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
+            const GameCore::FixedPoint xYield = pkCity->GetYield(YIELD_GOLD);
+            const int iGold = (xYield.AsInt() + 1) * Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
             Localization::String text = Localization::Lookup("LOC_ESPIONAGE_SIPHON_ESTIMATE");
             text << iGold;
             return text;

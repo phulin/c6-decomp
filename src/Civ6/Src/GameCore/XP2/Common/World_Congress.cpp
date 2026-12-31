@@ -1384,7 +1384,7 @@ void Manager::RefundVotes(Resolution& resolution) {
         const int percent = player.GetResolutionEffectRefundPercent(type, resolution.GetSelectedOption());
         if (percent) {
             const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
-            const int product = static_cast<int>(static_cast<uint>(cost) * percent);
+            const int product = cost * percent;
             player.ChangeDiplomaticFavor(product / 100, FavorChangeReason::REFUND);
         }
         Player::Manager::GetInstance().GetPlayer(id).EditStats().ChangeDiplomaticVictoryPointsBasedOnTooltip(
@@ -1902,7 +1902,7 @@ bool Policy::HasPlayerInteractedWith(PlayerTypes player) const {
 
 // Linux XP2 RVA 0x2c4e360
 bool Policy::IsNew() const {
-    return iActivatedTurn == static_cast<int>(static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - 1);
+    return iActivatedTurn == Game::GetInstance().GetCurrentGameTurn() - 1;
 }
 
 // Linux XP2 RVA 0x2c4e380

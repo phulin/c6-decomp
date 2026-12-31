@@ -593,7 +593,7 @@ void StartPositioner::RecomputeRegionFertility() {
 void StartPositioner::CreateMajorRegions(unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, int iLargestLandmass) {
     for (auto& area : m_ContinentInfo) {
         if (area.m_uiFertility < uiMinMinorCivFertility) continue;
-        if ((iLargestLandmass == -1 || area.m_iLandmassID == iLargestLandmass) &&
+        if ((iLargestLandmass == -1 || iLargestLandmass == area.m_iLandmassID) &&
             area.m_uiFertility >= uiMinMajorCivFertility) {
             GameCore::Map::StartRegion::Instance region;
             region.ChangePlotCount(area.m_iPlotCount);
@@ -732,9 +732,9 @@ void StartPositioner::ChopIntoTwoRegions(bool bTaller,
                                          GameCore::Map::StartRegion::Instance& kFirstRegion,
                                          GameCore::Map::StartRegion::Instance& kSecondRegion,
                                          int iChopPercent) {
+    int score = 0;
     kSecondRegion.SetContinentType(kFirstRegion.GetContinentType());
     kSecondRegion.SetLandmassID(kFirstRegion.GetLandmassID());
-    int score = 0;
     int target = kFirstRegion.GetFertility() * iChopPercent / 100;
     if (bTaller) {
         GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();

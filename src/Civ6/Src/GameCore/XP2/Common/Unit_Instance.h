@@ -1095,7 +1095,7 @@ inline bool GameCore::Unit::CombatModifiers::CanFightWhileEmbarked() const { ret
 inline void GameCore::Unit::CombatModifiers::SetFightWhileEmbarked(bool value) { this->m_bFightWhileEmbarked = value; }
 inline int GameCore::Unit::CombatModifiers::GetDirectLoyaltyDamage() const { return m_iDirectLoyaltyDamage; }
 inline void GameCore::Unit::CombatModifiers::ChangeDirectLoyaltyDamage(int iDelta) {
-    m_iDirectLoyaltyDamage = static_cast<int>(static_cast<std::uint32_t>(m_iDirectLoyaltyDamage) + static_cast<std::uint32_t>(iDelta));
+    m_iDirectLoyaltyDamage += iDelta;
     const int maximum = GameCore::Context::Globals::GetParameters()->UNIT_MAX_DIRECT_LOYALTY_DAMAGE();
     m_iDirectLoyaltyDamage = m_iDirectLoyaltyDamage < 0 ? 0 :
         (m_iDirectLoyaltyDamage <= maximum ? m_iDirectLoyaltyDamage : maximum);

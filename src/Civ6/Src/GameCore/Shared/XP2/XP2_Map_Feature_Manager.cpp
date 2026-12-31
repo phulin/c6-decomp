@@ -288,7 +288,7 @@ bool NaturalWonderVolcano::IsErupting(RandomEventSeverityTypes * pSeverityOut, i
     if (!m_aEruptions.empty()) {
         const int turn = Game::GetInstance().GetCurrentGameTurn();
         const auto& event = m_aEruptions.back();
-        const int end = static_cast<int>(static_cast<uint>(event.m_iTurn) + event.m_iDuration);
+        const int end = event.m_iTurn + event.m_iDuration;
         if (end <= turn) return false;
         if (pSeverityOut) *pSeverityOut = event.m_eSeverity;
         if (piRemainingTurns) *piRemainingTurns = event.m_iTurn - turn + event.m_iDuration;
@@ -833,8 +833,8 @@ void Manager::AddVolcano(int iPlotIndex) {
     Volcano newItem;
     newItem.m_iPlotIndex = iPlotIndex;
     newItem.m_uiDiscoveringCivHash = 0;
-    newItem.m_iTurnActive = -1;
     newItem.m_eVolcano = static_cast<NamedVolcanoTypes>(-1);
+    newItem.m_iTurnActive = -1;
     newItem.m_szCustomName = "";
     m_aVolcanoes.edit().push_back(newItem);
     m_mVolcanoes[iPlotIndex] = static_cast<uint>(m_aVolcanoes.get().size() - 1);

@@ -610,7 +610,7 @@ int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes distric
         int scale = 1;
         if (it->m_bYieldBasedOnAppeal) scale = plot->GetAppeal();
         if (scale <= 0) continue;
-        const int amount = static_cast<int>(static_cast<unsigned>(scale) * it->m_iAmount);
+        const int amount = scale * it->m_iAmount;
         if (amount <= 0) continue;
         yield = it->m_eYield;
         return amount;

@@ -66,7 +66,6 @@ void RenewAlliance::Process() {
     if (from.GetID() == to.GetID() || !m_bState)
         return;
 
-    GameCore::Diplomacy::Deal::ProposalAction result;
     if (to.IsHuman() && ShowUI()) {
         GameCore::Diplomacy::Manager::RequestSession(
             GameCore::Diplomacy::Statement::RenewAlliance::Create(
@@ -74,16 +73,13 @@ void RenewAlliance::Process() {
         return;
     }
 
-    if (!to.IsHuman()) {
+    auto result = GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
+    if (!to.IsHuman())
         result = to.GetDiplomaticAI().ProcessAction(*this, from.GetID());
-        if (result != GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED)
-            goto process_result;
-    }
 
-    from.EditDiplomacy().RenewAlliance(to.GetID());
-    result = GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
+    if (result == GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED)
+        from.EditDiplomacy().RenewAlliance(to.GetID());
 
-process_result:
     if (!from.IsHuman())
         from.GetDiplomaticAI().ProcessActionResult(*this, to.GetID(), result);
 }

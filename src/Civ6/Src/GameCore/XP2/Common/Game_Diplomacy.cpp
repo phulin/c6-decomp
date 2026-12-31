@@ -1353,9 +1353,8 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
     // Preserve XP2 integer wrap when reversing the occupation penalty.
     const int iMultiplier = grievanceHolder.Value == eInitiator ? 1 : -1;
     if (kTarget.GetDiplomacy().IsOccupyingOriginalCapital(eInitiator)) {
-        const int iDelta = static_cast<int>(static_cast<unsigned>(
-            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN()) * iMultiplier);
-        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        const int iDelta = GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN() * iMultiplier;
+        iReturnValue += iDelta;
         if (szString) {
             Localization::String szLocString =
                 Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
@@ -1363,9 +1362,8 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
             szLineItems += szLocString.toUTF8();
         }
     } else if (kTarget.GetDiplomacy().IsOccupyingOriginalCity(eInitiator)) {
-        const int iDelta = static_cast<int>(static_cast<unsigned>(
-            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN()) * iMultiplier);
-        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        const int iDelta = GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN() * iMultiplier;
+        iReturnValue += iDelta;
         if (szString) {
             Localization::String szLocString =
                 Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");
@@ -1376,7 +1374,7 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
     if (kInitiator.GetDiplomacy().IsOccupyingOriginalCapital(eTarget)) {
         const int iDelta = static_cast<int>(-static_cast<unsigned>(
             GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN()) * iMultiplier);
-        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        iReturnValue += iDelta;
         if (szString) {
             Localization::String szLocString =
                 Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
@@ -1386,7 +1384,7 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
     } else if (kInitiator.GetDiplomacy().IsOccupyingOriginalCity(eTarget)) {
         const int iDelta = static_cast<int>(-static_cast<unsigned>(
             GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN()) * iMultiplier);
-        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        iReturnValue += iDelta;
         if (szString) {
             Localization::String szLocString =
                 Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");

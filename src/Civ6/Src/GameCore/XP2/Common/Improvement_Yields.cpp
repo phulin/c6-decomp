@@ -208,7 +208,7 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::IDType ci
 
 // Linux XP2 RVA 0x2a3ed90
 int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::Map::Plot::Instance * plot, GameCore::Map::Improvement::Yields::YieldContributionsList * contributions) const {
-    if (improvement == static_cast<GameCore::ImprovementTypes>(-1) || !plot) {
+    if (!plot || improvement == static_cast<GameCore::ImprovementTypes>(-1)) {
         return 0;
     }
     const GameCore::PlayerTypes owner = plot->GetCityAttributes().GetPlayer();

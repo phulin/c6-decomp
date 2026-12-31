@@ -489,9 +489,8 @@ void Congress::Reset() {
 
 // Linux XP2 RVA 0x2a66690
 void Congress::DoTurn() {
-    const int change = static_cast<int>(static_cast<uint32_t>(
-        m_pPlayer->GetStats().GetDiplomaticVictoryPoints().Value().AsInt()) -
-        static_cast<uint32_t>(m_iDiploVPLastTurn.get()));
+    const int change = m_pPlayer->GetStats().GetDiplomaticVictoryPoints().Value().AsInt() -
+        m_iDiploVPLastTurn.get();
     if (change != 0) {
         Localization::String message = Localization::Lookup("LOC_NOTIFICATION_GAIN_DIPLO_POINTS_MESSAGE");
         Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_GAIN_DIPLO_POINTS_SUMMARY");
@@ -591,7 +590,7 @@ int Congress::GetResolutionEffectRefundPercent(ResolutionTypes resolution, int e
 void Congress::ChangeResolutionEffectRefundPercent(ResolutionTypes resolution, int effect, int change) {
     for (auto& row : m_vResolutionEffectRefunds.edit()) {
         if (row.eResolution == resolution && row.iWhichEffect == effect) {
-            row.iRefundPercent = static_cast<int>(static_cast<uint>(row.iRefundPercent) + change);
+            row.iRefundPercent += change;
             return;
         }
     }

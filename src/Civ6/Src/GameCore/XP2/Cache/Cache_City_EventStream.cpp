@@ -158,8 +158,7 @@ void Manager::OnCityRemovedFromMap(uint event, const GameCore::Events::EventData
 
 // Linux XP2 RVA 0x27175f0
 static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
-    const auto* city = GameCore::City::CManager::GetCity(id);
-    const auto idInStream = Manager::Add(Command::CREATE, city, false);
+    const auto idInStream = Manager::Add(Command::CREATE, GameCore::City::CManager::GetCity(id), true);
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         0xfa5b1159, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
     GameCore::Cache::CityBuildQueue::EventStream::Manager::PublishUpdate(0x2842ce14, id);

@@ -105,7 +105,8 @@ void Manager::OnPlayerGovernorsCacheUpdate(const GameCore::Events::CacheEventDat
 uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
     GameCore::Cache::PlayerGovernors::EventStream::Entry entry;
     entry.m_ePlayer = pkPlayer->GetID();
-    GameCore::Cache::Player::Governors::Fill(&GameCore::Player::Governors::Get(pkPlayer), entry.m_kValues, true);
+    const auto& kGovernors = GameCore::Player::Governors::Get(pkPlayer);
+    GameCore::Cache::Player::Governors::Fill(&kGovernors, entry.m_kValues, true);
     return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerGovernors::EventStream::Entry>(entry)));
 }
 

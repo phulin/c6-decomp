@@ -1473,9 +1473,9 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
                     &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
             }
         } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF ||
+                   eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE ||
                    eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::METEOR_SHOWER ||
-                   eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::SOLAR_FLARE ||
-                   eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE) {
+                   eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::SOLAR_FLARE) {
             if (!kEvent->IsUnitTriggered()) {
                 int iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
                     static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,

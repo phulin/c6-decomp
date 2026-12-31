@@ -238,7 +238,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Eras::PlayerScores& value) 
     int version;
     stream >> version;
     stream >> value.vEraScores;
-    if (version <= 17) {
+    if (version < 18) {
         eastl::vector<int> unused;
         stream >> unused;
     }

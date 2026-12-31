@@ -935,7 +935,7 @@ int Stats::GetMilitaryStrength(DomainTypes eDomain, bool includeGold) const {
     if (eDomain == DomainTypes::DOMAIN_SEA) return m_iNavalMilitaryStrength.get();
     if (eDomain == DomainTypes::DOMAIN_AIR) return m_iAirMilitaryStrength.get();
     const uint strengthFromGold = (!includeGold) ? static_cast<uint>(m_iMilitaryStrengthFromGold.get()) : 0;
-    return static_cast<int>(static_cast<uint>(m_iMilitaryStrength.get()) - strengthFromGold);
+    return m_iMilitaryStrength.get() - strengthFromGold;
 }
 
 // Linux XP2 RVA 0x2b81bf0
@@ -1883,7 +1883,7 @@ void Stats::IncrementNumUnitsConstructed(UnitTypes eUnit) {
     const auto index = static_cast<uint>(eUnit);
     if (index >= Definitions::GetUnitDefinitions().GetCount()) return;
     auto& count = m_aiNumUnitsConstructed.edit()[index];
-    count = static_cast<int>(static_cast<uint>(count) + 1);
+    ++count;
 }
 
 // Linux XP2 RVA 0x2b82700
@@ -1892,7 +1892,7 @@ void Stats::IncrementNumProjectsAdvanced(ProjectTypes eProject) {
     if (index < 0) return;
     if (index >= static_cast<int>(m_aiNumProjectsAdvanced.get().size())) return;
     auto& count = m_aiNumProjectsAdvanced.edit()[static_cast<uint>(index)];
-    count = static_cast<int>(static_cast<uint>(count) + 1);
+    ++count;
 }
 
 // Linux XP2 RVA 0x2b84a00

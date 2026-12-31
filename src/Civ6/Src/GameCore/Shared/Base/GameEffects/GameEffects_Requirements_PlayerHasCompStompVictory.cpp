@@ -202,7 +202,7 @@ void PlayerHasCompStompVictory::AwardPoints(PlayerScoreVec& points,
             if (it == points.end()) {
                 points.push_back(std::make_tuple(std::get<0>(row), std::get<1>(row)));
             } else {
-                std::get<1>(*it) = static_cast<int>(static_cast<unsigned>(std::get<1>(*it)) + std::get<1>(row));
+                std::get<1>(*it) += std::get<1>(row);
             }
         });
 }

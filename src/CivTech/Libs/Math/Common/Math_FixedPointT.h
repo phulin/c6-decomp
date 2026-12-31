@@ -145,7 +145,7 @@ FixedPointT<Precision>::FixedPointT() {}
 // Linux XP2 RVA 0x1fcdc10
 template<unsigned int Precision>
 FixedPointT<Precision>& FixedPointT<Precision>::operator=(int source) {
-    m_rawValue = static_cast<int>(static_cast<unsigned>(source) << Precision);
+    m_rawValue = source << Precision;
     return *this;
 }
 
@@ -206,14 +206,14 @@ bool FixedPointT<Precision>::operator>=(const FixedPointT& rhs) const {
 // Linux XP2 RVA 0x1fe5330
 template<unsigned int Precision>
 FixedPointT<Precision>& FixedPointT<Precision>::operator+=(const FixedPointT& rhs) {
-    m_rawValue = static_cast<int>(static_cast<unsigned>(m_rawValue) + rhs.m_rawValue);
+    m_rawValue += rhs.m_rawValue;
     return *this;
 }
 
 // Linux XP2 RVA 0x20037f0
 template<unsigned int Precision>
 FixedPointT<Precision>& FixedPointT<Precision>::operator-=(const FixedPointT& rhs) {
-    m_rawValue = static_cast<int>(static_cast<unsigned>(m_rawValue) - rhs.m_rawValue);
+    m_rawValue -= rhs.m_rawValue;
     return *this;
 }
 
@@ -237,7 +237,7 @@ FixedPointT<Precision>& FixedPointT<Precision>::operator/=(const FixedPointT& rh
 template<unsigned int Precision>
 FixedPointT<Precision> FixedPointT<Precision>::operator+(const FixedPointT& rhs) const {
     FixedPointT result;
-    result.m_rawValue = static_cast<int>(static_cast<unsigned>(m_rawValue) + rhs.m_rawValue);
+    result.m_rawValue = m_rawValue + rhs.m_rawValue;
     return result;
 }
 
@@ -245,7 +245,7 @@ FixedPointT<Precision> FixedPointT<Precision>::operator+(const FixedPointT& rhs)
 template<unsigned int Precision>
 FixedPointT<Precision> FixedPointT<Precision>::operator-(const FixedPointT& rhs) const {
     FixedPointT result;
-    result.m_rawValue = static_cast<int>(static_cast<unsigned>(m_rawValue) - rhs.m_rawValue);
+    result.m_rawValue = m_rawValue - rhs.m_rawValue;
     return result;
 }
 

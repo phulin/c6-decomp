@@ -477,7 +477,7 @@ eastl::vector<int> Tourism::GetResultsArray(const Unit::Instance* band, const Pl
     int iLastRollNeeded = 19;
     for (const auto& kResult : results) {
         const int iDRM = ComputeDieRollModifier(band, location);
-        int iNeededDieRoll = static_cast<int>(static_cast<uint>(kResult->GetBaseProbability()) - iDRM);
+        int iNeededDieRoll = kResult->GetBaseProbability() - iDRM;
         iNeededDieRoll = std::min(iNeededDieRoll, iLastRollNeeded - 1);
         iNeededDieRoll = std::max(iNeededDieRoll,
             static_cast<int>(2 + results.GetCount() - kResult->GetCollectionIndex()));
@@ -501,7 +501,7 @@ int Tourism::GetProbabilityUnitDies(const Unit::Instance* band, const PlotCoord&
 
 // Linux XP2 RVA 0x2bf3670
 int Tourism::CalculateTourismBonusYield(int tourism, int modifier) {
-    return static_cast<int>(static_cast<uint>(tourism) * (100u + modifier)) / 100;
+    return (tourism * (100 + modifier)) / 100;
 }
 
 // Linux XP2 RVA 0x2bf3a30

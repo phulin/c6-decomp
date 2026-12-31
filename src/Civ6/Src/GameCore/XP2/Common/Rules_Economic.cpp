@@ -368,7 +368,7 @@ int Instance::GetDiplomaticActionCost(uint actionHash) {
 int Instance::GetFavorCostOfVotes(int votes) {
     const uint count = votes < 0 ? 0u - static_cast<uint>(votes) : static_cast<uint>(votes);
     const uint previousCount = count - 1;
-    return static_cast<int>(static_cast<uint>(AdjustForGameSpeed(5)) * count * previousCount);
+    return AdjustForGameSpeed(5) * count * previousCount;
 }
 
 // Linux XP2 RVA 0x2be5280
@@ -736,9 +736,9 @@ bool Instance::AcquireCultureBombTile(GameCore::City::Instance* acquiringCity,
     if (!pkPlot) return false;
 
     GameCore::PlayerTypes eOwningPlayer = pkPlot->GetOwner();
-    bool bIsNationalPark = GameCore::Game::NationalParks::Get().IsNationalPark(location);
     GameCore::BuildingTypes eRemovedWonder = static_cast<GameCore::BuildingTypes>(-1);
     GameCore::ImprovementTypes eImprovementStolen = GameCore::ImprovementTypes::NO_IMPROVEMENT;
+    bool bIsNationalPark = GameCore::Game::NationalParks::Get().IsNationalPark(location);
     GameCore::ReligionTypes eNewReligion = GameCore::ReligionTypes::NO_RELIGION;
 
     if (eOwningPlayer == GameCore::PlayerTypes::NO_PLAYER) {
@@ -873,7 +873,7 @@ int Instance::GetPlayerFavorForMemberSucceedEmergency(PlayerTypes player) {
     const int favor = GetFavorForEmergency();
     if (!Player::Manager::HasInstance()) return favor;
     const int modifier = Player::Congress::Get(player).GetEmergencyMemberFavorModifier();
-    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
+    return (favor * (100 + modifier)) / 100;
 }
 
 // Linux XP2 RVA 0x2be5350
@@ -882,7 +882,7 @@ int Instance::GetPlayerFavorForTargetSucceedEmergency(PlayerTypes player) {
     const int favor = GetFavorForEmergency();
     if (!Player::Manager::HasInstance()) return favor;
     const int modifier = Player::Congress::Get(player).GetEmergencyTargetFavorModifier();
-    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
+    return (favor * (100 + modifier)) / 100;
 }
 
 int Instance::AdjustForGameSpeedInverted(int value) {

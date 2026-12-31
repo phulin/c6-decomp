@@ -3394,7 +3394,8 @@ void Achievements::OnPlayerGoldenAgeChanged(PlayerTypes ePlayer, bool bStarted) 
         m_aiGoldenAges[static_cast<int>(ePlayer)] = 1;
     }
     m_aiGoldenAgeEra[static_cast<int>(ePlayer)] = era->GetChronologyIndex();
-    if (Game::Capabilities::Manager::Get().HasCapability(
+    const auto& capabilities = Game::Capabilities::Manager::Get();
+    if (capabilities.HasCapability(
             static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) {
         const auto& gameEras = Game::Eras::Get();
         const int score = gameEras.GetPlayerCurrentScore(ePlayer);

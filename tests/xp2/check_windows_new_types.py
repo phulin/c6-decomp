@@ -24,7 +24,7 @@ TARGETS = {
     '?AddBefore@SignalLink@': 0x2208e0,
     '??0Handle@': 0x602990,
     '??4Handle@': 0x602960,
-    '?id@?1??GetInterfaceTypeId@IPlayerInterface@': 0xa9a4f8,
+    '?IPlayerInterface_TypeId@GameEffects@': 0xa9a4f8,
     '?SetState@SimpleRequirement@': 0x9755e0,
 }
 

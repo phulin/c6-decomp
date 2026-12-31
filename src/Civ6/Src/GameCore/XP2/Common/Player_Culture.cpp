@@ -1592,7 +1592,7 @@ void Culture::ChangeGreatWorkObjectTourismModifier(GreatWorkObjectTypes eGreatWo
     if (eGreatWorkObjectType == GreatWorkObjectTypes(-1)) return;
     for (auto& row : m_aGreatWorkObjectTourismModifiers.edit()) {
         if (row.m_eGreatWorkObjectType == eGreatWorkObjectType) {
-            row.m_iTourismMod = static_cast<int>(static_cast<uint>(row.m_iTourismMod) + iModDelta);
+            row.m_iTourismMod += iModDelta;
             return;
         }
     }
@@ -1658,7 +1658,7 @@ void Culture::AddTourismAtPlot(int plot, int tourism) {
         return entry.m_iPlotIndex == plot;
     });
     if (found != m_aTourismLocations.edit().end()) {
-        found->m_iLifetimeTourism = static_cast<int>(static_cast<unsigned>(found->m_iLifetimeTourism) + amount);
+        found->m_iLifetimeTourism += amount;
     } else {
         TourismLocation entry;
         entry.m_iPlotIndex = plot;

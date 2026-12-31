@@ -369,7 +369,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::GreatPeoplePoints& value)
     EnumFromStream<GameCore::PlayerTypes>(stream, player);
     value.Initialize(&GameCore::Context::Globals::GetPlayer(player));
 
-    if (version <= 2) {
+    if (version < 3) {
         eastl::vector<int> oldPoints;
         oldPoints.resize(GameCore::Definitions::GetGreatPersonClassDefinitions().GetCount(), 0);
         ReadIndexHashArray(stream, oldPoints.begin(),

@@ -171,7 +171,7 @@ uint Power::CountFreePowerByPlots(GameCore::Cache::City::Power::FreePowerSourceF
             static_cast<FreePowerSourceFixedList::base_type&>(vFreePowerPlots).push_back(row);
         } else {
             found->m_xAmount += row.m_xAmount;
-            found->m_iNumUniqueSources = static_cast<int>(static_cast<uint>(found->m_iNumUniqueSources) + row.m_iNumUniqueSources);
+            found->m_iNumUniqueSources += row.m_iNumUniqueSources;
         }
     }
     return static_cast<unsigned int>(vFreePowerPlots.size());

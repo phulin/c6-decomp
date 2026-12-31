@@ -38,7 +38,7 @@ void TreeManagement::CompleteItem(int item) {
 // Linux XP2 RVA 0x2ba0af0
 int TreeManagement::GetPercentThroughTree() const {
     if (!m_maxDepth) return 0;
-    const int scaled = static_cast<int>(static_cast<unsigned int>(m_currentDepth) * 100u);
+    const int scaled = m_currentDepth * 100;
     return scaled / m_maxDepth;
 }
 

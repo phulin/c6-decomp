@@ -80,7 +80,7 @@ RequirementState PlayerCivilized::Test() {
                 ++ignored;
         }
     }
-    int score = static_cast<int>(static_cast<unsigned>(cleared) * m_iClearedBanditCampValue);
+    int score = cleared * m_iClearedBanditCampValue;
     if (ignored > 0)
         score = -ignored * m_iIgnoredBanditCampValue;
     if (m_bBelowThreshold) {

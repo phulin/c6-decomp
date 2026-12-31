@@ -390,7 +390,10 @@ int Instance::GetFavorEnteringCongress() const {
 
 // Linux XP2 RVA 0x27e30d0
 GameCore::FixedPoint Instance::GetFavorPerTurn() const {
-    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Congress::Get(m_kConstant.m_id).GetDiplomaticFavorPerTurn(false).Value();
+    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) {
+        const auto& congress = GameCore::Player::Congress::Get(m_kConstant.m_id);
+        return congress.GetDiplomaticFavorPerTurn(false).Value();
+    }
     return FixedPointT<8u>(0);
 }
 

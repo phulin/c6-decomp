@@ -1607,7 +1607,7 @@ bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
     if (m_aFloods.empty()) return false;
     const int turn = Game::GetInstance().GetCurrentGameTurn();
     const auto& event = m_aFloods.back();
-    const int end = static_cast<int>(static_cast<uint>(event.m_iTurn) + event.m_iDuration);
+    const int end = event.m_iTurn + event.m_iDuration;
     if (end <= turn) return false;
     if (pkFloodInfo) *pkFloodInfo = event;
     return true;

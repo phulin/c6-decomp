@@ -1435,7 +1435,7 @@ void Instance::ChangeYieldRate(YieldTypes yield, int amount) {
 // Linux XP2 RVA 0x2b32110
 void Instance::RemoveSpecialAllowedProject(ProjectTypes project) {
     auto& count = m_viSpecialAllowedProjects.edit()[static_cast<int>(Types::GetIndex(project))];
-    count = static_cast<int>(static_cast<unsigned>(count) - 1u);
+    --count;
     if (m_viSpecialAllowedProjects.edit()[static_cast<int>(Types::GetIndex(project))]) return;
     for (auto& city : EditCities()) city.EditBuildQueue().RemoveProject(project);
 }

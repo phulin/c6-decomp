@@ -652,7 +652,10 @@ const Data::TypedVariantMap & Context::GetConfiguration() const {
 // Linux XP2 RVA 0x2c7cbd0
 GameCore::Interfaces::IMap1 * Context::GetMap() {
     auto* game = m_pkContext->GetGame();
-    if (game && game->IsInitialized()) return new GameCore::Exports::Map(&game->GetMap());
+    if (game && game->IsInitialized()) {
+        auto* map = &game->GetMap();
+        return new GameCore::Exports::Map(map);
+    }
     return nullptr;
 }
 
@@ -689,7 +692,8 @@ bool Context::ResolveScriptedValues(::Data::TypedVariantMap * pkConfig) {
 
 // Linux XP2 RVA 0x2c7d1c0
 bool Context::SetCivilizationDefaults(::Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer) {
-    return GameCore::Configuration::Game::Instance(pkConfig, false).EditPlayerConfiguration(static_cast<unsigned int>(ePlayer)).SetCivilizationDefaults();
+    GameCore::Configuration::Game::Instance config(pkConfig, false);
+    return config.EditPlayerConfiguration(static_cast<unsigned int>(ePlayer)).SetCivilizationDefaults();
 }
 
 // Linux XP2 RVA 0x2c7e4a0
@@ -708,7 +712,7 @@ void Context::ShutdownGame() {
 
 // Linux XP2 RVA 0x2c7c7a0
 void Context::Uninitialize() {
-    if (IsInitialied()) m_pkContext->Uninitialize();
+    if (Context::IsInitialied()) m_pkContext->Uninitialize();
 }
 
 // Linux XP2 RVA 0x2c7e480

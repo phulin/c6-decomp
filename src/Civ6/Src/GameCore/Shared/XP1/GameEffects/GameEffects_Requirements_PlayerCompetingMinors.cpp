@@ -70,7 +70,7 @@ RequirementState PlayerCompetingMinors::Test() {
         const int tokens = minor.GetInfluence().GetTokensReceived(observer);
         if (!tokens) continue;
         const int competing = minor.GetInfluence().GetTokensReceived(player);
-        const int product = static_cast<int>(static_cast<unsigned>(tokens) * m_PercentCompeting);
+        const int product = tokens * m_PercentCompeting;
         if (competing > product / 100) return RequirementState::Met;
     }
     return RequirementState::NotMet;

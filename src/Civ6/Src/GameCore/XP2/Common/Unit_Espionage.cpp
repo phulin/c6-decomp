@@ -236,10 +236,10 @@ void Espionage::Reset() {
     m_eOperation = UnitOperationTypes::NO_OPERATION;
     m_iOperationEndTurn = 0;
     m_kOperationEndDestination = PlotCoord(PlotCoord::INVALID_COORD, PlotCoord::INVALID_COORD);
-    m_bCounterSpyEntireCity = m_bEscaping = false;
     m_iEstablishInCityTimeReduction = m_iEscapeBoost = 0;
     m_iBoostAllSpies = m_iNerfAllEnemySpies = 0;
     m_iVisibilityReductionAllCities = m_iCounterSpyAdjacentLevelBoost = 0;
+    m_bCounterSpyEntireCity = m_bEscaping = false;
     m_eEscapeRoute = DistrictTypes::NO_DISTRICT;
     m_eStolenBoost = TechTypes::NO_TECH;
     m_iSiphonedGold = 0;

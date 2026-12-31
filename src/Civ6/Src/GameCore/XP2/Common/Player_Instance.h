@@ -1319,20 +1319,17 @@ inline bool Instance::GetTerrainWorkImpassable(TerrainTypes eTerrain) const {
 }
 namespace GameCore::Player {
 inline void Instance::ChangeScoringScenario1(int iDelta) {
-    m_iModifiedScoringScenario1 = static_cast<int>(
-        static_cast<uint>(m_iModifiedScoringScenario1.get()) + iDelta);
+    m_iModifiedScoringScenario1 += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Instance::ChangeScoringScenario2(int iDelta) {
-    m_iModifiedScoringScenario2 = static_cast<int>(
-        static_cast<uint>(m_iModifiedScoringScenario2.get()) + iDelta);
+    m_iModifiedScoringScenario2 += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Instance::ChangeScoringScenario3(int iDelta) {
-    m_iModifiedScoringScenario3 = static_cast<int>(
-        static_cast<uint>(m_iModifiedScoringScenario3.get()) + iDelta);
+    m_iModifiedScoringScenario3 += iDelta;
 }
 }
 namespace GameCore::Player {

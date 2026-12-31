@@ -447,8 +447,8 @@ bool Instance::CanAddUnit(const GameCore::Unit::Instance * pNewUnit) const {
             if (kOtherFormationUnits.size() > 0) {
                 for (const auto* const pkOtherUnit : kOtherFormationUnits) {
                     eNewUnitFormationClass = pkOtherUnit->GetFormationClass();
-                    if (eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
-                        eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
+                    if (eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
+                        eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
                         eNewUnitFormationClass == eCurrentUnitFormationClass) return false;
                 }
             }

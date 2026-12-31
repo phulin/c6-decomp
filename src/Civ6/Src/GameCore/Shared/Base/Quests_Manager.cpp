@@ -497,42 +497,34 @@ void Manager::SubscribeToSignals() {
 void Manager::GetActiveQuestName(PlayerTypes eActor, PlayerTypes eFromPlayer,
                                  QuestTypes eQuest, String::Basic& sText) const {
     sText = "";
-    auto itData = m_vCurrentQuestData.get().begin();
-    auto endData = m_vCurrentQuestData.get().end();
-    while (itData != endData) {
-        if (itData->m_eState == QuestStates::ACTIVE && itData->m_eActor == eActor &&
-            itData->m_eClient == eFromPlayer && itData->m_eType == eQuest) break;
-        ++itData;
+    for (const auto& data : m_vCurrentQuestData.get()) {
+        if (data.m_eState == QuestStates::ACTIVE && data.m_eActor == eActor &&
+            data.m_eClient == eFromPlayer && data.m_eType == eQuest) {
+            auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+                [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+                    return quest && quest->GetType() == eQuest;
+                });
+            if (itQuest != m_vpQuestLogic.get().end() && *itQuest) (*itQuest)->GetName(data, sText);
+            return;
+        }
     }
-    if (itData == endData) return;
-
-    auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
-        [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
-            return quest && quest->GetType() == eQuest;
-        });
-    if (itQuest == m_vpQuestLogic.get().end() || !*itQuest) return;
-    (*itQuest)->GetName(*itData, sText);
 }
 
 // Linux XP2 RVA 0x26a7b60
 void Manager::GetActiveQuestReward(PlayerTypes eActor, PlayerTypes eFromPlayer,
                                    QuestTypes eQuest, String::Basic& sText) const {
     sText = "";
-    auto itData = m_vCurrentQuestData.get().begin();
-    auto endData = m_vCurrentQuestData.get().end();
-    while (itData != endData) {
-        if (itData->m_eState == QuestStates::ACTIVE && itData->m_eActor == eActor &&
-            itData->m_eClient == eFromPlayer && itData->m_eType == eQuest) break;
-        ++itData;
+    for (const auto& data : m_vCurrentQuestData.get()) {
+        if (data.m_eState == QuestStates::ACTIVE && data.m_eActor == eActor &&
+            data.m_eClient == eFromPlayer && data.m_eType == eQuest) {
+            auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+                [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+                    return quest && quest->GetType() == eQuest;
+                });
+            if (itQuest != m_vpQuestLogic.get().end() && *itQuest) (*itQuest)->GetReward(data, sText);
+            return;
+        }
     }
-    if (itData == endData) return;
-
-    auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
-        [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
-            return quest && quest->GetType() == eQuest;
-        });
-    if (itQuest == m_vpQuestLogic.get().end() || !*itQuest) return;
-    (*itQuest)->GetReward(*itData, sText);
 }
 
 // Linux XP2 RVA 0x26a7cb0
@@ -664,21 +656,17 @@ namespace GameCore::Quests {
 void Manager::GetActiveQuestDescription(PlayerTypes eActor, PlayerTypes eFromPlayer,
                                  QuestTypes eQuest, String::Basic& sText) const {
     sText = "";
-    auto itData = m_vCurrentQuestData.get().begin();
-    auto endData = m_vCurrentQuestData.get().end();
-    while (itData != endData) {
-        if (itData->m_eState == QuestStates::ACTIVE && itData->m_eActor == eActor &&
-            itData->m_eClient == eFromPlayer && itData->m_eType == eQuest) break;
-        ++itData;
+    for (const auto& data : m_vCurrentQuestData.get()) {
+        if (data.m_eState == QuestStates::ACTIVE && data.m_eActor == eActor &&
+            data.m_eClient == eFromPlayer && data.m_eType == eQuest) {
+            auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+                [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+                    return quest && quest->GetType() == eQuest;
+                });
+            if (itQuest != m_vpQuestLogic.get().end() && *itQuest) (*itQuest)->GetDescription(data, sText);
+            return;
+        }
     }
-    if (itData == endData) return;
-
-    auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
-        [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
-            return quest && quest->GetType() == eQuest;
-        });
-    if (itQuest == m_vpQuestLogic.get().end() || !*itQuest) return;
-    (*itQuest)->GetDescription(*itData, sText);
 }
 
 } // namespace GameCore::Quests

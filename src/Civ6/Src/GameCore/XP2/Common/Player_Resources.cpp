@@ -1335,7 +1335,7 @@ int Resources::GetResourceAmount(ResourceTypes resource, ResourceOwnershipTypes 
     if (kind >= 3 || index >= count) return 0;
     const int amount = m_aResourceOwnership.get()[index][static_cast<int>(ownership)];
     if (kind == 0 && bSubtractReserved && GetReservedResourceAmount(resource) > 0) {
-        return static_cast<int>(static_cast<uint>(amount) - GetReservedResourceAmount(resource));
+        return amount - GetReservedResourceAmount(resource);
     }
     return amount;
 }
@@ -1390,7 +1390,7 @@ void Resources::ChangeExtraAmenitiesPerOwnedBonusResource(int iChange) {
 void Resources::ChangeExtraAccumulationModifier(ResourceTypes eResource, int iDelta) {
     if (eResource == ResourceTypes(-1)) return;
     auto& value = m_aiExtraAccumulationModifier.edit()[static_cast<int>(eResource)];
-    value = static_cast<int>(static_cast<uint>(value) + iDelta);
+    value += iDelta;
 }
 
 // Linux XP2 RVA 0x2b6d7f0
@@ -1419,7 +1419,7 @@ void Resources::ChangeImportResourceExtracted(ResourceTypes resource, int amount
     if (resource == ResourceTypes(-1)) return;
     const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
     auto& value = m_iImportResourceExtracted.edit()[index];
-    value = static_cast<int>(static_cast<uint>(value) + amount);
+    value += amount;
 }
 
 // Linux XP2 RVA 0x2b6db80
@@ -1436,7 +1436,7 @@ void Resources::ChangeFreeResourcesExtracted(ResourceTypes resource, int amount)
     if (resource == ResourceTypes(-1)) return;
     const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
     auto& value = m_iFreeResourcesExtracted.edit()[index];
-    value = static_cast<int>(static_cast<uint>(value) + amount);
+    value += amount;
 }
 
 // Linux XP2 RVA 0x2b710b0
@@ -1445,7 +1445,7 @@ void Resources::ChangeReservedResourceAmount(ResourceTypes eResource, int iDelta
     if (index < 0) return;
     if (static_cast<uint>(index) >= m_aiReservedResources.get().size()) return;
     auto& value = m_aiReservedResources.edit()[index];
-    value = std::max(0, static_cast<int>(static_cast<uint>(iDelta) + static_cast<uint>(value)));
+    value = std::max(0, iDelta + value);
 }
 
 // Linux XP2 RVA 0x2b71100
@@ -1463,7 +1463,7 @@ void Resources::ChangeBannedResource(ResourceTypes eResource, int iDelta) {
     if (index < 0) return;
     if (static_cast<uint>(index) >= m_aiBannedResources.get().size()) return;
     auto& value = m_aiBannedResources.edit()[index];
-    value = static_cast<int>(static_cast<uint>(value) + iDelta);
+    value += iDelta;
 }
 
 // Linux XP2 RVA 0x2b71190
@@ -1472,7 +1472,7 @@ void Resources::ChangeNoCapResource(ResourceTypes eResource, int iDelta) {
     if (index < 0) return;
     if (static_cast<uint>(index) >= m_aiNoCapResources.get().size()) return;
     auto& value = m_aiNoCapResources.edit()[index];
-    value = static_cast<int>(static_cast<uint>(value) + iDelta);
+    value += iDelta;
 }
 
 // Linux XP2 RVA 0x2b6cd30
@@ -1619,7 +1619,7 @@ void Resources::ChangeExportResourceExtracted(ResourceTypes resource, int amount
     if (resource == ResourceTypes(-1)) return;
     const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
     auto& value = m_iExportResourceExtracted.edit()[index];
-    value = static_cast<int>(static_cast<uint>(value) + amount);
+    value += amount;
 }
 
 // Linux XP2 RVA 0x2b6daa0

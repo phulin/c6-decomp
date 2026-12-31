@@ -1207,18 +1207,14 @@ void Units::SetCorpsArmyUnlockTech(bool bLand, bool bCorps, TechTypes eTech) {
 void Units::SetModifiedArmyCorpsStrength(bool bLand, bool bCorps, int iAmount) {
     if (bLand) {
         if (bCorps) {
-            m_iLandCorpsModifiedStrength = static_cast<int>(
-                static_cast<uint>(m_iLandCorpsModifiedStrength.get()) + static_cast<uint>(iAmount));
+            m_iLandCorpsModifiedStrength += iAmount;
         } else {
-            m_iLandArmyModifiedStrength = static_cast<int>(
-                static_cast<uint>(m_iLandArmyModifiedStrength.get()) + static_cast<uint>(iAmount));
+            m_iLandArmyModifiedStrength += iAmount;
         }
     } else if (bCorps) {
-        m_iNavalCorpsModifiedStrength = static_cast<int>(
-            static_cast<uint>(m_iNavalCorpsModifiedStrength.get()) + static_cast<uint>(iAmount));
+        m_iNavalCorpsModifiedStrength += iAmount;
     } else {
-        m_iNavalArmyModifiedStrength = static_cast<int>(
-            static_cast<uint>(m_iNavalArmyModifiedStrength.get()) + static_cast<uint>(iAmount));
+        m_iNavalArmyModifiedStrength += iAmount;
     }
 }
 

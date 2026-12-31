@@ -698,13 +698,15 @@ void GreatPeople::FindNewPeopleCandidates(GameCore::GreatPersonClassTypes eClass
             pIndividualInfo->GetGreatPersonClassReference();
         if (!pClassInfo || static_cast<uint>(eClass) != pClassInfo->GetCollectionIndex()) continue;
         if (!pIndividualInfo->GetEraReference() ||
-            pIndividualInfo->GetEraReference()->GetCollectionIndex() != static_cast<uint>(eEra)) continue;
+            static_cast<uint>(eEra) != pIndividualInfo->GetEraReference()->GetCollectionIndex()) continue;
         const GameCore::GreatPersonIndividualTypes eIndividual =
             static_cast<GameCore::GreatPersonIndividualTypes>(pIndividualInfo->GetCollectionIndex());
         if (pClassInfo->IsGenerateDuplicateIndividuals()) {
-            if (eIntendedRecipient == GameCore::PlayerTypes::NO_PLAYER ||
-                IsPersonClaimedAnywhereInTimeline(eIndividual, eIntendedRecipient)) continue;
-        } else if (IsPersonAnywhereInTimeline(eIndividual)) continue;
+            if (eIntendedRecipient == GameCore::PlayerTypes::NO_PLAYER) continue;
+            if (IsPersonClaimedAnywhereInTimeline(eIndividual, eIntendedRecipient)) continue;
+        } else {
+            if (IsPersonAnywhereInTimeline(eIndividual)) continue;
+        }
         vCandidates.push_back(eIndividual, 1);
     }
 }

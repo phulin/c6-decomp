@@ -143,8 +143,8 @@ void DiplomacySession::Execute() const {
 
     GameCore::Diplomacy::Manager::ProcessSession(
         m_id, m_eCommand, m_eFromPlayer, m_kValues);
-    if (members != GameCore::Diplomacy::Session::MemberTypes::Type::HUMAN_VS_HUMAN &&
-        m_eCommand == GameCore::Diplomacy::Session::CommandTypes::Type::CLOSE &&
+    if (m_eCommand == GameCore::Diplomacy::Session::CommandTypes::Type::CLOSE &&
+        members != GameCore::Diplomacy::Session::MemberTypes::Type::HUMAN_VS_HUMAN &&
         GameCore::Player::Processor::GetActiveHumanPlayerCount() == 0) {
         GameCore::Game::GetInstance().Update();
     }

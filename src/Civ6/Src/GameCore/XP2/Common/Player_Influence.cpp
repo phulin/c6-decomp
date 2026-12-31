@@ -829,8 +829,7 @@ void Influence::IncrementOpenBordersCount(PlayerTypes other) {
     const auto index = static_cast<unsigned>(other);
     if (!(m_pPlayer != nullptr)) return;
     if (index > 63) return;
-    auto& count = m_aiOpenBordersCount.edit()[index];
-    count = static_cast<int>(static_cast<unsigned>(count) + 1u);
+    ++m_aiOpenBordersCount.edit()[index];
     if (!CanReceiveInfluence()) return;
     auto& player = Context::Globals::EditPlayer(other);
     if (m_aiOpenBordersCount.get()[index] > 0 &&
@@ -843,8 +842,7 @@ void Influence::DecrementOpenBordersCount(PlayerTypes other) {
     const auto index = static_cast<unsigned>(other);
     if (!(m_pPlayer != nullptr)) return;
     if (index > 63) return;
-    auto& count = m_aiOpenBordersCount.edit()[index];
-    count = static_cast<int>(static_cast<unsigned>(count) - 1u);
+    --m_aiOpenBordersCount.edit()[index];
     if (!CanReceiveInfluence()) return;
     auto& player = Context::Globals::EditPlayer(other);
     if (m_aiOpenBordersCount.get()[index] <= 0 &&

@@ -342,8 +342,7 @@ inline void TrackedValue::save(Serialization::OStream& saveTo) const {
             saveTo << std::get<2>(rStep);
         }
         {
-            Localization::String savedString(std::get<1>(rStep));
-            saveTo << savedString;
+            saveTo << Localization::String(std::get<1>(rStep));
         }
         {
             TrackedValue savedValue(std::get<0>(rStep));

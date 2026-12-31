@@ -487,7 +487,7 @@ namespace GameCore::Player {
 inline void Units::ChangeExtraUnitCopy(UnitTypes eUnit, int iChange) {
     if (CheckModifierIndices && static_cast<uint>(eUnit) >= m_aiExtraUnitCopy.get().size()) return;
     auto& copies = m_aiExtraUnitCopy.edit()[static_cast<int>(eUnit)];
-    copies = static_cast<int>(static_cast<uint>(copies) + iChange);
+    copies += iChange;
 }
 }
 namespace GameCore::Player {
@@ -495,7 +495,7 @@ inline void Units::ChangeEnableWallAttackWholeGamePromotionClass(UnitPromotionCl
     if (CheckModifierIndices &&
         static_cast<uint>(ePromotionClass) >= m_aiEnableWallAttackWholeGamePromotionClass.get().size()) return;
     auto& count = m_aiEnableWallAttackWholeGamePromotionClass.edit()[static_cast<int>(ePromotionClass)];
-    count = static_cast<int>(static_cast<uint>(count) + iNewValue);
+    count += iNewValue;
 }
 }
 namespace GameCore::Player {
@@ -504,7 +504,7 @@ inline void Units::ChangeExtraBuildCharges(UnitTypes eUnit, int iChange) {
     const int size = static_cast<int>(charges.size());
     const int index = static_cast<int>(eUnit);
     if (index < 0 || index >= size) return;
-    const int next = static_cast<int>(static_cast<uint>(charges[index]) + iChange);
+    const int next = charges[index] + iChange;
     m_aiExtraBuildCharges.edit()[index] = next < 0 ? 0 : next;
 }
 }
@@ -545,8 +545,7 @@ inline void Units::ChangeRockBandAlbumSalesModifier(int iDelta) {
 }
 namespace GameCore::Player {
 inline void Units::ChangeEnableWallAttackWholeGame(int iNewValue) {
-    m_iEnableWallAttackWholeGame = static_cast<int>(
-        static_cast<uint>(m_iEnableWallAttackWholeGame.get()) + iNewValue);
+    m_iEnableWallAttackWholeGame += iNewValue;
 }
 }
 namespace GameCore::Player {

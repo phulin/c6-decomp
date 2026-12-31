@@ -670,10 +670,10 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
 uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units,
     bool pretendEmbarked) {
+    uint best = 0;
     const auto owner = formation->GetOwner();
     auto& player = GameCore::Context::Globals::GetPlayer(owner);
     const uint count = formation->GetUnitCount();
-    uint best = 0;
     for (uint index = 0; index < count; ++index) {
         const uint unitID = formation->GetUnitID(index);
         const auto* unit = player.GetUnits().Find(unitID);
