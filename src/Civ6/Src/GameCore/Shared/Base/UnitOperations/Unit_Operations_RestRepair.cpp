@@ -99,9 +99,10 @@ void RestRepair::Register() {
 // Linux XP2 RVA 0x2daab50
 bool RestRepair::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
-    if (!pkUnit || pkUnit->IsGreatPerson() || pkUnit->GetDamage() == 0 || pkUnit->IsWaiting()) {
-        return false;
-    }
+    if (!pkUnit) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (pkUnit->GetDamage() == 0) return false;
+    if (pkUnit->IsWaiting()) return false;
     if (pkUnit->GetDomain() == DomainTypes::DOMAIN_LAND && !pkUnit->IsEmbarked() &&
         pkUnit->GetCombat(false) > 0) {
         return false;
@@ -112,8 +113,8 @@ bool RestRepair::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const auto * resource = pkUnit->GetDefinition()->GetStrategicResourceReference();
     if (resource) {
         player.GetResources();
-        if (!Map::Resource::Manager::CanAccessResourceForUnitHealing(
-                player, static_cast<ResourceTypes>(resource->GetCollectionIndex()))) {
+        const auto eResource = static_cast<ResourceTypes>(resource->GetCollectionIndex());
+        if (!Map::Resource::Manager::CanAccessResourceForUnitHealing(player, eResource)) {
             if (pkResults) {
                 auto text = Localization::Lookup("LOC_UNITOPERATIONS_CANNOT_REPAIR_RESOURCE_REQUIRED");
                 text << resource->GetName();
@@ -130,8 +131,8 @@ bool RestRepair::CanStart(const Unit::Instance * pkUnit, const Operation &,
         return false;
     }
 
-    const auto territory = Rules::Movement::Get().GetDiplomaticTerritory(pkUnit->GetOwner(), pkUnit->GetPlot());
     int healRate = 0;
+    const auto territory = Rules::Movement::Get().GetDiplomaticTerritory(pkUnit->GetOwner(), pkUnit->GetPlot());
     if (pkUnit->GetReligion().GetReligiousStrength() > 0) {
         const int districtHealRate = player.GetDistricts().GetReligionHealRate(pkPlot);
         int improvementHealRate = 0;
@@ -146,10 +147,10 @@ bool RestRepair::CanStart(const Unit::Instance * pkUnit, const Operation &,
         healRate = districtHealRate > improvementHealRate ? districtHealRate : improvementHealRate;
         if (territory == TerritoryTypes::FRIENDLY_TERRITORY) {
             healRate += pkUnit->GetHealthReligionModifiers().GetExtraFriendlyHealReligion();
-        } else if (territory == TerritoryTypes::NEUTRAL_TERRITORY) {
-            healRate += pkUnit->GetHealthReligionModifiers().GetExtraNeutralHealReligion();
         } else if (territory == TerritoryTypes::ENEMY_TERRITORY) {
             healRate += pkUnit->GetHealthReligionModifiers().GetExtraEnemyHealReligion();
+        } else if (territory == TerritoryTypes::NEUTRAL_TERRITORY) {
+            healRate += pkUnit->GetHealthReligionModifiers().GetExtraNeutralHealReligion();
         }
 
         if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
@@ -157,33 +158,36 @@ bool RestRepair::CanStart(const Unit::Instance * pkUnit, const Operation &,
             if (city) healRate += city->GetReligion().GetExtraReligiousHeal();
         }
     } else if (territory == TerritoryTypes::FRIENDLY_TERRITORY) {
-        const auto domain = pkUnit->GetDomain();
-        const auto * parameters = Context::Globals::GetParameters();
-        healRate = domain == DomainTypes::DOMAIN_SEA
-            ? parameters->COMBAT_HEAL_NAVAL_FRIENDLY() : parameters->COMBAT_HEAL_LAND_FRIENDLY();
+        if (pkUnit->GetDomain() == DomainTypes::DOMAIN_SEA) {
+            healRate = Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_FRIENDLY();
+        } else {
+            healRate = Context::Globals::GetParameters()->COMBAT_HEAL_LAND_FRIENDLY();
+        }
         healRate += pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
-    } else if (territory == TerritoryTypes::NEUTRAL_TERRITORY) {
-        if (!pkUnit->IsEmbarked()) {
-            const auto domain = pkUnit->GetDomain();
-            const auto * parameters = Context::Globals::GetParameters();
-            healRate = domain == DomainTypes::DOMAIN_SEA
-                ? parameters->COMBAT_HEAL_NAVAL_NEUTRAL() : parameters->COMBAT_HEAL_LAND_NEUTRAL();
-            healRate += pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
-        }
-        if (pkResults && healRate <= 0) {
-            auto text = Localization::Lookup("LOC_UNITOPERATION_CANNOT_HEAL_OUTSIDE_FRIENDLY_TERRITORY");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-        }
     } else if (territory == TerritoryTypes::ENEMY_TERRITORY) {
         if (!pkUnit->IsEmbarked()) {
-            const auto domain = pkUnit->GetDomain();
-            const auto * parameters = Context::Globals::GetParameters();
-            healRate = domain == DomainTypes::DOMAIN_SEA
-                ? parameters->COMBAT_HEAL_NAVAL_ENEMY() : parameters->COMBAT_HEAL_LAND_ENEMY();
+            if (pkUnit->GetDomain() == DomainTypes::DOMAIN_SEA) {
+                healRate = Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_ENEMY();
+            } else {
+                healRate = Context::Globals::GetParameters()->COMBAT_HEAL_LAND_ENEMY();
+            }
             healRate += pkUnit->GetHealthModifiers().GetExtraEnemyHeal();
         }
-        if (pkResults && healRate <= 0) {
+        if (healRate <= 0 && pkResults) {
             auto text = Localization::Lookup("LOC_UNITOPERATION_CANNOT_HEAL_IN_ENEMY_TERRITORY");
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
+    } else if (territory == TerritoryTypes::NEUTRAL_TERRITORY) {
+        if (!pkUnit->IsEmbarked()) {
+            if (pkUnit->GetDomain() == DomainTypes::DOMAIN_SEA) {
+                healRate = Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_NEUTRAL();
+            } else {
+                healRate = Context::Globals::GetParameters()->COMBAT_HEAL_LAND_NEUTRAL();
+            }
+            healRate += pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
+        }
+        if (healRate <= 0 && pkResults) {
+            auto text = Localization::Lookup("LOC_UNITOPERATION_CANNOT_HEAL_OUTSIDE_FRIENDLY_TERRITORY");
             Reporting::AddString(*pkResults, 0x87150719u, text);
         }
     }

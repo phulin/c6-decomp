@@ -224,6 +224,7 @@ void SpyStealTechBoost::ResolveOperation(Unit::Instance * pkUnit) {
     auto * pkCounterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
     auto * pkCity = City::CManager::EditCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    TechTypes eTechBoostToSteal = static_cast<TechTypes>(-1);
     const int iPlotIndex = pkUnit->GetPlot()->GetIndex();
     if (!pkCity) {
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
@@ -234,39 +235,7 @@ void SpyStealTechBoost::ResolveOperation(Unit::Instance * pkUnit) {
 
     const auto eResult = Rules::Espionage::Get().GetEspionageResult(
         eOperation, pkUnit, pkCounterSpy);
-    TechTypes eTechBoostToSteal;
     switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        eTechBoostToSteal = static_cast<TechTypes>(-1);
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        eTechBoostToSteal = static_cast<TechTypes>(-1);
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        eTechBoostToSteal = static_cast<TechTypes>(-1);
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        eTechBoostToSteal = static_cast<TechTypes>(-1);
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE:
-        eTechBoostToSteal = _FindBestBoostToSteal(pkUnit->GetOwner(), pkCity->GetOwner());
-        pkUnit->EditEspionage().SetStolenBoost(eTechBoostToSteal);
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED:
         eTechBoostToSteal = StealBoosts(pkUnit);
         Context::Globals::GetGame()->GetSignals().OnSpyStealTechBoost.Dispatch(
@@ -276,8 +245,32 @@ void SpyStealTechBoost::ResolveOperation(Unit::Instance * pkUnit) {
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
         Rules::Espionage::Get().ResetSpyData(pkUnit);
         break;
-    default:
-        eTechBoostToSteal = static_cast<TechTypes>(-1);
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE:
+        eTechBoostToSteal = _FindBestBoostToSteal(pkUnit->GetOwner(), pkCity->GetOwner());
+        pkUnit->EditEspionage().SetStolenBoost(eTechBoostToSteal);
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
         break;
     }
 
@@ -286,7 +279,8 @@ void SpyStealTechBoost::ResolveOperation(Unit::Instance * pkUnit) {
     pkUnit->EditEspionage().SetOperationEndTurn(0);
     const int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
         GetIndexFromCitizenName(pkUnit->GetName());
-    const int iLevel = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++iLevel;
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
         iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult,
         iLevel, static_cast<int>(eTechBoostToSteal));

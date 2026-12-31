@@ -101,11 +101,16 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
         if (!player.IsAtWarWith(pkPlot->GetOwner())) return false;
 
         if (pkUnit->IsBarbarian()) {
+#ifdef _MSC_VER
+            const auto * tribe = GameCore::Barbarian::Manager::Get().GetTribe(pkUnit->GetBarbarianTribeIndex());
+#else
             const auto * tribe = GameCore::Barbarian::Manager::Edit().GetTribe(
                 pkUnit->GetBarbarianTribeIndex());
-            if (tribe && tribe->GetPlayerBribeTurnsRemaining(pkPlot->GetOwner()) > 0 &&
-                !GameCore::Barbarian::Manager::Get().GetClansManager().IsClanExcludeUnitType(
-                    pkUnit->GetType())) return false;
+#endif
+            if (tribe && tribe->GetPlayerBribeTurnsRemaining(pkPlot->GetOwner()) > 0) {
+                const auto & kBarbClanManager = GameCore::Barbarian::Manager::Get().GetClansManager();
+                if (!kBarbClanManager.IsClanExcludeUnitType(pkUnit->GetType())) return false;
+            }
         }
     }
 
@@ -116,15 +121,15 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
         const auto * district = GameCore::City::CManager::GetDistrictAt(pkPlot->GetLocation());
         if (!district) return false;
 
-        const auto * definition = GameCore::Definitions::GetDistrictDefinitions().At(
-            static_cast<unsigned>(district->GetType()));
-        if (definition->IsInternalOnly() || !district->IsComplete()) return false;
-        const bool eligible = !district->IsPillaged();
-        if (!eligible) return false;
+        const auto & kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+        if (kDistrictDefinitions.At(static_cast<unsigned>(district->GetType()))->IsInternalOnly()) return false;
+        if (!district->IsComplete()) return false;
+        if (district->IsPillaged()) return false;
     } else {
         if (pkPlot->IsImprovementPillaged()) return false;
 
-        if (GameCore::Barbarian::Manager::Get().GetClansManager().IsActive()) {
+        const auto & kBarbClanManager = GameCore::Barbarian::Manager::Get().GetClansManager();
+        if (kBarbClanManager.IsActive()) {
             const auto barbarianCamp = GameCore::Context::Globals::GetMap()
                 ->GetImprovementBuilder().GetBarbarianCampImprovement();
             if (barbarianCamp == improvement) return false;
@@ -173,10 +178,11 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
         }
     }
 
-    const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
-    const auto * parameters = GameCore::Context::Globals::GetParameters();
-    const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
-                                               : parameters->PILLAGE_MOVEMENT_COST();
+    int movementCost;
+    if (pkUnit->GetCombatModifiers().GetAdvancedPillaging())
+        movementCost = GameCore::Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST();
+    else
+        movementCost = GameCore::Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
     if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
         pkUnit->GetMovesRemaining() < movementCost) {
         if (pkResults) {

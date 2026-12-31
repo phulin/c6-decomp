@@ -235,8 +235,7 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
     switch (eResult) {
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         iAmountSiphoned = -pkUnit->GetEspionage().GetSiphonedGold();
-        const auto owner = pkUnit->GetOwner();
-        Context::Globals::EditPlayer(owner).EditTreasury().ChangeGoldBalance(FixedPoint(iAmountSiphoned));
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditTreasury().ChangeGoldBalance(FixedPoint(iAmountSiphoned));
         pkCity->EditGold().ChangeSiphonedGold(iAmountSiphoned);
         Context::Globals::GetGame()->GetSignals().OnSpySiphonFunds.Dispatch(
             pkUnit->GetOwner(), pkCity, false);
@@ -246,23 +245,19 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
         Rules::Espionage::Get().ResetSpyData(pkUnit);
 
         Localization::String summary;
-        summary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_SPY_SIPHONED_FUNDS_SUMMARY"));
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_SIPHONED_FUNDS_SUMMARY");
         summary << pkUnit->GetName();
         summary << iAmountSiphoned;
         summary << pkCity->GetName();
         Localization::String message;
-        message = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_SPY_SIPHONED_FUNDS_MESSAGE"));
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_SIPHONED_FUNDS_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(),
             0x9bb6e2cdu, pkUnit->GetComponentID(), message, summary);
 
-        summary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_SUMMARY"));
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_SUMMARY");
         summary << iAmountSiphoned;
         summary << pkCity->GetName();
-        message = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_MESSAGE"));
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_MESSAGE");
         Reporting::Notification::Send(pkCity->GetOwner(),
             0x03147265u, pkUnit->GetLocation(), message, summary);
         break;
@@ -303,7 +298,8 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
     pkUnit->EditEspionage().SetOperationEndTurn(0);
     const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
         GetIndexFromCitizenName(pkUnit->GetName());
-    const int level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    int level = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++level;
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
         nameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, level, iAmountSiphoned);
 }

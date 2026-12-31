@@ -96,7 +96,8 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (!plot) return false;
     if (!map) return false;
 
-    const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 3);
+    const auto& mapUnits = map->GetUnits();
+    const auto& units = mapUnits.GetUnits(plot->GetX(), plot->GetY(), 3);
     if (units.empty()) return false;
 
     bool hasForeignUnit = false;
@@ -113,18 +114,16 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
     for (const auto& unitID : units) {
         const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
         auto* const otherUnit = otherPlayer.GetUnits().Find(unitID.GetID());
-        if (!otherUnit) continue;
-        if (otherUnit->GetOwner() == pkUnit->GetOwner()) continue;
+        if (otherUnit && otherUnit->GetOwner() != pkUnit->GetOwner()) {
 
-        if (player.IsAtWarWith(otherPlayer.GetID())) {
-            if (otherUnit->GetReligion().GetReligionType() !=
+            if (!player.IsAtWarWith(otherPlayer.GetID())) {
+                requiresWar = true;
+            } else if (otherUnit->GetReligion().GetReligionType() ==
                 player.GetReligion().GetReligionTypeCreated()) {
-                ++foreignReligionAtWar;
-            } else {
                 sameReligionAtWar = true;
+            } else {
+                ++foreignReligionAtWar;
             }
-        } else {
-            requiresWar = true;
         }
     }
 

@@ -183,8 +183,9 @@ bool Deploy::CanDeployInPlot(const Unit::Instance * pkUnit,
 
     const auto & kDiplomacy = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy();
     if (pkPlot->GetOwner() != pkUnit->GetOwner() &&
-        pkPlot->GetOwner() != static_cast<PlayerTypes>(-1) &&
-        !kDiplomacy.HasAllied(pkPlot->GetOwner())) return false;
+        pkPlot->GetOwner() != static_cast<PlayerTypes>(-1)) {
+        if (!kDiplomacy.HasAllied(pkPlot->GetOwner())) return false;
+    }
 
     const auto eFeature = pkPlot->GetFeature().GetType();
     if (eFeature != FeatureTypes::NO_FEATURE) {
@@ -205,24 +206,29 @@ bool Deploy::CanDeployInPlot(const Unit::Instance * pkUnit,
         const auto * pkDistrict = kDistricts.Find(kParent.GetID());
         if (pkDistrict) kParentLocation = pkDistrict->GetLocation();
     }
-    if (!kParentLocation.IsValid() && kParent.GetType() == 1) {
-        const auto & kPlayerUnits = kPlayer.GetUnits();
-        const auto * pkCarrier = kPlayerUnits.Find(kParent.GetID());
-        if (pkCarrier) kParentLocation = pkCarrier->GetLocation();
+    if (!kParentLocation.IsValid()) {
+        if (kParent.GetType() == 1) {
+            const auto & kPlayerUnits = kPlayer.GetUnits();
+            const auto * pkCarrier = kPlayerUnits.Find(kParent.GetID());
+            if (pkCarrier) kParentLocation = pkCarrier->GetLocation();
+        }
     }
-    if (!kParentLocation.IsValid() && kParent.GetType() == 0x46) {
-        const auto * pkParentPlot = pkMap->GetPlot(static_cast<int>(kParent.GetID()));
-        if (pkParentPlot) kParentLocation = pkParentPlot->GetLocation();
+    if (!kParentLocation.IsValid()) {
+        if (kParent.GetType() == 0x46) {
+            const auto * pkParentPlot = pkMap->GetPlot(static_cast<int>(kParent.GetID()));
+            if (pkParentPlot) kParentLocation = pkParentPlot->GetLocation();
+        }
     }
     if (!kParentLocation.IsValid()) return false;
     if (pkMap->GetPlotDistance(kParentLocation, kPlotLocation) > iMaxMoves) return false;
 
     const auto & kUnits = pkMap->GetUnits().GetUnits(kPlotLocation, pkUnit->GetLocationLayer());
-    if (kUnits.size() == 0) return true;
-    for (auto it = kUnits.begin(); it != kUnits.end(); ++it) {
-        const auto * pkOtherUnit = Unit::CManager::GetUnit(*it);
-        if (pkOtherUnit->GetOwner() != pkUnit->GetOwner()) return false;
-        if (pkOtherUnit->GetFormationClass() == pkUnit->GetFormationClass() && pkOtherUnit != pkUnit) return false;
+    if (kUnits.size() != 0) {
+        for (Map::ComponentIDFixedVector::const_iterator it = kUnits.begin(); it != kUnits.end(); ++it) {
+            const auto * pkOtherUnit = Unit::CManager::GetUnit(*it);
+            if (pkOtherUnit->GetOwner() != pkUnit->GetOwner()) return false;
+            if (pkOtherUnit->GetFormationClass() == pkUnit->GetFormationClass() && pkOtherUnit != pkUnit) return false;
+        }
     }
     return true;
 }

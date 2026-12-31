@@ -84,10 +84,16 @@ bool PillageRoute::CanStart(const Unit::Instance * pkUnit, const Operation & kRe
         const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
         if (!player.IsAtWarWith(pkPlot->GetOwner())) return false;
         if (pkUnit->IsBarbarian()) {
+#ifdef _MSC_VER
+            const int iTribe = pkUnit->GetBarbarianTribeIndex();
+            const auto * tribe = iTribe >= 0 ? Barbarian::Manager::Get().GetTribe(iTribe) : nullptr;
+#else
             const auto * tribe = Barbarian::Manager::Edit().GetTribe(pkUnit->GetBarbarianTribeIndex());
-            if (tribe && tribe->GetPlayerBribeTurnsRemaining(pkPlot->GetOwner()) > 0 &&
-                !Barbarian::Manager::Get().GetClansManager().IsClanExcludeUnitType(pkUnit->GetType()))
-                return false;
+#endif
+            if (tribe && tribe->GetPlayerBribeTurnsRemaining(pkPlot->GetOwner()) > 0) {
+                const auto & kBarbClanManager = Barbarian::Manager::Get().GetClansManager();
+                if (!kBarbClanManager.IsClanExcludeUnitType(pkUnit->GetType())) return false;
+            }
         }
     }
 

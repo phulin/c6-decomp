@@ -217,8 +217,7 @@ void Heroes::SetHeroDiscovered(GameCore::HeroClassTypes eHeroClass, bool bDiscov
         static_cast<unsigned int>(eHeroClassType));
     if (!hero) return;
 
-    auto itr = m_aeHeroDiscoveryOrder.edit().begin();
-    for (; itr != m_aeHeroDiscoveryOrder.edit().end(); ++itr) {
+    for (auto itr = m_aeHeroDiscoveryOrder.edit().begin(); itr != m_aeHeroDiscoveryOrder.edit().end(); ++itr) {
         if (itr->m_eHeroClass == eHeroClassType) {
             m_aeHeroDiscoveryOrder.edit().erase(itr);
             break;
@@ -231,23 +230,20 @@ void Heroes::SetHeroDiscovered(GameCore::HeroClassTypes eHeroClass, bool bDiscov
 
     m_abHeroesDiscovered.edit()[static_cast<unsigned int>(eHeroClassType)] = bDiscovered;
     const auto projectType = static_cast<ProjectTypes>(project->GetCollectionIndex());
-    if (!bDiscovered) {
+    if (bDiscovered) {
+        player.AddSpecialAllowedProject(projectType);
+    } else {
         player.RemoveSpecialAllowedProject(projectType);
         return;
     }
-
-    player.AddSpecialAllowedProject(projectType);
     RefreshHeroDiscoveryProject();
     Context::Globals::GetGame()->GetSignals().OnPlayerDiscoveredHero.Dispatch(m_pkParent, eHeroClassType);
 
-    {
-        const Reporting::Event::Type eventType(0xf133f3c8u);
-        const Reporting::Value heroValue(0x0b7da8dau, static_cast<int>(eHeroClassType));
-        const Reporting::Value playerValue(0xf06a2af2u, static_cast<int>(m_pkParent->GetID()));
-        const Reporting::Value sourceValue(0xa1e5a149u, static_cast<int>(eSourceData.eSource));
-        const Reporting::Value sourceIdValue(0x79677747u, eSourceData.iSourceID);
-        Reporting::Event::Send(eventType, heroValue, playerValue, sourceValue, sourceIdValue);
-    }
+    Reporting::Event::Send(Reporting::Event::Type(0xf133f3c8u),
+        Reporting::Value(0x0b7da8dau, static_cast<int>(eHeroClassType)),
+        Reporting::Value(0xf06a2af2u, static_cast<int>(m_pkParent->GetID())),
+        Reporting::Value(0xa1e5a149u, static_cast<int>(eSourceData.eSource)),
+        Reporting::Value(0x79677747u, eSourceData.iSourceID));
 
     const auto* heroInfo = Definitions::GetHeroClassDefinitions().At(
         static_cast<unsigned int>(eHeroClassType));

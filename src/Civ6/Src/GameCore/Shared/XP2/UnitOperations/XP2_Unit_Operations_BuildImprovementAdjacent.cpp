@@ -199,12 +199,12 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
         kRequest.pkParameters ? static_cast<const ClassParameters *>(kRequest.pkParameters.get())->AsLocation()
                               : GameCore::PlotCoord();
 
-    if (pkSpecifiedImprovement && bIsExclusionTest) {
+    if (bIsExclusionTest && pkSpecifiedImprovement != nullptr) {
         const auto * const pkSpecifiedImprovementXP2 =
             GameCore::Definitions::GetImprovement_XP2Definitions().Find(
                 pkSpecifiedImprovement->GetImprovementTypeHash());
-        if (!pkSpecifiedImprovementXP2) return false;
-        return pkSpecifiedImprovementXP2->IsBuildOnAdjacentPlot();
+        if (pkSpecifiedImprovementXP2 == nullptr || !pkSpecifiedImprovementXP2->IsBuildOnAdjacentPlot()) return false;
+        return true;
     }
 
     if (pkSpecifiedImprovement && kSpecifiedLocation.IsValid()) {
@@ -342,10 +342,9 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
         }
         GameCore::ImprovementTypes eImprovementType =
             static_cast<GameCore::ImprovementTypes>(pkSpecifiedImprovement->GetCollectionIndex());
-        if (bUnitCanBuild) return kBuilder.CanHaveImprovement(
-            pkImprovementPlot, eImprovementType,
-            pkUnit->GetOwner(), false);
-        return false;
+        const bool bValid = bUnitCanBuild && kBuilder.CanHaveImprovement(
+            pkImprovementPlot, eImprovementType, pkUnit->GetOwner(), false);
+        return bValid;
     }
 
     if (pkResults) {

@@ -125,8 +125,7 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,
         }
     }
 
-    const int extraGold = player.GetChopExtraYield(feature, GameCore::YIELD_GOLD);
-    if (yield > 0 && extraGold > 0) {
+    if (player.GetChopExtraYield(feature, GameCore::YIELD_GOLD) > 0 && yield > 0) {
         player.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(yield));
 
         if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {

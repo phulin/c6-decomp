@@ -123,8 +123,7 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
         const auto& units = player.GetUnits();
         const auto cityID = pkCity->GetID();
 
-        switch (pkParameters->eDirective) {
-        case 2: {
+        if (pkParameters->eDirective == 2) {
             const auto ePurchaseYield = pkParameters->eYieldType;
             if (ePurchaseYield == YIELD_GOLD) {
                 if (pkCity->GetGold().CanPurchaseDistricts()) {
@@ -152,9 +151,7 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
                     }
                 }
             }
-            break;
-        }
-        case 1: {
+        } else if (pkParameters->eDirective == 1) {
             if (kQueue.CanConstruct(pkParameters->eBuildingType, bIsExclusionTest,
                                     pkParameters->AsLocation(), pkResults, false, false, false, false, false)) {
                 if (!pkCity->GetBuildings().IsPillaged(pkParameters->eBuildingType)) {
@@ -165,9 +162,7 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
                     return religion.CanAffordBuilding(cityID, eBuilding);
                 }
             }
-            break;
-        }
-        case 0: {
+        } else if (pkParameters->eDirective == 0) {
             GameCore::UnitTypes eUnit = pkParameters->eUnitType;
             GameCore::MilitaryFormationTypes eFormation = pkParameters->eMilitaryFormationType;
             if (kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults, eFormation, false, true)) {
@@ -198,22 +193,16 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
                                 int iAvailableResourceAmount = player.GetResources().GetResourceAmount(
                                     eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
                                 int iUnitResourceCost = pkCity->GetBuildQueue().GetUnitResourceCost(eUnit, eFormation);
-                                if (iUnitResourceCost > iAvailableResourceAmount) {
+                                if (iAvailableResourceAmount < iUnitResourceCost) {
                                     if (!pkResults) return false;
                                     Localization::String szString;
                                     if (iAvailableResourceAmount > 0) {
-                                        {
-                                            const Localization::String szLocalizedString = Localization::Lookup(
+                                        szString = Localization::Lookup(
                                                 "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
-                                            szString = szLocalizedString;
-                                        }
                                         szString << (iUnitResourceCost - iAvailableResourceAmount);
                                     } else {
-                                        {
-                                            const Localization::String szLocalizedString = Localization::Lookup(
+                                        szString = Localization::Lookup(
                                                 "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT");
-                                            szString = szLocalizedString;
-                                        }
                                         szString << iUnitResourceCost;
                                     }
                                     szString << pResourceInfo->GetName();
@@ -230,7 +219,11 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
                 }
 
                 GameCore::YieldTypes ePurchaseYield = pkParameters->eYieldType;
-                if (pUnitInfo && Definition::Utility::NameToFormationClassType(pUnitInfo->GetFormationClassHash()) !=
+                if (
+#ifndef _MSC_VER
+                    pUnitInfo &&
+#endif
+                    Definition::Utility::NameToFormationClassType(pUnitInfo->GetFormationClassHash()) !=
                     FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
                     if (ePurchaseYield == YIELD_GOLD && units.GetBannedProductionYield() == YIELD_GOLD) {
                         if (pkResults) {
@@ -255,13 +248,10 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
                 }
                 if (bCanPurchase) return true;
             }
-            break;
-        }
-        case 4:
+        } else if (pkParameters->eDirective == 4) {
             if (Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x44f5fe2au)) {
                 if (pkCity->GetGold().CanPurchasePlots(pkResults)) return true;
             }
-            break;
         }
     }
     return false;

@@ -83,16 +83,22 @@ bool HeroResourceInspire::PlotHasValidTarget(const GameCore::Unit::Instance* pkU
     const auto& visibility = player.GetVisibility();
     if (!visibility.IsVisible(kPlot.GetLocation())) return false;
 
+    bool canStart = true;
     eastl::vector<Localization::String> errors;
     const auto resourceType = kPlot.GetResourceType();
-    bool canStart = true;
-    if (resourceType != static_cast<GameCore::ResourceTypes>(-1)) {
+    if (resourceType == static_cast<GameCore::ResourceTypes>(-1)) {
+        canStart = false;
+        if (pkResults) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_LUXURY_OR_BONUS_RESOURCE");
+            errors.push_back(error);
+        }
+    } else {
         if (kPlot.IsCity()) {
+            canStart = false;
             if (pkResults) {
                 Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_CITY_CENTER");
                 errors.push_back(error);
             }
-            canStart = false;
         }
 
         const auto* resource = Definitions::GetResourceDefinitions().At(
@@ -100,36 +106,29 @@ bool HeroResourceInspire::PlotHasValidTarget(const GameCore::Unit::Instance* pkU
         if (!resource) return false;
         const auto resourceClass = resource->GetResourceClassTypeHash();
         if (resourceClass != 0xa3fcd07bu && resourceClass != 0xa9f06a65u) {
+            canStart = false;
             if (pkResults) {
                 Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_LUXURY_OR_BONUS_RESOURCE");
                 errors.push_back(error);
             }
-            canStart = false;
         }
 
         if (kPlot.GetOwner() != static_cast<GameCore::PlayerTypes>(-1) &&
             (player.GetDiplomacy().HasAllied(kPlot.GetOwner()) ||
              player.GetDiplomacy().HasPermanentAlliance(kPlot.GetOwner()))) {
+            canStart = false;
             if (pkResults) {
                 Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_ALLIED_PLOT");
                 errors.push_back(error);
             }
-            canStart = false;
         }
-    } else {
-        if (pkResults) {
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_LUXURY_OR_BONUS_RESOURCE");
-            errors.push_back(error);
-        }
-        canStart = false;
     }
 
-    if (!canStart && pkResults && errors.size()) {
-        auto error = errors.begin();
-        const auto end = errors.end();
-        for (; error != end; ++error) {
-            Localization::String text(*error);
-            Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (!canStart && pkResults) {
+        if (errors.size()) {
+            for (Localization::String text : errors) {
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
         }
     }
     return canStart;

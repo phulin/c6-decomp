@@ -1192,9 +1192,12 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
     SendNotification(kEvent.m_eVolcano, kEvent.m_eRandomEvent, iTilesDamaged, iPopLost,
                      iUnitsLost, iFertilityAdded);
     const GameCore::PlotCoord kLocation = GetVolcanoLocation(kEvent.m_eVolcano);
-    const int iPlotIndex = GameCore::Context::Globals::GetMap()->GetPlot(kLocation)->GetIndex();
-    kThisTurnEvent.m_iStartPlot = iPlotIndex;
-    kThisTurnEvent.m_iCurrentPlot = iPlotIndex;
+    #ifdef _MSC_VER
+    kThisTurnEvent.m_iStartPlot = kLocation.IsValid() ? GameCore::Context::Globals::GetMap()->GetPlotIndex(kLocation) : -1;
+#else
+    kThisTurnEvent.m_iStartPlot = GameCore::Context::Globals::GetMap()->GetPlot(kLocation)->GetIndex();
+#endif
+    kThisTurnEvent.m_iCurrentPlot = kThisTurnEvent.m_iStartPlot;
     kThisTurnEvent.m_eCurrentDirection = static_cast<GameCore::DirectionTypes>(-1);
     kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
     kThisTurnEvent.m_iPopLost += iPopLost;
@@ -1217,36 +1220,37 @@ void Manager::SpreadYields(GameCore::NamedVolcanoTypes eVolcano,
         const int iPercentChance = kYield->GetPercentage();
         const auto * pYieldRef = GameCore::Definitions::GetYieldDefinitions().Find(
             kYield->GetYieldTypeHash());
-        if (!pYieldRef) continue;
-        const GameCore::YieldTypes eYield =
-            static_cast<GameCore::YieldTypes>(pYieldRef->GetCollectionIndex());
-        const auto * pFeatureRef = GameCore::Definitions::GetFeatureDefinitions().Find(
-            kYield->GetFeatureTypeHash());
-        if (!pFeatureRef) continue;
-        const GameCore::FeatureTypes eResultingFeature =
-            static_cast<GameCore::FeatureTypes>(pFeatureRef->GetCollectionIndex());
-        for (int iI = 0; iI < 6; ++iI) {
-            const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetAdjacentPlot(
-                kLocation, static_cast<GameCore::DirectionTypes>(iI));
-            if (!pkPlot || pkPlot->IsImpassable() || pkPlot->IsWater()) continue;
-            const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
-            if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
-                const auto * pFeature = GameCore::Definitions::GetFeatureDefinitions().Find(
-                    static_cast<uint>(eFeature));
-                if (!pFeature->IsRemovable() && eFeature != eResultingFeature) continue;
+        if (pYieldRef) {
+            const GameCore::YieldTypes eYield = static_cast<GameCore::YieldTypes>(pYieldRef->GetCollectionIndex());
+            const auto * pFeatureRef = GameCore::Definitions::GetFeatureDefinitions().Find(kYield->GetFeatureTypeHash());
+            if (pFeatureRef) {
+                const GameCore::FeatureTypes eResultingFeature =
+                    static_cast<GameCore::FeatureTypes>(pFeatureRef->GetCollectionIndex());
+                for (int iI = 0; iI < 6; ++iI) {
+                    const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetAdjacentPlot(
+                        kLocation, static_cast<GameCore::DirectionTypes>(iI));
+                    if (pkPlot && !pkPlot->IsImpassable() && !pkPlot->IsWater()) {
+                        const GameCore::FeatureTypes eFeatureOnPlot = pkPlot->GetFeatureType();
+                        if (eFeatureOnPlot == static_cast<GameCore::FeatureTypes>(-1) ||
+                            GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(eFeatureOnPlot))->IsRemovable() == true ||
+                            eFeatureOnPlot == eResultingFeature) {
+                            const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(100, "Fertility Gain Chance");
+                            if (iDiceRoll < iPercentChance) {
+                                if (kYield->IsReplaceFeature()) {
+                                    const GameCore::FeatureTypes eExistingFeature = pkPlot->GetFeatureType();
+                                    if (eResultingFeature != eExistingFeature) {
+                                        auto & kBuilder = GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
+                                        kBuilder.SetFeatureType(GameCore::Context::Globals::EditMap()->EditPlot(pkPlot->GetLocation()), eResultingFeature,
+                                            static_cast<GameCore::DirectionTypes>(-1));
+                                    }
+                                }
+                                AddPlotYield(pkPlot->GetIndex(), eYield, 1);
+                                ++iFertilityAdded;
+                            }
+                        }
+                    }
+                }
             }
-            const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(
-                100, "Fertility Gain Chance");
-            if (iDiceRoll >= iPercentChance) continue;
-            if (kYield->IsReplaceFeature() && eResultingFeature != pkPlot->GetFeatureType()) {
-                auto & terrainBuilder = GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
-                auto * editPlot =
-                    GameCore::Context::Globals::EditMap()->EditPlot(pkPlot->GetLocation());
-                terrainBuilder.SetFeatureType(editPlot, eResultingFeature,
-                                               static_cast<GameCore::DirectionTypes>(-1));
-            }
-            AddPlotYield(pkPlot->GetIndex(), eYield, 1);
-            ++iFertilityAdded;
         }
     }
 }
@@ -1418,36 +1422,37 @@ void Manager::SpreadNaturalWondersYields(GameCore::FeatureTypes eFeature,
             const int iPercentChance = kYield->GetPercentage();
             const auto * pYieldRef = GameCore::Definitions::GetYieldDefinitions().Find(
                 kYield->GetYieldTypeHash());
-            if (!pYieldRef) continue;
-            const GameCore::YieldTypes eYield =
-                static_cast<GameCore::YieldTypes>(pYieldRef->GetCollectionIndex());
-            const auto * pFeatureRef = GameCore::Definitions::GetFeatureDefinitions().Find(
-                kYield->GetFeatureTypeHash());
-            if (!pFeatureRef) continue;
-            const GameCore::FeatureTypes eResultingFeature =
-                static_cast<GameCore::FeatureTypes>(pFeatureRef->GetCollectionIndex());
-            for (int iJ = 0; iJ < 6; ++iJ) {
-                const GameCore::Map::Plot::Instance * pkPlot = kMap.GetAdjacentPlot(
-                    kLocation, static_cast<GameCore::DirectionTypes>(iJ));
-                if (!pkPlot || pkPlot->IsImpassable() || pkPlot->IsWater()) continue;
-                const GameCore::FeatureTypes ePlotFeature = pkPlot->GetFeatureType();
-                if (ePlotFeature != static_cast<GameCore::FeatureTypes>(-1)) {
-                    const auto * pFeature = GameCore::Definitions::GetFeatureDefinitions().Find(
-                        static_cast<uint>(ePlotFeature));
-                    if (!pFeature->IsRemovable() && ePlotFeature != eResultingFeature) continue;
+            if (pYieldRef) {
+                const GameCore::YieldTypes eYield = static_cast<GameCore::YieldTypes>(pYieldRef->GetCollectionIndex());
+                const auto * pFeatureRef = GameCore::Definitions::GetFeatureDefinitions().Find(kYield->GetFeatureTypeHash());
+                if (pFeatureRef) {
+                    const GameCore::FeatureTypes eResultingFeature =
+                        static_cast<GameCore::FeatureTypes>(pFeatureRef->GetCollectionIndex());
+                    for (int iJ = 0; iJ < 6; ++iJ) {
+                        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetAdjacentPlot(
+                            kLocation, static_cast<GameCore::DirectionTypes>(iJ));
+                        if (pkPlot && !pkPlot->IsImpassable() && !pkPlot->IsWater()) {
+                            const GameCore::FeatureTypes eFeatureOnPlot = pkPlot->GetFeatureType();
+                            if (eFeatureOnPlot == static_cast<GameCore::FeatureTypes>(-1) ||
+                                GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(eFeatureOnPlot))->IsRemovable() == true ||
+                                eFeatureOnPlot == eResultingFeature) {
+                                const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance");
+                                if (iDiceRoll < iPercentChance) {
+                                    if (kYield->IsReplaceFeature()) {
+                                        const GameCore::FeatureTypes eExistingFeature = pkPlot->GetFeatureType();
+                                        if (eResultingFeature != eExistingFeature) {
+                                            auto & kBuilder = GameCore::Map::EditInstance().GetTerrainBuilder();
+                                            kBuilder.SetFeatureType(GameCore::Map::EditInstance().EditPlot(pkPlot->GetLocation()), eResultingFeature,
+                                                static_cast<GameCore::DirectionTypes>(-1));
+                                        }
+                                    }
+                                    AddPlotYield(pkPlot->GetIndex(), eYield, 1);
+                                    ++iFertilityAdded;
+                                }
+                            }
+                        }
+                    }
                 }
-                const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
-                    100, "Pillage Improvement Chance");
-                if (iDiceRoll >= iPercentChance) continue;
-                if (kYield->IsReplaceFeature() && eResultingFeature != pkPlot->GetFeatureType()) {
-                    auto & kBuilder =
-                        GameCore::Map::EditInstance().GetTerrainBuilder();
-                    auto * editPlot = GameCore::Map::EditInstance().EditPlot(pkPlot->GetLocation());
-                    kBuilder.SetFeatureType(editPlot, eResultingFeature,
-                                            static_cast<GameCore::DirectionTypes>(-1));
-                }
-                AddPlotYield(pkPlot->GetIndex(), eYield, 1);
-                ++iFertilityAdded;
             }
         }
     }
@@ -1458,6 +1463,7 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
                                             GameCore::RandomEventTypes eEvent,
                                             int iTilesDamaged, int iPopLost, int iUnitsLost,
                                             int iFertilityAdded) {
+    bool bNotification = false;
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const auto * pEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
@@ -1466,17 +1472,16 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
 
     const auto & iPlots = GetNaturalWonderVolcanoLocation(eFeature);
     const int iSize = static_cast<int>(iPlots.size());
-    bool bNotification = false;
     for (int iI = 0; iI < iSize; ++iI) {
         if (!bNotification) {
             const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iPlots[iI]);
             Localization::String szMessage;
             Localization::String szSummary;
             if (pEvent->GetSeverity() == 0) {
-                szMessage = static_cast<const Localization::String &>(Localization::Lookup(
-                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV0_MESSAGE"));
-                szSummary = static_cast<const Localization::String &>(Localization::Lookup(
-                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV0_SUMMARY"));
+                szMessage = Localization::Lookup(
+                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV0_MESSAGE");
+                szSummary = Localization::Lookup(
+                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV0_SUMMARY");
                 const auto * pFeatureRef =
                     GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(eFeature));
                 szSummary << pFeatureRef->GetName();
@@ -1493,10 +1498,10 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
                     bNotification = true;
                 }
             } else if (pEvent->GetSeverity() == 1) {
-                szMessage = static_cast<const Localization::String &>(Localization::Lookup(
-                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV1_MESSAGE"));
-                szSummary = static_cast<const Localization::String &>(Localization::Lookup(
-                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV1_SUMMARY"));
+                szMessage = Localization::Lookup(
+                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV1_MESSAGE");
+                szSummary = Localization::Lookup(
+                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV1_SUMMARY");
                 const auto * pFeatureRef =
                     GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(eFeature));
                 szSummary << pFeatureRef->GetName();
@@ -1513,10 +1518,10 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
                     bNotification = true;
                 }
             } else if (pEvent->GetSeverity() == 2) {
-                szMessage = static_cast<const Localization::String &>(Localization::Lookup(
-                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV2_MESSAGE"));
-                szSummary = static_cast<const Localization::String &>(Localization::Lookup(
-                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV2_SUMMARY"));
+                szMessage = Localization::Lookup(
+                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV2_MESSAGE");
+                szSummary = Localization::Lookup(
+                    "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV2_SUMMARY");
                 const auto * pFeatureRef =
                     GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(eFeature));
                 szSummary << pFeatureRef->GetName();

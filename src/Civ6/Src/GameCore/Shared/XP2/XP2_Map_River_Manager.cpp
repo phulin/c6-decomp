@@ -384,16 +384,11 @@ Localization::String RiverDataModel::GetRiverName(NamedRiverTypes eRiver) const 
 // Linux XP2 RVA 0x2de5930
 GameCore::PlotCoord RiverDataModel::GetFloodplainLocation(NamedRiverTypes eRiver) const {
     GameCore::PlotCoord result;
-    auto river = m_aRivers.begin();
-    const auto end = m_aRivers.end();
-    while (river != end) {
-        const Instance * current = *river;
+    for (const Instance * current : m_aRivers) {
         if (current->GetType() == eRiver && current->GetFloodplains().size()) {
-            const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
-            result = map->GetPlot(current->GetFloodplains()[0])->GetLocation();
+            result = GameCore::Context::Globals::GetMap()->GetPlot(current->GetFloodplains()[0])->GetLocation();
             break;
         }
-        ++river;
     }
     return result;
 }
@@ -1257,9 +1252,11 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
                      static_cast<GameCore::PlayerTypes>(-1), iTilesDamaged, iPopLost,
                      iUnitsLost, iFertilityAdded);
     const auto * kRiver = GetRiver(kEvent.m_eRiver);
-    const int iPlotIndex = kRiver->GetFloodplains()[0];
-    kThisTurnEvent.m_iStartPlot = iPlotIndex;
-    kThisTurnEvent.m_iCurrentPlot = iPlotIndex;
+#ifdef _MSC_VER
+    if (!kRiver) return;
+#endif
+    kThisTurnEvent.m_iStartPlot = kRiver->GetFloodplains()[0];
+    kThisTurnEvent.m_iCurrentPlot = kThisTurnEvent.m_iStartPlot;
     kThisTurnEvent.m_eCurrentDirection = static_cast<GameCore::DirectionTypes>(-1);
     kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
     kThisTurnEvent.m_iPopLost += iPopLost;
@@ -1438,10 +1435,10 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
             const GameCore::Definition::District * pDistrictInfo =
                 GameCore::Definitions::GetDistrictDefinitions().Find(
                 static_cast<unsigned>(eFloodPreventionDistrict));
-            szMessage = static_cast<const Localization::String &>(Localization::Lookup(
-                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_MESSAGE"));
-            szSummary = static_cast<const Localization::String &>(Localization::Lookup(
-                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_SUMMARY"));
+            szMessage = Localization::Lookup(
+                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_MESSAGE");
+            szSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_SUMMARY");
             szSummary << GetRiverName(eRiver);
             szSummary << pDistrictInfo->GetName();
             szSummary << iFertilityAdded;
@@ -1458,10 +1455,10 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
             const GameCore::Definition::Building * pBuildingInfo =
                 GameCore::Definitions::GetBuildingDefinitions().Find(
                 static_cast<unsigned>(eFloodPreventionBuilding));
-            szMessage = static_cast<const Localization::String &>(Localization::Lookup(
-                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_MESSAGE"));
-            szSummary = static_cast<const Localization::String &>(Localization::Lookup(
-                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_SUMMARY"));
+            szMessage = Localization::Lookup(
+                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_MESSAGE");
+            szSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_RIVER_FLOOD_MITIGATED_SUMMARY");
             szSummary << GetRiverName(eRiver);
             szSummary << pBuildingInfo->GetName();
             szSummary << iFertilityAdded;
@@ -1474,10 +1471,8 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
             }
         }
     } else if (pEvent->GetSeverity() == 0) {
-        szMessage = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV0_MESSAGE"));
-        szSummary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV0_SUMMARY"));
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV0_MESSAGE");
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV0_SUMMARY");
         szSummary << GetRiverName(eRiver);
         szSummary << iTilesDamaged;
         szSummary << iPopLost;
@@ -1491,10 +1486,8 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
                     kLocation, szMessage, szSummary);
         }
     } else if (pEvent->GetSeverity() == 1) {
-        szMessage = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV1_MESSAGE"));
-        szSummary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV1_SUMMARY"));
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV1_MESSAGE");
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV1_SUMMARY");
         szSummary << GetRiverName(eRiver);
         szSummary << iTilesDamaged;
         szSummary << iPopLost;
@@ -1508,10 +1501,8 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
                     kLocation, szMessage, szSummary);
         }
     } else if (pEvent->GetSeverity() == 2) {
-        szMessage = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV2_MESSAGE"));
-        szSummary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV2_SUMMARY"));
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV2_MESSAGE");
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_RIVER_FLOODS_SEV2_SUMMARY");
         szSummary << GetRiverName(eRiver);
         szSummary << iTilesDamaged;
         szSummary << iPopLost;

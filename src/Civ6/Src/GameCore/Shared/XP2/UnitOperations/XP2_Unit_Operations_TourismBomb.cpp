@@ -159,46 +159,46 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
             if (unitDefinition) {
                 GameCore::Definitions::GetUnit_XP2Definitions().Find(unitDefinition->GetTypeHash());
 
-                const int tourism = GameCore::Rules::Tourism::GetTourismBombValue(pkUnit->GetPlot(), pkUnit);
+                int tourism = GameCore::Rules::Tourism::GetTourismBombValue(pkUnit->GetPlot(), pkUnit);
                 const GameCore::RockBandResultTypes result = GameCore::Rules::Tourism::GetConcertResult(pkUnit);
                 const auto * resultDefinition = GameCore::Definitions::GetUnit_RockbandResult_XP2Definitions().Find(
                     static_cast<uint32_t>(result));
                 if (resultDefinition) {
                     const int albumSales = pkUnit->GetRockBand().GetAlbumSales();
-                    int amount = (resultDefinition->GetTourismBomb() + albumSales + 100) * tourism / 100;
+                    const int tourismBombModifier = resultDefinition->GetTourismBomb() + albumSales;
+                    tourism = tourism * (tourismBombModifier + 100) / 100;
 
                     if (static_cast<GameCore::PlayerTypes>(-1) != pkUnit->GetPlot()->GetOwner()) {
                         GameCore::Player::Instance & targetPlayer = GameCore::Context::Globals::GetPlayer(
                             pkUnit->GetPlot()->GetOwner());
                         const int peace = pkUnit->GetRockBand().GetModifiedTourismBombValueTargetPeace();
-                        if (peace) {
-                            amount = targetPlayer.GetDiplomacy().IsAtWarWithAnyMajorCiv()
-                                ? amount : amount * (peace + 100) / 100;
+                        if (peace != 0 && !targetPlayer.GetDiplomacy().IsAtWarWithAnyMajorCiv()) {
+                            tourism = tourism * (peace + 100) / 100;
                         }
                     }
 
-                    player.EditCulture().ChangeTourismOn(target, GameCore::FixedPoint(amount));
+                    player.EditCulture().ChangeTourismOn(target, GameCore::FixedPoint(tourism));
                     player.EditCulture().RecomputeTourismOn(target);
                     pkUnit->EditRockBand().AddConcertPlot(pkUnit->GetPlot()->GetIndex());
                     GameCore::Rules::Tourism::ResolveAdditionalTourismBombEffects(
-                        result, pkUnit, pkUnit->GetLocation(), amount);
+                        result, pkUnit, pkUnit->GetLocation(), tourism);
 
                     if (visible) {
                         GameCore::Reporting::Event::Send(
                             0x90cac3dfu, pkUnit->GetComponentID(),
-                            pkUnit->GetPlot()->GetLocation(), static_cast<int>(result), amount);
+                            pkUnit->GetPlot()->GetLocation(), static_cast<int>(result), tourism);
                         if (pkUnit->GetOwner() != GameCore::Game::GetInstance().GetLocalPlayer()) {
                             auto text = Localization::Lookup("LOC_ROCK_BAND_FLOAT_ON");
-                            text << amount;
+                            text << tourism;
                             GameCore::Reporting::Event::Send(
-                                0x45b517d6u, pkUnit->GetComponentID(),
+                                GameCore::Reporting::Event::Type(0x45b517d6u), pkUnit->GetComponentID(),
                                 pkUnit->GetLocation(), text);
                         }
                     }
 
                     if (auto * game = GameCore::Context::Globals::EditGame()) {
                         game->GetSignals().OnUnitTourismBomb.Dispatch(
-                            pkUnit, pkUnit->GetLocation(), amount, result);
+                            pkUnit, pkUnit->GetLocation(), tourism, result);
                     }
 
                     if (resultDefinition->IsDies()) {

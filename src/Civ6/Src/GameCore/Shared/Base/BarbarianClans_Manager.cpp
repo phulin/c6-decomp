@@ -573,15 +573,8 @@ void GameCore::Barbarian::ClansManager::OnTribeIncited(
         pkAgainstPlayer->GetConfiguration().GetCivilizationShortDescription();
     Localization::String szMessage;
     Localization::String szSummary;
-    {
-        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_MESSAGE");
-        szMessage = szMessageLookup;
-    }
-    {
-        const auto& szSummaryLookup =
-            Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_AGAINST_CIV_SUMMARY");
-        szSummary = szSummaryLookup;
-    }
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_MESSAGE");
+    szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_AGAINST_CIV_SUMMARY");
     szSummary << strTribeName;
     szSummary << strAgainstPlayer;
     GameCore::Reporting::Notification::Send(
@@ -589,19 +582,11 @@ void GameCore::Barbarian::ClansManager::OnTribeIncited(
         kLocation, szMessage, szSummary);
     if (pkAgainstPlayer->IsHuman()) {
         if (pkAgainstPlayer->GetVisibility().IsVisible(kLocation)) {
-            {
-                const auto& szSummaryLookup =
-                    Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_BY_CIV_SUMMARY");
-                szSummary = szSummaryLookup;
-            }
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_BY_CIV_SUMMARY");
             szSummary << strByPlayer;
             szSummary << strTribeName;
         } else {
-            {
-                const auto& szSummaryLookup =
-                    Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_BY_UNKNOWN_SUMMARY");
-                szSummary = szSummaryLookup;
-            }
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_BY_UNKNOWN_SUMMARY");
             szSummary << strTribeName;
         }
         GameCore::Reporting::Notification::Send(
@@ -609,16 +594,8 @@ void GameCore::Barbarian::ClansManager::OnTribeIncited(
             kLocation, szMessage, szSummary);
     }
     ::String::Basic sLogString("");
-    {
-        auto szTribeName = Localization::Lookup(strTribeName);
-        const char* strTribeNameUTF8 = szTribeName.toUTF8();
-        auto szByPlayerName = Localization::Lookup(strByPlayer);
-        const char* strByPlayerNameUTF8 = szByPlayerName.toUTF8();
-        auto szAgainstPlayerName = Localization::Lookup(strAgainstPlayer);
-        const char* strAgainstPlayerNameUTF8 = szAgainstPlayerName.toUTF8();
-        sLogString.Format("%s Incited by %s against %s", strTribeNameUTF8,
-            strByPlayerNameUTF8, strAgainstPlayerNameUTF8);
-    }
+    sLogString.Format("%s Incited by %s against %s", Localization::Lookup(strTribeName).toUTF8(),
+        Localization::Lookup(strByPlayer).toUTF8(), Localization::Lookup(strAgainstPlayer).toUTF8());
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 

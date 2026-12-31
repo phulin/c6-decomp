@@ -181,15 +181,13 @@ bool MoveTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData 
                     kCallerData.bDone = true;
                 }
             } else {
-                const auto eTutorialResult = Context::Globals::GetContext()->GetTutorial()->OnUnitMoveTo(pkUnit, pkTarget->GetLocation());
-                if (eTutorialResult == Tutorial::TUTORIAL_CANCEL_MOVEMENT) {
+                if (Context::Globals::GetContext()->GetTutorial()->OnUnitMoveTo(pkUnit, pkTarget->GetLocation()) ==
+                    Tutorial::TUTORIAL_CANCEL_MOVEMENT) {
                     return true;
                 }
 
-                auto * pkParameters = GetParameters(kNode.pkParameters.get());
-                const PlotCoord kTargetLocation = pkParameters->AsLocation();
-                const int iTestTurns = Formation::Movement::TestMoveTo(pkUnit->EditFormation(), kTargetLocation, uiModifiers);
-                if (iTestTurns <= 0) {
+                const PlotCoord kTargetLocation = GetParameters(kNode.pkParameters.get())->AsLocation();
+                if (Formation::Movement::TestMoveTo(pkUnit->EditFormation(), kTargetLocation, uiModifiers) <= 0) {
                     kCallerData.bDone = true;
                 } else {
                     const auto * pkPath = pkUnit->GetFormation()->GetPathFirstNode();
@@ -211,38 +209,44 @@ bool MoveTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData 
 
     if (!kCallerData.bDone) {
         const auto eDomain = pkUnit->GetDomain();
-        auto * pkFormation = pkUnit->EditFormation();
         if (eDomain == DomainTypes::DOMAIN_AIR) {
-            auto * pkParameters = GetParameters(kNode.pkParameters.get());
-            Formation::Movement::MoveTo(pkFormation, pkParameters->AsLocation(), uiModifiers);
+            Formation::Movement::MoveTo(pkUnit->EditFormation(), GetParameters(kNode.pkParameters.get())->AsLocation(), uiModifiers);
             kCallerData.bDone = true;
-        } else if (pkFormation->HasMovedIntoZOC()) {
-            kCallerData.bSegmentDone = true;
         } else {
-            auto * pkParameters = GetParameters(kNode.pkParameters.get());
-            const int iTurns = Formation::Movement::MoveTo(pkFormation, pkParameters->AsLocation(), uiModifiers);
-            if (iTurns > 0) {
-                kCallerData.bAction = true;
-            } else if (iTurns == 0) {
-                kCallerData.bDone = true;
-            } else {
+            auto * pkFormation = pkUnit->EditFormation();
+            if (pkFormation->HasMovedIntoZOC()) {
                 kCallerData.bSegmentDone = true;
-            }
-            if (!kCallerData.iSteps) {
-                kCallerData.iETA = iTurns;
+            } else {
+                const int iTurns = Formation::Movement::MoveTo(pkFormation, GetParameters(kNode.pkParameters.get())->AsLocation(), uiModifiers);
+                if (iTurns > 0) {
+                    kCallerData.bAction = true;
+                } else if (iTurns == 0) {
+                    kCallerData.bDone = true;
+                } else {
+                    kCallerData.bSegmentDone = true;
+                }
+                if (!kCallerData.iSteps) {
+                    kCallerData.iETA = iTurns;
+                }
             }
         }
     }
 
     const PlotCoord kLocation = pkUnit->GetLocation();
     if (kLocation.IsValid()) {
-        const bool bStacked = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, Map::GetInstance().GetUnits().GetUnits(pkUnit->GetLayeredLocation()), false) >
+        bool bLocationValid = false;
+        const auto & kPlotUnits = Map::GetInstance().GetUnits().GetUnits(pkUnit->GetLayeredLocation());
+        const bool bStacked = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
             Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
         if ((!bStacked && Unit::Placement::IsValidLocation(pkUnit, kLocation, 0, nullptr, INT_MAX, {})) ||
             kCallerData.bTeleported) {
             kCallerData.kLastValidLocation = kLocation;
-        } else if (kCallerData.bDone && kCallerData.kLastValidLocation.IsValid()) {
-            Unit::Placement::Set(pkUnit, kCallerData.kLastValidLocation, 1, 0);
+            bLocationValid = true;
+        }
+        if (kCallerData.bDone == true && !bLocationValid) {
+            if (kCallerData.kLastValidLocation.IsValid()) {
+                Unit::Placement::Set(pkUnit, kCallerData.kLastValidLocation, 1, 0);
+            }
         }
     } else {
         kCallerData.bDone = true;

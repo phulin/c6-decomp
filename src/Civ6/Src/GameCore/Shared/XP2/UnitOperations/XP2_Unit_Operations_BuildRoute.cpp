@@ -94,8 +94,8 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const auto routeType = routeBuilder.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), pkUnit->GetType());
 
     if (!bIsExclusionTest) {
-        if (routeType == static_cast<RouteTypes>(-1) || routeType == pkPlot->GetRouteType()) return false;
-        if (!routeBuilder.CanHaveRoute(pkPlot, routeType)) return false;
+        if (routeType == static_cast<RouteTypes>(-1) || routeType == pkPlot->GetRouteType() ||
+            !routeBuilder.CanHaveRoute(pkPlot, routeType)) return false;
     }
 
     const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -117,15 +117,15 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
                 pkResults->SetVariant(0x3b130e7bu, route->GetTypeName());
             }
 
+            int chargeCost = 0;
             const auto * routeDefinition = Definitions::GetRouteDefinitions().Find(
                 static_cast<uint32>(buildRoute));
-            int chargeCost = 0;
             if (routeDefinition) {
                 const auto * routeXP2 = Definitions::GetRoute_XP2Definitions().Find(
                     routeDefinition->GetRouteTypeHash());
                 if (routeXP2) chargeCost = routeXP2->GetBuildWithUnitChargeCost();
             }
-            const auto buildCharges = pkUnit->GetBuildCharges();
+            const bool bHasRequiredCharges = pkUnit->GetBuildCharges() >= chargeCost;
 
             if (pkResults) {
                 auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_BUILD_ROUTE_REQUIRES_BUILD_CHARGES");
@@ -146,9 +146,8 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
                     definition->GetResourceReference()->GetCollectionIndex());
                 if (routeIndex != static_cast<uint32>(buildRoute)) continue;
 
-                const auto cost = definition->GetBuildWithUnitCost();
                 const bool hasThisResource = player.GetResources().GetResourceAmount(
-                    resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= cost;
+                    resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= definition->GetBuildWithUnitCost();
                 if (!hasThisResource) {
                     hasEnoughResources = false;
                 }
@@ -169,7 +168,7 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
                 }
             }
 
-            if (buildCharges >= chargeCost && hasEnoughResources) return true;
+            if (hasEnoughResources && bHasRequiredCharges) return true;
             return false;
         }
     }

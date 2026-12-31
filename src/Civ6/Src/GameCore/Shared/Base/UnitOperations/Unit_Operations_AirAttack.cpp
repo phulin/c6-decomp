@@ -90,71 +90,73 @@ bool AirAttack::Update(Unit::Instance * pkUnit, const Node & kNode,
 bool AirAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
     const Map::Plot::Instance *, bool bIsExclusionTest, ResultsType * pkResults) const {
     if (!pkUnit->IsCombat()) return false;
-    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR) return false;
-    if (bIsExclusionTest) return true;
+    if (pkUnit->GetDomain() == DomainTypes::DOMAIN_AIR) {
+        if (bIsExclusionTest) return true;
 
-    const Map::Instance * pkMap = Context::Globals::GetMap();
-    const PlotCoord origin = pkUnit->GetLocation();
-    const auto owner = pkUnit->GetOwner();
-    const int range = pkUnit->GetRange();
-    const auto & visibility = Context::Globals::GetPlayerVisibility(owner);
-    PlotCoord destination;
-    if (kRequest.pkParameters) {
-        destination = GetParameters(kRequest.pkParameters.get())->AsLocation();
-    }
+        const Map::Instance * pkMap = Context::Globals::GetMap();
+        const PlotCoord origin = pkUnit->GetLocation();
+        const auto owner = pkUnit->GetOwner();
+        const int range = pkUnit->GetRange();
+        const auto & visibility = Context::Globals::GetPlayerVisibility(owner);
+        PlotCoord destination;
+        if (kRequest.pkParameters) {
+            destination = GetParameters(kRequest.pkParameters.get())->AsLocation();
+        }
 
-    if (destination.IsValid()) {
-        if (pkMap->GetPlotDistance(origin, destination) > range) return false;
-        if (!visibility.IsVisible(destination)) return false;
-        return Combat::Manager::TestAirAttackInto(pkUnit, destination);
-    }
-    if (pkResults) {
-        Context::Globals::GetPlayer(pkUnit->GetOwner());
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
-        bool any = false;
-        // Linux XP2 RVA 0x2d953f0
-        pkMap->IterateNeighbors(origin, range,
-            [pkUnit, &plotIndices, &attackTypes, pkMap, range, &origin, &visibility, &any]
-            (const Map::Plot::Instance * pkPlot) {
-                if (!visibility.IsVisible(pkPlot->GetLocation())) return;
-                if (pkMap->GetPlotDistance(origin, pkPlot->GetLocation()) > range) return;
+        if (!destination.IsValid()) {
+            if (pkResults) {
+                Context::Globals::GetPlayer(pkUnit->GetOwner());
+                ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
+                ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
+                bool any = false;
+                // Linux XP2 RVA 0x2d953f0
+                auto canStrikeFcn = [pkUnit, &plotIndices, &attackTypes, pkMap, range, &origin, &visibility, &any]
+                    (const Map::Plot::Instance * pkPlot) {
+                    if (!visibility.IsVisible(pkPlot->GetLocation())) return;
+                    if (pkMap->GetPlotDistance(origin, pkPlot->GetLocation()) > range) return;
 
-                const District::Instance * pkDistrict =
-                    City::CManager::GetDistrictAt(pkPlot->GetLocation());
-                bool candidate = pkDistrict && Rules::Combat::Get().CanAttackTarget(
-                    pkUnit, pkDistrict, CombatTypes::COMBAT_AIR);
-                if (!candidate) {
-                    const auto & units = pkMap->GetUnits().GetUnits(
-                        pkPlot->GetLocation(), uint(0));
-                    for (auto unit = units.begin(); unit != units.end(); ++unit) {
-                        const auto * pkDefender = Unit::CManager::GetUnit(*unit);
-                        if (Rules::Combat::Get().CanAttackTarget(
-                                pkUnit, pkDefender, CombatTypes::COMBAT_AIR)) {
-                            candidate = true;
+                    const District::Instance * pkDistrict =
+                        City::CManager::GetDistrictAt(pkPlot->GetLocation());
+                    bool candidate = pkDistrict && Rules::Combat::Get().CanAttackTarget(
+                        pkUnit, pkDistrict, CombatTypes::COMBAT_AIR);
+                    if (!candidate) {
+                        const auto & units = pkMap->GetUnits().GetUnits(
+                            pkPlot->GetLocation(), uint(0));
+                        for (auto unit = units.begin(); unit != units.end(); ++unit) {
+                            const auto * pkDefender = Unit::CManager::GetUnit(*unit);
+                            if (Rules::Combat::Get().CanAttackTarget(
+                                    pkUnit, pkDefender, CombatTypes::COMBAT_AIR)) {
+                                candidate = true;
+                            }
+                        }
+                        if (!candidate && units.size() == 0) {
+                            if (Rules::Combat::Get().CanAttackPlot(pkUnit, pkPlot)) {
+                                candidate = true;
+                            }
                         }
                     }
-                    if (!candidate && units.size() == 0) {
-                        if (Rules::Combat::Get().CanAttackPlot(pkUnit, pkPlot)) {
-                            candidate = true;
-                        }
-                    }
+                    if (!candidate) return;
+
+                    plotIndices.push_back(static_cast<unsigned int>(pkPlot->GetIndex()));
+                    attackTypes.push_back(Combat::Manager::TestAirAttackInto(
+                        pkUnit, pkPlot->GetLocation())
+                        ? 0x34fec04du : 0u);
+                    any |= attackTypes.back() != 0;
+                };
+                pkMap->IterateNeighbors(origin, range, canStrikeFcn);
+
+                if (plotIndices.size() != 0) {
+                    pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+                    pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
+                    return any;
                 }
-                if (!candidate) return;
-
-                plotIndices.push_back(static_cast<unsigned int>(pkPlot->GetIndex()));
-                attackTypes.push_back(Combat::Manager::TestAirAttackInto(
-                    pkUnit, pkPlot->GetLocation())
-                    ? 0x34fec04du : 0u);
-                any |= attackTypes.back() != 0;
-            });
-
-        if (plotIndices.size() == 0) return false;
-        pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
-        pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
-        return any;
+                return false;
+            }
+        } else if (pkMap->GetPlotDistance(origin, destination) <= range) {
+            if (visibility.IsVisible(destination)) return Combat::Manager::TestAirAttackInto(pkUnit, destination);
+        }
     }
     return false;
 }

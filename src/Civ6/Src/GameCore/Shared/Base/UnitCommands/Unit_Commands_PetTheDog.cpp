@@ -78,55 +78,40 @@ bool PetTheDog::CanStart(const GameCore::Unit::Instance* pkUnit,
                          const GameCore::Unit::Commands::Command&,
                          bool bIsExclusionTest,
                          GameCore::Unit::Commands::ResultsType* pkResults) {
-    if (!pkUnit || !pkUnit->GetFormation() || !pkUnit->GetPlot() || !pkUnit->CanMove()) {
-        return false;
-    }
+    if (!pkUnit || !pkUnit->GetFormation() || !pkUnit->GetPlot()) return false;
+    if (!pkUnit->CanMove()) return false;
 
-    const auto& units = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+    const auto& kPlotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
         pkUnit->GetLayeredLocation());
-    const auto* formation = pkUnit->GetFormation();
-    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) >
+    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), kPlotUnits, false) >
         GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
         return false;
     }
 
-    auto validUnit = m_eValidUnit;
-    if (validUnit == GameCore::UnitTypes(-1)) {
-        const auto* scout = GameCore::Definitions::GetUnitDefinitions().Find(
+    if (m_eValidUnit == GameCore::UnitTypes(-1)) {
+        const auto* scoutUnitInfo = GameCore::Definitions::GetUnitDefinitions().Find(
             GameCore::Utilities::MakeHash("UNIT_SCOUT"));
-        if (scout) {
-            validUnit = GameCore::UnitTypes(scout->GetCollectionIndex());
-            m_eValidUnit = validUnit;
-            if (validUnit == GameCore::UnitTypes(-1)) {
-                return false;
-            }
-        } else {
-            validUnit = m_eValidUnit;
-            if (validUnit == GameCore::UnitTypes(-1)) {
-                return false;
-            }
+        if (scoutUnitInfo) {
+            m_eValidUnit = GameCore::UnitTypes(scoutUnitInfo->GetCollectionIndex());
         }
     }
-    if (validUnit != pkUnit->GetType()) {
+    if (m_eValidUnit == GameCore::UnitTypes(-1)) {
+        return false;
+    } else if (m_eValidUnit != pkUnit->GetType()) {
         return false;
     }
-    if (bIsExclusionTest) {
-        return true;
-    }
+    if (bIsExclusionTest) return true;
 
-    if (!m_bCheckedForCat) {
-        if (GameCore::Context::Globals::GetConfiguration()) {
-            {
-                const auto enabledMods = GameCore::Context::Globals::GetConfiguration()->GetEnabledMods();
-                for (const auto& mod : enabledMods) {
-                    if (Platform::strcmp(mod.first, "0c0c1169-cc34-44a6-9db9-52ca4499a2cf") == 0) {
-                        m_bCatEnabled = true;
-                        break;
-                    }
-                }
+    if (!m_bCheckedForCat && GameCore::Context::Globals::GetConfiguration()) {
+        const char* scoutCatModID = "0c0c1169-cc34-44a6-9db9-52ca4499a2cf";
+        for (const auto& modPair : GameCore::Context::Globals::GetConfiguration()->GetEnabledMods()) {
+            const char* modID = modPair.first;
+            if (Platform::strcmp(modID, scoutCatModID) == 0) {
+                m_bCatEnabled = true;
+                break;
             }
-            m_bCheckedForCat = true;
         }
+        m_bCheckedForCat = true;
     }
 
     if (m_bCatEnabled) {

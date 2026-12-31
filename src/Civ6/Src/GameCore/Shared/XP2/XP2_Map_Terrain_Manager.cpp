@@ -1042,7 +1042,6 @@ namespace GameCore::Map::Terrain {
 // Linux XP2 RVA 0x2dee2b0
 void CoastalLowlandDataHandler::AddCoastalLowland(int iPlotIndex, GameCore::CoastalLowlandTypes eLowlandType) {
     const auto iLowlandIndex = GameCore::Types::GetIndex(eLowlandType);
-    bool bAdded = false;
     if (iLowlandIndex == GameCore::CoastalLowlandTypes(-1)) {
         auto& aCoastalLowlands = m_aCoastalLowlands.edit();
         auto* itr = aCoastalLowlands.begin();
@@ -1061,6 +1060,7 @@ void CoastalLowlandDataHandler::AddCoastalLowland(int iPlotIndex, GameCore::Coas
         }
         return;
     } else {
+        bool bAdded = false;
         CoastalLowland* pkEntry = EditCoastalLowLand(iPlotIndex);
         if (pkEntry) {
             if (pkEntry->m_eLowland == iLowlandIndex) return;
@@ -1070,9 +1070,13 @@ void CoastalLowlandDataHandler::AddCoastalLowland(int iPlotIndex, GameCore::Coas
             CoastalLowland kLowlandTile;
             kLowlandTile.m_eLowland = static_cast<GameCore::CoastalLowlandTypes>(iLowlandIndex);
             kLowlandTile.m_iPlotIndex = iPlotIndex;
+            kLowlandTile.m_eStartingTerrain = pkPlot ? pkPlot->GetTerrainType() : GameCore::TerrainTypes(-1);
             if (pkPlot) {
-                kLowlandTile.m_eStartingTerrain = pkPlot->GetTerrainType();
                 pkPlot->GetRiverInfo(&kLowlandTile.m_kStartingRiverInfo);
+#ifdef _MSC_VER
+            }
+            {
+#endif
                 const GameCore::PlotCoord kCoord = pkPlot->GetLocation();
                 const GameCore::Map::Plot::Instance* pkWPlot = GetParent().GetAdjacentPlot(kCoord, GameCore::DirectionTypes(4));
                 const GameCore::Map::Plot::Instance* pkNWPlot = GetParent().GetAdjacentPlot(kCoord, GameCore::DirectionTypes(5));
@@ -1101,8 +1105,6 @@ void CoastalLowlandDataHandler::AddCoastalLowland(int iPlotIndex, GameCore::Coas
                         ++kLowlandTile.m_kStartingRiverInfo.m_iRiverCrossingCount;
                     }
                 }
-            } else {
-                kLowlandTile.m_eStartingTerrain = GameCore::TerrainTypes(-1);
             }
             kLowlandTile.m_bFlooded = false;
             kLowlandTile.m_bSubmerged = false;
@@ -1110,13 +1112,13 @@ void CoastalLowlandDataHandler::AddCoastalLowland(int iPlotIndex, GameCore::Coas
             m_aCoastalLowlands.edit().push_back(kLowlandTile);
             bAdded = true;
         }
-    }
-    if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xb3269430, 0xd1bb3ea),
-            GameCore::Reporting::Value(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex)),
-            GameCore::Reporting::Value(0xb7da8da, static_cast<int>(iLowlandIndex)),
-            GameCore::Reporting::Value(0x6e05ff7, bAdded));
+        if (!GameCore::Context::Globals::IsGenerating()) {
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xb3269430, 0xd1bb3ea),
+                GameCore::Reporting::Value(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex)),
+                GameCore::Reporting::Value(0xb7da8da, static_cast<int>(iLowlandIndex)),
+                GameCore::Reporting::Value(0x6e05ff7, bAdded));
+        }
     }
 }
 
