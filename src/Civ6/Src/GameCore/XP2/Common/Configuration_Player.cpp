@@ -478,7 +478,7 @@ const char* Instance::GetPlayerName() const {
     switch (GetSlotStatus()) {
     case SlotStatus::SS_TAKEN:
         if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) return GetNickName();
-        [[fallthrough]];
+        return GetLeaderName();
     case SlotStatus::SS_COMPUTER:
     case SlotStatus::SS_CANDIDATE_COMPUTER:
         return GetLeaderName();

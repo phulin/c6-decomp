@@ -366,9 +366,9 @@ void Instance::Disembarking(GameCore::Formation::MovementCost::Values& values) {
     }
     const bool bDisembarking = !values.pkToPlot->IsWater() && bFromPlotIsWater;
     if (bDisembarking) {
+        bool free_embark = false;
         const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
         const auto to_type = values.pkToPlot->GetCityAttributes().GetDistrictType();
-        bool free_embark = false;
         if (from_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
             free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
                 static_cast<uint32_t>(from_type))->IsFreeEmbark();

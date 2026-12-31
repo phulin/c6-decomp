@@ -703,9 +703,11 @@ GameCore::FixedPoint ApplyYieldModifiers(
     const auto* pPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
     if (pPlot && pPlot->GetFeatureType() != GameCore::FeatureTypes(-1))
         xBuildingYield += FixedPoint(rCityBuildings.GetYieldChangeFromFeature(pPlot->GetFeatureType(), eYield));
-    const int iModifier = rCityBuildings.GetYieldModifier(eBuildingType, eYield);
-    if (iModifier != 0)
-        xBuildingYield = xBuildingYield * FixedPoint(iModifier + 100) / FixedPoint(100);
+    int iModifier = rCityBuildings.GetYieldModifier(eBuildingType, eYield);
+    if (iModifier != 0) {
+        iModifier += 100;
+        xBuildingYield = xBuildingYield * FixedPoint(iModifier) / FixedPoint(100);
+    }
     xBuildingYield += FixedPoint(rCityBuildings.GetYieldChangeCityStates(eBuildingType, eYield));
     return xBuildingYield;
 }

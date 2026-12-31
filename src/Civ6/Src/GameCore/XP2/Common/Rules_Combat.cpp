@@ -1134,7 +1134,7 @@ FixedPoint Instance::GetSupportBonus(
     const PlayerTypes eDefenderOwner = pkDefender->GetOwner();
     const bool bHasCombatAdjacency =
         Context::Globals::GetPlayer(eDefenderOwner).HasCombatAdjacency();
-    if (pkDefender && eCombatType == CombatTypes::COMBAT_MELEE && bHasCombatAdjacency) {
+    if (pkDefender && bHasCombatAdjacency && eCombatType == CombatTypes::COMBAT_MELEE) {
         int iSupportCount = 0;
         const Map::Instance* pkMap = Context::Globals::GetMap();
         for (int iDirection = 0; iDirection < 6; ++iDirection) {

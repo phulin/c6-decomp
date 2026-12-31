@@ -976,9 +976,8 @@ void Espionage::AddSpyMission(int iNameIndex, GameCore::UnitOperationTypes eOper
     m_MissionHistories.edit().push_back(kRec);
     if (eInitialResult != static_cast<GameCore::Rules::EspionageResultTypes>(2) &&
         eInitialResult != static_cast<GameCore::Rules::EspionageResultTypes>(4)) {
-        GameCore::Reporting::Event::Type type(0x19087a58, 0x81c5bd7e);
         const int index = static_cast<int>(m_MissionHistories.edit().size()) - 1;
-        GameCore::Reporting::Event::Send(type, static_cast<int>(GetPlayer().GetID()), index);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x19087a58, 0x81c5bd7e), static_cast<int>(GetPlayer().GetID()), index);
     }
 }
 

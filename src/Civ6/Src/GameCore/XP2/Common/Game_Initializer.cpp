@@ -1545,7 +1545,8 @@ bool Initializer::ResolveDependentValues(GameCore::Configuration::Game::Instance
         if (!kConfig.IsAnyMultiplayer()) player.SetHandicapTypeID(kConfig.GetHandicapType());
     }
 
-    bool bResult = GameCore::Configuration::Game::Resolver::NO_BARBARIANS(kConfig);
+    bool bResult = true;
+    bResult &= GameCore::Configuration::Game::Resolver::NO_BARBARIANS(kConfig);
     bResult &= GameCore::Configuration::Game::Resolver::FREE_CITIES(kConfig);
     bResult &= GameCore::Configuration::Game::Resolver::CITY_STATE_COUNT(kConfig);
     kConfig.UpdateMissingTeams();

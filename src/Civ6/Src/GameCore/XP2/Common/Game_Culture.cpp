@@ -583,7 +583,7 @@ const CivicNode * Culture::GetCivicNode(CivicTypes eCivic) const {
         if (static_cast<int>(eCivic) >= 0) {
             if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.get().size())) {
                 const CivicNode * const pkCivicNode = &m_vCivicNodes.get().at(static_cast<uint>(eCivic));
-                if (pkCivicNode->GetType() == eCivic) return pkCivicNode;
+                if (pkCivicNode && pkCivicNode->GetType() == eCivic) return pkCivicNode;
             }
         }
         const auto * pkNode = eastl::find_if(m_vCivicNodes.get().begin(), m_vCivicNodes.get().end(),

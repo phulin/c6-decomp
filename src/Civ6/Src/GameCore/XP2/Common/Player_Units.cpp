@@ -861,7 +861,14 @@ void Units::RemoveFreePass(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba5960
 int Units::GetCost(UnitTypes eUnit) const {
+#ifdef _MSC_VER
+    // The 2024 build rejects units outside the cost table.
+    const auto& costs = m_aCurrentUnitCost.get();
+    if (static_cast<uint>(eUnit) < costs.size()) return costs[static_cast<int>(eUnit)];
+    return 0;
+#else
     return m_aCurrentUnitCost.get()[static_cast<int>(eUnit)];
+#endif
 }
 
 // Linux XP2 RVA 0x2ba5980

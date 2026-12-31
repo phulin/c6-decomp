@@ -51,7 +51,8 @@ int32 IPlayer::lGetFavorEnteringCongress(lua_State * L) {
 int32 IPlayer::lGetFavorPerTurn(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
     if (playerInstance) {
-        lua_pushinteger(L, playerInstance->GetFavorPerTurn().AsInt());
+        const auto favorPerTurn = playerInstance->GetFavorPerTurn();
+        lua_pushinteger(L, favorPerTurn.AsInt());
         return 1;
     }
     return 0;

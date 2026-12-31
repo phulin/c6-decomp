@@ -3054,8 +3054,8 @@ bool Culture::IsPolicyUnlocked(GameCore::PolicyTypes ePolicy) const {
             return false;
         }
     }
-    const auto* policyXP1 = GameCore::Definitions::GetPolicy_XP1Definitions().Find(
-        policy->GetPolicyTypeHash());
+    const auto& policyXP1Definitions = GameCore::Definitions::GetPolicy_XP1Definitions();
+    const auto* policyXP1 = policyXP1Definitions.Find(policy->GetPolicyTypeHash());
     if (!policyXP1) return true;
     if (policyXP1->IsRequiresDarkAge() || policyXP1->IsRequiresGoldenAge()) {
         const auto currentEra = GameCore::Game::Eras::Get().GetCurrentEra();

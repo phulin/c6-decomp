@@ -172,7 +172,8 @@ void Units::Initialize(const GameCore::Player::Units* pkSource, bool bInitialize
     const auto itEnd = pkSource->End();
     for (auto it = pkSource->Begin(); it != itEnd; ++it) {
         const auto& kUnit = *it;
-        m_kUnits.AddAt(kUnit.GetID())->Initialize(&kUnit, bInitializeChildObjects);
+        auto* pkUnit = m_kUnits.AddAt(kUnit.GetID());
+        pkUnit->Initialize(&kUnit, bInitializeChildObjects);
     }
 }
 

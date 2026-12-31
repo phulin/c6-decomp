@@ -592,18 +592,19 @@ int Gold::GetPlotPurchaseCost(GameCore::PlotCoord kCoord, bool ignoreAdjacency) 
     if (map->GetPlotDistance(plot->GetLocation(), GetCity().GetLocation()) > Context::Globals::GetParameters()->CITY_MAX_BUY_PLOT_RANGE()) return -1;
     if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) return -1;
 
-    int direction = 0;
-    for (; direction < 6; ++direction) {
+    bool hasAdjacentPlot = false;
+    for (int direction = 0; direction < 6; ++direction) {
         const auto* neighbor = map->GetAdjacentPlot(plot->GetLocation(),
             static_cast<GameCore::DirectionTypes>(direction));
         if (!neighbor) continue;
         if (!neighbor->GetLocation().IsValid()) continue;
         const auto neighborOwner = neighbor->GetOwner();
         if (neighborOwner == GetCity().GetOwner()) {
+            hasAdjacentPlot = true;
             break;
         }
     }
-    if (direction == 6 && !ignoreAdjacency) return -1;
+    if (!hasAdjacentPlot && !ignoreAdjacency) return -1;
 
     const int distanceMultiplier =
         Context::Globals::GetParameters()->PLOT_INFLUENCE_DISTANCE_MULTIPLIER();

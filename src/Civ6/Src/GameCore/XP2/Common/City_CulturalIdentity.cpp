@@ -608,9 +608,8 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromOccupation() const 
     FixedPoint xIdentityPerTurn(0);
     if (m_pCity->GetOwner() != m_pCity->GetOriginalOwner()
         && GameCore::Player::Manager::GetInstance().IsAlive(m_pCity->GetOriginalOwner())) {
-        const GameCore::Player::Diplomacy& diplomacy =
-            Context::Globals::GetPlayer(m_pCity->GetOriginalOwner()).GetDiplomacy();
-        xIdentityPerTurn = diplomacy.GetGrievancesFromPlayer(m_pCity->GetOwner());
+        xIdentityPerTurn = Context::Globals::GetPlayer(m_pCity->GetOriginalOwner()).GetDiplomacy()
+            .GetGrievancesFromPlayer(m_pCity->GetOwner());
         xIdentityPerTurn *= FixedPoint(
             static_cast<float>(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_OCCUPATION_MULTIPLIER()) /
             1000.0f);

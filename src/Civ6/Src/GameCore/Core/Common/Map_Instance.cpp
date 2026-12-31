@@ -328,8 +328,9 @@ bool Instance::Read(Serialization::IStream & loadFrom) {
     if (version >= 3) loadFrom >> EditFeaturePlots();
     loadFrom >> m_aPlots.edit();
     loadFrom >> EditUnits();
-    if (version >= 4) return ReadComponents(loadFrom);
-    return true;
+    bool bResult = true;
+    if (version >= 4) bResult &= ReadComponents(loadFrom);
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2a47c00
@@ -725,7 +726,8 @@ void Instance::InitPlots() {
 
 // Linux XP2 RVA 0x2a48490
 bool Instance::RestoreVisualState() {
-    bool bResult = GetResourceBuilder().RestoreVisualState();
+    bool bResult = true;
+    bResult &= GetResourceBuilder().RestoreVisualState();
     bResult &= GetImprovementBuilder().RestoreVisualState();
     bResult &= GetRouteBuilder().RestoreVisualState();
     bResult &= GetStartPositioner().RestoreVisualState();

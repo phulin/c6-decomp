@@ -1253,9 +1253,9 @@ void Manager::CheckResourceRevealed(const GameCore::Player::Instance* player,
     const auto& playerVisibility = visibilityManager.GetVisibility(player->GetID());
     const auto resource = static_cast<ResourceTypes>(kBoost->GetResourceReference()->GetCollectionIndex());
     const int required = kBoost->GetNumItems();
+    int count = 0;
     const int width = Context::Globals::GetMap()->GetGridWidth();
     const int height = Context::Globals::GetMap()->GetGridHeight();
-    int count = 0;
     for (int x = 0; x < width; ++x) {
         for (int y = 0; y < height; ++y) {
             const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);

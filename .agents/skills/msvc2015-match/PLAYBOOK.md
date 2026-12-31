@@ -515,3 +515,16 @@ an outer `else` (`Lua::Table::SetField`, 0xa0690).
 
 After `const auto all = GetAll(); all.size()` MSVC reads the local's stack slot.
 After `GetAll().size()` it reads through the returned pointer in `rax`.
+
+## Read one-instruction differences as source clues
+
+- `and al,1` after the last call of a chain: the source starts from
+  `bool bResult = true;` and uses `&=` for every call, including the first.
+- `add reg,100; shl reg,8` against `shl; add 0x6400`: the percentage is updated
+  in place (`iModifier += 100;`) before it becomes a `FixedPoint`.
+- `mov reg,100` before a test: the default is assigned at the declaration, not in
+  an `else`.
+- `mov edx,arg; mov rcx,rax` against the reverse order: the object is a named
+  reference in one form and a chained call in the other.
+- A null test on `&container.at(i)`: MSVC keeps it, Clang drops it, so test the
+  pointer even though it cannot be null.
