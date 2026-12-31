@@ -132,34 +132,32 @@ void Manager::Uninitialize() {
 
 // Linux XP2 RVA 0x2da14c0
 bool Manager::Register(BaseHandler* pkHandler) {
-    if (!pkHandler) {
-        return false;
-    }
+    if (pkHandler) {
+        const auto& kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
+        const auto* definition = kOperations.Find(pkHandler->GetHash());
+        if (definition) {
+            const auto index = definition->GetCollectionIndex();
+            if (m_aHandlers.size() <= index) {
+                m_aHandlers.resize(index + 1, nullptr);
+            }
+            if (auto* oldHandler = m_aHandlers[index]) {
+                delete oldHandler;
+            }
+            m_aHandlers[index] = pkHandler;
+            m_kHandlerMap[static_cast<const uint&>(pkHandler->GetHash())] =
+                static_cast<GameCore::UnitOperationTypes>(index);
+            pkHandler->m_eOperationType = static_cast<GameCore::UnitOperationTypes>(index);
+            return true;
+        }
 
-    const auto* definition =
-        GameCore::Definitions::GetUnitOperationDefinitions().Find(pkHandler->GetHash());
-    if (!definition) {
         if (auto* logFile = GameCore::Context::Globals::GetLogging()->GetLogFile(0x7dcfa3eau)) {
             if (logFile->IsEnabled()) {
                 logFile->Message("Unit operation handler %08x, is disabled", pkHandler->GetHash());
             }
         }
         delete pkHandler;
-        return false;
     }
-
-    const auto index = definition->GetCollectionIndex();
-    if (m_aHandlers.size() <= index) {
-        m_aHandlers.resize(index + 1, nullptr);
-    }
-    if (auto* oldHandler = m_aHandlers[index]) {
-        delete oldHandler;
-    }
-    m_aHandlers[index] = pkHandler;
-    m_kHandlerMap[static_cast<const uint&>(pkHandler->GetHash())] =
-        static_cast<GameCore::UnitOperationTypes>(index);
-    pkHandler->m_eOperationType = static_cast<GameCore::UnitOperationTypes>(index);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2da15f0

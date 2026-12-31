@@ -51,22 +51,25 @@ void ObjectPool::ClearObjects() {
 // Linux XP2 RVA 0x23353a0
 ModifierObjectReference ObjectPool::Share(ModifierObjectReference obj) {
     if (obj->IsTemporary()) {
-        const auto it = m_TemporaryReferencesByType.find(obj->GetTypeId());
+        const Types::guid_t typeId = obj->GetTypeId();
+        const auto it = m_TemporaryReferencesByType.find(typeId);
         if (it != m_TemporaryReferencesByType.end()) {
-            for (const auto& weak : it->second) {
-                auto existing = weak.lock();
-                if (existing && existing->Equals(*obj)) return existing;
+            for (const auto& wp : it->second) {
+                auto sp = wp.lock();
+                if (sp && sp->Equals(*obj)) return sp;
             }
         }
     } else {
-        const auto it = m_ReferencesByType.find(obj->GetTypeId());
+        const Types::guid_t typeId = obj->GetTypeId();
+        const auto it = m_ReferencesByType.find(typeId);
         if (it != m_ReferencesByType.end()) {
-            for (const auto& weak : it->second) {
-                auto existing = weak.lock();
-                if (existing && existing->Equals(*obj)) return existing;
+            for (const auto& wp : it->second) {
+                auto sp = wp.lock();
+                if (sp && sp->Equals(*obj)) return sp;
             }
         }
     }
+
     Append(obj);
     return obj;
 }

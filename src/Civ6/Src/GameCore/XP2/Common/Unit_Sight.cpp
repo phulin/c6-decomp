@@ -788,21 +788,8 @@ bool Manager::CanSeePlot(const GameCore::Unit::Instance* pkUnit, GameCore::Playe
             return itr != sightPlots.end();
         }
     }
-    int iCenterX;
-    int iCenterY;
-    bool bSeeThroughFeatures;
-    if (pkUnit) {
-        ePlayer = pkUnit->GetOwner();
-        iCenterX = origin.x;
-        iCenterY = origin.y;
-        bSeeThroughFeatures = pkUnit->CanSeeThroughFeatures();
-    } else {
-        iCenterX = origin.x;
-        iCenterY = origin.y;
-        bSeeThroughFeatures = false;
-    }
-    return IsInSightPlots(ePlayer, iRange, iCenterX, iCenterY,
-                          bSeeThroughFeatures, desiredPlot);
+    return IsInSightPlots(pkUnit ? pkUnit->GetOwner() : ePlayer, iRange, origin.x, origin.y,
+                          pkUnit ? pkUnit->CanSeeThroughFeatures() : false, desiredPlot);
 }
 
 // Linux XP2 RVA 0x2c47a60

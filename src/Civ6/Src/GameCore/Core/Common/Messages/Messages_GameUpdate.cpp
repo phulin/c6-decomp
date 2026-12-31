@@ -59,6 +59,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Messages\Messages_GameUpdate.cpp)", "Core/Common/Messages/Messages_GameUpdate.cpp");
+
 namespace Serialization {
 OStream& operator<<(OStream& stream, const GameCore::PlayerTypes& player);
 IStream& operator>>(IStream& stream, GameCore::PlayerTypes& player);
@@ -92,58 +94,8 @@ void GameUpdate::Execute() const {
     goto updateProcessed;
 
 logIgnoredUpdate:
-    {
-        std::uint64_t loggingEnabled = 1;
-        std::uint64_t loggingOptions = 1;
-        Platform::DateTime time;
-        char message[0x117];
-        Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
-        if (loggingEnabled) {
-            Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-
-            uint messageLength = Platform::vscprintf_dargs(
-                "GameUpdate (Ignored): Received non-initial turn processing game update while outside a game turn.\r\n");
-            const uint timeLength = Platform::snprintf(
-                message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
-                time.Month, time.Day, time.Hour, time.Minute, time.Second);
-            messageLength += timeLength;
-            if (messageLength >= 0x118) {
-                const uint allocationSize = messageLength + 1;
-                const std::uint64_t bufferSize = allocationSize;
-                char* event = static_cast<char*>(Platform::Malloc(
-                    bufferSize,
-                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.cpp",
-                    0x50, 3, 0));
-                char* fullMessage = static_cast<char*>(Platform::Malloc(
-                    bufferSize,
-                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.cpp",
-                    0x50, 3, 0));
-                Platform::memset(event, 0, bufferSize);
-                Platform::memset(fullMessage, 0, bufferSize);
-                Platform::snprintf(
-                    event, messageLength,
-                    "GameUpdate (Ignored): Received non-initial turn processing game update while outside a game turn.\r\n");
-                Platform::strncat(fullMessage, message, messageLength);
-                Platform::strncat(fullMessage, event, messageLength);
-                Platform::LogEvent(L"net_message_debug.log", fullMessage, messageLength);
-                Platform::Free(event);
-                Platform::Free(fullMessage);
-            } else {
-                char event[0x100];
-                Platform::snprintf(
-                    event, sizeof(event),
-                    "GameUpdate (Ignored): Received non-initial turn processing game update while outside a game turn.\r\n");
-                Platform::strncat(message, event, 0x117 - timeLength);
-                Platform::LogEvent(L"net_message_debug.log", message, messageLength);
-            }
-        } else {
-            const int messageLength = Platform::snprintf(
-                message, sizeof(message),
-                "GameUpdate (Ignored): Received non-initial turn processing game update while outside a game turn.\r\n");
-            Platform::LogEvent(L"net_message_debug.log", message,
-                               static_cast<unsigned int>(messageLength));
-        }
-    }
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(82, 80),
+              "GameUpdate (Ignored): Received non-initial turn processing game update while outside a game turn.\r\n");
 
 updateProcessed:
     GameCore::Context::Globals::GetEngineUtility()->ActionProcessed(

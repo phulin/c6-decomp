@@ -906,51 +906,8 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
         m_kDestinationMap[pEdge->m_kToVertex.get()].Set(pEdge->m_kFromVertex.get(), pEdge);
     }
 
-    std::uint64_t globalTimestampEnable = 1;
-    std::uint64_t globalDisplayAssertEnable = 1;
-    char szTmp[0x117];
-    const uint uiMaxBufferSize = 0x117;
-    Platform::DateTime time;
-    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
-    if (globalTimestampEnable) {
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-        const uint uiLen = Platform::vscprintf_dargs(
-            "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
-        const uint uiTimestampLength = Platform::snprintf(
-            szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
-            time.Month, time.Day, time.Hour, time.Minute, time.Second);
-        const uint uiFullLength = uiLen + uiTimestampLength;
-        if (uiFullLength >= 0x118) {
-            const uint uiTotalLength = uiFullLength + 1;
-            const std::uint64_t bufferSize = uiTotalLength;
-            char * szHeapTmp = static_cast<char *>(Platform::Malloc(
-                bufferSize, kSourceFile,
-                0x3e3, 3, 0));
-            char * szHeapTmp2 = static_cast<char *>(Platform::Malloc(
-                bufferSize, kSourceFile,
-                0x3e3, 3, 0));
-            Platform::memset(szHeapTmp, 0, bufferSize);
-            Platform::memset(szHeapTmp2, 0, bufferSize);
-            Platform::snprintf(szHeapTmp, uiFullLength,
-                               "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
-            Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
-            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiFullLength);
-            Platform::Free(szHeapTmp);
-            Platform::Free(szHeapTmp2);
-        } else {
-            char szTmp2[0x100];
-            Platform::snprintf(szTmp2, sizeof(szTmp2),
-                               "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
-            Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
-            Platform::LogEvent(L"net_message_debug.log", szTmp, uiFullLength);
-        }
-    } else {
-        const int uiLen = Platform::snprintf(
-            szTmp, uiMaxBufferSize,
-            "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
-        Platform::LogEvent(L"net_message_debug.log", szTmp, static_cast<uint>(uiLen));
-    }
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(999, 995),
+              "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
 }
 
 // Linux XP2 RVA 0x2bfc240

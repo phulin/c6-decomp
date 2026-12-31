@@ -80,6 +80,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Messages\Messages_PlayerTurnComplete.cpp)", "Core/Common/Messages/Messages_PlayerTurnComplete.cpp");
+
 namespace GameCore::Messages {
 
 const char* PlayerTurnComplete::ms_szIntanceName = "PlayerTurnComplete";
@@ -98,121 +100,32 @@ PlayerTurnComplete::PlayerTurnComplete(GameCore::PlayerTypes ePlayer, Reason eRe
 
 // Linux XP2 RVA 0x2d27b50
 void PlayerTurnComplete::Execute() const {
-    if (static_cast<unsigned int>(m_ePlayer) <= 0x3f) {
-
-        GameCore::Player::Instance& player =
-            GameCore::Context::Globals::GetPlayer(m_ePlayer);
+    if (static_cast<unsigned int>(m_ePlayer) < 64) {
+        auto* pkPlayer = &GameCore::Context::Globals::GetPlayer(m_ePlayer);
+        if (!pkPlayer) return;
+        GameCore::Player::Instance& player = *pkPlayer;
         GameCore::Game::Instance& game = GameCore::Game::GetInstance();
         if (player.IsHuman() && game.IsPaused()) {
-            std::uint64_t loggingEnabled = 1;
-            std::uint64_t loggingOptions = 1;
-            Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
-            if (loggingEnabled) {
-                Platform::DateTime time;
-                char message[0x117];
-                Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+            LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(74, 73),
+                      "PlayerTurnComplete ignored due to game paused.\r\n");
 
-                uint eventLength = Platform::vscprintf_dargs(
-                    "PlayerTurnComplete ignored due to game paused.\r\n");
-                const uint timeLength = Platform::snprintf(
-                    message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
-                    time.Month, time.Day, time.Hour, time.Minute, time.Second);
-                eventLength += timeLength;
-                if (eventLength >= 0x118) {
-                    const uint allocationSize = eventLength + 1;
-                    const std::uint64_t bufferSize = allocationSize;
-                    char* event = static_cast<char*>(Platform::Malloc(
-                        bufferSize,
-                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.cpp",
-                        0x49, 3, 0));
-                    char* fullMessage = static_cast<char*>(Platform::Malloc(
-                        bufferSize,
-                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.cpp",
-                        0x49, 3, 0));
-                    Platform::memset(event, 0, bufferSize);
-                    Platform::memset(fullMessage, 0, bufferSize);
-                    Platform::snprintf(
-                        event, eventLength,
-                        "PlayerTurnComplete ignored due to game paused.\r\n");
-                    Platform::strncat(fullMessage, message, eventLength);
-                    Platform::strncat(fullMessage, event, eventLength);
-                    Platform::LogEvent(L"net_message_debug.log", fullMessage, eventLength);
-                    Platform::Free(event);
-                    Platform::Free(fullMessage);
-                } else {
-                    char event[0x100];
-                    Platform::snprintf(
-                        event, sizeof(event),
-                        "PlayerTurnComplete ignored due to game paused.\r\n");
-                    Platform::strncat(message, event, 0x117 - timeLength);
-                    Platform::LogEvent(L"net_message_debug.log", message, eventLength);
-                }
-            } else {
-                char message[0x117];
-                const int eventLength = Platform::snprintf(
-                    message, sizeof(message),
-                    "PlayerTurnComplete ignored due to game paused.\r\n");
-                Platform::LogEvent(L"net_message_debug.log", message, eventLength);
-            }
-
+#ifdef _MSC_VER
+            GameCore::Reporting::Event::Send(
+                0xa7b85261u,
+                static_cast<int>(m_ePlayer));
+#else
             GameCore::Reporting::Event::Send(
                 0xa7b85261u,
                 static_cast<int>(player.GetID()));
+#endif
         } else if (GameCore::Player::Processor::IsTurnComplete(player)) {
-            std::uint64_t loggingEnabled = 1;
-            std::uint64_t loggingOptions = 1;
-            Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
-            if (loggingEnabled) {
-                Platform::DateTime time;
-                char message[0x117];
-                Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-
-                uint eventLength = Platform::vscprintf_dargs(
-                    "PlayerTurnComplete ignored because player %i is already turn complete.\r\n",
-                    static_cast<int>(player.GetID()));
-                const uint timeLength = Platform::snprintf(
-                    message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
-                    time.Month, time.Day, time.Hour, time.Minute, time.Second);
-                eventLength += timeLength;
-                if (eventLength >= 0x118) {
-                    const uint allocationSize = eventLength + 1;
-                    const std::uint64_t bufferSize = allocationSize;
-                    char* event = static_cast<char*>(Platform::Malloc(
-                        bufferSize,
-                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.cpp",
-                        0x51, 3, 0));
-                    char* fullMessage = static_cast<char*>(Platform::Malloc(
-                        bufferSize,
-                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.cpp",
-                        0x51, 3, 0));
-                    Platform::memset(event, 0, bufferSize);
-                    Platform::memset(fullMessage, 0, bufferSize);
-                    Platform::snprintf(
-                        event, eventLength,
-                        "PlayerTurnComplete ignored because player %i is already turn complete.\r\n",
-                        static_cast<int>(player.GetID()));
-                    Platform::strncat(fullMessage, message, eventLength);
-                    Platform::strncat(fullMessage, event, eventLength);
-                    Platform::LogEvent(L"net_message_debug.log", fullMessage, eventLength);
-                    Platform::Free(event);
-                    Platform::Free(fullMessage);
-                } else {
-                    char event[0x100];
-                    Platform::snprintf(
-                        event, sizeof(event),
-                        "PlayerTurnComplete ignored because player %i is already turn complete.\r\n",
-                        static_cast<int>(player.GetID()));
-                    Platform::strncat(message, event, 0x117 - timeLength);
-                    Platform::LogEvent(L"net_message_debug.log", message, eventLength);
-                }
-            } else {
-                char message[0x117];
-                const int eventLength = Platform::snprintf(
-                    message, sizeof(message),
-                    "PlayerTurnComplete ignored because player %i is already turn complete.\r\n",
-                    static_cast<int>(player.GetID()));
-                Platform::LogEvent(L"net_message_debug.log", message, eventLength);
-            }
+#ifdef _MSC_VER
+            LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(82, 81),
+                      "PlayerTurnComplete ignored because player %i is already turn complete.\r\n", static_cast<int>(m_ePlayer));
+#else
+            LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(82, 81),
+                      "PlayerTurnComplete ignored because player %i is already turn complete.\r\n", static_cast<int>(player.GetID()));
+#endif
         } else {
             GameCore::Player::Processor::SetTurnComplete(player, true, m_eReason);
             GameCore::Game::GetInstance().Update();

@@ -453,29 +453,33 @@ bool BuildImprovement::CanStart(const Unit::Instance * pkUnit, const Operation &
 // Linux XP2 RVA 0x2d97f80
 GameCore::ImprovementTypes BuildImprovement::GetBestValidImprovement(const Map::Plot::Instance * pkPlot,
     const Unit::Instance * pkUnit, GameCore::PlayerTypes ePlayer) {
-    if (pkPlot && pkPlot->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) {
-        if (pkPlot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
-            const GameCore::City::Instance * const & city = GameCore::City::CManager::GetCity(
-                pkPlot->GetCityAttributes().GetOwningCity());
-            if (!city) return static_cast<GameCore::ImprovementTypes>(-1);
-            if (city->HasCityBuildAI()) {
-                const GameCore::AI::CityBuild & cityAi = city->GetCityBuildAI();
-                const GameCore::ImprovementTypes bestImprovement =
-                    cityAi.GetBestImprovementFor(pkPlot->GetLocation(), pkUnit, true);
-                if (bestImprovement != static_cast<GameCore::ImprovementTypes>(-1)) return bestImprovement;
-            }
+    if (!pkPlot || pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+        return static_cast<GameCore::ImprovementTypes>(-1);
+    }
+    if (pkPlot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+        return static_cast<GameCore::ImprovementTypes>(-1);
+    }
 
-            const GameCore::Map::Improvement::Builder & kBuilder =
-                GameCore::Context::Globals::GetMap()->GetImprovementBuilder();
-            const int iImprovementCount = static_cast<int>(
-                GameCore::Definitions::GetImprovementDefinitions().GetCount());
-            for (int iI = 0; iI < iImprovementCount; ++iI) {
-                const GameCore::Definition::ImprovementReference pkImprovement =
-                    GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(iI));
-                if (pkImprovement->IsBuildable() && kBuilder.CanHaveImprovement(pkPlot,
+    const GameCore::City::Instance * const & city = GameCore::City::CManager::GetCity(
+        pkPlot->GetCityAttributes().GetOwningCity());
+    if (city) {
+        if (city->HasCityBuildAI()) {
+            const GameCore::AI::CityBuild & cityAi = city->GetCityBuildAI();
+            const GameCore::ImprovementTypes bestImprovement =
+                cityAi.GetBestImprovementFor(pkPlot->GetLocation(), pkUnit, true);
+            if (bestImprovement != static_cast<GameCore::ImprovementTypes>(-1)) return bestImprovement;
+        }
+
+        const GameCore::Map::Improvement::Builder & kBuilder =
+            GameCore::Context::Globals::GetMap()->GetImprovementBuilder();
+        const int iImprovementCount = static_cast<int>(
+            GameCore::Definitions::GetImprovementDefinitions().GetCount());
+        for (int iI = 0; iI < iImprovementCount; ++iI) {
+            const GameCore::Definition::ImprovementReference pkImprovement =
+                GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(iI));
+            if (pkImprovement->IsBuildable() && kBuilder.CanHaveImprovement(pkPlot,
                     static_cast<GameCore::ImprovementTypes>(pkImprovement->GetCollectionIndex()), ePlayer, false)) {
-                    return static_cast<GameCore::ImprovementTypes>(pkImprovement->GetCollectionIndex());
-                }
+                return static_cast<GameCore::ImprovementTypes>(pkImprovement->GetCollectionIndex());
             }
         }
     }

@@ -73,6 +73,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Messages\Messages_PlayerTurnUnready.cpp)", "Core/Common/Messages/Messages_PlayerTurnUnready.cpp");
+
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d28140
@@ -112,60 +114,8 @@ void PlayerTurnUnready::Execute() const {
         return;
     }
 
-    std::uint64_t loggingEnabled = 1;
-    std::uint64_t loggingOptions = 1;
-    Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
-    if (loggingEnabled) {
-        Platform::DateTime time;
-        char message[0x117];
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-
-        uint eventLength = Platform::vscprintf_dargs(
-            "PlayerTurnReady: Unable to unready player %i's turn.\r\n",
-            static_cast<int>(m_ePlayer));
-        const uint timeLength = Platform::snprintf(
-            message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
-            time.Month, time.Day, time.Hour, time.Minute, time.Second);
-        eventLength += timeLength;
-        if (eventLength >= 0x118) {
-            const uint allocationSize = eventLength + 1;
-            const std::uint64_t bufferSize = allocationSize;
-            char* event = static_cast<char*>(Platform::Malloc(
-                bufferSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnUnready.cpp",
-                0x4c, 3, 0));
-            char* fullMessage = static_cast<char*>(Platform::Malloc(
-                bufferSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnUnready.cpp",
-                0x4c, 3, 0));
-            Platform::memset(event, 0, bufferSize);
-            Platform::memset(fullMessage, 0, bufferSize);
-            Platform::snprintf(
-                event, eventLength,
-                "PlayerTurnReady: Unable to unready player %i's turn.\r\n",
-                static_cast<int>(m_ePlayer));
-            Platform::strncat(fullMessage, message, eventLength);
-            Platform::strncat(fullMessage, event, eventLength);
-            Platform::LogEvent(L"net_message_debug.log", fullMessage, eventLength);
-            Platform::Free(event);
-            Platform::Free(fullMessage);
-        } else {
-            char event[0x100];
-            Platform::snprintf(
-                event, sizeof(event),
-                "PlayerTurnReady: Unable to unready player %i's turn.\r\n",
-                static_cast<int>(m_ePlayer));
-            Platform::strncat(message, event, 0x117 - timeLength);
-            Platform::LogEvent(L"net_message_debug.log", message, eventLength);
-        }
-    } else {
-        char message[0x117];
-        const int eventLength = Platform::snprintf(
-            message, sizeof(message),
-            "PlayerTurnReady: Unable to unready player %i's turn.\r\n",
-            static_cast<int>(m_ePlayer));
-        Platform::LogEvent(L"net_message_debug.log", message, eventLength);
-    }
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, 76,
+              "PlayerTurnReady: Unable to unready player %i's turn.\r\n", static_cast<int>(m_ePlayer));
 }
 
 // Linux XP2 RVA 0x2d28470

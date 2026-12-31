@@ -528,21 +528,20 @@ int RandomEvents::GetExpectedGameTurns() const {
     if (iTotalGameTurns <= 0) {
         const auto* kConfig = Context::Globals::GetConfiguration();
         if (kConfig) {
+            iTotalGameTurns = 0;
             const GameCore::GameSpeedTypes gameSpeed = kConfig->GetGameSpeedType();
             const auto& definitions = Definitions::GetGameSpeedDefinitions();
             const auto* definition = definitions.Find(static_cast<unsigned int>(gameSpeed));
             if (definition) {
                 const auto& turns = definition->GetGameSpeedTurnCollection();
-                iTotalGameTurns = 0;
-                for (const auto* turn : turns) {
+                for (const auto* const& turn : turns) {
                     if (turn)
                         iTotalGameTurns += turn->GetTurnsPerIncrement();
                 }
-                if (iTotalGameTurns > 0)
-                    return iTotalGameTurns;
             }
         }
-        iTotalGameTurns = 500;
+        if (iTotalGameTurns <= 0)
+            iTotalGameTurns = 500;
     }
     return iTotalGameTurns;
 }

@@ -695,10 +695,14 @@ int ClimateData::GetPlayerCO2Footprint(GameCore::PlayerTypes ePlayer, bool bLast
     const uint uiIndex = static_cast<uint>(GameCore::Types::GetIndex(eCurrentSpeed));
     const auto & kSpeeds = GameCore::Definitions::GetGameSpeedDefinitions();
     const int64 iMultiplier = kSpeeds.At(uiIndex)->GetCostMultiplier();
-    if (0 < iMultiplier) iPlayerCO2Footprint = (iPlayerCO2Footprint / iMultiplier) * 100;
+    if (iMultiplier > 0) {
+        iPlayerCO2Footprint /= iMultiplier;
+        iPlayerCO2Footprint *= 100;
+    }
     iPlayerCO2Footprint -= GetPlayerCarbonSequestered(ePlayer);
-    if (iPlayerCO2Footprint <= INT64_C(2147483647999)) return static_cast<int>(iPlayerCO2Footprint / 1000);
-    return 2147483647;
+    iPlayerCO2Footprint /= 1000;
+    if (iPlayerCO2Footprint > INT_MAX) return INT_MAX;
+    return static_cast<int>(iPlayerCO2Footprint);
 }
 
 // Linux XP2 RVA 0x29690e0
@@ -721,11 +725,13 @@ int ClimateData::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, Ga
     const uint uiIndex = static_cast<uint>(GameCore::Types::GetIndex(eCurrentSpeed));
     const auto & kSpeeds = GameCore::Definitions::GetGameSpeedDefinitions();
     const int64 iMultiplier = kSpeeds.At(uiIndex)->GetCostMultiplier();
-    if (iMultiplier > 0) iPlayerCO2Footprint = (iPlayerCO2Footprint / iMultiplier) * 100;
-    if (iPlayerCO2Footprint <= INT64_C(2147483647999)) {
-        return static_cast<int>(iPlayerCO2Footprint / 1000);
+    if (iMultiplier > 0) {
+        iPlayerCO2Footprint /= iMultiplier;
+        iPlayerCO2Footprint *= 100;
     }
-    return 2147483647;
+    iPlayerCO2Footprint /= 1000;
+    if (iPlayerCO2Footprint > INT_MAX) return INT_MAX;
+    return static_cast<int>(iPlayerCO2Footprint);
 }
 
 // Linux XP2 RVA 0x29692e0
@@ -2701,7 +2707,7 @@ GameCore::Game::Climate::PlotIndexVector Manager::ComputeOneOffPlots(
 
 // Linux XP2 RVA 0x296d9a0
 GameCore::DirectionTypes Manager::GetStormDirection(int iCurrentLocation) {
-    GameCore::DirectionTypes eReturnValue;
+    GameCore::DirectionTypes eReturnValue = static_cast<GameCore::DirectionTypes>(-1);
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
     const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iCurrentLocation);
     GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1> kPotentialMoveDirections;
@@ -2719,8 +2725,6 @@ GameCore::DirectionTypes Manager::GetStormDirection(int iCurrentLocation) {
             static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
             &GameCore::Game::Instance::GetRandNum);
         eReturnValue = kPotentialMoveDirections.ChooseByWeight(&fcn, "Storm Direction Preview");
-    } else {
-        eReturnValue = static_cast<GameCore::DirectionTypes>(-1);
     }
     return eReturnValue;
 }

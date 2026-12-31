@@ -262,48 +262,9 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifierWit
     return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
 }
 
-// XP2 evaluates the format arguments once more for sizing when timestamps are enabled.
-#define LOG_MODIFIER_ERROR(line, ...) do { \
-    char szTmp[0x117]; \
-    const uint uiMaxBufferSize = sizeof(szTmp); \
-    uint uiLen; \
-    uint64 globalTimestampEnable = 1; \
-    uint64 globalDisplayAssertEnable = 1; \
-    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable); \
-    if (globalTimestampEnable) { \
-        Platform::DateTime time; \
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch()); \
-        char szTmp2[0x100]; \
-        uiLen = Platform::vscprintf_dargs(__VA_ARGS__); \
-        const uint uiTimestampLength = Platform::snprintf( \
-            szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", \
-            time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second); \
-        uint uiTotalLength = uiLen + uiTimestampLength; \
-        const uint uiFullLength = uiTotalLength + 1; \
-        if (uiTotalLength > uiMaxBufferSize) { \
-            const char* const file = "../../Public/Mac/GameCore/AutoGen/../../../../../Civ6/Src/GameCore/" \
-                                     "Core/Common/GameEffects/GameEffects_ModifierSystem.cpp"; \
-            char* szHeapTmp = static_cast<char*>(Platform::Malloc(uiFullLength, file, line, 3, 0)); \
-            char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(uiFullLength, file, line, 3, 0)); \
-            Platform::memset(szHeapTmp, 0, uiFullLength); \
-            Platform::memset(szHeapTmp2, 0, uiFullLength); \
-            Platform::snprintf(szHeapTmp, uiTotalLength, __VA_ARGS__); \
-            Platform::strncat(szHeapTmp2, szTmp, uiTotalLength); \
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength); \
-            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiTotalLength); \
-            Platform::Free(szHeapTmp); \
-            Platform::Free(szHeapTmp2); \
-        } else { \
-            Platform::snprintf(szTmp2, sizeof(szTmp2), __VA_ARGS__); \
-            Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength); \
-            Platform::LogEvent(L"net_message_debug.log", szTmp, \
-                               uiTotalLength < uiMaxBufferSize ? uiTotalLength : uiMaxBufferSize); \
-        } \
-    } else { \
-        uiLen = Platform::snprintf(szTmp, uiMaxBufferSize, __VA_ARGS__); \
-        Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen); \
-    } \
-} while (false)
+static constexpr const char* kSourceFile = C6_BUILD_PATH(
+    R"(G:\BuildAgent\work\26d31e7d2eca7bbe\Civ6\Src\GameCore\Core\Common\GameEffects\GameEffects_ModifierSystem.cpp)",
+    "../../Public/Mac/GameCore/AutoGen/../../../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.cpp");
 
 // Linux XP2 RVA 0x232ffd0
 FAutoArchive* GameEffects::ModifierSystem::CreateDynamicModifier(
@@ -319,7 +280,7 @@ FAutoArchive* GameEffects::ModifierSystem::CreateDynamicModifier(
         tempModifier.GetTrackedObjects(), tempModifier.GetIgnoredObjects(), tempModifier.IsActivated(),
         tempModifier.WasActivated(), tempModifier.GetInstanceId());
     if (result.Code != GameEffects::AttachModifierResultCode::Success) {
-        LOG_MODIFIER_ERROR(319, "CreateDynamicModifier failed to create modifier! ErrorCode: %i\r\n",
+        LOG_EVENT(L"net_message_debug.log", kSourceFile, 319, "CreateDynamicModifier failed to create modifier! ErrorCode: %i\r\n",
                            static_cast<int>(result.Code));
     }
     if (result.Code == GameEffects::AttachModifierResultCode::Success) {
@@ -359,7 +320,7 @@ void GameEffects::ModifierSystem::DynamicModifierDesynced(FAutoVariableBase* des
     GameEffects::ModifierReference modifierRef =
         GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().GetModifier(modifierID.GetID());
     if (!modifierRef) {
-        LOG_MODIFIER_ERROR(346, "DynamicModifierDesynced failed to find desynced modifier (%i)\r\n",
+        LOG_EVENT(L"net_message_debug.log", kSourceFile, 346, "DynamicModifierDesynced failed to find desynced modifier (%i)\r\n",
                            modifierID.GetID());
     }
     if (modifierRef) {
@@ -377,12 +338,11 @@ void GameEffects::ModifierSystem::DynamicModifierDesynced(FAutoVariableBase* des
             GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().AttachModifierWithState(
                 owner, definition, subjects, trackedObjects, ignoredObjects, activated, wasActivated, modifierID.GetID());
         if (result.Code != GameEffects::AttachModifierResultCode::Success) {
-            LOG_MODIFIER_ERROR(367, "DynamicModifierDesynced failed to create modifier!\r\n");
+            LOG_EVENT(L"net_message_debug.log", kSourceFile, 367, "DynamicModifierDesynced failed to create modifier!\r\n");
         }
     }
 }
 
-#undef LOG_MODIFIER_ERROR
 
 // Linux XP2 RVA 0x2330fd0
 void GameEffects::ModifierSystem::ClearModifiers(

@@ -1664,27 +1664,27 @@ bool Manager::IsAllowedToUse(GameCore::PlayerTypes player) const {
 // Linux XP2 RVA 0x264a5c0
 bool Manager::HasResourceMonopolyOf(GameCore::PlayerTypes player,
                                     GameCore::ResourceTypes resource) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
-    const int resourceIndex = static_cast<int>(resource);
-    if (resourceIndex < m_iNumResources) {
-        const GameCore::Definition::Resource * definition =
-            Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resourceIndex));
-        const unsigned int luxuryClassHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-        if (definition && definition->GetResourceClassTypeHash() != luxuryClassHash) return false;
-        const FixedPointT<8> worldAmount(m_aMapResources.get()[static_cast<unsigned int>(resourceIndex)]);
-        if (worldAmount > FixedPointT<8>(0)) {
-            int minimumControlledAmount = 1;
-            if (worldAmount > FixedPointT<8>(1)) {
-                const float requiredPercent = static_cast<float>(
-                    Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
-                minimumControlledAmount = (worldAmount * FixedPointT<8>(requiredPercent)).Ceil();
-            }
-            if (static_cast<unsigned int>(player) < m_aPlayerControlledResources.get().size()) {
-                const auto& resources = m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)];
-                if (static_cast<unsigned int>(resourceIndex) < resources.size()) {
-                    if (resources[static_cast<unsigned int>(resourceIndex)] >= minimumControlledAmount)
-                        return true;
+    if (player != GameCore::PlayerTypes::NO_PLAYER && resource != GameCore::ResourceTypes::NO_RESOURCE) {
+        if (static_cast<int>(resource) < m_iNumResources) {
+            const GameCore::Definition::Resource * definition =
+                Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+            const unsigned int luxuryClassHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+            if (!definition || definition->GetResourceClassTypeHash() == luxuryClassHash) {
+                const FixedPointT<8> worldAmount(m_aMapResources.get()[static_cast<unsigned int>(resource)]);
+                if (worldAmount > FixedPointT<8>(0)) {
+                    int minimumControlledAmount = 1;
+                    if (worldAmount > FixedPointT<8>(1)) {
+                        const float requiredPercent = static_cast<float>(
+                            Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
+                        minimumControlledAmount = (worldAmount * FixedPointT<8>(requiredPercent)).Ceil();
+                    }
+                    if (static_cast<unsigned int>(player) < m_aPlayerControlledResources.get().size()) {
+                        const auto& resources = m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)];
+                        if (static_cast<unsigned int>(resource) < resources.size()) {
+                            if (resources[static_cast<unsigned int>(resource)] >= minimumControlledAmount)
+                                return true;
+                        }
+                    }
                 }
             }
         }

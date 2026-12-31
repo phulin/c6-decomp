@@ -87,9 +87,9 @@ bool Manager::CanStartOperation(const GameCore::Player::ComponentID& kUnit,
                                 const ::Data::TypedVariantMap& kParameters,
                                 bool bIsExclusionTest,
                                 ::Data::TypedVariantMap* pkResults) {
-    bool bResult = false;
     if (static_cast<unsigned int>(kUnit.GetOwner()) < 64) {
         GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+        bool bResult = false;
         const GameCore::Player::Instance& kPlayer =
             GameCore::Context::Globals::GetPlayer(kUnit.GetOwner());
         const GameCore::Unit::Instance* pkUnit = kPlayer.GetUnits().Find(kUnit.GetID());
@@ -109,8 +109,9 @@ bool Manager::CanStartOperation(const GameCore::Player::ComponentID& kUnit,
             }
         }
         GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return bResult;
     }
-    return bResult;
+    return false;
 }
 
 // Linux XP2 RVA 0x28061a0

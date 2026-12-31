@@ -73,6 +73,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Game_Processor.cpp)", "Core/Common/Game_Processor.cpp");
+
 template<class T, size_t N, bool Overflow, class Allocator>
 AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<T, N, Overflow, Allocator>&);
 
@@ -160,52 +162,6 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
     }
 }
 
-// The logging macro evaluates its arguments once for sizing and again for formatting.
-#define LOG_TURN(line, ...) do { \
-    std::uint64_t loggingEnabled = 1; \
-    std::uint64_t loggingOptions = 1; \
-    char message[0x117]; \
-    const uint maxMessageSize = 0x117; \
-    uint eventLength; \
-    Platform::GetLoggingOptions(loggingEnabled, loggingOptions); \
-    if (loggingEnabled) { \
-        Platform::DateTime time; \
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch()); \
-        char stackEvent[0x100]; \
-        eventLength = Platform::vscprintf_dargs(__VA_ARGS__); \
-        const uint timestampLength = Platform::snprintf( \
-            message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", \
-            time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second); \
-        const uint totalLength = eventLength + timestampLength; \
-        if (totalLength >= 0x118) { \
-            const uint allocationSize = totalLength + 1; \
-            const char* const allocationPath = \
-                C6_GAME_FILE(R"(Core\Common\Game_Processor.cpp)", "Core/Common/Game_Processor.cpp"); \
-            char* event = static_cast<char*>(Platform::Malloc( \
-                allocationSize, allocationPath, line, 3, 0)); \
-            char* fullMessage = static_cast<char*>(Platform::Malloc( \
-                allocationSize, allocationPath, line, 3, 0)); \
-            Platform::memset(event, 0, allocationSize); \
-            Platform::memset(fullMessage, 0, allocationSize); \
-            Platform::snprintf(event, totalLength, __VA_ARGS__); \
-            Platform::strncat(fullMessage, message, totalLength); \
-            Platform::strncat(fullMessage, event, totalLength); \
-            Platform::LogEvent(L"net_message_debug.log", fullMessage, totalLength); \
-            Platform::Free(event); \
-            Platform::Free(fullMessage); \
-        } else { \
-            Platform::snprintf(stackEvent, 0x100, __VA_ARGS__); \
-            Platform::strncat(message, stackEvent, maxMessageSize - timestampLength); \
-            Platform::LogEvent(L"net_message_debug.log", message, \
-                totalLength < maxMessageSize ? totalLength : maxMessageSize); \
-        } \
-    } else { \
-        eventLength = Platform::snprintf( \
-            message, maxMessageSize, __VA_ARGS__); \
-        Platform::LogEvent(L"net_message_debug.log", message, eventLength); \
-    } \
-} while (false)
-
 // Linux XP2 RVA 0x2a0b390
 void Processor::InitializePostLoad() {
     Configuration::Game::Instance & kGameConfig = Configuration::Game::EditInstance();
@@ -213,10 +169,10 @@ void Processor::InitializePostLoad() {
     const TurnPhaseTypes lastPhaseType = kGameConfig.GetLastTurnPhaseType();
     if (curPhaseType == lastPhaseType) return;
 
-    LOG_TURN(212, "Game Processor is validating game state for turn mode change.  "
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(167, 212), "Game Processor is validating game state for turn mode change.  "
                   "Current TurnPhaseType=%i, Save File TurnPhaseType=%i.\r\n", curPhaseType, lastPhaseType);
     PlayerTypes firstSeqActiveHumanPlayer = PlayerTypes::NO_PLAYER;
-    for (Player::Instance* pkPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
+    for (Player::Instance* pkPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
         if (pkPlayer->IsHuman() && pkPlayer->IsTurnActive() && !pkPlayer->IsSimultaneousTurns() &&
             (firstSeqActiveHumanPlayer == PlayerTypes::NO_PLAYER || pkPlayer->GetID() < firstSeqActiveHumanPlayer)) {
             firstSeqActiveHumanPlayer = pkPlayer->GetID();
@@ -227,14 +183,14 @@ void Processor::InitializePostLoad() {
         for (Player::Instance * pkPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
             if (!pkPlayer->IsHuman() || pkPlayer->IsSimultaneousTurns()) continue;
             if (pkPlayer->IsTurnActive() && pkPlayer->GetID() != firstSeqActiveHumanPlayer) {
-                LOG_TURN(247, "Deactivating Duplicate Turn Active Sequential Human Player %i\r\n", pkPlayer->GetID());
+                LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(202, 247), "Deactivating Duplicate Turn Active Sequential Human Player %i\r\n", pkPlayer->GetID());
                 Player::Processor::SetTurnActive(*pkPlayer, false);
                 Player::Processor::SetNeedsTurnActivate(*pkPlayer, true);
             }
             if (kGameConfig.IsPlayByCloud() &&
                 pkPlayer->GetID() > firstSeqActiveHumanPlayer &&
                 !Player::Processor::NeedsTurnActivate(*pkPlayer)) {
-                LOG_TURN(257, "Setting NeedsTurnActivate for Human Player %i to sync up with future "
+                LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(212, 257), "Setting NeedsTurnActivate for Human Player %i to sync up with future "
                               "FiraxisLive Turn Order.\r\n", pkPlayer->GetID());
                 Player::Processor::SetNeedsTurnActivate(*pkPlayer, true);
             }
@@ -244,7 +200,7 @@ void Processor::InitializePostLoad() {
     if (!ms_bTurnComplete && !ms_bAdvanceTurn && !ms_bNewGame) {
         for (Player::Instance * pkPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
             if (pkPlayer->IsHuman() && Player::Processor::NeedsSimultaneousActivate(*pkPlayer)) {
-                LOG_TURN(274, "Setting Simultaneous Turn Mode Player %i to Turn Active.\r\n", pkPlayer->GetID());
+                LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(229, 274), "Setting Simultaneous Turn Mode Player %i to Turn Active.\r\n", pkPlayer->GetID());
                 Player::Processor::SetTurnActive(*pkPlayer, true);
             }
         }
@@ -387,16 +343,15 @@ bool Processor::IsNewTurn() {
 // Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn() {
     GameCore::Reporting::Event::Send(0x1e39e493u,
-        Context::Globals::GetGame()->m_iCurrentTurn.get() + static_cast<int>(ms_bAdvanceTurn));
+        Context::Globals::GetGame()->m_iCurrentTurn.get() + (ms_bAdvanceTurn ? 1 : 0));
     Player::Processor::BeginTurn();
     Phase::Processor::BeginTurn();
     if (ms_bAdvanceTurn) {
-        GameCore::Game::Instance * game = Context::Globals::GetGame();
-        int nextTurn = game->m_iCurrentTurn.get() + 1;
-        game->m_iCurrentTurn = std::move(nextTurn);
+        auto & kTurn = Context::Globals::GetGame()->m_iCurrentTurn;
+        kTurn = kTurn.get() + 1;
     }
 
-    LOG_TURN(525, "Game Turn: %i\r\n", Context::Globals::GetGame()->m_iCurrentTurn.get());
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(467, 525), "Game Turn: %i\r\n", Context::Globals::GetGame()->m_iCurrentTurn.get());
 
     GameCore::Game::Instance * game = Context::Globals::GetGame();
     game->DoBeginTurn();
@@ -417,7 +372,7 @@ void Processor::EndTurn() {
     Player::Processor::EndTurn();
     Phase::Processor::EndTurn();
 
-    LOG_TURN(551, "Game Turn Ended: %i\r\n", Context::Globals::GetGame()->m_iCurrentTurn.get());
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(493, 551), "Game Turn Ended: %i\r\n", Context::Globals::GetGame()->m_iCurrentTurn.get());
 
     GameCore::Reporting::Event::Send(0x66ade3b3u,
         Context::Globals::GetGame()->m_iCurrentTurn.get());
@@ -516,14 +471,14 @@ void Processor::Update() {
         if (Player::Processor::GetActivePlayerCount() == 0) {
             const bool hasProgressedPhase = ActivateNextPlayer();
             if (Player::Manager::GetInstance().GetAliveMajorIDs().size() == 0) {
-                LOG_TURN(707, "Game Processor Update, all major civs are dead, game will not advance to next turn.\r\n");
+                LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(640, 707), "Game Processor Update, all major civs are dead, game will not advance to next turn.\r\n");
             }
             if (Player::Processor::GetActivePlayerCount() == 0 && !hasProgressedPhase &&
                 Player::Manager::GetInstance().GetAliveMajorIDs().size() != 0) {
                 if (Player::Processor::GetUnprocessedAutomationCount(true) != 0) {
                     AutoVariableString unprocessedPlayerList;
                     unprocessedPlayerList << Player::Processor::GetUnprocessedAutomationIDList();
-                    LOG_TURN(719, "Unprocessed Automation At End of Game Turn! ActivePlayerCount: %i, "
+                    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(652, 719), "Unprocessed Automation At End of Game Turn! ActivePlayerCount: %i, "
                                   "UnprocessedAutomationPlayers: %s\r\n",
                              Player::Processor::GetActivePlayerCount(), unprocessedPlayerList.c_str());
                 }
@@ -562,7 +517,6 @@ void Processor::Update() {
     Game::Autoplay::Manager::Update();
 }
 
-#undef LOG_TURN
 
 // Linux XP2 RVA 0x2a0d490
 void Processor::PostInitialize(bool bWasLoad) {

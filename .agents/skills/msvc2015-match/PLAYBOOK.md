@@ -764,3 +764,43 @@ Source written from the Linux binary can carry Clang's own simplifications. Undo
 - `(raw >> 8) + ((raw & 255) != 0)` was `int whole = raw >> 8; if (raw & 255) ++whole;` (MSVC: `lea eax,[rcx+1]; cmove`).
 - `cap = need > twice ? need : twice` in an inlined allocator was an `if`/`else`; MSVC then folds the known-empty case (no `cmovne` before `MallocAligned`).
 - A helper written `return p ? X(int(*p)) : Default;` merges both paths. With `if (p) return X(int(*p)); return Default;` MSVC threads the default into each caller. Vary short same-file helpers when several callers miss by the same shape.
+
+## Rebuild the original statement layout from the Linux line table
+
+This method has the best first-try rate. The Linux library's line table gives the original line and column of every
+instruction, and its DWARF names the locals and their scopes.
+
+1. List the function's instructions grouped by original line, in address order.
+2. A column is `tabs + 1` for a statement, and the member name's position for a member call. Use it to work out the text before it.
+3. Declare exactly the named locals the DWARF lists, in the scope it gives them.
+4. A line that appears in two places was duplicated by the compiler, or the statement was written in both branches.
+   An `always_inline` helper shows as an inline frame without a symbol.
+5. Write the function from that outline, then compare on both platforms. The MSVC layout usually settles what remains,
+   such as an early return against a nested `if`.
+
+What the MSVC layout says about the remaining choices:
+
+- **Early return.** `if (!x) return false;` has its own short epilogue near the top. If the failure block is at the very
+  bottom and restores fewer registers, the whole body was nested in `if (x) { ... }`.
+- **Guard block placed first.** `if (!a || !b) { flag = true; } else { ... }` keeps the guard block next to its test; with
+  `return` in the guard MSVC may move it to the end.
+- **Chains.** `cmp ecx,1`, `cmp ecx,2`, `cmp ecx,3` is an `else if` chain; `sub; je` is a `switch`. Sorted `cmp hash; je` is a `switch`
+  on hashes. `add -7; cmp 2; ja` is a grouped `||`; one compare per value means separate branches.
+- **Flags.** The position of `mov sil,1` relative to a call shows whether the flag was set before or after it.
+- **Ternary against `if`.** `int value = p ? int(*p) : 0;` lets MSVC reuse the pointer's register. `int value = 0; if (p) value = ...` does not.
+- **Parameters changed in place.** If the result stays in the parameter's register, the source wrote `amount += old;`.
+- **Pointer loops.** `const auto* const& turn` gives `cmp ptr,end; jne`. A by-value pointer gives a counted loop with `cmova`.
+- **Integer tests.** `x != -1 && x != 0` gives `lea ecx,[x+1]; cmp 1; jbe`. `x > -1` gives `cmp -1; jle`, `x < 0` gives `js`.
+- **Clamps.** `value /= 1000; if (value > INT_MAX) return INT_MAX; return int(value);` gives `cmovg`.
+- **Returned locals.** MSVC 2015 gives up constructing a local in the return slot when it is returned from more than one
+  `return`. Clang does not.
+- **Argument order.** MSVC evaluates arguments right to left and Clang left to right. A temporary written inline as an
+  argument therefore moves on one platform only.
+- **Memory helpers.** `std::memset` stays a call; `std::fill_n` is expanded.
+- **Out-of-order loads.** A register zeroed right after a lookup means a raw pointer was declared before the lookup.
+
+## Logging blocks
+
+Every timestamped log entry comes from one macro, `LOG_EVENT` in `Platform_Log.h`. The 2024 Windows release adds a test for a
+failed length computation (`cmp eax,-1; je`). Do not expand the block by hand: the format arguments are evaluated once per
+branch, and the line number passed to `Malloc` differs between releases (`C6_SOURCE_LINE`).

@@ -142,33 +142,19 @@ int32 IDeal::lGetOtherPlayerID(lua_State* L) {
 // Linux XP2 RVA 0x2ca8660
 int32 IDeal::lGetItemCount(lua_State* L) {
     auto* deal = GetInstance(L, 1, true);
-    int count = 0;
+    const int iParamCount = lua_gettop(L);
+    uint count = 0;
     using Type = Diplomacy::Deal::Item::Types;
-    switch (lua_gettop(L)) {
-    case 1:
+    if (iParamCount == 1) {
         count = deal->GetItemCount();
-        break;
-    case 3: {
-        const auto from = PlayerTypes(lua_tointeger(L, 2));
-        const auto to = PlayerTypes(lua_tointeger(L, 3));
-        count = deal->GetItemCount(from, to, Type::ALL, UINT32_MAX);
-        break;
-    }
-    case 4: {
-        const auto from = PlayerTypes(lua_tointeger(L, 2));
-        const auto to = PlayerTypes(lua_tointeger(L, 3));
-        const auto type = Type(lua_tointeger(L, 4));
-        count = deal->GetItemCount(from, to, type, UINT32_MAX);
-        break;
-    }
-    case 5: {
-        const auto from = PlayerTypes(lua_tointeger(L, 2));
-        const auto to = PlayerTypes(lua_tointeger(L, 3));
-        const auto type = Type(lua_tointeger(L, 4));
-        const unsigned value = lua_tointeger(L, 5);
-        count = deal->GetItemCount(from, to, type, value);
-        break;
-    }
+    } else if (iParamCount == 3) {
+        count = deal->GetItemCount(PlayerTypes(lua_tointeger(L, 2)), PlayerTypes(lua_tointeger(L, 3)), Type::ALL, UINT32_MAX);
+    } else if (iParamCount == 4) {
+        count = deal->GetItemCount(PlayerTypes(lua_tointeger(L, 2)), PlayerTypes(lua_tointeger(L, 3)),
+                                   Type(lua_tointeger(L, 4)), UINT32_MAX);
+    } else if (iParamCount == 5) {
+        count = deal->GetItemCount(PlayerTypes(lua_tointeger(L, 2)), PlayerTypes(lua_tointeger(L, 3)),
+                                   Type(lua_tointeger(L, 4)), lua_tointeger(L, 5));
     }
     lua_pushinteger(L, count);
     return 1;

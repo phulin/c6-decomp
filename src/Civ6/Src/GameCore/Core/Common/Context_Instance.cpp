@@ -600,47 +600,8 @@ void Instance::InitializeExistingGame() {
 // Linux XP2 RVA 0x290caf0
 void Instance::InitializeSyncRandomSeed(int seed) {
     if (!m_pkGame) return;
-    std::uint64_t loggingEnabled = 1;
-    std::uint64_t loggingOptions = 1;
-    Platform::DateTime time;
-    char message[0x117];
-    Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
-    if (loggingEnabled) {
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-        uint messageLength = Platform::vscprintf_dargs("Initialized Random Seed: %i\r\n", seed);
-        const uint timeLength = Platform::snprintf(
-            message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year, time.Month,
-            time.Day, time.Hour, time.Minute, time.Second);
-        messageLength += timeLength;
-        if (messageLength >= 0x118) {
-            const std::uint64_t allocationSize = messageLength + 1;
-            char* event = static_cast<char*>(Platform::Malloc(
-                allocationSize,
-                kSourceFile,
-                0x1df, 3, 0));
-            char* fullMessage = static_cast<char*>(Platform::Malloc(
-                allocationSize,
-                kSourceFile,
-                0x1df, 3, 0));
-            Platform::memset(event, 0, allocationSize);
-            Platform::memset(fullMessage, 0, allocationSize);
-            Platform::snprintf(event, messageLength, "Initialized Random Seed: %i\r\n", seed);
-            Platform::strncat(fullMessage, message, messageLength);
-            Platform::strncat(fullMessage, event, messageLength);
-            Platform::LogEvent(L"net_message_debug.log", fullMessage, messageLength);
-            Platform::Free(event);
-            Platform::Free(fullMessage);
-        } else {
-            char event[0x100];
-            Platform::snprintf(event, sizeof(event), "Initialized Random Seed: %i\r\n", seed);
-            Platform::strncat(message, event, 0x117 - timeLength);
-            Platform::LogEvent(L"net_message_debug.log", message, messageLength);
-        }
-    } else {
-        const int messageLength = Platform::snprintf(
-            message, sizeof(message), "Initialized Random Seed: %i\r\n", seed);
-        Platform::LogEvent(L"net_message_debug.log", message, static_cast<uint>(messageLength));
-    }
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(484, 479),
+              "Initialized Random Seed: %i\r\n", seed);
     m_pkGame->GetSyncRandom().Initialize(static_cast<uint>(seed));
 }
 

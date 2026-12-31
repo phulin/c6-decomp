@@ -168,49 +168,8 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
     TurnPhaseReferenceVec::const_iterator nextPhaseItr = turnPhases.begin();
     if (-1 != ms_currentPhase) {
         if (IsAllowTacticalCommands(GameCore::PlayerTypes::NO_PLAYER)) {
-            uint64 globalTimestampEnable = 1;
-            uint64 globalDisplayAssertEnable = 1;
-            char szTmp[0x117];
-            const uint uiMaxBufferSize = 0x117;
-            Platform::DateTime time;
-            Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
-            if (globalTimestampEnable) {
-                Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-                const uint uiLen = Platform::vscprintf_dargs(
-                    "Performing End-of-Tactical Phase Unit Automation.\r\n");
-                const uint uiTimestampLength = Platform::snprintf(
-                    szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
-                    time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
-                const uint uiTotalLength = uiLen + uiTimestampLength;
-                if (uiTotalLength >= 0x118) {
-                    const uint uiFullLength = uiTotalLength + 1;
-                    const char* const allocationPath =
-                        kSourceFile;
-                    char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                        uiFullLength, allocationPath, 0x81, 3, 0));
-                    char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                        uiFullLength, allocationPath, 0x81, 3, 0));
-                    Platform::memset(szHeapTmp, 0, uiFullLength);
-                    Platform::memset(szHeapTmp2, 0, uiFullLength);
-                    Platform::snprintf(szHeapTmp, uiTotalLength,
-                        "Performing End-of-Tactical Phase Unit Automation.\r\n");
-                    Platform::strncat(szHeapTmp2, szTmp, uiTotalLength);
-                    Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength);
-                    Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiTotalLength);
-                    Platform::Free(szHeapTmp);
-                    Platform::Free(szHeapTmp2);
-                } else {
-                    char szTmp2[0x100];
-                    Platform::snprintf(szTmp2, 0x100,
-                        "Performing End-of-Tactical Phase Unit Automation.\r\n");
-                    Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
-                    Platform::LogEvent(L"net_message_debug.log", szTmp, uiTotalLength);
-                }
-            } else {
-                const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
-                    "Performing End-of-Tactical Phase Unit Automation.\r\n");
-                Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
-            }
+            LOG_EVENT(L"net_message_debug.log", kSourceFile, 129,
+                      "Performing End-of-Tactical Phase Unit Automation.\r\n");
 
             GameCore::Game::Processor::DoAutomation();
             if (GameCore::Player::Processor::GetActivePlayerCount() != 0) {
@@ -238,93 +197,14 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
     }
 
     if (nextPhaseItr == turnPhases.end()) {
-        uint64 globalTimestampEnable = 1;
-        uint64 globalDisplayAssertEnable = 1;
-        char szTmp[0x117];
-        const uint uiMaxBufferSize = 0x117;
-        Platform::DateTime time;
-        Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
-        if (globalTimestampEnable) {
-            Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-            const uint uiLen = Platform::vscprintf_dargs("Turn Phase: End of Game Turn\r\n");
-            const uint uiTimestampLength = Platform::snprintf(
-                szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
-                time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
-            const uint uiTotalLength = uiLen + uiTimestampLength;
-            if (uiTotalLength >= 0x118) {
-                const uint uiFullLength = uiTotalLength + 1;
-                const char* const allocationPath =
-                    kSourceFile;
-                char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                    uiFullLength, allocationPath, 0xad, 3, 0));
-                char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                    uiFullLength, allocationPath, 0xad, 3, 0));
-                Platform::memset(szHeapTmp, 0, uiFullLength);
-                Platform::memset(szHeapTmp2, 0, uiFullLength);
-                Platform::snprintf(szHeapTmp, uiTotalLength, "Turn Phase: End of Game Turn\r\n");
-                Platform::strncat(szHeapTmp2, szTmp, uiTotalLength);
-                Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength);
-                Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiTotalLength);
-                Platform::Free(szHeapTmp);
-                Platform::Free(szHeapTmp2);
-            } else {
-                char szTmp2[0x100];
-                Platform::snprintf(szTmp2, 0x100, "Turn Phase: End of Game Turn\r\n");
-                Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
-                Platform::LogEvent(L"net_message_debug.log", szTmp, uiTotalLength);
-            }
-        } else {
-            const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
-                "Turn Phase: End of Game Turn\r\n");
-            Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
-        }
+        LOG_EVENT(L"net_message_debug.log", kSourceFile, 173,
+                  "Turn Phase: End of Game Turn\r\n");
         return false;
     }
 
     ms_currentPhase = desiredPhaseIdx;
-    uint64 globalTimestampEnable = 1;
-    uint64 globalDisplayAssertEnable = 1;
-    char szTmp[0x117];
-    const uint uiMaxBufferSize = 0x117;
-    Platform::DateTime time;
-    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
-    if (globalTimestampEnable) {
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-        const uint uiLen = Platform::vscprintf_dargs(
-            "Turn Phase: %s\r\n", GetPhaseName());
-        const uint uiTimestampLength = Platform::snprintf(
-            szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
-            time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
-        const uint uiTotalLength = uiLen + uiTimestampLength;
-        if (uiTotalLength >= 0x118) {
-            const uint uiFullLength = uiTotalLength + 1;
-            const char* const allocationPath =
-                kSourceFile;
-            char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                uiFullLength, allocationPath, 0xb4, 3, 0));
-            char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                uiFullLength, allocationPath, 0xb4, 3, 0));
-            Platform::memset(szHeapTmp, 0, uiFullLength);
-            Platform::memset(szHeapTmp2, 0, uiFullLength);
-            Platform::snprintf(szHeapTmp, uiTotalLength,
-                "Turn Phase: %s\r\n", GetPhaseName());
-            Platform::strncat(szHeapTmp2, szTmp, uiTotalLength);
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength);
-            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiTotalLength);
-            Platform::Free(szHeapTmp);
-            Platform::Free(szHeapTmp2);
-        } else {
-            char szTmp2[0x100];
-            Platform::snprintf(szTmp2, 0x100,
-                "Turn Phase: %s\r\n", GetPhaseName());
-            Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
-            Platform::LogEvent(L"net_message_debug.log", szTmp, uiTotalLength);
-        }
-    } else {
-        const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
-            "Turn Phase: %s\r\n", GetPhaseName());
-        Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
-    }
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, 180,
+              "Turn Phase: %s\r\n", GetPhaseName());
 
     ms_phaseTimeLimit = CalcPhaseTimeLimit();
     GameCore::Game::Processor::BeginPhase(static_cast<int>(ms_lastValidPhase));

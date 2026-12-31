@@ -274,57 +274,8 @@ void Instance::SetStartEra(GameCore::EraTypes era) {
 
 // Linux XP2 RVA 0x28e4a20
 uint32 Instance::GetSyncRandomSeed() const {
-    char szTmp[0x117];
-    uint64 globalTimestampEnable = 1;
-    uint64 globalDisplayAssertEnable = 1;
-    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
-    if (globalTimestampEnable) {
-        Platform::DateTime time;
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-
-        uint uiLen = Platform::vscprintf_dargs(
-            "Random Sync Seed: %u\r\n",
-            static_cast<uint>(m_pkGameVariants->GetVariant(Key_SyncRandomSeed)));
-        const uint uiTimestampLength = Platform::snprintf(
-            szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
-            time.Month, time.Day, time.Hour, time.Minute, time.Second);
-        const uint uiFullLength = uiLen + uiTimestampLength;
-        const uint uiMaxBufferSize = 0x118;
-        if (uiFullLength >= uiMaxBufferSize) {
-            const uint uiTotalLength = uiFullLength + 1;
-            char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                uiTotalLength,
-                kSourceFile,
-                0xa9, 3, 0));
-            char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                uiTotalLength,
-                kSourceFile,
-                0xa9, 3, 0));
-            Platform::memset(szHeapTmp, 0, uiTotalLength);
-            Platform::memset(szHeapTmp2, 0, uiTotalLength);
-            Platform::snprintf(
-                szHeapTmp, uiFullLength, "Random Sync Seed: %u\r\n",
-                static_cast<uint>(m_pkGameVariants->GetVariant(Key_SyncRandomSeed)));
-            Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
-            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiFullLength);
-            Platform::Free(szHeapTmp);
-            Platform::Free(szHeapTmp2);
-        } else {
-            char szTmp2[0x100];
-            Platform::snprintf(
-                szTmp2, sizeof(szTmp2), "Random Sync Seed: %u\r\n",
-                static_cast<uint>(m_pkGameVariants->GetVariant(Key_SyncRandomSeed)));
-            Platform::strncat(szTmp, szTmp2, 0x117 - uiTimestampLength);
-            Platform::LogEvent(L"net_message_debug.log", szTmp, uiFullLength);
-        }
-    } else {
-        const int uiLen = Platform::snprintf(
-            szTmp, sizeof(szTmp), "Random Sync Seed: %u\r\n",
-            static_cast<uint>(m_pkGameVariants->GetVariant(Key_SyncRandomSeed)));
-        Platform::LogEvent(L"net_message_debug.log", szTmp,
-                           static_cast<unsigned int>(uiLen));
-    }
+    LOG_EVENT(L"net_message_debug.log", kSourceFile, 169,
+              "Random Sync Seed: %u\r\n", static_cast<uint>(m_pkGameVariants->GetVariant(Key_SyncRandomSeed)));
     return m_pkGameVariants->GetVariant(Key_SyncRandomSeed);
 }
 
