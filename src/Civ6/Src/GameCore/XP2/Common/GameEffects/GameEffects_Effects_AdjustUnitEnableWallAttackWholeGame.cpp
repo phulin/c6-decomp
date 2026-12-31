@@ -84,10 +84,8 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d7c40
 bool AdjustUnitEnableWallAttackWholeGame::Apply(GameEffects::PlayerReference object) {
-    const bool enable = m_Enable;
-    auto& units = object->EditUnits();
-    if (enable) units.ChangeEnableWallAttackWholeGame(1);
-    else units.ChangeEnableWallAttackWholeGame(-1);
+    if (m_Enable == true) object->EditUnits().ChangeEnableWallAttackWholeGame(1);
+    else object->EditUnits().ChangeEnableWallAttackWholeGame(-1);
     return true;
 }
 

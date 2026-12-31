@@ -290,18 +290,15 @@ void Instance::Uninitialize() {
 static GameCore::UnitTypes GetNextUpgrade(
     const GameCore::Definition::UnitReference& pkUnit,
     const GameCore::Player::Instance* pkPlayer) {
-    const auto& upgrades = pkUnit->GetUpgradeUnitCollection();
-    GameCore::UnitTypes eUpgrade = static_cast<GameCore::UnitTypes>(-1);
-    for (const auto& upgrade : upgrades) {
+    for (const auto* upgrade : pkUnit->GetUpgradeUnitCollection()) {
         const auto* pkUpgradeUnit = upgrade->GetUpgradeUnitReference();
         if (!pkUpgradeUnit) continue;
         const GameCore::UnitTypes eUpgradeUnit =
             static_cast<GameCore::UnitTypes>(pkUpgradeUnit->GetCollectionIndex());
-        eUpgrade = pkPlayer->GetUnits().GetBuildUnit(eUpgradeUnit);
-        if (eUpgrade == static_cast<GameCore::UnitTypes>(-1)) eUpgrade = eUpgradeUnit;
-        break;
+        const GameCore::UnitTypes eBuildUnit = pkPlayer->GetUnits().GetBuildUnit(eUpgradeUnit);
+        return eBuildUnit != static_cast<GameCore::UnitTypes>(-1) ? eBuildUnit : eUpgradeUnit;
     }
-    return eUpgrade;
+    return static_cast<GameCore::UnitTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2bf52e0

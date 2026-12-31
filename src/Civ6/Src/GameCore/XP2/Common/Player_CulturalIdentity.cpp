@@ -187,9 +187,9 @@ void CulturalIdentity::ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedP
 
 // Linux XP2 RVA 0x2a6c1b0
 int CulturalIdentity::GetCapitalPressureRadius() const {
-    const int radius = Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_TILE_RADIUS_MAXIUMUM_BASE()
-        + m_iExtraCapitalPressureRadius.get();
-    return std::max(0, radius);
+    int radius = Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_TILE_RADIUS_MAXIUMUM_BASE() + m_iExtraCapitalPressureRadius.get();
+    if (radius < 0) radius = 0;
+    return radius;
 }
 
 // Linux XP2 RVA 0x2a6be70

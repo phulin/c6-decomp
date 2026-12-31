@@ -927,13 +927,15 @@ int Units::RecomputeResourceCost(UnitTypes eUnit) {
     const int index = static_cast<int>(eUnit);
     int resourceCost = 0;
     const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(index));
+#ifdef _MSC_VER
+    if (!unit) return 0;
+#endif
     if (unit->GetStrategicResource()) {
         const auto* xp2 = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
         if (xp2) {
             const int baseCost = xp2->GetResourceCost();
-            const int adjustedCost = Rules::Economic::Get().AdjustForGameSpeed(baseCost);
-            if (baseCost > 0) resourceCost = adjustedCost > 0 ? adjustedCost : 1;
-            else resourceCost = adjustedCost;
+            resourceCost = Rules::Economic::Get().AdjustForGameSpeed(baseCost);
+            if (baseCost > 0 && resourceCost < 1) resourceCost = 1;
         }
     }
     m_aiCurrentUnitResourceCost.edit()[static_cast<std::uint64_t>(index)] = resourceCost;

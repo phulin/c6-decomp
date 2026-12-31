@@ -109,8 +109,8 @@ void Trade::Fill(const GameCore::Player::Trade* pkTrade, GameCore::PlayerTrade::
 // Linux XP2 RVA 0x27eef80
 GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::YieldTypes eYield) const {
     const auto index = static_cast<unsigned int>(eYield);
-    const auto& modifiers = m_Variants.m_axInternationalYieldMultipliers;
-    return index < modifiers.size() ? modifiers[index] : FixedPointT<8>{1};
+    if (index < m_Variants.m_axInternationalYieldMultipliers.size()) return m_Variants.m_axInternationalYieldMultipliers[index];
+    return FixedPointT<8>{1};
 }
 
 } // namespace GameCore::Cache::Player

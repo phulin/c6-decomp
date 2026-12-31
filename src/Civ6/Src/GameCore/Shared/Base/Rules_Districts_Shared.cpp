@@ -43,12 +43,9 @@ namespace GameCore::Rules::Districts::Shared {
 
 // Linux XP2 RVA 0x26ad6e0
 bool Instance::DistrictsMatch(DistrictTypes a, DistrictTypes b, bool exact) {
-    bool result = true;
-    if (a != b) {
-        if (exact || GetGenericEquivalent(a) != GetGenericEquivalent(b))
-            result = false;
-    }
-    return result;
+    if (a == b) return true;
+    if (!exact && GetGenericEquivalent(a) == GetGenericEquivalent(b)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x26ad710
@@ -111,8 +108,11 @@ DistrictTypes Instance::GetGenericEquivalent(const District::Instance* district)
 
 DistrictTypes Instance::GetGenericEquivalent(DistrictTypes type) {
     const auto* row = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(type));
-    for (const auto* link : row->GetReplacesCollection())
-        return static_cast<DistrictTypes>(link->GetBaseDistrictReference()->GetCollectionIndex());
+    if (row) {
+        const auto& replaces = row->GetReplacesCollection();
+        const auto it = replaces.begin();
+        if (it != replaces.end()) return static_cast<DistrictTypes>((*it)->GetBaseDistrictReference()->GetCollectionIndex());
+    }
     return type;
 }
 

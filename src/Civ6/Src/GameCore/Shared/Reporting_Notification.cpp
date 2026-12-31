@@ -23,20 +23,26 @@ Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent) {
 // Linux XP2 RVA 0x2d4c1e0
 Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
     const ::Data::TypedVariantVectorMap& kValues) {
-    if (!Manager::Edit().AcceptsNotifications(eToPlayer)) return {};
-    auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, &kValues);
-    if (!entry) return {};
-    return Manager::Edit().Send(eToPlayer, entry);
+    if (Manager::Edit().AcceptsNotifications(eToPlayer)) {
+        auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, &kValues);
+        if (entry) {
+            return Manager::Edit().Send(eToPlayer, entry);
+        }
+    }
+    return {};
 }
 
 // Linux XP2 RVA 0x2d4b3e0
 Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
     const Player::ComponentID& kID) {
-    if (!Manager::Edit().AcceptsNotifications(eToPlayer)) return {};
-    auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, nullptr);
-    if (!entry) return {};
-    entry->SetTarget(kID);
-    return Manager::Edit().Send(eToPlayer, entry);
+    if (Manager::Edit().AcceptsNotifications(eToPlayer)) {
+        auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, nullptr);
+        if (entry) {
+            entry->SetTarget(kID);
+            return Manager::Edit().Send(eToPlayer, entry);
+        }
+    }
+    return {};
 }
 
 // Linux XP2 RVA 0x2d4b5c0
@@ -76,11 +82,14 @@ Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
 // Linux XP2 RVA 0x2d4b680
 Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
     const PlotCoord& kLocation) {
-    if (!Manager::Edit().AcceptsNotifications(eToPlayer)) return {};
-    auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, nullptr);
-    if (!entry) return {};
-    entry->SetLocation(kLocation);
-    return Manager::Edit().Send(eToPlayer, entry);
+    if (Manager::Edit().AcceptsNotifications(eToPlayer)) {
+        auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, nullptr);
+        if (entry) {
+            entry->SetLocation(kLocation);
+            return Manager::Edit().Send(eToPlayer, entry);
+        }
+    }
+    return {};
 }
 
 // Linux XP2 RVA 0x2d4b710

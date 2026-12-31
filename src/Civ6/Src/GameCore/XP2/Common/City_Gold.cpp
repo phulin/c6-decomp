@@ -526,29 +526,23 @@ int Gold::GetDistrictPurchaseCost(GameCore::YieldTypes ePurchaseYield,
 // Linux XP2 RVA 0x28882b0
 bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const {
     const auto& buildings = Definitions::GetBuildingDefinitions();
-    const auto& enabled = m_aiBuildingFaithPurchaseEnabled;
     // Linux XP2 RVA 0x2889170
-    const auto matches = [&itemHash](const Definition::Building* building) {
+    const auto it = std::find_if(buildings.begin(), buildings.end(), [&itemHash](const Definition::Building* building) {
         return building->GetTypeHash() == itemHash;
-    };
-    const auto it = std::find_if(buildings.begin(), buildings.end(), matches);
-    if (it == buildings.end()) return false;
-    const auto index = (*it)->GetCollectionIndex();
-    return enabled[index] > 0;
+    });
+    if (it != buildings.end()) return m_aiBuildingFaithPurchaseEnabled[(*it)->GetCollectionIndex()] > 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2888360
 bool Gold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
     const auto& units = Definitions::GetUnitDefinitions();
-    const auto& enabled = m_aiUnitFaithPurchaseEnabled;
     // Linux XP2 RVA 0x28891a0
-    const auto matches = [&itemHash](const Definition::Unit* unit) {
+    const auto it = std::find_if(units.begin(), units.end(), [&itemHash](const Definition::Unit* unit) {
         return unit->GetTypeHash() == itemHash;
-    };
-    const auto it = std::find_if(units.begin(), units.end(), matches);
-    if (it == units.end()) return false;
-    const auto index = (*it)->GetCollectionIndex();
-    return enabled[index] > 0;
+    });
+    if (it != units.end()) return m_aiUnitFaithPurchaseEnabled[(*it)->GetCollectionIndex()] > 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2888100

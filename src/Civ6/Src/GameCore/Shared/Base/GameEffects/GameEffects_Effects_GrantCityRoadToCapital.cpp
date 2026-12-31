@@ -34,7 +34,8 @@ bool GrantCityRoadToCapital::Apply(GameEffects::CityReference object) {
     if (map) {
         GameCore::City::Instance * capital = player.GetCities().GetCapitalCity();
         if (capital) {
-            map->GetRouteBuilder().PlaceRouteForPlayer(object, capital, object->GetOwner());
+            auto & builder = map->GetRouteBuilder();
+            builder.PlaceRouteForPlayer(object, capital, object->GetOwner());
         }
     }
     return false;

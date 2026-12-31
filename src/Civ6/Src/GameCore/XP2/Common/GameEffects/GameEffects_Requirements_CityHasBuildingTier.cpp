@@ -84,7 +84,9 @@ RequirementState CityHasBuildingTier::Test() {
     if (view) {
         const auto* city = view->GetCity();
         if (city) {
+#ifndef _MSC_VER
             GameCore::Context::Globals::GetPlayer(city->GetOwner());
+#endif
             if (city->GetBuildings().HasGovernmentTierBuilding(m_BuildingTier))
                 return RequirementState::Met;
         }

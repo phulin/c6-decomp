@@ -833,12 +833,15 @@ int RecycledIDContainer<T, N, B>::GetLastIndex() const { return m_uiLastIndex; }
 // Linux XP2 RVA 0x2d1f500
 template<class T, unsigned N, unsigned B>
 T* RecycledIDContainer<T, N, B>::Find(GameCore::IDType id) const {
-    if (id == InvalidID) return nullptr;
-    const uint i = id & IndexBitsMask;
-    const uint block = i / N;
-    if (block >= m_kBlocks.size()) return nullptr;
-    const uint offset = i - block * N;
-    return m_kBlocks[block]->m_aEntries[offset].m_pObject;
+    if (id != InvalidID) {
+        const uint i = id & IndexBitsMask;
+        const uint block = i / N;
+        if (block < m_kBlocks.size()) {
+            const uint offset = i - block * N;
+            return m_kBlocks[block]->m_aEntries[offset].m_pObject;
+        }
+    }
+    return nullptr;
 }
 
 // Linux XP2 template RecycledIDContainer.GetAtIndex

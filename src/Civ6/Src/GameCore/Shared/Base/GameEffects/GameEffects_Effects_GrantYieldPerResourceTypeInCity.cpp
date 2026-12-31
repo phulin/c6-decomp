@@ -35,7 +35,8 @@ bool GrantYieldPerResourceTypeInCity::Initialize(const GameEffects::EffectParame
 // Linux XP2 RVA 0x236f600
 bool GrantYieldPerResourceTypeInCity::Apply(GameEffects::CityReference object) {
     const int amount = m_Amount * object->GetResources().CountLocalResourceTypes(m_Resource, m_Improved);
-    GameCore::Context::Globals::EditPlayer(object->GetOwner()).GrantYield(m_Yield, FixedPointT<8u>(amount));
+    auto& player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    player.GrantYield(m_Yield, FixedPointT<8u>(amount));
     return true;
 }
 

@@ -416,9 +416,8 @@ bool Instance::IsTurnActiveComplete() const {
 namespace GameCore::Cache::Player {
 
 FixedPoint Instance::GetCivilianLoyalty() const {
-    auto& players = GameCore::Player::Manager::GetInstance();
-    if (!players.IsValid(GetID())) return FixedPoint(0);
-    return players.GetPlayer(GetID()).GetCulturalIdentity().GetCivWideLoyaltyPerCivilian();
+    if (!GameCore::Player::Manager::GetInstance().IsValid(GetID())) return FixedPoint(0);
+    return GameCore::Player::Manager::GetInstance().GetPlayer(GetID()).GetCulturalIdentity().GetCivWideLoyaltyPerCivilian();
 }
 
 } // namespace GameCore::Cache::Player
