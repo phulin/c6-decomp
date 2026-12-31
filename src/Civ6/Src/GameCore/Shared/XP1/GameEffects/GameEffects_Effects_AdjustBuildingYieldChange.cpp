@@ -41,11 +41,10 @@ bool AdjustBuildingYieldChange::Apply(GameEffects::CityReference object) {
     m_Building = GameCore::Context::Globals::GetPlayer(object->GetOwner())
         .GetCities().GetBuildBuilding(m_Building);
     if (m_Building != GameCore::BuildingTypes(-1)) {
-        auto & buildings = object->EditBuildings();
         if (m_bCityStatesOnly)
-            buildings.ChangeYieldChangeCityStates(m_Building, m_Yield, m_Amount);
+            object->EditBuildings().ChangeYieldChangeCityStates(m_Building, m_Yield, m_Amount);
         else
-            buildings.ChangeYieldChange(m_Building, m_Yield, m_Amount);
+            object->EditBuildings().ChangeYieldChange(m_Building, m_Yield, m_Amount);
     }
     return true;
 }
