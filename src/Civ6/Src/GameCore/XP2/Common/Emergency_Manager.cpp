@@ -1713,10 +1713,10 @@ void Manager::ScoreOnKilledEnemy(const Combat::Results & kResults,
         const Definition::EmergencyScoreSourceReference & kScoreSource) {
     auto * pDefender = kResults.GetUnit(Combat::MEMBER_DEFENDER);
     PlayerTypes attacker;
-    if (kResults.GetUnit(Combat::MEMBER_ATTACKER))
-        attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner();
-    else
+    if (!kResults.GetUnit(Combat::MEMBER_ATTACKER))
         attacker = kResults.GetDistrict(Combat::MEMBER_ATTACKER)->GetOwner();
+    else
+        attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner();
     if (!kResults.GetUnit(Combat::MEMBER_DEFENDER) || !pDefender->IsDelayedDeath()) return;
     ChangePlayerScore(attacker, pDefender->GetOwner(),
         static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()), kScoreSource->GetScoreAmount());
@@ -2053,8 +2053,10 @@ bool Instance::IsPlayerInBottomScoreBracket(PlayerTypes playerID) const {
         });
 
     for (unsigned i = 0; i < scores.size(); ++i) {
-        if (std::get<0>(scores[i]) == playerID)
-            return i > scores.size() / 4 && i <= scores.size() / 2;
+        if (std::get<0>(scores[i]) == playerID) {
+            if (i > scores.size() / 4 && i <= scores.size() / 2) return true;
+            return false;
+        }
     }
     return false;
 }

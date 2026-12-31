@@ -295,15 +295,16 @@ void Instance::RemoveExpiredItems() {
 // Linux XP2 RVA 0x2c68040
 bool Instance::IsEquivalent(const Instance& rhs) const {
     if (&rhs != this) {
-        if (m_Items.size() != rhs.m_Items.size()) return false;
-
-        ConstItemPtrArray matched;
-        for (const auto& item : m_Items) {
-            const Item::Instance* match = rhs.FindEquivalent(*item, &matched);
-            if (!match) return false;
-            matched.push_back(match);
+        if (m_Items.size() == rhs.m_Items.size()) {
+            ConstItemPtrArray matched;
+            for (const auto& item : m_Items) {
+                const Item::Instance* match = rhs.FindEquivalent(*item, &matched);
+                if (!match) return false;
+                matched.push_back(match);
+            }
+            return true;
         }
-        return true;
+        return false;
     }
     return true;
 }

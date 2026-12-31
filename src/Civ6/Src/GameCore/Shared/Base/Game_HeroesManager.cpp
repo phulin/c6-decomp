@@ -1428,8 +1428,7 @@ void HeroesManager::OnTechnologyResearched(Player::Instance* pkPlayer, const Tec
 
 // Linux XP2 RVA 0x2657320
 void HeroesManager::OnDistrictConstructed(District::Instance* pkDistrict, bool) {
-    auto& players = Player::Manager::EditInstance();
-    if (auto* player = players.EditValidPlayer(pkDistrict->GetOwner()))
+    if (auto* player = Player::Manager::EditInstance().EditValidPlayer(pkDistrict->GetOwner()))
         player->EditHeroes().RebuildHeroDiscoveryOrder();
 }
 
@@ -1585,12 +1584,9 @@ bool HeroesManager::CanStartCommand(const uint32 uiCommandHash, const Unit::Inst
         return false;
     const auto* heroClass = hero.GetClassDefinition();
     for (const auto* command : Definitions::GetHeroClassUnitCommandDefinitions()) {
-        if (command->GetUnitCommandTypeHash() != uiCommandHash ||
-            command->GetHeroClassReference() != heroClass)
-            continue;
-        if (!command->IsPassive().IsValid())
-            return true;
-        return !command->IsPassive().Get();
+        if (command->GetUnitCommandTypeHash() != uiCommandHash || command->GetHeroClassReference() != heroClass) continue;
+        if (command->IsPassive().IsValid()) return !command->IsPassive().Get();
+        return true;
     }
     return false;
 }

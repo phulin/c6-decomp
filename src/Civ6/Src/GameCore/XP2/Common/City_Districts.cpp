@@ -263,8 +263,8 @@ void Districts::Destroy(GameCore::District::Instance * pkDistrict) {
     }
 
     CManager::EditAttributes(pkDistrict->GetLocation()).SetDistrict(0xffffffffu);
-
-    const auto* districtXP2 = Definitions::GetDistrict_XP2Definitions().Find(pkDistrict->GetTypeHash());
+    const auto& definitions = Definitions::GetDistrict_XP2Definitions();
+    const auto* districtXP2 = definitions.Find(pkDistrict->GetTypeHash());
     if (districtXP2 && districtXP2->IsCanal()) {
         auto* plot = Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation());
         if (plot->HasCityAttributes())

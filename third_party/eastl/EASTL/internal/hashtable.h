@@ -1504,7 +1504,7 @@ namespace eastl
 		// non-null pointer. Iterator increment relies on this.
 		EASTL_ASSERT(n > 1); // We reserve an mnBucketCount of 1 for the shared gpEmptyBucketArray.
 		EASTL_CT_ASSERT(kHashtableAllocFlagBuckets == 0x00400000); // Currently we expect this to be so, because the allocator has a copy of this enum.
-		node_type** const pBucketArray = (node_type**)EASTLAllocAlignedFlags(mAllocator, (n + 1) * sizeof(node_type*), EASTL_ALIGN_OF(node_type*), 0, kHashtableAllocFlagBuckets);
+		node_type** const pBucketArray = (node_type**)EASTLAllocFlags(mAllocator, (n + 1) * sizeof(node_type*), kHashtableAllocFlagBuckets);
 		//eastl::fill(pBucketArray, pBucketArray + n, (node_type*)NULL);
 		memset(pBucketArray, 0, n * sizeof(node_type*));
 		pBucketArray[n] = reinterpret_cast<node_type*>((uintptr_t)~0);
@@ -2293,10 +2293,47 @@ namespace eastl
 	eastl::pair<typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::iterator, bool>
 	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertValue(const value_type& value, true_type) // true_type means bUniqueKeys is true.
 	{
-		const key_type&   k = mExtractKey(value);
-		const hash_code_t c = get_hash_code(k);
+		const key_type&   k     = mExtractKey(value);
+		const hash_code_t c     = get_hash_code(k);
+		size_type         n     = (size_type)bucket_index(k, c, (uint32_t)mnBucketCount);
+		node_type* const  pNode = DoFindNode(mpBucketArray[n], k, c);
 
-		return DoInsertValueExtra(true_type(), k, c, NULL, value);
+		if(pNode == NULL)
+		{
+			const eastl::pair<bool, uint32_t> bRehash = mRehashPolicy.GetRehashRequired((uint32_t)mnBucketCount, (uint32_t)mnElementCount, (uint32_t)1);
+
+			// Allocate the new node before doing the rehash so that we don't
+			// do a rehash if the allocation throws.
+			node_type* const pNodeNew = DoAllocateNode(value);
+			set_code(pNodeNew, c); // This is a no-op for most hashtables.
+
+			#if EASTL_EXCEPTIONS_ENABLED
+				try
+				{
+			#endif
+					if(bRehash.first)
+					{
+						n = (size_type)bucket_index(k, c, (uint32_t)bRehash.second);
+						DoRehash(bRehash.second);
+					}
+
+					EASTL_ASSERT((void**)mpBucketArray != &gpEmptyBucketArray[0]);
+					pNodeNew->mpNext = mpBucketArray[n];
+					mpBucketArray[n] = pNodeNew;
+					++mnElementCount;
+
+					return eastl::pair<iterator, bool>(iterator(pNodeNew, mpBucketArray + n), true);
+			#if EASTL_EXCEPTIONS_ENABLED
+				}
+				catch(...)
+				{
+					DoFreeNode(pNodeNew);
+					throw;
+				}
+			#endif
+		}
+
+		return eastl::pair<iterator, bool>(iterator(pNode, mpBucketArray + n), false);
 	}
 
 

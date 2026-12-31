@@ -1608,11 +1608,10 @@ int Stats::GetNumWonders() const {
     int iReturnValue = 0;
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
         const auto& kBuildingTypes = Definitions::GetBuildingDefinitions();
-        auto building = kBuildingTypes.begin();
-        const auto buildingEnd = kBuildingTypes.end();
-        for (; building != buildingEnd; ++building) {
-            const BuildingTypes eBuilding = static_cast<BuildingTypes>((*building)->GetCollectionIndex());
-            if (city->GetBuildings().HasBuilding(eBuilding) && (*building)->IsIsWonder()) ++iReturnValue;
+        for (const auto& building : kBuildingTypes) {
+            const BuildingTypes eBuilding = static_cast<BuildingTypes>(building->GetCollectionIndex());
+            if (city->GetBuildings().HasBuilding(eBuilding) && building->IsIsWonder())
+                ++iReturnValue;
         }
     }
     return iReturnValue;
@@ -1706,19 +1705,16 @@ GameCore::UnitTypes Stats::GetBestUnitOfPromotionClass(GameCore::UnitPromotionCl
     UnitTypes eReturnUnit = UnitTypes(-1);
     int iMaxStrength = 0;
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    for (auto it = unitDefinitions.begin(), end = unitDefinitions.end(); it != end; ++it) {
-        if (!m_pPlayer->GetUnits().CanEverTrain(
-                static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;
-        const auto* promotionClass = (*it)->GetPromotionClassReference();
+    for (const auto& entry : unitDefinitions) {
+        if (!m_pPlayer->GetUnits().CanEverTrain(static_cast<UnitTypes>(entry->GetCollectionIndex())) || entry->IsMustPurchase()) continue;
+        const auto* promotionClass = entry->GetPromotionClassReference();
         if (!promotionClass || int(promotionClass->GetCollectionIndex()) != int(eClass)) continue;
-        if ((*it)->GetPrereqTechReference()
-            && !m_pPlayer->GetTechs().HasTech(TechTypes((*it)->GetPrereqTechReference()->GetCollectionIndex()))) continue;
-        if ((*it)->GetPrereqCivicReference()
-            && !m_pPlayer->GetCulture().HasCivic(CivicTypes((*it)->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
-        const int iStrength = std::max((*it)->GetCombat(), (*it)->GetRangedCombat());
+        if (entry->GetPrereqTechReference() && !m_pPlayer->GetTechs().HasTech(TechTypes(entry->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        if (entry->GetPrereqCivicReference() && !m_pPlayer->GetCulture().HasCivic(CivicTypes(entry->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        const int iStrength = std::max(entry->GetCombat(), entry->GetRangedCombat());
         if (iStrength >= iMaxStrength) {
             iMaxStrength = iStrength;
-            eReturnUnit = static_cast<UnitTypes>((*it)->GetCollectionIndex());
+            eReturnUnit = static_cast<UnitTypes>(entry->GetCollectionIndex());
         }
     }
     return eReturnUnit;
@@ -1729,18 +1725,15 @@ GameCore::UnitTypes Stats::GetBestUnitOfDomain(GameCore::DomainTypes eDomain) co
     UnitTypes eReturnUnit = UnitTypes(-1);
     int iMaxStrength = 0;
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    for (auto it = unitDefinitions.begin(), end = unitDefinitions.end(); it != end; ++it) {
-        if (!m_pPlayer->GetUnits().CanEverTrain(
-                static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;
-        if (Definition::Utility::NameToDomainType((*it)->GetDomainHash()) != eDomain) continue;
-        if ((*it)->GetPrereqTechReference()
-            && !m_pPlayer->GetTechs().HasTech(TechTypes((*it)->GetPrereqTechReference()->GetCollectionIndex()))) continue;
-        if ((*it)->GetPrereqCivicReference()
-            && !m_pPlayer->GetCulture().HasCivic(CivicTypes((*it)->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
-        const int iStrength = std::max((*it)->GetCombat(), (*it)->GetRangedCombat());
+    for (const auto& entry : unitDefinitions) {
+        if (!m_pPlayer->GetUnits().CanEverTrain(static_cast<UnitTypes>(entry->GetCollectionIndex())) || entry->IsMustPurchase()) continue;
+        if (Definition::Utility::NameToDomainType(entry->GetDomainHash()) != eDomain) continue;
+        if (entry->GetPrereqTechReference() && !m_pPlayer->GetTechs().HasTech(TechTypes(entry->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        if (entry->GetPrereqCivicReference() && !m_pPlayer->GetCulture().HasCivic(CivicTypes(entry->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        const int iStrength = std::max(entry->GetCombat(), entry->GetRangedCombat());
         if (iStrength >= iMaxStrength) {
             iMaxStrength = iStrength;
-            eReturnUnit = static_cast<UnitTypes>((*it)->GetCollectionIndex());
+            eReturnUnit = static_cast<UnitTypes>(entry->GetCollectionIndex());
         }
     }
     return eReturnUnit;

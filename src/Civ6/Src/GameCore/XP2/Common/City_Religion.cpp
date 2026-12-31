@@ -723,11 +723,9 @@ void Religion::RecomputeNextReligion() {
 
     const FixedPoint xDiff = xHighestPressure - xTotalPressureThisTurn / FixedPoint(2);
     if (xDiff > FixedPoint(0)) {
-        GameCore::City::ReligionInCity * it = m_ReligionStatus.begin();
-        const GameCore::City::ReligionInCity * end = m_ReligionStatus.end();
-        for (; it != end; ++it) {
-            aLifetimePressureByReligion[static_cast<unsigned int>(it->m_eReligion) + 1] = it->m_xPressure;
-            xTotalLifetimePressure += it->m_xPressure;
+        for (const auto& entry : m_ReligionStatus) {
+            aLifetimePressureByReligion[static_cast<unsigned int>(entry.m_eReligion) + 1] = entry.m_xPressure;
+            xTotalLifetimePressure += entry.m_xPressure;
         }
         const FixedPoint xLifetimePressureNeeded =
             xTotalLifetimePressure / FixedPoint(2) -

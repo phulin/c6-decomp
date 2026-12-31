@@ -777,9 +777,8 @@ void Manager::UpdateFloods() {
 
 // Linux XP2 RVA 0x2de71d0
 void Manager::DiscoverRiver(int iPlotIndex, CivilizationTypes eDiscoveringCiv) {
-    for (auto it_ = GetRiverModel().m_aRiverPlots.get()[iPlotIndex].begin(); it_ != GetRiverModel().m_aRiverPlots.get()[iPlotIndex].end(); ++it_) {
-        auto id = *it_;
-        auto* river = EditRiverByID(id);
+    for (const auto& entry : GetRiverModel().m_aRiverPlots.get()[iPlotIndex]) {
+        auto* river = EditRiverByID(entry);
         if (!river) continue;
         if (river->GetDiscoveringCiv() != static_cast<CivilizationTypes>(0) && river->GetType() != static_cast<NamedRiverTypes>(-1)) continue;
         river->m_uiDiscoveringCivHash = static_cast<uint>(eDiscoveringCiv);

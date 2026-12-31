@@ -535,8 +535,7 @@ void Manager::UpdateFallout() {
         const auto location = map->GetPlotXY(i);
         Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
         Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
-        const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
-        const auto state = visibility.GetRevealedState(map->GetPlotXY(i));
+        const auto state = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(map->GetPlotXY(i));
         Reporting::Event::Send(0x8cbda9f3u, map->GetPlotXY(i),
             state == RevealedState::VISIBLE ? 2 : 0);
     }

@@ -896,8 +896,7 @@ bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature
             kFeature.eFeature != static_cast<FeatureTypes>(-1)) {
             Reporting::Event::Send(0xb39c906a, pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
             Reporting::Event::Send(0xf7807ff9, pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
-            const auto& kVisibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
-            const auto eState = kVisibility.GetRevealedState(pkPlot->GetIndex());
+            const auto eState = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(pkPlot->GetIndex());
             if (eState == RevealedState::VISIBLE)
                 Reporting::Event::Send(0x878cd252, pkPlot->GetLocation(), static_cast<int>(eState));
             Rules::Appeal::Get().Update(pkPlot->GetLocation());

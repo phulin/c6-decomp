@@ -1307,7 +1307,8 @@ void Achievements::Check_VictoryStartEraAchievements(PlayerTypes player) {
 // Linux XP2 RVA 0x28f74d0
 void Achievements::Check_VictoryTypeAchievements(PlayerTypes player, VictoryTypes victory) {
     if (!IsRegularGame()) return;
-    const auto* definition = Definitions::GetVictoryDefinitions().Find(static_cast<uint>(victory));
+    const auto& definitions = Definitions::GetVictoryDefinitions();
+    const auto* definition = definitions.Find(static_cast<uint>(victory));
     if (!definition) return;
     const std::string type(definition->GetVictoryType());
     static StringMap cheevos = {

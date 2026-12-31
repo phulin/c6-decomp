@@ -710,7 +710,8 @@ bool Manager::MakeRequest(GameCore::Unit::Operations::Types::TypeHash hOperation
 GameCore::SharedParameters::InstanceRef Manager::MakeParameters(
     GameCore::UnitOperationTypes eOperation) const {
     const auto* handler = GetHandler(eOperation);
-    return handler ? handler->MakeParameters() : GameCore::SharedParameters::InstanceRef{};
+    if (handler) return handler->MakeParameters();
+    return GameCore::SharedParameters::InstanceRef{};
 }
 
 // Linux XP2 RVA 0x2da2b90

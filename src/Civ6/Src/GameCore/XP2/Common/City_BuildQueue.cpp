@@ -5027,12 +5027,11 @@ bool BuildQueue::IsValidDomainForUnit(GameCore::UnitTypes eUnit) const {
 // Linux XP2 RVA 0x285c490
 void BuildQueue::RemoveDistrictDependentBuildings(GameCore::DistrictTypes eDistrict) {
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    auto it = definitions.begin();
-    const auto end = definitions.end();
-    for (; it != end; ++it) {
-        const auto type = BuildingTypes((*it)->GetCollectionIndex());
-        const auto* required = (*it)->GetPrereqDistrictReference();
-        if (required && required->GetCollectionIndex() == uint(eDistrict)) JustRemoveBuilding(type);
+    for (const auto& entry : definitions) {
+        const auto type = BuildingTypes(entry->GetCollectionIndex());
+        const auto* required = entry->GetPrereqDistrictReference();
+        if (required && required->GetCollectionIndex() == uint(eDistrict))
+            JustRemoveBuilding(type);
     }
 }
 

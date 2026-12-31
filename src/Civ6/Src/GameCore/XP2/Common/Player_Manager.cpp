@@ -810,7 +810,8 @@ Instance* Manager::GetScratchPlayer(bool bInitialize) {
 const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
     if (IsValid(ePlayer)) {
         const auto& config = Context::Globals::GetContext()->GetConfiguration();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+        const auto& definitions = Definitions::GetCivilizationDefinitions();
+        const auto* civilization = definitions.Find(
             static_cast<uint>(config.GetPlayerConfiguration(static_cast<uint>(ePlayer)).GetCivilizationTypeID()));
         if (civilization) return civilization->GetTypeName();
     }

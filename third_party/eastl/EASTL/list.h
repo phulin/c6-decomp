@@ -609,8 +609,8 @@ namespace eastl
 	// node is within a list and thus that its prev/next pointers are valid.
 	inline void ListNodeBase::remove() EA_NOEXCEPT
 	{
-		mpNext->mpPrev = mpPrev;
 		mpPrev->mpNext = mpNext;
+		mpNext->mpPrev = mpPrev;
 	}
 
 
@@ -1168,7 +1168,20 @@ namespace eastl
 				#endif
 			}
 
-			DoAssign(x.begin(), x.end(), eastl::false_type());
+			node_type*     pNode = static_cast<node_type*>(mNode.mpNext);
+			const_iterator first = x.begin();
+			const_iterator last  = x.end();
+
+			for(; (pNode != &mNode) && (first != last); ++first)
+			{
+				pNode->mValue = *first;
+				pNode         = static_cast<node_type*>(pNode->mpNext);
+			}
+
+			if(first == last)
+				erase(iterator((ListNodeBase*)pNode), (ListNodeBase*)&mNode);
+			else
+				DoInsert((ListNodeBase*)&mNode, first, last, false_type());
 		}
 
 		return *this;

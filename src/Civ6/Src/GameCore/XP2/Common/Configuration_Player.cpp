@@ -293,11 +293,7 @@ void Instance::Initialize(GameCore::Configuration::Game::Instance* pkParentManag
     m_pkParent = &kParent;
 
     unsigned key;
-    if (static_cast<unsigned>(eID) < 64) {
-        key = Key_Players[static_cast<unsigned>(eID)].GetKey();
-    } else {
-        key = Utilities::MakeHash("NO_PLAYER");
-    }
+    key = static_cast<unsigned>(eID) < 64 ? Key_Players[static_cast<unsigned>(eID)].GetKey() : Utilities::MakeHash("NO_PLAYER");
     auto* value = m_pkParent->FindVariant(key);
     if (!value) {
         m_pkVariants = new (Platform::GetMemBlockType(),

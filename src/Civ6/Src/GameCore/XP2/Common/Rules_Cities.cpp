@@ -445,7 +445,8 @@ GameCore::DistrictTypes Instance::GetCanalDistrict() {
     const auto& districtsXP2 = GameCore::Definitions::GetDistrict_XP2Definitions();
     for (const auto* kDistrictXP2 : districtsXP2) {
         if (!kDistrictXP2->IsCanal()) continue;
-        const auto* pkDistrict = GameCore::Definitions::GetDistrictDefinitions().Find(
+        const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
+        const auto* pkDistrict = definitions.Find(
             kDistrictXP2->GetDistrictTypeHash());
         if (pkDistrict) return static_cast<GameCore::DistrictTypes>(pkDistrict->GetCollectionIndex());
     }

@@ -2439,10 +2439,13 @@ bool Instance::CanCapture(const Unit::Instance* pkAttacker, const District::Inst
 
 // Linux XP2 RVA 0x2be0720
 bool Instance::CanAttackDomain(const Unit::Instance* pkAttacker, DomainTypes eDomain, uint) {
-    if (eDomain != DomainTypes::DOMAIN_AIR) return true;
-    const bool bAttackerIsBomber = pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR;
-    if (!bAttackerIsBomber) return false;
-    return pkAttacker->GetBombardCombat() <= pkAttacker->GetRangedCombat();
+    if (eDomain == DomainTypes::DOMAIN_AIR) {
+        const bool bAttackerIsBomber = pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR;
+        if (bAttackerIsBomber)
+            return pkAttacker->GetBombardCombat() <= pkAttacker->GetRangedCombat();
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2bd9260

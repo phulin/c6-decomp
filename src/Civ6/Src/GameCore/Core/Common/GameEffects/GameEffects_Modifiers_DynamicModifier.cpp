@@ -321,7 +321,11 @@ void DynamicModifier::Activate() {
     m_IsActivated = true;
     if (m_Effect) m_Effect->AttachModifier(DynamicModifier::GetInstanceId());
     if (!m_WasActivated.get() && m_Definition.get()->IsNewOnly()) {
-        if (m_Collection) {
+        if (!m_Collection) {
+            GameEffects::Modifiers::TrackedSubject trackedSubject(this, m_Owner.get());
+            trackedSubject.Ignored = true;
+            m_TrackedSubjects.emplace(m_Owner.get(), std::move(trackedSubject));
+        } else {
             GameEffects::ModifierObjectReferenceList items;
             if (m_Collection->Items(items)) {
                 for (auto& item : items) {
@@ -332,10 +336,6 @@ void DynamicModifier::Activate() {
                     }
                 }
             }
-        } else {
-            GameEffects::Modifiers::TrackedSubject trackedSubject(this, m_Owner.get());
-            trackedSubject.Ignored = true;
-            m_TrackedSubjects.emplace(m_Owner.get(), std::move(trackedSubject));
         }
     }
     m_Effect->BeforeUpdate(DynamicModifier::GetInstanceId());

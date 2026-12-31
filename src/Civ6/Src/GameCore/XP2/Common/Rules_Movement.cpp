@@ -311,10 +311,9 @@ void Instance::CrossingRiver(GameCore::Formation::MovementCost::Values& values) 
 void Instance::CrossingPortal(GameCore::Formation::MovementCost::Values& values) {
     if (!values.pkToPlot || !values.pkFromPlot) return;
     const auto& map = GameCore::Map::GetInstance();
-    if (GameCore::Map::IsAdjacentPlotCoord(values.pkToPlot->GetLocation(), values.pkFromPlot->GetLocation(),
-            map.GetGridWidth(), map.GetGridHeight(),
-            map.IsWrapX(), map.IsWrapY())) return;
-    const auto* portal = GameCore::Map::Route::Manager::Get().GetPortalAtPlot(values.pkFromPlot);
+    if (GameCore::Map::IsAdjacentPlotCoord(values.pkToPlot->GetLocation(), values.pkFromPlot->GetLocation(), map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY())) return;
+    const auto& instance = GameCore::Map::Route::Manager::Get();
+    const auto* portal = instance.GetPortalAtPlot(values.pkFromPlot);
     if (!portal || !portal->HasExitAt(values.pkToPlot->GetLocation())) return;
     values.ChangeRegularCost(GameCore::FixedPoint(
         GameCore::Context::Globals::GetParameters()->MOVEMENT_PORTAL_COST()));

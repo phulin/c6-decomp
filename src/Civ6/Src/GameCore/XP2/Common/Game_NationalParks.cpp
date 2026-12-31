@@ -472,9 +472,9 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
 // Linux XP2 RVA 0x2a06030
 bool NationalParks::IsValidParkTile(const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
     if (!pkPlot) return false;
-    if (pkPlot->GetOwner() != ePlayer ||
-        pkPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT ||
-        pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT) return false;
+    if (pkPlot->GetOwner() != ePlayer) return false;
+    if (pkPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) return false;
+    if (pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT) return false;
     if (!pkPlot->IsMountain() && !pkPlot->IsNaturalWonder() && pkPlot->GetAppeal() < 2) return false;
     return !IsNationalPark(pkPlot->GetLocation());
 }

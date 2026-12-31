@@ -459,7 +459,8 @@ void GameCore::Barbarian::ClansManager::ConvertTribeToMinorCiv(
 // Linux XP2 RVA 0x263abe0
 int GameCore::Barbarian::ClansManager::GetHireClanGoldCost(
     int, GameCore::PlayerTypes ePlayer, GameCore::UnitTypes eUnitType) const {
-    if (int(ePlayer) == -1 || int(eUnitType) == -1) return -1;
+    if (int(ePlayer) == -1) return -1;
+    if (int(eUnitType) == -1) return -1;
     const int iProductionCost = GameCore::Context::Globals::GetPlayer(ePlayer).GetUnits().GetCost(eUnitType);
     GameCore::FixedPoint xCost(GameCore::Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
         iProductionCost, GameCore::YIELD_GOLD));
@@ -1443,8 +1444,7 @@ GameCore::UnitTypes GameCore::Barbarian::ClansManager::SelectBestTribeHireUnit(
 void GameCore::Barbarian::ClansManager::OnTribeCreated(GameCore::Barbarian::Instance * pkTribe) {
     if (!pkTribe) return;
     RefreshAllTribeConversionValidity();
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, ::String::Basic("CREATED"));
+    LogEvent(pkTribe->GetTribeIndex(), ::String::Basic("CREATED"));
 }
 
 // Linux XP2 RVA 0x263af10
@@ -1452,13 +1452,11 @@ void GameCore::Barbarian::ClansManager::OnTribeDestroyed(GameCore::Barbarian::In
     if (!pkTribe) return;
     Localization::String szMessage;
     {
-        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_DISPERSED_MESSAGE");
-        szMessage = szMessageLookup;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_DISPERSED_MESSAGE");
     }
     Localization::String szSummary;
     {
-        const auto& szSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_DISPERSED_SUMMARY");
-        szSummary = szSummaryLookup;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_DISPERSED_SUMMARY");
     }
     szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
     for (auto* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
@@ -1521,13 +1519,11 @@ void GameCore::Barbarian::ClansManager::OnTribeBribed(
     if (!pkTribe) return;
     Localization::String szMessage;
     {
-        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBED_MESSAGE");
-        szMessage = szMessageLookup;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBED_MESSAGE");
     }
     Localization::String szSummary;
     {
-        const auto& szSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBED_SUMMARY");
-        szSummary = szSummaryLookup;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBED_SUMMARY");
     }
     szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
     szSummary << pkTribe->GetPlayerBribeTurnsRemaining(eByPlayer);
@@ -1538,8 +1534,7 @@ void GameCore::Barbarian::ClansManager::OnTribeBribed(
     const char* strPlayer = kPlayer.GetConfiguration().GetCivilizationShortDescription();
     ::String::Basic sLogString("");
     {
-        auto szPlayerName = Localization::Lookup(strPlayer);
-        sLogString.Format("Bribed by %s", szPlayerName.toUTF8());
+        sLogString.Format("Bribed by %s", Localization::Lookup(strPlayer).toUTF8());
     }
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
@@ -1552,13 +1547,11 @@ void GameCore::Barbarian::ClansManager::OnTribeBribeExpired(
     if (!pkPlayer || !pkPlayer->IsHuman()) return;
     Localization::String szMessage;
     {
-        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBE_EXPIRED_MESSAGE");
-        szMessage = szMessageLookup;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBE_EXPIRED_MESSAGE");
     }
     Localization::String szSummary;
     {
-        const auto& szSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBE_EXPIRED_SUMMARY");
-        szSummary = szSummaryLookup;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_BRIBE_EXPIRED_SUMMARY");
     }
     szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
     GameCore::Reporting::Notification::Send(
@@ -1587,13 +1580,14 @@ namespace GameCore::Barbarian {
 // Linux XP2 RVA 0x263c5c0
 void ClansManager::LogEvent(int iTribeIndex, ::String::Basic sEvent) {
     Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xcd7a5a71u);
-    if (!log || !log->IsEnabled()) return;
-    const auto* tribeName = m_pBarbarianManager->GetTribe(iTribeIndex)->GetTribeNameReference();
-    const char* name = tribeName ? tribeName->GetTribeDisplayName() : "Unnamed Tribe";
-    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    ::String::Basic text("");
-    text.Format("%i, %i, %s, %s", gameTurn, iTribeIndex, Localization::Lookup(name).toUTF8(), sEvent.c_str());
-    log->MessageV(text.c_str());
+    if (log && log->IsEnabled()) {
+        const auto* tribeName = m_pBarbarianManager->GetTribe(iTribeIndex)->GetTribeNameReference();
+        const char* name = tribeName ? tribeName->GetTribeDisplayName() : "Unnamed Tribe";
+        const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        ::String::Basic text("");
+        text.Format("%i, %i, %s, %s", gameTurn, iTribeIndex, Localization::Lookup(name).toUTF8(), sEvent.c_str());
+        log->MessageV(text.c_str());
+    }
 }
 
 } // namespace GameCore::Barbarian

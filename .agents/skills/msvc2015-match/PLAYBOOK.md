@@ -496,3 +496,7 @@ that file and compare each instance with the DLL. Findings so far:
 - `move` on scalars passes the byte distance to `memmove` with no empty check.
 - `fill`/`fill_n` on 16-bit and wider integers use the generic loop.
 - Hinted tree inserts take `iterator`, which is passed by hidden reference.
+- `hashtable::DoInsertValue` holds the whole insertion; bucket arrays come from
+  `allocate(n, flags)` without an alignment.
+- `ListNodeBase::remove` relinks `mpPrev` first, and `list::operator=` contains
+  the assignment loop itself.

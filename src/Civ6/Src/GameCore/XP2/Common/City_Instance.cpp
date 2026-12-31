@@ -1579,9 +1579,7 @@ void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCo
 
 // Linux XP2 RVA 0x2898b50
 void Instance::RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield) {
-    auto first = m_aDynamicBonuses.edit().begin();
-    auto last = m_aDynamicBonuses.edit().end();
-    const auto newEnd = std::remove_if(first, last, [eDistrict, eImprovement, eYield](const DynamicAdjacencyBonus& row) {
+    const auto newEnd = std::remove_if(m_aDynamicBonuses.edit().begin(), m_aDynamicBonuses.edit().end(), [eDistrict, eImprovement, eYield](const DynamicAdjacencyBonus& row) {
         return row.m_eDistrict == eDistrict && row.m_eImprovementType == eImprovement && row.m_eYield == eYield;
     });
     m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());

@@ -43,20 +43,14 @@ bool AdjustUnitCombatStrengthForEra::Initialize(const GameEffects::EffectParamet
 bool AdjustUnitCombatStrengthForEra::Apply(GameEffects::UnitReference object) {
     const int amount = GetEraAmount(object);
     if (amount != 0) {
-        switch (m_eType) {
-        case StrengthTypes::MELEE:
+        if (m_eType == StrengthTypes::MELEE)
             object->EditCombatModifiers().ChangeCombatStrengthModifier(amount);
-            break;
-        case StrengthTypes::RANGED:
+        else if (m_eType == StrengthTypes::RANGED)
             object->EditCombatModifiers().ChangeRangedStrengthModifier(amount);
-            break;
-        case StrengthTypes::BOMBARD:
+        else if (m_eType == StrengthTypes::BOMBARD)
             object->EditCombatModifiers().ChangeBombardStrengthModifier(amount);
-            break;
-        case StrengthTypes::ANTIAIR:
+        else if (m_eType == StrengthTypes::ANTIAIR)
             object->EditCombatModifiers().ChangeAntiAirStrengthModifier(amount);
-            break;
-        }
     }
     return true;
 }
@@ -100,20 +94,14 @@ int AdjustUnitCombatStrengthForEra::GetEraAmount(GameEffects::UnitReference obje
 bool AdjustUnitCombatStrengthForEra::Remove(GameEffects::UnitReference object) {
     const int amount = GetEraAmount(object);
     if (amount != 0) {
-        switch (m_eType) {
-        case StrengthTypes::MELEE:
+        if (m_eType == StrengthTypes::MELEE)
             object->EditCombatModifiers().ChangeCombatStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        case StrengthTypes::RANGED:
+        else if (m_eType == StrengthTypes::RANGED)
             object->EditCombatModifiers().ChangeRangedStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        case StrengthTypes::BOMBARD:
+        else if (m_eType == StrengthTypes::BOMBARD)
             object->EditCombatModifiers().ChangeBombardStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        case StrengthTypes::ANTIAIR:
+        else if (m_eType == StrengthTypes::ANTIAIR)
             object->EditCombatModifiers().ChangeAntiAirStrengthModifier(static_cast<int>(0u - amount));
-            break;
-        }
     }
     return true;
 }

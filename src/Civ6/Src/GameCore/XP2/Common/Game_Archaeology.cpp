@@ -463,10 +463,10 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
 // Linux XP2 RVA 0x295fc90
 bool Archaeology::CanHaveAntiquitySite(int iPlotIndex, bool bLandOnly, bool bWaterOnly) const {
     const GameCore::Map::Plot::Instance * plot = Context::Globals::GetGame()->GetMap().GetPlot(iPlotIndex);
-    if (plot->GetResourceType() != GameCore::ResourceTypes::NO_RESOURCE ||
-        plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT ||
-        plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT ||
-        plot->IsImpassable()) return false;
+    if (plot->GetResourceType() != GameCore::ResourceTypes::NO_RESOURCE) return false;
+    if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT) return false;
+    if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT) return false;
+    if (plot->IsImpassable()) return false;
     if (bLandOnly && plot->IsWater()) return false;
     if (bWaterOnly && (!plot->IsWater() || plot->IsLake())) return false;
     return !plot->IsNaturalWonder();
