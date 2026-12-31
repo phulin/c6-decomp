@@ -7,6 +7,7 @@ enum LoggingType { AI_LOGGING = -75043649, DATABASE_LOGGING = 219963701, GAMECOR
 } // namespace GameCore::Interfaces
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "CivTech/Libs/Types/Types_IOPath.h"
 
 namespace GameCore::Interfaces {
 
@@ -41,7 +42,7 @@ public:
     virtual unsigned int GetTypeLevel(unsigned int) const = 0;
     virtual void SetLogFileName(unsigned int, const wchar_t*, unsigned int, const char*) = 0;
     virtual ILogFile1* GetLogFile(unsigned int) = 0;
-    virtual ILogFile1* GetLogFile(const wchar_t*, unsigned int, const char*) = 0;
+    virtual ILogFile1* GetLogFile(const ::Types::IOPath*, unsigned int, const char*) = 0;
 };
 
 } // namespace GameCore::Interfaces

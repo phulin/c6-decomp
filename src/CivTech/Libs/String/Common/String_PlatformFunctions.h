@@ -22,7 +22,34 @@ struct TranslatorHelper {
     static size_t GetRequiredCharCount(const typename ::String::EncodingTraits<SourceEncoding>::CharacterType * szFrom, size_t uiFromLength);
 };
 
+// Linux XP2 RVA 0x28eac60 (UTF-8 to UTF-16)
+template<bool bIsSameEncoding>
+template<Encoding OtherEncoding, Encoding SourceEncoding>
+Platform::ConvertStringResult TranslatorHelper<bIsSameEncoding>::Translate(
+    typename EncodingTraits<OtherEncoding>::CharacterType * szTo, size_t uiBufferCharCount,
+    const typename EncodingTraits<SourceEncoding>::CharacterType * szFrom, size_t uiFromLength,
+    size_t * puiConvertedStrLen) {
+    size_t stConvertedStrLen;
+    const auto eResult = Platform::ConvertString(szTo, uiBufferCharCount, szFrom, uiFromLength, &stConvertedStrLen);
+    if (puiConvertedStrLen) *puiConvertedStrLen = stConvertedStrLen;
+    return eResult;
+}
+
 } // namespace String::Translator::Details
+
+namespace String::Translator {
+
+// Linux XP2 has a local copy per translation unit.
+template<Encoding OtherEncoding, Encoding SourceEncoding>
+static Platform::ConvertStringResult Translate(
+    typename EncodingTraits<OtherEncoding>::CharacterType * szTo, size_t uiBufferCharCount,
+    const typename EncodingTraits<SourceEncoding>::CharacterType * szFrom, size_t uiFromLength,
+    size_t * puiConvertedStrLen) {
+    return Details::TranslatorHelper<OtherEncoding == SourceEncoding>::template Translate<OtherEncoding, SourceEncoding>(
+        szTo, uiBufferCharCount, szFrom, uiFromLength, puiConvertedStrLen);
+}
+
+} // namespace String::Translator
 
 #include <cstdarg>
 #include <cstring>
@@ -46,6 +73,15 @@ static int Compare(const char * left, const char * right) {
     return Platform::strcmp(left, right);
 }
 
+// Linux XP2 RVA 0x28eab00
+static int CompareNoCase(const wchar_t * left, const wchar_t * right) {
+    return Platform::_stricmp(left, right);
+}
+
+static int CompareNoCase(const char16_t * left, const char16_t * right) {
+    return Platform::_stricmp(left, right);
+}
+
 // Linux XP2 RVA 0x20f2e80
 // Linux XP2 RVA 0x2d73a10 (World Builder)
 static bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
@@ -59,6 +95,10 @@ static std::size_t Length(const char* text) {
     return std::strlen(text);
 }
 
+static std::size_t Length(const char16_t* text) {
+    return Platform::strlen(text);
+}
+
 // Linux XP2 RVA 0x28eaaf0
 static std::size_t Length(const wchar_t* text) {
     return std::wcslen(text);
@@ -70,9 +110,17 @@ static std::size_t SafeLength(const char* text) {
     return text ? std::strlen(text) : 0;
 }
 
+static std::size_t SafeLength(const char16_t* text) {
+    return text ? Platform::strlen(text) : 0;
+}
+
 // Linux XP2 RVA 0x2d735f0
 static std::size_t SafeLength(const wchar_t* text) {
     return text ? std::wcslen(text) : 0;
+}
+
+static bool Equals(const char16_t* left, const char16_t* right) {
+    return Platform::Details::impl_strcmp(left, right) == 0;
 }
 
 // Linux XP2 RVA 0x2905630

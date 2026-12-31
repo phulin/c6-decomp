@@ -8,6 +8,7 @@ namespace GameCore::Interfaces { class IUnit1; }
 struct lua_State;
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "CivTech/Libs/Types/Types_IOPath.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 
 namespace GameCore::Interfaces {
@@ -71,10 +72,10 @@ public:
     virtual lua_State* CreateLuaThread(const char*, bool) = 0;
     virtual void FreeLuaThread(lua_State*) = 0;
     virtual void ExposeStateToTuner(lua_State*) = 0;
-    virtual bool LoadFile(lua_State*, const wchar_t*) = 0;
-    virtual bool FileExists(const wchar_t*, bool) = 0;
+    virtual bool LoadFile(lua_State*, const ::Types::IOPath*) = 0;
+    virtual bool FileExists(const ::Types::IOPath*, bool) = 0;
     virtual unsigned int GetGameplayScriptCount() = 0;
-    virtual const wchar_t* GetGameplayScript(unsigned int) = 0;
+    virtual const ::Types::IOPath* GetGameplayScript(unsigned int) = 0;
     virtual IScriptSystemArgs1* CreateArgs() = 0;
     virtual IScriptSystemArgs1* CreateArgs(unsigned int) = 0;
     virtual void DestroyArgs(IScriptSystemArgs1*) = 0;

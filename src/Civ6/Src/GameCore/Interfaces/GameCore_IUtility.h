@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "CivTech/Libs/Types/Types_IOPath.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -70,8 +71,8 @@ public:
     virtual int SendConfigurationEvent(unsigned int, const Data::TypedVariantVectorMap&, Data::TypedVariantMap*) = 0;
     virtual const char* GetGameplayDatabaseUri() const = 0;
     virtual const char* GetConfigurationDatabaseUri() const = 0;
-    virtual bool IsModPath(const wchar_t*) const = 0;
-    virtual bool ResolveModPath(const wchar_t*, ::String::BufferIOPath<260>&) const = 0;
+    virtual bool IsModPath(const ::Types::IOPath*) const = 0;
+    virtual bool ResolveModPath(const ::Types::IOPath*, ::String::BufferIOPath<260>&) const = 0;
     virtual const LocalOptions::MapType& GetLocalOptions() = 0;
     virtual const LocalOptions::MapType& GetLocalOptions(unsigned int) = 0;
     virtual AllowanceTypes GetCapabilityAllowance(PlayerTypes, unsigned int) const = 0;

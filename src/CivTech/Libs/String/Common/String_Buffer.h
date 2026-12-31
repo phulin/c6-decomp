@@ -204,7 +204,7 @@ public:
 namespace String {
 
 template<unsigned int SIZE>
-class BufferIOPath : public ::String::Buffer<SIZE, ::String::WIDE_CHAR> {
+class BufferIOPath : public ::String::Buffer<SIZE, ::String::IOPathEncoding> {
 public:
     // XP2 declaration 0x2792990
     BufferIOPath();
@@ -226,7 +226,7 @@ BufferIOPath<N>::BufferIOPath(const BufferIOPath& other) = default;
 // Linux XP2 RVA 0x2907990
 template<unsigned N>
 BufferIOPath<N>::BufferIOPath(const ::Types::IOPath* text)
-    : Buffer<N, WIDE_CHAR>(text) {}
+    : Buffer<N, IOPathEncoding>(text) {}
 
 } // namespace String
 
@@ -238,6 +238,32 @@ int wcscmp(const wchar_t*, const wchar_t*);
 }
 
 namespace String {
+
+// Linux XP2 RVA 0x2795340
+template<unsigned N, Encoding E>
+template<Encoding OtherEncoding>
+Platform::ConvertStringResult Buffer<N, E>::TranslateFrom(
+    const typename EncodingTraits<OtherEncoding>::CharacterType * szFrom, size_t uiFromLength) {
+    size_t n;
+    const auto r = Translator::Translate<E, OtherEncoding>(m_szBuffer, N, szFrom, uiFromLength, &n);
+    m_uiLength = static_cast<uint32>(n);
+    return r;
+}
+
+// Linux XP2 RVA 0x27929a0
+template<unsigned N, Encoding E>
+template<Encoding OtherEncoding>
+Platform::ConvertStringResult Buffer<N, E>::TranslateFrom(
+    const typename EncodingTraits<OtherEncoding>::CharacterType * szFrom) {
+    return TranslateFrom<OtherEncoding>(szFrom, SafeLength(szFrom));
+}
+
+// Linux XP2 RVA 0x2d327f0
+template<unsigned N, Encoding E>
+template<Encoding OtherEncoding, unsigned OtherSize>
+Platform::ConvertStringResult Buffer<N, E>::TranslateFrom(const Buffer<OtherSize, OtherEncoding> & sRhs) {
+    return TranslateFrom<OtherEncoding>(sRhs.c_str(), sRhs.GetLength());
+}
 
 // Linux XP2 RVA 0x2c6af90
 template<unsigned N, Encoding E>
@@ -299,8 +325,7 @@ const Buffer<N, E>& Buffer<N, E>::operator=(const CharType* text) {
 // Linux XP2 RVA 0x2694860
 template<unsigned N, Encoding E>
 const bool Buffer<N, E>::Assign(const CharType* text) {
-    const std::size_t length = SafeLength(text);
-    const std::size_t size = length + 1;
+    const std::size_t size = SafeLength(text) + 1;
     if (size > N) {
         Platform::memcpy(m_szBuffer, text, N * sizeof(CharType));
         m_szBuffer[N - 1] = 0;
@@ -309,7 +334,7 @@ const bool Buffer<N, E>::Assign(const CharType* text) {
     }
     if (size > 1) {
         Platform::memcpy(m_szBuffer, text, size * sizeof(CharType));
-        m_uiLength = static_cast<uint32>(length);
+        m_uiLength = static_cast<uint32>(size - 1);
         return true;
     }
     m_szBuffer[0] = Base::Terminator;
@@ -413,20 +438,23 @@ const bool Buffer<Size, E>::Assign(const Buffer<OtherSize, E>& text) { return As
 
 template<unsigned Size, Encoding E>
 const bool Buffer<Size, E>::Append(const CharType* text, size_t length) {
-    if (!length) return true;
-    const size_t total = m_uiLength + length;
-    if (total < Size) {
-        Platform::memcpy(m_szBuffer + m_uiLength, text, length * sizeof(CharType));
-        m_szBuffer[total] = 0;
-        m_uiLength = static_cast<uint32>(total);
-        return true;
+    if (length > 0) {
+        const size_t total = m_uiLength + length;
+        if (total < Size) {
+            Platform::memcpy(m_szBuffer + m_uiLength, text, length * sizeof(CharType));
+            m_szBuffer[total] = Base::Terminator;
+            m_uiLength = static_cast<uint32>(total);
+            return true;
+        } else {
+            if (m_uiLength + 1 < Size) {
+                Platform::memcpy(m_szBuffer + m_uiLength, text, (Size - m_uiLength) * sizeof(CharType));
+                m_szBuffer[Size - 1] = Base::Terminator;
+                m_uiLength = Size - 1;
+            }
+            return false;
+        }
     }
-    if (m_uiLength + 1 < Size) {
-        Platform::memcpy(m_szBuffer + m_uiLength, text, (Size - m_uiLength) * sizeof(CharType));
-        m_szBuffer[Size - 1] = 0;
-        m_uiLength = Size - 1;
-    }
-    return false;
+    return true;
 }
 
 template<unsigned Size, Encoding E>

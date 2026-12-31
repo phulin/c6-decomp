@@ -89,6 +89,13 @@ template<::String::Encoding TEncoding> class TempT;
 
 namespace String {
 
+template<Encoding E>
+int Base<E>::CompareNoCase(const CharType* text) const {
+    return text ? ::String::CompareNoCase(m_sz, text) : 1;
+}
+
+extern template int Base<WIDE_CHAR>::CompareNoCase(const wchar_t*) const;
+
 // Linux XP2 RVA 0x20f3400
 inline const bool operator==(const Base<ASCII>::CharType* szLhs, const Base<ASCII>& sRhs) {
     // The string's only member is this pointer.

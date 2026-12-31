@@ -285,6 +285,19 @@ ConvertStringResult ConvertString_VS2010(char16_t* dest, std::size_t capacity, c
     return result;
 }
 
+// The wide overloads share the UTF-16 conversion on Windows.
+template<>
+ConvertStringResult ConvertString_VS2010(char* dest, std::size_t capacity, const wchar_t* source,
+                                         std::size_t count, std::size_t* length) {
+    return ConvertString_VS2010(dest, capacity, reinterpret_cast<const char16_t*>(source), count, length);
+}
+
+template<>
+ConvertStringResult ConvertString_VS2010(wchar_t* dest, std::size_t capacity, const char* source,
+                                         std::size_t count, std::size_t* length) {
+    return ConvertString_VS2010(reinterpret_cast<char16_t*>(dest), capacity, source, count, length);
+}
+
 template<class Dest, class Source>
 ConvertStringResult ConvertString(Dest* dest, std::size_t capacity, const Source* source,
                                   std::size_t count, std::size_t* length) {
@@ -302,6 +315,8 @@ ConvertStringResult ConvertString(Dest* dest, std::size_t capacity, const Source
 
 template ConvertStringResult ConvertString(char*, std::size_t, const char16_t*, std::size_t, std::size_t*);
 template ConvertStringResult ConvertString(char16_t*, std::size_t, const char*, std::size_t, std::size_t*);
+template ConvertStringResult ConvertString(char*, std::size_t, const wchar_t*, std::size_t, std::size_t*);
+template ConvertStringResult ConvertString(wchar_t*, std::size_t, const char*, std::size_t, std::size_t*);
 
 } // namespace Platform
 

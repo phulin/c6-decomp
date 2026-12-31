@@ -19,7 +19,7 @@ public:
     bool ToAbsolute();
     bool ToAbsoluteSafe();
     Path::FixedBuffer operator=(const char *);
-    const wchar_t * printable_c_str();
+    const ::Types::IOPath * printable_c_str();
 };
 
 // Linux XP2 RVA 0x28e8b00

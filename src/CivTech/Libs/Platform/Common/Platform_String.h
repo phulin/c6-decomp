@@ -39,6 +39,22 @@ ConvertStringResult ConvertString(Dest* dest, std::size_t capacity, const Source
 
 inline std::size_t strlen(const char* text) { return std::strlen(text); }
 
-inline std::size_t strlen(const char16_t* text) { return Details::impl_strlen(text); }
+inline __attribute__((always_inline)) std::size_t strlen(const char16_t* text) { return Details::impl_strlen(text); }
+
+int _wcsicmp(const wchar_t* left, const wchar_t* right);
+
+inline __attribute__((always_inline)) int _stricmp(const wchar_t* left, const wchar_t* right) { return _wcsicmp(left, right); }
+
+inline __attribute__((always_inline)) int _stricmp(const char16_t* left, const char16_t* right) { return Details::impl_stricmp(left, right); }
+
+int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source);
+
+inline __attribute__((always_inline)) int strcpy_s(wchar_t* destination, std::size_t size, const wchar_t* source) {
+    return wcscpy_s(destination, size, source);
+}
+
+inline __attribute__((always_inline)) int strcpy_s(char16_t* destination, std::size_t size, const char16_t* source) {
+    return Details::impl_strcpy_s(destination, size, source);
+}
 
 } // namespace Platform

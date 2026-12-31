@@ -4,6 +4,12 @@ namespace String {
 
 enum Encoding { ASCII = 0, UTF8 = 1, UTF16 = 2, UTF32 = 3, WIDE_CHAR = 4, };
 
+#ifdef _WIN32
+constexpr Encoding IOPathEncoding = UTF16;
+#else
+constexpr Encoding IOPathEncoding = WIDE_CHAR;
+#endif
+
 } // namespace String
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"

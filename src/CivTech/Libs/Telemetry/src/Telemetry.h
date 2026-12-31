@@ -162,7 +162,7 @@ inline void TagData::SetTelemetryEventType(const char* type) {
 
 // Linux XP2 RVA 0x21e4e10
 inline TagData::Value* TagData::FindEmptyValue() {
-    for (uint i = 0; i < kMaxAttribs; ++i) {
+    for (int i = 0; i < kMaxAttribs; ++i) {
         if (m_telemetryValues[i].GetType() == Type::Empty) return &m_telemetryValues[i];
     }
     return nullptr;
@@ -170,7 +170,7 @@ inline TagData::Value* TagData::FindEmptyValue() {
 
 // Linux XP2 RVA 0x21e4ee0
 inline TagData::Value* TagData::FindEmptyConfigValue() {
-    for (uint i = 0; i < kMaxConfigAttribs; ++i) {
+    for (int i = 0; i < kMaxConfigAttribs; ++i) {
         if (m_configValues[i].GetType() == Type::Empty) return &m_configValues[i];
     }
     return nullptr;
