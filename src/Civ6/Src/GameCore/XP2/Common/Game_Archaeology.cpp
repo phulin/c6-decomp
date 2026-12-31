@@ -505,30 +505,24 @@ void Archaeology::TrackPlayerUsage(GameCore::Game::ArchaeologySiteList & kList, 
     const GameCore::Game::History::Manager & kHistoryManager = GameCore::Game::History::Manager::Get();
     const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
     m_aPlayerCounts.clear();
-    const int zero = 0;
-    m_aPlayerCounts.resize(64, zero);
-    const GameCore::Game::ArchaeologySiteList::iterator end = kList.end();
-    GameCore::Game::ArchaeologySiteList::iterator it = kList.begin();
-    if (it == end) return;
-    ++it;
-    int iSitesExamined = 1;
-    for (;;) {
-        GameCore::Game::TempVectorRecord & kSite = *(it - 1);
+    m_aPlayerCounts.resize(64, 0);
+
+    int iSitesExamined = 0;
+    for (auto & kSite : kList) {
         if (kSite.m_iMomentIndex >= 0) {
-            const GameCore::PlayerTypes eActingPlayer =
-                kMoments[kSite.m_iMomentIndex].GetActingPlayerID();
-            if (eActingPlayer != GameCore::PlayerTypes::NO_PLAYER)
+            const GameCore::PlayerTypes eActingPlayer = kMoments[kSite.m_iMomentIndex].GetActingPlayerID();
+            if (eActingPlayer != GameCore::PlayerTypes::NO_PLAYER) {
                 ++m_aPlayerCounts[static_cast<uint32>(eActingPlayer)];
-            const GameCore::PlayerTypes eTargetPlayer = static_cast<GameCore::PlayerTypes>(
-                kMoments[kSite.m_iMomentIndex].GetExtraData(
-                    static_cast<GameCore::MomentDataTypes>(0xa6fe45c4)));
-            if (eTargetPlayer != GameCore::PlayerTypes::NO_PLAYER)
+            }
+
+            const GameCore::PlayerTypes eTargetPlayer = static_cast<GameCore::PlayerTypes>(kMoments[kSite.m_iMomentIndex].GetExtraData(static_cast<GameCore::MomentDataTypes>(0xa6fe45c4)));
+            if (eTargetPlayer != GameCore::PlayerTypes::NO_PLAYER) {
                 ++m_aPlayerCounts[static_cast<uint32>(eTargetPlayer)];
+            }
         }
-        if (iSitesExamined >= iTargetNumber) return;
+
         ++iSitesExamined;
-        ++it;
-        if (!(it != end)) return;
+        if (iSitesExamined >= iTargetNumber) break;
     }
 }
 

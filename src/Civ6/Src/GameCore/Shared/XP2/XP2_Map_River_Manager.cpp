@@ -993,22 +993,17 @@ bool Manager::RemoveRiver(int iRiverID) {
         for (int iPlotIndex : kPlots) {
             if (EditRiverModel().m_aRiverPlots.get().IsAllocated(iPlotIndex)) {
                 auto & kRiverIDs = EditRiverModel().m_aRiverPlots.edit()[iPlotIndex];
-                auto itr = kRiverIDs.begin();
-                const auto end = kRiverIDs.end();
-                while (itr != end && *itr != iRiverID) ++itr;
+                auto itr = std::find(kRiverIDs.begin(), kRiverIDs.end(), iRiverID);
                 if (itr != kRiverIDs.end()) kRiverIDs.erase(itr);
             }
         }
         auto & aRivers = kModel.m_aRivers;
-        auto it = aRivers.begin();
-        while (it != aRivers.end()) {
-            Instance * pkCurrentRiver = *it;
-            if (pkCurrentRiver->m_iRiverID == iRiverID) {
-                delete pkCurrentRiver;
+        for (auto it = aRivers.begin(); it != aRivers.end(); ++it) {
+            if ((*it)->m_iRiverID == iRiverID) {
+                delete *it;
                 aRivers.erase(it);
                 break;
             }
-            ++it;
         }
         return true;
     }

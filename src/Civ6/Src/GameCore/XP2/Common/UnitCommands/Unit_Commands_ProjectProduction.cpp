@@ -96,30 +96,36 @@ bool ProjectProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
                                  const Command& kRequest,
                                  bool bIsExclusionTest,
                                  ResultsType* pkResults) {
-    if (!pkUnit || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() || !pkUnit->CanMove() || GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedProjectPercent() <= 0) return false;
+    if (!pkUnit || pkUnit->GetBuildCharges() <= 0) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (!pkUnit->CanMove()) return false;
 
-    const auto* plot = pkUnit->GetPlot();
-    if (!plot) return false;
-    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) &&
-        plot->GetOwner() != pkUnit->GetOwner())
-        return false;
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (kPlayer.GetUnitModifiedProjectPercent() <= 0) return false;
 
-    const auto district = plot->GetCityAttributes().GetDistrictType();
-    if (district == static_cast<GameCore::DistrictTypes>(-1)) return false;
-    auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
-    auto& queue = city->EditBuildQueue();
-    const auto project = queue.GetCurrentProductionProject();
-    if (project == static_cast<GameCore::ProjectTypes>(-1)) return false;
-    const auto* definition = GameCore::Definitions::GetProjectDefinitions().Find(
-        static_cast<uint32>(project));
-    if (!definition) return false;
-    const auto* required = definition->GetPrereqDistrictReference();
-    if (!required) return false;
-    const auto requiredDistrict = required->GetCollectionIndex();
-    if (requiredDistrict != static_cast<uint32>(-1)) return GameCore::Rules::Districts::Get().AreSameOrReplacement(
-               static_cast<GameCore::DistrictTypes>(requiredDistrict), district) &&
-           !city->GetProjectProduction();
-    return false;
+    const auto* const pkPlot = pkUnit->GetPlot();
+    if (!pkPlot) return false;
+    if (pkPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+
+    const auto ePlotDistrict = pkPlot->GetCityAttributes().GetDistrictType();
+    if (ePlotDistrict == static_cast<GameCore::DistrictTypes>(-1)) return false;
+
+    auto* pkCity = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+    auto& kQueue = pkCity->EditBuildQueue();
+    const auto eCurrentProductionProject = kQueue.GetCurrentProductionProject();
+    if (eCurrentProductionProject == static_cast<GameCore::ProjectTypes>(-1)) return false;
+
+    const auto* const pkCurrentProductionProjectInfo = GameCore::Definitions::GetProjectDefinitions().Find(static_cast<uint32>(eCurrentProductionProject));
+    if (!pkCurrentProductionProjectInfo) return false;
+    const auto* const pkPrereqDistrictInfo = pkCurrentProductionProjectInfo->GetPrereqDistrictReference();
+    if (!pkPrereqDistrictInfo) return false;
+
+    const auto ePrereqDistrict = static_cast<GameCore::DistrictTypes>(pkPrereqDistrictInfo->GetCollectionIndex());
+    if (ePrereqDistrict == static_cast<GameCore::DistrictTypes>(-1)) return false;
+    if (!GameCore::Rules::Districts::Get().AreSameOrReplacement(ePrereqDistrict, ePlotDistrict)) return false;
+
+    if (pkCity->GetProjectProduction() == true) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d8f660

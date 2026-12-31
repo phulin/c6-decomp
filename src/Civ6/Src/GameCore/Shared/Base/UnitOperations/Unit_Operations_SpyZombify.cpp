@@ -321,7 +321,7 @@ SpyZombify::SpyZombify() {
 // Linux XP2 RVA 0x2db64b0
 bool SpyZombify::CanStart(const Unit::Instance * pkUnit, const Operation &,
         const Map::Plot::Instance * pkPlot, bool, ResultsType * pkResults) const {
-    if (!pkUnit) return false;
+    if (pkUnit) {
 
     const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
         static_cast<uint>(pkUnit->GetType()));
@@ -336,9 +336,9 @@ bool SpyZombify::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
     const auto & kOperations = Definitions::GetUnitOperationDefinitions();
     const auto * rOperationDef = kOperations.Find(GetHash());
-    if (!rOperationDef) return false;
+    if (rOperationDef) {
     const auto * pDistrict = rOperationDef->GetTargetDistrictReference();
-    if (!pDistrict) return false;
+    if (pDistrict) {
     const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
 
     if (pkResults) {
@@ -350,6 +350,10 @@ bool SpyZombify::CanStart(const Unit::Instance * pkUnit, const Operation &,
         pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
     }
     return true;
+    }
+    }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2db66c0

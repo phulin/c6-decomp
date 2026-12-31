@@ -997,12 +997,11 @@ void HandleSignal(PlayerTypes eLevyingPlayer, PlayerTypes eProvidingPlayer) {
             Context::Globals::GetPlayerManager().IsMajor(plot->GetOwner()))
             enemy = plot->GetOwner();
     });
-    const bool noEnemy = enemy == PlayerTypes::NO_PLAYER;
-    auto type = noEnemy ? MomentTypes::MOMENT_PLAYER_LEVIED_MILITARY
+    MomentTypes eMoment = (enemy == PlayerTypes::NO_PLAYER) ? MomentTypes::MOMENT_PLAYER_LEVIED_MILITARY
                         : MomentTypes::MOMENT_PLAYER_LEVIED_MILITARY_NEAR_ENEMY_CITY;
-    Moment moment(type, eLevyingPlayer, capital->GetLocation());
+    Moment moment(eMoment, eLevyingPlayer, capital->GetLocation());
     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_CITY_STATE_PLAYER, static_cast<int>(eProvidingPlayer));
-    if (!noEnemy)
+    if (eMoment == MomentTypes::MOMENT_PLAYER_LEVIED_MILITARY_NEAR_ENEMY_CITY)
         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER, static_cast<int>(enemy));
     history.HandleMoment(moment);
 }

@@ -689,8 +689,14 @@ FixedPoint Manager::GetChanceOfNuclearAccident(const City::Instance* city, int m
     FixedPoint baseChancePerTurn(0);
     const int numGameTurns = Game::GetInstance().GetGameEndTurn();
     const auto gameRealism = Context::Globals::GetConfiguration()->GetRealism();
-    const uint realismHash = Definitions::GetRealismSettingDefinitions()
-        .At(static_cast<unsigned>(gameRealism))->GetRealismSettingTypeHash();
+#ifdef _MSC_VER
+    if (const auto* realismSetting = Definitions::GetRealismSettingDefinitions()
+        .Find(static_cast<unsigned>(gameRealism))) {
+#else
+    const auto* realismSetting = Definitions::GetRealismSettingDefinitions()
+        .At(static_cast<unsigned>(gameRealism)); {
+#endif
+    const uint realismHash = realismSetting->GetRealismSettingTypeHash();
     if (reactorAge > 0) {
         const auto& randomEvents = Definitions::GetRandomEventDefinitions();
         for (auto* const& randomEvent : randomEvents) {
@@ -707,6 +713,7 @@ FixedPoint Manager::GetChanceOfNuclearAccident(const City::Instance* city, int m
                 }
             }
         }
+    }
     }
     (void)numGameTurns;
     return baseChancePerTurn;

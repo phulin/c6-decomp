@@ -33,12 +33,12 @@ void DiplomacyGovernments::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool DiplomacyGovernments::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     const auto & governments = GameCore::Definitions::GetGovernmentDefinitions();
     object->GetID();
+    int modifierValue = 0;
     GameCore::Player::Culture & ownerCulture = GetOwner()->EditCulture();
     GameCore::Player::Culture & otherCulture = object->EditCulture();
     const GameCore::GovernmentTypes ownerGovernment = ownerCulture.GetCurrentGovernment();
     const GameCore::GovernmentTypes otherGovernment = otherCulture.GetCurrentGovernment();
 
-    int modifierValue = 0;
     if (ownerGovernment != GameCore::GovernmentTypes::NO_GOVERNMENT &&
         otherGovernment != GameCore::GovernmentTypes::NO_GOVERNMENT) {
         if (ownerGovernment != otherGovernment) {

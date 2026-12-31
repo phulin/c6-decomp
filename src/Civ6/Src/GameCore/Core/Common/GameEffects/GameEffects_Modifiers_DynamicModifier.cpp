@@ -526,31 +526,33 @@ void DynamicModifier::ApplyEffect(GameEffects::ModifierObjectReference& subject)
 
 // Linux XP2 RVA 0x2334a90
 bool DynamicModifier::CheckApplyEffects(GameEffects::Modifiers::TrackedSubject& trackedSubject) {
-    if (m_IsDisabled.get() || !m_IsActivated.get() || trackedSubject.Ignored) return false;
-    const bool ownerTriggered = m_OwnerRequirementSet && m_OwnerRequirementSet->IsTriggered();
-    GameEffects::ModifierObjectReference& subject = trackedSubject.Subject;
-    GameEffects::RequirementSetReference& requirement = trackedSubject.RequirementSet;
-    const bool met = !requirement || requirement->IsMet();
-    const bool subjectTriggered = requirement && requirement->IsTriggered();
-    if (met || subjectTriggered) {
-        if (trackedSubject.EffectApplied != true || subjectTriggered || ownerTriggered) {
-            const GameEffects::ModifierObjectReferenceList& subjects = m_Subjects.get();
-            const auto bounds = std::equal_range(subjects.begin(), subjects.end(), subject, DynamicModifierComparator{});
-            if (bounds.first == bounds.second) {
-                auto& mutSubjects = m_Subjects.edit();
-                mutSubjects.insert(bounds.first, subject);
+    if (!m_IsDisabled.get() && m_IsActivated.get() && !trackedSubject.Ignored) {
+        GameEffects::ModifierObjectReference& subject = trackedSubject.Subject;
+        GameEffects::RequirementSetReference& requirement = trackedSubject.RequirementSet;
+        const bool bOwnerTriggered = m_OwnerRequirementSet && m_OwnerRequirementSet->IsTriggered();
+        const bool bMet = !requirement || requirement->IsMet();
+        const bool bTriggered = requirement && requirement->IsTriggered();
+        if (bMet || bTriggered) {
+            if (trackedSubject.EffectApplied != true || bTriggered || bOwnerTriggered) {
+                const GameEffects::ModifierObjectReferenceList& subjects = m_Subjects.get();
+                const auto bounds = std::equal_range(subjects.begin(), subjects.end(), subject, DynamicModifierComparator{});
+                if (bounds.first == bounds.second) {
+                    auto& mutSubjects = m_Subjects.edit();
+                    mutSubjects.insert(bounds.first, subject);
+                }
+                const auto& definition = m_Definition.get();
+                if (!definition->IsRepeatable()) trackedSubject.EffectApplied = true;
+                ApplyEffect(subject);
+                return true;
             }
-            if (!m_Definition.get()->IsRepeatable()) trackedSubject.EffectApplied = true;
-            ApplyEffect(subject);
-            return true;
+        } else {
+            if (requirement->GetState() == GameEffects::RequirementState::NeverMet) {
+                trackedSubject.RequirementSetOnChangedHandle.Unsubscribe();
+                requirement = nullptr;
+                trackedSubject.Ignored = true;
+            }
+            RemoveEffects(trackedSubject);
         }
-    } else {
-        if (requirement->GetState() == GameEffects::RequirementState::NeverMet) {
-            trackedSubject.RequirementSetOnChangedHandle.Unsubscribe();
-            requirement = nullptr;
-            trackedSubject.Ignored = true;
-        }
-        RemoveEffects(trackedSubject);
     }
     return false;
 }

@@ -41,10 +41,12 @@ bool DiplomacyAgendaMagnificences::Apply(const GameEffects::PlayerReference & ob
             hasAtLeastOneTrade = true;
         }
     }
-    const int floor = int(0u - m_maxNetValue);
-    diploAdjustment = std::max(floor, std::min(m_maxNetValue, netLuxuryTrades));
-    diploAdjustment = hasAtLeastOneTrade ? diploAdjustment : floor;
-    SetModifierValue(int(unsigned(diploAdjustment) * m_adjustPerResource));
+    diploAdjustment = std::max(-m_maxNetValue, std::min(m_maxNetValue, netLuxuryTrades));
+    if (!hasAtLeastOneTrade) diploAdjustment = -m_maxNetValue;
+    diploAdjustment = m_adjustPerResource * diploAdjustment;
+
+    SetModifierValue(diploAdjustment);
+
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 

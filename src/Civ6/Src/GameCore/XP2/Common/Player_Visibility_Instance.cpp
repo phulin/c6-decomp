@@ -240,35 +240,29 @@ void Instance::InitializeVisibilityLayer() {
 
 // Linux XP2 RVA 0x2bba4c0
 void Instance::Validate() {
-    auto* resourceLayer = FindLayer(EXPLICIT, 0xd180288f);
-    if (resourceLayer) {
-        uint plotIndex = resourceLayer->GetSize();
-        if (plotIndex != 0) {
-            --plotIndex;
-            do {
-                const auto resource = resourceLayer->GetCount(plotIndex);
-                if (resource != -1 &&
-                    GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(resource)) ==
-                        static_cast<GameCore::ResourceTypes>(-1)) {
-                    resourceLayer->SetCount(plotIndex, -1);
+    if (auto* pkLayer = FindLayer(EXPLICIT, 0xd180288f)) {
+        uint uiSize = pkLayer->GetSize();
+        while (uiSize > 0) {
+            --uiSize;
+            const auto eResourceType = static_cast<GameCore::ResourceTypes>(pkLayer->GetCount(uiSize));
+            if (eResourceType != static_cast<GameCore::ResourceTypes>(-1)) {
+                if (GameCore::Types::GetIndex(eResourceType) == static_cast<GameCore::ResourceTypes>(-1)) {
+                    pkLayer->SetCount(uiSize, -1);
                 }
-            } while (plotIndex-- != 0);
+            }
         }
     }
 
-    auto* improvementLayer = FindLayer(EXPLICIT, 0xf7a356cf);
-    if (improvementLayer) {
-        uint plotIndex = improvementLayer->GetSize();
-        if (plotIndex != 0) {
-            --plotIndex;
-            do {
-                const auto improvement = improvementLayer->GetCount(plotIndex);
-                if (improvement != -1 &&
-                    GameCore::Types::GetIndex(static_cast<GameCore::ImprovementTypes>(improvement)) ==
-                        static_cast<GameCore::ImprovementTypes>(-1)) {
-                    improvementLayer->SetCount(plotIndex, -1);
+    if (auto* pkLayer = FindLayer(EXPLICIT, 0xf7a356cf)) {
+        uint uiSize = pkLayer->GetSize();
+        while (uiSize > 0) {
+            --uiSize;
+            const auto eImprovementType = static_cast<GameCore::ImprovementTypes>(pkLayer->GetCount(uiSize));
+            if (eImprovementType != static_cast<GameCore::ImprovementTypes>(-1)) {
+                if (GameCore::Types::GetIndex(eImprovementType) == static_cast<GameCore::ImprovementTypes>(-1)) {
+                    pkLayer->SetCount(uiSize, -1);
                 }
-            } while (plotIndex-- != 0);
+            }
         }
     }
 }

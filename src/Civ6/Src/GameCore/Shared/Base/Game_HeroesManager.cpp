@@ -1515,14 +1515,16 @@ bool HeroesManager::CanTrain(const City::Instance& kCity, const UnitTypes eUnit,
     if (eClaimPlayer == PlayerTypes(-1))
         return false;
     const auto* claimedHero = kCity.GetDynamicProperties().FindVariant(0x64a77ab9u);
-    if (!claimedHero || static_cast<int>(*claimedHero) != static_cast<int>(eHeroClassType))
-        return false;
+    if (!claimedHero) return false;
+
+    const auto eCityHeroClaimed = static_cast<HeroClassTypes>(static_cast<int>(*claimedHero));
+    if (eCityHeroClaimed != eHeroClassType) return false;
     if (kCity.GetOwner() != eClaimPlayer || !kCity.GetGold().IsUnitFaithPurchaseEnabled(eUnit))
         return false;
     const Player::Instance& player = Context::Globals::GetPlayer(eClaimPlayer);
     const EraTypes eCurrentEra = player.GetHeroes().GetCurrentEra();
     const EraTypes eLastAppearanceEra = player.GetHeroes().GetHeroLastAppearanceEra(eHeroClassType);
-    if (eLastAppearanceEra != EraTypes(-1) && eCurrentEra != EraTypes(-1) &&
+    if (eCurrentEra != EraTypes(-1) && eLastAppearanceEra != EraTypes(-1) &&
         eCurrentEra == eLastAppearanceEra) {
         const bool bCanTrainNow = bIsExclusionTest;
         if (!bCanTrainNow && pkResults) {

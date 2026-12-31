@@ -339,7 +339,7 @@ const bool BasicT<A, E>::operator==(const CharType* text) const {
 // Linux Civ6 VA 0x3c78e34
 template<class A, Encoding E>
 const bool BasicT<A, E>::operator==(const BasicT& other) const {
-    return *this == other.c_str();
+    return String::Equals(this->c_str(), other.c_str());
 }
 
 // XP2 imports the complete-object destructor for String::Basic from Civ6.

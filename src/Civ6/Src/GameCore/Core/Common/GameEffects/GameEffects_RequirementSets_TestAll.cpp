@@ -31,15 +31,17 @@ bool TestAll::GetProgress(int & current, int & total) const {
                 return members.front()->GetProgress(current, total);
             }
             for (const auto& member : members) {
-                const auto weight = member->GetDefinition()->GetProgressWeight();
+                const auto& def = member->GetDefinition();
+                const auto weight = def->GetProgressWeight();
                 if (weight > 0) {
-                    std::int32_t value = 0, maximum = 0;
-                    if (member->GetProgress(value, maximum)) {
-                        const int percentage = static_cast<int>(static_cast<double>(value) / maximum * 100.0);
-                        maximum = 100;
-                        value = percentage;
-                        current += weight * value;
-                        total += weight * maximum;
+                    std::int32_t c = 0;
+                    std::int32_t t = 0;
+                    if (member->GetProgress(c, t)) {
+                        const double percent = static_cast<double>(c) / static_cast<double>(t) * 100.0;
+                        t = 100;
+                        c = static_cast<int>(percent);
+                        current += weight * c;
+                        total += weight * t;
                     }
                 }
             }

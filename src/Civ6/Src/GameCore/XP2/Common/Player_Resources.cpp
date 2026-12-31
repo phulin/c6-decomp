@@ -1079,28 +1079,26 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
 void Resources::PayResourceMaintenanceCosts() {
     const GameCore::Player::Cities & kPlayerCities = GetPlayer().GetCities();
     for (const auto & kCity : kPlayerCities) {
-        const auto & costs = GameCore::Definitions::GetBuilding_ResourceCostDefinitions();
-        for (const auto * const pkBuildingResourceCostInfo : costs) {
-            if (pkBuildingResourceCostInfo == nullptr) continue;
-            if (pkBuildingResourceCostInfo->GetBuildingReference() == nullptr) continue;
-            const BuildingTypes eBuilding = static_cast<BuildingTypes>(
-                pkBuildingResourceCostInfo->GetBuildingReference()->GetCollectionIndex());
-            if (eBuilding == BuildingTypes(-1) || !kCity.GetBuildings().HasBuilding(eBuilding) ||
-                kCity.GetBuildings().IsPillaged(eBuilding)) continue;
-            if (pkBuildingResourceCostInfo->GetResourceReference() == nullptr) continue;
-            if (pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost() <= 0) continue;
-            const ResourceTypes eResource = static_cast<ResourceTypes>(
-                pkBuildingResourceCostInfo->GetResourceReference()->GetCollectionIndex());
-            if (!HasResource(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)) continue;
-            const int iAmountToUse =
-                GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <
-                    pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost()
-                    ? GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)
-                    : pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost();
-            ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iAmountToUse);
-            m_aAccumulatedResourcePerTurn.edit()[static_cast<int>(eResource)] -= FixedPoint(iAmountToUse);
-            GameCore::Game::Climate::Manager::Edit().ConsumeResource(
-                GetPlayer().GetID(), eResource, iAmountToUse, static_cast<GameCore::ResourceUsageType>(0));
+        for (const auto * const pkBuildingResourceCostInfo : GameCore::Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (pkBuildingResourceCostInfo && pkBuildingResourceCostInfo->GetBuildingReference()) {
+                const BuildingTypes eBuilding = static_cast<BuildingTypes>(pkBuildingResourceCostInfo->GetBuildingReference()->GetCollectionIndex());
+                if (eBuilding != BuildingTypes(-1) && kCity.GetBuildings().HasBuilding(eBuilding) && !kCity.GetBuildings().IsPillaged(eBuilding)) {
+                    if (pkBuildingResourceCostInfo->GetResourceReference() && pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost() > 0) {
+                        const ResourceTypes eResource = static_cast<ResourceTypes>(pkBuildingResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                        if (HasResource(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)) {
+                            const int iAmountToUse =
+                                GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost()
+                                ? GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)
+                                : pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost();
+                            ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iAmountToUse);
+
+                            m_aAccumulatedResourcePerTurn.edit()[static_cast<int>(eResource)] -= FixedPoint(iAmountToUse);
+
+                            GameCore::Game::Climate::Manager::Edit().ConsumeResource(GetPlayer().GetID(), eResource, iAmountToUse, static_cast<GameCore::ResourceUsageType>(0));
+                        }
+                    }
+                }
+            }
         }
     }
 }

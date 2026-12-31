@@ -132,40 +132,35 @@ void Combat::Restore() {
 
 // Linux XP2 RVA 0x2871c20
 int Combat::GetOuterDefenseHitPoints() const {
-    auto & player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
-    int hitPoints = 0;
-    if (player.IsFreeCities()) {
-        auto * freeCity = GameCore::FreeCities::Manager::Get().GetFreeCityAt(m_pkCity->GetLocation());
-        if (freeCity && freeCity->GetUrbanDefenses() > 0) {
-            hitPoints = freeCity->GetUrbanDefenses();
+    int iHitPoints = 0;
+
+    auto & kPlayer = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (kPlayer.IsFreeCities()) {
+        const auto & kManager = GameCore::FreeCities::Manager::Get();
+        const auto * pkFreeCity = kManager.GetFreeCityAt(m_pkCity->GetLocation());
+        if (pkFreeCity && pkFreeCity->GetUrbanDefenses() > 0) {
+            iHitPoints = pkFreeCity->GetUrbanDefenses();
         }
     } else {
-        if (player.GetCities().GetCityUrbanDefenses() > 0) {
-            hitPoints = player.GetCities().GetCityUrbanDefenses();
+        if (kPlayer.GetCities().GetCityUrbanDefenses() > 0) {
+            iHitPoints = kPlayer.GetCities().GetCityUrbanDefenses();
         }
     }
-    if (hitPoints == 0) {
-        const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
-        const int count = static_cast<int>(buildings.GetCount());
-        if (count > 0) {
-            hitPoints = 0;
-            int i = 0;
-            do {
-                const auto type = static_cast<GameCore::BuildingTypes>(i);
-                if (GetCity().GetBuildings().HasBuilding(type)) {
-                    auto outerDefenseHitPoints = buildings.At(static_cast<uint32_t>(i))->GetOuterDefenseHitPoints();
-                    if (outerDefenseHitPoints.IsValid()) {
-                        hitPoints += outerDefenseHitPoints.Get();
-                    }
+
+    if (iHitPoints == 0) {
+        const auto & kBuildings = GameCore::Definitions::GetBuildingDefinitions();
+        for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+            if (GetCity().GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(iI))) {
+                auto hitPoints = kBuildings.At(static_cast<uint32_t>(iI))->GetOuterDefenseHitPoints();
+                if (hitPoints.IsValid()) {
+                    iHitPoints += hitPoints.Get();
                 }
-                ++i;
-            } while (i < static_cast<int>(buildings.GetCount()));
-        } else {
-            hitPoints = 0;
+            }
         }
     }
-    hitPoints += GetHitPointsModifier();
-    return hitPoints > 0 ? hitPoints : 0;
+
+    iHitPoints += GetHitPointsModifier();
+    return std::max(iHitPoints, 0);
 }
 
 // Linux XP2 RVA 0x2871d60

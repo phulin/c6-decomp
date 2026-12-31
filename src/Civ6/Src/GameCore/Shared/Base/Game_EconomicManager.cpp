@@ -1697,28 +1697,37 @@ bool Manager::CanFoundCorporationAt(
     GameCore::PlayerTypes player, GameCore::ImprovementTypes improvementType,
     const GameCore::Map::Plot::Instance * plot,
     GameCore::Unit::Operations::ResultsType * results) const {
-    if (!IsAllowedToUse(player)) return false;
-    if (player == GameCore::PlayerTypes::NO_PLAYER || !plot) return false;
-    const GameCore::ResourceTypes resource = plot->GetResourceType();
-    if (!CanHaveCorporation(player, resource, results)) return false;
-    const GameCore::ImprovementTypes currentImprovement = plot->GetImprovementType();
-    if (currentImprovement == GameCore::ImprovementTypes::NO_IMPROVEMENT ||
-        plot->IsImprovementPillaged()) return false;
-    const GameCore::Definition::Improvement * currentDefinition =
-        Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(currentImprovement));
-    if (!currentDefinition) return false;
-    const GameCore::Definition::Improvement_MODE * currentMode =
-        Definitions::GetImprovement_MODEDefinitions().Find(currentDefinition->GetTypeHash());
-    if (!currentMode || !currentMode->IsIndustry() ||
-        improvementType == GameCore::ImprovementTypes::NO_IMPROVEMENT) return false;
-    const GameCore::Definition::Improvement * improvement =
-        Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-    if (!mode || !mode->IsCorporation()) return false;
-    for (const GameCore::Definition::Improvement_ValidResource * validResource : improvement->GetValidResources())
-        if (validResource->GetResourceReference()->GetCollectionIndex() ==
-            static_cast<unsigned int>(resource)) return true;
+    if (IsAllowedToUse(player)) {
+        if (player != GameCore::PlayerTypes::NO_PLAYER && plot) {
+            const GameCore::ResourceTypes ePlotResource = plot->GetResourceType();
+            if (CanHaveCorporation(player, ePlotResource, results)) {
+                bool bHasIndustry = false;
+                const GameCore::ImprovementTypes ePlotImprovement = plot->GetImprovementType();
+                if (ePlotImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT && !plot->IsImprovementPillaged()) {
+                    const auto * const plotImprovementInfo = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(ePlotImprovement));
+                    if (plotImprovementInfo) {
+                        const auto * const plotImprovementModeInfo = Definitions::GetImprovement_MODEDefinitions().Find(plotImprovementInfo->GetTypeHash());
+                        if (plotImprovementModeInfo) {
+                            bHasIndustry = plotImprovementModeInfo->IsIndustry();
+                        }
+                    }
+                }
+
+                if (bHasIndustry && improvementType != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                    const auto * improvementInfo = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
+                    const auto * kImprovementMODEinfo = Definitions::GetImprovement_MODEDefinitions().Find(improvementInfo->GetTypeHash());
+                    if (kImprovementMODEinfo) {
+                        if (kImprovementMODEinfo->IsCorporation()) {
+                            for (const auto * validResource : improvementInfo->GetValidResources()) {
+                                const auto eResourceType = static_cast<GameCore::ResourceTypes>(validResource->GetResourceReference()->GetCollectionIndex());
+                                if (eResourceType == ePlotResource) return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
     return false;
 }
 

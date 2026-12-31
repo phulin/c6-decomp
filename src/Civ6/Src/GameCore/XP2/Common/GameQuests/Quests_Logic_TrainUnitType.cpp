@@ -150,27 +150,32 @@ bool TrainUnitType::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eA
 
 // Linux XP2 RVA 0x2c984b0
 bool TrainUnitType::IsUnitUpgradeAvailable(PlayerTypes eActor, UnitTypes eUnit) const {
-    const auto& player = Context::Globals::GetPlayer(eActor);
-    const auto* info = Definitions::GetUnitDefinitions().At(uint(eUnit));
-    if (!info) return false;
-    for (const auto* link : info->GetUpgradeUnitCollection()) {
-        if (!link || !link->GetUpgradeUnitReference()) continue;
-        const auto index = link->GetUpgradeUnitReference()->GetCollectionIndex();
-        const auto* upgrade = Definitions::GetUnitDefinitions().At(index);
-        if (!upgrade) continue;
-        const auto* tech = upgrade->GetPrereqTechReference();
-        bool hasTech = true;
-        if (tech) {
-            const auto techType = TechTypes(tech->GetCollectionIndex());
-            hasTech = player.GetTechs().HasTech(techType);
+    const auto& kActor = Context::Globals::GetPlayer(eActor);
+    const auto* const pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (pkUnitInfo) {
+        for (const auto* const pkUpgradeInfo : pkUnitInfo->GetUpgradeUnitCollection()) {
+            if (pkUpgradeInfo && pkUpgradeInfo->GetUpgradeUnitReference()) {
+                const auto eUpgradeUnit = UnitTypes(pkUpgradeInfo->GetUpgradeUnitReference()->GetCollectionIndex());
+                const auto* const pkUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
+                if (pkUpgradeUnitInfo) {
+                    bool bUpgradeTechValid = true;
+                    const auto* const prereqTechUpgrade = pkUpgradeUnitInfo->GetPrereqTechReference();
+                    if (prereqTechUpgrade) {
+                        const auto eTech = TechTypes(prereqTechUpgrade->GetCollectionIndex());
+                        bUpgradeTechValid = kActor.GetTechs().HasTech(eTech);
+                    }
+
+                    bool bUpgradeCivicValid = true;
+                    const auto* const prereqCivicUpgrade = pkUpgradeUnitInfo->GetPrereqCivicReference();
+                    if (prereqCivicUpgrade) {
+                        const auto eCivic = CivicTypes(prereqCivicUpgrade->GetCollectionIndex());
+                        bUpgradeCivicValid = kActor.GetCulture().HasCivic(eCivic);
+                    }
+
+                    if (bUpgradeTechValid && bUpgradeCivicValid && kActor.GetUnits().CanEverTrain(eUpgradeUnit)) return true;
+                }
+            }
         }
-        const auto* civic = upgrade->GetPrereqCivicReference();
-        bool hasCivic = true;
-        if (civic) {
-            const auto civicType = CivicTypes(civic->GetCollectionIndex());
-            hasCivic = player.GetCulture().HasCivic(civicType);
-        }
-        if (hasTech && hasCivic && player.GetUnits().CanEverTrain(UnitTypes(index))) return true;
     }
     return false;
 }

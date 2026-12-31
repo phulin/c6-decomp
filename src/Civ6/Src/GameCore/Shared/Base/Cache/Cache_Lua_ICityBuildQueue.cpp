@@ -347,20 +347,15 @@ int32 ICityBuildQueue::lGetAt(lua_State* L) {
         if (const auto* node = queue->GetAt(index)) {
             ::Lua::Table entry = ::Lua::Table::Create(L, 0, 6);
             entry["Directive"] = static_cast<int>(node->eDirective);
-            switch (node->eDirective) {
-            case OrderTypes::ORDER_CONSTRUCT:
+            if (node->eDirective == OrderTypes::ORDER_CONSTRUCT) {
                 entry["BuildingType"] = static_cast<int>(node->GetBuildingType());
-                break;
-            case OrderTypes::ORDER_TRAIN:
+            } else if (node->eDirective == OrderTypes::ORDER_TRAIN) {
                 entry["UnitType"] = static_cast<int>(node->GetUnitType());
                 entry["MilitaryFormationType"] = static_cast<int>(node->GetMilitaryFormationType());
-                break;
-            case OrderTypes::ORDER_ZONE:
+            } else if (node->eDirective == OrderTypes::ORDER_ZONE) {
                 entry["DistrictType"] = static_cast<int>(node->GetDistrictType());
-                break;
-            case OrderTypes::ORDER_ADVANCE:
+            } else if (node->eDirective == OrderTypes::ORDER_ADVANCE) {
                 entry["ProjectType"] = static_cast<int>(node->GetProjectType());
-                break;
             }
             entry["Modifiers"] = static_cast<int>(node->uiModifiers);
 

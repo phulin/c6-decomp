@@ -1982,8 +1982,8 @@ void Diplomacy::IndividualSetHasAllied(PlayerTypes player, AllianceTypes newAlli
 
     Game::DiplomaticRelations::Edit().SetIsAllied(GetPlayer().GetID(), player, newAlliance);
     if (!HasPermanentAlliance(player)) {
-        if (newAlliance != AllianceTypes::NO_ALLIANCE &&
-            oldAlliance == AllianceTypes::NO_ALLIANCE) {
+        if (oldAlliance == AllianceTypes::NO_ALLIANCE &&
+            newAlliance != AllianceTypes::NO_ALLIANCE) {
             SetHasOpenBordersFrom(player, true);
             otherPlayer->EditDiplomacy().SetHasOpenBordersFrom(GetPlayer().GetID(), true);
         } else if (newAlliance == AllianceTypes::NO_ALLIANCE &&
@@ -5818,16 +5818,19 @@ int GetPromiseComplianceAllowanceTurns(GameCore::PromiseTypes ePromiseType) {
 
 // Linux XP2 RVA 0x2aaf9b0
 int GetPromiseCompletionTurns(GameCore::PromiseTypes ePromiseType) {
+    int iTurns = 30;
     switch (ePromiseType) {
     case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES:
     case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME:
     case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
     case PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME:
     case PromiseTypes::PROMISE_DONT_SPY_ON_ME:
-        return 30;
+        break;
     default:
-        return 7;
+        iTurns = 7;
+        break;
     }
+    return iTurns;
 }
 
 // Linux XP2 RVA 0x2aaf9f0

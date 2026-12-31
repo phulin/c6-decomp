@@ -1775,10 +1775,12 @@ int Instance::GetCombat(bool bIgnoreEmbarked) const {
     const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
     const GameCore::Definition::Unit* pkDefinition = GetDefinition();
     int iCombatStrength = 0;
-    if (pkDefinition) iCombatStrength = pkDefinition->GetCombat();
-    if (pkDefinition && pkDefinition->IsUseMaxMeleeTrainedStrength()) {
+    if (pkDefinition) {
+        iCombatStrength = pkDefinition->GetCombat();
+        if (pkDefinition->IsUseMaxMeleeTrainedStrength()) {
         if (Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained() > iCombatStrength) {
             iCombatStrength = Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained();
+        }
         }
     }
     if (!bIgnoreEmbarked && IsEmbarked() && !GetCombatModifiers().CanFightWhileEmbarked() &&
@@ -1790,8 +1792,7 @@ int Instance::GetCombat(bool bIgnoreEmbarked) const {
         }
     }
     int iModifier = GetCombatModifiers().GetCombatStrengthModifier();
-    if (iModifier < 0) iModifier = 0;
-    iCombatStrength += iModifier;
+    if (iModifier > 0) iCombatStrength += iModifier;
     if (iCombatStrength > 0) {
         if (GetMilitaryFormation() == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
             int iCorpsModifier = Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();

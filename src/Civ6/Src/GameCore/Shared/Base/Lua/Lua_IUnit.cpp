@@ -625,38 +625,33 @@ int32 IUnit::lGetOperationType(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce2c00
 int32 IUnit::lGetOperationParameter(lua_State* L) {
-    auto* unit = GetInstance(L, 1, true);
+    auto* pkInstance = GetInstance(L, 1, true);
+
     if (lua_gettop(L) >= 2) {
-        const int key = Utility::GetNumberOrHash(L, 2);
-        const auto& queue = unit->GetOperationQueue();
-        if (!queue.GetSize()) return 0;
-
-        const auto& operations = Unit::Operations::Manager::Get();
-        const auto* handler = operations.GetHandler(queue.Front()->eOperation);
-        if (!handler) return 0;
-
-        switch (key) {
-        case 0x2e3e9c6c: {
-            const auto* plot = handler->GetTargetPlot(unit, *queue.Front());
-            if (!plot) return 0;
-            lua_pushinteger(L, plot->GetX());
-            lua_pushinteger(L, plot->GetY());
-            return 2;
+        const uint eParameterType = Utility::GetNumberOrHash(L, 2);
+        const auto& kOperations = pkInstance->GetOperationQueue();
+        if (kOperations.GetSize() > 0) {
+            const auto* const pkHandler = Unit::Operations::Manager::Get().GetHandler(kOperations.Front()->eOperation);
+            if (pkHandler) {
+                if (eParameterType == 0x2e3e9c6cu) {
+                    const auto* pkPlot = pkHandler->GetTargetPlot(pkInstance, *kOperations.Front());
+                    if (pkPlot) {
+                        lua_pushinteger(L, pkPlot->GetX());
+                        lua_pushinteger(L, pkPlot->GetY());
+                        return 2;
+                    }
+                } else if (eParameterType == 0x0b7da8dau || eParameterType == 0x513d5f37u) {
+                    lua_pushinteger(L, Types::GetHash(kOperations.Front()->eOperation));
+                    return 1;
+                } else if (eParameterType == 0x7d835547u) {
+                    lua_pushinteger(L, int(kOperations.Front()->eDirective));
+                    return 1;
+                } else if (eParameterType == 0xa783eab4u) {
+                    lua_pushinteger(L, kOperations.Front()->iPushTurn);
+                    return 1;
+                }
+            }
         }
-        case 0x513d5f37:
-        case 0x0b7da8da:
-            lua_pushinteger(L, Types::GetHash(queue.Front()->eOperation));
-            break;
-        case 0x7d835547:
-            lua_pushinteger(L, int(queue.Front()->eDirective));
-            break;
-        case int(0xa783eab4u):
-            lua_pushinteger(L, queue.Front()->iPushTurn);
-            break;
-        default:
-            return 0;
-        }
-        return 1;
     }
     return 0;
 }

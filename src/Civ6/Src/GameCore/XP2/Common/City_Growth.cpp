@@ -738,7 +738,7 @@ int Growth::GetAmenitiesFromLuxuries() const {
     int iReturn = kPlayer.GetResources().GetLuxuries(m_pCity.get());
     if (GetAddAmenityPerAdjacentLuxury()) {
         int iLuxuryCount = 0;
-        const GameCore::Map::Plot::Instance * pCityPlot = m_pCity.get()->GetPlot();
+        const auto * pMap = GameCore::Context::Globals::GetMap();
         const auto checkNeighbor = [&iLuxuryCount, &kResources](const GameCore::Map::Plot::Instance * pPlot) {
             if (!pPlot) return;
             if (pPlot->GetResourceType() == GameCore::ResourceTypes(-1)) return;
@@ -746,7 +746,7 @@ int Growth::GetAmenitiesFromLuxuries() const {
                 kResources.Find(static_cast<uint32_t>(pPlot->GetResourceType()));
             if (pkResource->GetResourceClassTypeHash() == 0xa9f06a65u) ++iLuxuryCount;
         };
-        GameCore::Context::Globals::GetMap()->IterateRing(pCityPlot, 1, checkNeighbor);
+        pMap->IterateRing(m_pCity.get()->GetPlot(), 1, checkNeighbor);
         iReturn += iLuxuryCount;
     }
 

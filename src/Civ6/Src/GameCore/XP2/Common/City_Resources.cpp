@@ -273,16 +273,16 @@ int Resources::CountLocalResources(GameCore::ResourceClassTypes eResourceClass) 
 
         switch (eResourceClass) {
         case GameCore::ResourceClassTypes::RESOURCECLASS_BONUS:
-            count += GameCore::Definition::Utility::IsResourceBonus(visibleResource);
+            if (GameCore::Definition::Utility::IsResourceBonus(visibleResource)) ++count;
             break;
         case GameCore::ResourceClassTypes::RESOURCECLASS_LUXURY:
-            count += GameCore::Definition::Utility::IsResourceLuxury(visibleResource);
+            if (GameCore::Definition::Utility::IsResourceLuxury(visibleResource)) ++count;
             break;
         case GameCore::ResourceClassTypes::RESOURCECLASS_STRATEGIC:
-            count += GameCore::Definition::Utility::IsResourceStrategic(visibleResource);
+            if (GameCore::Definition::Utility::IsResourceStrategic(visibleResource)) ++count;
             break;
         case GameCore::ResourceClassTypes::RESOURCECLASS_ARTIFACT:
-            count += GameCore::Definition::Utility::IsResourceArtifact(visibleResource);
+            if (GameCore::Definition::Utility::IsResourceArtifact(visibleResource)) ++count;
             break;
         }
     }

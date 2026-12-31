@@ -146,13 +146,11 @@ void PlayerHasTechnology::OnTechnologyResearched(const GameCore::Player::Instanc
 
 // Linux XP2 RVA 0x2385670
 void PlayerHasTechnology::PushTextArguments(LocalizedString& str) const {
-    if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER ||
-        m_Technology == GameCore::TechTypes::NO_TECH) return;
-
+    if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER && m_Technology != GameCore::TechTypes::NO_TECH) {
     int total = 0;
     int current = 0;
-    auto& player = GameCore::Context::Globals::GetPlayerManager().GetPlayer(m_PlayerId);
-    const auto& techs = player.GetTechs();
+    auto& players = GameCore::Context::Globals::GetPlayerManager();
+    const auto& techs = players.GetPlayer(m_PlayerId).GetTechs();
     TechTypesSet visited;
     std::function<void(GameCore::TechTypes)> visitTech =
         // Linux XP2 RVA 0x2403ee0
@@ -178,6 +176,7 @@ void PlayerHasTechnology::PushTextArguments(LocalizedString& str) const {
     str.NameArgument(str.GetArgumentCount(), "NumCompleted");
     str.PushArgument(total);
     str.NameArgument(str.GetArgumentCount(), "NumTotal");
+}
 }
 
 } // namespace GameEffects::Requirements

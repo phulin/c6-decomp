@@ -3286,30 +3286,32 @@ void Achievements::OnCapturedUnitCoastalRaid(const Unit::Instance* pkCapturingUn
 
 // Linux XP2 RVA 0x29002d0
 void Achievements::OnPolicyEnacted(Player::Instance* pPlayer, PolicyTypes ePolicy) {
-    const auto& policies = Definitions::GetPolicyDefinitions();
-    const auto& agePolicies = Definitions::GetPolicy_XP1Definitions();
-    const auto* policy = policies.At(static_cast<uint>(ePolicy));
-    const auto agePolicyType = policy->GetPolicyTypeHash();
-    const auto* agePolicy = agePolicies.Find(agePolicyType);
-    if (IsRegularGame() && CanUnlockAchievements() && agePolicy && agePolicy->IsRequiresDarkAge()) {
+    const auto& kPolicies = Definitions::GetPolicyDefinitions();
+    const auto& kXP1Policies = Definitions::GetPolicy_XP1Definitions();
+    const auto* pkXP1Policy = kXP1Policies.Find(kPolicies.At(static_cast<uint>(ePolicy))->GetPolicyTypeHash());
+    if (IsRegularGame() && CanUnlockAchievements() && pkXP1Policy && pkXP1Policy->IsRequiresDarkAge()) {
         UnlockAchievement(pPlayer->GetID(), "RAF_ACHIEVEMENT_30");
     }
-    if (CanUnlockAchievements() &&
-        Game::Capabilities::Manager::Get().HasCapability(
-            static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
-        agePolicy) {
-        const auto& culture = pPlayer->GetCulture();
-        for (int slot = 0; slot < culture.GetNumPolicySlots(); ++slot) {
-            const auto otherType = culture.GetSlotPolicy(slot);
-            const auto* other = policies.Find(static_cast<uint>(otherType));
-            if (!other) continue;
-            const auto otherAgePolicyType = other->GetPolicyTypeHash();
-            const auto* otherAgePolicy = agePolicies.Find(otherAgePolicyType);
-            if (!otherAgePolicy) continue;
-            if ((agePolicy->IsRequiresGoldenAge() && otherAgePolicy->IsRequiresDarkAge()) ||
-                (agePolicy->IsRequiresDarkAge() && otherAgePolicy->IsRequiresGoldenAge())) {
-                UnlockAchievement(pPlayer->GetID(), "STK3_ACHIEVEMENT_07");
-                return;
+
+    if (CanUnlockAchievements()) {
+        const auto& kCapabilities = Game::Capabilities::Manager::Get();
+        if (kCapabilities.HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) {
+            if (pkXP1Policy) {
+                const auto* pkCulture = &pPlayer->GetCulture();
+                for (int iPolicy = 0; iPolicy < pkCulture->GetNumPolicySlots(); ++iPolicy) {
+                    const auto eCheckPolicy = pkCulture->GetSlotPolicy(iPolicy);
+                    const auto* pPolicy = kPolicies.Find(static_cast<uint>(eCheckPolicy));
+                    if (!pPolicy) continue;
+
+                    const auto* pkXP1CheckPolicy = kXP1Policies.Find(pPolicy->GetPolicyTypeHash());
+                    if (pkXP1CheckPolicy && pkXP1Policy->IsRequiresGoldenAge() && pkXP1CheckPolicy->IsRequiresDarkAge()) {
+                        UnlockAchievement(pPlayer->GetID(), "STK3_ACHIEVEMENT_07");
+                        break;
+                    } else if (pkXP1CheckPolicy && pkXP1Policy->IsRequiresDarkAge() && pkXP1CheckPolicy->IsRequiresGoldenAge()) {
+                        UnlockAchievement(pPlayer->GetID(), "STK3_ACHIEVEMENT_07");
+                        break;
+                    }
+                }
             }
         }
     }

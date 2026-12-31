@@ -69,30 +69,36 @@ bool PlotNearbyFriendlyUnitTagMatches::OnInitialize(const GameEffects::Requireme
 // Linux XP2 RVA 0x23c7f20
 RequirementState PlotNearbyFriendlyUnitTagMatches::Test() {
     if (!m_bHasTag) {
-        const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
-        if (!view) return RequirementState::NeverMet;
-        if (const auto* unit = view->GetUnit()) {
-            const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
-            if (const auto* definition = definitions.Find(static_cast<unsigned>(unit->GetType()))) {
-                const auto hash = definition->GetTypeHash();
-                if (!GameCore::Context::Globals::GetTags()->HasTag(hash, m_sUnitTag)) return RequirementState::NeverMet;
+        const auto* subjectUnitInterface = GetSubject()->QueryInterface<IUnitInterface>();
+        if (!subjectUnitInterface) return RequirementState::NeverMet;
+
+        if (const auto* pkSubjectUnit = subjectUnitInterface->GetUnit()) {
+            if (const auto* const pkUnitDefinitionSubject = GameCore::Definitions::GetUnitDefinitions().Find(static_cast<unsigned>(pkSubjectUnit->GetType()))) {
+                const unsigned unitTypeSubject = pkUnitDefinitionSubject->GetTypeHash();
+                const auto* tags = GameCore::Context::Globals::GetTags();
+                if (!tags->HasTag(unitTypeSubject, m_sUnitTag)) return RequirementState::NeverMet;
+
                 m_bHasTag = true;
             }
         }
     }
-    const auto* context = GetContext()->QueryInterface<IPlotInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlotInterface>();
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (map && context && subject) {
-        const auto a = context->GetPlotLocation();
-        const auto b = subject->GetPlotLocation();
-        if (!a.IsValid() || !b.IsValid()) return RequirementState::NotMet;
-        const int distance = map->GetPlotDistance(a, b);
-        if (distance >= m_MinDistance && distance <= m_MaxDistance) {
-            return RequirementState::Met;
+
+    const auto* ownerPlotIFace = GetContext()->QueryInterface<IPlotInterface>();
+    const auto* subjectPlotIFace = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* pMap = GameCore::Context::Globals::GetMap();
+    if (pMap && ownerPlotIFace && subjectPlotIFace) {
+        const auto ownerLocation = ownerPlotIFace->GetPlotLocation();
+        const auto subjectLocation = subjectPlotIFace->GetPlotLocation();
+        if (ownerLocation.IsValid() && subjectLocation.IsValid()) {
+            const int distance = pMap->GetPlotDistance(ownerLocation, subjectLocation);
+            if (distance >= m_MinDistance && distance <= m_MaxDistance) {
+                return RequirementState::Met;
+            }
         }
+
         return RequirementState::NotMet;
     }
+
     return RequirementState::NeverMet;
 }
 

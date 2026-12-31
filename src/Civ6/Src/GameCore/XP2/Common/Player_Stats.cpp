@@ -580,31 +580,27 @@ void Stats::OnRandomEventDamage(GameCore::RandomEventTypes eEvent,
     const auto* event = defs_.Find(static_cast<uint>(eEvent));
     if (!event) return;
 
-    switch (event->GetEffectOperatorTypeHash()) {
-    case 0x949223bau:
+    const auto eEffectOperator = event->GetEffectOperatorTypeHash();
+    if (eEffectOperator == 0x949223bau) {
         m_FertilityAddedByDroughts.edit() += damages.GetFertilityAdded(playerID);
         m_PopulationLostByDroughts.edit() += damages.GetKilledPopCount(playerID);
         m_TilesDamagedByDroughts.edit() += damages.GetAffectedTilesCount(playerID);
         m_UnitsKilledByDroughts.edit() += damages.GetKilledUnitsCount(playerID);
-        break;
-    case 0x4916dab4u:
+    } else if (eEffectOperator == 0x4916dab4u) {
         m_FertilityAddedByFloods.edit() += damages.GetFertilityAdded(playerID);
         m_PopulationLostByFloods.edit() += damages.GetKilledPopCount(playerID);
         m_TilesDamagedByFloods.edit() += damages.GetAffectedTilesCount(playerID);
         m_UnitsKilledByFloods.edit() += damages.GetKilledUnitsCount(playerID);
-        break;
-    case 0xf927ed0au:
+    } else if (eEffectOperator == 0xf927ed0au) {
         m_FertilityAddedByStorms.edit() += damages.GetFertilityAdded(playerID);
         m_PopulationLostByStorms.edit() += damages.GetKilledPopCount(playerID);
         m_TilesDamagedByStorms.edit() += damages.GetAffectedTilesCount(playerID);
         m_UnitsKilledByStorms.edit() += damages.GetKilledUnitsCount(playerID);
-        break;
-    case 0x31fbdf53u:
+    } else if (eEffectOperator == 0x31fbdf53u) {
         m_FertilityAddedByVolcanos.edit() += damages.GetFertilityAdded(playerID);
         m_PopulationLostByVolcanos.edit() += damages.GetKilledPopCount(playerID);
         m_TilesDamagedByVolcanos.edit() += damages.GetAffectedTilesCount(playerID);
         m_UnitsKilledByVolcanos.edit() += damages.GetKilledUnitsCount(playerID);
-        break;
     }
 }
 

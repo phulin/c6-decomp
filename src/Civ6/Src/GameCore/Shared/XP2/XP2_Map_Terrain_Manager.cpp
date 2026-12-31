@@ -948,8 +948,8 @@ bool CoastalLowlandDataModel::HasFloodProtection(const GameCore::Player::CityID&
     if (city) {
         std::unique_ptr<const GameCore::Interfaces::ICityBuildings1> buildings(city->GetBuildings());
         std::unique_ptr<const GameCore::Interfaces::ICityBuildQueue1> queue(city->GetBuildQueue());
-        int bestProgress = 0;
         GameCore::BuildingTypes bestBuilding = GameCore::BuildingTypes(-1);
+        int bestProgress = 0;
 
         for (const auto building : m_aFloodProtectionBuildingTypes) {
             if (buildings->HasBuilding(building)) {
@@ -966,10 +966,11 @@ bool CoastalLowlandDataModel::HasFloodProtection(const GameCore::Player::CityID&
             }
         }
 
-        if (!progress) return false;
+        if (progress) {
         if (protectingBuilding) *protectingBuilding = bestBuilding;
         *progress = bestProgress;
-        if (bestBuilding != GameCore::BuildingTypes(-1)) return true;
+        return bestBuilding != GameCore::BuildingTypes(-1);
+        }
         return false;
     }
     return false;

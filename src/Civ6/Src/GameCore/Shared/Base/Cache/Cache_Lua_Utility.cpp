@@ -63,7 +63,8 @@ bool GetPlotIndex(lua_State* L, int* piPlotIndex, int iParamIndex, int iExtraPar
     if (count == 1) {
         if (GameCore::Lua::CheckScopedInstanceType(L, iParamIndex, GameCore::Lua::IMapPlot::GetTypeName())) {
             const auto* plot = GameCore::Lua::IMapPlot::GetInstance(L, iParamIndex, true);
-            *piPlotIndex = plot ? plot->GetIndex() : -1;
+            if (plot) *piPlotIndex = plot->GetIndex();
+            else *piPlotIndex = -1;
         } else if (lua_istable(L, iParamIndex)) {
             ::Lua::Table table(L, iParamIndex);
             if (table.Valid()) {

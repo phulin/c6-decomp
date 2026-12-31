@@ -115,30 +115,35 @@ bool FoundReligion::CanStart(const Unit::Instance * pkUnit, const Operation &, c
     if (!pkUnit->GetDefinition()->IsFoundReligion()) return false;
 
     const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
-    const auto unitCount = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false);
-    const auto plotUnitLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-    bool canStart = unitCount <= plotUnitLimit;
-    if (unitCount > plotUnitLimit) return canStart;
-    if (bIsExclusionTest) return canStart;
+    if (Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false) >
+        Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return false;
+    if (bIsExclusionTest) return true;
+
+    bool canStart = true;
 
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    canStart = true;
     if (!player.GetReligion().HasCreatedPantheon()) {
         if (pkResults)
-            Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::String("LOC_UNITOPERATION_FOUND_RELIGION_REQUIRES_PANTHEON"));
+        {
+            const Localization::String szString("LOC_UNITOPERATION_FOUND_RELIGION_REQUIRES_PANTHEON");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
         canStart = false;
     }
     if (player.GetReligion().HasCreatedReligion()) {
         if (pkResults)
-            Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::String("LOC_UNITOPERATION_FOUND_RELIGION_ALREADY_HAVE_RELIGION"));
+        {
+            const Localization::String szString("LOC_UNITOPERATION_FOUND_RELIGION_ALREADY_HAVE_RELIGION");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
         canStart = false;
     }
     if (!GetEligibleHolyCity(pkUnit, pkPlot)) {
         if (pkResults)
-            Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::String("LOC_UNITOPERATION_FOUND_RELIGION_INVALID_LOCATION"));
+        {
+            const Localization::String szString("LOC_UNITOPERATION_FOUND_RELIGION_INVALID_LOCATION");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
         canStart = false;
     }
     return canStart;

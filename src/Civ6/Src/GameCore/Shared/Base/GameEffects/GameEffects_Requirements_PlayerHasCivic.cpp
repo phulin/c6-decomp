@@ -142,12 +142,11 @@ void PlayerHasCivic::OnCivicCompleted(const GameCore::Player::Instance* player, 
 
 // Linux XP2 RVA 0x237ff70
 void PlayerHasCivic::PushTextArguments(LocalizedString& str) const {
-    if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER || m_eCivic == GameCore::CivicTypes::NO_CIVIC)
-        return;
+    if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER && m_eCivic != GameCore::CivicTypes::NO_CIVIC) {
     int total = 0;
     int current = 0;
-    const auto & player = GameCore::Context::Globals::GetPlayerManager().GetPlayer(m_PlayerId);
-    const auto & culture = player.GetCulture();
+    auto & players = GameCore::Context::Globals::GetPlayerManager();
+    const auto & culture = players.GetPlayer(m_PlayerId).GetCulture();
     CivicTypesSet seen;
     std::function<void(GameCore::CivicTypes)> visit =
     // Linux XP2 RVA 0x2401600
@@ -174,6 +173,7 @@ void PlayerHasCivic::PushTextArguments(LocalizedString& str) const {
     str.NameArgument(str.GetArgumentCount(), "NumCompleted");
     str.PushArgument(total);
     str.NameArgument(str.GetArgumentCount(), "NumTotal");
+}
 }
 
 } // namespace GameEffects::Requirements

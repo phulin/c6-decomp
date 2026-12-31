@@ -2779,9 +2779,11 @@ int Manager::ChooseStormStartPlot(GameCore::Game::PossibleEvent & kEvent) {
     const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(kEvent.m_eRandomEvent));
     // XP2 reads iHexes at 0x296d876, then queries the event again for the radius.
     [[maybe_unused]] int iHexes = pkEvent->GetHexes();
-    int iRequiredTiles = 2;
-    if (pkEvent->GetHexes() <= 18) {
-        iRequiredTiles = pkEvent->GetHexes() > 2;
+    int iRequiredTiles = 0;
+    if (pkEvent->GetHexes() >= 19) {
+        iRequiredTiles = 2;
+    } else if (pkEvent->GetHexes() >= 3) {
+        iRequiredTiles = 1;
     }
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
     int iPlotCount = pkMap->GetPlotCount();

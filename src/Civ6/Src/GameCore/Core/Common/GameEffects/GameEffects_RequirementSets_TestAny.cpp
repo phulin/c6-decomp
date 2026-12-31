@@ -24,26 +24,34 @@ bool TestAny::GetProgress(int & current, int & total) const {
         total = 1;
         return true;
     }
-    const auto& members = SimpleRequirementSet::GetRequirements();
-    const auto count = members.size();
-    current = 0;
-    total = 1;
+
+    const auto& requirements = SimpleRequirementSet::GetRequirements();
+    const auto count = requirements.size();
     if (count == 0) {
+        current = 0;
+        total = 1;
         return true;
     }
+
+    current = 0;
+    total = 1;
     if (count == 1) {
-        return members.front()->GetProgress(current, total);
+        return requirements.front()->GetProgress(current, total);
     }
-    double best = -1.0;
-    for (const auto& member : members) {
-        if (member->GetDefinition()->GetProgressWeight() > 0) {
-            std::int32_t value = 0, maximum = 0;
-            if (member->GetProgress(value, maximum) && maximum > 0) {
-                const double ratio = static_cast<double>(value) / maximum;
-                if (ratio > best) {
-                    current = value;
-                    total = maximum;
-                    best = ratio;
+
+    double pct = -1.0;
+    for (const auto& requirement : requirements) {
+        const auto& def = requirement->GetDefinition();
+        const auto weight = def->GetProgressWeight();
+        if (weight > 0) {
+            std::int32_t c = 0;
+            std::int32_t t = 0;
+            if (requirement->GetProgress(c, t) && t > 0) {
+                const double p = static_cast<double>(c) / static_cast<double>(t);
+                if (p > pct) {
+                    pct = p;
+                    current = c;
+                    total = t;
                 }
             }
         }

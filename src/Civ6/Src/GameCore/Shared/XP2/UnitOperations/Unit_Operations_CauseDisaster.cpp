@@ -71,8 +71,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 
-namespace Localization { String Lookup(const char * key); }
-
 namespace GameCore::Unit::Operations::XP3 {
 
 // Linux XP2 RVA 0x2d99400
@@ -85,16 +83,18 @@ bool CauseDisaster::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation &,
     const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (!pkUnit || pkUnit->GetDisasterCharges() <= 0 || !pkUnit->CanMove()) return false;
+    if (!pkUnit || pkUnit->GetDisasterCharges() <= 0) return false;
+    if (!pkUnit->CanMove()) return false;
 
     const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
         static_cast<unsigned>(pkUnit->GetType()));
     if (pkUnitDefinition) {
         const auto * pkUnitXP2Definition = GameCore::Definitions::GetUnit_XP2Definitions().Find(
             pkUnitDefinition->GetTypeHash());
-        if (!pkUnitXP2Definition) return false;
+        if (pkUnitXP2Definition) {
         bool canStart = pkUnitXP2Definition->IsCanCauseDisasters();
-        if (!canStart || bIsExclusionTest) return canStart;
+        if (!canStart) return false;
+        if (bIsExclusionTest) return true;
 
         const auto & player = GameCore::Player::Manager::Get().GetPlayer(pkUnit->GetOwner());
         if (pkResults && player.IsValid() &&
@@ -107,12 +107,12 @@ bool CauseDisaster::CanStart(const GameCore::Unit::Instance * pkUnit,
 
         canStart = GameCore::Game::RandomEvents::Get().IsPossibleToTriggerEventForTile(
             pkUnit->GetOwner(), pkPlot->GetIndex());
-        if (canStart > 0) return canStart;
-        if (pkResults) {
+        if (pkResults && !canStart) {
             const auto text = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NOT_VALID_DISASTER_TILE");
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
         }
         return canStart;
+        }
     }
     return false;
 }

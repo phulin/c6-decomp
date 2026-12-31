@@ -38,6 +38,7 @@ const char * DiplomacyAgendaEthiopianHighlands::GetEffectNameTextKey(GameCore::P
 
 // Linux XP2 RVA 0x235fb40
 int DiplomacyAgendaEthiopianHighlands::CalculateScore(GameCore::PlayerTypes otherPlayer) const {
+    int iScore = 0;
     const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     (void)iCurrentTurn;
     const GameEffects::PlayerReference & owningPlayer = GetOwner();
@@ -46,7 +47,6 @@ int DiplomacyAgendaEthiopianHighlands::CalculateScore(GameCore::PlayerTypes othe
 
     GameCore::Player::Instance & opposingPlayer = GameCore::Context::Globals::GetPlayer(otherPlayer);
     const GameCore::Map::Instance & map = GameCore::Game::GetInstance().GetMap();
-    int iScore = 0;
     for (const GameCore::City::Instance & city : opposingPlayer.GetCities()) {
         if (!ownerKnowledge.GetKnownCity(city.GetComponentID())) continue;
         int numHillNeighbors = 0;
@@ -58,14 +58,10 @@ int DiplomacyAgendaEthiopianHighlands::CalculateScore(GameCore::PlayerTypes othe
         if (city.GetPlot()->IsHills() || numHillNeighbors >= 3) iScore -= m_nearHillsPenalty;
         else iScore += m_offHillsBonus;
     }
-    const int maxDiploMagnitude = m_iMaxDiploMagnitude;
-    const int minDiploMagnitude = -maxDiploMagnitude;
-    const int lowerBoundScore = iScore >= minDiploMagnitude ? iScore : minDiploMagnitude;
-    const int cappedScore = lowerBoundScore > maxDiploMagnitude ? maxDiploMagnitude : lowerBoundScore;
-    int result = 0;
-    if (cappedScore >= m_iHighScoreThreshold) result = cappedScore;
-    else if (cappedScore <= m_iLowScoreThreshold) result = cappedScore;
-    return result;
+    iScore = (iScore > -m_iMaxDiploMagnitude ? iScore : -m_iMaxDiploMagnitude) < m_iMaxDiploMagnitude ? (iScore > -m_iMaxDiploMagnitude ? iScore : -m_iMaxDiploMagnitude) : m_iMaxDiploMagnitude;
+
+    if (iScore >= m_iHighScoreThreshold || iScore <= m_iLowScoreThreshold) return iScore;
+    return 0;
 }
 
 // Linux XP2 RVA 0x235fd90

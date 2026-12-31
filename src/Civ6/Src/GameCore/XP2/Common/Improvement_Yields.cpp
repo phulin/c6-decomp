@@ -480,70 +480,56 @@ int Yields::GetYieldFromAdjacentDistrict(int amount, const GameCore::Map::Plot::
 
 // Linux XP2 RVA 0x2a3fd30
 GameCore::FixedPoint Yields::GetPlayerBonusTechYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield) const {
-    GameCore::FixedPoint total(0);
-    auto & manager = GameCore::Player::Manager::Get();
-    if (!manager.IsValid(player)) {
-        return total;
-    }
-    const auto & owner = Context::Globals::GetPlayer(player);
-    const auto & techs = owner.GetTechs();
-    const auto * definition = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
-    if (!definition) {
-        return total;
-    }
-    const auto & changes = definition->GetBonusYieldChanges();
-    for (const auto & change : changes) {
-        if (!change) {
-            continue;
-        }
-        const auto * yieldReference = change->GetYieldReference();
-        if (!yieldReference || yieldReference->GetCollectionIndex() != static_cast<unsigned int>(yield)) {
-            continue;
-        }
-        const auto * techReference = change->GetPrereqTechReference();
-        if (!techReference) {
-            continue;
-        }
-        const auto tech = techReference->GetCollectionIndex();
-        if (techs.HasTech(static_cast<GameCore::TechTypes>(tech))) {
-            total += GameCore::FixedPoint(change->GetBonusYieldChange());
+    GameCore::FixedPoint currentBonus(0);
+
+    if (GameCore::Player::Manager::Get().IsValid(player)) {
+        const auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(player);
+        if (pkPlayer) {
+            const auto & kPlayerTechs = pkPlayer->GetTechs();
+            const auto * improvementDef = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
+            if (improvementDef) {
+                for (const auto & change : improvementDef->GetBonusYieldChanges()) {
+                    if (change) {
+                        const auto * const yieldReference = change->GetYieldReference();
+                        if (yieldReference && yieldReference->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
+                            const auto * const prereqRef = change->GetPrereqTechReference();
+                            if (prereqRef && kPlayerTechs.HasTech(static_cast<GameCore::TechTypes>(prereqRef->GetCollectionIndex()))) {
+                                currentBonus += GameCore::FixedPoint(change->GetBonusYieldChange());
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
-    return total;
+    return currentBonus;
 }
 
 // Linux XP2 RVA 0x2a3fe40
 GameCore::FixedPoint Yields::GetPlayerBonusCivicYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield) const {
-    GameCore::FixedPoint total(0);
-    auto & manager = GameCore::Player::Manager::Get();
-    if (!manager.IsValid(player)) {
-        return total;
-    }
-    const auto & owner = Context::Globals::GetPlayer(player);
-    const auto & culture = owner.GetCulture();
-    const auto * definition = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
-    if (!definition) {
-        return total;
-    }
-    const auto & changes = definition->GetBonusYieldChanges();
-    for (const auto & change : changes) {
-        if (!change) {
-            continue;
-        }
-        const auto * yieldReference = change->GetYieldReference();
-        if (!yieldReference || yieldReference->GetCollectionIndex() != static_cast<unsigned int>(yield)) {
-            continue;
-        }
-        const auto * civicReference = change->GetPrereqCivicReference();
-        if (!civicReference) {
-            continue;
-        }
-        const auto civic = civicReference->GetCollectionIndex();
-        if (culture.HasCivic(static_cast<GameCore::CivicTypes>(civic))) {
-            total += GameCore::FixedPoint(change->GetBonusYieldChange());
+    GameCore::FixedPoint currentBonus(0);
+
+    if (GameCore::Player::Manager::Get().IsValid(player)) {
+        const auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(player);
+        if (pkPlayer) {
+            const auto & kPlayerCulture = pkPlayer->GetCulture();
+            const auto * improvementDef = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
+            if (improvementDef) {
+                for (const auto & change : improvementDef->GetBonusYieldChanges()) {
+                    if (change) {
+                        const auto * const yieldReference = change->GetYieldReference();
+                        if (yieldReference && yieldReference->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
+                            const auto * const prereqRef = change->GetPrereqCivicReference();
+                            if (prereqRef && kPlayerCulture.HasCivic(static_cast<GameCore::CivicTypes>(prereqRef->GetCollectionIndex()))) {
+                                currentBonus += GameCore::FixedPoint(change->GetBonusYieldChange());
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
-    return total;
+    return currentBonus;
 }
 
 // Linux XP2 RVA 0x2a3ff50

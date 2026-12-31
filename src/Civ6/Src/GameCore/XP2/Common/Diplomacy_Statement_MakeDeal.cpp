@@ -195,36 +195,24 @@ Instance* MakeDeal::MakeResponse(Deal::ProposalAction eAction,
 void MakeDeal::SetResponse(Deal::ProposalAction eAction,
                            Deal::ProposalAction eRespondingToAction,
                            const Deal::Instance& kDeal) {
-    auto subType = static_cast<SubTypes::Type>(0xb6fa1284u);
-    auto responseType = static_cast<ResponseTypes::Type>(0);
+    auto eResponseType = static_cast<ResponseTypes::Type>(0);
+    auto eSubType = static_cast<SubTypes::Type>(0xb6fa1284u);
 
-    switch (eAction) {
-    case Deal::ProposalAction::ACCEPTED: {
-        const bool isHuman = Player::Manager::GetInstance().IsHuman(GetFromPlayer());
-        responseType = static_cast<ResponseTypes::Type>(0x7332f7d6u);
-        subType = isHuman ? static_cast<SubTypes::Type>(0xc20ef7ffu)
-                          : static_cast<SubTypes::Type>(0x988a4fb4u);
-        break;
-    }
-    case Deal::ProposalAction::REJECTED:
-    case Deal::ProposalAction::REJECTED_PERMANENT: {
-        const bool isHuman = Player::Manager::GetInstance().IsHuman(GetFromPlayer());
-        responseType = static_cast<ResponseTypes::Type>(0x164480cdu);
-        subType = isHuman ? static_cast<SubTypes::Type>(0x374a9ab5u)
-                          : static_cast<SubTypes::Type>(0x6dce22feu);
-        break;
-    }
-    case Deal::ProposalAction::ADJUSTED:
+    if (eAction == Deal::ProposalAction::ACCEPTED) {
+        eResponseType = static_cast<ResponseTypes::Type>(0x7332f7d6u);
+        eSubType = Player::Manager::GetInstance().IsHuman(GetFromPlayer()) ? static_cast<SubTypes::Type>(0xc20ef7ffu) : static_cast<SubTypes::Type>(0x988a4fb4u);
+    } else if (eAction == Deal::ProposalAction::REJECTED || eAction == Deal::ProposalAction::REJECTED_PERMANENT) {
+        eResponseType = static_cast<ResponseTypes::Type>(0x164480cdu);
+        eSubType = Player::Manager::GetInstance().IsHuman(GetFromPlayer()) ? static_cast<SubTypes::Type>(0x374a9ab5u) : static_cast<SubTypes::Type>(0x6dce22feu);
+    } else if (eAction == Deal::ProposalAction::ADJUSTED) {
+        eResponseType = static_cast<ResponseTypes::Type>(0x7332f7d6u);
         Player::Manager::GetInstance().IsHuman(GetFromPlayer());
-        responseType = static_cast<ResponseTypes::Type>(0x7332f7d6u);
-        subType = static_cast<SubTypes::Type>(0x7332f7d6u);
-        break;
-    default:
-        break;
+        eSubType = static_cast<SubTypes::Type>(0x7332f7d6u);
     }
 
-    SetResponseType(responseType);
-    SetSubType(subType);
+    SetResponseType(eResponseType);
+    SetSubType(eSubType);
+
     SetDeal(kDeal);
     SetDealAction(eAction);
     SetRespondingToDealAction(eRespondingToAction);

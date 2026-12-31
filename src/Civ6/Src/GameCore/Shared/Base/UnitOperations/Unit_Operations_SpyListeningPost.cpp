@@ -154,40 +154,42 @@ bool SpyListeningPost::TurnStartCheck(Unit::Instance * pkUnit) {
 
 // Linux XP2 RVA 0x2db1700
 void SpyListeningPost::ResolveOperation(Unit::Instance * pkUnit) {
-    if (auto * pkCity = City::CManager::EditCity(
-            pkUnit->GetPlot()->GetCityAttributes().GetOwningCity())) {
-        const int plotIndex = pkCity->GetPlot()->GetIndex();
-        Localization::String summary;
-        summary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_SPY_LISTENING_POST_SUMMARY"));
-        summary << pkUnit->GetName();
-        summary << pkCity->GetName();
-        Localization::String message;
-        message = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_SPY_LISTENING_POST_MESSAGE"));
-        Reporting::Notification::Send(pkUnit->GetOwner(),
-            0xb391ca56u, pkUnit->GetComponentID(), message, summary);
-
-        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
-        pkUnit->EditEspionage().SetOperationEndTurn(0);
-        Manager::Edit().GetQueue(pkUnit).PopFront();
-        Rules::Espionage::Get().ResetSpyData(pkUnit);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(
-            pkUnit->GetPlot()->GetOwner());
-
-        const auto operation = static_cast<UnitOperationTypes>(GetHash());
-        const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
-            GetIndexFromCitizenName(pkUnit->GetName());
-        const int level = pkUnit->GetExperience().GetLevel();
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-            nameIndex, operation, pkCity->GetOwner(), plotIndex, pkCity->GetID(),
-            Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED, level, -1);
-    } else {
+    auto * pkCity = City::CManager::EditCity(
+            pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!pkCity) {
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
         pkUnit->EditEspionage().SetOperationEndTurn(0);
+        return;
     }
+
+    const int plotIndex = pkCity->GetPlot()->GetIndex();
+    Localization::String summary;
+    summary = static_cast<const Localization::String &>(
+        Localization::Lookup("LOC_NOTIFICATION_SPY_LISTENING_POST_SUMMARY"));
+    summary << pkUnit->GetName();
+    summary << pkCity->GetName();
+    Localization::String message;
+    message = static_cast<const Localization::String &>(
+        Localization::Lookup("LOC_NOTIFICATION_SPY_LISTENING_POST_MESSAGE"));
+    Reporting::Notification::Send(pkUnit->GetOwner(),
+        0xb391ca56u, pkUnit->GetComponentID(), message, summary);
+
+    pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+    pkUnit->EditEspionage().SetOperationEndTurn(0);
+    Manager::Edit().GetQueue(pkUnit).PopFront();
+    Rules::Espionage::Get().ResetSpyData(pkUnit);
+    Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(
+        pkUnit->GetPlot()->GetOwner());
+
+    const auto operation = static_cast<UnitOperationTypes>(GetHash());
+    const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName());
+    const int level = pkUnit->GetExperience().GetLevel();
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        nameIndex, operation, pkCity->GetOwner(), plotIndex, pkCity->GetID(),
+        Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED, level, -1);
 }
 
 // Linux XP2 RVA 0x2db1a60

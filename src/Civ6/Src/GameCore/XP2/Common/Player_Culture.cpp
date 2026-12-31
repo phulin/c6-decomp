@@ -2268,25 +2268,26 @@ void Culture::SetAllCivicsByPreviousEra(GameCore::EraTypes eEraType) {
         static_cast<unsigned int>(eEraType));
     const auto& kEras = GameCore::Definitions::GetEraDefinitions();
     static_cast<void>(kEras);
-    if (eraRef->GetChronologyIndex() <= 1) return;
-    const auto& gameCulture = GameCore::Game::Culture::Get();
-    const auto civicEnd = gameCulture.end();
-    auto civic = gameCulture.begin();
-    if (civic == civicEnd) return;
-    GameCore::CivicTypes lastCivicAdded = GameCore::CivicTypes(-1);
-    for (; civic != civicEnd; ++civic) {
-        GameCore::CivicTypes eCivic = *civic;
-        const auto* pkCivicInfo = GameCore::Definitions::GetCivicDefinitions().Find(
-            static_cast<unsigned int>(eCivic));
-        if (!pkCivicInfo || !pkCivicInfo->GetEraReference()) continue;
-        if (eraRef->GetChronologyIndex()
-            <= pkCivicInfo->GetEraReference()->GetChronologyIndex()) continue;
-        m_abHasCivic.edit()[static_cast<size_t>(eCivic)] = true;
-        civicCulturevated.Dispatch(m_pPlayer.edit(), eCivic);
-        lastCivicAdded = eCivic;
-    }
-    if (lastCivicAdded != GameCore::CivicTypes(-1)) {
-        EditPlayer().GetSignals().OnCivicCompleted.Dispatch(lastCivicAdded);
+    const int iIndex = eraRef->GetChronologyIndex();
+    if (iIndex > 1) {
+        GameCore::CivicTypes lastCivicAdded = GameCore::CivicTypes(-1);
+
+        const auto& kGameCulture = GameCore::Game::Culture::Get();
+        for (GameCore::CivicTypes eCivic : kGameCulture) {
+            const auto* pkCivicInfo = GameCore::Definitions::GetCivicDefinitions().Find(static_cast<unsigned int>(eCivic));
+            if (pkCivicInfo && pkCivicInfo->GetEraReference()) {
+                if (eraRef->GetChronologyIndex() > pkCivicInfo->GetEraReference()->GetChronologyIndex()) {
+                    m_abHasCivic.edit()[static_cast<size_t>(eCivic)] = true;
+
+                    lastCivicAdded = eCivic;
+                    civicCulturevated.Dispatch(m_pPlayer.edit(), eCivic);
+                }
+            }
+        }
+
+        if (lastCivicAdded != GameCore::CivicTypes(-1)) {
+            EditPlayer().GetSignals().OnCivicCompleted.Dispatch(lastCivicAdded);
+        }
     }
 }
 

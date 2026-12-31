@@ -1527,8 +1527,8 @@ void Builder::OnTerrainOrFeatureChanged(Map::Plot::Instance* pkPlot) {
 
 // Linux XP2 RVA 0x2d17620
 void Builder::StampContinentsByArea(int iDesiredNumContinents, int iMinContinentSize, const ContinentTypesArray aSelectedContinentTypes) {
-    Context::Globals::EditMap()->GetRegionBuilder().BuildContinents(
-        iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
+    auto& kRegionBuilder = Context::Globals::EditMap()->GetRegionBuilder();
+    kRegionBuilder.BuildContinents(iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
 }
 
 // Linux XP2 RVA 0x2d194c0

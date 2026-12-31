@@ -319,10 +319,8 @@ inline int GameCore::City::Culture::GetImprovementTourismModifier() const { retu
 } // namespace GameCore::City
 
 // Linux XP2 RVA 0x2882d70
-inline __declspec(noinline)
+inline
 int GameCore::City::Culture::GetNationalParkTourismModifier() const {
-    // XP2 emits repeated getter calls from its callers.
-    ;
     return m_iNationalParkTourismModifier;
 }
 

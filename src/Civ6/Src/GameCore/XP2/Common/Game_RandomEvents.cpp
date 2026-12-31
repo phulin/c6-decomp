@@ -962,38 +962,40 @@ int RandomEvents::DestroySpecifiedImprovement(int iPlotIndex, GameCore::RandomEv
 // Linux XP2 RVA 0x2a10f70
 int RandomEvents::PillageBuilding(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
     const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (!pkPlot->IsOwned() || pkPlot->GetDistrictType() == GameCore::DistrictTypes(-1) || pkPlot->IsCity()) return 0;
-    auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (city) {
-        auto* pkDistrict = GameCore::City::CManager::EditDistrictAt(pkPlot->GetLocation());
-        if (!pkDistrict) return 0;
-        const auto eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
-        if (eBuildingToPillage == GameCore::BuildingTypes(-1)) return 0;
-
-        const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-        // XP2 checks governor protection separately for buildings with and without an XP2 row.
-        const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
+    if (pkPlot->IsOwned() && pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1) && !pkPlot->IsCity()) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city) {
+            auto* pkDistrict = GameCore::City::CManager::EditDistrictAt(pkPlot->GetLocation());
+            if (pkDistrict) {
+                const auto eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
+                if (eBuildingToPillage != GameCore::BuildingTypes(-1)) {
+                    const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+                    const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
             buildingDefinitions.Find(static_cast<unsigned int>(eBuildingToPillage))->GetBuildingTypeHash());
-        if (buildingDefXp2) {
-            if (buildingDefXp2->IsPillage()) {
-                auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-                const auto* pkGovernor = GameCore::Player::Governors::Get(kPlayer).GetAssignedGovernor(city);
-                if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                    city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
-                    iAffectedPlayer = city->GetOwner();
-                    return 1;
+                    if (buildingDefXp2) {
+                        if (buildingDefXp2->IsPillage()) {
+                            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                            const auto& kGovernors = GameCore::Player::Governors::Get(kPlayer);
+                            const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
+                            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                                city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
+                                iAffectedPlayer = city->GetOwner();
+                                return 1;
+                            }
+                        }
+                    } else {
+                        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                        const auto& kGovernors = GameCore::Player::Governors::Get(kPlayer);
+                            const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
+                        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                            city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
+                            iAffectedPlayer = city->GetOwner();
+                            return 1;
+                        }
+                    }
                 }
             }
-        } else {
-            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-            const auto* pkGovernor = GameCore::Player::Governors::Get(kPlayer).GetAssignedGovernor(city);
-            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
-                iAffectedPlayer = city->GetOwner();
-                return 1;
-            }
         }
-        return 0;
     }
     return 0;
 }

@@ -23,35 +23,24 @@ int DiplomacyAgendaEnvironment::CalculateScore(GameCore::PlayerTypes otherPlayer
         GameCore::Context::Globals::GetConfiguration();
     (void)pConfig;
 
-    const GameCore::EraTypes eMetEra = GetOwner()->GetDiplomacy().GetMetEra(otherPlayer);
-    int iErasPassed = 1;
-    if (static_cast<int>(eMetEra) != -1) {
-        const GameCore::EraTypes eCurrentEra = GetOwner()->GetEras().GetEra();
-        iErasPassed = std::max(0, static_cast<int>(eCurrentEra) - static_cast<int>(eMetEra)) + 1;
+    int iErasPassed = 0;
+    const GameCore::EraTypes eStartEra = GetOwner()->GetDiplomacy().GetMetEra(otherPlayer);
+    if (eStartEra != static_cast<GameCore::EraTypes>(-1)) {
+        iErasPassed = static_cast<int>(GetOwner()->GetEras().GetEra()) - static_cast<int>(eStartEra);
+        if (iErasPassed < 0) iErasPassed = 0;
     }
 
-    const int iRemovedCount =
-        GetOwner()->GetStats().GetMetOtherPlayerPlotFeatureRemovedCount(otherPlayer);
-    const unsigned iRemoved = static_cast<unsigned>(iRemovedCount) * m_iPlotFeatureRemovedValue;
-    const unsigned iAllowance = static_cast<unsigned>(iErasPassed) * m_iScoreAllowancePerEra;
-    unsigned iScore = iAllowance - iRemoved;
-    iScore = static_cast<unsigned>(std::min(0, static_cast<int>(iScore)));
-    iScore += static_cast<unsigned>(
-        GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(otherPlayer))
-        * m_iNationalParkConstructedValue;
-    iScore += static_cast<unsigned>(
-        GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(otherPlayer))
-        * m_iForestPlacedValue;
+    const int iPenalty = GetOwner()->GetStats().GetMetOtherPlayerPlotFeatureRemovedCount(otherPlayer) * m_iPlotFeatureRemovedValue;
+    int iScore = m_iScoreAllowancePerEra * (iErasPassed + 1) - iPenalty;
+    iScore = iScore > 0 ? 0 : iScore;
 
-    const int iScoreAsInt = static_cast<int>(iScore);
-    const int iMaxMagnitude = m_iMaxDiploMagnitude;
-    const int iMinMagnitude = -iMaxMagnitude;
-    const int iAfterMinimum = iScoreAsInt >= iMinMagnitude ? iScoreAsInt : iMinMagnitude;
-    int iClampedScore = iAfterMinimum > iMaxMagnitude ? iMaxMagnitude : iAfterMinimum;
-    if (iClampedScore <= m_iHighScoreThreshold && iClampedScore >= m_iLowScoreThreshold) {
-        iClampedScore = 0;
-    }
-    return iClampedScore;
+    iScore += GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(otherPlayer) * m_iNationalParkConstructedValue;
+    iScore += GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(otherPlayer) * m_iForestPlacedValue;
+
+    iScore = (iScore > -m_iMaxDiploMagnitude ? iScore : -m_iMaxDiploMagnitude) < m_iMaxDiploMagnitude ? (iScore > -m_iMaxDiploMagnitude ? iScore : -m_iMaxDiploMagnitude) : m_iMaxDiploMagnitude;
+
+    if (iScore > m_iHighScoreThreshold || iScore < m_iLowScoreThreshold) return iScore;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2361b00

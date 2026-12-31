@@ -626,37 +626,38 @@ bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
 
 // Linux XP2 RVA 0x2ce8520
 bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
-    switch (id.GetType()) {
-    case GameCore::Player::ComponentID::UNIT: {
-        GameCore::Unit::Instance* unit = GameCore::Unit::CManager::EditUnit(id);
-        if (!unit) return false;
-        IUnit::Push(L, unit);
-        return true;
-    }
-    case GameCore::Player::ComponentID::CITY: {
-        GameCore::City::Instance* city = GameCore::City::CManager::EditCity(id);
-        if (!city) return false;
-        ICity::Push(L, city);
-        return true;
-    }
-    case GameCore::Player::ComponentID::DISTRICT: {
-        GameCore::District::Instance* district = GameCore::City::CManager::EditDistrict(id);
-        if (!district) return false;
-        IDistrict::Push(L, district);
-        return true;
-    }
-    case GameCore::Player::ComponentID::PLAYER:
+    const auto eType = id.GetType();
+    if (eType == GameCore::Player::ComponentID::GAME) {
+        return false;
+    } else if (eType == GameCore::Player::ComponentID::PLAYER) {
         IPlayer::PushPlayer(L, id.GetPlayer());
         return true;
-    case GameCore::Player::ComponentID::MAP_PLOT: {
-        GameCore::Map::Plot::Instance* plot = GameCore::Map::EditInstance().EditPlot(id.GetID());
-        if (!plot) return false;
-        IMapPlot::Push(L, plot);
-        return true;
+    } else if (eType == GameCore::Player::ComponentID::UNIT) {
+        auto* pkInstance = GameCore::Unit::CManager::EditUnit(id);
+        if (pkInstance) {
+            IUnit::Push(L, pkInstance);
+            return true;
+        }
+    } else if (eType == GameCore::Player::ComponentID::CITY) {
+        auto* pkInstance = GameCore::City::CManager::EditCity(id);
+        if (pkInstance) {
+            ICity::Push(L, pkInstance);
+            return true;
+        }
+    } else if (eType == GameCore::Player::ComponentID::DISTRICT) {
+        auto* pkInstance = GameCore::City::CManager::EditDistrict(id);
+        if (pkInstance) {
+            IDistrict::Push(L, pkInstance);
+            return true;
+        }
+    } else if (eType == GameCore::Player::ComponentID::MAP_PLOT) {
+        auto* pkInstance = GameCore::Map::EditInstance().EditPlot(id.GetID());
+        if (pkInstance) {
+            IMapPlot::Push(L, pkInstance);
+            return true;
+        }
     }
-    default:
-        return false;
-    }
+    return false;
 }
 
 } // namespace GameCore::Lua::Utility

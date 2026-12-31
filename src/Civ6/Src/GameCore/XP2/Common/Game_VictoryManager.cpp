@@ -373,13 +373,12 @@ void VictoryManager::CullRequirements() {
                 defeat.RequirementSetEventHandle);
         }
     }
-    m_DefeatRequirements.erase(
-        std::remove_if(m_DefeatRequirements.begin(), m_DefeatRequirements.end(),
+    auto it = std::remove_if(m_DefeatRequirements.begin(), m_DefeatRequirements.end(),
             // Linux XP2 RVA 0x2a346d0
             [](const DefeatRequirement & defeat) {
                 return defeat.RequirementSet->GetState() == GameEffects::RequirementState::NeverMet;
-            }),
-        m_DefeatRequirements.end());
+            });
+    m_DefeatRequirements.erase(it, m_DefeatRequirements.end());
 
     for (VictoryRequirement & victory : m_VictoryRequirements) {
         if (victory.RequirementSet->GetState() == GameEffects::RequirementState::NeverMet) {
@@ -387,13 +386,12 @@ void VictoryManager::CullRequirements() {
                 victory.RequirementSetEventHandle);
         }
     }
-    m_VictoryRequirements.erase(
-        std::remove_if(m_VictoryRequirements.begin(), m_VictoryRequirements.end(),
+    auto it2 = std::remove_if(m_VictoryRequirements.begin(), m_VictoryRequirements.end(),
             // Linux XP2 RVA 0x2a346f0
             [](const VictoryRequirement & victory) {
                 return victory.RequirementSet->GetState() == GameEffects::RequirementState::NeverMet;
-            }),
-        m_VictoryRequirements.end());
+            });
+    m_VictoryRequirements.erase(it2, m_VictoryRequirements.end());
 }
 
 // Linux XP2 RVA 0x2a32420

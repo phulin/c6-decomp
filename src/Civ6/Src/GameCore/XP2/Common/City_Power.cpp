@@ -261,9 +261,11 @@ void Power::ChangeFreePower(GameCore::FixedPoint xFreePower,
             });
         if (pkFound != nullptr && pkFound != m_vFreePowerSources.end()) {
             pkFound->m_xAmount += xFreePower;
-            const bool bAddedSource = xFreePower > GameCore::FixedPoint(0);
-            const int iUniqueSourceCount = pkFound->m_iNumUniqueSources;
-            pkFound->m_iNumUniqueSources = iUniqueSourceCount + 2 * bAddedSource - 1;
+            if (xFreePower > GameCore::FixedPoint(0)) {
+                ++pkFound->m_iNumUniqueSources;
+            } else {
+                --pkFound->m_iNumUniqueSources;
+            }
             if (!(pkFound->m_xAmount >= GameCore::FixedPoint(0))) {
                 pkFound->m_xAmount = 0;
             }

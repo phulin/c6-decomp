@@ -358,32 +358,38 @@ void Instance::OnPlotCityOwnershipChanged(const GameCore::PlotCoord& kLocation,
 
 // Linux XP2 RVA 0x2bd68e0
 void Instance::OnPlotSubmergedStateChanged(const GameCore::PlotCoord& kLocation, bool) {
-    if (GameCore::Context::Globals::IsShuttingDown()) return;
-    auto& kMap = GameCore::Map::EditInstance();
-    auto* pkPlot = kMap.EditPlot(kLocation);
-    if (!pkPlot) return;
-    const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
-    auto* pkCity = GameCore::City::CManager::EditCity(kCityID);
-    if (!pkCity) return;
-    const auto& kCityBuildQueue = pkCity->GetBuildQueue();
-    const auto& kBuildingDefs = GameCore::Definitions::GetBuildingDefinitions();
-    const int iBuildingDefCount = static_cast<int>(kBuildingDefs.size());
-    for (int eBuilding = 0; eBuilding < iBuildingDefCount; ++eBuilding) {
-        const GameCore::HashID hash(eBuilding);
-        const int iBuildingPlotIndex = kCityBuildQueue.GetConstructionPlot(hash);
-        if (iBuildingPlotIndex < 0) continue;
-        const auto* buildingDefinition = kBuildingDefs.At(static_cast<std::uint32_t>(eBuilding));
-        if (!buildingDefinition) continue;
-        const auto* buildingDefXp2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
-            buildingDefinition->GetBuildingTypeHash());
-        if (!buildingDefXp2 || !buildingDefXp2->IsBlocksCoastalFlooding()) continue;
-        const GameCore::PlotCoord kBuildingLocation = kMap.GetPlotXY(iBuildingPlotIndex);
-        const GameCore::Reporting::Event::Type kType(0x7c6d0e38, 0x28a6f43a);
-        const GameCore::Reporting::Value city(0x23739f42, kCityID);
-        const GameCore::Reporting::Value building(0x1f17221, eBuilding);
-        const GameCore::Reporting::Value construction(0x8c468e3c, kBuildingLocation);
-        const GameCore::Reporting::Value location(0xfb41beaa, kLocation);
-        GameCore::Reporting::Event::Send(kType, city, building, construction, location);
+    if (!GameCore::Context::Globals::IsShuttingDown()) {
+        auto& kMap = GameCore::Map::EditInstance();
+        auto* pkPlot = kMap.EditPlot(kLocation);
+        if (pkPlot) {
+            const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
+            auto* pkCity = GameCore::City::CManager::EditCity(kCityID);
+            if (pkCity) {
+                const auto& kCityBuildQueue = pkCity->GetBuildQueue();
+
+                const auto& kBuildingDefs = GameCore::Definitions::GetBuildingDefinitions();
+                const int iBuildingDefCount = static_cast<int>(kBuildingDefs.size());
+
+                for (int eBuilding = 0; eBuilding < iBuildingDefCount; ++eBuilding) {
+                    const int iBuildingPlotIndex = kCityBuildQueue.GetConstructionPlot(eBuilding);
+                    if (iBuildingPlotIndex >= 0) {
+                        const auto* buildingDefinition = kBuildingDefs.At(static_cast<std::uint32_t>(eBuilding));
+                        if (buildingDefinition) {
+                            const auto* const buildingDefXp2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(buildingDefinition->GetBuildingTypeHash());
+                            if (buildingDefXp2 && buildingDefXp2->IsBlocksCoastalFlooding()) {
+                                const GameCore::PlotCoord kBuildingLocation = kMap.GetPlotXY(iBuildingPlotIndex);
+
+                                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7c6d0e38, 0x28a6f43a),
+                                    GameCore::Reporting::Value(0x23739f42, kCityID),
+                                    GameCore::Reporting::Value(0x1f17221, eBuilding),
+                                    GameCore::Reporting::Value(0x8c468e3c, kBuildingLocation),
+                                    GameCore::Reporting::Value(0xfb41beaa, kLocation));
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -876,37 +882,16 @@ void SendWonderCompletedByMetPlayerNotification(
     const GameCore::PlotCoord& kWonderLocation) {
     Localization::String szMessage;
     Localization::String szSummary;
-    {
-        const Localization::String& szLookup =
-            Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
-        szMessage = szLookup;
-    }
-    {
-        const Localization::String& szLookup =
-            Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_SUMMARY");
-        szSummary = szLookup;
-    }
-
-    const auto& kConfiguration = GameCore::Context::Globals::GetConfiguration();
-    const auto& kPlayerConfiguration =
-        kConfiguration->GetPlayerConfiguration(
-            static_cast<uint>(kWonderPlayer.GetID()));
-    szSummary << kPlayerConfiguration.GetPlayerName();
+    szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE"));
+    szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_SUMMARY"));
+    szSummary << GameCore::Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(kWonderPlayer.GetID())).GetPlayerName();
     szSummary << kWonderDefinition.GetName();
-
     if (kToPlayer.GetVisibility().IsVisible(kWonderLocation)) {
-        GameCore::Reporting::Notification::Send(
-            kToPlayer.GetID(),
-            0x7cacc6ff,
-            kWonderLocation, szMessage, szSummary);
-        return;
+        GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, kWonderLocation, szMessage, szSummary);
+    } else {
+        Data::TypedVariantVectorMap kDummyValues;
+        GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, szMessage, szSummary, kDummyValues);
     }
-
-    Data::TypedVariantVectorMap kDummyValues;
-    GameCore::Reporting::Notification::Send(
-        kToPlayer.GetID(),
-        0x7cacc6ff,
-        szMessage, szSummary, kDummyValues);
 }
 
 // Linux XP2 RVA 0x2bd4c70

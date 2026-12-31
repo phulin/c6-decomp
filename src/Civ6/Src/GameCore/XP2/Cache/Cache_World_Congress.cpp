@@ -93,8 +93,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include <algorithm>
 
-namespace Localization { String Lookup(const char* key); }
-
 // The string overload is specialized in World_Congress.cpp.
 namespace GameCore::Congress {
 template<>

@@ -174,10 +174,11 @@ int SpyGainSources::GetTimeToComplete(Unit::Instance * pkUnit) const {
 void SpyGainSources::ResolveOperation(Unit::Instance * pkUnit) {
     auto * pkCity = City::CManager::EditCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    const auto * pkDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
-    Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+    const auto * pkDefinition = kOperations.Find(GetHash());
 
     if (pkCity && pkDefinition) {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
         const int bonus = Context::Globals::GetParameters()->ESPIONAGE_BONUS_GAIN_SOURCES();
         const int turns = pkDefinition->GetTurns();
         const int multiplier = Context::Globals::GetParameters()->ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER();
@@ -203,6 +204,7 @@ void SpyGainSources::ResolveOperation(Unit::Instance * pkUnit) {
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
         pkUnit->EditEspionage().SetOperationEndTurn(0);
     } else {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
         pkUnit->EditEspionage().SetOperationEndTurn(0);
     }

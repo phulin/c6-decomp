@@ -52,13 +52,13 @@ bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const GameEffects
 
 // Linux XP2 RVA 0x23ad0f0
 bool DiplomacyTradeRelations::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int modifier = 0;
     object->GetID();
     const int outgoing = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
         GetOwner()->GetID(), object->GetID());
     const int incoming = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
         object->GetID(), GetOwner()->GetID());
 
-    int modifier = 0;
     if (incoming > 0) {
         if (m_applyBonusPerTradeRoute)
             modifier += m_TradeBonus * incoming;
@@ -75,7 +75,7 @@ bool DiplomacyTradeRelations::Apply(const GameEffects::PlayerReference & object,
     const bool hasWaitingTrader = HasTraderWaitingToRenew(object->GetID(), GetOwner()->GetID());
     const int routeCount = GameCore::Trade::Manager::Get().CountOutgoingRoutes(object->GetID());
     const bool inboundTradeProblematic = m_onlyExamineInboundTrade && routeCount > 0 && incoming == 0;
-    const bool totalTradeProblematic = !m_onlyExamineInboundTrade && outgoing == 0 && incoming == 0;
+    const bool totalTradeProblematic = !m_onlyExamineInboundTrade && incoming == 0 && outgoing == 0;
     if (!hasWaitingTrader && (inboundTradeProblematic || totalTradeProblematic)) {
         modifier -= m_noTradePenalty;
     }

@@ -293,36 +293,38 @@ void Manager::InitializeLists() {
     ClearLists();
     for (uint index = 0; index < static_cast<uint>(PlayerTypes::MAX_PLAYERS); ++index) {
         Instance* player = m_aIndexToPlayer[index];
-        if (!player) continue;
-        if (player->IsAlive()) {
-            m_aAlivePlayers.push_back(player);
-            m_aAlivePlayerIDs.push_back(player->GetID());
-            if (player->IsMajor()) {
-                m_aAliveMajorCivs.push_back(player);
-                m_aAliveMajorCivIDs.push_back(player->GetID());
-            } else if (player->IsBarbarian()) {
-                m_aAliveBarbarianCivs.push_back(player);
-                m_aAliveBarbarianCivIDs.push_back(player->GetID());
-            } else if (player->IsFreeCities()) {
-                m_aAliveFreeCityCivs.push_back(player);
-                m_aAliveFreeCityCivIDs.push_back(player->GetID());
-            } else {
-                m_aAliveMinorCivs.push_back(player);
-                m_aAliveMinorCivIDs.push_back(player->GetID());
-            }
-        }
-        if (player->WasEverAlive()) {
-            m_aWasEverAlivePlayers.push_back(player);
-            m_aWasEverAlivePlayerIDs.push_back(player->GetID());
-            if (player->IsMajor()) {
-                m_aWasEverAliveMajorCivs.push_back(player);
-                m_aWasEverAliveMajorCivIDs.push_back(player->GetID());
-                const TeamTypes team = player->GetTeam();
-                if (team != TeamTypes::NO_TEAM) {
-                    EditTeamPlayers(team).push_back(player);
+        if (player) {
+            if (player->IsAlive()) {
+                m_aAlivePlayers.push_back(player);
+                m_aAlivePlayerIDs.push_back(player->GetID());
+                if (player->IsMajor()) {
+                    m_aAliveMajorCivs.push_back(player);
+                    m_aAliveMajorCivIDs.push_back(player->GetID());
+                } else if (player->IsBarbarian()) {
+                    m_aAliveBarbarianCivs.push_back(player);
+                    m_aAliveBarbarianCivIDs.push_back(player->GetID());
+                } else if (player->IsFreeCities()) {
+                    m_aAliveFreeCityCivs.push_back(player);
+                    m_aAliveFreeCityCivIDs.push_back(player->GetID());
+                } else {
+                    m_aAliveMinorCivs.push_back(player);
+                    m_aAliveMinorCivIDs.push_back(player->GetID());
                 }
-            } else if (!player->IsBarbarian() && !player->IsFreeCities()) {
-                m_aWasEverAliveMinorCivs.push_back(player);
+            }
+            if (player->WasEverAlive()) {
+                m_aWasEverAlivePlayers.push_back(player);
+                m_aWasEverAlivePlayerIDs.push_back(player->GetID());
+                if (player->IsMajor()) {
+                    m_aWasEverAliveMajorCivs.push_back(player);
+                    m_aWasEverAliveMajorCivIDs.push_back(player->GetID());
+                    const TeamTypes team = player->GetTeam();
+                    if (team != TeamTypes::NO_TEAM) {
+                        auto& teamMembers = EditTeamPlayers(team);
+                        teamMembers.push_back(player);
+                    }
+                } else if (!player->IsBarbarian() && !player->IsFreeCities()) {
+                    m_aWasEverAliveMinorCivs.push_back(player);
+                }
             }
         }
     }

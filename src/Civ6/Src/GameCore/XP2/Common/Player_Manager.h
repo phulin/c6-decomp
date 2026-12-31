@@ -87,7 +87,7 @@ protected:
             List::clear();
             editable.clear();
         }
-        void push_back(Instance* player) {
+        void push_back(Instance* const& player) {
             List::push_back(player);
             editable.push_back(player);
         }

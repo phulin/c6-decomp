@@ -174,34 +174,37 @@ GameCore::Rules::EspionageResultTypes Instance::GetEspionageResult(
 // Linux XP2 RVA 0x2be6470
 Instance::ResultsArray Instance::GetResultsArray(UnitOperationTypes operation, const Unit::Instance* spy,
                                                 const Unit::Instance* counter, const PlotCoord& location) {
-    ResultsArray weights;
-    weights.resize(6, 0);
-    const int roll = ComputeNeededDieRoll(operation, spy, counter, location);
-    int first = roll;
-    if (first > 18) first = 18;
-    if (first < 8) first = 8;
-    weights[5] = GetNumRollsForResult(first, 18);
-    int next = roll - 2;
-    if (next > 17) next = 17;
-    if (next < 7) next = 7;
-    weights[4] = GetNumRollsForResult(next, first - 1);
-    first = next;
-    next = roll - 3;
-    if (next > 16) next = 16;
-    if (next < 6) next = 6;
-    weights[3] = GetNumRollsForResult(next, first - 1);
-    first = next;
-    next = roll - 5;
-    if (next > 15) next = 15;
-    if (next < 5) next = 5;
-    weights[2] = GetNumRollsForResult(next, first - 1);
-    first = next;
-    next = roll - 7;
-    if (next > 14) next = 14;
-    if (next < 4) next = 4;
-    weights[1] = GetNumRollsForResult(next, first - 1);
-    weights[0] = GetNumRollsForResult(3, next - 1);
-    return weights;
+    ResultsArray aReturnValue;
+    aReturnValue.resize(6, 0);
+    int iNeededDieRoll = ComputeNeededDieRoll(operation, spy, counter, location);
+
+    int iSuccessUndetected = iNeededDieRoll;
+    iSuccessUndetected = std::min(iSuccessUndetected, 18);
+    iSuccessUndetected = std::max(iSuccessUndetected, 8);
+    aReturnValue[5] = GetNumRollsForResult(iSuccessUndetected, 18);
+
+    int iSuccessMustEscape = iNeededDieRoll - 2;
+    iSuccessMustEscape = std::min(iSuccessMustEscape, 17);
+    iSuccessMustEscape = std::max(iSuccessMustEscape, 7);
+    aReturnValue[4] = GetNumRollsForResult(iSuccessMustEscape, iSuccessUndetected - 1);
+
+    int iFailUndetected = iNeededDieRoll - 3;
+    iFailUndetected = std::min(iFailUndetected, 16);
+    iFailUndetected = std::max(iFailUndetected, 6);
+    aReturnValue[3] = GetNumRollsForResult(iFailUndetected, iSuccessMustEscape - 1);
+
+    int iFailMustEscape = iNeededDieRoll - 5;
+    iFailMustEscape = std::min(iFailMustEscape, 15);
+    iFailMustEscape = std::max(iFailMustEscape, 5);
+    aReturnValue[2] = GetNumRollsForResult(iFailMustEscape, iFailUndetected - 1);
+
+    int iCaptured = iNeededDieRoll - 7;
+    iCaptured = std::min(iCaptured, 14);
+    iCaptured = std::max(iCaptured, 4);
+    aReturnValue[1] = GetNumRollsForResult(iCaptured, iFailMustEscape - 1);
+
+    aReturnValue[0] = GetNumRollsForResult(3, iCaptured - 1);
+    return aReturnValue;
 }
 
 // Linux XP2 RVA 0x2be6620

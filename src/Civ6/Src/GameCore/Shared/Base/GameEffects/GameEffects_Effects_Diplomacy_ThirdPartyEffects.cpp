@@ -126,8 +126,7 @@ int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnFriend(GameCore::P
         int turnsSince = iCurrentTurn - Opponent.GetDiplomacy().GetAtWarChangeTurn(civID);
         if (turnsSince < 0)
             turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
@@ -152,10 +151,8 @@ int DiplomacyThirdPartyEffects::CalculateDenoucedFriend(GameCore::PlayerTypes ow
             continue;
         const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         int turnsSince = iCurrentTurn - Opponent.GetDiplomacy().GetDenouncedTurn(civID);
-        if (turnsSince < 0)
-            turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        if (turnsSince < 0) turnsSince = 0;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
@@ -181,10 +178,7 @@ int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithFriend(GameCore::
             continue;
         const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         int turnsSince = iCurrentTurn - gameDiplomacy.GetDeclaredFriendshipTurn(opponentPlayer, civID);
-        if (turnsSince < 0)
-            turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
@@ -210,10 +204,7 @@ int DiplomacyThirdPartyEffects::CalculateAlliedWithFriend(GameCore::PlayerTypes 
             continue;
         const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         int turnsSince = iCurrentTurn - gameDiplomacy.GetDeclaredAllianceTurn(opponentPlayer, civID);
-        if (turnsSince < 0)
-            turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
@@ -245,8 +236,7 @@ int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnEnemy(GameCore::Pl
         int turnsSince = iCurrentTurn - Opponent.GetDiplomacy().GetAtWarChangeTurn(civID);
         if (turnsSince < 0)
             turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
@@ -271,10 +261,8 @@ int DiplomacyThirdPartyEffects::CalculateDenouncedEnemy(GameCore::PlayerTypes ow
             continue;
         const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         int turnsSince = iCurrentTurn - Opponent.GetDiplomacy().GetDenouncedTurn(civID);
-        if (turnsSince < 0)
-            turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        if (turnsSince < 0) turnsSince = 0;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
@@ -300,10 +288,7 @@ int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithEnemy(GameCore::P
             continue;
         const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         int turnsSince = iCurrentTurn - gameDiplomacy.GetDeclaredFriendshipTurn(opponentPlayer, civID);
-        if (turnsSince < 0)
-            turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
@@ -329,10 +314,7 @@ int DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy(GameCore::PlayerTypes o
             continue;
         const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         int turnsSince = iCurrentTurn - gameDiplomacy.GetDeclaredAllianceTurn(opponentPlayer, civID);
-        if (turnsSince < 0)
-            turnsSince = 0;
-        if (turnsSince > m_iTurnsForIncidentToFadeOut)
-            turnsSince = m_iTurnsForIncidentToFadeOut;
+        turnsSince = (turnsSince > 0 ? turnsSince : 0) < m_iTurnsForIncidentToFadeOut ? (turnsSince > 0 ? turnsSince : 0) : m_iTurnsForIncidentToFadeOut;
         const GameCore::FixedPoint fadePercent =
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut - turnsSince) /
             GameCore::FixedPoint(m_iTurnsForIncidentToFadeOut);
