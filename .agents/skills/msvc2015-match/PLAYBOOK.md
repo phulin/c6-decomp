@@ -388,6 +388,16 @@ reordered a separate fixed-point multiplication changed Linux
 edit did not. Check the final combined source, since unrelated edits can change
 inlining and register allocation in the same object.
 
+## Trace flags through conditional moves
+
+Before reading `cmovcc` as a source-level comparison, identify the instruction
+that last wrote EFLAGS. `lea` does not set flags. For example, in
+`test eax,eax; lea edx,[rax+rcx]; cmovle edx,ecx`, the move tests whether
+`eax` was nonpositive; it does not test the sum in `edx`. Confusing the `lea`
+with a flag-writing add can make equivalent clamp code look like a game
+behavior change. Confirm the same flags path in the target and rebuilt bodies
+before proposing a source or version-specific change.
+
 ## Record the next useful case
 
 Use the [paired workflow](../../../tools/xp2/README.md) on the affected
