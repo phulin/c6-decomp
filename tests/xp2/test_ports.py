@@ -44,6 +44,18 @@ class RegistrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(track.changes('registered', {'a': ['exact', 'f']}, {'a': ['exact', 'g']}))
 
+    @patch('winsymbols.demangle', return_value={})
+    def test_windows_direct_c_export_uses_unique_object_definition(self, _):
+        rows = [['0x10', 'no compiled candidate', 'DllCreateGameContext', 'direct', 5,
+                 '', '', 0, 0, '']]
+        names = {16: {'DllCreateGameContext'}}
+        defs = {'DllCreateGameContext': {'a': False}}
+        candidates = list(ports.windows_rows(rows, names, {'DllCreateGameContext': 16},
+                                             defs, self.units, {}))
+        self.assertEqual(candidates, [dict(self.row, linkage='DllCreateGameContext')])
+        self.assertFalse(list(ports.windows_rows(rows, {}, {'DllCreateGameContext': 16},
+                                                 defs, self.units, {})))
+
     @patch('winsymbols.demangle', return_value={'f': 'void __cdecl A::f(int)', 'g': 'void __cdecl B::g()'})
     def test_windows_different_code_counts_but_ambiguous_addresses_do_not(self, _):
         rows = [['0x10', 'different code', '', '', '', 'a', 'f']]

@@ -216,12 +216,25 @@ def windows_rows(rows, names, known, definitions, units, sources, previous=()):
         methods[sig.partition('(')[0]].update(files)
     by_address = defaultdict(list)
     for symbol, addresses in candidates.items():
-        if len(addresses) != 1 or symbol not in demangled:
+        if len(addresses) != 1:
             continue
         addr, = addresses
+        c_export = re.fullmatch(r'[A-Za-z_]\w*', symbol) and symbol in names.get(addr, ())
+        if symbol not in demangled:
+            if not c_export:
+                continue
+            # Plain C exports do not demangle. Their PE export name identifies
+            # the target, while a unique strong definition in a one-source
+            # object establishes its owner without guessing a C++ signature.
+            strong = [obj for obj, weak in definitions[symbol].items() if not weak]
+            if len(strong) != 1 or len(units[strong[0]]) != 1:
+                continue
+            obj = strong[0]
+            by_address[addr].append((obj, symbol, 'src/' + units[obj][0], 'native'))
+            continue
         cpp = demangled[symbol]
         # Ignore generated initializers, thunks, local functions and callbacks.
-        if '__cdecl ' not in cpp or ('\x60' in cpp and not symbol.startswith('??_G')):
+        if ('__cdecl ' not in cpp and not c_export) or ('\x60' in cpp and not symbol.startswith('??_G')):
             continue
         copies = definitions[symbol]
         strong = [obj for obj, weak in copies.items() if not weak]
@@ -274,7 +287,9 @@ def windows_rows(rows, names, known, definitions, units, sources, previous=()):
         # A focused build can move an inline definition back to its source
         # file. Follow the single strong definition of the same symbol.
         # Weak copies must still come from the object in the DLL report.
-        if row[6] != symbol or (row[5] != obj and evidence != 'native'):
+        direct_c_export = (re.fullmatch(r'[A-Za-z_]\w*', symbol)
+                           and row[2] == symbol and symbol in names.get(int(row[0], 16), ()))
+        if (row[6] != symbol and not direct_c_export) or (row[5] != obj and evidence != 'native'):
             continue
         yield dict(rva=row[0], output=source, evidence=evidence, linkage=symbol)
 
