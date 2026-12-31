@@ -327,9 +327,10 @@ int GameCore::City::Culture::GetNationalParkTourismModifier() const {
 }
 
 // Linux XP2 RVA 0x2883150
-inline __declspec(noinline)
+inline
+#ifndef _MSC_VER
+__declspec(noinline)
+#endif
 int GameCore::City::Culture::GetExpendedGreatPersonTiles() const {
-    // XP2 emits repeated getter calls from its callers.
-    ;
     return m_iExpendedGreatPersonTiles;
 }

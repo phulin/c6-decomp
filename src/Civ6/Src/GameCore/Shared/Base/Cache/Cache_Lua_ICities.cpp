@@ -38,10 +38,11 @@ int32 ICities::lGetCityInPlot(lua_State * L) {
     GameCore::Cache::City::Instance* city = nullptr;
     GameCore::PlotCoord location;
     if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) {
-        const auto districtID = GameCore::Cache::Context::GetMap().GetCities().GetDistrict(location);
+        const auto& districtID = GameCore::Cache::Context::GetMap().GetCities().GetDistrict(location);
         if (districtID.IsValid()) {
             const auto* district = GameCore::Cache::City::Manager::GetDistrict(districtID);
-            if (district && district->IsCityCenter()) city = const_cast<GameCore::Cache::City::Instance*>(GameCore::Cache::City::Manager::GetCity(district->GetCityID()));
+            if (district && district->IsCityCenter())
+                city = const_cast<GameCore::Cache::City::Instance*>(GameCore::Cache::City::Manager::GetCity(district->GetCityID()));
         }
     }
     GameCore::Cache::Lua::ICity::Push(L, city);

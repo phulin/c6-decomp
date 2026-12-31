@@ -607,12 +607,16 @@ GameCore::Definition::DistrictReference Instance::GetDefinition() const {
 
 // Linux XP2 RVA 0x291f660
 bool Instance::IsDefensible() const {
-    bool defensible = true;
-    if (!IsCityCenter()) {
-        if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0 || !IsComplete() || IsPillaged())
-            defensible = false;
+    if (IsCityCenter()) {
+        return true;
+    } else if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) {
+        if (IsComplete()) {
+            if (!IsPillaged()) {
+                return true;
+            }
+        }
     }
-    return defensible;
+    return false;
 }
 
 // Linux XP2 RVA 0x291f920
@@ -895,15 +899,15 @@ void Instance::AddYieldAdjacencyBonusMirror(GameCore::YieldTypes eYieldToMirror,
 
 // Linux XP2 RVA 0x291f0b0
 void Instance::RemoveYieldAdjacencyBonusMirror(GameCore::YieldTypes eYieldToMirror, GameCore::YieldTypes eYieldToGrant) {
-    auto it = eastl::find_if(m_aYieldAdjacencyMirrors.edit().begin(), m_aYieldAdjacencyMirrors.edit().end(),
+    auto * pFoundMirror = eastl::find_if(m_aYieldAdjacencyMirrors.edit().begin(), m_aYieldAdjacencyMirrors.edit().end(),
         [eYieldToMirror, eYieldToGrant](const AdjacencyBonusMirror& row) {
             return row.m_eYieldToMirror == eYieldToMirror && row.m_eYieldToGrant == eYieldToGrant;
         });
-    if (it == m_aYieldAdjacencyMirrors.edit().end()) return;
-    const int count = it->m_iMirrorCount;
-    it->m_iMirrorCount = static_cast<int>(unsigned(count) - 1);
-    if (count <= 1) {
-        m_aYieldAdjacencyMirrors.edit().erase(it);
+    if (pFoundMirror != m_aYieldAdjacencyMirrors.edit().end()) {
+        pFoundMirror->m_iMirrorCount--;
+        if (pFoundMirror->m_iMirrorCount <= 0) {
+            m_aYieldAdjacencyMirrors.edit().erase(pFoundMirror);
+        }
     }
 }
 
@@ -1111,12 +1115,13 @@ GameCore::FixedPoint Instance::GetDefenseStrength(bool bIgnoreDefensiveUnit) con
 
 // Linux XP2 RVA 0x2920150
 GameCore::FixedPoint Instance::GetAttackStrength(bool bIgnoreDamage) const {
-    const bool canAttack = HasWalls() || bIgnoreDamage;
-    FixedPoint strength = canAttack
-        ? FixedPoint(Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxRangedStrengthTrained())
-        : FixedPoint(0);
-    if (canAttack) strength += GetCity()->GetCombat().GetRangedStrikeStrengthModifier();
-    return strength;
+    if (HasWalls() || bIgnoreDamage) {
+        FixedPoint xStrength(Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxRangedStrengthTrained());
+        const int iModifier = GetCity()->GetCombat().GetRangedStrikeStrengthModifier();
+        xStrength += iModifier;
+        return xStrength;
+    }
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x29201f0
@@ -1134,11 +1139,15 @@ void Instance::SetSiegeStatus(bool bIsUnderSiege) {
 
 // Linux XP2 RVA 0x29205b0
 int Instance::GetAttackRange() const {
-    if ((GetAttackStrength(false) > FixedPoint(0))) {
-        const auto* def = Definitions::GetDistrict_XP2Definitions().Find(GetTypeHash());
-        if (!def) return 0;
-        const unsigned range = def->GetAttackRange();
-        return static_cast<int>(range + GetCity()->GetCombat().GetAttackRangeModifier());
+    if (GetAttackStrength(false) > FixedPoint(0)) {
+        const auto * kDistrictInfo = Definitions::GetDistrict_XP2Definitions().Find(GetTypeHash());
+        int iAttackRange = 0;
+        if (kDistrictInfo) {
+            iAttackRange = kDistrictInfo->GetAttackRange();
+            const int iRangeMod = GetCity()->GetCombat().GetAttackRangeModifier();
+            iAttackRange += iRangeMod;
+        }
+        return iAttackRange;
     }
     return 0;
 }

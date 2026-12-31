@@ -199,9 +199,14 @@ void BribeClan::Start() {
 
 // Linux XP2 RVA 0x26a4bb0
 bool BribeClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
-    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
-    pkRequest->EditParameters() = kParameters;
-    return true;
+    if (pkRequest) {
+        const bool bResult = BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest);
+        if (bResult) {
+            pkRequest->EditParameters() = kParameters;
+        }
+        return bResult;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26a4c00

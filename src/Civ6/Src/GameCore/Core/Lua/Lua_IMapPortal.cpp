@@ -49,19 +49,20 @@ int32 IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
 // Linux XP2 RVA 0x2cca9c0
 int32 IMapAreaPortal::lGetExitPlotIndex(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, (instance ? instance->GetExitPlotIndex(lua_tointeger(L, 2)) : -1));
+    if (instance)
+        lua_pushinteger(L, (instance->GetExitPlotIndex(lua_tointeger(L, 2))));
+    else
+        lua_pushinteger(L, (-1));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cca910
 int32 IMapAreaPortal::lHasEntranceAt(lua_State * L) {
-    int result;
+    bool result = false;
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
         int intValue;
-        result = GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr) && instance->GetEntrancePlotIndex() == intValue;
-    } else {
-        result = 0;
+        if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr)) result = instance->GetEntrancePlotIndex() == intValue;
     }
     lua_pushboolean(L, result);
     return 1;
@@ -69,13 +70,11 @@ int32 IMapAreaPortal::lHasEntranceAt(lua_State * L) {
 
 // Linux XP2 RVA 0x2ccaa20
 int32 IMapAreaPortal::lHasExitAt(lua_State * L) {
-    int result;
+    bool result = false;
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
         int intValue;
-        result = GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr) && instance->HasExitAt(intValue);
-    } else {
-        result = 0;
+        if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr)) result = instance->HasExitAt(intValue);
     }
     lua_pushboolean(L, result);
     return 1;

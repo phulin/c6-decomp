@@ -209,7 +209,7 @@ uint GameSummaryRepository::GetDataSetCount() const {
 // Linux XP2 RVA 0x2d3bf00
 bool GameSummaryRepository::ClearDataSets() {
     m_DataSets.erase(m_DataSets.begin(), m_DataSets.end());
-    return m_DataSets.end() == m_DataSets.begin();
+    return m_DataSets.size() == 0;
 }
 
 // Linux XP2 RVA 0x2d3bf30

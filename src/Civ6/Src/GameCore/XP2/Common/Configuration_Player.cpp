@@ -597,15 +597,22 @@ void Instance::SetHumanRequired(bool newHuman) {
 
 // Linux XP2 RVA 0x28eb0d0
 void Instance::SetCivilizationTypeName(const char* pszTypeName) {
-    if (!pszTypeName || !*pszTypeName || Platform::_stricmp(pszTypeName, "RANDOM") == 0) {
+    if (pszTypeName && *pszTypeName) {
+        if (Platform::_stricmp(pszTypeName, "RANDOM") == 0) {
+            m_pkVariants->SetVariant(Key_CivilizationTypeName, "");
+            m_pkVariants->SetVariant(Key_CivilizationTypeID, -1);
+            return;
+        }
+        if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
+            m_pkVariants->RemoveVariant(Key_CivilizationTypeName);
+            m_pkVariants->RemoveVariant(Key_CivilizationTypeID);
+        } else {
+            m_pkVariants->SetVariant(Key_CivilizationTypeName, pszTypeName);
+            m_pkVariants->SetVariant(Key_CivilizationTypeID, int(Utilities::MakeHash(pszTypeName)));
+        }
+    } else {
         m_pkVariants->SetVariant(Key_CivilizationTypeName, "");
         m_pkVariants->SetVariant(Key_CivilizationTypeID, -1);
-    } else if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
-        m_pkVariants->RemoveVariant(Key_CivilizationTypeName);
-        m_pkVariants->RemoveVariant(Key_CivilizationTypeID);
-    } else {
-        m_pkVariants->SetVariant(Key_CivilizationTypeName, pszTypeName);
-        m_pkVariants->SetVariant(Key_CivilizationTypeID, int(Utilities::MakeHash(pszTypeName)));
     }
 }
 

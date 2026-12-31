@@ -1202,12 +1202,14 @@ void Manager::CheckWonderPastEra(const GameCore::City::Instance* city, BuildingT
 // Linux XP2 RVA 0x2843d60
 void Manager::CheckUnitLevel(const GameCore::Unit::Instance* unit, UnitPromotionTypes,
                              const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(unit->GetOwner());
-    if (unit->GetExperience().GetLevel() < kBoost->GetNumItems()) return;
-    if (unit->GetDomain() == DomainTypes(0) && kBoost->GetBoostReference()->GetBoostValue() == 24)
-        TriggerBoost(kBoost, &player);
-    else if (unit->GetDomain() == DomainTypes(2) && kBoost->GetBoostReference()->GetBoostValue() == 23)
-        TriggerBoost(kBoost, &player);
+    auto & kPlayer = Context::Globals::GetPlayer(unit->GetOwner());
+    if (unit->GetExperience().GetLevel() >= kBoost->GetNumItems()) {
+        if (unit->GetDomain() == DomainTypes(0) && kBoost->GetBoostReference()->GetBoostValue() == 24) {
+            TriggerBoost(kBoost, &kPlayer);
+        } else if (unit->GetDomain() == DomainTypes(2) && kBoost->GetBoostReference()->GetBoostValue() == 23) {
+            TriggerBoost(kBoost, &kPlayer);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2843e10
@@ -1408,11 +1410,15 @@ void Manager::PlayerResourceCheck(GameCore::Player::Instance* player, ResourceTy
 // Linux XP2 RVA 0x2844c20
 void Manager::OnPolicyEnacted(GameCore::Player::Instance* player, PolicyTypes policy,
                               const GameCore::Definition::BoostReference& kBoost) {
-    if (!player || policy == PolicyTypes(-1)) return;
-    const auto* definition = Definitions::GetPolicyDefinitions().At(static_cast<uint32_t>(policy));
-    const char* boostSlotType = kBoost->GetGovernmentSlotType();
-    if (!definition || !boostSlotType) return;
-    if (std::strcmp(boostSlotType, definition->GetGovernmentSlotType()) == 0) TriggerBoost(kBoost, player);
+    if (policy != PolicyTypes(-1) && player) {
+        const auto * const kPolicyDefinition = Definitions::GetPolicyDefinitions().At(static_cast<uint32_t>(policy));
+        const char * const slotType = kBoost->GetGovernmentSlotType();
+        if (kPolicyDefinition && slotType) {
+            if (std::strcmp(slotType, kPolicyDefinition->GetGovernmentSlotType()) == 0) {
+                TriggerBoost(kBoost, player);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2844d50

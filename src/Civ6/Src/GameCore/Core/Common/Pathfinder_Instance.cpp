@@ -264,12 +264,20 @@ bool GameCore::Pathfinder::Instance::GeneratePath(int startX, int startY, int de
 
 // Linux XP2 RVA 0x2a50d70
 int GameCore::Pathfinder::Instance::Step() {
-    m_pBest = GetBest();
-    if (m_pBest) {
+    if ((m_pBest = GetBest()) != nullptr) {
         CreateChildren(m_pBest);
-        if (m_bAbort == true) m_pBest = nullptr;
+        if (!m_bAbort) {
+            if (m_pBest) {
+                if (IsPathDest(m_pBest->m_iX, m_pBest->m_iY)) {
+                    return 1;
+                }
+                return 0;
+            }
+        } else {
+            m_pBest = nullptr;
+        }
     }
-    return m_pBest ? IsPathDest(m_pBest->m_iX, m_pBest->m_iY) : -1;
+    return -1;
 }
 
 // Linux XP2 RVA 0x2a50de0

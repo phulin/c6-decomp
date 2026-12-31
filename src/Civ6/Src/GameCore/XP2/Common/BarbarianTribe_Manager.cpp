@@ -645,12 +645,17 @@ Definition::BarbarianAttackForceReference Manager::GetAttackForceForTribe(int tr
 
 // Linux XP2 RVA 0x2830b00
 bool Manager::CreateTribeUnits(int tribe, const char * tag, int number, int plotIndex, int range) {
-    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return false;
-    const auto* plot = Context::Globals::GetMap()->GetPlot(plotIndex);
-    if (!plot && m_tribes.get()[tribe].m_campLocation.IsValid())
-        plot = Context::Globals::GetMap()->GetPlot(m_tribes.get()[tribe].m_campLocation);
-    if (!plot) return false;
-    return m_tribes.edit()[tribe].CreateUnits(tag, plot->GetLocation(), range, number, false).size() == uint(number);
+    if (tribe >= 0 && tribe < int(m_tribes.get().size())) {
+        const auto * plot = Context::Globals::GetMap()->GetPlot(plotIndex);
+        if (!plot && m_tribes.get()[tribe].m_campLocation.IsValid()) {
+            plot = Context::Globals::GetMap()->GetPlot(m_tribes.get()[tribe].m_campLocation);
+        }
+        if (plot) {
+            const auto unitsCreated = m_tribes.edit()[tribe].CreateUnits(tag, plot->GetLocation(), range, number, false);
+            return unitsCreated.size() == uint(number);
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x282f740

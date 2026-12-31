@@ -415,7 +415,8 @@ Localization::String SpyZombify::GetOperationConfirmationText(GameCore::Unit::In
 // Linux XP2 RVA 0x2db6a00
 Localization::String SpyZombify::GetOperationDetailText(
     GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
-    if (Definitions::GetUnitOperationDefinitions().Find(GetHash())) {
+    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+    if (kOperations.Find(GetHash())) {
         Localization::String text;
         text = Localization::Lookup("LOC_UNITCOMMAND_SPY_SUMMON_ZOMBIES_DESCRIPTION");
         return text;

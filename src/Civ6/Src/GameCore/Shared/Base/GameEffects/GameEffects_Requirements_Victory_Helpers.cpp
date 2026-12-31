@@ -97,24 +97,29 @@ GameCore::PlayerTypes FindLowestPlayerID(const GameCore::Player::List* members) 
 bool CheckTeamPointsSumLead(const ModifierObjectReference& context, const ModifierObjectReference& subject,
                             int& points, TeamListPtrVec& tied, GetScoreFunction scoringFunction) {
     const auto* gameView = context->QueryInterface<IGameInterface>();
-    if (!gameView) return false;
-    const auto* teamView = subject->QueryInterface<ITeamInterface>();
-    if (!teamView) teamView = subject->QueryInterface<ITeamInterface>();
-    if (!teamView) return false;
-    const auto* game = gameView->GetGame();
-    if (!game) return false;
-    const auto* members = teamView->GetTeamPlayers();
-    const auto team = teamView->GetTeam();
-    if (!members) return false;
-    points = static_cast<int>(CalcTeamPointsSum(members, scoringFunction));
-    const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
-    for (auto it = teams.begin(); it != teams.end(); ++it) {
-        if (it->first == team) continue;
-        const int score = static_cast<int>(CalcTeamPointsSum(&it->second, scoringFunction));
-        if (score > points) return false;
-        if (score == points) tied.push_back(&it->second);
+    if (gameView) {
+        const auto* teamView = subject->QueryInterface<ITeamInterface>();
+        if (!teamView) teamView = subject->QueryInterface<ITeamInterface>();
+        if (teamView) {
+            const auto* game = gameView->GetGame();
+            if (game) {
+                const auto* members = teamView->GetTeamPlayers();
+                const auto team = teamView->GetTeam();
+                if (members) {
+                    points = static_cast<int>(CalcTeamPointsSum(members, scoringFunction));
+                    const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
+                    for (auto it = teams.begin(); it != teams.end(); ++it) {
+                        if (it->first == team) continue;
+                        const int score = static_cast<int>(CalcTeamPointsSum(&it->second, scoringFunction));
+                        if (score > points) return false;
+                        if (score == points) tied.push_back(&it->second);
+                    }
+                    return true;
+                }
+            }
+        }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2394fa0

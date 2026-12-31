@@ -97,13 +97,15 @@ int32 IGameConfiguration::lGetTurnTimerType(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb77d0
 int32 IGameConfiguration::lIsAnyMultiplayer(lua_State* L) {
-    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsAnyMultiplayer());
+    const Configuration::Game::Instance & kConfig = Context::Globals::GetContext()->GetConfiguration();
+    lua_pushboolean(L, kConfig.IsAnyMultiplayer());
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb7800
 int32 IGameConfiguration::lIsNetworkMultiplayer(lua_State* L) {
-    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsNetworkMultiplayer());
+    const Configuration::Game::Instance & kConfig = Context::Globals::GetContext()->GetConfiguration();
+    lua_pushboolean(L, kConfig.IsNetworkMultiplayer());
     return 1;
 }
 

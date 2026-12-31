@@ -90,11 +90,14 @@ int32 IPlayerVisibility::lIsVisible(lua_State* L) {
 
 int32 IPlayerVisibility::lIsUnitVisible(lua_State* L) {
     const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    if (!visibility) return 0;
-    auto unit = IUnit::GetInstance(L, 2, true);
-    if (!unit) return 0;
-    lua_pushboolean(L, visibility->IsVisible(unit));
-    return 1;
+    if (visibility) {
+        auto unit = IUnit::GetInstance(L, 2, true);
+        if (unit) {
+            lua_pushboolean(L, visibility->IsVisible(unit));
+            return 1;
+        }
+    }
+    return 0;
 }
 
 int32 IPlayerVisibility::lGetState(lua_State* L) {

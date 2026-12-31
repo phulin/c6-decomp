@@ -389,24 +389,22 @@ void Instance::SetWarriorSpawnRate(int rate) {
 
 // Linux XP2 RVA 0x2826980
 bool Instance::CreateMeleeUnit(const PlotCoord & location, int range) {
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
-    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
-    const char* tag = tribe->GetMeleeTag();
-    auto units = CreateUnits(tag, location, range, 1, false);
+    const BarbarianTribeTypes tribe = BarbarianTribeTypes(Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCollectionIndex());
+    const auto * const & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
+    const char * const & meleeTag = tribeDef->GetMeleeTag();
+    auto units = CreateUnits(meleeTag, location, range, 1, false);
     m_numStandardMilitaryUnits += units.size();
-    return units.size() != 0;
+    return units.size() > 0;
 }
 
 // Linux XP2 RVA 0x2826a20
 bool Instance::CreateRangedUnit(const PlotCoord & location, int range) {
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
-    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
-    const char* tag = tribe->GetRangedTag();
-    auto units = CreateUnits(tag, location, range, 1, false);
+    const BarbarianTribeTypes tribe = BarbarianTribeTypes(Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCollectionIndex());
+    const auto * const & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
+    const char * const & rangedTag = tribeDef->GetRangedTag();
+    auto units = CreateUnits(rangedTag, location, range, 1, false);
     m_numStandardMilitaryUnits += units.size();
-    return units.size() != 0;
+    return units.size() > 0;
 }
 
 // Linux XP2 RVA 0x2826ac0
@@ -767,9 +765,9 @@ void Instance::OnTurnActivate() {
 void Instance::OnBehaviorTreeNotice(IDType treeId) {
     const auto & tribeDef = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
     auto & behaviorManager = m_player->GetBehaviorTreeManager();
+    int neededBoldness = -1;
     auto * const & behaviorTree = behaviorManager.FindById(treeId);
     if (!behaviorTree) return;
-    int neededBoldness = -1;
     AI::GameModifierAnalysis trigger(behaviorTree->GetTrigger());
     trigger.UnitList.clear();
     if (!trigger.City) return;
@@ -1132,14 +1130,12 @@ void Instance::SetRampageTarget(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x28281d0
 void Instance::SetConversionEnabled(bool bEnable) {
-    const bool bWasEnabled = IsConversionEnabled();
-    if (bEnable) {
-        if (bWasEnabled) return;
+    if (bEnable && !IsConversionEnabled()) {
         m_iConversionPoints = 0;
-        Reporting::Event::Send(Reporting::Event::Type(0x085098ebu), m_campLocation, m_tribeIndex);
-    } else if (bWasEnabled) {
+        Reporting::Event::Send(0x085098ebu, m_campLocation, m_tribeIndex);
+    } else if (!bEnable && IsConversionEnabled()) {
         m_iConversionPoints = -1;
-        Reporting::Event::Send(Reporting::Event::Type(0xb0c7744cu), m_campLocation, m_tribeIndex);
+        Reporting::Event::Send(0xb0c7744cu, m_campLocation, m_tribeIndex);
     }
 }
 
@@ -1216,10 +1212,10 @@ void Instance::ChangePlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iDelta) 
     const int index = int(ePlayer);
     if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return;
     const int next = int(unsigned(m_aPlayerBribeTurnsRemaining[index]) + unsigned(iDelta));
-    auto value_ = next;
+    auto turns = next;
     if (next < 0)
-        value_ = 0;
-    SetPlayerBribeTurnsRemaining(ePlayer, value_);
+        turns = 0;
+    SetPlayerBribeTurnsRemaining(ePlayer, turns);
 }
 
 // Linux XP2 RVA 0x2828810

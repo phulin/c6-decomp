@@ -399,13 +399,14 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x29a89f0
 void Manager::RemoveFallout(int plot) {
-    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return;
-    const auto* map = Context::Globals::GetMap();
-    m_Plots.edit()[plot].iTurnsRemaining = 0;
-    const int preventWork = m_Plots.get()[plot].bPreventWork;
-    const PlotCoord location = map->GetPlotXY(plot);
-    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, 0, preventWork);
-    Reporting::Event::Send(0x8e5e1e95u, location, 0, preventWork);
+    if (plot >= 0 && plot < static_cast<int>(m_Plots.get().size())) {
+        const auto * pkMap = Context::Globals::GetMap();
+        m_Plots.edit()[plot].iTurnsRemaining = 0;
+        const int iPreventsWork = m_Plots.get()[plot].bPreventWork;
+        const PlotCoord plotLoc = pkMap->GetPlotXY(plot);
+        Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(plotLoc, 0, iPreventsWork);
+        Reporting::Event::Send(0x8e5e1e95u, plotLoc, 0, iPreventsWork);
+    }
 }
 
 // Linux XP2 RVA 0x29a8ac0
@@ -562,24 +563,32 @@ bool Manager::AddFallout(int plot, int turns) {
 
 // Linux XP2 RVA 0x29a8b00
 void Manager::SetFalloutTurnsRemaining(int plot, int turns) {
-    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return;
-    if (turns <= 0) return RemoveFallout(plot);
-    m_Plots.edit()[plot].iTurnsRemaining = turns;
-    const int prevent = m_Plots.get()[plot].bPreventWork;
-    const auto location = Context::Globals::GetMap()->GetPlotXY(plot);
-    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-    Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
+    if (plot >= 0 && plot < static_cast<int>(m_Plots.get().size())) {
+        if (turns <= 0) {
+            RemoveFallout(plot);
+        } else {
+            m_Plots.edit()[plot].iTurnsRemaining = turns;
+            const int iPreventsWork = m_Plots.get()[plot].bPreventWork;
+            const auto * pkMap = Context::Globals::GetMap();
+            const PlotCoord plotLoc = pkMap->GetPlotXY(plot);
+            Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(plotLoc, turns, iPreventsWork);
+            Reporting::Event::Send(0x8e5e1e95u, plotLoc, turns, iPreventsWork);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x29a8c40
 void Manager::SetFalloutPreventsWork(int plot, bool prevent) {
-    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return;
-    if (m_Plots.get()[plot].bPreventWork == prevent) return;
-    m_Plots.edit()[plot].bPreventWork = prevent;
-    const int turns = m_Plots.get()[plot].iTurnsRemaining;
-    const auto location = Context::Globals::GetMap()->GetPlotXY(plot);
-    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-    Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
+    if (plot >= 0 && plot < static_cast<int>(m_Plots.get().size())) {
+        if (m_Plots.get()[plot].bPreventWork != prevent) {
+            m_Plots.edit()[plot].bPreventWork = prevent;
+            const int iTurnsRemaining = m_Plots.get()[plot].iTurnsRemaining;
+            const auto * pkMap = Context::Globals::GetMap();
+            const PlotCoord plotLoc = pkMap->GetPlotXY(plot);
+            Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(plotLoc, iTurnsRemaining, prevent);
+            Reporting::Event::Send(0x8e5e1e95u, plotLoc, iTurnsRemaining, prevent);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x29a8f30

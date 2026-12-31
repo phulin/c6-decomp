@@ -1454,12 +1454,13 @@ bool Manager::CanStartRoute(Player::CityID originCity, Player::CityID destinatio
 
 // Linux XP2 RVA 0x2c0c150
 bool Manager::HasNewPath(Player::CityID originCity, Player::CityID destinationCity) const {
-    if (!Context::Globals::GetMap()) return false;
-    const auto* origin = City::CManager::GetCity(originCity);
-    const auto* destination = City::CManager::GetCity(destinationCity);
-    if (origin) return destination &&
-           Movement::TestPath(originCity.GetOwner(), origin->GetLocation(), destination->GetLocation(), 0, nullptr);
-    return false;
+    const auto * pMap = Context::Globals::GetMap();
+    if (!pMap) return false;
+    const auto * pOriginCity = City::CManager::GetCity(originCity);
+    const auto * pDestinationCity = City::CManager::GetCity(destinationCity);
+    if (!(pOriginCity && pDestinationCity)) return false;
+    const bool success = Movement::TestPath(originCity.GetOwner(), pOriginCity->GetLocation(), pDestinationCity->GetLocation(), 0, nullptr);
+    return success;
 }
 
 // Linux XP2 RVA 0x2c0bc90
@@ -1511,7 +1512,8 @@ void Manager::CalculateDestinationYieldsFromPath(Player::CityID originCity, Play
 
 // Linux XP2 RVA 0x2c084a0
 bool Manager::IsWaterRouteAllowed(PlayerTypes originPlayer) const {
-    return Context::Globals::GetPlayer(originPlayer).GetUnits().CanEmbark(GetTraderUnitType());
+    const Player::Instance & kOriginPlayer = Context::Globals::GetPlayer(originPlayer);
+    return kOriginPlayer.GetUnits().CanEmbark(GetTraderUnitType());
 }
 
 // Linux XP2 RVA 0x2c08510
@@ -1893,8 +1895,10 @@ void Manager::CleanupRemovedRoutes(const CityRouteInfoArray & removedRoutes, boo
 
 // Linux XP2 RVA 0x2c084d0
 UnitTypes Manager::GetTraderUnitType() const {
+    UnitTypes eTrader = UnitTypes::NO_UNIT;
     const auto* trader = Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_TRADER"));
-    return trader ? static_cast<UnitTypes>(trader->GetCollectionIndex()) : UnitTypes::NO_UNIT;
+    if (trader) eTrader = static_cast<UnitTypes>(trader->GetCollectionIndex());
+    return eTrader;
 }
 
 // Linux XP2 RVA 0x2c08580

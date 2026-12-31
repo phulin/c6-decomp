@@ -19,13 +19,14 @@ static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d31e60
 bool ReciprocalPlayer::IsDuplicate(const Instance& kCompareTo) const {
-    if (GetType() != kCompareTo.GetType()) return false;
-    const int first = m_kParameters.GetVariant(0xf06a2af2);
-    const int second = m_kParameters.GetVariant(0x876d1a64);
-    const int otherFirst = kCompareTo.GetParameters().GetVariant(0xf06a2af2);
-    const int otherSecond = kCompareTo.GetParameters().GetVariant(0x876d1a64);
-    return (first == otherFirst && second == otherSecond) ||
-        (second == otherFirst && first == otherSecond);
+    if (GetType() == kCompareTo.GetType()) {
+        const int first = m_kParameters.GetVariant(0xf06a2af2);
+        const int second = m_kParameters.GetVariant(0x876d1a64);
+        const int otherFirst = kCompareTo.GetParameters().GetVariant(0xf06a2af2);
+        const int otherSecond = kCompareTo.GetParameters().GetVariant(0x876d1a64);
+        if ((first == otherFirst && second == otherSecond) || (second == otherFirst && first == otherSecond)) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d31f50

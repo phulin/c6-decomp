@@ -156,11 +156,9 @@ int32 IGameClimate::lGetTotalCO2Footprint(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb5c10
 int32 IGameClimate::lGetPlayerCO2Footprint(lua_State* L) {
-    const auto& model = GetSharedData(L);
-    const auto& atmosphere = static_cast<const Game::Climate::AtmosphereModel&>(model);
-    const bool lastTurn = lua_toboolean(L, 3);
-    const auto player = Utility::GetPlayerID(L, 1);
-    lua_pushinteger(L, atmosphere.GetPlayerCO2Footprint(player, lastTurn));
+    const auto & kValues = GetSharedData(L);
+    const bool bLastTurn = lua_toboolean(L, 3);
+    lua_pushinteger(L, kValues.GetPlayerCO2Footprint(Utility::GetPlayerID(L, 1), bLastTurn));
     return 1;
 }
 
@@ -190,31 +188,25 @@ int32 IGameClimate::lGetNextSeaLevelRiseTurns(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb5d30
 int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
-    const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
-    const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    const auto player = Utility::GetPlayerID(L, 1);
-    lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerResourceConsumption(player, resource, lastTurn));
+    const auto & kValues = GetSharedData(L);
+    const bool bLastTurn = lua_toboolean(L, 3);
+    lua_pushinteger(L, kValues.GetPlayerResourceConsumption(Utility::GetPlayerID(L, 1), ResourceTypes(Utility::GetNumberOrHash(L, 2)), bLastTurn));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb5da0
 int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
-    const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
-    const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    const auto player = Utility::GetPlayerID(L, 1);
-    lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerRawResourceConsumption(player, resource, lastTurn));
+    const auto & kValues = GetSharedData(L);
+    const bool bLastTurn = lua_toboolean(L, 3);
+    lua_pushinteger(L, kValues.GetPlayerRawResourceConsumption(Utility::GetPlayerID(L, 1), ResourceTypes(Utility::GetNumberOrHash(L, 2)), bLastTurn));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb5e10
 int32 IGameClimate::lGetPlayerResourceCO2Footprint(lua_State* L) {
-    const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
-    const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    const auto player = Utility::GetPlayerID(L, 1);
-    lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerResourceCO2Footprint(player, resource, lastTurn));
+    const auto & kValues = GetSharedData(L);
+    const bool bLastTurn = lua_toboolean(L, 3);
+    lua_pushinteger(L, kValues.GetPlayerResourceCO2Footprint(Utility::GetPlayerID(L, 1), ResourceTypes(Utility::GetNumberOrHash(L, 2)), bLastTurn));
     return 1;
 }
 

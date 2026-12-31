@@ -426,7 +426,11 @@ uint Techs::NumTechs() const {
 
 // Linux XP2 RVA 0x2b8d970
 int Techs::GetNumTechsResearched(bool bIncludeRepeatedTechs) const {
-    return Detail::CountTechs(m_abHasTech.get(), m_iNumTechsRepeated, bIncludeRepeatedTechs);
+    int iReturnValue = static_cast<int>(std::count(m_abHasTech.get().begin(), m_abHasTech.get().end(), true));
+    if (bIncludeRepeatedTechs) {
+        iReturnValue += m_iNumTechsRepeated.get();
+    }
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b8b9b0
@@ -857,11 +861,10 @@ bool Techs::MoreToResearch() const {
 
 // Linux XP2 RVA 0x2b8b080
 GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
-    if (eTech != GameCore::TechTypes::NO_TECH) {
-        const auto& progress = m_axResearchProgress.get();
-    if (static_cast<uint>(eTech) < progress.size() && Game::Techs::Get().HasTech(eTech)) {
-            return progress[static_cast<std::ptrdiff_t>(eTech)];
-        }
+    if (eTech != GameCore::TechTypes::NO_TECH && static_cast<uint>(eTech) < m_axResearchProgress.get().size()) {
+        const auto & kGameTechs = Game::Techs::Get();
+        if (!kGameTechs.HasTech(eTech)) return GameCore::FixedPoint(0);
+        return m_axResearchProgress.get()[static_cast<std::ptrdiff_t>(eTech)];
     }
     return GameCore::FixedPoint(0);
 }
@@ -1051,9 +1054,9 @@ void Techs::SetAllTechsByPreviousEra(GameCore::EraTypes eEraType) {
 
 // Linux XP2 RVA 0x2b8cd10
 void Techs::ReverseBoost(GameCore::TechTypes eTech) {
-    const auto eIndex = GameCore::Types::GetIndex(eTech);
-    m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eIndex)] = false;
-    SetResearchProgress(eIndex, GameCore::FixedPoint(0));
+    eTech = GameCore::Types::GetIndex(eTech);
+    m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = false;
+    SetResearchProgress(eTech, GameCore::FixedPoint(0));
 }
 
 // Linux XP2 RVA 0x2b8d010

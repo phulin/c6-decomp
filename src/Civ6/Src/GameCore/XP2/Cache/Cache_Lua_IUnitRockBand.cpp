@@ -44,7 +44,7 @@ int32 IUnitRockBand::lGetActivationHighlightPlots(lua_State * L) {
     instance->GetActivationPlots(plots, value);
     if (plots.size() > 0) {
         lua_createtable(L, plots.size(), 0);
-        for (uint i = 0; i < plots.size(); ++i) {
+        for (int i = 0; i < static_cast<int>(plots.size()); ++i) {
             lua_pushinteger(L, plots[i].plotIndex);
             lua_rawseti(L, -2, i + 1);
         }
@@ -59,7 +59,7 @@ int32 IUnitRockBand::lGetAreaHighlightPlots(lua_State * L) {
     instance->GetAreaHighlightPlots(plots);
     if (plots.size() > 0) {
         lua_createtable(L, plots.size(), 0);
-        for (uint i = 0; i < plots.size(); ++i) {
+        for (int i = 0; i < static_cast<int>(plots.size()); ++i) {
             lua_pushinteger(L, plots[i].plotIndex);
             lua_rawseti(L, -2, i + 1);
         }

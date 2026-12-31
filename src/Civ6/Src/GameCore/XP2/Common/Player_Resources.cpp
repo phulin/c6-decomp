@@ -1328,32 +1328,38 @@ bool Resources::IsResourceExtractableAt(const Map::Plot::Instance * plot) const 
 
 // Linux XP2 RVA 0x2b6cf70
 int Resources::GetResourceAmount(ResourceTypes resource, ResourceOwnershipTypes ownership, bool bSubtractReserved) const {
-    const int index = static_cast<int>(resource);
-    const auto kind = static_cast<uint>(ownership);
-    if (index < 0) return 0;
-    const int count = Definitions::GetResourceDefinitions().GetCount();
-    if (kind >= 3 || index >= count) return 0;
-    const int amount = m_aResourceOwnership.get()[index][static_cast<int>(ownership)];
-    if (kind == 0 && bSubtractReserved && GetReservedResourceAmount(resource) > 0) {
-        return amount - GetReservedResourceAmount(resource);
+    if (resource > ResourceTypes::NO_RESOURCE &&
+        static_cast<int>(resource) < static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) {
+        if (static_cast<uint>(ownership) <= 2) {
+            int iAmount = m_aResourceOwnership.get()[static_cast<int>(resource)][static_cast<int>(ownership)];
+            if (ownership == ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED && bSubtractReserved &&
+                GetReservedResourceAmount(resource) > 0) {
+                iAmount -= GetReservedResourceAmount(resource);
+            }
+            return iAmount;
+        }
     }
-    return amount;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2b6d030
 int Resources::GetAvailableResourceAmount(ResourceTypes resource, bool bSubtractReserved) const {
-    const int index = static_cast<int>(resource);
-    if (index < 0) return 0;
-    if (index >= static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) return 0;
-    int owned = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, bSubtractReserved);
-    owned += GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, bSubtractReserved);
-    return owned;
+    if (resource > ResourceTypes::NO_RESOURCE &&
+        static_cast<int>(resource) < static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) {
+        const int iAmount = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, bSubtractReserved) +
+            GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, bSubtractReserved);
+        return iAmount;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2b6d5a0
 FixedPoint Resources::GetUnitResourceDemandPerTurn(ResourceTypes resource) const {
-    if (resource == ResourceTypes(-1) || static_cast<uint>(resource) >= Definitions::GetResourceDefinitions().size()) return FixedPoint(0);
-    return FixedPoint(GetPlayer().GetUnits().GetResourceDemandPerTurn(resource));
+    if (resource != ResourceTypes(-1) && static_cast<uint>(resource) < Definitions::GetResourceDefinitions().size()) {
+        const Player::Units & kPlayerUnits = GetPlayer().GetUnits();
+        return FixedPoint(kPlayerUnits.GetResourceDemandPerTurn(resource));
+    }
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b6d6c0
@@ -1441,11 +1447,11 @@ void Resources::ChangeFreeResourcesExtracted(ResourceTypes resource, int amount)
 
 // Linux XP2 RVA 0x2b710b0
 void Resources::ChangeReservedResourceAmount(ResourceTypes eResource, int iDelta) {
-    const int index = static_cast<int>(eResource);
-    if (index < 0) return;
-    if (static_cast<uint>(index) >= m_aiReservedResources.get().size()) return;
-    auto& value = m_aiReservedResources.edit()[index];
-    value = std::max(0, iDelta + value);
+    if (static_cast<int>(eResource) >= 0 && static_cast<uint>(eResource) < m_aiReservedResources.get().size()) {
+        int & kEntry = m_aiReservedResources.edit()[static_cast<int>(eResource)];
+        kEntry += iDelta;
+        if (kEntry < 0) kEntry = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2b71100
@@ -1589,10 +1595,11 @@ AutoVariableString CityResource::toString() const {
 
 // Linux XP2 RVA 0x2b6cff0
 int Resources::GetReservedResourceAmount(ResourceTypes eResource) const {
-    const int index = static_cast<int>(eResource);
-    if (index < 0) return 0;
-    const auto& resources = m_aiReservedResources.get();
-    return static_cast<uint>(index) < resources.size() ? resources[index] : 0;
+    if (eResource > ResourceTypes::NO_RESOURCE &&
+        static_cast<uint>(eResource) < m_aiReservedResources.get().size()) {
+        return m_aiReservedResources.get()[static_cast<int>(eResource)];
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2b6d090

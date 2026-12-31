@@ -2516,10 +2516,9 @@ bool Instance::CanAirPillage(const Unit::Instance* pkAttacker,
 
 // Linux XP2 RVA 0x2be0d80
 bool Instance::CanUseWMD(const Unit::Instance* pkUnit, ::GameCore::Combat::Results* pkResults) {
-    bool bCanUseWMD = pkUnit->GetDefinition()->IsWMDCapable();
-    if (!bCanUseWMD) bCanUseWMD = pkUnit->HasAbility(UnitAbilityTypes::ABILITY_WMD_STRIKE);
-    if (pkResults && !bCanUseWMD) pkResults->SetWMDStatus(WMD_FAIL_NOT_CAPABLE);
-    return bCanUseWMD;
+    const bool bCanUse = pkUnit->GetDefinition()->IsWMDCapable() || pkUnit->HasAbility(UnitAbilityTypes::ABILITY_WMD_STRIKE);
+    if (!bCanUse && pkResults) pkResults->SetWMDStatus(WMD_FAIL_NOT_CAPABLE);
+    return bCanUse;
 }
 
 // Linux XP2 RVA 0x2be0dd0

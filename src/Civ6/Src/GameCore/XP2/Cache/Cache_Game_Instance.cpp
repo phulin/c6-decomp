@@ -126,8 +126,9 @@ void Instance::RegisterComponents() { EditParent().RegisterComponents(0xbd0269dd
 
 // Linux XP2 RVA 0x2763b10
 void Instance::CreateComponents() {
-    for (const auto& entry : m_kComponentRegistry) {
-        AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
+    for (auto & kEntry : m_kComponentRegistry) {
+        auto * pkComponent = kEntry.m_kCreator();
+        AddComponent(pkComponent, kEntry.m_szID.c_str());
     }
     m_pkMap = CreateMap();
     m_pkMap->RegisterComponents();

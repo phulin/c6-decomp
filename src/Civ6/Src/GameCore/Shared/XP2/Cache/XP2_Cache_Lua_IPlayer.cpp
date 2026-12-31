@@ -66,9 +66,11 @@ namespace GameCore::Cache::Lua::XP2 {
 
 int32 IPlayer::lGetFavorPerTurnToolTip(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    lua_pushstring(L, player->GetFavorPerTurnToolTip().c_str());
-    return 1;
+    if (player) {
+        lua_pushstring(L, player->GetFavorPerTurnToolTip().c_str());
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

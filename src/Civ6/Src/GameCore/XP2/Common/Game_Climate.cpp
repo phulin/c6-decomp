@@ -978,7 +978,12 @@ int ClimateData::GetClimateChangeFromRealism() const {
 
 // Linux XP2 RVA 0x2968b60
 int ClimateData::GetClimateChangeFromTemperature() const {
-    return FixedPointT<8>(GetTemperatureChange() * 2.0f).AsInt();
+#ifdef _MSC_VER
+    const FixedPoint xLevel(static_cast<int>(std::floor(GetTemperatureChange() * 2.0f)));
+#else
+    const FixedPoint xLevel(GetTemperatureChange() * 2.0f);
+#endif
+    return xLevel.AsInt();
 }
 
 // Linux XP2 RVA 0x2968b90
@@ -2613,24 +2618,33 @@ bool Manager::IsFeatureValid(GameCore::RandomEventTypes eEventType, GameCore::Fe
 // Linux XP2 RVA 0x296ece0
 bool Manager::IsValidDroughtTile(GameCore::RandomEventTypes eEventType,
                                  const GameCore::Map::Plot::Instance * pkCandidatePlot) const {
-    if (pkCandidatePlot->GetFeatureType() == static_cast<GameCore::FeatureTypes>(-1) ||
-        pkCandidatePlot->IsRiver() && !pkCandidatePlot->IsCoastalLand(-1) ||
-        !IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType())) return !GetStormModel().HasHexSufferedStorm(pkCandidatePlot->GetIndex());
-    return false;
+    if (pkCandidatePlot->GetFeatureType() != static_cast<GameCore::FeatureTypes>(-1)) {
+        return false;
+    } else if (pkCandidatePlot->IsRiver()) {
+        return false;
+    } else if (pkCandidatePlot->IsCoastalLand(-1)) {
+        return false;
+    } else if (!IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType())) {
+        return false;
+    } else if (GetStormModel().HasHexSufferedStorm(pkCandidatePlot->GetIndex())) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x296f7c0
 bool Manager::IsValidOneOffTile(GameCore::RandomEventTypes eEventType,
                                 const GameCore::Map::Plot::Instance * pkCandidatePlot) const {
-    const GameCore::Definition::RandomEvent * pkEvent =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(eEventType));
-    if (pkEvent == nullptr || pkEvent->IsAvoidTerritory() &&
-        pkCandidatePlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) return false;
+    const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto * pkEvent = pRandomEvents.Find(static_cast<uint>(eEventType));
+    if (!pkEvent || (pkEvent->IsAvoidTerritory() && pkCandidatePlot->GetOwner() != GameCore::PlayerTypes(-1))) {
+        return false;
+    }
     if (pkEvent->IsTargetCities() && !pkCandidatePlot->GetCityAttributes().IsCity()) {
         return false;
     }
-    return !IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType()) ||
-        !IsFeatureValid(eEventType, pkCandidatePlot->GetFeatureType()) ? false : !pkCandidatePlot->IsImpassable();
+    return IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType()) &&
+        IsFeatureValid(eEventType, pkCandidatePlot->GetFeatureType()) && !pkCandidatePlot->IsImpassable();
 }
 
 // Linux XP2 RVA 0x296f010

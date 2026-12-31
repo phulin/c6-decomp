@@ -279,9 +279,9 @@ int32 IMapTerrainBuilder::lGetFeaturePlacementPlotList(lua_State* L) {
 // Linux XP2 RVA 0x2ccdd40
 int32 IMapTerrainBuilder::lGetAdjacentFeatureCount(lua_State* L) {
     lua_State* state = L;
+    int count = 0;
     auto* plot = IMapPlot::GetInstance(L, 1, true);
     const auto feature = FeatureTypes(luaL_checkinteger(L, 2));
-    int count = 0;
     if (plot) {
         const auto& map = Context::Globals::GetMap();
         for (int direction = 0; direction < 6; ++direction) {

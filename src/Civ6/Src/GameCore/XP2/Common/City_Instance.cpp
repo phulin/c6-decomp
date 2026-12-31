@@ -1604,28 +1604,33 @@ void Instance::SetModifierObject(GameEffects::ModifierObjectReference o) const {
 
 // Linux XP2 RVA 0x2894ac0
 bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
-    if (!m_kDistricts.get().HasDistrictOfMilitaryDomain(domain)) {
-        if (domain == DomainTypes::DOMAIN_SEA) {
-            const auto* plot = GetPlot();
-            if (!plot->HasCityAttributes() ||
-                !plot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA))
-                return false;
-        } else if (domain != DomainTypes::DOMAIN_LAND) {
-            return false;
+    if (m_kDistricts.get().HasDistrictOfMilitaryDomain(domain)) {
+        return true;
+    }
+    if (domain == DomainTypes::DOMAIN_LAND) {
+        return true;
+    } else if (domain == DomainTypes::DOMAIN_SEA) {
+        const auto * pkPlot = GetPlot();
+        if (
+#ifdef _MSC_VER
+            pkPlot &&
+#endif
+            pkPlot->HasCityAttributes() && pkPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA)) {
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2894cf0
 void Instance::ChangePopulation(int iChange) {
-    int population = m_iPopulation.get() + iChange;
-    if (population <= 0) return;
-    m_iPopulation = static_cast<int>(population);
-    EditCitizens().ChangeNumCitizens(iChange);
-    EditReligion().DoPopulationChange(iChange);
-    Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Dispatch(this, iChange);
-    Reporting::Event::Send(0x10419f1f, GetComponentID(), m_iPopulation.get());
+    if (m_iPopulation.get() + iChange > 0) {
+        m_iPopulation += iChange;
+        EditCitizens().ChangeNumCitizens(iChange);
+        EditReligion().DoPopulationChange(iChange);
+        Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Dispatch(this, iChange);
+        Reporting::Event::Send(0x10419f1fu, GetComponentID(), m_iPopulation.get());
+    }
 }
 
 // Linux XP2 RVA 0x2894da0
@@ -1837,10 +1842,10 @@ bool GameCore::City::Instance::RestoreVisualState() {
 
 // Linux XP2 RVA 0x2898630
 bool GameCore::City::Instance::RestoreVisibility() {
+    bool success = true;
     const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
     Reporting::Event::Send(0x1d355e83u, GetComponentID(), state);
     auto& districts = EditDistricts();
-    bool success = true;
     for (auto it = districts.Begin(); it != districts.End(); ++it) {
         if (auto* district = districts.EditDistrictByID(*it))
             success &= district->RestoreVisibility();

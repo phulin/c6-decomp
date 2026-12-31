@@ -629,32 +629,32 @@ int Culture::GetCivicCost(CivicTypes eCivic, bool bBaseCostOnly) const {
     const CivicNode * const pkCivicNode = GetCivicNode(eCivic);
     const Definition::Civic * const pkCivicInfo = Definitions::GetCivicDefinitions().Find(
         static_cast<uint>(eCivic));
-    if (!pkCivicNode || !pkCivicInfo) return xCost.AsInt();
+    if (pkCivicNode && pkCivicInfo) {
+        int iBaseCost = pkCivicNode->GetCost().AsInt();
+        if (iBaseCost == -1) iBaseCost = pkCivicInfo->GetCost();
+        xCost = iBaseCost;
 
-    int iBaseCost = pkCivicNode->GetCost().AsInt();
-    if (iBaseCost == -1) iBaseCost = pkCivicInfo->GetCost();
-    xCost = iBaseCost;
-
-    if (!bBaseCostOnly) {
-        Game::Instance * const pkGame = Context::Globals::GetGame();
-        const Definition::Era * const pkEraInfo = pkCivicInfo->GetEraReference();
-        if (pkGame && pkEraInfo) {
-            const EraTypes eEra = static_cast<EraTypes>(pkEraInfo->GetCollectionIndex());
-            const EraTypes eGameEra = Eras::Get().GetCurrentEra();
-            if (eGameEra != static_cast<EraTypes>(-1) && eEra != eGameEra) {
-                if (Rules::Era::Get().GetMaxEra(eEra, eGameEra) == eEra) {
-                    xCost = xCost.ScaleByPercentage(FixedPoint(100 + Context::Globals::GetParameters()
-                        ->CIVIC_COST_PERCENT_CHANGE_AFTER_GAME_ERA()), nullptr);
-                } else if (Rules::Era::Get().GetMaxEra(eEra, eGameEra) == eGameEra) {
-                    xCost = xCost.ScaleByPercentage(FixedPoint(100 + Context::Globals::GetParameters()
-                        ->CIVIC_COST_PERCENT_CHANGE_BEFORE_GAME_ERA()), nullptr);
+        if (!bBaseCostOnly) {
+            Game::Instance * const pkGame = Context::Globals::GetGame();
+            const Definition::Era * const pkEraInfo = pkCivicInfo->GetEraReference();
+            if (pkGame && pkEraInfo) {
+                const EraTypes eEra = static_cast<EraTypes>(pkEraInfo->GetCollectionIndex());
+                const EraTypes eGameEra = Eras::Get().GetCurrentEra();
+                if (eGameEra != static_cast<EraTypes>(-1) && eEra != eGameEra) {
+                    if (Rules::Era::Get().GetMaxEra(eEra, eGameEra) == eEra) {
+                        xCost = xCost.ScaleByPercentage(FixedPoint(100 + Context::Globals::GetParameters()
+                            ->CIVIC_COST_PERCENT_CHANGE_AFTER_GAME_ERA()), nullptr);
+                    } else if (Rules::Era::Get().GetMaxEra(eEra, eGameEra) == eGameEra) {
+                        xCost = xCost.ScaleByPercentage(FixedPoint(100 + Context::Globals::GetParameters()
+                            ->CIVIC_COST_PERCENT_CHANGE_BEFORE_GAME_ERA()), nullptr);
+                    }
                 }
             }
+            xCost = Rules::Economic::Get().AdjustForGameSpeed(xCost);
         }
-        xCost = Rules::Economic::Get().AdjustForGameSpeed(xCost);
-    }
 
-    if (xCost <= FixedPoint(0)) xCost = 1;
+        if (xCost <= FixedPoint(0)) xCost = 1;
+    }
     return xCost.AsInt();
 }
 

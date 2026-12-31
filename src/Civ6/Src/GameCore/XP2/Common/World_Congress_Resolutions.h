@@ -1417,7 +1417,8 @@ inline int Resolution::GetSelectedOption(PlayerTypes player) const {
 }
 namespace GameCore::Congress {
 inline const char* Resolution::GetResolutionTypeString() const {
-    return m_target ? m_target->GetResolutionTypeString() : nullptr;
+    if (!m_target) return nullptr;
+    return m_target->GetResolutionTypeString();
 }
 }
 namespace GameCore::Congress {

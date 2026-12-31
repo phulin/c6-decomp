@@ -132,14 +132,15 @@ UnitTypes Manager::GetUpgradeUnitType(const Instance* pkUnit) const {
 
 // Linux XP2 RVA 0x2c48c40
 int Manager::GetUpgradeCost(const Instance* pkUnit) const {
-    if (!pkUnit) return 0;
-    const auto upgrade = GetUpgradeUnitType(pkUnit);
-    const auto* player = Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
-    if (!player) return 0;
-    auto& rules = Rules::Units::Get();
-    const auto type = pkUnit->GetType();
-    const auto discount = pkUnit->GetUpgradeDiscount();
-    return rules.GetUpgradeCost(type, upgrade, player, discount, pkUnit->GetMilitaryFormation(), pkUnit);
+    if (pkUnit) {
+        const UnitTypes eUpgrade = GetUpgradeUnitType(pkUnit);
+        const auto * pkPlayer = Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
+        if (pkPlayer) {
+            return Rules::Units::Get().GetUpgradeCost(pkUnit->GetType(), eUpgrade, pkPlayer, pkUnit->GetUpgradeDiscount(),
+                pkUnit->GetMilitaryFormation(), pkUnit);
+        }
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c48ce0
@@ -327,11 +328,14 @@ Instance* Manager::GoodyHutUpgradeUnit(Instance* pkUnit) {
 // Linux XP2 RVA 0x2c49340
 ResourceTypes Manager::ResourceForUpgrade(const Instance* pkUnit) const {
     if (pkUnit) {
-        const auto upgrade = GetUpgradeUnitType(pkUnit);
-        if (upgrade == UnitTypes::NO_UNIT) return ResourceTypes::NO_RESOURCE;
-        const auto* resource = Definitions::GetUnitDefinitions().At(static_cast<uint>(upgrade))->GetStrategicResourceReference();
-        if (resource) return static_cast<ResourceTypes>(resource->GetCollectionIndex());
-        return ResourceTypes::NO_RESOURCE;
+        const UnitTypes eUpgradeUnit = GetUpgradeUnitType(pkUnit);
+        if (eUpgradeUnit != UnitTypes::NO_UNIT) {
+            const auto & pUpgradeUnit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
+            const auto * const strategic = pUpgradeUnit->GetStrategicResourceReference();
+            if (strategic) {
+                return static_cast<ResourceTypes>(strategic->GetCollectionIndex());
+            }
+        }
     }
     return ResourceTypes::NO_RESOURCE;
 }

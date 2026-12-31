@@ -237,7 +237,7 @@ const GameCore::Player::ComponentID& Manager::GetParent(
     }
     static const GameCore::Player::ComponentID kEmpty;
     return kEmpty;
-}
+} 
 
 // Linux XP2 RVA 0x2696c70
 const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent) const {

@@ -74,13 +74,13 @@ std::string Advisor::GetAmenityAdvice(const GameCore::City::Instance* pkCity) {
     std::string helpful;
     Localization::String text;
     helpful = GetHelpfulBuildings(pkCity, false, true);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_CONSTRUCT");
         text << helpful.c_str();
         advice.append(text.toUTF8());
     }
     helpful = GetHelpfulDistricts(pkCity, false, true);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_ZONE");
         text << helpful.c_str();
         advice.append(text.toUTF8());
@@ -88,13 +88,13 @@ std::string Advisor::GetAmenityAdvice(const GameCore::City::Instance* pkCity) {
     text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_IMPROVE_LUXURIES");
     advice.append(text.toUTF8());
     helpful = GetHelpfulTechs(pkCity, false, false);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_RESEARCH");
         text << helpful.c_str();
         advice.append(text.toUTF8());
     }
     helpful = GetHelpfulCivics(pkCity, false, false);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_CULTUREVATE");
         text << helpful.c_str();
         advice.append(text.toUTF8());
@@ -108,31 +108,31 @@ std::string Advisor::GetHousingAdvice(const GameCore::City::Instance* pkCity) {
     std::string helpful;
     Localization::String text;
     helpful = GetHelpfulBuildings(pkCity, true, false);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_CONSTRUCT");
         text << helpful.c_str();
         advice.append(text.toUTF8());
     }
     helpful = GetHelpfulDistricts(pkCity, true, false);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_ZONE");
         text << helpful.c_str();
         advice.append(text.toUTF8());
     }
     helpful = GetHelpfulImprovements(pkCity);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_BUILD");
         text << helpful.c_str();
         advice.append(text.toUTF8());
     }
     helpful = GetHelpfulTechs(pkCity, false, false);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_RESEARCH");
         text << helpful.c_str();
         advice.append(text.toUTF8());
     }
     helpful = GetHelpfulCivics(pkCity, false, false);
-    if (!helpful.empty()) {
+    if (helpful.size() > 0) {
         text = Localization::Lookup("LOC_ADVISOR_CITYPANEL_CULTUREVATE");
         text << helpful.c_str();
         advice.append(text.toUTF8());

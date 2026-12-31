@@ -556,19 +556,21 @@ ValidationResult Instance::Validate() {
 
 // Linux XP2 RVA 0x2c694f0
 bool Instance::RemoveInvalidItems(const ItemPtrArray* ignoreItems) {
-    ItemIDArray ids;
-    GetItemIDs(ids);
-    bool removed = false;
-    for (uint id : ids) {
-        Item::Instance* item = EditItemByID(id);
-        if (!item || item->IsValid(nullptr, nullptr) == ValidationResult::VALID) continue;
-        if (!ignoreItems ||
-            std::find(ignoreItems->begin(), ignoreItems->end(), item) == ignoreItems->end()) {
-            removed = true;
-            RemoveItem(item);
+    bool bRemoved = false;
+    ItemIDArray kItemIDs;
+    GetItemIDs(kItemIDs);
+    for (uint id : kItemIDs) {
+        Item::Instance* pkItem = EditItemByID(id);
+        if (pkItem) {
+            if (pkItem->IsValid(nullptr, nullptr) != ValidationResult::VALID) {
+                if (!ignoreItems || std::find(ignoreItems->begin(), ignoreItems->end(), pkItem) == ignoreItems->end()) {
+                    RemoveItem(pkItem);
+                    bRemoved = true;
+                }
+            }
         }
     }
-    return removed;
+    return bRemoved;
 }
 
 // Linux XP2 RVA 0x2c69e90

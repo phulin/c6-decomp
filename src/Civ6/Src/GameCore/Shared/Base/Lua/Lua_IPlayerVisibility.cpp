@@ -188,9 +188,13 @@ int32 IPlayerVisibility::lRemoveOutgoingVisibility(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdee50
 int32 IPlayerVisibility::lGetNumRevealedHexes(lua_State* L) {
-    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    lua_pushnumber(L, view && view->GetPlayerID() != PlayerTypes::NO_PLAYER
-        ? Context::Globals::EditPlayerVisibility().EditVisibility(view->GetPlayerID()).GetNumRevealedHexes() : 0);
+    uint numRevealedHexes = 0;
+    const auto * pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance && pkInstance->GetPlayerID() != PlayerTypes::NO_PLAYER) {
+        auto & kEditInstance = Context::Globals::EditPlayerVisibility().EditVisibility(pkInstance->GetPlayerID());
+        numRevealedHexes = kEditInstance.GetNumRevealedHexes();
+    }
+    lua_pushnumber(L, numRevealedHexes);
     return 1;
 }
 

@@ -54,8 +54,7 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
 // Linux XP2 RVA 0x2cdc3d0
 int32 IPlayerResources::lGetResourceAmount(lua_State * L) {
     GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, instance->GetResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), static_cast<GameCore::ResourceOwnershipTypes>(0), true));
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), static_cast<GameCore::ResourceOwnershipTypes>(0), true));
     return 1;
 }
 

@@ -239,7 +239,8 @@ GameEventHandler::~GameEventHandler() {
 GameCore::Message::Handle GameEventHandler::WhenUnitMoves(
     GameCore::Player::ComponentID unitId,
     std::function<void(GameCore::Unit::Instance*, const GameCore::PlotCoord&, const GameCore::PlotCoord&)> func) {
-    return m_UnitMovedSignals[unitId].Subscribe(func);
+    auto & kSignal = m_UnitMovedSignals[unitId];
+    return kSignal.Subscribe(func);
 }
 
 // Linux XP2 RVA 0x23e7dd0

@@ -1572,7 +1572,7 @@ void Manager::ReactivateIndustry(GameCore::PlayerTypes player, GameCore::PlotCoo
     const GameCore::ImprovementTypes improvement = plot->GetImprovementType();
     if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
         improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
-    for (PlayerIndustry & industry : m_aPlayerIndustries.edit())
+    for (PlayerIndustry industry : m_aPlayerIndustries.edit())
         if (industry.m_ePlayer == player && industry.m_eResource == resource)
             return;
 }
@@ -1716,30 +1716,43 @@ bool Manager::HasCorporationOf(GameCore::PlayerTypes player, GameCore::ResourceT
 // Linux XP2 RVA 0x264b680
 void Manager::GetPlayerControlledResources(PlayerResourceArray & buffer) const {
     buffer.clear();
-    const eastl::vector<eastl::vector<int, eastl::allocator>, eastl::allocator> & controlled =
-        m_aPlayerControlledResources.get();
-    buffer.resize(static_cast<unsigned int>(controlled.size()));
-    for (uint i = 0; i < controlled.size(); ++i) {
-        buffer[i].resize(static_cast<unsigned int>(controlled[i].size()));
-        for (uint j = 0; j < controlled[i].size(); ++j)
-            buffer[i][j] = controlled[i][j];
+    buffer.resize(m_aPlayerControlledResources.get().size());
+    for (uint i = 0; i < m_aPlayerControlledResources.get().size(); ++i) {
+        buffer[i].resize(m_aPlayerControlledResources.get()[i].size());
+        for (uint j = 0; j < m_aPlayerControlledResources.get()[i].size(); ++j) {
+            buffer[i][j] = m_aPlayerControlledResources.get()[i][j];
+        }
     }
 }
 
 // Linux XP2 RVA 0x264b790
 int Manager::GetNumIndustries(GameCore::PlayerTypes player, bool activeOnly) const {
-    int count = 0;
-    for (const PlayerIndustry & industry : m_aPlayerIndustries.get())
-        if (industry.m_ePlayer == player) ++count;
-    return count;
+    int iNumIndustries = 0;
+    for (PlayerIndustry industry : m_aPlayerIndustries.get()) {
+        if (industry.m_ePlayer == player) {
+            if (!activeOnly || !industry.m_bDisabled) {
+                ++iNumIndustries;
+            } else {
+                ++iNumIndustries;
+            }
+        }
+    }
+    return iNumIndustries;
 }
 
 // Linux XP2 RVA 0x264b7e0
 int Manager::GetNumCorporations(GameCore::PlayerTypes player, bool activeOnly) const {
-    int count = 0;
-    for (PlayerCorporation corporation : m_aPlayerCorporations.get())
-        if (corporation.m_ePlayer == player) ++count;
-    return count;
+    int iCorporations = 0;
+    for (PlayerCorporation corporation : m_aPlayerCorporations.get()) {
+        if (corporation.m_ePlayer == player) {
+            if (!activeOnly || !corporation.m_bDisabled) {
+                ++iCorporations;
+            } else {
+                ++iCorporations;
+            }
+        }
+    }
+    return iCorporations;
 }
 
 // Linux XP2 RVA 0x264b8e0
@@ -1801,7 +1814,7 @@ void Manager::SetCorporationName(GameCore::PlayerTypes player,
     for (PlayerCorporation & corporation : m_aPlayerCorporations.edit()) {
         if (corporation.m_ePlayer != player || corporation.m_eResource != resource) continue;
         corporation.m_sName = name;
-        Reporting::Event::Send(Reporting::Event::Type(0xd924d25eu), corporation.m_kLocation,
+        Reporting::Event::Send(0xd924d25eu, corporation.m_kLocation,
                                static_cast<int>(player), static_cast<int>(resource));
         return;
     }

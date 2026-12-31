@@ -4226,27 +4226,39 @@ void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
 // Linux XP2 RVA 0x285d490
 void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
     if (pkBuffer) {
-        Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-            *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+        const auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto & kPlayerUnits = kPlayer.GetUnits();
+        (void)kPlayerUnits;
+        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i) {
+            *pkBuffer = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+            ++pkBuffer;
+        }
     }
 }
 
 // Linux XP2 RVA 0x285d510
 void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) const {
     if (pkBuffer) {
-        Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-            *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+        const auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto & kPlayerUnits = kPlayer.GetUnits();
+        (void)kPlayerUnits;
+        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i) {
+            *pkBuffer = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+            ++pkBuffer;
+        }
     }
 }
 
 // Linux XP2 RVA 0x285d5a0
 void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) const {
     if (pkBuffer) {
-        Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-            *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
+        const auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto & kPlayerUnits = kPlayer.GetUnits();
+        (void)kPlayerUnits;
+        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i) {
+            *pkBuffer = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
+            ++pkBuffer;
+        }
     }
 }
 
@@ -4654,11 +4666,17 @@ bool BuildQueue::OnNewFrontEntry() {
 
 // Linux XP2 RVA 0x284dbc0
 bool BuildQueue::DoNewFrontCheck() {
-    if (!m_bRequiresFrontCheck || Game::GetInstance().IsUninitializing()) return false;
-    m_bRequiresFrontCheck = false;
-    if (!GetQueue().GetSize() || !OnNewFrontEntry()) return false;
-    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(), int(0xd3a03c77u), 0);
-    return true;
+    if (m_bRequiresFrontCheck && !Game::GetInstance().IsUninitializing()) {
+        m_bRequiresFrontCheck = false;
+        if (GetQueue().GetSize() > 0) {
+            const bool bResult = OnNewFrontEntry();
+            if (bResult) {
+                Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(), int(0xd3a03c77u), 0);
+            }
+            return bResult;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x284dc50
@@ -4676,8 +4694,8 @@ void BuildQueue::OnRemoveFrontEntry() {
 // Linux XP2 RVA 0x2858990
 int BuildQueue::GetExtraUnitCopy(GameCore::UnitTypes eUnit) const {
     if (uint(eUnit) >= m_aiExtraUnitCopy.size()) return 0;
-    const unsigned base = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetExtraUnitCopy(eUnit);
-    return static_cast<int>(base + m_aiExtraUnitCopy[int(eUnit)]);
+    const Player::Instance & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    return kPlayer.GetUnits().GetExtraUnitCopy(eUnit) + m_aiExtraUnitCopy[int(eUnit)];
 }
 
 // Linux XP2 RVA 0x28557c0
@@ -5012,10 +5030,12 @@ void BuildQueue::AddSalvageProgress(GameCore::FixedPoint xSalvageProgress) {
 
 // Linux XP2 RVA 0x2850fd0
 void BuildQueue::FinishProgress() {
-    if (!Front()) return;
-    const auto current = GetCurrentBuildProgress();
-    const FixedPoint required(GetCurrentBuildProgressRequired());
-    AddProgress(required - current);
+    const City::BuildQueueNode * pFront = Front();
+    if (pFront) {
+        const FixedPoint xCurrentProgress = GetCurrentBuildProgress();
+        const FixedPoint xProgressRequired(GetCurrentBuildProgressRequired());
+        AddProgress(xProgressRequired - xCurrentProgress);
+    }
 }
 
 // Linux XP2 RVA 0x2855cf0
@@ -5482,13 +5502,16 @@ namespace GameCore::City {
 GameCore::FixedPoint BuildQueue::GetCurrentBuildProgress() const {
     FixedPoint progress(0);
     const auto* node = Front();
-    if (!node) return progress;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: progress = m_axUnitProgress[int(node->GetUnitType())]; break;
-    case OrderTypes::ORDER_CONSTRUCT: progress = m_axBuildingProgress[int(node->GetBuildingType())]; break;
-    case OrderTypes::ORDER_ZONE: progress = m_axDistrictProgress[int(node->GetDistrictType())]; break;
-    case OrderTypes::ORDER_ADVANCE: progress = m_axProjectProgress[int(node->GetProjectType())]; break;
-    default: break;
+    if (node) {
+        if (node->eDirective == OrderTypes::ORDER_TRAIN) {
+            progress = m_axUnitProgress[int(node->GetUnitType())];
+        } else if (node->eDirective == OrderTypes::ORDER_CONSTRUCT) {
+            progress = m_axBuildingProgress[int(node->GetBuildingType())];
+        } else if (node->eDirective == OrderTypes::ORDER_ZONE) {
+            progress = m_axDistrictProgress[int(node->GetDistrictType())];
+        } else if (node->eDirective == OrderTypes::ORDER_ADVANCE) {
+            progress = m_axProjectProgress[int(node->GetProjectType())];
+        }
     }
     return progress;
 }

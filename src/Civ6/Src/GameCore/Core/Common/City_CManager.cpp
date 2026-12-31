@@ -244,10 +244,13 @@ const char * CManager::GetTypeName(const GameCore::District::Instance * pkDistri
 // Linux XP2 RVA 0x286e590
 const char * CManager::GetOwnerCivilizationAdjective(const GameCore::District::Instance * pkDistrict) {
     if (pkDistrict) {
-        const auto owner = pkDistrict->GetOwner();
-        if (owner == GameCore::PlayerTypes(-1)) return "Unknown Owner";
-        const auto* player = Player::Manager::Get().GetValidPlayer(owner);
-        return player ? player->GetCivilizationAdjective() : "Unknown Owner";
+        const auto ePlayer = pkDistrict->GetOwner();
+        if (ePlayer != GameCore::PlayerTypes(-1)) {
+            const auto * pkPlayer = Player::Manager::Get().GetValidPlayer(ePlayer);
+            if (pkPlayer) {
+                return pkPlayer->GetCivilizationAdjective();
+            }
+        }
     }
     return "Unknown Owner";
 }

@@ -1254,17 +1254,24 @@ void Manager::ResolveMeleeCombat(const Results& kResults, uint uiParentEventID) 
 
 // Linux XP2 RVA 0x28cf220
 bool Manager::GenerateRangedCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    if (!pkCombatResults) return false;
-    switch (pkCombatResults->GetVersusType()) {
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        return GenerateRangedUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        return GenerateRangedUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-    case CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT:
-        GenerateRangedDistrictVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
-    default: return false;
+    if (pkCombatResults) {
+        switch (pkCombatResults->GetVersusType()) {
+        case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
+            return GenerateRangedUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
+            return GenerateRangedUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        case CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT:
+            GenerateRangedDistrictVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+            return true;
+        case CombatVersusTypes::COMBAT_DISTRICT_VS_DISTRICT:
+            return false;
+        case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION:
+            return false;
+        default:
+            break;
+        }
     }
+    return false;
 }
 
 // Linux XP2 RVA 0x28d5590

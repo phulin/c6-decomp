@@ -607,10 +607,14 @@ void Religion::AddReligiousBuildingModifier(GameCore::YieldTypes eYield, int iMu
 
 // Linux XP2 RVA 0x2b606e0
 GameCore::BuildingTypes Religion::GetWorshipBuilding() const {
+    GameCore::BuildingTypes eReturnValue = GameCore::BuildingTypes(-1);
     const GameCore::Game::ReligionData* pReligion = m_pGameReligion->GetReligionCreatedByPlayer(GetPlayer().GetID());
-    if (pReligion && pReligion->m_BuildingsEnabled.size() > 0)
-        return pReligion->m_BuildingsEnabled[0];
-    return GameCore::BuildingTypes(-1);
+    if (pReligion) {
+        if (static_cast<uint>(pReligion->m_BuildingsEnabled.size()) > 0) {
+            eReturnValue = pReligion->m_BuildingsEnabled[0];
+        }
+    }
+    return eReturnValue;
 }
 
 // Linux XP2 RVA 0x2b5fe00

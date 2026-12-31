@@ -112,14 +112,14 @@ void RecruitGreatPersonClass::SubscribeToSignals_Impl() {
 
 // Linux XP2 RVA 0x2c96e30
 void RecruitGreatPersonClass::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    int choice = -1;
-    Utilities::WeightedVector<GreatPersonClassTypes, 1> candidates;
-    FindValidClasses(eActor, candidates);
-    if (candidates.size() > 0) {
-        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random class type for Recruit Great Person Class quest"));
+    GreatPersonClassTypes eClass = GreatPersonClassTypes(-1);
+    Utilities::WeightedVector<GreatPersonClassTypes, 1> vCandidates;
+    FindValidClasses(eActor, vCandidates);
+    if (vCandidates.size() > 0) {
+        auto fcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        eClass = vCandidates.RemoveAtRandom(&fcn, "Choosing random class type for Recruit Great Person Class quest");
     }
-    kQuestData.m_iPrimaryParameter = choice;
+    kQuestData.m_iPrimaryParameter = int(eClass);
 }
 
 // Linux XP2 RVA 0x2c96dc0

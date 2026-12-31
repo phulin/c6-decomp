@@ -12,12 +12,11 @@ namespace GameCore::Cache::Map {
 
 // Linux XP2 RVA 0x27c43b0
 void UnitContainer::Initialize(int iX, int iY, const GameCore::Map::ComponentIDFixedVector & kUnits, int iLayerIndex) {
-    const auto unitCount = kUnits.size();
-    auto* grid = m_aLayers[iLayerIndex].GetGrid();
-    if (unitCount) {
-        *grid->Add(iX, iY) = kUnits;
+    if (kUnits.size() == 0) {
+        m_aLayers[iLayerIndex].GetGrid()->Clear(iX, iY);
     } else {
-        grid->Clear(iX, iY);
+        auto * pkEntry = m_aLayers[iLayerIndex].GetGrid()->Add(iX, iY);
+        *pkEntry = kUnits;
     }
 }
 

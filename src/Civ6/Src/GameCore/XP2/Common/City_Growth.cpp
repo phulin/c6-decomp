@@ -556,15 +556,18 @@ GameCore::FixedPoint Growth::GetLoyaltyGrowthModifier() const {
 
 // Linux XP2 RVA 0x288af70
 int Growth::GetHousing() const {
-    int iHousing = GetHousingFromWater();
-    iHousing += GetHousingFromBuildings();
-    iHousing += GetHousingFromImprovements();
-    iHousing += GetHousingFromDistricts();
-    iHousing += GetHousingFromCivics();
-    iHousing += GetHousingFromGreatPeople();
-    iHousing += GetHousingFromStartingEra();
-    iHousing += GetHousingFromGreatWorks();
-    return std::max(0, iHousing);
+    int iReturnValue = GetHousingFromWater();
+    iReturnValue += GetHousingFromBuildings();
+    iReturnValue += GetHousingFromImprovements();
+    iReturnValue += GetHousingFromDistricts();
+    iReturnValue += GetHousingFromCivics();
+    iReturnValue += GetHousingFromGreatPeople();
+    iReturnValue += GetHousingFromStartingEra();
+    iReturnValue += GetHousingFromGreatWorks();
+    if (iReturnValue < 0) {
+        iReturnValue = 0;
+    }
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x288b060

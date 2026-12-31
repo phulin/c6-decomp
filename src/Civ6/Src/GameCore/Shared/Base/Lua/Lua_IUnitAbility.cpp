@@ -89,10 +89,11 @@ int32 IUnitAbility::lRemoveAbilityCount(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce3d80
 int32 IUnitAbility::lChangeAbilityCount(lua_State* L) {
-    auto* unit = GetInstance(L, 1, true);
-    if (unit && lua_gettop(L) >= 3) {
-        lua_pushboolean(L, unit->ChangeAbilityCount(
-            UnitAbilityTypes(Utility::GetNumberOrHash(L, 2)), lua_tointeger(L, 3)));
+    auto * pkInstance = GetInstance(L, 1, true);
+    if (pkInstance && lua_gettop(L) >= 3) {
+        const UnitAbilityTypes eAbility = UnitAbilityTypes(Utility::GetNumberOrHash(L, 2));
+        const int iDelta = lua_tointeger(L, 3);
+        lua_pushboolean(L, pkInstance->ChangeAbilityCount(eAbility, iDelta));
     } else {
         lua_pushboolean(L, false);
     }

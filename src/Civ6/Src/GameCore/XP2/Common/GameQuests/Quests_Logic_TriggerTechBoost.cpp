@@ -149,14 +149,14 @@ void TriggerTechBoost::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
 
 // Linux XP2 RVA 0x2c99bb0
 void TriggerTechBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    int choice = -1;
-    Utilities::WeightedVector<TechTypes, 1> candidates;
-    FindValidBoosts(eActor, candidates);
-    if (candidates.size() > 0) {
-        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random tech type for Trigger Tech Boost quest"));
+    TechTypes eTech = TechTypes(-1);
+    Utilities::WeightedVector<TechTypes, 1> vCandidates;
+    FindValidBoosts(eActor, vCandidates);
+    if (vCandidates.size() > 0) {
+        auto fcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        eTech = vCandidates.RemoveAtRandom(&fcn, "Choosing random tech type for Trigger Tech Boost quest");
     }
-    kQuestData.m_iPrimaryParameter = choice;
+    kQuestData.m_iPrimaryParameter = int(eTech);
 }
 
 // Linux XP2 RVA 0x2c99b40

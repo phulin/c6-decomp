@@ -290,10 +290,7 @@ inline bool IInstance::IsPlot(const GameCore::PlotCoord & kLocation) const {
 
 // Linux XP2 RVA 0x21a3ee0
 inline GameCore::PlotCoord IInstance::GetPlotXY(int iIndex) const {
-    const int x = iIndex % GetGridWidth();
-    const int width = GetGridWidth();
-    const int y = iIndex / width;
-    return PlotCoord(x, y);
+    return PlotCoord(iIndex % GetGridWidth(), iIndex / GetGridWidth());
 }
 
 inline GameCore::MapSizeTypes IInstance::GetMapSize() const {

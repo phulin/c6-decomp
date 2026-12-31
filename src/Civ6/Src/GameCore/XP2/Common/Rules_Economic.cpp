@@ -290,13 +290,11 @@ int Instance::GetAmenitiesNeeded(int population) {
 
 // Linux XP2 RVA 0x2be3230
 int Instance::GetGrowthThreshold(int population) {
-    FixedPoint threshold(Context::Globals::GetParameters()->CITY_GROWTH_THRESHOLD());
-    --population;
-    threshold += FixedPoint(Context::Globals::GetParameters()->CITY_GROWTH_MULTIPLIER() * population);
-    threshold += FixedPoint(std::pow(static_cast<float>(population),
-                                    Context::Globals::GetParameters()->CITY_GROWTH_EXPONENT()));
-    threshold = AdjustForGameSpeed(threshold);
-    return threshold.AsInt();
+    FixedPoint xThreshold(Context::Globals::GetParameters()->CITY_GROWTH_THRESHOLD());
+    xThreshold += FixedPoint((population - 1) * Context::Globals::GetParameters()->CITY_GROWTH_MULTIPLIER());
+    xThreshold += FixedPoint(std::pow(static_cast<float>(population - 1), Context::Globals::GetParameters()->CITY_GROWTH_EXPONENT()));
+    xThreshold = AdjustForGameSpeed(xThreshold);
+    return xThreshold.AsInt();
 }
 
 // Linux XP2 RVA 0x2be3380

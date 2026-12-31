@@ -409,10 +409,13 @@ bool Cities::IsMutuallyExclusiveWith(const GameCore::Diplomacy::Deal::Item::Inst
 
 // Linux XP2 RVA 0x2c6e8d0
 City::Instance* Cities::EditCity() {
-    if ((GetSubType() == 0 || GetSubType() == 2) && Player::Manager::GetInstance().IsValid(m_eFromPlayer))
-        return Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetCities().Find(GetCityID());
-    if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer))
-        return Player::Manager::GetInstance().GetPlayer(m_eToPlayer).GetCities().Find(GetCityID());
+    if ((GetSubType() == 0 || GetSubType() == 2) && Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+        const auto & kPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+        return kPlayer.GetCities().Find(GetCityID());
+    } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
+        const auto & kPlayer = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+        return kPlayer.GetCities().Find(GetCityID());
+    }
     return nullptr;
 }
 
@@ -445,13 +448,14 @@ bool Cities::ValidateAssociated(Instance& child) const {
 
 // Linux XP2 RVA 0x2c6e970
 const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (reinterpret_cast<std::uintptr_t>(pszBuffer) <= 0) return pszBuffer;
-    *pszBuffer = '\0';
-    if (const auto* city = GetCity()) {
-        Platform::snprintf(pszBuffer, uiBufferSize, "%s %s", city->GetName(),
-                           GetSubType() == 1 ? "Ceded" : "Traded");
-    } else {
-        Platform::strcpy_s(pszBuffer, uiBufferSize, "City");
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
+        *pszBuffer = '\0';
+        const auto * const city = GetCity();
+        if (!city) {
+            Platform::strcpy_s(pszBuffer, uiBufferSize, "City");
+        } else {
+            Platform::snprintf(pszBuffer, uiBufferSize, "%s %s", city->GetName(), GetSubType() == 1 ? "Ceded" : "Traded");
+        }
     }
     return pszBuffer;
 }

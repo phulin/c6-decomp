@@ -68,13 +68,18 @@ Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26aea30
 int GameCore::Rules::Units::Shared::Instance::GetUnitBaseLifespan(UnitTypes type) {
-    if (type == UnitTypes::NO_UNIT) return 0;
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(type));
-    if (!unit) return 0;
-    const auto* property = unit->FindProperty(0xb16c65f9);
-    if (!property) return 0;
-    const int turns = static_cast<int>(*property);
-    return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_SLIGHT);
+    if (type != UnitTypes::NO_UNIT) {
+        const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(type));
+        if (!pkUnitInfo) return 0;
+        int iLifespan = 0;
+        const auto * const pkDefinitionLifespanProp = pkUnitInfo->FindProperty(0xb16c65f9);
+        if (pkDefinitionLifespanProp) {
+            iLifespan = static_cast<int>(*pkDefinitionLifespanProp);
+            iLifespan = Economic::Get().AdjustForGameSpeed(iLifespan, GameSpeed_ScalingTypes::SCALING_SLIGHT);
+        }
+        return iLifespan;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x26aea90

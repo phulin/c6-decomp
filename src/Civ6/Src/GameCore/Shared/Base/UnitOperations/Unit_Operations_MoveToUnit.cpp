@@ -65,10 +65,8 @@ bool MoveToUnit::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingD
 
 // Linux XP2 RVA 0x2da4ef0
 bool MoveToUnit::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
-    const auto * pkTarget = Unit::CManager::GetUnit(GetParameters(kNode.pkParameters.get())->AsUnitID());
-    if (pkTarget != nullptr) {
-        kCallerData.bDone = true;
-    } else if (pkUnit->GetLocation() == pkTarget->GetLocation()) {
+    const Unit::Instance * pkTargetUnit = Unit::CManager::GetUnit(GetParameters(kNode.pkParameters.get())->AsUnitID());
+    if (pkTargetUnit != nullptr || pkUnit->GetLocation() == pkTargetUnit->GetLocation()) {
         kCallerData.bDone = true;
     }
     return false;

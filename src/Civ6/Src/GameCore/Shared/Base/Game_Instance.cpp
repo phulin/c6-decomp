@@ -504,25 +504,26 @@ bool Instance::Initialize() {
 int Instance::CalculateMaxTurn() {
     const auto * pConfig = GameCore::Context::Globals::GetConfiguration();
     const auto turnLimit = pConfig->GetTurnLimitType();
-    int maxTurns = 0;
     if (turnLimit == static_cast<GameCore::TurnLimitTypes>(-1) ||
-        turnLimit == static_cast<GameCore::TurnLimitTypes>(0x809925deu)) return 0;
-    if (turnLimit == static_cast<GameCore::TurnLimitTypes>(0x026a0850u)) {
+        turnLimit == static_cast<GameCore::TurnLimitTypes>(0x809925deu)) {
+        return 0;
+    } else if (turnLimit == static_cast<GameCore::TurnLimitTypes>(0x026a0850u)) {
         const int maxTurns = pConfig->GetMaxTurns();
         if (maxTurns > 0) return maxTurns;
     } else {
+        int maxTurns = 0;
         const auto gameSpeed = pConfig->GetGameSpeedType();
         const auto& definitions = GameCore::Definitions::GetGameSpeedDefinitions();
         const auto * definition = definitions.Find(static_cast<unsigned int>(gameSpeed));
         if (definition) {
             const auto& turns = definition->GetGameSpeedTurnCollection();
-            for (const auto * turn : turns) {
+            for (const auto * const & turn : turns) {
                 if (turn) maxTurns += turn->GetTurnsPerIncrement();
             }
         }
+        if (maxTurns > 0) return maxTurns;
     }
-    if (maxTurns <= 0) maxTurns = 500;
-    return maxTurns;
+    return 500;
 }
 
 // Linux XP2 RVA 0x26615a0
@@ -691,7 +692,8 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2661e50
 uint Instance::IncrementGameStateLock() {
-    if (m_uiGameStateLock++ == 0)
+    ++m_uiGameStateLock;
+    if (m_uiGameStateLock == 1)
         GetSignals().OnGameStateLocked.Dispatch(true);
     return m_uiGameStateLock;
 }

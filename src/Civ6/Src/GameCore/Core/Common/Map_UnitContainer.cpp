@@ -483,12 +483,8 @@ int UnitContainer::GetUnitCountByIndex(int x, int y, int index) const {
 
 // Linux XP2 RVA 0x2a4eb90
 void UnitContainer::Clear() {
-    auto layer = m_aLayers.begin();
-    if (layer != m_aLayers.end()) {
-        do {
-            layer->m_pkGrid->Clear();
-            ++layer;
-        } while (layer != m_aLayers.end());
+    for (auto itr = m_aLayers.begin(); itr != m_aLayers.end(); ++itr) {
+        itr->m_pkGrid->Clear();
     }
 }
 

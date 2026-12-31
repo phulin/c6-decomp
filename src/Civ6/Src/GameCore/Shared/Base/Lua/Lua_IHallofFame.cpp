@@ -572,36 +572,38 @@ int32 IHallofFame::lAdjustDataSetValue(lua_State * L) {
 int32 IHallofFame::lLookupDataSet(lua_State* L) {
     const int id = luaL_checkinteger(L, 1);
     auto* data = EditInstance()->GetRepository().GetDataSet(id);
-    if (!data) return 0;
-    lua_createtable(L, data->Values.size(), 3);
-    const int table = lua_gettop(L);
-    lua_pushstring(L, data->Id.c_str());
-    lua_setfield(L, table, "DataSet");
-    if (data->ObjectId != 0) {
-        lua_pushinteger(L, data->ObjectId);
-        lua_setfield(L, table, "ObjectId");
+    if (data) {
+        lua_createtable(L, data->Values.size(), 3);
+        const int table = lua_gettop(L);
+        lua_pushstring(L, data->Id.c_str());
+        lua_setfield(L, table, "DataSet");
+        if (data->ObjectId != 0) {
+            lua_pushinteger(L, data->ObjectId);
+            lua_setfield(L, table, "ObjectId");
+        }
+        if (!data->Type.empty()) {
+            lua_pushstring(L, data->Type.c_str());
+            lua_setfield(L, table, "Type");
+        }
+        lua_pushstring(L, "X");
+        const int xKey = lua_gettop(L);
+        lua_pushstring(L, "Y");
+        const int yKey = lua_gettop(L);
+        int index = 1;
+        for (const auto& point : data->Values) {
+            lua_createtable(L, 0, 2);
+            lua_pushvalue(L, xKey);
+            lua_pushinteger(L, point.first);
+            lua_rawset(L, -3);
+            lua_pushvalue(L, yKey);
+            lua_pushinteger(L, point.second);
+            lua_rawset(L, -3);
+            lua_rawseti(L, table, index++);
+        }
+        lua_pop(L, 2);
+        return 1;
     }
-    if (!data->Type.empty()) {
-        lua_pushstring(L, data->Type.c_str());
-        lua_setfield(L, table, "Type");
-    }
-    lua_pushstring(L, "X");
-    const int xKey = lua_gettop(L);
-    lua_pushstring(L, "Y");
-    const int yKey = lua_gettop(L);
-    int index = 1;
-    for (const auto& point : data->Values) {
-        lua_createtable(L, 0, 2);
-        lua_pushvalue(L, xKey);
-        lua_pushinteger(L, point.first);
-        lua_rawset(L, -3);
-        lua_pushvalue(L, yKey);
-        lua_pushinteger(L, point.second);
-        lua_rawset(L, -3);
-        lua_rawseti(L, table, index++);
-    }
-    lua_pop(L, 2);
-    return 1;
+    return 0;
 }
 
 } // namespace GameCore::Lua

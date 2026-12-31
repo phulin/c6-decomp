@@ -835,12 +835,14 @@ bool DiplomaticRelations::IsAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes
 
 // Linux XP2 RVA 0x2983be0
 void DiplomaticRelations::DecayGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
-    auto & grievance = GetSymmetricDeal(a, b, m_numGrievances.edit());
-    auto & holder = GetSymmetricDeal(a, b, m_grievanceHolder.edit());
+    auto & grievanceValue = GetSymmetricDeal(a, b, m_numGrievances.edit());
+    auto & grievanceHolder = GetSymmetricDeal(a, b, m_grievanceHolder.edit());
     const int iDelta = ComputeGrievanceChangePerTurn(a, b, nullptr);
-    const int newValue = grievance.Value + iDelta;
-    grievance.Value = std::max(0, newValue);
-    if (newValue <= 0) holder.Value = static_cast<GameCore::PlayerTypes>(-1);
+    grievanceValue.Value += iDelta;
+    grievanceValue.Value = std::max(0, grievanceValue.Value);
+    if (grievanceValue.Value == 0) {
+        grievanceHolder.Value = static_cast<GameCore::PlayerTypes>(-1);
+    }
 }
 
 // Linux XP2 RVA 0x2983c70
@@ -1235,8 +1237,7 @@ void DiplomaticRelations::ChangeTensionScore(GameCore::PlayerTypes a, GameCore::
                                              int amount) {
     auto & tension = GetSymmetricDeal(a, b, m_TensionScore.edit());
     if (amount > 0) tension.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    tension.Value += amount;
-    if (tension.Value < 0) tension.Value = 0;
+    tension.Value = std::max(tension.Value + amount, 0);
 }
 
 // Linux XP2 RVA 0x2985b00

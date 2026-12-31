@@ -101,12 +101,8 @@ ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder) {
 
 // Linux XP2 RVA 0x2a04b60
 NationalParkID ParkData::GetID() const {
-    const unsigned int plotCount = m_aPlotIndices.size();
-    const PlayerTypes founder = m_eFounder;
-    unsigned int plotID = 0;
-    if (plotCount != 0)
-        plotID = static_cast<unsigned int>(m_aPlotIndices[0]);
-    return NationalParkID(founder, plotID);
+    if (static_cast<uint>(m_aPlotIndices.size()) > 0) return NationalParkID(m_eFounder, static_cast<unsigned int>(m_aPlotIndices[0]));
+    return NationalParkID(m_eFounder, 0);
 }
 
 } // namespace GameCore::Game
@@ -550,9 +546,12 @@ const Map::Plot::Instance * NationalParks::GetAssociatedBaseTile(
 
 // Linux XP2 RVA 0x2a06730
 const ParkData * NationalParks::FindParkID(NationalParkID kID) const {
-    if (!kID.IsValid()) return nullptr;
-    for (const ParkData & kPark : m_kParks.get()) {
-        if (kPark.GetID() == kID) return &kPark;
+    if (kID.IsValid()) {
+        for (const ParkData & kPark : m_kParks.get()) {
+            if (kPark.GetID() == kID) {
+                return &kPark;
+            }
+        }
     }
     return nullptr;
 }

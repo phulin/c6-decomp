@@ -502,12 +502,17 @@ bool Manager::GetMoveToPath(const Player::ComponentID& unitID, uint endPlotID,
 // Linux XP2 RVA 0x26b04a0
 bool Manager::TryReBase(Instance* unit, const Map::Plot::Instance* currentBasePlot, bool forced) {
     if (!unit || unit->IsDelayedDeath()) return false;
-    eastl::vector<unsigned int, eastl::allocator> locations;
-    locations.reserve(0x40);
-    Rules::Movement::Get().GetReBaseLocations(unit, currentBasePlot, locations);
-    if (locations.size() == 0) return false;
-    const auto* destination = Map::GetInstance().GetPlot(static_cast<int>(locations.front()));
-    return !destination ? false : ReBaseUnit(unit, currentBasePlot->GetLocation(), destination->GetLocation(), forced);
+    bool bIsRebased = false;
+    eastl::vector<unsigned int, eastl::allocator> aTargetPlots;
+    aTargetPlots.reserve(0x40);
+    Rules::Movement::Get().GetReBaseLocations(unit, currentBasePlot, aTargetPlots);
+    if (aTargetPlots.size() > 0) {
+        const auto * pkPlot = Map::GetInstance().GetPlot(static_cast<int>(aTargetPlots.front()));
+        if (pkPlot) {
+            bIsRebased = ReBaseUnit(unit, currentBasePlot->GetLocation(), pkPlot->GetLocation(), forced);
+        }
+    }
+    return bIsRebased;
 }
 
 // Linux XP2 RVA 0x26b05c0
@@ -584,12 +589,16 @@ bool Manager::ReBaseUnit(Instance* unit, const PlotCoord& currentLocation,
 
 // Linux XP2 RVA 0x26b0aa0
 bool Manager::MoveUnit(Instance* unit, const PlotCoord& location) {
-    if (!location.IsValid()) return false;
-    const auto& map = Map::GetInstance();
-    if (!map.GetPlot(location)) return false;
-    Formation::Movement::MoveTo(unit->EditFormation(), location, 0x800);
-    unit->FinishMoves();
-    return true;
+    bool bIsMoved = false;
+    if (location.IsValid()) {
+        const Map::Plot::Instance* plot = Map::GetInstance().GetPlot(location);
+        if (plot) {
+            Formation::Movement::MoveTo(unit->EditFormation(), location, 0x800);
+            unit->FinishMoves();
+            bIsMoved = true;
+        }
+    }
+    return bIsMoved;
 }
 
 // Linux XP2 RVA 0x26b0b20

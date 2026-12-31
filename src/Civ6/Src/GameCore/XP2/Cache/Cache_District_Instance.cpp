@@ -172,12 +172,17 @@ int Instance::GetYieldIncludingBuildings(GameCore::YieldTypes eYield) const {
 
 // Linux XP2 RVA 0x2728620
 bool Instance::GetAirUnits(ComponentIDArray& kUnitList) {
-    for (auto child = m_kVariants.m_aChildUnits.begin(); child != m_kVariants.m_aChildUnits.end(); ++child) {
-        if (child->GetType() != 1) continue;
-        auto* unit = Context::GetPlayer(GetOwner()).GetUnits().Find(child->GetID());
-        if (unit && !unit->IsDelayedDeath() && unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) kUnitList.push_back(unit->GetComponentID());
+    for (auto it = m_kVariants.m_aChildUnits.begin(); it != m_kVariants.m_aChildUnits.end(); ++it) {
+        if (it->GetType() == 1) {
+            const auto & pkPlayer = Context::GetPlayer(GetOwner());
+            const auto & pkPlayerUnits = pkPlayer.GetUnits();
+            const auto * pkUnit = pkPlayerUnits.Find(it->GetID());
+            if (pkUnit && !pkUnit->IsDelayedDeath() && pkUnit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) {
+                kUnitList.push_back(pkUnit->GetComponentID());
+            }
+        }
     }
-    return kUnitList.size() != 0;
+    return kUnitList.size() > 0;
 }
 
 Instance::Instance() = default;

@@ -211,10 +211,8 @@ const GameCore::Cache::City::Instance * Manager::GetCityAt(const GameCore::PlotC
 // Linux XP2 RVA 0x271c1f0
 const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
     const auto valid = kDistrictID.IsValid();
-    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
-    if (valid && instance.IsValid(kDistrictID.GetOwner())) {
-        auto& districts = GameCore::Cache::Context::GetPlayer(kDistrictID.GetOwner()).GetDistricts();
-        return districts.Find(kDistrictID.GetID());
+    if (valid && GameCore::Cache::Player::Manager::GetInstance().IsValid(kDistrictID.GetOwner())) {
+        return GameCore::Cache::Context::GetPlayer(kDistrictID.GetOwner()).GetDistricts().Find(kDistrictID.GetID());
     }
     return nullptr;
 }

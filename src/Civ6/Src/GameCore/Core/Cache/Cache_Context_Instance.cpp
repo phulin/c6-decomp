@@ -188,7 +188,10 @@ GameCore::PlayerTypes Instance::GetLocalObserver() const {
 
 // Linux XP2 RVA 0x2722380
 bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
-    return IsInitialized() && GetGame().ObserverCanSeePlayer(ePlayer);
+    if (IsInitialized()) {
+        return GetGame().ObserverCanSeePlayer(ePlayer);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27223d0

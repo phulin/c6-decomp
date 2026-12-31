@@ -102,7 +102,9 @@ bool SpyRecruitPartisans::CanStart(const Unit::Instance * pkUnit, const Operatio
     if (pkUnit) {
         const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+        if (pkUnitDefinition) {
+            if (!pkUnitDefinition->IsSpy()) return false;
+        }
         if (!pkUnit->GetLocation().IsValid()) return false;
         if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
         if (!pkPlot->IsCity()) return false;
@@ -110,23 +112,26 @@ bool SpyRecruitPartisans::CanStart(const Unit::Instance * pkUnit, const Operatio
                 pkUnit->GetOwner())) return false;
         if (!pkPlot->GetLocation().IsValid()) return false;
 
-        const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-        const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
-        if (!pkOperationDefinition) return false;
-        const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
-        if (!pkTargetDistrict) return false;
-        const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
-        if (!HasDistrictsToRecruit(pkCity)) return false;
-
-        if (pkResults) {
-            using DestinationFixedArray = ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-            DestinationFixedArray plotIndices;
-            const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(districtType, true);
-            plotIndices.push_back(pkDistrict->GetPlot()->GetIndex());
-            pkResults->SetVariant(0x7341ab55u, plotIndices.begin(), plotIndices.size());
+        const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pkOperationDef = kOperations.Find(GetHash());
+        if (pkOperationDef) {
+            const auto * pDistrict = pkOperationDef->GetTargetDistrictReference();
+            if (pDistrict) {
+                const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+                if (HasDistrictsToRecruit(pkCity)) {
+                    if (pkResults) {
+                        using DestinationFixedArray = ::Types::Vector<unsigned int,
+                            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                        DestinationFixedArray kDestinations;
+                        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                    }
+                    return true;
+                }
+            }
         }
-        return true;
     }
     return false;
 }

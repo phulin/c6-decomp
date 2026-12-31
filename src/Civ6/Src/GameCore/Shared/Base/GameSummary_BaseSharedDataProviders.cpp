@@ -234,8 +234,7 @@ void GeneralPlayerDataProvider::OnDistrictConstructed(const GameCore::District::
         auto& gameSummary = GetGameSummary();
         auto& repository = gameSummary.EditRepository();
         const auto playerObjectId = gameSummary.GetPlayerObjectId(owner);
-        auto& districtDefinitions = GameCore::Definitions::GetDistrictDefinitions();
-        auto* value = districtDefinitions.Find(static_cast<unsigned int>(district->GetType()));
+        auto* value = GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<unsigned int>(district->GetType()));
         if (value) {
             auto orCreateDataPoint = repository.GetOrCreateDataPoint("DistrictsBuiltByType", playerObjectId, value->GetDistrictType());
             orCreateDataPoint.second->AdjustValue(1);

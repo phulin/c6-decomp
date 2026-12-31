@@ -521,11 +521,17 @@ namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2bf8680
 PlayerTypes Vertex::GetPlayer() const {
-    if (m_eType == VertexTypes::VERTEX_CITY || m_eType == VertexTypes::VERTEX_UNIT)
+    switch (m_eType) {
+    case VertexTypes::VERTEX_CITY:
+    case VertexTypes::VERTEX_UNIT:
         return static_cast<PlayerTypes>(m_iData1);
-    if (m_eType == VertexTypes::VERTEX_PLOT) {
-        const auto* plot = Context::Globals::GetMap()->GetPlotAtHex(m_iData1, m_iData2);
-        if (plot) return plot->GetOwner();
+    case VertexTypes::VERTEX_PLOT: {
+        const auto * pPlot = Context::Globals::GetMap()->GetPlotAtHex(m_iData1, m_iData2);
+        if (pPlot) return pPlot->GetOwner();
+        break;
+    }
+    default:
+        break;
     }
     return PlayerTypes::NO_PLAYER;
 }
@@ -1107,13 +1113,15 @@ Edge * Graph::AddEdge(Vertex fromVertex, Vertex toVertex) {
 
 // Linux XP2 RVA 0x2bfbe00
 bool Graph::RemoveEdgeByID(int iID) {
-    Edge* edge = nullptr;
-    if (!m_kEdgeMap.Find(iID, &edge)) return false;
-    m_kOriginMap[edge->m_kFromVertex.get()].Erase(edge->m_kToVertex.get());
-    m_kDestinationMap[edge->m_kToVertex.get()].Erase(edge->m_kFromVertex.get());
-    m_kEdgeMap.Erase(edge->GetID());
-    m_kEdgeAlloc.Free(edge);
-    return true;
+    Edge * pEdge = nullptr;
+    if (m_kEdgeMap.Find(iID, &pEdge)) {
+        m_kOriginMap[pEdge->m_kFromVertex.get()].Erase(pEdge->m_kToVertex.get());
+        m_kDestinationMap[pEdge->m_kToVertex.get()].Erase(pEdge->m_kFromVertex.get());
+        m_kEdgeMap.Erase(pEdge->GetID());
+        m_kEdgeAlloc.Free(pEdge);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2bf9ad0

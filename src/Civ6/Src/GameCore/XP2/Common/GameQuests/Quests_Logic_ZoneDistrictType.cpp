@@ -95,14 +95,14 @@ void ZoneDistrictType::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
 
 // Linux XP2 RVA 0x2c9a3f0
 void ZoneDistrictType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    int choice = -1;
-    Utilities::WeightedVector<DistrictTypes, 1> candidates;
-    FindValidDistricts(eActor, candidates);
-    if (candidates.size() > 0) {
-        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random district type for Zone District quest"));
+    DistrictTypes eDistrict = DistrictTypes(-1);
+    Utilities::WeightedVector<DistrictTypes, 1> vCandidates;
+    FindValidDistricts(eActor, vCandidates);
+    if (vCandidates.size() > 0) {
+        auto fcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        eDistrict = vCandidates.RemoveAtRandom(&fcn, "Choosing random district type for Zone District quest");
     }
-    kQuestData.m_iPrimaryParameter = choice;
+    kQuestData.m_iPrimaryParameter = int(eDistrict);
 }
 
 // Linux XP2 RVA 0x2c9a380

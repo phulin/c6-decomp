@@ -149,14 +149,14 @@ void TriggerCivicBoost::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
 
 // Linux XP2 RVA 0x2c99250
 void TriggerCivicBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    int choice = -1;
-    Utilities::WeightedVector<CivicTypes, 1> candidates;
-    FindValidBoosts(eActor, candidates);
-    if (candidates.size() > 0) {
-        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random civic type for Trigger Civic Boost quest"));
+    CivicTypes eCivic = CivicTypes(-1);
+    Utilities::WeightedVector<CivicTypes, 1> vCandidates;
+    FindValidBoosts(eActor, vCandidates);
+    if (vCandidates.size() > 0) {
+        auto fcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        eCivic = vCandidates.RemoveAtRandom(&fcn, "Choosing random civic type for Trigger Civic Boost quest");
     }
-    kQuestData.m_iPrimaryParameter = choice;
+    kQuestData.m_iPrimaryParameter = int(eCivic);
 }
 
 // Linux XP2 RVA 0x2c991e0

@@ -292,13 +292,16 @@ bool GreatWork::IsMutuallyExclusiveWith(const Instance& other) const {
 
 // Linux XP2 RVA 0x2c71b40
 const char* GreatWork::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    if (GetGreatWorkIndex() == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return pszBuffer;
-    const auto workType = Game::Culture::Get().GetGreatWorks()[
-        static_cast<unsigned int>(GetGreatWorkIndex())].m_eType;
-    const char* pszName = GameCore::Types::GetName(workType);
-    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        if (GetGreatWorkIndex() != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+            const GreatWorkTypes eGWType = Game::Culture::Get().GetGreatWorks()[static_cast<unsigned int>(GetGreatWorkIndex())].m_eType;
+            const char * pszType = GameCore::Types::GetName(eGWType);
+            if (pszType) {
+                Platform::strcpy_s(pszBuffer, uiBufferSize, pszType);
+            }
+        }
+    }
     return pszBuffer;
 }
 

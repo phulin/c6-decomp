@@ -383,17 +383,20 @@ bool SpyBreachDam::HasDamToBreach(const Unit::Instance *pkUnit,
         const City::Instance *pkCity) const {
     const auto &kOperations = Definitions::GetUnitOperationDefinitions();
     const auto *rOperationDef = kOperations.Find(GetHash());
-    if (!rOperationDef) return false;
-
-    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-    const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
-        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
-    if (!pkDistrict) return false;
-    if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+    if (rOperationDef) {
+        const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+        const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
+            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+        if (pkDistrict) {
+            if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
             static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
-    if (!pkCity->GetDistricts().IsPillaged(
-            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), pkDistrict->GetLocation())) return pkCity->GetDistricts().IsComplete(
-        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), pkDistrict->GetLocation());
+            if (pkCity->GetDistricts().IsPillaged(
+                    static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), pkDistrict->GetLocation())) return false;
+            if (!pkCity->GetDistricts().IsComplete(
+                    static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), pkDistrict->GetLocation())) return false;
+            return true;
+        }
+    }
     return false;
 }
 

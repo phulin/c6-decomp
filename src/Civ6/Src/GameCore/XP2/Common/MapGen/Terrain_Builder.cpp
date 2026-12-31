@@ -444,18 +444,26 @@ bool Builder::CanCityRemoveFeature(const Map::Plot::Instance * pkPlot, const Cit
 }
 // Linux XP2 RVA 0x2d188e0
 bool Builder::CanUnitRemoveFeature(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
-    if (!pkPlot || !pkUnit || pkPlot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1) ||
-        pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) return false;
-    return CanPlayerRemoveFeature(pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
+    if (!pkPlot) return false;
+    if (!pkUnit) return false;
+
+    const DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
+    if (eDistrict != static_cast<DistrictTypes>(-1)) return false;
+    if (pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) return false;
+
+    const auto & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    return CanPlayerRemoveFeature(pkPlot, kPlayer, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2d18950
 bool Builder::CanUnitAddFeature(FeatureTypes eFeature, const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
     if (!pkPlot) return false;
     if (!pkUnit) return false;
-    if (pkUnit->GetOwner() == pkPlot->GetOwner() ||
-        Manager::Get().IsFlooded(pkPlot->GetIndex())) return CanPlayerAddFeature(eFeature, pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
-    return false;
+    if (pkUnit->GetOwner() != pkPlot->GetOwner()) return false;
+    if (Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
+
+    const auto & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    return CanPlayerAddFeature(eFeature, pkPlot, kPlayer, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2d169c0

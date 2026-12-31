@@ -678,7 +678,10 @@ void Governors::HandleLogging(::String::Basic sEventType, GameCore::Governor::In
                               GameCore::City::Instance * pkCity) {
     auto * log = Context::Globals::GetLogging()->GetLogFile(GOVERNORS_LOGGING);
     if (log && log->IsEnabled()) {
-        const char * sCityName = pkCity ? pkCity->GetName() : "NO CITY";
+        const char * sCityName = "NO CITY";
+        if (pkCity) {
+            sCityName = pkCity->GetName();
+        }
         log->Message("%d, %s, %s, %s, %s", Context::Globals::GetGame()->GetCurrentGameTurn(),
             sEventType.c_str(), pkGovernor->GetName().c_str(),
             Manager::GetInstance().GetCivilizationName(pkGovernor->GetOwner()), sCityName);

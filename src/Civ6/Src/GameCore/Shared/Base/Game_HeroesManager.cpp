@@ -945,11 +945,11 @@ void HeroesManager::ValidatePlayerHeroDiscoveryOrders(const bool bForceRebuild) 
     Player::Manager& kPlayerManager = Player::Manager::EditInstance();
     for (const PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
         Player::Instance* pkPlayer = kPlayerManager.EditValidPlayer(ePlayer);
-        if (!pkPlayer)
-            continue;
-        if (!bForceRebuild && pkPlayer->GetHeroes().GetDiscoveryOrder().size() != 0)
-            continue;
-        pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
+        if (pkPlayer) {
+            if (bForceRebuild || pkPlayer->GetHeroes().GetDiscoveryOrder().size() == 0) {
+                pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
+            }
+        }
     }
 }
 
@@ -1376,12 +1376,13 @@ GameCore::Game::Instance * HeroesManager::EditParent() {
 
 // Linux XP2 RVA 0x2656770
 PlayerTypes HeroesManager::GetHeroClaimPlayer(const HeroClassTypes eHeroClassType) const {
-    if (static_cast<int>(eHeroClassType) < 0)
-        return PlayerTypes(-1);
-    const auto& claimPlayers = m_abHeroClaimPlayers.get();
-    if (static_cast<int>(claimPlayers.size()) <= static_cast<int>(eHeroClassType))
-        return PlayerTypes(-1);
-    return PlayerTypes(claimPlayers[static_cast<uint>(eHeroClassType)]);
+    if (eHeroClassType == HeroClassTypes(-1)) return PlayerTypes(-1);
+
+    const int iIndex = static_cast<int>(eHeroClassType);
+    if (iIndex >= 0 && iIndex < static_cast<int>(m_abHeroClaimPlayers.get().size())) {
+        return PlayerTypes(m_abHeroClaimPlayers.get()[iIndex]);
+    }
+    return PlayerTypes(-1);
 }
 
 // Linux XP2 RVA 0x26567b0
@@ -1452,14 +1453,15 @@ void HeroesManager::OnFindNewContinent(const PlayerTypes ePlayer, const Continen
 
 // Linux XP2 RVA 0x2657a00
 void HeroesManager::LogEvent(HeroClassTypes eHeroClass, PlayerTypes ePlayer, ::String::Basic sEvent) const {
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x6f716dadu);
-    if (!log || !log->IsEnabled() || !GetParent()) return;
-    const auto* definition = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
-    const char* name = definition ? definition->GetName() : "None";
-    const int gameTurn = GetParent()->GetCurrentGameTurn();
-    ::String::Basic text("");
-    text.Format("%d, %i, %s, %s", gameTurn, ePlayer, Localization::Lookup(name).toUTF8(), sEvent.c_str());
-    log->MessageV(text.c_str());
+    Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x6f716dadu);
+    if (pLog && pLog->IsEnabled() && GetParent()) {
+        const Definition::HeroClass* const pkHeroInfo = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
+        const char* strName = pkHeroInfo ? pkHeroInfo->GetName() : "None";
+        int iGameTurn = GetParent()->GetCurrentGameTurn();
+        ::String::Basic sLogString("");
+        sLogString.Format("%d, %i, %s, %s", iGameTurn, ePlayer, Localization::Lookup(strName).toUTF8(), sEvent.c_str());
+        pLog->MessageV(sLogString.c_str());
+    }
 }
 
 // Linux XP2 RVA 0x26585d0

@@ -1146,11 +1146,10 @@ template bool Manager::SubmitResolutionDecisionFromUi<UnitOperationTypes>(Player
 // Linux XP2 RVA 0x2c4db40
 bool Manager::CanCallSpecialSession() const {
     (void)Game::Eras::Get().GetCurrentEra();
-    const auto elapsed = static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - m_iLastSpecialSession.get();
-    if (static_cast<int>(elapsed) <= Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS()
-        && Game::GetInstance().GetCurrentGameTurn() != m_iLastSpecialSession.get()) return false;
-    const int era = static_cast<int>(Game::Eras::Get().GetCurrentEra());
-    return era >= Context::Globals::GetParameters()->WORLD_CONGRESS_INITIAL_ERA();
+    return (static_cast<int>(static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - m_iLastSpecialSession.get()) >
+             Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS() ||
+         Game::GetInstance().GetCurrentGameTurn() == m_iLastSpecialSession.get()) &&
+        static_cast<int>(Game::Eras::Get().GetCurrentEra()) >= Context::Globals::GetParameters()->WORLD_CONGRESS_INITIAL_ERA();
 }
 
 // Linux XP2 RVA 0x2c4e060
@@ -1245,7 +1244,9 @@ const Resolution* Manager::FindOldResolution(ResolutionTypes type) const {
 
 // Linux XP2 RVA 0x2c4e000
 const char* Manager::GetResolutionTypeString(ResolutionTypes type) const {
-    return Resolution(Types::GetIndex(type)).GetResolutionTypeString();
+    type = Types::GetIndex(type);
+    const Resolution newRes(type);
+    return newRes.GetResolutionTypeString();
 }
 
 // Linux XP2 RVA 0x2c4b400
@@ -1537,9 +1538,10 @@ bool Manager::SubmitVotes(PlayerTypes votingPlayer, const Policy& rvotedOption, 
 Policy* Manager::EditPolicy(const Policy& PolicyToEdit) {
     if (PolicyToEdit.GetPolicyType() == CongressPolicyTypes::DISCUSSION) {
         const auto* pDiscussion = static_cast<const Discussion*>(&PolicyToEdit);
-        if (pDiscussion < m_Discussions.get().begin() || pDiscussion >= m_Discussions.get().end()) return nullptr;
-        const std::ptrdiff_t index = pDiscussion - m_Discussions.get().begin();
-        return &m_Discussions.edit()[static_cast<size_t>(index)];
+        if (pDiscussion >= m_Discussions.get().begin() && pDiscussion < m_Discussions.get().end()) {
+            const std::ptrdiff_t newIndex = pDiscussion - m_Discussions.get().begin();
+            return &m_Discussions.edit()[static_cast<size_t>(newIndex)];
+        }
     }
     return nullptr;
 }

@@ -118,11 +118,17 @@ bool IInstance::Initialize(UnitTypes eUnitType) {
 
 // Linux XP2 RVA 0x2c1c790
 uint IInstance::GetLocationLayer() const {
-    const auto location = GetLocation();
-    if (!location.IsValid()) return ~0u;
-    const Map::IInstance& map = IsKindOf(0) ? static_cast<const Map::IInstance&>(Map::GetInstance())
-                                           : static_cast<const Map::IInstance&>(Cache::Map::GetInstance());
-    return map.GetUnits().GetUnitLayerID(GetComponentID(), location.x, location.y);
+    const auto kLocation = GetLocation();
+    if (kLocation.IsValid()) {
+        if (IsKindOf(0)) {
+            const auto & kMapUnits = Map::GetInstance().GetUnits();
+            return kMapUnits.GetUnitLayerID(GetComponentID(), kLocation.x, kLocation.y);
+        } else {
+            const auto & kMapUnits = Cache::Map::GetInstance().GetUnits();
+            return kMapUnits.GetUnitLayerID(GetComponentID(), kLocation.x, kLocation.y);
+        }
+    }
+    return ~0u;
 }
 
 } // namespace GameCore::Unit

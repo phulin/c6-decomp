@@ -342,33 +342,30 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
     const GameCore::Map::Player::Visibility::Manager & kPlayerVisManager =
         kMap.GetPlayerVisibility();
     const GameCore::PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
-    if (ePlayer == ePrevPlayer)
-        return true;
-
-    const GameCore::Map::Player::Visibility::Instance & kPlayerVis =
+    if (ePlayer != ePrevPlayer) {
+        const GameCore::Map::Player::Visibility::Instance & kPlayerVis =
         Context::Globals::GetPlayerVisibility(ePlayer);
-    const GameCore::Map::Player::Visibility::Instance & kPrevPlayerVis =
-        Context::Globals::GetPlayerVisibility(ePrevPlayer);
+        const GameCore::Map::Player::Visibility::Instance & kPrevPlayerVis =
+            Context::Globals::GetPlayerVisibility(ePrevPlayer);
 
-    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
-        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlotUnchecked(iI);
-        const GameCore::ResourceTypes eResource =
-            kPlayerVisManager.GetRevealedResourceType(ePlayer, iI);
-        const GameCore::ResourceTypes ePrevResource =
-            kPlayerVisManager.GetRevealedResourceType(ePrevPlayer, iI);
-        if (eResource == static_cast<GameCore::ResourceTypes>(-1) &&
-            ePrevResource == static_cast<GameCore::ResourceTypes>(-1))
-            continue;
-
-        const GameCore::RevealedState ePrevRevealedState =
+        for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
+            const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlotUnchecked(iI);
+            const GameCore::ResourceTypes eResource =
+                kPlayerVisManager.GetRevealedResourceType(ePlayer, iI);
+            const GameCore::ResourceTypes ePrevResource =
+                kPlayerVisManager.GetRevealedResourceType(ePrevPlayer, iI);
+            if (eResource != static_cast<GameCore::ResourceTypes>(-1) || ePrevResource != static_cast<GameCore::ResourceTypes>(-1)) {
+                const GameCore::RevealedState ePrevRevealedState =
             kPrevPlayerVis.GetRevealedState(iI);
-        const GameCore::RevealedState eRevealedState =
-            kPlayerVis.GetRevealedState(iI);
-        if (eResource != ePrevResource ||
-            ePrevRevealedState != eRevealedState) {
-            Reporting::Event::Send(0x9aea8529,
-                                   pkPlot->GetLocation(),
-                                   static_cast<int>(eRevealedState));
+                const GameCore::RevealedState eRevealedState =
+                    kPlayerVis.GetRevealedState(iI);
+                if (eResource != ePrevResource ||
+                    ePrevRevealedState != eRevealedState) {
+                    Reporting::Event::Send(0x9aea8529,
+                                           pkPlot->GetLocation(),
+                                           static_cast<int>(eRevealedState));
+                }
+            }
         }
     }
     return true;

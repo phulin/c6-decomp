@@ -231,8 +231,11 @@ GameCore::TurnLimitTypes Instance::GetTurnLimitType() const {
 
 // Linux XP2 RVA 0x28e4870
 GameCore::TurnPhaseTypes Instance::GetTurnPhaseType() const {
-    if (!IsNetworkMultiplayer()) return GameCore::TurnPhaseTypes::TURNPHASE_SINGLEPLAYER;
-    return GameCore::TurnPhaseTypes(int(m_pkGameVariants->GetVariant(Key_TurnPhaseType)));
+    GameCore::TurnPhaseTypes retVal = GameCore::TurnPhaseTypes::TURNPHASE_SINGLEPLAYER;
+    if (IsNetworkMultiplayer()) {
+        retVal = GameCore::TurnPhaseTypes(int(m_pkGameVariants->GetVariant(Key_TurnPhaseType)));
+    }
+    return retVal;
 }
 
 // Linux XP2 RVA 0x28e4910
@@ -381,11 +384,13 @@ uint Instance::GetHiddenPlayerCount() const {
 
 // Linux XP2 RVA 0x28e52f0
 Localization::String Instance::GetTeamName(GameCore::TeamTypes team) const {
-    Localization::String name = team == GameCore::TeamTypes::NO_TEAM
-        ? Localization::Lookup("LOC_TEAM_UNKNOWN_NAME")
-        : Localization::Lookup("LOC_TEAM_GENERIC_NAME");
-    if (team != GameCore::TeamTypes::NO_TEAM) name.PushArgument(int(team));
-    return name;
+    if (team == GameCore::TeamTypes::NO_TEAM) {
+        return Localization::Lookup("LOC_TEAM_UNKNOWN_NAME");
+    } else {
+        Localization::String str = Localization::Lookup("LOC_TEAM_GENERIC_NAME");
+        str.PushArgument(int(team));
+        return str;
+    }
 }
 
 // Linux XP2 RVA 0x28e57e0
@@ -545,14 +550,13 @@ void Instance::Initialize() {
 
 // Linux XP2 RVA 0x28e54d0
 void Instance::InitializeGameVariants() {
-    if (auto* game = m_pkRootVariants->FindVariant(Key_Game)) {
-        m_pkGameVariants = *game;
-        return;
+    auto * pkExisting = m_pkRootVariants->FindVariant(Key_Game);
+    if (!pkExisting) {
+        m_pkGameVariants = new (Platform::GetMemBlockType(), kSourceFile, 483, 51, 0) MapType;
+        m_pkRootVariants->SetVariant(Key_Game, m_pkGameVariants);
+    } else {
+        m_pkGameVariants = *pkExisting;
     }
-    m_pkGameVariants = new (Platform::GetMemBlockType(),
-                            kSourceFile,
-                            483, 51, 0) MapType;
-    m_pkRootVariants->SetVariant(Key_Game, m_pkGameVariants);
 }
 
 // Linux XP2 RVA 0x28e5390

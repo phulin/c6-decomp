@@ -81,7 +81,7 @@ int32 IMapConfiguration::lGetValue(lua_State* L) {
         return 1;
     }
     return 0;
-}
+} 
 
 // Linux XP2 RVA 0x2cc5b50
 const Configuration::Map::Instance* IMapConfiguration::GetInstance(lua_State*, int) {

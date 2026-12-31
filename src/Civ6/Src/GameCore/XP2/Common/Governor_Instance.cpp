@@ -284,10 +284,11 @@ const int Instance::GetIdentityPressure() const {
 
 // Linux XP2 RVA 0x2a36de0
 const int Instance::GetNumTitles() const {
-    int titles = 0;
-    for (size_t index = 0; index < m_abPromotionsEarned.size(); ++index)
-        titles += m_abPromotionsEarned[index];
-    return titles;
+    int iNumPromotions = 0;
+    for (uint i = 0; i < m_abPromotionsEarned.size(); ++i) {
+        if (m_abPromotionsEarned[i]) ++iNumPromotions;
+    }
+    return iNumPromotions;
 }
 
 // Linux XP2 RVA 0x2a36e30

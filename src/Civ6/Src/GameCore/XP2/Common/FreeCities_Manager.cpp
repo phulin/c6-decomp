@@ -212,11 +212,12 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x294e170
 void Manager::InitializePlayer(GameCore::Player::Instance* freeCitiesPlayer) {
-    if (!freeCitiesPlayer->IsFreeCities()) return;
-
-    m_player = freeCitiesPlayer;
-    GameCore::Context::Globals::EditPlayerVisibility().RevealAllPlots(m_player->GetID());
-    InitializeSignals();
+    if (freeCitiesPlayer->IsFreeCities()) {
+        m_player = freeCitiesPlayer;
+        auto & visManager = GameCore::Context::Globals::EditPlayerVisibility();
+        visManager.RevealAllPlots(m_player->GetID());
+        InitializeSignals();
+    }
 }
 
 // Linux XP2 RVA 0x294e1f0
@@ -323,15 +324,14 @@ void Manager::RetaliateForCityAt(const GameCore::PlotCoord& location,
 
 // Linux XP2 RVA 0x294e8f0
 const GameCore::FreeCities::Instance* Manager::GetFreeCityAt(const GameCore::PlotCoord& location) const {
-    if (!location.IsValid()) return nullptr;
-    const GameCore::FreeCities::Instance* freeCity = nullptr;
-    for (auto it = m_freeCities.get().begin(); it != m_freeCities.get().end(); ++it) {
-        if (it->m_living && it->m_cityLocation == location) {
-            freeCity = it;
-            break;
+    if (location.IsValid()) {
+        for (auto * freeCity = m_freeCities.get().begin(); freeCity != m_freeCities.get().end(); ++freeCity) {
+            if (freeCity->m_living && freeCity->m_cityLocation == location) {
+                return freeCity;
+            }
         }
     }
-    return freeCity;
+    return nullptr;
 }
 
 } // namespace GameCore::FreeCities

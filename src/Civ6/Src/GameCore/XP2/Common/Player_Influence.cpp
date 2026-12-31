@@ -559,8 +559,11 @@ bool Influence::CanGiveTokensToAnyPlayer() const {
 bool Influence::CanGiveTokensToPlayer(PlayerTypes toPlayer) const {
     if (GetPlayer().IsAlive() && Manager::GetInstance().IsAlive(toPlayer)) {
         if (CanGiveInfluence()) {
-            if (Context::Globals::GetPlayer(toPlayer).GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID())) {
-                if (GetPlayer().GetDiplomacy().HasMet(toPlayer)) return true;
+            const auto & recipient = Context::Globals::GetPlayer(toPlayer);
+            if (recipient.GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID())) {
+                if (GetPlayer().GetDiplomacy().HasMet(toPlayer)) {
+                    return true;
+                }
             }
         }
     }
@@ -585,41 +588,51 @@ int Influence::CountTributaries() const {
 
 // Linux XP2 RVA 0x2b215d0
 int Influence::CountTokensGivenToAnyPlayer() const {
-    int count = 0;
-    for (const auto* player : Context::Globals::GetPlayerManager().GetAlive())
-        if (player) count += player->GetInfluence().GetTokensReceived(GetPlayer().GetID());
-    return count;
+    int numTokens = 0;
+    for (auto * const pOtherPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        if (pOtherPlayer) {
+            numTokens += pOtherPlayer->GetInfluence().GetTokensReceived(GetPlayer().GetID());
+        }
+    }
+    return numTokens;
 }
 
 // Linux XP2 RVA 0x2b21450
 int Influence::GetTokensReceived(PlayerTypes fromPlayer) const {
-    if (unsigned(fromPlayer) <= 63) return m_aiTokensReceived.get()[unsigned(fromPlayer)] + GetVirtualTokensReceived(fromPlayer);
+    if (unsigned(fromPlayer) <= 63) {
+        const int iTokens = m_aiTokensReceived.get()[unsigned(fromPlayer)];
+        return iTokens + GetVirtualTokensReceived(fromPlayer);
+    }
     return 0;
 }
 
 // Linux XP2 RVA 0x2b21490
 int Influence::GetVirtualTokensReceived(PlayerTypes fromPlayer) const {
-    const unsigned index = unsigned(fromPlayer);
-    if (index <= 63) {
-        const int tokens = m_aiVirtualTokensReceived.get()[index];
-        const int modifier = m_aiTokensReceivedModifier.get()[index];
-        int bonus = 0;
-        if (modifier > 0) {
-            const unsigned total = unsigned(tokens) + unsigned(m_aiTokensReceived.get()[index]);
-            bonus = int(total * unsigned(modifier)) / 100;
+    if (unsigned(fromPlayer) <= 63) {
+        const int iVirtualTokens = m_aiVirtualTokensReceived.get()[unsigned(fromPlayer)];
+        int iAdditionalTokens = 0;
+        const int iModifierFromPlayer = m_aiTokensReceivedModifier.get()[unsigned(fromPlayer)];
+        if (iModifierFromPlayer > 0) {
+            const int iTokens = m_aiTokensReceived.get()[unsigned(fromPlayer)] + iVirtualTokens;
+            iAdditionalTokens = iTokens * iModifierFromPlayer / 100;
         }
-        return int(unsigned(tokens) + unsigned(bonus));
+        return iVirtualTokens + iAdditionalTokens;
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2b24e60
 int Influence::GetMaxTokensReceived(PlayerTypes fromPlayer) const {
-    const unsigned index = unsigned(fromPlayer);
-    if (index >= 64) return 0;
-    const int tokens = m_aiMaxTokensReceived.get()[index];
-    const int modifier = m_aiTokensReceivedModifier.get()[index];
-    return modifier > 0 ? tokens + int(unsigned(tokens) * unsigned(modifier)) / 100 : tokens;
+    if (unsigned(fromPlayer) <= 63) {
+        int iTokens = m_aiMaxTokensReceived.get()[unsigned(fromPlayer)];
+        const int iModifierFromPlayer = m_aiTokensReceivedModifier.get()[unsigned(fromPlayer)];
+        if (iModifierFromPlayer > 0) {
+            const int iAdditionalTokens = iTokens * iModifierFromPlayer / 100;
+            iTokens += iAdditionalTokens;
+        }
+        return iTokens;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2b21510
@@ -636,17 +649,22 @@ void Influence::ChangeVirtualTokensReceived(PlayerTypes fromPlayer, int iDelta) 
 
 // Linux XP2 RVA 0x2b22ce0
 int Influence::GetTotalTokensReceived() const {
-    int total = 0;
-    for (auto id : Context::Globals::GetPlayerManager().GetAliveIDs()) total += GetTokensReceived(id);
-    return total;
+    int totalTokenAmount = 0;
+    for (const auto playerID : Context::Globals::GetPlayerManager().GetAliveIDs()) {
+        totalTokenAmount += GetTokensReceived(playerID);
+    }
+    return totalTokenAmount;
 }
 
 // Linux XP2 RVA 0x2b22d50
 int Influence::GetEnemyNonVirtualTokensReceived(PlayerTypes ePlayer) const {
-    int total = 0;
-    for (auto id : Context::Globals::GetPlayerManager().GetAliveIDs())
-        if (id != ePlayer) total += GetTokensReceived(id) - GetVirtualTokensReceived(id);
-    return total;
+    int totalTokenAmount = 0;
+    for (const auto playerID : Context::Globals::GetPlayerManager().GetAliveIDs()) {
+        if (playerID != ePlayer) {
+            totalTokenAmount += GetTokensReceived(playerID) - GetVirtualTokensReceived(playerID);
+        }
+    }
+    return totalTokenAmount;
 }
 
 // Linux XP2 RVA 0x2b22c70
@@ -1441,7 +1459,9 @@ void Influence::LogEvent(const char* sEvent, PlayerTypes tokenSender, PlayerType
 
 // Linux XP2 RVA 0x2b24dc0
 void Influence::LogUnique(PlayerTypes tokenSender, PlayerTypes tokenReceiver, bool hadUnique) const {
-    if (Context::Globals::GetPlayer(tokenReceiver).GetInfluence().GetSuzerain() == tokenSender && !hadUnique) {
+    const Player::Instance & receivingPlayer = Context::Globals::GetPlayer(tokenReceiver);
+    const bool hasUnique = receivingPlayer.GetInfluence().GetSuzerain() == tokenSender;
+    if (!hadUnique && hasUnique) {
         ::String::Basic event("");
         event.Format("Unique Bonus received by %d", tokenSender);
         LogEvent(event.c_str(), tokenSender, tokenReceiver);

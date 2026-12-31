@@ -108,13 +108,15 @@ void* GameTechs::operator new(size_t bytes) { return Context::Allocate(bytes); }
 namespace GameCore::Exports {
 
 int GameTechs::GetActiveTechs(Interfaces::TechList* output) const {
-    if (!m_pkGameTechs) return 0;
-    if (output) {
-        output->clear();
-        output->reserve(m_pkGameTechs->GetNumTechs());
-        for (auto tech : *m_pkGameTechs) output->push_back(tech);
+    if (m_pkGameTechs) {
+        if (output) {
+            output->clear();
+            output->reserve(m_pkGameTechs->GetNumTechs());
+            for (auto tech : *m_pkGameTechs) output->push_back(tech);
+        }
+        return m_pkGameTechs->GetNumTechs();
     }
-    return m_pkGameTechs->GetNumTechs();
+    return 0;
 }
 
 } // namespace GameCore::Exports

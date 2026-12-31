@@ -82,7 +82,7 @@ bool DiplomacyAgendaHammurabiDistricts::Apply(const GameEffects::PlayerReference
     diploAdjustment -= m_penaltyForBadSpread * numTooOften;
     if (numTooOften == 0) diploAdjustment += m_bonusForGoodSpread * numGood;
     const int MAX_DIPLO_ADJUST = 15;
-    diploAdjustment = std::min(std::max(diploAdjustment, -MAX_DIPLO_ADJUST), MAX_DIPLO_ADJUST);
+    diploAdjustment = std::min(MAX_DIPLO_ADJUST, std::max(-MAX_DIPLO_ADJUST, diploAdjustment));
 
     SetModifierValue(diploAdjustment);
     return DiplomacySimpleEffect::Apply(object, modifierId);

@@ -41,32 +41,32 @@ int32 ICities::lIsCityInPlot(lua_State * L) {
 
 // Linux XP2 RVA 0x2ca0f70
 int32 ICities::lDestroyCity(lua_State * L) {
-    if (lua_gettop(L) == 1 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Lua::ICity::GetTypeName())) {
-        auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, true);
-        if (!instance) {
-            GameCore::Map::Plot::Instance const * instance2;
-            if (GameCore::Lua::Utility::GetPlotInstance(L, &instance2, 1, 0, nullptr) && instance2->GetCityAttributes().GetWorkingCity().IsValid()) {
-                auto* city = GameCore::City::CManager::EditCity(instance2->GetCityAttributes().GetWorkingCity());
-                if (city) {
-                    GameCore::City::Manager::Destroy(city, true);
-                    return 0;
-                }
+    if (lua_gettop(L) != 1 || !GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Lua::ICity::GetTypeName())) {
+        GameCore::Map::Plot::Instance const * instance3;
+        if (GameCore::Lua::Utility::GetPlotInstance(L, &instance3, 1, 0, nullptr) && instance3->GetCityAttributes().GetWorkingCity().IsValid()) {
+            auto* city2 = GameCore::City::CManager::EditCity(instance3->GetCityAttributes().GetWorkingCity());
+            if (city2) {
+                GameCore::City::Manager::Destroy(city2, true);
                 return 0;
             }
             return 0;
         }
-        GameCore::City::Manager::Destroy(instance, true);
         return 0;
     }
-    GameCore::Map::Plot::Instance const * instance3;
-    if (GameCore::Lua::Utility::GetPlotInstance(L, &instance3, 1, 0, nullptr) && instance3->GetCityAttributes().GetWorkingCity().IsValid()) {
-        auto* city2 = GameCore::City::CManager::EditCity(instance3->GetCityAttributes().GetWorkingCity());
-        if (city2) {
-            GameCore::City::Manager::Destroy(city2, true);
+    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, true);
+    if (!instance) {
+        GameCore::Map::Plot::Instance const * instance2;
+        if (GameCore::Lua::Utility::GetPlotInstance(L, &instance2, 1, 0, nullptr) && instance2->GetCityAttributes().GetWorkingCity().IsValid()) {
+            auto* city = GameCore::City::CManager::EditCity(instance2->GetCityAttributes().GetWorkingCity());
+            if (city) {
+                GameCore::City::Manager::Destroy(city, true);
+                return 0;
+            }
             return 0;
         }
         return 0;
     }
+    GameCore::City::Manager::Destroy(instance, true);
     return 0;
 }
 
@@ -79,8 +79,9 @@ int32 ICities::lGetCityInPlot(lua_State* L) {
     City::Instance* city = nullptr;
     PlotCoord plot;
     if (Utility::GetPlotLocation(L, &plot, 1, 0, nullptr)) {
-        const auto id = Context::Globals::GetMap()->GetCities().GetCity(plot);
-        if (id.IsValid()) city = City::CManager::EditCity(id);
+        const auto& id = Context::Globals::GetMap()->GetCities().GetCity(plot);
+        if (id.IsValid())
+            city = City::CManager::EditCity(id);
     }
     ICity::Push(L, city);
     return 1;

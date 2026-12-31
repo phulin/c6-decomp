@@ -904,15 +904,18 @@ int Instance::GetCityObjectId(const City::Instance& city) {
 }
 
 int Instance::GetReligionObjectId(ReligionTypes type) {
-    if (!Context::Globals::GetGame()) return 0;
-    const auto* religion = Game::Religion::Get().GetReligion(type);
-    if (!religion) return 0;
-    const auto owner = religion->m_eFounder;
-    const Player::ComponentID component(owner, static_cast<uint>(type), Player::ComponentID::GAME_RELIGION);
-    const auto id = m_Repository.FindFirstObjectId("Religion", owner, component, nullptr);
-    if (id) return id;
-    GetPlayerObjectId(owner);
-    return m_Repository.CreateObject("Religion", owner, religion->GetName().c_str(), component, -1, nullptr, nullptr);
+    if (Context::Globals::GetGame()) {
+        const auto* religion = Game::Religion::Get().GetReligion(type);
+        if (religion) {
+            const auto& owner = religion->m_eFounder;
+            const Player::ComponentID component(owner, static_cast<uint>(type), Player::ComponentID::GAME_RELIGION);
+            const auto id = m_Repository.FindFirstObjectId("Religion", owner, component, nullptr);
+            if (id) return id;
+            GetPlayerObjectId(owner);
+            return m_Repository.CreateObject("Religion", owner, religion->GetName().c_str(), component, -1, nullptr, nullptr);
+        }
+    }
+    return 0;
 }
 
 } // namespace GameCore::GameSummary

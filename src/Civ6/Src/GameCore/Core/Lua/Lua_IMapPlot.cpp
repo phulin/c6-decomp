@@ -735,11 +735,9 @@ int32 IMapPlot::lGetNationalParkName(lua_State * L) {
     Localization::String string;
     if (instance) {
         if (instance->IsFinalKindOf(0x49ec56a8)) {
-            auto& nationalParks = GameCore::Cache::Game::GetInstance().GetNationalParks();
-            string = nationalParks.GetNationalParkName(instance->GetLocation());
+            string = GameCore::Cache::Game::GetInstance().GetNationalParks().GetNationalParkName(instance->GetLocation());
         } else {
-            auto& value = GameCore::Game::NationalParks::Get();
-            string = value.GetNationalParkName(instance->GetLocation());
+            string = GameCore::Game::NationalParks::Get().GetNationalParkName(instance->GetLocation());
         }
     }
     lua_pushstring(L, string.toUTF8());
@@ -748,12 +746,10 @@ int32 IMapPlot::lGetNationalParkName(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc8540
 int32 IMapPlot::lIsChokepoint(lua_State * L) {
-    int result;
+    bool result = false;
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
-        result = instance->IsFinalKindOf(0x49ec56a8) && static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsChokepoint();
-    } else {
-        result = 0;
+        if (instance->IsFinalKindOf(0x49ec56a8)) result = static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsChokepoint();
     }
     lua_pushboolean(L, result);
     return 1;
@@ -781,12 +777,10 @@ int32 IMapPlot::lIsNone(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc85a0
 int32 IMapPlot::lIsValidFoundLocation(lua_State * L) {
-    int result;
+    bool result = false;
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
-        result = instance->IsFinalKindOf(0x49ec56a8) && static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsValidFoundLocation();
-    } else {
-        result = 0;
+        if (instance->IsFinalKindOf(0x49ec56a8)) result = static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsValidFoundLocation();
     }
     lua_pushboolean(L, result);
     return 1;

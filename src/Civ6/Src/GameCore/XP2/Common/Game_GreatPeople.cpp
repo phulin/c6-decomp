@@ -279,16 +279,15 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29ce340
 String::Basic GreatPeople::TimelineEntry::toLogString() const {
-    String::Basic text("");
-    text.Format("%s, %s, %s, %d, %d, %d",
-        m_eIndividual == static_cast<GreatPersonIndividualTypes>(-1) ? "No one" :
-            Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(m_eIndividual))->GetGreatPersonIndividualType(),
-        m_eClass == static_cast<GreatPersonClassTypes>(-1) ? "No class" :
-            Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(m_eClass))->GetGreatPersonClassType(),
-        m_eEra == EraTypes::NO_ERA ? "Unknown era" :
-            Definitions::GetEraDefinitions().At(static_cast<uint>(m_eEra))->GetEraType(),
+    String::Basic returnVal("");
+    returnVal.Format("%s, %s, %s, %d, %d, %d",
+        m_eIndividual != static_cast<GreatPersonIndividualTypes>(-1) ?
+            Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(m_eIndividual))->GetGreatPersonIndividualType() : "No one",
+        m_eClass != static_cast<GreatPersonClassTypes>(-1) ?
+            Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(m_eClass))->GetGreatPersonClassType() : "No class",
+        m_eEra != EraTypes::NO_ERA ? Definitions::GetEraDefinitions().At(static_cast<uint>(m_eEra))->GetEraType() : "Unknown era",
         m_iCost, static_cast<int>(m_eClaimant), m_iTurnGranted);
-    return text;
+    return returnVal;
 }
 
 // Linux XP2 RVA 0x29d0e10
@@ -559,13 +558,13 @@ bool GreatPeople::RemoveAndReplacePerson(TimelineEntry & kPersonEntry) {
 // Linux XP2 RVA 0x29d04c0
 bool GreatPeople::AwardFreePersonByClass(GameCore::PlayerTypes ePlayer,
                                           GameCore::GreatPersonClassTypes eClass) {
+    bool bSuccess = false;
     (void)GameCore::Context::Globals::GetPlayer(ePlayer);
-    TimelineEntry *pEntry = EditAvailablePerson(eClass);
-    if (pEntry && pEntry->IsValid()) {
-        NewPersonInitializationParameters kParams;
-        return GrantPerson(*pEntry, ePlayer, kParams);
+    TimelineEntry * pEntry = EditAvailablePerson(eClass);
+    if (pEntry != nullptr && pEntry->IsValid()) {
+        bSuccess = GrantPerson(*pEntry, ePlayer, NewPersonInitializationParameters());
     }
-    return false;
+    return bSuccess;
 }
 
 // Linux XP2 RVA 0x29d2e60

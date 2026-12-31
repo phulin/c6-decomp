@@ -99,7 +99,7 @@ const GameCore::Player::ComponentID& Manager::GetParent(const GameCore::Player::
     }
     static const GameCore::Player::ComponentID empty;
     return empty;
-}
+} 
 
 } // namespace GameCore::Cache::ObjectPairing
 

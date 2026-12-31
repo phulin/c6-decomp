@@ -35,6 +35,8 @@ const char * AdjustCityAllMilitaryUnitsProduction::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23459e0
 void AdjustCityAllMilitaryUnitsProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+static const char * NO_PROMOTION_CLASS = "XXX_NO_PROMOTION_CLASS_GIVEN_XXX";
+
 // Linux XP2 RVA 0x23459f0
 bool AdjustCityAllMilitaryUnitsProduction::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
@@ -43,7 +45,7 @@ bool AdjustCityAllMilitaryUnitsProduction::Initialize(const GameEffects::EffectP
         args.GetDefinitionIndex("StartEra", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
     m_EndEra = static_cast<int>(
         args.GetDefinitionIndex("EndEra", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
-    m_PromotionClass = args.GetStringValue("PromotionClass", "XXX_NO_PROMOTION_CLASS_GIVEN_XXX");
+    m_PromotionClass = args.GetStringValue("PromotionClass", NO_PROMOTION_CLASS);
     return true;
 }
 

@@ -143,17 +143,21 @@ GameEffects::RequirementState PlayerHasCompStompVictory::ScoreTieBreaker(
         });
 
     CalculatePoints(scores, tied, GetCivScore);
-    if (!ContainsPlayer(scores, ownerPlayerID)) return GameEffects::RequirementState::NotMet;
-    if (scores.size() == 1) return GameEffects::RequirementState::Met;
-
-    const auto first = std::min_element(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x23f8f80
-        [](const PlayerScoreVec::value_type& a, const PlayerScoreVec::value_type& b) {
-            return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
-        });
-    if (first == scores.end()) return GameEffects::RequirementState::NotMet;
-    return std::get<0>(*first)->GetID() == ownerPlayerID
-        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    if (ContainsPlayer(scores, ownerPlayerID)) {
+        if (scores.size() == 1) {
+            return GameEffects::RequirementState::Met;
+        } else {
+            const auto first = std::min_element(scores.cbegin(), scores.cend(),
+                // Linux XP2 RVA 0x23f8f80
+                [](const PlayerScoreVec::value_type& a, const PlayerScoreVec::value_type& b) {
+                    return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
+                });
+            if (first != scores.end() && std::get<0>(*first)->GetID() == ownerPlayerID) {
+                return GameEffects::RequirementState::Met;
+            }
+        }
+    }
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2380b70

@@ -495,14 +495,16 @@ City::Instance * Cities::GetCapitalCity() const {
 
 // Linux XP2 RVA 0x2a599e0
 City::Instance * Cities::EditCapitalCity() {
+    City::Instance * pkCity = nullptr;
     CityList::iterator it;
-    it = Begin();
-    while (it != End()) {
-        auto* city = &*it;
-        if (city->IsCapital()) return city;
-        it++;
+    for (it = Begin(); it != End(); it++) {
+        City::Instance & kCity = *it;
+        if (kCity.IsCapital()) {
+            pkCity = &kCity;
+            break;
+        }
     }
-    return nullptr;
+    return pkCity;
 }
 
 // Linux XP2 RVA 0x2a5b0e0

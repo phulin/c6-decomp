@@ -486,7 +486,7 @@ T& ArrayWrapper<T>::operator[](size_t index) const {
 // Linux XP2 RVA 0x2c489c0
 template<class T, size_t N>
 void StaticArray<T, N>::fill(const T& value) {
-    for (auto& element : m_aData) element = value;
+    for (size_t i = 0; i < N; ++i) m_aData[i] = value;
 }
 
 // Linux XP2 RVA 0x2707370

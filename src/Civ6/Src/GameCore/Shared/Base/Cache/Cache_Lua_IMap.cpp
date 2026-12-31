@@ -160,8 +160,7 @@ int32 IMap::lGetPlotDistance(lua_State * L) {
     const auto value2 = lua_tointeger(L, 2);
     const auto value3 = lua_tointeger(L, 3);
     const auto value4 = lua_tointeger(L, 4);
-    auto& map = GameCore::Cache::Context::GetMap();
-    lua_pushinteger(L, map.GetPlotDistance(value, value2, value3, value4));
+    lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetPlotDistance(value, value2, value3, value4));
     return 1;
 }
 
@@ -499,14 +498,12 @@ int32 IMap::lGetAdjacentPlots(lua_State * L) {
 // Linux XP2 RVA 0x2797d60
 int32 IMap::lGetPlot(lua_State * L) {
     if (lua_gettop(L) == 1) {
-        auto& map = GameCore::Cache::Context::GetMap();
-        map.GetPlotByIndex(lua_tointeger(L, 1));
+        GameCore::Cache::Context::GetMap().GetPlotByIndex(lua_tointeger(L, 1));
         return 0;
     }
     const auto value = lua_tointeger(L, 1);
     const auto value2 = lua_tointeger(L, 2);
-    auto& map2 = GameCore::Cache::Context::GetMap();
-    auto* plot = map2.GetPlot(value, value2);
+    auto* plot = GameCore::Cache::Context::GetMap().GetPlot(value, value2);
     if (plot) {
         GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(plot));
         return 1;

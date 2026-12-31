@@ -1291,13 +1291,19 @@ void Culture::SetReplacedPolicySlot(GovernmentSlotTypes eReplacedSlot, Governmen
 
 // Linux XP2 RVA 0x2a753e0
 void Culture::RemoveReplacedPolicySlot(GovernmentSlotTypes eReplacedSlot, GovernmentSlotTypes eAddedSlot) {
-    if (eReplacedSlot == GovernmentSlotTypes(-1) || eAddedSlot == GovernmentSlotTypes(-1)) return;
-    ClearPolicies(GovernmentSlotTypes(-1));
-    for (auto it = m_aReplacedSlots.edit().begin(); it != m_aReplacedSlots.edit().end();) {
-        if (it->m_eReplacedSlotType == eReplacedSlot && it->m_eAddedSlotType == eAddedSlot) it = m_aReplacedSlots.edit().erase(it);
-        else ++it;
+    if (eReplacedSlot != GovernmentSlotTypes(-1) && eAddedSlot != GovernmentSlotTypes(-1)) {
+        ClearPolicies(GovernmentSlotTypes(-1));
+        for (auto it = m_aReplacedSlots.edit().begin(); it != m_aReplacedSlots.edit().end();) {
+            if (it->m_eReplacedSlotType == eReplacedSlot && it->m_eAddedSlotType == eAddedSlot) {
+                it = m_aReplacedSlots.edit().erase(it);
+            } else {
+                ++it;
+            }
+        }
+        if (m_eCurrentGovernment != GovernmentTypes(-1)) {
+            SetCurrentGovernment(m_eCurrentGovernment.get());
+        }
     }
-    if (m_eCurrentGovernment != GovernmentTypes(-1)) SetCurrentGovernment(m_eCurrentGovernment.get());
 }
 
 // Linux XP2 RVA 0x2a75b20
@@ -1359,13 +1365,17 @@ bool Culture::ChangeCurrentCulturalProgress(FixedPoint xChange) {
 
 // Linux XP2 RVA 0x2a77500
 int Culture::GetPercentCompleteAllCivics() const {
-    const auto& culture = Game::Culture::Get();
-    const auto total = culture.GetNumCivics();
-    if (!total) return 100;
-    uint owned = 0;
-    for (auto civic : culture) if (HasCivic(civic)) ++owned;
-    if (owned > total) return 100;
-    return static_cast<int>(owned * 100) / static_cast<int>(total);
+    int iNumObtained = 0;
+    const Game::Culture & kGameCulture = Game::Culture::Get();
+    const uint uiNumPossible = kGameCulture.GetNumCivics();
+    if (uiNumPossible == 0) return 100;
+    for (CivicTypes eCivic : kGameCulture) {
+        if (HasCivic(eCivic)) {
+            iNumObtained++;
+        }
+    }
+    if (static_cast<int>(iNumObtained) > uiNumPossible) return 100;
+    return iNumObtained * 100 / static_cast<int>(uiNumPossible);
 }
 
 // Linux XP2 RVA 0x2a77590
@@ -1516,9 +1526,12 @@ int Culture::CalcFavorPerTurnFromCurrentPolicies() const {
 
 // Linux XP2 RVA 0x2a73d20
 FixedPoint Culture::GetCulturalProgress(CivicTypes eCivic) const {
-    const auto& values = m_axCulturalProgress.get();
-    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return FixedPoint(0);
-    return values[static_cast<int>(Types::GetIndex(eCivic))];
+    if (eCivic != CivicTypes(-1) && static_cast<uint>(eCivic) < m_axCulturalProgress.get().size()) {
+        const Game::Culture & kGameCulture = Game::Culture::Get();
+        if (!kGameCulture.HasCivic(eCivic)) return FixedPoint(0);
+        return m_axCulturalProgress.get()[static_cast<int>(Types::GetIndex(eCivic))];
+    }
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2a73e70
@@ -3509,11 +3522,12 @@ GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) co
 
 // Linux XP2 RVA 0x2a79140
 void Culture::RecomputeTourismOn(GameCore::PlayerTypes ePlayer) {
-    auto& otherPlayer = GameCore::Context::Globals::EditPlayer(ePlayer);
-    const int iNewTourists = ComputeTouristsFrom(&otherPlayer);
+    auto * pkPlayer = &GameCore::Context::Globals::EditPlayer(ePlayer);
+    const int iTourists = ComputeTouristsFrom(pkPlayer);
     const int iPreviousTourists = GetTouristsFrom(ePlayer);
-    m_aTouristsFrom.edit()[static_cast<unsigned int>(ePlayer)] = iNewTourists;
-    otherPlayer.EditCulture().ChangeStaycationers(iPreviousTourists - iNewTourists);
+    const int iDiff = iTourists - iPreviousTourists;
+    m_aTouristsFrom.edit()[static_cast<unsigned int>(ePlayer)] = iTourists;
+    pkPlayer->EditCulture().ChangeStaycationers(-iDiff);
 }
 
 // Linux XP2 RVA 0x2a72450

@@ -537,22 +537,30 @@ bool Eras::HasHeroicGoldenAge(GameCore::PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x299a2a0
 void Eras::SetGoldenAge(GameCore::PlayerTypes ePlayer, bool bIsGoldenAge) {
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentGoldenAges.get().size())) return;
-    if (bIsGoldenAge == HasGoldenAge(ePlayer)) return;
-    m_vCurrentGoldenAges.edit()[iPlayer] = bIsGoldenAge;
-    if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
-        pkGame->GetSignals().OnPlayerGoldenAgeChanged.Dispatch(ePlayer, bIsGoldenAge);
+    if (static_cast<int>(ePlayer) >= 0 && static_cast<int>(ePlayer) < static_cast<int>(m_vCurrentGoldenAges.get().size())) {
+        if (bIsGoldenAge != HasGoldenAge(ePlayer)) {
+            m_vCurrentGoldenAges.edit()[static_cast<int>(ePlayer)] = bIsGoldenAge;
+            GameCore::Game::Instance * pkGame = Context::Globals::EditGame();
+            if (pkGame) {
+                auto & kSignals = pkGame->GetSignals();
+                kSignals.OnPlayerGoldenAgeChanged.Dispatch(ePlayer, bIsGoldenAge);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x299a320
 void Eras::SetDarkAge(GameCore::PlayerTypes ePlayer, bool bIsDarkAge) {
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentGoldenAges.get().size())) return;
-    if (bIsDarkAge == HasDarkAge(ePlayer)) return;
-    m_vCurrentDarkAges.edit()[iPlayer] = bIsDarkAge;
-    if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
-        pkGame->GetSignals().OnPlayerDarkAgeChanged.Dispatch(ePlayer, bIsDarkAge);
+    if (static_cast<int>(ePlayer) >= 0 && static_cast<int>(ePlayer) < static_cast<int>(m_vCurrentGoldenAges.get().size())) {
+        if (bIsDarkAge != HasDarkAge(ePlayer)) {
+            m_vCurrentDarkAges.edit()[static_cast<int>(ePlayer)] = bIsDarkAge;
+            GameCore::Game::Instance * pkGame = Context::Globals::EditGame();
+            if (pkGame) {
+                auto & kSignals = pkGame->GetSignals();
+                kSignals.OnPlayerDarkAgeChanged.Dispatch(ePlayer, bIsDarkAge);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2999b40
@@ -835,18 +843,18 @@ void Eras::LogGoldenAgesAndDarkAges(EraTypes eEra, const eastl::vector<bool>& vP
 
 // Linux XP2 RVA 0x29966f0
 bool Eras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    const auto& values = m_vCurrentGoldenAges.get();
-    if (index == -1 || index >= static_cast<int>(values.size())) return false;
-    return values[index];
+    if (ePlayer != GameCore::PlayerTypes::NO_PLAYER && static_cast<int>(ePlayer) < static_cast<int>(m_vCurrentGoldenAges.get().size())) {
+        return m_vCurrentGoldenAges.get()[static_cast<int>(ePlayer)];
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x29967a0
 bool Eras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    const auto& values = m_vCurrentDarkAges.get();
-    if (index == -1 || index >= static_cast<int>(values.size())) return false;
-    return values[index];
+    if (ePlayer != GameCore::PlayerTypes::NO_PLAYER && static_cast<int>(ePlayer) < static_cast<int>(m_vCurrentDarkAges.get().size())) {
+        return m_vCurrentDarkAges.get()[static_cast<int>(ePlayer)];
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x29969f0

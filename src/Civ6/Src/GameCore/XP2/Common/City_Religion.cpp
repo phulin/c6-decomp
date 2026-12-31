@@ -494,11 +494,12 @@ GameCore::FixedPoint Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eR
 // Linux XP2 RVA 0x28c3ef0
 GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion,
                                                                  const GameCore::Player::ComponentID & kSourceCityID) const {
-    const GameCore::Player::Instance & rPlayer = Player::Manager::GetInstance().GetPlayer(kSourceCityID.GetOwner());
-    const GameCore::City::Instance * pDestCity = CManager::GetCity(GetCity().GetComponentID());
-    return rPlayer.GetReligion().GetAdjacentCityReligiousPressure(eReligion, CManager::GetCity(kSourceCityID), pDestCity) *
-        (FixedPoint(1) + rPlayer.GetDiplomacy().GetReligiousPressureIncreaseFromAlliances(
-            pDestCity->GetReligion()));
+    const PlayerTypes ePlayer = kSourceCityID.GetOwner();
+    const auto & rPlayer = Player::Manager::GetInstance().GetPlayer(ePlayer);
+    const auto * pSourceCity = CManager::GetCity(kSourceCityID);
+    const auto * pDestCity = CManager::GetCity(GetCity().GetComponentID());
+    return rPlayer.GetReligion().GetAdjacentCityReligiousPressure(eReligion, pSourceCity, pDestCity) *
+        (FixedPoint(1) + rPlayer.GetDiplomacy().GetReligiousPressureIncreaseFromAlliances(pDestCity->GetReligion()));
 }
 
 // Linux XP2 RVA 0x28c3fe0

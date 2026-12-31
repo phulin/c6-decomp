@@ -105,15 +105,16 @@ void SetDelegation::Process() {
 
 // Linux XP2 RVA 0x290edf0
 bool SetDelegation::IsValid() const {
-    const GameCore::Player::Instance * from =
-        GameCore::Player::Manager::Get().GetValidPlayer(GetFromPlayer());
-    const GameCore::Player::Instance * to =
-        GameCore::Player::Manager::Get().GetValidPlayer(GetToPlayer());
-    if (!from || !to)
-        return false;
-    if (from->GetID() == to->GetID())
-        return false;
-    return m_bState ? !from->GetDiplomacy().IsAtWarWith(to->GetID()) : true;
+    const auto * pkFromPlayer = GameCore::Player::Manager::Get().GetValidPlayer(GetFromPlayer());
+    const auto * pkToPlayer = GameCore::Player::Manager::Get().GetValidPlayer(GetToPlayer());
+    if (pkFromPlayer && pkToPlayer && pkFromPlayer->GetID() != pkToPlayer->GetID()) {
+        if (m_bState) {
+            const bool bResult = !pkFromPlayer->GetDiplomacy().IsAtWarWith(pkToPlayer->GetID());
+            return bResult;
+        }
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x290eea0

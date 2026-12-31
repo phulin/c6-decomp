@@ -1091,10 +1091,15 @@ int Instance::GetMaxMoves() const {
 // Linux XP2 RVA 0x2c27a90
 bool Instance::CanEmbark() const {
     if (GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) return false;
-    if (Context::Globals::GetPlayer(GetOwner()).GetUnits().CanEmbark(GetType())) return true;
-    if (GetOriginalOwner() == GetOwner()) return false;
-    if (!Player::Manager::GetInstance().IsValid(GetOriginalOwner())) return false;
-    return Context::Globals::GetPlayer(GetOriginalOwner()).GetUnits().CanEmbark(GetType());
+
+    const Player::Instance & kPlayer = Context::Globals::GetPlayer(GetOwner());
+    if (kPlayer.GetUnits().CanEmbark(GetType())) return true;
+
+    if (GetOriginalOwner() != GetOwner() && Player::Manager::GetInstance().IsValid(GetOriginalOwner())) {
+        const Player::Instance & kOriginalOwner = Context::Globals::GetPlayer(GetOriginalOwner());
+        return kOriginalOwner.GetUnits().CanEmbark(GetType());
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c27b50
@@ -1145,7 +1150,8 @@ int Instance::GetRange() const {
 
 // Linux XP2 RVA 0x2c28da0
 bool Instance::IsFortifyable() const {
-    return IsEverFortifyable();
+    if (!IsEverFortifyable()) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2c28df0
@@ -1260,7 +1266,7 @@ GameCore::EraTypes Instance::GetEra() const {
         int iChronology = INT_MIN;
         if (const auto* pTechInfo = pUnitInfo->GetPrereqTechReference()) {
             if (const auto* pEraInfo = pTechInfo->GetEraReference()) {
-                if (pEraInfo->GetChronologyIndex() != INT_MIN) {
+                if (pEraInfo->GetChronologyIndex() > iChronology) {
                     iChronology = pEraInfo->GetChronologyIndex();
                     eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
                 }
@@ -1279,7 +1285,7 @@ GameCore::EraTypes Instance::GetEra() const {
             if (tags->HasTag(pUnitInfo->GetTypeHash(), "CLASS_ALL_ERAS")) {
                 const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
                 const auto ePlayerEra = kPlayer.GetEra();
-                eEra = ePlayerEra;
+                if (ePlayerEra != EraTypes::NO_ERA) return ePlayerEra;
             }
             if (eEra == EraTypes::NO_ERA) {
                 iChronology = INT_MAX;
@@ -1355,37 +1361,52 @@ void Instance::ChangeDisasterCharges(int iChange) {
 
 // Linux XP2 RVA 0x2c28e50
 void Instance::ChangeSightRange(int iRangeDelta) {
-    if (!iRangeDelta) return;
-    const int range = m_kSightModifiers.get().GetSightRange() + iRangeDelta;
-    if (range < 0) return;
-    const bool valid = GetLocation().IsValid();
-    m_kSightModifiers.edit().SetSightRange(range);
-    if (valid) Sight::Manager::UpdateMap(this, GetLocation(), true);
+    if (iRangeDelta != 0) {
+        const int iNewRange = m_kSightModifiers.get().GetSightRange() + iRangeDelta;
+        if (iNewRange >= 0) {
+            if (GetLocation().IsValid()) {
+                m_kSightModifiers.edit().SetSightRange(iNewRange);
+                Sight::Manager::UpdateMap(this, GetLocation(), true);
+            } else {
+                m_kSightModifiers.edit().SetSightRange(iNewRange);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2c28ed0
 void Instance::SetSeeHiddenType(HiddenVisibilityTypes eHiddenVisibilityType) {
-    if (GetSightModifiers().GetSeeHiddenType() == eHiddenVisibilityType) return;
-    const bool valid = GetLocation().IsValid();
-    m_kSightModifiers.edit().SetSeeHiddenType(eHiddenVisibilityType);
-    if (valid) Sight::Manager::UpdateMap(this, GetLocation(), true);
+    if (GetSightModifiers().GetSeeHiddenType() != eHiddenVisibilityType) {
+        if (GetLocation().IsValid()) {
+            m_kSightModifiers.edit().SetSeeHiddenType(eHiddenVisibilityType);
+            Sight::Manager::UpdateMap(this, GetLocation(), true);
+        } else {
+            m_kSightModifiers.edit().SetSeeHiddenType(eHiddenVisibilityType);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2c28f40
 void Instance::SetCanSeeThroughFeatures(bool bCanSee) {
     if (m_bCanSeeThroughFeatures != bCanSee) {
-        const bool valid = GetLocation().IsValid();
-        m_bCanSeeThroughFeatures = bCanSee;
-        if (valid) Sight::Manager::UpdateMap(this, GetLocation(), true);
+        if (GetLocation().IsValid()) {
+            m_bCanSeeThroughFeatures = bCanSee;
+            Sight::Manager::UpdateMap(this, GetLocation(), true);
+        } else {
+            m_bCanSeeThroughFeatures = bCanSee;
+        }
     }
 }
 
 // Linux XP2 RVA 0x2c28fb0
 void Instance::SetCanSeeThroughTerrain(bool bCanSee) {
     if (m_bCanSeeThroughTerrain != bCanSee) {
-        const bool valid = GetLocation().IsValid();
-        m_bCanSeeThroughTerrain = bCanSee;
-        if (valid) Sight::Manager::UpdateMap(this, GetLocation(), true);
+        if (GetLocation().IsValid()) {
+            m_bCanSeeThroughTerrain = bCanSee;
+            Sight::Manager::UpdateMap(this, GetLocation(), true);
+        } else {
+            m_bCanSeeThroughTerrain = bCanSee;
+        }
     }
 }
 
@@ -1510,12 +1531,15 @@ bool Instance::ChangeAbilityCount(UnitAbilityTypes eAbility, int iDelta) {
 
 // Linux XP2 RVA 0x2c240f0
 void Instance::AddBypassWallsPromotionClass(UnitPromotionClassTypes ePromotionClass) {
-    const auto* definition = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(ePromotionClass));
-    if (!definition) return;
-    auto& classes = m_aiBypassWallsPromotionClass.edit();
-    classes.Reserve(1);
-    const auto entry = classes.Emplace(definition->GetTypeHash(), 1);
-    if (!entry.bAdded) ++*entry.pOut;
+    const Definition::UnitPromotionClass * const & kDef = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(ePromotionClass));
+    if (kDef) {
+        auto & t = m_aiBypassWallsPromotionClass.edit();
+        t.Reserve(1);
+        auto result = t.Emplace(kDef->GetTypeHash(), 1);
+        if (!result.bAdded) {
+            ++(*result.pOut);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2c29600
@@ -1534,12 +1558,15 @@ void Instance::RemoveBypassWallsPromotionClass(UnitPromotionClassTypes ePromotio
 
 // Linux XP2 RVA 0x2c24160
 void Instance::AddEnableWallAttackPromotionClass(UnitPromotionClassTypes ePromotionClass) {
-    const auto* definition = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(ePromotionClass));
-    if (!definition) return;
-    auto& classes = m_aiEnableWallAttackPromotionClass.edit();
-    classes.Reserve(1);
-    const auto entry = classes.Emplace(definition->GetTypeHash(), 1);
-    if (!entry.bAdded) ++*entry.pOut;
+    const Definition::UnitPromotionClass * const & kDef = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(ePromotionClass));
+    if (kDef) {
+        auto & t = m_aiEnableWallAttackPromotionClass.edit();
+        t.Reserve(1);
+        auto result = t.Emplace(kDef->GetTypeHash(), 1);
+        if (!result.bAdded) {
+            ++(*result.pOut);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2c296f0
@@ -2144,8 +2171,7 @@ void Instance::SetImmobile(bool bValue) {
 
 // Linux XP2 RVA 0x2c27780
 bool Instance::MovementDisabledThisTurn() const {
-    if (HasAttacked()) return !GetCanMoveAfterAttacking();
-    return false;
+    return HasAttacked() && !GetCanMoveAfterAttacking();
 }
 
 // Linux XP2 RVA 0x2c27ba0
@@ -2174,11 +2200,15 @@ bool Instance::IsFormationMemberReadyToMove(const GameCore::Unit::Instance* comp
 
 // Linux XP2 RVA 0x2c287a0
 int Instance::GetEraStrengthModifier() const {
-    const GameCore::EraTypes eEra = Context::Globals::GetPlayer(GetOwner()).GetEra();
-    if (eEra == static_cast<GameCore::EraTypes>(-1)) return 0;
-    const auto* pEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
-    const int iEraModifier = m_iEraStrengthModifier.get();
-    return pEraInfo->GetChronologyIndex() * iEraModifier;
+    int iEraModifier = 0;
+    const auto & kPlayer = Context::Globals::GetPlayer(GetOwner());
+    const GameCore::EraTypes eEra = kPlayer.GetEra();
+    if (eEra != static_cast<GameCore::EraTypes>(-1)) {
+        const auto & kEras = Definitions::GetEraDefinitions();
+        const auto * kEraDef = kEras.At(static_cast<uint>(eEra));
+        iEraModifier = m_iEraStrengthModifier.get() * kEraDef->GetChronologyIndex();
+    }
+    return iEraModifier;
 }
 
 // Linux XP2 RVA 0x2c28c00
@@ -2186,7 +2216,7 @@ void Instance::ChangeActionCharges(int iDelta) {
     const int iOldCharges = m_iActionCharges.get();
     m_iActionCharges = Platform::Max<int>(0, iOldCharges + iDelta);
     if (iDelta != 0) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iActionCharges.get(), iOldCharges);
+        Reporting::Event::Send(0xb2176dc4u, GetComponentID(), m_iActionCharges.get(), iOldCharges);
     }
 }
 

@@ -770,9 +770,14 @@ void Instance::ClearPathCache() {
 // Linux XP2 RVA 0x293d910
 const GameCore::Map::Plot::Instance * Instance::GetPathFirstPlot() const {
     const uint uiPathSize = m_kLastPath.get().size();
-    if (uiPathSize) {
-        const auto & kNode = uiPathSize == 1 ? m_kLastPath.get().front() : m_kLastPath.get()[uiPathSize - 2];
-        return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+    if (uiPathSize > 0) {
+        if (uiPathSize == 1) {
+            const auto & kNode = m_kLastPath.get().front();
+            return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+        } else {
+            const auto & kNode = m_kLastPath.get()[uiPathSize - 2];
+            return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+        }
     }
     return nullptr;
 }

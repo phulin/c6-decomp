@@ -470,7 +470,13 @@ inline FixedPoint Units::GetUnitProductionMultiplier(UnitTypes eUnit) const {
 }
 namespace GameCore::Player {
 inline int Units::GetExtraUnitCopy(UnitTypes eUnit) const {
-    return m_aiExtraUnitCopy.get()[static_cast<int>(eUnit)];
+    if (!CheckModifierIndices || static_cast<uint>(eUnit) < m_aiExtraUnitCopy.get().size())
+        if (!CheckModifierIndices || static_cast<uint>(eUnit) < m_aiExtraUnitCopy.get().size())
+        if (!CheckModifierIndices || static_cast<uint>(eUnit) < m_aiExtraUnitCopy.get().size())
+        return m_aiExtraUnitCopy.get()[static_cast<int>(eUnit)];
+    return 0;
+    return 0;
+    return 0;
 }
 }
 namespace GameCore::Player {
@@ -480,7 +486,9 @@ inline bool Units::GetEnableWallAttackWholeGamePromotionClass(UnitPromotionClass
 }
 namespace GameCore::Player {
 inline int Units::GetResourceDemandPerTurn(ResourceTypes eResource) const {
-    return m_aiUnitFuelDemands.get()[static_cast<int>(eResource)];
+    if (!CheckModifierIndices || static_cast<uint>(eResource) < m_aiUnitFuelDemands.get().size())
+        return m_aiUnitFuelDemands.get()[static_cast<int>(eResource)];
+    return 0;
 }
 }
 namespace GameCore::Player {

@@ -233,7 +233,8 @@ bool ExitFormation::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
 // Linux XP2 RVA 0x2d83290
 void ExitFormation::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     pkUnit->EditFormation()->RemoveUnit(pkUnit->GetID());
-    GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
+    GameCore::Player::Instance & player = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner());
+    player.EditFormations().Create(pkUnit->GetID());
     GameCore::Unit::Placement::Set(pkUnit, pkUnit->GetLocation(), 1, 0);
     BaseHandler::Start(pkUnit, kCommand);
 }

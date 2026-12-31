@@ -51,11 +51,13 @@ void IMapImprovementBuilder::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc6a60
 int32 IMapImprovementBuilder::lSetImprovementType(lua_State* L) {
-    auto* plot = IMapPlot::GetInstance(L, 1, true);
-    const auto type = ImprovementTypes(luaL_checkinteger(L, 2));
-    const auto player = int(type) == -1 ? PlayerTypes(-1) : PlayerTypes(luaL_checkinteger(L, 3));
-    Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
-        plot, type, player, DirectionTypes(-1), false);
+    auto * pkPlot = IMapPlot::GetInstance(L, 1, true);
+    const ImprovementTypes eType = ImprovementTypes(luaL_checkinteger(L, 2));
+    PlayerTypes ePlayer = PlayerTypes(-1);
+    if (eType != ImprovementTypes(-1)) {
+        ePlayer = PlayerTypes(luaL_checkinteger(L, 3));
+    }
+    Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(pkPlot, eType, ePlayer, DirectionTypes(-1), false);
     return 0;
 }
 

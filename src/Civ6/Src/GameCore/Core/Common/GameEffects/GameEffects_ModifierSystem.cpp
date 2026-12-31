@@ -331,12 +331,13 @@ FAutoArchive* GameEffects::ModifierSystem::CreateDynamicModifier(
 // Linux XP2 RVA 0x23306a0
 bool GameEffects::ModifierSystem::DestroyDynamicModifier(FAutoArchiveHeader& destroyArchive) {
     GameCore::Player::ComponentID modifierID{destroyArchive.GetID()};
-    auto& system = GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem();
-    auto modifierRef = system.GetModifier(modifierID.GetID());
-    if (!modifierRef) return false;
-    modifierRef->Disable();
-    GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().ClearModifier(modifierRef);
-    return true;
+    auto modifierRef = GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().GetModifier(modifierID.GetID());
+    if (modifierRef) {
+        modifierRef->Disable();
+        GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().ClearModifier(modifierRef);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2330750

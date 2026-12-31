@@ -136,12 +136,12 @@ PlayerTypes DiplomacySession::GetOtherPlayer() const {
 
 // Linux XP2 RVA 0x2d2bed0
 std::unique_ptr<Diplomacy::Statement::Instance> DiplomacySession::CreateStatement() const {
+    Diplomacy::Statement::Instance* statement = nullptr;
     const auto* value = m_kParameters.FindVariant(0xbaef29be);
-    if (!value) return {};
-    auto* statement = Diplomacy::Manager::Create(
-        Diplomacy::Statement::Types::Type(uint(*value)));
-    if (!statement) return {};
-    statement->FromVariants(m_kParameters);
+    if (value) {
+        statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*value)));
+        if (statement) statement->FromVariants(m_kParameters);
+    }
     return std::unique_ptr<Diplomacy::Statement::Instance>(statement);
 }
 
@@ -182,7 +182,8 @@ void DiplomacySession::Activate(bool) {
     const auto to = GetToPlayer();
     if (!Player::Manager::GetInstance().IsAlive(to)) return;
     const auto& player = Player::Manager::GetInstance().GetPlayer(to);
-    if ((player.IsHuman() && Game::GetInstance().IsPaused()) || !player.IsTurnActive()) return;
+    const auto& game = Game::GetInstance();
+    if ((player.IsHuman() && game.IsPaused()) || !player.IsTurnActive()) return;
     m_bIsExpired = true;
     ActivateStatement();
 }
@@ -223,8 +224,8 @@ bool DiplomacySession::IsExpired() const {
     if (!m_bIsExpired) {
         const auto type = GetStatementType();
         const auto& players = Player::Manager::GetInstance();
-        if (!players.IsAlive(GetFromPlayer()) && !players.IsAlive(GetToPlayer())) return true;
-        if (!players.IsAlive(GetFromPlayer()) && uint(type) != 0x7ad627c) return true;
+        if ((!players.IsAlive(GetFromPlayer()) && !players.IsAlive(GetToPlayer())) ||
+            (!players.IsAlive(GetFromPlayer()) && uint(type) != 0x7ad627c)) return true;
         const auto& toPlayer = players.GetPlayer(GetToPlayer());
         if (toPlayer.GetDiplomacy().IsAtWarWith(GetFromPlayer())) {
             const auto turn = Game::DiplomaticRelations::Get().GetWarChangedTurn(GetFromPlayer(), GetToPlayer());
@@ -244,9 +245,9 @@ bool DiplomacySession::IsExpired() const {
                         Diplomacy::Deal::Instance deal;
                         deal.FromVariants(data);
                         GetLock();
-                        const bool valid = deal.IsValid(nullptr) == Diplomacy::Deal::ValidationResult::VALID;
+                        const bool invalid = deal.IsValid(nullptr) != Diplomacy::Deal::ValidationResult::VALID;
                         ReleaseLock();
-                        if (!valid) return true;
+                        if (invalid) return true;
                     }
                 }
             }

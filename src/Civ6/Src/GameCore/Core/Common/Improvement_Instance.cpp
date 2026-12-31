@@ -46,8 +46,10 @@ GameCore::Map::Improvement::IDType Improvement::Instance::GetID() const {
 
 // Linux XP2 RVA 0x2a3e7a0
 bool Improvement::Instance::HasDirection(GameCore::DirectionTypes eDirection) const {
-    const auto* value = GetProperties().FindVariant(0xf9fa9bc3u);
-    if (value) return ((static_cast<uint>(*value) >> (static_cast<uint>(eDirection) & 31u)) & 1u) != 0;
+    const auto* pkValue = GetProperties().FindVariant(0xf9fa9bc3u);
+    if (pkValue) {
+        return (static_cast<uint>(*pkValue) & (1u << static_cast<uint>(eDirection))) != 0;
+    }
     return false;
 }
 
@@ -60,15 +62,16 @@ uint Improvement::Instance::GetDirections() const {
 
 // Linux XP2 RVA 0x2a3e820
 void Improvement::Instance::SetDirection(GameCore::DirectionTypes eDirection, bool bExclusive) {
-    if (eDirection != GameCore::DirectionTypes::NO_DIRECTION) {
-        auto& properties = EditProperties();
-        if (!bExclusive) {
-            properties.SetVariant(0xf9fa9bc3u, GetDirections() | (1u << (static_cast<uint>(eDirection) & 31u)));
-        } else {
-            properties.SetVariant(0xf9fa9bc3u, 1u << (static_cast<uint>(eDirection) & 31u));
+    if (eDirection == GameCore::DirectionTypes::NO_DIRECTION) {
+        if (bExclusive) {
+            EditProperties().RemoveVariant(0xf9fa9bc3u);
         }
-    } else if (bExclusive) {
-        EditProperties().RemoveVariant(0xf9fa9bc3u);
+    } else {
+        if (bExclusive) {
+            EditProperties().SetVariant(0xf9fa9bc3u, 1u << static_cast<uint>(eDirection));
+        } else {
+            EditProperties().SetVariant(0xf9fa9bc3u, GetDirections() | (1u << static_cast<uint>(eDirection)));
+        }
     }
 }
 

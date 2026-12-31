@@ -241,18 +241,21 @@ bool SpyCounterspy::TurnStartCheck(Unit::Instance * pkUnit) {
 // Linux XP2 RVA 0x2dae3f0
 bool SpyCounterspy::IsValidTeleportDestination(const Unit::Instance * pkUnit,
         const PlotCoord kDestination) const {
-    if (!pkUnit || !kDestination.IsValid()) return false;
-    const auto * pkDistrict = City::CManager::GetDistrictAt(kDestination);
-    if (!pkDistrict) return false;
-    if (pkDistrict->GetCityID() != pkUnit->GetPlot()->GetCityAttributes().GetOwningCity().GetID())
-        return false;
-    if (pkDistrict->GetPlot()->GetCityAttributes().GetWonderType() != static_cast<BuildingTypes>(-1))
-        return false;
-    const auto * definition = Definitions::GetDistrictDefinitions().At(
-        static_cast<uint>(pkDistrict->GetType()));
-    if (!definition->IsInternalOnly()) {
-        const auto result = Placement::IsValidLocation(pkUnit, kDestination, 1, nullptr, 0x7fffffff, {});
-        if (result == 1) return true;
+    if (pkUnit && kDestination.IsValid()) {
+        const auto * pkDistrict = City::CManager::GetDistrictAt(kDestination);
+        if (pkDistrict) {
+            if (pkDistrict->GetCityID() == pkUnit->GetPlot()->GetCityAttributes().GetOwningCity().GetID()) {
+                if (pkDistrict->GetPlot()->GetCityAttributes().GetWonderType() == static_cast<BuildingTypes>(-1)) {
+                    const auto& definitions = Definitions::GetDistrictDefinitions();
+                    const auto * definition = definitions.At(
+                        static_cast<uint>(pkDistrict->GetType()));
+                    if (!definition->IsInternalOnly()) {
+                        const auto result = Placement::IsValidLocation(pkUnit, kDestination, 1, nullptr, 0x7fffffff, {});
+                        if (result == 1) return true;
+                    }
+                }
+            }
+        }
     }
     return false;
 }

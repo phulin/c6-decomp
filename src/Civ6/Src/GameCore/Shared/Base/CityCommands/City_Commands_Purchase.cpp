@@ -195,65 +195,67 @@ SharedParameters::InstanceRef Purchase::MakeParameters() const {
 bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::District::Instance*,
     const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
     const auto* pkParameters = GetParameters(kRequest.pkParameters.get());
-    if (!pkCity || !pkParameters) return false;
+    if (pkCity) {
+        if (pkParameters) {
+            const auto& kQueue = pkCity->GetBuildQueue();
+            const auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());
+            const auto& treasury = player.GetTreasury();
+            const auto& religion = player.GetReligion();
+            uint cityID = pkCity->GetID();
 
-    const auto& kQueue = pkCity->GetBuildQueue();
-    const auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());
-    const auto& treasury = player.GetTreasury();
-    const auto& religion = player.GetReligion();
-    uint cityID = pkCity->GetID();
-
-    if (pkParameters->eDirective == 1) {
-        if (kQueue.CanConstruct(pkParameters->eBuildingType, bIsExclusionTest,
-                pkParameters->AsLocation(), pkResults, false, false, false, false, false)) {
-            if (!pkCity->GetBuildings().IsPillaged(pkParameters->eBuildingType)) {
-                if (bIsExclusionTest) return true;
-                const auto eBuilding = pkParameters->eBuildingType;
-                const auto ePurchaseYield = pkParameters->eYieldType;
-                if (ePurchaseYield == YIELD_GOLD)
-                    return treasury.CanAffordBuilding(cityID, eBuilding);
-                return religion.CanAffordBuilding(cityID, eBuilding);
-            }
-        }
-    } else if (pkParameters->eDirective == 0) {
-        const auto eUnit = pkParameters->eUnitType;
-        const auto eFormation = pkParameters->eMilitaryFormationType;
-        if (kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults,
-                eFormation, false, true)) {
-            if (bIsExclusionTest) return true;
-
-            bool bCanPurchase = true;
-            if (!pkCity->GetGold().CanPlaceUnit(eUnit)) {
-                if (pkResults) {
-                    Localization::String szString("LOC_CITY_UNIT_STACK_ILLEGAL");
-                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+            if (pkParameters->eDirective == 1) {
+                if (kQueue.CanConstruct(pkParameters->eBuildingType, bIsExclusionTest,
+                        pkParameters->AsLocation(), pkResults, false, false, false, false, false)) {
+                    if (!pkCity->GetBuildings().IsPillaged(pkParameters->eBuildingType)) {
+                        if (bIsExclusionTest) return true;
+                        const auto eBuilding = pkParameters->eBuildingType;
+                        const auto ePurchaseYield = pkParameters->eYieldType;
+                        if (ePurchaseYield == YIELD_GOLD)
+                            return treasury.CanAffordBuilding(cityID, eBuilding);
+                        return religion.CanAffordBuilding(cityID, eBuilding);
+                    }
                 }
-                bCanPurchase = false;
-            }
-            const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
-            if (!pUnitInfo) {
-                bCanPurchase = false;
-            } else {
-                if (const auto* const pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
-                    GameCore::DomainTypes eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
-                    const auto eRequiredResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
-                    if (!Map::Resource::Manager::CanAccessResourceForUnitPurchase(
-                            *pkCity, eDomain, eRequiredResource, pkResults))
+            } else if (pkParameters->eDirective == 0) {
+                const auto eUnit = pkParameters->eUnitType;
+                const auto eFormation = pkParameters->eMilitaryFormationType;
+                if (kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults,
+                        eFormation, false, true)) {
+                    if (bIsExclusionTest) return true;
+
+                    bool bCanPurchase = true;
+                    if (!pkCity->GetGold().CanPlaceUnit(eUnit)) {
+                        if (pkResults) {
+                            Localization::String szString("LOC_CITY_UNIT_STACK_ILLEGAL");
+                            Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        }
                         bCanPurchase = false;
-                }
-            }
+                    }
+                    const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+                    if (!pUnitInfo) {
+                        bCanPurchase = false;
+                    } else {
+                        if (const auto* const pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
+                            GameCore::DomainTypes eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+                            const auto eRequiredResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
+                            if (!Map::Resource::Manager::CanAccessResourceForUnitPurchase(
+                                    *pkCity, eDomain, eRequiredResource, pkResults))
+                                bCanPurchase = false;
+                        }
+                    }
 
-            const auto ePurchaseYield = pkParameters->eYieldType;
-            if (ePurchaseYield == YIELD_GOLD) {
-                if (!treasury.CanAffordUnit(cityID, eUnit, eFormation)) bCanPurchase = false;
-            } else if (ePurchaseYield == YIELD_FAITH) {
-                if (!religion.CanAffordUnit(cityID, eUnit, eFormation)) bCanPurchase = false;
+                    const auto ePurchaseYield = pkParameters->eYieldType;
+                    if (ePurchaseYield == YIELD_GOLD) {
+                        if (!treasury.CanAffordUnit(cityID, eUnit, eFormation)) bCanPurchase = false;
+                    } else if (ePurchaseYield == YIELD_FAITH) {
+                        if (!religion.CanAffordUnit(cityID, eUnit, eFormation)) bCanPurchase = false;
+                    }
+                    if (bCanPurchase) return true;
+                }
+            } else if (pkParameters->eDirective == 4) {
+                if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x44f5fe2au)) return false;
+                if (pkCity->GetGold().CanPurchasePlots(pkResults)) return true;
             }
-            if (bCanPurchase) return true;
         }
-    } else if (pkParameters->eDirective == 4) {
-        if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x44f5fe2au)) return false;
-        if (pkCity->GetGold().CanPurchasePlots(pkResults)) return true;
     }
     return false;
 }

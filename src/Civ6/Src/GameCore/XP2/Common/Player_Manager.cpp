@@ -342,13 +342,14 @@ void Manager::UninitializePlayer(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2b51180
 Instance* Manager::InitializePlayer(const InitializationParameters& kParams) {
     if (m_Initialized) {
-        Instance* player = AllocateInstance(kParams.m_ePlayer);
-        if (!player) return nullptr;
-        player->Initialize(kParams);
-        InitializeLists();
-        Map::Player::Visibility::Manager::GetInstance().InitializePlayer(player->GetID());
-        Reporting::Event::Send(0x237ddda8, static_cast<int>(kParams.m_ePlayer));
-        return player;
+        Instance* pkInstance = AllocateInstance(kParams.m_ePlayer);
+        if (pkInstance) {
+            pkInstance->Initialize(kParams);
+            InitializeLists();
+            Map::Player::Visibility::Manager::GetInstance().InitializePlayer(pkInstance->GetID());
+            Reporting::Event::Send(0x237ddda8, static_cast<int>(kParams.m_ePlayer));
+        }
+        return pkInstance;
     }
     return nullptr;
 }
@@ -793,7 +794,10 @@ List & Manager::EditTeamPlayers(TeamTypes eTeam) {
 
 // Linux XP2 RVA 0x2b52800
 bool Manager::IsFreeCities(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsFreeCities();
+    if (IsValid(ePlayer)) {
+        return GetPlayer(ePlayer).IsFreeCities();
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b529e0

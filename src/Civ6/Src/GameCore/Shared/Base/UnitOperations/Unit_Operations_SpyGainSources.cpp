@@ -236,7 +236,8 @@ Localization::String SpyGainSources::GetOperationConfirmationText(GameCore::Unit
 // Linux XP2 RVA 0x2dafc50
 Localization::String SpyGainSources::GetOperationDetailText(
     GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
-    if (const auto * pkDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash())) {
+    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+    if (const auto * pkDefinition = kOperations.Find(GetHash())) {
         const int iBonus = Context::Globals::GetParameters()->ESPIONAGE_BONUS_GAIN_SOURCES();
         const int iBaseDuration = pkDefinition->GetTurns() * Context::Globals::GetParameters()->ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER();
         const int iDuration = Rules::Economic::Get().AdjustForGameSpeed(iBaseDuration);

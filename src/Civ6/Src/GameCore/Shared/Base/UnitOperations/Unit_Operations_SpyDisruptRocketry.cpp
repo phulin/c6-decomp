@@ -108,7 +108,9 @@ bool SpyDisruptRocketry::CanStart(const Unit::Instance * pkUnit, const Operation
     if (pkUnit) {
         const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+        if (pkUnitDefinition) {
+            if (!pkUnitDefinition->IsSpy()) return false;
+        }
         if (!pkUnit->GetLocation().IsValid()) return false;
         if (!pkPlot->GetLocation().IsValid()) return false;
         if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
@@ -116,24 +118,28 @@ bool SpyDisruptRocketry::CanStart(const Unit::Instance * pkUnit, const Operation
         if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
                 pkUnit->GetOwner())) return false;
 
-        auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-        const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
-        const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
-        if (!pkTargetDistrict) return false;
-        const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
-        if (!pkCity->GetDistricts().HasDistrict(districtType, true, true)) return false;
-        if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, districtType)) return false;
-        if (pkCity->GetDistricts().AreAllPillaged(districtType)) return false;
-
-        if (pkResults) {
-            using DestinationFixedArray = ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-            DestinationFixedArray plotIndices;
-            const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(districtType, true);
-            plotIndices.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
-            pkResults->SetVariant(0x7341ab55u, plotIndices.begin(), plotIndices.size());
+        const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
+        if (pDistrict) {
+            const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+            if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true) ||
+                Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) {
+                return false;
+            } else if (pkCity->GetDistricts().AreAllPillaged(eDistrict)) {
+                return false;
+            } else {
+                if (pkResults) {
+                    using DestinationFixedArray = ::Types::Vector<unsigned int,
+                        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                    DestinationFixedArray kDestinations;
+                    const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                    kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                }
+                return true;
+            }
         }
-        return true;
     }
     return false;
 }
@@ -168,28 +174,32 @@ bool SpyDisruptRocketry::CheckComplete(Unit::Instance * pkUnit, const Node & kNo
 
 // Linux XP2 RVA 0x2daeab0
 bool SpyDisruptRocketry::TurnStartCheck(Unit::Instance * pkUnit) {
-    auto * pkCity = City::CManager::GetCity(
+    bool bAbort = false;
+    const City::Instance * pkCity = City::CManager::GetCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
     if (!pkCity) {
-        Rules::Espionage::Get().AbortMission(static_cast<UnitOperationTypes>(GetHash()), pkUnit);
-        return true;
+        bAbort = true;
+    } else {
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
+        if (!pDistrict) {
+            bAbort = true;
+        } else {
+            const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+            if (pkCity->GetDistricts().AreAllPillaged(eDistrict)) {
+                bAbort = true;
+            }
+            if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(
+                    pkCity->GetOwner())) {
+                bAbort = true;
+            }
+        }
     }
 
-    const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
-    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
-    if (!pkTargetDistrict) {
+    if (bAbort) {
         Rules::Espionage::Get().AbortMission(static_cast<UnitOperationTypes>(GetHash()), pkUnit);
         return true;
-    }
-    const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
-    const bool allPillaged = pkCity->GetDistricts().AreAllPillaged(districtType);
-    if (allPillaged || Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(
-        pkCity->GetOwner())) {
-        Rules::Espionage::Get().AbortMission(static_cast<UnitOperationTypes>(GetHash()), pkUnit);
-        return true;
-    }
-
-    if (pkUnit->GetEspionage().GetOperationEndTurn() <=
+    } else if (pkUnit->GetEspionage().GetOperationEndTurn() <=
             Context::Globals::GetGame()->GetCurrentGameTurn()) {
         ResolveOperation(pkUnit);
         return true;

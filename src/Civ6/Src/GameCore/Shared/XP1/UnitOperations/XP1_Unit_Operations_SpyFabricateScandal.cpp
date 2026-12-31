@@ -453,12 +453,11 @@ Localization::String SpyFabricateScandal::GetOperationConfirmationText(GameCore:
 // Linux XP2 RVA 0x2dbb3a0
 Localization::String SpyFabricateScandal::GetOperationDetailText(
     GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
-    const int iBase = Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_BASE_ENVOYS_REMOVED();
-    const int iEnvoys = iBase + pkUnit->GetExperience().GetLevel() *
-        Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED();
-    Localization::String text = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_ESTIMATE");
-    text << iEnvoys;
-    return text;
+    int iNumToRemove = Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_BASE_ENVOYS_REMOVED();
+    iNumToRemove += pkUnit->GetExperience().GetLevel() * Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED();
+    Localization::String szReturnValue = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_ESTIMATE");
+    szReturnValue << iNumToRemove;
+    return szReturnValue;
 }
 
 // Linux XP2 RVA 0x2dbaea0

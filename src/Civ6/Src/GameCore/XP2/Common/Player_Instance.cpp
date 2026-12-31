@@ -1081,10 +1081,11 @@ const char * Instance::GetCivilizationAdjective() const {
 
 // Linux XP2 RVA 0x2b31d70
 bool Instance::HasFoundAnyNewContinent() const {
-    const auto &revealed = m_abRevealedContinents.get();
-    unsigned count = 0;
-    for (size_t i = 0; i < revealed.size(); ++i) count += revealed[i];
-    return count > 1;
+    int iContinentsFound = 0;
+    for (uint i = 0; i < m_abRevealedContinents.get().size(); ++i) {
+        if (m_abRevealedContinents.get()[i]) ++iContinentsFound;
+    }
+    return iContinentsFound > 1;
 }
 
 // Linux XP2 RVA 0x2b31dd0
@@ -1327,26 +1328,30 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
 
 // Linux XP2 RVA 0x2b32980
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountImprovement(ImprovementTypes eImprovement, PlunderTypes ePlunderType) const {
-    const int count = static_cast<int>(m_aPillageAdditionals.get().size());
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (int i = 0; i < count; ++i) {
+    const int size = static_cast<int>(m_aPillageAdditionals.get().size());
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> aPlunderAmount;
+    if (size > 0) {
+        for (int i = 0; i < size; ++i) {
         if (m_aPillageAdditionals.get().at(i).m_eImprovementType == eImprovement && ePlunderType == m_aPillageAdditionals.get().at(i).m_ePlunderType) {
-            result.push_back(m_aPillageAdditionals.get().at(i).m_iAmount);
+            aPlunderAmount.push_back(m_aPillageAdditionals.get().at(i).m_iAmount);
+            }
         }
     }
-    return result;
+    return aPlunderAmount;
 }
 
 // Linux XP2 RVA 0x2b32a30
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountDistrict(DistrictTypes eDistrict, PlunderTypes ePlunderType) const {
-    const int count = static_cast<int>(m_aPillageAdditionals.get().size());
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (int i = 0; i < count; ++i) {
+    const int size = static_cast<int>(m_aPillageAdditionals.get().size());
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> aPlunderAmount;
+    if (size > 0) {
+        for (int i = 0; i < size; ++i) {
         if (m_aPillageAdditionals.get().at(i).m_eDistrictType == eDistrict && ePlunderType == m_aPillageAdditionals.get().at(i).m_ePlunderType) {
-            result.push_back(m_aPillageAdditionals.get().at(i).m_iAmount);
+            aPlunderAmount.push_back(m_aPillageAdditionals.get().at(i).m_iAmount);
+            }
         }
     }
-    return result;
+    return aPlunderAmount;
 }
 
 // Linux XP2 RVA 0x2b316a0

@@ -450,7 +450,7 @@ int32 IUnitManager::lGetAbilitySummaries(lua_State* L) {
     Unit::Manager::GetUnitAbilitySummaries(type, lines);
     lua_createtable(L, lines.size(), 0);
     int index = 1;
-    for (const auto& text : lines) {
+    for (auto text : lines) {
         lua_pushstring(L, text.c_str());
         lua_rawseti(L, -2, index++);
     }

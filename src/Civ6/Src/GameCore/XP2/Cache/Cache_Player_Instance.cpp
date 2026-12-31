@@ -399,8 +399,7 @@ GameCore::FixedPoint Instance::GetFavorPerTurn() const {
 
 // Linux XP2 RVA 0x27e2f80
 GameCore::FixedPoint Instance::GetYieldRate(GameCore::YieldTypes eYield) const {
-    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).GetYieldRate(eYield);
-    return FixedPointT<8u>(0);
+    return GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id) ? GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).GetYieldRate(eYield) : FixedPointT<8u>(0);
 }
 
 // Linux XP2 RVA 0x27e3220

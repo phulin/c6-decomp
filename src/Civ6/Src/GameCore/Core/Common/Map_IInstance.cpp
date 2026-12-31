@@ -156,10 +156,11 @@ uint IInstance::RegisterComponent(const char * pszComponentName, GameCore::Map::
 
 // Linux XP2 RVA 0x2a44520
 void IInstance::CreateComponents() {
-    for (const auto & entry : m_kComponentRegistry) {
-        AddComponent(entry.m_kCreator(this), entry.m_szID.c_str());
+    for (auto & kEntry : m_kComponentRegistry) {
+        auto * pkComponent = kEntry.m_kCreator(this);
+        AddComponent(pkComponent, kEntry.m_szID.c_str());
     }
-}
+} 
 
 // Linux XP2 RVA 0x2a44590
 void IInstance::InitializeComponents() {

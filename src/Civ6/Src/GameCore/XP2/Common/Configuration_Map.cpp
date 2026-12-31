@@ -42,11 +42,12 @@ namespace GameCore::Configuration::Map {
 // Linux XP2 RVA 0x28ea300
 void Instance::Initialize(Data::TypedVariantMap& kParent) {
     m_pkParent = &kParent;
-    if (auto* map = m_pkParent->FindVariant(Key_Map)) {
-        m_pkVariants = *map;
-    } else {
+    auto * pkExisting = m_pkParent->FindVariant(Key_Map);
+    if (!pkExisting) {
         m_pkVariants = new (Platform::GetMemBlockType(), mapSource, 38, 51, 0) Data::TypedVariantMap;
         m_pkParent->SetVariant(Key_Map, m_pkVariants);
+    } else {
+        m_pkVariants = *pkExisting;
     }
     BindEntries();
 }

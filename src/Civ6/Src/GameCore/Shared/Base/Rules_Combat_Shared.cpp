@@ -123,7 +123,7 @@ GameCore::FixedPoint Instance::GetNeighborCombatBonus(
                             const auto * owner = &GameCore::Context::Globals::GetPlayer(id->GetOwner());
                             const auto * neighbor = owner->GetUnits().Find(id->GetID());
                             if (neighbor && neighbor->IsCombat()) {
-                                neighbors += neighbor->GetComponentID() != pkUnit->GetComponentID();
+                                if (neighbor->GetComponentID() != pkUnit->GetComponentID()) ++neighbors;
                             }
                         }
                     }
@@ -136,7 +136,7 @@ GameCore::FixedPoint Instance::GetNeighborCombatBonus(
                     Localization::String text = Localization::Lookup(
                         "LOC_COMBAT_PREVIEW_NEIGHBOR_COMBAT_BONUS_DESC");
                     text << bonus.AsInt();
-                    if (pkResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER) == pkUnit) {
+                    if (pkUnit == pkResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
                         pkResults->AddPreviewText(GameCore::Combat::MEMBER_ATTACKER,
                             GameCore::Combat::Member::MODIFIER, text);
                     } else {

@@ -316,12 +316,16 @@ namespace GameCore::Cache::City {
 
 std::string Instance::GetLoyaltyAdvice() const {
     auto* city = GameCore::City::CManager::GetCity(GetComponentID());
-    return city ? GameCore::City::Advisor::GetLoyaltyAdvice(city) : "";
+    if (city)
+        return GameCore::City::Advisor::GetLoyaltyAdvice(city);
+    return "";
 }
 
 std::string Instance::GetPowerAdvice() const {
     auto* city = GameCore::City::CManager::GetCity(GetComponentID());
-    return city ? GameCore::City::Advisor::GetPowerAdvice(city) : "";
+    if (city)
+        return GameCore::City::Advisor::GetPowerAdvice(city);
+    return "";
 }
 
 } // namespace GameCore::Cache::City
