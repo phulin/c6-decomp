@@ -246,9 +246,16 @@ def eastl():
 
 
 def compile_file(source):
-    name = source.relative_to(HOST)
-    level = "-Os" if name.parts[0] in SMALL and str(name) not in NORMAL else "-O1"
-    output = WORK / source.relative_to(HOST).with_suffix(".o")
+    if source.is_relative_to(HOST):
+        name = source.relative_to(HOST)
+        output_name = name
+        family = name.parts[0]
+    else:
+        name = source.relative_to(ROOT / "src")
+        output_name = Path("shared") / name
+        family = "String" if name.parts[:3] == ("CivTech", "Libs", "String") else name.parts[0]
+    level = "-Os" if family in SMALL and str(name) not in NORMAL else "-O1"
+    output = WORK / output_name.with_suffix(".o")
     output.parent.mkdir(parents=True, exist_ok=True)
     text = (ROOT / "target/cpp/reconstruction.ninja").read_text()
     command = shlex.split(re.search(r"^compiler = (.*)$", text, re.M)[1])
@@ -283,7 +290,10 @@ def main():
     parser.add_argument("--diff", type=int, default=0, metavar="N", help="show the first N instruction diffs")
     parser.add_argument("-j", type=int, default=6)
     args = parser.parse_args()
-    sources = [p.resolve() for p in args.sources] or sorted(HOST.rglob("*.cpp"))
+    sources = [p.resolve() for p in args.sources] or [
+        *sorted(HOST.rglob("*.cpp")),
+        ROOT / "src/CivTech/Libs/String/Common/String_Tokenizer.cpp",
+    ]
     EASTL[:] = eastl()
     tbb.fetch()
     sqlite.fetch()

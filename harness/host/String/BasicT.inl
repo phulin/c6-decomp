@@ -4,7 +4,7 @@
 // defines these members in the class, so they are inline and Clang expands more
 // of them. The tags are the addresses for the heap allocator and ASCII.
 
-#include "Platform/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "String/Base.inl"
 #include "String/BasicT.hpp"
 #include "String/Details/BasicStringHeader.inl"

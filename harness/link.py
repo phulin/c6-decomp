@@ -288,6 +288,7 @@ def main():
     KEPT = inlined_away(args.jobs)
     sqlite.build()
     sources = sorted((ROOT / "harness").rglob("*.cpp"))
+    sources.append(ROOT / "src/CivTech/Libs/String/Common/String_Tokenizer.cpp")
     objects, errors = compile_all(sources, args.jobs)
     variables, failed = compile_all(variable_instances(), args.jobs)
     scripted, broken = compile_all(switched(), args.jobs, *(f"-D{name}" for name in SWITCHES))
