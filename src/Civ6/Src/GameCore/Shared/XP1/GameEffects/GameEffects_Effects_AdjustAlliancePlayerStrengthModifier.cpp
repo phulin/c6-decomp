@@ -39,11 +39,13 @@ bool AdjustAlliancePlayerStrengthModifier::Apply(const GameEffects::ModifierObje
     auto * proposedCombat = object->QueryInterface<GameEffects::IProposedCombatInterface>();
     if (alliance && proposedCombat) {
         const auto players = alliance->GetAlliance();
+        const auto firstPlayer = std::get<0>(players);
+        const auto secondPlayer = std::get<1>(players);
         auto * combat = proposedCombat->EditCombat();
-        if (combat->HasPlayer(std::get<0>(players)))
-            combat->AdjustPlayerStrengthModifier(std::get<0>(players), m_Amount);
+        if (combat->HasPlayer(firstPlayer))
+            combat->AdjustPlayerStrengthModifier(firstPlayer, m_Amount);
         else
-            combat->AdjustPlayerStrengthModifier(std::get<1>(players), m_Amount);
+            combat->AdjustPlayerStrengthModifier(secondPlayer, m_Amount);
     }
     return true;
 }
@@ -54,11 +56,13 @@ bool AdjustAlliancePlayerStrengthModifier::Remove(const GameEffects::ModifierObj
     auto * proposedCombat = object->QueryInterface<GameEffects::IProposedCombatInterface>();
     if (alliance && proposedCombat) {
         const auto players = alliance->GetAlliance();
+        const auto firstPlayer = std::get<0>(players);
+        const auto secondPlayer = std::get<1>(players);
         auto * combat = proposedCombat->EditCombat();
-        if (combat->HasPlayer(std::get<0>(players)))
-            combat->AdjustPlayerStrengthModifier(std::get<0>(players), 0 - m_Amount);
+        if (combat->HasPlayer(firstPlayer))
+            combat->AdjustPlayerStrengthModifier(firstPlayer, 0 - m_Amount);
         else
-            combat->AdjustPlayerStrengthModifier(std::get<1>(players), 0 - m_Amount);
+            combat->AdjustPlayerStrengthModifier(secondPlayer, 0 - m_Amount);
     }
     return true;
 }
