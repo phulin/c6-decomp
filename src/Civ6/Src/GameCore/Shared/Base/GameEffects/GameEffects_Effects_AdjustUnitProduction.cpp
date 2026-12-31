@@ -73,23 +73,20 @@ bool AdjustUnitProduction::Apply(const GameEffects::ModifierObjectReference & ob
 
 // Linux XP2 RVA 0x235a420
 bool AdjustUnitProduction::Apply(GameEffects::CityReference city) {
-    if (m_ProductionModifiers.size() > 0) {
-        auto & buildQueue = city->EditBuildQueue();
-        auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-        for (std::size_t i = 0; i < m_Units.size(); ++i) {
-            const auto unit = player.GetUnits().GetBuildUnit(m_Units[i]);
-            if (unit == GameCore::UnitTypes(-1)) {
-                continue;
-            }
+    if (!m_ProductionModifiers.size()) return false;
 
-            const int modifier = i < m_ProductionModifiers.size()
-                ? m_ProductionModifiers[i]
-                : m_ProductionModifiers[0];
-            buildQueue.ChangeProductionModifier(unit, modifier);
+    auto & buildQueue = city->EditBuildQueue();
+    auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+    for (std::size_t i = 0; i < m_Units.size(); ++i) {
+        const auto unit = player.GetUnits().GetBuildUnit(m_Units[i]);
+        if (unit == GameCore::UnitTypes(-1)) {
+            continue;
         }
-        return true;
+
+        const auto modifierIndex = i < m_ProductionModifiers.size() ? i : 0;
+        buildQueue.ChangeProductionModifier(unit, m_ProductionModifiers[modifierIndex]);
     }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x235a500
