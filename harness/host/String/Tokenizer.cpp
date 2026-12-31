@@ -1,6 +1,5 @@
 #include "Platform/Memory.hpp"
-#include "String/BasicT.inl"
-#include "String/Tokenizer.inl"
+#include "CivTech/Libs/String/Common/String_Tokenizer.h"
 
 #include <cstring>
 
@@ -9,6 +8,10 @@ void* memcpy(void* destination, const void* source, std::size_t bytes);
 }
 
 namespace String {
+
+static inline std::size_t CharacterCount(const char* text) {
+    return text ? std::strlen(text) : 0;
+}
 
 static inline bool Contains(const char* characters, const char& character) {
     for (; *characters; ++characters)
