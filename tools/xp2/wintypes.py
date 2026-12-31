@@ -204,7 +204,31 @@ def predict(image, headers, base, mapping, fields, known, layout, local):
     return result
 
 
-def resolve(image, tls, mapping, funcs, pools, tables, known, layout, local, predictions, check_body):
+def verified_table_bindings(proposed, installs, known, layout):
+    """Return unique table aliases backed by an independent installed slot."""
+    candidates = {}
+    for table, addresses in proposed.items():
+        if table in known or table in layout or len(addresses) != 1:
+            continue
+        p, = addresses
+        if installs.get(table) == {p}:
+            candidates[table] = p
+    by_address = defaultdict(set)
+    for table, p in candidates.items():
+        by_address[p].add(table)
+    result = {}
+    for table, p in candidates.items():
+        if len(by_address[p]) != 1:
+            continue
+        if any(name.startswith(winnames.FUNC) and address == p
+               for name, address in known.items() if name != table):
+            continue
+        result[table] = p
+    return result
+
+
+def resolve(image, tls, mapping, funcs, pools, tables, known, layout, local, predictions,
+            check_body, table_bindings=None):
     """Link the unmodified getter through a one-to-one closure name map.
 
     Require all five other virtual methods to match, including destinations.
@@ -258,13 +282,14 @@ def resolve(image, tls, mapping, funcs, pools, tables, known, layout, local, pre
         else:
             n = entries[3][1]
             if len(funcs.get(n, ())) == 1 and tag in n:
-                candidates[p].append((tag, n))
-    occurrences = Counter(tag for options in candidates.values() for tag, _ in options)
+                candidates[p].append((tag, n, table, p))
+    occurrences = Counter(tag for options in candidates.values() for tag, _, _, _ in options)
     hits = {}
+    proposed_bindings = defaultdict(set)
     for p, options in candidates.items():
         if len(options) != 1:
             continue
-        tag, n = options[0]
+        tag, n, table, p = options[0]
         slots, original, desc = predictions[p]
         a = slots[3]
         if getters[a] != 1 or occurrences[tag] != 1 or known.get(n, a) != a or tag == original:
@@ -281,6 +306,12 @@ def resolve(image, tls, mapping, funcs, pools, tables, known, layout, local, pre
         if (image[desc+16:desc+16+len(expected)] == expected and
                 winreplay.bind(code, refs, a, tls, {symbol:desc}) == image[a:a+len(code)]):
             hits[a] = obj, n, len(code), len(refs), p, original, desc
+            # The target's installed _Move slot independently anchors this
+            # table. Do not bootstrap the binding from an existing name map.
+            if table_bindings is not None:
+                proposed_bindings[table].add(p)
+    if table_bindings is not None:
+        table_bindings.update(verified_table_bindings(proposed_bindings, installs, known, layout))
     return hits
 
 

@@ -472,21 +472,24 @@ def main():
                                           pools, wc.check_body, layout)
     preferred = {(int(r['rva'], 16), r['linkage']):r['object'] for r in ports.read(ports.WINDOWS)}
     verified_objects = defaultdict(set)
-    hits = check(*data,funcs,pools,verified_objects,copies,preferred)
-    for a, hit in notifications.items():
-        hits[a] = hit
-        verified_objects[a, hit[1]].add(hit[0])
+    typed = {}
     if callbacks:
         predicted = wintypes.predict(image, sections, base, mapping, fields, known, layout, local)
+        table_bindings = {}
         typed = wintypes.resolve(image, tls, mapping, funcs, pools, tables, known, layout,
-                                 local, predicted, wc.check_body)
-        for a, hit in typed.items():
-            hits.setdefault(a, hit[:4])
-            verified_objects[a, hit[1]].add(hit[0])
+                                 local, predicted, wc.check_body, table_bindings)
+        known.update(table_bindings)
         print(f'{len(typed)} closure type references resolved')
         if args.save:
             wc.save(args.save.parent, args.save.stem + '-types.csv', wintypes.HEADER,
                     list(wintypes.records(typed)))
+    hits = check(*data,funcs,pools,verified_objects,copies,preferred)
+    for a, hit in notifications.items():
+        hits[a] = hit
+        verified_objects[a, hit[1]].add(hit[0])
+    for a, hit in typed.items():
+        hits.setdefault(a, hit[:4])
+        verified_objects[a, hit[1]].add(hit[0])
     gains = [(hex(a),*hits[a]) for a in sorted(hits) if rows[a][1]!='match']
     missing = [a for a,r in rows.items() if r[1]=='match' and r[5] in pools and r[6] and a not in hits]
     print(f'{len(hits)} matches in selected objects, {len(gains)} new addresses, '

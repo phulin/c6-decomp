@@ -300,8 +300,10 @@ def measure(focus=None):
     teardown = winbindings.private_cleanups(image, tls, mapping, paths, literals, known, layout,
                                             confirmed, check_body)
     predicted = wintypes.predict(image, sections, base, mapping, fields, known, layout, local_tables)
+    table_bindings = {}
     typed = wintypes.resolve(image, tls, mapping, funcs, literals, tables, known, layout,
-                             local_tables, predicted, check_body)
+                             local_tables, predicted, check_body, table_bindings)
+    known.update(table_bindings)
     print('Closure type references resolved', len(typed))
     save(REPORT, 'closure-types.csv', wintypes.HEADER, list(wintypes.records(typed)))
     initializers = winbindings.scoped_initializers(image, tls, mapping, funcs, literals, names, known)
