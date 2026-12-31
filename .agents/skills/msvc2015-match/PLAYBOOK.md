@@ -171,6 +171,35 @@ to check whether the header is part of a PCH, and verify inlined instances by
 their enclosing function bodies and call/reference sites rather than expecting
 a standalone callee. Keep the full scoped match set checked for losses.
 
+### Materialize value results before a mutating call
+
+In `AdjustAlliancePlayerStrengthModifier::Apply` and `Remove`, the target
+calls `GetAlliance()` before `EditCombat()`, then uses the returned player IDs
+for `HasPlayer` and the selected strength update. Bind both tuple elements to
+`PlayerTypes` locals immediately after `GetAlliance()` so their loads happen
+before `EditCombat()` and the scalar values are reused by the later calls.
+This made both Windows methods exact; Clang 6 kept both Linux methods
+relocated-exact (`a618e47130`).
+
+Check aliasing before moving a value across a call. Here `GetAlliance()` returns
+`AllianceReference` by value, a tuple of two player IDs and an alliance type;
+`EditCombat()` operates through a separate interface. The copied IDs therefore
+cannot be changed by the combat edit. Keep the existing interface queries,
+null guards, call count, and branch order. Do not apply this form to references
+or to values whose producing call can observe mutations made by the intervening
+operation.
+
+### Check subset context before diagnosing code generation
+
+An isolated source can inline a callee that the full unity object calls, or
+keep a call that the full object expands. Compare the same function in the
+target, the full-object baseline, and the full-object trial; inspect the call
+site and callee body before interpreting changed size, registers, or a subset
+distance as a source effect. Use `compiler_passes.py --source` with the trial
+file to trace the mapped function under XP2's Linux flags, then compare it with
+the baseline trace. Confirm that the candidate reproduces in the full object
+and resolves its call/data references before counting a match.
+
 ## Shorten the time a value must survive
 
 If both originals need the collection first, but the rebuild saves a hash
