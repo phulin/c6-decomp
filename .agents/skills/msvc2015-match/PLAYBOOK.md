@@ -36,6 +36,20 @@ that type fixed Windows (`cd3c1ceca8`). Require evidence for the actual
 object type before downcasting. A matching instruction with an unresolved
 target is still unresolved.
 
+### Virtual overload order can differ by ABI
+
+When a virtual call lands at different byte offsets on the two platforms,
+inspect the complete interface order, including destructor entries and
+same-name overloads. A small natural interface probe with a virtual
+destructor, the Linux method prefix, and `LoadSymbols()` followed by
+`LoadSymbols(void*)` emitted the Windows call through `vptr + 0x48` and the
+Clang 6 call through `vptr + 0x58`. This matches the observed XP2
+`IDebugHelper` targets: the destructor slot count plus MSVC's reversed
+same-name overload order accounts for the offset difference. Keep both
+overloads in the typed interface; do not replace the call with a numeric
+vtable offset. Confirm the declared sequence against actual target vtables
+and compile a caller for both ABIs before adding a recovered interface.
+
 ## Look for the effect of a missing call
 
 Find the standalone getter or the same operation in another caller. Track
