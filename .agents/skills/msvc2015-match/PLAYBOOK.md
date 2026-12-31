@@ -99,16 +99,29 @@ signal object is loaded in both targets. In `PlotHasAnyResource`,
 `PlotAnyAdjacentResource`, `PlotHasAnyFeature` and
 `PlotResourceClassTypeMatches`, moving the existing
 `auto& signals = parameters.GameEffects.GetSignals();` before weak-pointer and
-closure construction matched both Windows and Linux. Keep any existing argument
-processing before the signal lookup, as in `PlotResourceClassTypeMatches`.
-Windows loaded the signal manager before the callback closures; Clang 6 accepted
-the same early read while keeping each Linux target exact. Preserve the weak
-capture and the number and order of subscriptions.
+closure construction produced exact isolated bodies on both Windows and Linux.
+Keep any existing argument processing before the signal lookup, as in
+`PlotResourceClassTypeMatches`. Windows loaded the signal manager before the
+callback closures; Clang 6 accepted the same early read while keeping each Linux
+target exact. Preserve the weak capture and the number and order of
+subscriptions.
+
+For lambdas stored in `std::function`, an isolated zero-difference body is not
+enough to claim a full-object match. The function body can be exact while its
+lambda-vtable relocation is still unknown. Run the callback-aware one-object
+`winfocus.py --save` path and use only the closure table mapping that passes the
+existing descriptor, unique installation, and other virtual-method checks.
+Propagating that verified table symbol to its table address lets the unchanged
+`check_body` validate callers; do not infer aliases from lambda spelling alone.
+The 2450 full object had exact bodies at 0x7fb1e0 and 0x847b60 but initially
+omitted them until this table binding was propagated. A normal focus inventory
+must also be current before treating its result as final.
 
 This does not transfer to every `OnInitialize` or subscription method. A WMD
 initializer without weak-pointer closure construction did not match from similar
 pre-subscription `GetSignals()` locals. Require the weak-pointer/closure ordering
-in both target bodies before trying this form, then screen both platforms.
+in both target bodies before trying this form, then screen both platforms and
+resolve the callback relocations in the full object.
 
 ## Leave independent operands together
 
