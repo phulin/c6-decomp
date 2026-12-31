@@ -228,7 +228,8 @@ inline GameCore::PlotCoord ResultNode::GetLocation() const {
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 namespace GameCore::Pathfinder {
 inline void ResultNode::Clear() {
-    m_iX = m_iY = -1;
+    m_iX = -1;
+    m_iY = -1;
     m_xData1 = 0;
     m_iData2 = m_iFlags = 0;
 }
