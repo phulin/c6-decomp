@@ -227,7 +227,7 @@ namespace Hex {
 // Linux XP2 RVA 0x2a44850
 template<class Visitor>
 void EnumerateNeighborhood(const HEXVec_i & center, unsigned radius, Visitor & visit) {
-    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
+    const int aIndex[6] = {1, 2, 0, 4, 5, 3};
     visit(center);
     for (unsigned ring = 1; ring <= radius; ++ring) {
         for (unsigned side = 0; side < 6; ++side) {
@@ -306,7 +306,7 @@ namespace Hex {
 // Linux XP2 RVA 0x2a44b30
 template<class Visitor>
 void EnumerateRing(const HEXVec_i & center, unsigned radius, Visitor & visit) {
-    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
+    const int aIndex[6] = {1, 2, 0, 4, 5, 3};
     if (!radius) {
         visit(center);
         return;
@@ -323,7 +323,7 @@ void EnumerateRing(const HEXVec_i & center, unsigned radius, Visitor & visit) {
 // Linux XP2 RVA 0x2a44de0
 template<class Visitor>
 void EnumerateRingClockwise(const HEXVec_i & center, unsigned radius, Visitor & visit) {
-    static const int aIndex[6] = {2, 3, 4, 5, 0, 1};
+    const int aIndex[6] = {2, 3, 4, 5, 0, 1};
     if (!radius) {
         visit(center);
         return;

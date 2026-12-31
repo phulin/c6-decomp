@@ -672,14 +672,14 @@ void Manager::ApplyEmergency(Instance * pEmergency) {
     for (const auto eMember : pEmergency->m_Members) {
         auto * pMember = Player::Manager::GetInstance().EditValidPlayer(eMember);
         // Every member must be a valid player. Only the human signal is guarded in XP2.
-        if (pMember && pMember->IsHuman()) {
+        if (pMember && pMember->IsHuman() == true) {
             m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(eMember, pEmergency,
                 static_cast<Events::EventTypes>(0x5a1081ff))));
         }
         pMember->EditStats().ChangeEmergenciesJoined(1);
     }
     const auto * pTarget = Player::Manager::GetInstance().GetValidPlayer(pEmergency->eTarget);
-    if (pTarget && pTarget->IsHuman()) {
+    if (pTarget && pTarget->IsHuman() == true) {
         m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(pEmergency->eTarget, pEmergency,
             static_cast<Events::EventTypes>(0x5a1081ff))));
     }
@@ -793,13 +793,13 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
         pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
     for (const auto eMember : pEmergency->m_Members) {
         const auto * pMember = Player::Manager::GetInstance().GetValidPlayer(eMember);
-        if (pMember && pMember->IsHuman()) {
+        if (pMember && pMember->IsHuman() == true) {
             m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(eMember, pEmergency,
                 static_cast<Events::EventTypes>(0x697de853))));
         }
     }
     const auto * pTarget = Player::Manager::GetInstance().GetValidPlayer(pEmergency->eTarget);
-    if (pTarget && pTarget->IsHuman()) {
+    if (pTarget && pTarget->IsHuman() == true) {
         m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(pEmergency->eTarget, pEmergency,
             static_cast<Events::EventTypes>(0xe0e14d36))));
     }
@@ -1835,7 +1835,10 @@ void Manager::ScoreOnGoldPerTurnReneged(PlayerTypes eSender, PlayerTypes eTarget
         if (kEmergency.eTarget != eTarget) continue;
         turnsRemaining = kEmergency.GetTurnsRemaining();
     }
-    turnsRemaining = std::min(dealItem.GetDuration(), turnsRemaining);
+    if (dealItem.GetDuration() < turnsRemaining)
+        turnsRemaining = dealItem.GetDuration();
+    else
+        turnsRemaining = turnsRemaining;
     turnsRemaining = -turnsRemaining;
     ChangePlayerScore(eSender, eTarget, emergencyType,
         turnsRemaining * kScoreSource->GetScoreAmount() * dealItem.GetAmount());

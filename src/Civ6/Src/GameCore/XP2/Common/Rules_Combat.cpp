@@ -2376,7 +2376,8 @@ bool Instance::CanBypassOuterDefenses(const District::Instance* pkDistrict,
     const auto hasBypassWalls = [ePromotionClass](const Unit::Instance* pkCandidate) {
         if (!pkCandidate) return false;
         if (pkCandidate->GetCombatModifiers().IsBypassWalls()) return true;
-        return pkCandidate->HasBypassWallsPromotionClass(ePromotionClass);
+        if (pkCandidate->HasBypassWallsPromotionClass(ePromotionClass)) return true;
+        return false;
     };
     return TestAdjacentEnemyUnits(pkDistrict, eUnitOwner, hasBypassWalls);
 }
@@ -2461,7 +2462,8 @@ bool Instance::CanMeleeAttackOuterDefenses(const District::Instance* pkDistrict,
     const auto canAttackWalls = [ePromotionClass](const Unit::Instance* pkCandidate) {
         if (!pkCandidate) return false;
         if (pkCandidate->GetCombatModifiers().IsEnableWallAttack()) return true;
-        return pkCandidate->HasEnableWallAttackPromotionClass(ePromotionClass);
+        if (pkCandidate->HasEnableWallAttackPromotionClass(ePromotionClass)) return true;
+        return false;
     };
     return TestAdjacentEnemyUnits(pkDistrict, eUnitOwner, canAttackWalls);
 }

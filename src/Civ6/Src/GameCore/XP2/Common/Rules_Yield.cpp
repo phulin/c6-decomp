@@ -580,7 +580,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                 }
 
                 const GameCore::TerrainTypes eCityTerrain = pkPlot->GetTerrainType();
-                if (pCity->HasCityTerrainAdjacentImprovementModifier(eCityTerrain, eYield)) {
+                if (pCity->HasCityTerrainAdjacentImprovementModifier(eCityTerrain, eYield) == true) {
                     for (int dir = 0; dir < 6; ++dir) {
                         const GameCore::Map::Plot::Instance * neighbor =
                             kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(dir));

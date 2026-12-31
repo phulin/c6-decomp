@@ -5331,7 +5331,7 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         !HasGoldenAgeWithCommemorationType(static_cast<CommemorationTypes>(
             goldenAgeType->GetCollectionIndex()))) return false;
 
-    if (GetBannedDiploActions(action)) return false;
+    if (GetBannedDiploActions(action) == true) return false;
     if (GetBannedDiploActionsSpecificCivilizations(action, opponent.GetCivilizationType()))
         return false;
 

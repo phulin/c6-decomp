@@ -354,7 +354,8 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
 bool SpySabotageProduction::HasBuildingToPillage(const Unit::Instance *, const City::Instance *city) const {
     if (!city) return false;
 
-    const auto *operationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
+    const auto &definitions = Definitions::GetUnitOperationDefinitions();
+    const auto *operationDefinition = definitions.Find(GetHash());
     const auto *targetDistrict = operationDefinition->GetTargetDistrictReference();
     if (targetDistrict) {
         const auto districtType = static_cast<DistrictTypes>(targetDistrict->GetCollectionIndex());

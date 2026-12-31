@@ -264,17 +264,19 @@ static bool PickRandomLeader_DistinctLeader(
 static bool PickRandomLeader(const LeaderInfoList&, unsigned int&);
 
 // Linux XP2 RVA 0x29f8870
-static void GetAllPossibleLeaders(GameCore::Configuration::Game::Instance&, LeaderInfoList& leaders) {
+static bool GetAllPossibleLeaders(GameCore::Configuration::Game::Instance&, LeaderInfoList& leaders) {
     Database::IDatabaseConnection1* pkDatabase = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
     Database::QueryPtr query(pkDatabase->Query(
         "SELECT L.LeaderType, CL.CivilizationType from Leaders as L inner join CivilizationLeaders AS CL on CL.LeaderType = L.LeaderType inner join Civilizations as C on CL.CivilizationType = C.CivilizationType  where IsBarbarianLeader=0 and StartingCivilizationLevelType='CIVILIZATION_LEVEL_FULL_CIV' ORDER BY L.rowid",
         -1));
-    if (!query) return;
-    while (query->Step()) {
-        const char* leader = query->GetText(0);
-        const char* civilization = query->GetText(1);
-        if (leader && civilization) leaders.emplace_back(leader, civilization);
+    if (query) {
+        while (query->Step()) {
+            const char* leader = query->GetText(0);
+            const char* civilization = query->GetText(1);
+            if (leader && civilization) leaders.emplace_back(leader, civilization);
+        }
     }
+    return true;
 }
 
 // Linux XP2 RVA 0x29f8e50

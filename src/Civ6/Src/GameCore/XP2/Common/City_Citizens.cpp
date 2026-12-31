@@ -278,8 +278,12 @@ void Citizens::RemoveAllCitizenWorkers(bool sendEvents) {
     for (uint i = 0; i < m_aiWorkingPlot.size(); ++i) {
         if (m_aiWorkingPlot[i] > 0 || (i == 0 && m_aiWorkingPlot[i] != 1)) {
             const int iPrevWorkers = GetPlotIndexWorkers(static_cast<int>(i));
-            m_aiWorkingPlot[i] = i == 0 ? 1 : 0;
-            if (sendEvents) SendPlotIndexWorkerChange(static_cast<int>(i), iPrevWorkers);
+            if (i == 0)
+                m_aiWorkingPlot[i] = 1;
+            else
+                m_aiWorkingPlot[i] = 0;
+            if (sendEvents)
+                SendPlotIndexWorkerChange(static_cast<int>(i), iPrevWorkers);
         }
     }
 }

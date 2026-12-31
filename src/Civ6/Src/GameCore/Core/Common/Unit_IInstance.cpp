@@ -142,16 +142,15 @@ namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c1c6e0
 void IInstance::InitializeDefinition(UnitTypes eUnitType) {
-    const auto definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eUnitType));
-    uint collectionIndex;
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    const auto definition = definitions.Find(static_cast<uint>(eUnitType));
     if (definition) {
         m_kDefinitionRef = definition;
-        collectionIndex = definition->GetCollectionIndex();
+        m_eTypeIndex.edit() = static_cast<UnitTypes>(definition->GetCollectionIndex());
     } else {
         m_kDefinitionRef = nullptr;
-        collectionIndex = uint(-1);
+        m_eTypeIndex.edit() = UnitTypes::NO_UNIT;
     }
-    m_eTypeIndex.edit() = static_cast<UnitTypes>(collectionIndex);
 }
 
 // Linux XP2 RVA 0x2c1c760

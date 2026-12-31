@@ -264,7 +264,7 @@ bool Builder::CanHaveResource(const GameCore::Map::Plot::Instance * pkPlot,
         return false;
     if (pkResource->IsNoRiver() && pkPlot->IsRiver())
         return false;
-    if (!pkResource->IsLakeEligible() && pkPlot->IsLake())
+    if (!pkResource->IsLakeEligible() && pkPlot->IsLake() == true)
         return false;
     if (pkResource->IsRequiresRiver() && !pkPlot->IsRiver())
         return false;

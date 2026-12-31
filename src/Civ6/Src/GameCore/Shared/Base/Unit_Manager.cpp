@@ -653,10 +653,10 @@ const EraTypes Manager::GetEra(Definition::UnitReference pUnitInfo) const {
     auto result = EraTypes::NO_ERA;
     if (!pUnitInfo) return result;
     if (Context::Globals::GetContext()) {
-        const auto& eras = Definitions::GetEraDefinitions();
-        const auto start = Context::Globals::GetContext()->GetConfiguration().GetStartEra();
         // XP2 uses chronology for the fallback and collection indices for prerequisites.
-        result = static_cast<EraTypes>(eras.Find(static_cast<uint>(start))->GetChronologyIndex());
+        const auto* era = Definitions::GetEraDefinitions().Find(
+            static_cast<uint>(Context::Globals::GetContext()->GetConfiguration().GetStartEra()));
+        result = static_cast<EraTypes>(era->GetChronologyIndex());
     }
     int chronology = std::numeric_limits<int>::min();
     if (const auto* tech = pUnitInfo->GetPrereqTechReference()) {

@@ -368,7 +368,7 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
     if (pkImprovementDefinition->GetRequiresRiver() && !pkPlot->IsRiver()) return false;
     const auto& cityAttributes = City::CManager::GetAttributes(pkPlot);
     if (cityAttributes.GetWonderType() != static_cast<GameCore::BuildingTypes>(-1) &&
-        cityAttributes.IsWonderComplete()) return false;
+        cityAttributes.IsWonderComplete() == true) return false;
 
     if (!ignoreOwnerAndRemovableFeatures && pkPlot->GetImprovementType() == eImprovement) return false;
     if (!ignoreOwnerAndRemovableFeatures && pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
@@ -391,7 +391,7 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
         const auto adjacentSpecialtyDistrict = [&hasAdjacentSpecialtyDistrict, owner](
                 const GameCore::Map::Plot::Instance* adjacent) {
             if (adjacent && adjacent->GetOwner() == owner &&
-                adjacent->GetCityAttributes().IsDistrictComplete() &&
+                adjacent->GetCityAttributes().IsDistrictComplete() == true &&
                 GameCore::Rules::Economic::Get().IsSpecialtyDistrict(
                     adjacent->GetCityAttributes().GetDistrictType()))
                 hasAdjacentSpecialtyDistrict = true;
@@ -920,7 +920,7 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
             static_cast<unsigned int>(pkPlot->GetResourceType()));
         if (!resource->GetHarvests().GetCount()) return false;
     }
-    if (attributes.GetWonderType() != static_cast<GameCore::BuildingTypes>(-1) && attributes.IsWonderComplete()) return false;
+    if (attributes.GetWonderType() != static_cast<GameCore::BuildingTypes>(-1) && attributes.IsWonderComplete() == true) return false;
     if (building->IsRequiresRiver() && !pkPlot->IsRiver()) return false;
     if (building->IsCoast() && !pkPlot->IsCoastalLand(-1)) return false;
     if (building->IsMustBeLake() && !pkPlot->IsLake()) return false;
@@ -1011,7 +1011,7 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
         if (bMissingRequiredFeature || !ignoreRemovableFeatures || !Definitions::GetFeatureDefinitions().Find(
                 static_cast<unsigned int>(pkPlot->GetFeatureType()))->IsRemovable()) return false;
     }
-    if (GameCore::Game::Fallout::Manager::GetInstance().GetFalloutPreventsWork(pkPlot->GetIndex())) return false;
+    if (GameCore::Game::Fallout::Manager::GetInstance().GetFalloutPreventsWork(pkPlot->GetIndex()) == true) return false;
     if (GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
     if (!bSkipTerrainCheck) {
         const auto eTerrainType = pkPlot->GetTerrainType();
@@ -1175,7 +1175,7 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
     bool bIgnoreFeatures = false;
     if (ePlayer != static_cast<GameCore::PlayerTypes>(-1) && !pkDistictDefinition->IsCoast()) {
         const auto& kPlayer = Context::Globals::GetPlayer(ePlayer);
-        if (kPlayer.GetDistricts().HasAnyRequiredFeatures() && GameCore::Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) {
+        if (kPlayer.GetDistricts().HasAnyRequiredFeatures() == true && GameCore::Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) {
             if (!kPlayer.GetDistricts().HasThisRequiredFeatureForSpecialtyDistrict(eFeatureType, eDistrict))
                 return false;
             bIgnoreFeatures = true;
@@ -1212,7 +1212,7 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
                 return false;
         }
     }
-    if (kCityAttributes.GetWonderType() != static_cast<GameCore::BuildingTypes>(-1) && kCityAttributes.IsWonderComplete()) return false;
+    if (kCityAttributes.GetWonderType() != static_cast<GameCore::BuildingTypes>(-1) && kCityAttributes.IsWonderComplete() == true) return false;
     if (pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsCanyon()) return false;
     if (pkDistictDefinition->IsCoast() && !pkPlot->IsShallowWater()) return false;
     if (!pkDistictDefinition->IsCoast() && pkPlot->IsWater()) return false;
@@ -1223,7 +1223,7 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
             static_cast<unsigned int>(pkPlot->GetImprovementType()));
         if (!improvement->IsRemovable()) return false;
     }
-    if (GameCore::Game::Fallout::Manager::GetInstance().GetFalloutPreventsWork(pkPlot->GetIndex())) return false;
+    if (GameCore::Game::Fallout::Manager::GetInstance().GetFalloutPreventsWork(pkPlot->GetIndex()) == true) return false;
     if (pkCity) {
         if (pkDistictDefinition->IsOnePerCity()) {
             if (!ignoreOwner || purchaseCityID != 0xffffffffu) {

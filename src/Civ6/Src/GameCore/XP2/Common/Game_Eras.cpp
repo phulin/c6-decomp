@@ -511,8 +511,10 @@ void Eras::SetCurrentEra(GameCore::EraTypes eEra) {
         const GameCore::Configuration::Game::Instance* const pkGameConfig = Context::Globals::GetConfiguration();
         if (!pkGameConfig) return;
         const GameCore::EraTypes eStartingGameEra = Types::GetIndex(pkGameConfig->GetStartEra());
-        m_iCurrentEraStartTurn = eEra == eStartingGameEra
-            ? pkGameConfig->GetStartTurn() : pkGame->GetCurrentGameTurn();
+        if (eEra == eStartingGameEra)
+            m_iCurrentEraStartTurn = pkGameConfig->GetStartTurn();
+        else
+            m_iCurrentEraStartTurn = pkGame->GetCurrentGameTurn();
         pkGame->GetSignals().OnGameEraChanged.Dispatch(eOldEra, eEra);
         Reporting::Event::Send(0xf50673b7u,
             static_cast<int>(eOldEra), static_cast<int>(eEra));

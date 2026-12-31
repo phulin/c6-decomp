@@ -3383,6 +3383,9 @@
 ],
 "CvGameCoreDLL.obj": [
 "Civ6/Src/GameCore/XP2/Windows/CvGameCoreDLL.cpp"
+],
+"GameEffects_Requirements_PlotImprovedResourceClassTypeMatches.obj": [
+"Civ6/Src/GameCore/Shared/Base/GameEffects_Requirements_PlotImprovedResourceClassTypeMatches.cpp"
 ]
 },
 "definitions": [

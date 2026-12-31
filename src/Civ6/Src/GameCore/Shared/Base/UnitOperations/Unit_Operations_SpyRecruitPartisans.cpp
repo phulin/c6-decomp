@@ -240,14 +240,16 @@ void SpyRecruitPartisans::PillageAllBuildingsInTile(Unit::Instance * pkUnit) {
 
 // Linux XP2 RVA 0x2db2370
 bool SpyRecruitPartisans::HasDistrictsToRecruit(const City::Instance * pkCity) const {
-    const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
+    const auto& definitions = Definitions::GetUnitOperationDefinitions();
+    const auto * pkOperationDefinition = definitions.Find(GetHash());
     if (!pkOperationDefinition) return false;
     const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
     if (!pkTargetDistrict) return false;
     const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
     if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, districtType)) return false;
-    if (pkCity->GetDistricts().AreAnyPillaged(districtType)) return false;
-    return pkCity->GetDistricts().HasDistrict(districtType, true, true);
+    if (!pkCity->GetDistricts().AreAnyPillaged(districtType))
+        return pkCity->GetDistricts().HasDistrict(districtType, true, true) ? true : false;
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations

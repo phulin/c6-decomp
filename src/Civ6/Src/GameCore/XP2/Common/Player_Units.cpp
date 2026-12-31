@@ -849,9 +849,8 @@ bool Units::FindFreePass(UnitTypes eUnit) const {
 // Linux XP2 RVA 0x2ba5890
 void Units::RemoveFreePass(UnitTypes eUnit) {
     ::Types::Vector<UnitTypes, ::Types::LinearAlloc::Default<1, 0> > remaining;
-    const auto& current = m_aUnitFreePass.get();
-    auto it = current.begin();
-    for (; it != current.end(); ++it) {
+    auto it = m_aUnitFreePass.get().begin();
+    for (; it != m_aUnitFreePass.get().end(); ++it) {
         const UnitTypes currentUnit = *it;
         if (currentUnit != eUnit) remaining.push_back(currentUnit);
     }
@@ -1136,10 +1135,8 @@ void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
     if (bClearProposals) {
         eastl::vector<ProposedPromotion, eastl::allocator> proposals = m_ProposedPromotions.get();
         m_ProposedPromotions.edit().clear();
-        auto it = proposals.begin();
-        const auto end = proposals.end();
-        for (; it != end; ++it) {
-            if (it->m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(*it);
+        for (const auto& proposal : proposals) {
+            if (proposal.m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(proposal);
         }
     }
 }

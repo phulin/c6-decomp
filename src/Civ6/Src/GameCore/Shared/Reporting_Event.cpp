@@ -94,9 +94,9 @@ void AddID(const Player::ComponentID& id, ParameterMap& parameters) {
 void AddIDs(const Player::ComponentID& first, const Player::ComponentID& second, ParameterMap& parameters) {
     using ID = Player::ComponentID;
     const auto type = ::Data::VariantValueType(0x400);
-    uint unit = 0xf0548bb7;
+    int unit = 0xf0548bb7;
     uint city = 0x23739f42;
-    uint district = 0xf343dc5a;
+    int district = 0xf343dc5a;
     if (first.GetType() == ID::UNIT) {
         parameters.SetVariant(unit, first, type, 0x1000000);
         unit = 0x8753bb21;

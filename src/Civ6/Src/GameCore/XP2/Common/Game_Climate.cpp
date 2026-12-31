@@ -615,9 +615,8 @@ void ClimateData::Initialize() {
     m_iFertilityRemovalChance = 0;
     m_aThisTurnCO2Footprint.edit().clear();
     m_aThisTurnCO2Footprint.edit().resize(64, 0);
-    auto&& r_ = m_aLastTurnCO2Footprint.edit();
-    r_.clear();
-    r_.resize(64, 0);
+    m_aLastTurnCO2Footprint.edit().clear();
+    m_aLastTurnCO2Footprint.edit().resize(64, 0);
     m_iLastTurnWorstCO2Footprint = 0;
     m_iLastTurnAverageCO2Footprint = 0;
     m_aStorms.edit().clear();

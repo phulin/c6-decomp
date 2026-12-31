@@ -1014,7 +1014,7 @@ bool Builder::NaturalWonderDistanceCheck(const Map::Plot::Instance* pkPlot, Feat
         for (int dY = -iMinNW; iMinNW >= dY; ++dY) {
             for (int dX = -iMinNW; iMinNW >= dX; ++dX) {
                 const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
-                if (!pkNewPlot || !pkNewPlot->IsNaturalWonder()) continue;
+                if (!pkNewPlot || pkNewPlot->IsNaturalWonder() != true) continue;
                 const PlotCoord kNewLocation = pkNewPlot->GetLocation();
                 if (pkMap->GetPlotDistance(kLocation, kNewLocation) <= iMinNW) return false;
             }

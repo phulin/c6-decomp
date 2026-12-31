@@ -632,7 +632,7 @@ bool Achievements::StartupGame() {
                     OnUnitKilledInCombat(pkUnit, pkKiller);
                 });
             m_OnTradeRouteStartedHandle = signals.OnTradeRouteStarted.Subscribe(
-                [this](Player::CityID pOrigin, Player::CityID pDestination) {
+                [this](const Player::CityID& pOrigin, const Player::CityID& pDestination) {
                     OnTradeRouteStarted(pOrigin, pDestination);
                 });
             m_OnGameTurnStartedHandle = signals.OnGameTurnStarted.Subscribe(
@@ -1374,7 +1374,7 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
                 const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(type));
                 if (!civilization
                     || Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_ZANZIBAR") != 0) continue;
-                if (!winner.GetReligion().HasCreatedReligion()) continue;
+                if (winner.GetReligion().HasCreatedReligion() != true) continue;
                 const auto created = winner.GetReligion().GetReligionTypeCreated();
                 const auto* religion = Definitions::GetReligionDefinitions().Find(static_cast<uint>(created));
                 if (religion && Platform::strcmp(religion->GetReligionType(), "RELIGION_ZOROASTRIANISM") == 0) {
@@ -1760,7 +1760,7 @@ void Achievements::OnImprovementConstructed(Map::Plot::Instance* pPlot, const Im
                                 if (!plot) return;
                                 nearPyramids |= plot->GetFeatureType() == floodplainsType &&
                                                 plot->GetCityAttributes().GetWonderType() == pyramidsType &&
-                                                plot->GetCityAttributes().IsWonderComplete() &&
+                                                plot->GetCityAttributes().IsWonderComplete() == true &&
                                                 !plot->GetCityAttributes().IsDistrictPillaged();
                             });
                         if (nearPyramids) UnlockAchievement(pPlot->GetOwner(), "NEW_ACHIEVEMENT_3_8");
@@ -1786,8 +1786,8 @@ void Achievements::OnImprovementConstructed(Map::Plot::Instance* pPlot, const Im
                 for (const auto building : buildings) {
                     const auto* definition = Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
                     if (!definition) continue;
-                    auto& rules = Rules::Buildings::Get();
-                    if (rules.AreSameOrReplacement(static_cast<BuildingTypes>(definition->GetCollectionIndex()), templeType))
+                    const auto buildingType = static_cast<BuildingTypes>(definition->GetCollectionIndex());
+                    if (Rules::Buildings::Get().AreSameOrReplacement(buildingType, templeType))
                         nearTemple = true;
                 }
             });
@@ -2576,10 +2576,10 @@ void Achievements::OnPlayerTurnInitializationComplete(Player::Instance* pPlayer)
                         const auto* plot = city->GetDistricts().GetDistrict(governmentType, 0)->GetPlot();
                         map->IterateNeighbors(plot, 1, [&complete, owner](const Map::Plot::Instance* neighbor) {
                             if (!neighbor || neighbor->GetOwner() != owner) return;
-                            if ((neighbor->GetCityAttributes().IsDistrictComplete() &&
+                            if ((neighbor->GetCityAttributes().IsDistrictComplete() == true &&
                                  !neighbor->GetCityAttributes().IsDistrictPillaged()) ||
                                 (!neighbor->GetCityAttributes().IsDistrictPillaged() &&
-                                 neighbor->GetCityAttributes().IsWonderComplete())) {
+                                 neighbor->GetCityAttributes().IsWonderComplete() == true)) {
                                 ++complete;
                             }
                         });
@@ -3039,7 +3039,7 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
                         default:
                             return;
                         }
-                        if (neighbor->GetCityAttributes().IsDistrictComplete() &&
+                        if (neighbor->GetCityAttributes().IsDistrictComplete() == true &&
                             !neighbor->GetCityAttributes().IsDistrictPillaged()) {
                             paired = true;
                         }
@@ -3720,7 +3720,7 @@ void Achievements::OnPlayerGaveInfluenceToken(Player::Instance* pPlayer, Player:
 void Achievements::OnUnitFormationChanged(const Unit::Instance* pUnit) {
     if (!CanUnlockAchievements()) return;
     const auto* formation = pUnit->GetFormation();
-    if (formation && formation->GetUnitCount() >= 2) UnlockAchievement(pUnit->GetOwner(), "NEW_ACHIEVEMENT_4_13");
+    if (formation && formation->GetUnitCount() > 1) UnlockAchievement(pUnit->GetOwner(), "NEW_ACHIEVEMENT_4_13");
 }
 
 // Linux XP2 RVA 0x28faa40

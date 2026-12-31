@@ -94,26 +94,26 @@ bool DistrictProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
                                   const GameCore::Unit::Commands::Command&,
                                   bool,
                                   GameCore::Unit::Commands::ResultsType*) {
-    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() ||
-        !pkUnit->CanMove()) return false;
+    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (!pkUnit->CanMove()) return false;
 
     const auto* plot = pkUnit->GetPlot();
     if (plot == nullptr) return false;
-    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner())
-        return false;
-
-    if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1) ||
-        plot->GetCityAttributes().IsDistrictComplete()) return false;
+    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) &&
+        plot->GetOwner() != pkUnit->GetOwner()) return false;
+    if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) return false;
+    if (plot->GetCityAttributes().IsDistrictComplete() == true) return false;
     if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
             plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
 
-    const auto* city = GameCore::City::CManager::EditCity(
-        plot->GetCityAttributes().GetOwningCity());
+    const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     const auto& queue = city->GetBuildQueue();
     if (queue.GetCurrentProductionDistrict() == static_cast<GameCore::DistrictTypes>(-1) || queue.GetCurrentProductionDistrict() != plot->GetCityAttributes().GetDistrictType()) return false;
 
     int percent = 0;
-    return CanAddProduction(pkUnit, plot->GetCityAttributes().GetDistrictType(), percent);
+    if (CanAddProduction(pkUnit, plot->GetCityAttributes().GetDistrictType(), percent)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d93390

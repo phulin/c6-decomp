@@ -239,7 +239,8 @@ void Power::DoTurnActivate() {
 // Linux XP2 RVA 0x28bec20
 bool Power::IsFullyPowered() const {
     if (GetMissingPower() <= GameCore::FixedPoint(0)) return true;
-    return IsFullyPoweredByActiveProject();
+    if (IsFullyPoweredByActiveProject()) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28bee50
@@ -756,18 +757,16 @@ GameCore::FixedPoint Power::GetFreePower() const {
 
 // Linux XP2 RVA 0x28bed00
 GameCore::FixedPoint Power::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
-    if (GetModifiedFreePower() > 0) {
-        const GameCore::City::FreePowerSource * pkFound = eastl::find_if(
-            m_vFreePowerSources.begin(), m_vFreePowerSources.end(),
-            [kLocation](GameCore::City::FreePowerSource kSource) {
-                return kSource.m_kLocation == kLocation;
-            });
-        if (pkFound != nullptr && pkFound != m_vFreePowerSources.end()) {
-            const GameCore::FixedPoint xFreePower = pkFound->m_xAmount;
-            GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
-            return xFreePower.ScaleByPercentage(xPercentage, nullptr);
-        }
-        return GameCore::FixedPoint(0);
+    if (GetModifiedFreePower() <= 0) return GameCore::FixedPoint(0);
+    const GameCore::City::FreePowerSource * pkFound = eastl::find_if(
+    m_vFreePowerSources.begin(), m_vFreePowerSources.end(),
+    [kLocation](GameCore::City::FreePowerSource kSource) {
+        return kSource.m_kLocation == kLocation;
+    });
+    if (pkFound != nullptr && pkFound != m_vFreePowerSources.end()) {
+        const GameCore::FixedPoint xFreePower = pkFound->m_xAmount;
+        GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
+        return xFreePower.ScaleByPercentage(xPercentage, nullptr);
     }
     return GameCore::FixedPoint(0);
 }

@@ -40,8 +40,8 @@ bool GrantFreeResourceExtracted::Apply(GameEffects::CityReference object) {
         player.EditResources().ChangeFreeResourcesExtracted(m_ResourceType, m_Amount);
     } else {
         const auto & resources = GameCore::Definitions::GetResourceDefinitions();
+        const auto& end = resources.end();
         auto resource = resources.begin();
-        const auto end = resources.end();
         if (resource != end) {
             do {
                 const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
@@ -63,8 +63,8 @@ bool GrantFreeResourceExtracted::Remove(GameEffects::CityReference object) {
         player.EditResources().ChangeFreeResourcesExtracted(m_ResourceType, static_cast<int>(0u - m_Amount));
     } else {
         const auto & resources = GameCore::Definitions::GetResourceDefinitions();
+        const auto& end = resources.end();
         auto resource = resources.begin();
-        const auto end = resources.end();
         if (resource != end) {
             do {
                 const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(

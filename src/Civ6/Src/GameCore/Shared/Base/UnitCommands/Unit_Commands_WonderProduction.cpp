@@ -108,7 +108,7 @@ bool WonderProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
         return false;
 
     if (plot->GetCityAttributes().GetWonderType() == static_cast<GameCore::BuildingTypes>(-1) ||
-        plot->GetCityAttributes().IsWonderComplete())
+        plot->GetCityAttributes().IsWonderComplete() == true)
         return false;
     auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     const auto& queue = city->GetBuildQueue();

@@ -29,10 +29,8 @@ bool CityRemoveOtherReligions::Initialize(const GameEffects::EffectParameters & 
 bool CityRemoveOtherReligions::Apply(GameEffects::CityReference object) {
     const auto religion = GameCore::Context::Globals::GetPlayer(object->GetOwner())
         .GetReligion().GetReligionTypeCreated();
-    auto & cityReligion = object->EditReligion();
-    const int amount = m_Amount;
     const auto owner = object->GetOwner();
-    cityReligion.RemoveOtherReligions(religion, amount, owner);
+    object->EditReligion().RemoveOtherReligions(religion, m_Amount, owner);
     return true;
 }
 

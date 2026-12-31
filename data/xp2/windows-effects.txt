@@ -966,7 +966,6 @@ Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotDistrictTy
 Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotHasAnyDistrict.cpp
 Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotHasAnyFeature.cpp
 Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotHasAnyResource.cpp
-Civ6/Src/GameCore/Shared/Base/GameEffects_Requirements_PlotImprovedResourceClassTypeMatches.cpp
 Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotIsImpassable.cpp
 Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotIsMountain.cpp
 Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotNearbyFriendlyUnitTagMatches.cpp

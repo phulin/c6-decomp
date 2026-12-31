@@ -177,12 +177,12 @@ void DynamicModifier::OnOwnerRequirementSetStateChanged() {
     if (m_IsDisabled.get()) return;
     if (!OwnerRequirementsMet()) {
         DynamicModifier::Deactivate();
-    } else if (!DynamicModifier::IsActivated()) {
-        DynamicModifier::Activate();
-    } else {
+    } else if (DynamicModifier::IsActivated()) {
         m_Effect->BeforeUpdate(DynamicModifier::GetInstanceId());
         TrackSubjectsFromCollection();
         m_Effect->AfterUpdate(DynamicModifier::GetInstanceId());
+    } else {
+        DynamicModifier::Activate();
     }
 }
 

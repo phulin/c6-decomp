@@ -95,32 +95,26 @@ bool BuildingProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
                                   const Command&,
                                   bool,
                                   ResultsType*) {
-    if (pkUnit != nullptr) {
-        if (pkUnit->GetBuildCharges() <= 0) return false;
-        if (pkUnit->IsGreatPerson() ||
-            !pkUnit->CanMove()) return false;
+    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (!pkUnit->CanMove()) return false;
 
-        const auto* plot = pkUnit->GetPlot();
-        if (plot == nullptr) return false;
-        if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner())
-            return false;
+    const auto* plot = pkUnit->GetPlot();
+    if (plot == nullptr) return false;
+    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) &&
+        plot->GetOwner() != pkUnit->GetOwner()) return false;
+    if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) return false;
+    if (!plot->GetCityAttributes().IsDistrictComplete()) return false;
+    if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
+            plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
 
-        if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1) ||
-            !plot->GetCityAttributes().IsDistrictComplete()) {
-            if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
-                    plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
+    const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    const auto& queue = city->GetBuildQueue();
+    if (queue.GetCurrentProductionBuilding() == static_cast<GameCore::BuildingTypes>(-1)) return false;
+    if (queue.GetConstructionPlot(queue.GetCurrentProductionBuilding()) != pkUnit->GetPlot()->GetIndex()) return false;
 
-            const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
-            const auto& queue = city->GetBuildQueue();
-            if (queue.GetCurrentProductionBuilding() == static_cast<GameCore::BuildingTypes>(-1)) return false;
-            if (queue.GetConstructionPlot(queue.GetCurrentProductionBuilding()) != pkUnit->GetPlot()->GetIndex())
-                return false;
-
-            int percent = 0;
-            return CanAddProduction(pkUnit, queue.GetCurrentProductionBuilding(), percent);
-        }
-        return false;
-    }
+    int percent = 0;
+    if (CanAddProduction(pkUnit, queue.GetCurrentProductionBuilding(), percent)) return true;
     return false;
 }
 

@@ -555,7 +555,8 @@ bool Builder::FindTwoCitiesConnectedByRoute(
     if (!pkMap) return false;
 
     const GameCore::Map::Plot::Instance* const pkPlot = pkMap->GetPlot(kLocation);
-    if (!pkPlot || visited.count(pkPlot->GetIndex())) return false;
+    if (!pkPlot) return false;
+    if (visited.count(pkPlot->GetIndex())) return false;
     const int iPlotIndex = pkPlot->GetIndex();
     visited.insert(iPlotIndex);
 

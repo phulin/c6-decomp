@@ -796,12 +796,16 @@ bool Manager::IsFreeCities(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2b529e0
 Instance* Manager::GetScratchPlayer(bool bInitialize) {
-    Instance* player = m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
-    if (!player || bInitialize) {
+#ifdef _MSC_VER
+    const bool initialize = bInitialize || !m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
+#else
+    const bool initialize = !m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)] || bInitialize;
+#endif
+    if (initialize) {
         InitializationParameters params;
         params.m_ePlayer = PlayerTypes::SCRATCH_PLAYER;
         params.m_bIsScratch = true;
-        player = InitializePlayer(params);
+        InitializePlayer(params);
     }
     return m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
 }

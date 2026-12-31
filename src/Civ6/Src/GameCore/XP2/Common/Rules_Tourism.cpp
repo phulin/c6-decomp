@@ -173,7 +173,7 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
         res.NeedsDifferentOwnerTile = true;
         return false;
     }
-    if (pkUnit->GetRockBand().GetRockBandPlayedAtPlot(pkPlot->GetIndex())) {
+    if (pkUnit->GetRockBand().GetRockBandPlayedAtPlot(pkPlot->GetIndex()) == true) {
         res.NeedsNotPlayed = true;
         return false;
     }
@@ -215,7 +215,7 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
         res.MeetsRequirements = true;
         return true;
     }
-    if (!pkPlot->GetCityAttributes().IsDistrictPillaged() && pkPlot->GetCityAttributes().IsWonderComplete() &&
+    if (!pkPlot->GetCityAttributes().IsDistrictPillaged() && pkPlot->GetCityAttributes().IsWonderComplete() == true &&
         GetTourismBombValueWonders() > 0) {
         res.MeetsRequirements = true;
         return true;
@@ -270,7 +270,7 @@ int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit:
         if (pkPlot->IsNaturalWonder()) {
             iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueNaturalWonder();
         }
-        if (!pkPlot->GetCityAttributes().IsDistrictPillaged() && pkPlot->GetCityAttributes().IsWonderComplete()) {
+        if (!pkPlot->GetCityAttributes().IsDistrictPillaged() && pkPlot->GetCityAttributes().IsWonderComplete() == true) {
             iReturnValue += GetTourismBombValueWonders();
         }
     }
@@ -360,7 +360,7 @@ void Tourism::ResolveAdditionalTourismBombEffects(RockBandResultTypes eResult, U
         auto * pkCity = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCity) {
             Player::Instance & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
-            if (kPlayer.GetReligion().HasCreatedReligion()) {
+            if (kPlayer.GetReligion().HasCreatedReligion() == true) {
                 const ReligionTypes eReligion = kPlayer.GetReligion().GetReligionTypeCreated();
                 if (pkCity->GetReligion().GetMajorityReligion() != eReligion) {
                     const FixedPoint xPressure = pkCity->GetReligion().PressureNeededForMajority(eReligion);

@@ -353,9 +353,8 @@ void Influence::Reset() {
     m_aiLevyDiscountPercent.edit().clear();
     m_aiCopyLuxuriesCount.edit().clear();
     m_aiCopyLuxuriesCount.edit().resize(64, 0);
-    auto&& r_ = m_aiCopyStrategicsCount.edit();
-    r_.clear();
-    r_.resize(64, 0);
+    m_aiCopyStrategicsCount.edit().clear();
+    m_aiCopyStrategicsCount.edit().resize(64, 0);
     m_disallowTokensFrom.edit().clear();
     m_disallowTokensFrom.edit().resize(64, false);
 

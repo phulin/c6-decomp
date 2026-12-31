@@ -105,7 +105,7 @@ bool DistrictProduction::CanStart(const GameCore::Unit::Instance* pkUnit, const 
     if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner()) return false;
 
     if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1) ||
-        plot->GetCityAttributes().IsDistrictComplete()) return false;
+        plot->GetCityAttributes().IsDistrictComplete() == true) return false;
     if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
             plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
 

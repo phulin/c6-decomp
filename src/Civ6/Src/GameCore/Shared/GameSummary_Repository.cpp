@@ -277,8 +277,8 @@ bool GameSummaryRepository::AddValueToDataSet(uint index, uint player, uint turn
                     return true;
                 }
                 if (time > previous && time < turn) {
-                    previous = time;
                     position = it.base();
+                    previous = time;
                 }
             }
         }

@@ -992,17 +992,17 @@ Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
                 if (!unit) return;
                 unit->SetBarbarianTribeIndex(m_tribeIndex);
                 PlotCoord kSpawnLoc;
-                if (!Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
+                if (Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
+                    Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
+                    createdUnits.push_back(unit);
+                    ++numSpawned;
+                    Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
+                    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+                    if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
+                        log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
+                } else {
                     Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
-                    return;
                 }
-                Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
-                createdUnits.push_back(unit);
-                ++numSpawned;
-                Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
-                const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
-                    log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
             };
             Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
         }
@@ -1217,7 +1217,10 @@ void Instance::ChangePlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iDelta) 
     const int index = int(ePlayer);
     if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return;
     const int next = int(unsigned(m_aPlayerBribeTurnsRemaining[index]) + unsigned(iDelta));
-    SetPlayerBribeTurnsRemaining(ePlayer, next < 0 ? 0 : next);
+    auto value_ = next;
+    if (next < 0)
+        value_ = 0;
+    SetPlayerBribeTurnsRemaining(ePlayer, value_);
 }
 
 // Linux XP2 RVA 0x2828810
