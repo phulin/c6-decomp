@@ -26,7 +26,10 @@ void AdjustUnitRelicUponDeath::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitRelicUponDeath::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     const auto source = args.GetStringValue("RelicSource", "");
-    m_eRelicSource = GameCore::RelicSource(source == "" ? -1 : int(GameCore::Utilities::MakeHash(source.c_str())));
+    if (source == "")
+        m_eRelicSource = GameCore::RelicSource(-1);
+    else
+        m_eRelicSource = GameCore::RelicSource(int(GameCore::Utilities::MakeHash(source.c_str())));
     return true;
 }
 

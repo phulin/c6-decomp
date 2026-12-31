@@ -27,7 +27,8 @@ bool AllianceEffect::Remove(const GameEffects::ModifierObjectReference & object,
     const auto playersInAlliance = alliance->GetAlliance();
     auto * first = players.EditValidPlayer(std::get<0>(playersInAlliance));
     auto * second = players.EditValidPlayer(std::get<1>(playersInAlliance));
-    return first && second && Remove(first, second);
+    if (!first || !second) return false;
+    return Remove(first, second);
 }
 
 } // namespace GameEffects::Effects

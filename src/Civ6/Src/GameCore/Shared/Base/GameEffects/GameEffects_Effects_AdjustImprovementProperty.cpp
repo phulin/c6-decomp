@@ -43,11 +43,12 @@ bool AdjustImprovementProperty::Initialize(const GameEffects::EffectParameters &
 bool AdjustImprovementProperty::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
     auto * map = GameCore::Context::Globals::EditMap();
-    if (plotInterface && map && plotInterface->GetPlotLocation().IsValid()) {
+    if (map && plotInterface && plotInterface->GetPlotLocation().IsValid()) {
         auto improvement = map->EditPlot(plotInterface->GetPlotLocation())->EditImprovement();
         if (improvement.IsValid()) {
             const auto * value = improvement.GetProperties().FindVariant(m_Key);
-            int currentValue = value ? static_cast<int>(*value) : 0;
+            int currentValue = 0;
+            if (value) currentValue = static_cast<int>(*value);
             improvement.EditProperties().SetVariant(m_Key, currentValue + m_Amount);
             return true;
         }
@@ -59,11 +60,12 @@ bool AdjustImprovementProperty::Apply(const GameEffects::ModifierObjectReference
 bool AdjustImprovementProperty::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
     auto * map = GameCore::Context::Globals::EditMap();
-    if (plotInterface && map && plotInterface->GetPlotLocation().IsValid()) {
+    if (map && plotInterface && plotInterface->GetPlotLocation().IsValid()) {
         auto improvement = map->EditPlot(plotInterface->GetPlotLocation())->EditImprovement();
         if (improvement.IsValid()) {
             const auto * value = improvement.GetProperties().FindVariant(m_Key);
-            int currentValue = value ? static_cast<int>(*value) : 0;
+            int currentValue = 0;
+            if (value) currentValue = static_cast<int>(*value);
             improvement.EditProperties().SetVariant(m_Key, currentValue - m_Amount);
             return true;
         }
