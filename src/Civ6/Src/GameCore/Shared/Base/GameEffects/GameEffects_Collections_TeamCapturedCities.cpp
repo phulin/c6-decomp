@@ -48,8 +48,7 @@ bool TeamCapturedCities::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x2342b00
 void TeamCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
-    auto& players = GameCore::Context::Globals::GetPlayerManager();
-    const auto* player = players.GetValidPlayer(pCity->GetOwner());
+    const auto* player = GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(pCity->GetOwner());
     if (player && player->GetTeam() == m_TeamId) SimpleCollection::AddItem(MakeObject(pCity));
 }
 

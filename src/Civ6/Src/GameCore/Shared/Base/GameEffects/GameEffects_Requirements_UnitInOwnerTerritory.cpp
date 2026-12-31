@@ -59,21 +59,19 @@ void UnitInOwnerTerritory::OnPlotAnnexed(GameCore::Map::Plot::Instance * pkPlot)
 // Linux XP2 RVA 0x23975c0
 bool UnitInOwnerTerritory::OnInitialize(const RequirementParameters& parameters) {
     const auto& subject = GetSubject();
-    if (!subject->QueryInterface<IPlotInterface>() || !subject->TryQueryInterface<IUnitInterface>()) return true;
-    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
-        // Linux XP2 RVA 0x2409bb0
-        [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
-            OnUnitMoved(pUnit, from, to);
-        });
-    m_PlotAnnexedEventHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
-        // Linux XP2 RVA 0x2409cb0
-        [this](
-            GameCore::PlayerTypes,
-            GameCore::City::Instance*,
-            GameCore::Map::Plot::Instance* pkPlot,
-            GameCore::Player::CityID) {
-            OnPlotAnnexed(pkPlot);
-        });
+    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+        auto& unitMovedSignals = parameters.GameEffects.GetSignals();
+        m_OnUnitMovedEventHandle = unitMovedSignals.OnUnitMoved.Subscribe(
+            [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+                OnUnitMoved(pUnit, from, to);
+            });
+        auto& plotAnnexedSignals = parameters.GameEffects.GetSignals();
+        m_PlotAnnexedEventHandle = plotAnnexedSignals.OnPlotAnnexed.Subscribe(
+            [this](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* pkPlot,
+                   GameCore::Player::CityID) {
+                OnPlotAnnexed(pkPlot);
+            });
+    }
     return true;
 }
 
