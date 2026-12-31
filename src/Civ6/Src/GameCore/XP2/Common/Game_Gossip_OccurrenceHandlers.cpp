@@ -2907,7 +2907,8 @@ Message::Handle ms_hMessage;
 
 // Linux XP2 RVA 0x29b82d0
 void Handler(Map::Plot::Instance* plot, const ImprovementInitializationParameters& params) {
-    const auto* resort = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_BEACH_RESORT"));
+    const auto& definitions = Definitions::GetImprovementDefinitions();
+    const auto* resort = definitions.Find(Utilities::MakeHash("IMPROVEMENT_BEACH_RESORT"));
     if (resort && static_cast<uint>(params.m_eType) != resort->GetCollectionIndex()) return;
     auto* gossip = Item::Create(plot->GetOwner());
     gossip->data.kCoord = plot->GetLocation();

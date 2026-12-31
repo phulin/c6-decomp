@@ -253,11 +253,7 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
     pCacheData->m_iLandRangeRefuel = pCacheData->m_bLandRouteAllowed ? kPlayer.GetTrade().GetLandRangeRefuel() : 3;
     pCacheData->m_iWaterRangeRefuel = kPlayer.GetTrade().GetWaterRangeRefuel();
     pCacheData->m_iDestinationDistrictRangeRefuel = 3;
-
-    if (Context::Globals::GetMap())
-        pCacheData->m_eBestRoute = Context::Globals::GetMap()->GetRouteBuilder().GetBestRoutePossibleInGame();
-    else
-        pCacheData->m_eBestRoute = static_cast<RouteTypes>(-1);
+    pCacheData->m_eBestRoute = Context::Globals::GetMap() ? Context::Globals::GetMap()->GetRouteBuilder().GetBestRoutePossibleInGame() : static_cast<RouteTypes>(-1);
     pCacheData->m_uiModifiers = static_cast<MovementPathFinder *>(pkFinder)->m_uiModifiers;
     pCacheData->m_pkLastRangeSource = nullptr;
     pCacheData->m_pkLastRangeDest = nullptr;
@@ -266,10 +262,10 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
 
     const auto & kPlayerDiplomacy = kPlayer.GetDiplomacy();
     for (int iPlayer = 0; iPlayer < 64; ++iPlayer) {
-        if (iPlayer == static_cast<int>(kPlayer.GetID()))
-            pCacheData->m_abIsAtWarWith[iPlayer] = false;
-        else
+        if (iPlayer != static_cast<int>(kPlayer.GetID()))
             pCacheData->m_abIsAtWarWith[iPlayer] = kPlayerDiplomacy.IsAtWarWith(static_cast<PlayerTypes>(iPlayer));
+        else
+            pCacheData->m_abIsAtWarWith[iPlayer] = false;
     }
 }
 

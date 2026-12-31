@@ -172,12 +172,12 @@ void Manager::UpdateLists() {
             if (pkPlayer->IsMajor()) {
                 m_aAliveMajorCivs.push_back(pkPlayer);
                 m_aAliveMajorCivIDs.push_back(ePlayer);
-            } else if (pkPlayer->IsBarbarian()) {
-                m_aAliveBarbarianCivs.push_back(pkPlayer);
-                m_aAliveBarbarianCivIDs.push_back(ePlayer);
-            } else {
+            } else if (!pkPlayer->IsBarbarian()) {
                 m_aAliveMinorCivs.push_back(pkPlayer);
                 m_aAliveMinorCivIDs.push_back(ePlayer);
+            } else {
+                m_aAliveBarbarianCivs.push_back(pkPlayer);
+                m_aAliveBarbarianCivIDs.push_back(ePlayer);
             }
         }
         m_aWasEverAlivePlayers.push_back(pkPlayer);

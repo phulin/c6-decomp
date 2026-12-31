@@ -188,18 +188,21 @@ bool SpySabotageProduction::TurnStartCheck(Unit::Instance *pkUnit) {
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
     if (!pkUnit) return false;
     if (!pkCity) return false;
-
-    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner()) ||
-            !HasBuildingToPillage(pkUnit, pkCity)) {
+    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner())) {
         const auto operation = static_cast<UnitOperationTypes>(GetHash());
         Rules::Espionage::Get().AbortMission(operation, pkUnit);
         return true;
     }
-
-    if (pkUnit->GetEspionage().GetOperationEndTurn() >
-            Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
-    ResolveOperation(pkUnit);
-    return true;
+    if (!HasBuildingToPillage(pkUnit, pkCity)) {
+        const auto operation = static_cast<UnitOperationTypes>(GetHash());
+        Rules::Espionage::Get().AbortMission(operation, pkUnit);
+        return true;
+    }
+    if (pkUnit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn()) {
+        ResolveOperation(pkUnit);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2db3520

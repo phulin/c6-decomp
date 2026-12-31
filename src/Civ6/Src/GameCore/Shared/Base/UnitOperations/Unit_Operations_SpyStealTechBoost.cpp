@@ -190,20 +190,24 @@ bool SpyStealTechBoost::TurnStartCheck(Unit::Instance * pkUnit) {
     if (!pkUnit) return false;
     const auto * pkCity = City::CManager::GetCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    if (!pkCity) return false;
-
-    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(
-            pkCity->GetOwner()) || _FindBestBoostToSteal(pkUnit->GetOwner(),
-                pkUnit->GetPlot()->GetOwner()) == static_cast<TechTypes>(-1)) {
-        const auto operation = static_cast<UnitOperationTypes>(GetHash());
-        Rules::Espionage::Get().AbortMission(operation, pkUnit);
-        return true;
+    if (pkCity) {
+        if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner())) {
+            const auto operation = static_cast<UnitOperationTypes>(GetHash());
+            Rules::Espionage::Get().AbortMission(operation, pkUnit);
+            return true;
+        }
+        if (_FindBestBoostToSteal(pkUnit->GetOwner(), pkUnit->GetPlot()->GetOwner()) == static_cast<TechTypes>(-1)) {
+            const auto operation = static_cast<UnitOperationTypes>(GetHash());
+            Rules::Espionage::Get().AbortMission(operation, pkUnit);
+            return true;
+        }
+        if (pkUnit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn()) {
+            ResolveOperation(pkUnit);
+            return true;
+        }
+        return false;
     }
-
-    if (pkUnit->GetEspionage().GetOperationEndTurn() >
-            Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
-    ResolveOperation(pkUnit);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2db4c50

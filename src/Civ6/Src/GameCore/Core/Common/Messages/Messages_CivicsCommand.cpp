@@ -132,10 +132,8 @@ void CivicsCommand::PutInBufferBody(Serialization::OStream& kStream) const {
         uint count = m_kClear.size();
         kStream << count;
     }
-    auto slot = m_kClear.begin();
-    const auto clearEnd = m_kClear.end();
-    for (; slot != clearEnd; ++slot) {
-        int value = *slot;
+    for (const auto& slot : m_kClear) {
+        int value = slot;
         kStream << value;
     }
 
@@ -143,12 +141,10 @@ void CivicsCommand::PutInBufferBody(Serialization::OStream& kStream) const {
         uint count = m_kAdd.size();
         kStream << count;
     }
-    auto pair = m_kAdd.begin();
-    const auto addEnd = m_kAdd.end();
-    for (; pair != addEnd; ++pair) {
-        uint id = pair->id;
+    for (const auto& pair : m_kAdd) {
+        uint id = pair.id;
         kStream << id;
-        kStream << pair->index;
+        kStream << pair.index;
     }
 }
 

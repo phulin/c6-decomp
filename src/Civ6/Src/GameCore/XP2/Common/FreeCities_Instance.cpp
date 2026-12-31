@@ -614,7 +614,6 @@ bool Instance::StartRetaliationBehaviorTree(GameCore::PlayerTypes target) {
     }
     GameCore::AI::Operation::Operation * operation =
         militaryAi.StartMilitaryOperation(opHash, initialLocation, true);
-    const bool started = operation != nullptr;
     if (operation) {
         operation->SetTargetAndRallyPoints(initialLocation, m_cityLocation);
         GameCore::AI::BehaviorTree::Manager & behaviorManager = m_player->GetBehaviorTreeManager();
@@ -628,7 +627,7 @@ bool Instance::StartRetaliationBehaviorTree(GameCore::PlayerTypes target) {
             m_retaliationTarget = target;
         }
     }
-    return started;
+    return (operation != nullptr);
 }
 
 } // namespace GameCore::FreeCities

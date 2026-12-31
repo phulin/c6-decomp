@@ -234,8 +234,7 @@ void Manager::OnCityTransferred(const GameCore::City::Instance* oldCity,
         int cityIndex = static_cast<int>(m_freeCities.get().size());
         const GameCore::Player::Instance& oldOwner =
             GameCore::Player::Manager::GetInstance().GetPlayer(oldCity->GetOwner());
-        auto& freeCity = m_freeCities.edit().emplace_back();
-        return freeCity.Initialize(m_player.edit(), oldCity, cityIndex);
+        return m_freeCities.edit().emplace_back().Initialize(m_player.edit(), oldCity, cityIndex);
     }
 
     if (oldCity->GetOwner() == m_player->GetID() && newOwner != m_player->GetID()) {
