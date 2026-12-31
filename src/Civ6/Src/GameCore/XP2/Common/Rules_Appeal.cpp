@@ -244,16 +244,21 @@ void Instance::Update(GameCore::PlotCoord location) {
 void Instance::UpdateAndTestAdjacent(
     GameCore::Map::Plot::Instance* plot,
     std::function<bool(const GameCore::Map::Plot::Instance*)> test) {
-    if (!plot) return;
-    const auto center = plot->GetLocation();
-    auto& map = GameCore::Map::EditInstance();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto location = map.GetAdjacentPlotLocation(center, static_cast<GameCore::DirectionTypes>(direction));
-        if (!location.IsValid()) continue;
-        auto* adjacent = map.EditPlot(location);
-        if (!adjacent) continue;
-        UpdateOnly(adjacent);
-        if (test(adjacent)) UpdateOnly(adjacent);
+    if (plot) {
+        const PlotCoord kCenterLocation = plot->GetLocation();
+        auto & kMap = GameCore::Map::EditInstance();
+        for (int eDirection = 0; eDirection < 6; ++eDirection) {
+            const PlotCoord kAdjacentPlot = kMap.GetAdjacentPlotLocation(kCenterLocation, static_cast<GameCore::DirectionTypes>(eDirection));
+            if (kAdjacentPlot.IsValid()) {
+                auto * pkLoopPlot = kMap.EditPlot(kAdjacentPlot);
+                if (pkLoopPlot) {
+                    UpdateOnly(pkLoopPlot);
+                    if (test(pkLoopPlot)) {
+                        UpdateOnly(pkLoopPlot);
+                    }
+                }
+            }
+        }
     }
 }
 

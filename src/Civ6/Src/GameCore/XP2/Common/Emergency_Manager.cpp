@@ -965,15 +965,16 @@ void Manager::ChangePlayerScore(PlayerTypes ePlayer, EmergencyTypes eEmergency, 
 // Linux XP2 RVA 0x2930920
 void Manager::RejectEmergency(PlayerTypes eRejectee, PlayerTypes eTarget, EmergencyTypes eEmergencyType) {
     auto * pEmergency = EditEmergency(eTarget, eEmergencyType);
-    if (!pEmergency || !pEmergency->ContainsPlayerID(eRejectee)) return;
-    for (auto it = pEmergency->m_Members.get_iterator(0); it != pEmergency->m_Members.end(); ++it) {
-        const PlayerTypes member = *it;
-        if (member != eRejectee) continue;
-        PlayerGlancedAtEmergency(member, pEmergency);
-        pEmergency->m_Members.erase(it);
-        EditParent()->GetSignals().OnEmergencyRejected.Dispatch(
-            pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
-        return;
+    if (pEmergency && pEmergency->ContainsPlayerID(eRejectee)) {
+        for (auto * pPlayerID = pEmergency->m_Members.get_iterator(0); pPlayerID != pEmergency->m_Members.end(); ++pPlayerID) {
+            if (*pPlayerID == eRejectee) {
+                PlayerGlancedAtEmergency(*pPlayerID, pEmergency);
+                pEmergency->m_Members.erase(pPlayerID);
+                EditParent()->GetSignals().OnEmergencyRejected.Dispatch(
+                    pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+                return;
+            }
+        }
     }
 }
 
@@ -2004,17 +2005,17 @@ int Instance::GetTurnsRemaining() const {
 
 // Linux XP2 RVA 0x2930a10
 bool Instance::IsPlayerInFirstPlace(PlayerTypes playerID) const {
-    int score;
-    int best;
-    score = 0;
-    best = 0;
-    auto member = m_Members.begin();
-    auto end = m_Members.end();
-    for (; member != end; ++member) {
-        if (*member == playerID) score = m_PlayerScores[static_cast<std::int64_t>(playerID)];
-        if (m_PlayerScores[static_cast<std::int64_t>(*member)] > best) best = m_PlayerScores[static_cast<std::int64_t>(*member)];
+    int myScore = 0;
+    int topScore = 0;
+    for (const PlayerTypes & playerIndex : m_Members) {
+        if (playerIndex == playerID) {
+            myScore = m_PlayerScores[static_cast<int>(playerID)];
+        }
+        if (m_PlayerScores[static_cast<int>(playerIndex)] > topScore) {
+            topScore = m_PlayerScores[static_cast<int>(playerIndex)];
+        }
     }
-    return best == score && score > 0;
+    return topScore == myScore && myScore > 0;
 }
 
 // Linux XP2 RVA 0x2930ad0

@@ -47,16 +47,15 @@ void Manager::Initialize() {
 
 } // namespace GameCore::Tuner
 
-namespace Platform { int _wcsicmp(const wchar_t*, const wchar_t*); }
-
 namespace GameCore::Tuner {
 
 bool Manager::IsStateLoaded(const ::Types::IOPath* path) const {
-    if (!path || !*path) return false;
-    Path::FixedBuffer title;
-    Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
-    for (auto it = m_aLuaStates.begin(); it != m_aLuaStates.end(); ++it) {
-        if (Platform::_wcsicmp(title.c_str(), (*it).m_szPath.c_str()) == 0) return true;
+    if (path && *path) {
+        Path::FixedBuffer title;
+        Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
+        for (auto it = m_aLuaStates.begin(); it != m_aLuaStates.end(); ++it) {
+            if (Platform::_stricmp(title.c_str(), (*it).m_szPath.c_str()) == 0) return true;
+        }
     }
     return false;
 }
@@ -68,14 +67,14 @@ void Manager::LoadState(const ::Types::IOPath* path) {
     Path::FixedBuffer title;
     Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
     String::Buffer<260, String::UTF8> name;
-    name.TranslateFrom<String::WIDE_CHAR>(title.c_str());
+    name.TranslateFrom<String::IOPathEncoding>(title.c_str());
     auto* state = scripts->CreateLuaThread(name.c_str(), true);
     if (!scripts->LoadFile(state, path)) {
         scripts->FreeLuaThread(state);
-        return;
+        state = nullptr;
     }
     if (state) {
-        m_aLuaStates.push_back(StateEntry{});
+        m_aLuaStates.push_back(StateEntry());
         m_aLuaStates.back().m_pkState = state;
         m_aLuaStates.back().m_szPath = title;
         scripts->ExposeStateToTuner(state);
@@ -88,7 +87,7 @@ void Manager::UnloadState(const ::Types::IOPath* path) {
     Path::FixedBuffer title;
     Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
     for (auto it = m_aLuaStates.begin(); it != m_aLuaStates.end(); ++it) {
-        if (Platform::_wcsicmp(title.c_str(), (*it).m_szPath.c_str()) != 0) continue;
+        if (Platform::_stricmp(title.c_str(), (*it).m_szPath.c_str()) != 0) continue;
         scripts->FreeLuaThread((*it).m_pkState);
         m_aLuaStates.erase(it);
         break;

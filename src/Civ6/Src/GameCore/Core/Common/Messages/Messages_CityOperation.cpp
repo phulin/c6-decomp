@@ -130,17 +130,20 @@ void CityOperation::Init(
 
 // Linux XP2 RVA 0x2d216b0
 void CityOperation::Execute() const {
-    if (static_cast<unsigned int>(m_kCity.GetOwner()) >= 64u) return;
-
-    auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(
-        m_kCity.GetOwner());
-    auto* city = player.GetCities().Find(m_kCity.GetID());
-    if (!city) return;
-
-    GameCore::City::Operations::Manager::Edit().Add(
-        city, m_kRequest,
-        GameCore::City::Operations::Request::USE_REQUEST);
-    GameCore::Player::Processor::UpdateEndTurnBlockingState(player);
+    if (static_cast<unsigned int>(m_kCity.GetOwner()) < 64u) {
+#ifdef _MSC_VER
+        auto * pkPlayer = GameCore::Player::Manager::Edit().EditValidPlayer(m_kCity.GetOwner());
+        if (!pkPlayer) return;
+        auto & kPlayer = *pkPlayer;
+#else
+        auto & kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(m_kCity.GetOwner());
+#endif
+        auto * pkCity = kPlayer.GetCities().Find(m_kCity.GetID());
+        if (pkCity) {
+            GameCore::City::Operations::Manager::Edit().Add(pkCity, m_kRequest, GameCore::City::Operations::Request::USE_REQUEST);
+            GameCore::Player::Processor::UpdateEndTurnBlockingState(kPlayer);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2d21750

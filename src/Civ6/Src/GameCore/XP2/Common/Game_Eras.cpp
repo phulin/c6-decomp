@@ -595,18 +595,17 @@ void Eras::Commemorate(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTyp
 
 // Linux XP2 RVA 0x2997ad0
 void Eras::UncommemorateAll(GameCore::PlayerTypes ePlayer) {
-    GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer < 0 || !pkGame || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
-    for (uint i = 0; i < m_vCurrentChoices.get()[iPlayer].vActiveCommemorations.size(); ++i) {
-        const GameCore::CommemorationTypes eOldCommemoration =
-            m_vCurrentChoices.get()[iPlayer].vActiveCommemorations[i];
-        if (eOldCommemoration == static_cast<GameCore::CommemorationTypes>(-1)) continue;
-        m_vCurrentChoices.edit()[iPlayer].vActiveCommemorations[i] =
-            static_cast<GameCore::CommemorationTypes>(-1);
-        pkGame->GetSignals().OnCommemorationEnded.Dispatch(eOldCommemoration, ePlayer);
+    auto * pkGame = Context::Globals::EditGame();
+    if (pkGame && static_cast<int>(ePlayer) >= 0 && static_cast<int>(ePlayer) < static_cast<int>(m_vCurrentChoices.get().size())) {
+        for (uint i = 0; i < static_cast<int>(m_vCurrentChoices.get()[static_cast<int>(ePlayer)].vActiveCommemorations.size()); ++i) {
+            const auto eOldCommemoration = m_vCurrentChoices.get()[static_cast<int>(ePlayer)].vActiveCommemorations[i];
+            if (eOldCommemoration != static_cast<GameCore::CommemorationTypes>(-1)) {
+                m_vCurrentChoices.edit()[static_cast<int>(ePlayer)].vActiveCommemorations[i] = static_cast<GameCore::CommemorationTypes>(-1);
+                pkGame->GetSignals().OnCommemorationEnded.Dispatch(eOldCommemoration, ePlayer);
+            }
+        }
+        m_vCurrentChoices.edit()[static_cast<int>(ePlayer)].vActiveCommemorations.clear();
     }
-    m_vCurrentChoices.edit()[iPlayer].vActiveCommemorations.clear();
 }
 
 // Linux XP2 RVA 0x2999d50
@@ -696,17 +695,18 @@ void Eras::UnsubscribeFromSignals() {
 
 // Linux XP2 RVA 0x2996610
 int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
+    int iCount = 0;
     if (GetCurrentEra() != EraTypes::NO_ERA) {
-        int count = 0;
-        for (const auto* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-            if (!player) continue;
-            const auto era = player->GetEra();
-            if (GetCurrentEra() != era && Rules::Era::Get().GetMaxEra(GetCurrentEra(), era) == era)
-                ++count;
+        for (const auto * pkPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+            if (pkPlayer) {
+                const EraTypes ePlayerEra = pkPlayer->GetEra();
+                if (GetCurrentEra() != ePlayerEra && Rules::Era::Get().GetMaxEra(GetCurrentEra(), ePlayerEra) == ePlayerEra) {
+                    ++iCount;
+                }
+            }
         }
-        return count;
     }
-    return 0;
+    return iCount;
 }
 
 // Linux XP2 RVA 0x29966c0

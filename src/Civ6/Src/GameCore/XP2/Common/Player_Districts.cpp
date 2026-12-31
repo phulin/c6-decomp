@@ -865,34 +865,40 @@ GameCore::DistrictTypes Districts::GetBuildDistrict(GameCore::DistrictTypes eDis
 
 // Linux XP2 RVA 0x2ae2690
 bool Districts::HaveTechToZone(GameCore::DistrictTypes eDistrict, GameCore::TechTypes* pMissingTech) const {
-    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
-    if (district) {
-        const auto* prereq = district->GetPrereqTechReference();
-        if (prereq) {
-            const auto needed = static_cast<GameCore::TechTypes>(prereq->GetCollectionIndex());
-            if (!GetPlayer().GetTechs().HasTech(needed) && !HasDistrictUnlockModifiedTech(eDistrict)) {
-                if (pMissingTech) *pMissingTech = needed;
-                return false;
+    bool bResult = true;
+    const auto * pkDistrictInfo = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
+    if (pkDistrictInfo) {
+        const Definition::Technology * const pkPrereqInfo = pkDistrictInfo->GetPrereqTechReference();
+        if (pkPrereqInfo) {
+            const auto eNeeded = static_cast<GameCore::TechTypes>(pkPrereqInfo->GetCollectionIndex());
+            if (!GetPlayer().GetTechs().HasTech(eNeeded) && !HasDistrictUnlockModifiedTech(eDistrict)) {
+                bResult = false;
+                if (pMissingTech) {
+                    *pMissingTech = eNeeded;
+                }
             }
         }
     }
-    return true;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2ae2720
 bool Districts::HaveCivicToZone(GameCore::DistrictTypes eDistrict, GameCore::CivicTypes* pMissingCivic) const {
-    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
-    if (district) {
-        const auto* prereq = district->GetPrereqCivicReference();
-        if (prereq) {
-            const auto needed = static_cast<GameCore::CivicTypes>(prereq->GetCollectionIndex());
-            if (!GetPlayer().GetCulture().HasCivic(needed) && !HasDistrictUnlockModifiedCivic(eDistrict)) {
-                if (pMissingCivic) *pMissingCivic = needed;
-                return false;
+    bool bResult = true;
+    const auto * pkDistrictInfo = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
+    if (pkDistrictInfo) {
+        const Definition::Civic * const pkPrereqInfo = pkDistrictInfo->GetPrereqCivicReference();
+        if (pkPrereqInfo) {
+            const auto eNeeded = static_cast<GameCore::CivicTypes>(pkPrereqInfo->GetCollectionIndex());
+            if (!GetPlayer().GetCulture().HasCivic(eNeeded) && !HasDistrictUnlockModifiedCivic(eDistrict)) {
+                bResult = false;
+                if (pMissingCivic) {
+                    *pMissingCivic = eNeeded;
+                }
             }
         }
     }
-    return true;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2ae1310

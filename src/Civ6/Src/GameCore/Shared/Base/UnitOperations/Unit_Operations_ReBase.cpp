@@ -103,12 +103,11 @@ SharedParameters::InstanceRef ReBase::MakeParameters() const {
 void ReBase::Start(GameCore::Unit::Instance * pkUnit, const Node & kNode,
                    StartData & kCallerData) {
     if (pkUnit) {
-        const PlotCoord destination = GetParameters(kNode.pkParameters.get())->AsLocation();
-        if (destination.IsValid() &&
-            GameCore::Unit::Manager::Edit().ReBaseUnit(pkUnit, pkUnit->GetLocation(), destination, false)) {
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()),
-                pkUnit->GetComponentID(), 0);
+        const PlotCoord & kLocation = GetParameters(kNode.pkParameters.get())->AsLocation();
+        if (kLocation.IsValid()) {
+            if (GameCore::Unit::Manager::Edit().ReBaseUnit(pkUnit, pkUnit->GetLocation(), kLocation, false)) {
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+            }
         }
     }
     kCallerData.bDelete = true;

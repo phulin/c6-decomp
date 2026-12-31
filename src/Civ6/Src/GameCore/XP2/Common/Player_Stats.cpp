@@ -985,12 +985,16 @@ int Stats::GetOverallHappiness() const {
 
 // Linux XP2 RVA 0x2b80bb0
 int Stats::GetNumBuildingsCompleted() const {
-    uint total = 0;
-    for (const auto* building : Definitions::GetBuildingDefinitions()) {
-        const auto type = BuildingTypes(building->GetCollectionIndex());
-        total += std::max(GetPlayer().GetCities().GetNumBuildings(type), 0);
+    int iReturnValue = 0;
+    const auto & definitions = Definitions::GetBuildingDefinitions();
+    for (const auto * it : definitions) {
+        const auto eBuilding = BuildingTypes(it->GetCollectionIndex());
+        const int iNumCreated = GetPlayer().GetCities().GetNumBuildings(eBuilding);
+        if (iNumCreated > 0) {
+            iReturnValue += iNumCreated;
+        }
     }
-    return static_cast<int>(total);
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b813c0
@@ -1293,11 +1297,15 @@ int Stats::GetNumDistrictsOfType(GameCore::DistrictTypes eDistrict, bool bInclud
 // Linux XP2 RVA 0x2b82250
 int Stats::GetNumDistrictsCompleted(bool bSpecialtyDistrictsOnly, bool bIncludeCivUnique) const {
     int iReturnValue = 0;
-    for (const auto* district : Definitions::GetDistrictDefinitions()) {
-        const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
-        if (bSpecialtyDistrictsOnly && !Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
-        const int iNumCreated = GetNumDistrictsOfType(type, false, bIncludeCivUnique, true);
-        iReturnValue += std::max(0, iNumCreated);
+    const auto & definitions = Definitions::GetDistrictDefinitions();
+    for (const auto * it : definitions) {
+        const auto eDistrict = static_cast<DistrictTypes>(it->GetCollectionIndex());
+        if (!bSpecialtyDistrictsOnly || Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) {
+            const int iNumCreated = GetNumDistrictsOfType(eDistrict, false, bIncludeCivUnique, true);
+            if (iNumCreated > 0) {
+                iReturnValue += iNumCreated;
+            }
+        }
     }
     return iReturnValue;
 }

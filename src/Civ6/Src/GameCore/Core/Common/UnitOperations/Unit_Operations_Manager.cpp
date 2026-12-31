@@ -535,20 +535,19 @@ const GameCore::Map::Plot::Instance* Manager::GetTargetPlot(
 
 // Linux XP2 RVA 0x2da24f0
 int Manager::CalculateTimer(GameCore::Unit::Instance* pkUnit, int iSteps) {
-    const auto& queue = pkUnit->m_kOperations.get();
     if (!pkUnit->IsHuman() && !ShouldShowMoves(pkUnit)) {
         return 0;
     }
-
-    const auto* node = queue.Front();
-    if (!node) {
-        return 0;
+    const auto * pkNode = pkUnit->m_kOperations.get().Front();
+    if (pkNode) {
+        auto * pkHandler = GetHandler(pkNode->eOperation);
+        int iTime = pkHandler->CalculateTimer(pkUnit, *pkNode, 1, iSteps);
+        if (pkUnit->IsHuman() && pkUnit->IsAutomated()) {
+            iTime = std::min(1, iTime);
+        }
+        return iTime;
     }
-    auto timer = GetHandler(node->eOperation)->CalculateTimer(pkUnit, *node, 1, iSteps);
-    if (pkUnit->IsHuman() && pkUnit->IsAutomated()) {
-        return timer >= 2 ? 1 : timer;
-    }
-    return timer;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2da25a0
@@ -679,18 +678,16 @@ const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>& Manager::
 bool Manager::CanCurrentOperationBeInterrupted(
     const GameCore::Unit::Instance* pkUnit,
     GameCore::UnitOperationTypes eInterruptingOperation) const {
-    if (pkUnit->GetOperationQueue().GetSize() == 0) {
-        return true;
+    if (pkUnit->GetOperationQueue().GetSize() > 0 && pkUnit->GetOperationQueue().GetAt(0) != nullptr) {
+        const UnitOperationTypes eCurrentOperation = pkUnit->GetOperationQueue().GetAt(0)->eOperation;
+        if (eCurrentOperation != eInterruptingOperation) {
+            const auto * pkCurrentOpHandler = GetHandler(eCurrentOperation);
+            if (pkCurrentOpHandler) {
+                return pkCurrentOpHandler->CanBeInterrupted();
+            }
+        }
     }
-    if (!pkUnit->GetOperationQueue().GetAt(0)) {
-        return true;
-    }
-    const auto* node = pkUnit->GetOperationQueue().GetAt(0);
-    if (node->eOperation == eInterruptingOperation) {
-        return true;
-    }
-    const auto* handler = GetHandler(node->eOperation);
-    return !handler || handler->CanBeInterrupted();
+    return true;
 }
 
 // Linux XP2 RVA 0x2da2af0

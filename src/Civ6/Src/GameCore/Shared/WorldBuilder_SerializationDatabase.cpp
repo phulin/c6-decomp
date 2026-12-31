@@ -126,7 +126,7 @@ IDatabasePtr SerializationDatabase::Open(const ::Types::IOPath* pszPath, ErrorCo
         Uninitialize();
         InitializeBootstrap();
         String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::UTF8> path;
-        path.TranslateFrom<String::WIDE_CHAR>(pszPath);
+        path.TranslateFrom<String::IOPathEncoding>(pszPath);
         std::unique_ptr<Database::IDatabaseConnection1> connection(
             Database::CreateConnection(path.c_str(), 0x41, new DatabaseLogger("WorldBuilder")));
         if (connection) {

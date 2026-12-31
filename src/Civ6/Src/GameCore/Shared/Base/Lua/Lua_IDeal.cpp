@@ -231,18 +231,20 @@ int32 IDeal::lClearItemsByValue(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca8960
 int32 IDeal::lIsValid(lua_State* L) {
-    auto* deal = GetInstance(L, 1, true);
-    if (lua_gettop(L) > 1 && lua_toboolean(L, 2)) {
-        Data::TypedVariantMap results;
-        const int result = int(deal->IsValid(&results));
-        lua_pushboolean(L, result == 1);
-        lua_pushinteger(L, result);
-        Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, false);
-        return 3;
+    auto * pkInstance = GetInstance(L, 1, true);
+    if (lua_gettop(L) > 1) {
+        if (lua_toboolean(L, 2)) {
+            Data::TypedVariantMap kResults;
+            const auto eValidation = pkInstance->IsValid(&kResults);
+            lua_pushboolean(L, static_cast<int>(eValidation) == 1);
+            lua_pushinteger(L, static_cast<int>(eValidation));
+            Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, kResults, false);
+            return 3;
+        }
     }
-    const int result = int(deal->IsValid(nullptr));
-    lua_pushboolean(L, result == 1);
-    lua_pushinteger(L, result);
+    const auto eValidation = pkInstance->IsValid(nullptr);
+    lua_pushboolean(L, static_cast<int>(eValidation) == 1);
+    lua_pushinteger(L, static_cast<int>(eValidation));
     return 2;
 }
 

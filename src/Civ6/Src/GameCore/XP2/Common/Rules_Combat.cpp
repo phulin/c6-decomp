@@ -500,16 +500,23 @@ int Instance::CalculateDamage(const District::Instance* pkAttacker,
 
 // Linux XP2 RVA 0x2be1b80
 int Instance::GetMinimumCoastalRaidMovement(const Unit::Instance* unit) {
-    const int raid = Context::Globals::GetParameters()->COASTAL_RAID_ADVANCED_MOVEMENT_COST();
-    const int pillage = Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST();
-    const int normal = Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
-    int cost = unit->GetCombatModifiers().GetAdvancedCoastalRaid() ? raid : INT_MAX;
-    if (raid == INT_MAX) cost = raid;
-    const bool advancedPillaging = unit->GetCombatModifiers().GetAdvancedPillaging();
-    int pillageCost = std::min(cost, pillage);
-    if (!advancedPillaging) pillageCost = cost;
-    cost = std::min(pillageCost, normal);
-    return cost == INT_MAX ? unit->GetMaxMoves() : cost;
+    int iMovement = INT_MAX;
+    const int iAdvancedCostalRaidMovement = Context::Globals::GetParameters()->COASTAL_RAID_ADVANCED_MOVEMENT_COST();
+    const int iAdvancedPillageMovement = Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST();
+    const int iPillageMovement = Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
+    if (unit->GetCombatModifiers().GetAdvancedCoastalRaid() && iAdvancedCostalRaidMovement < iMovement) {
+        iMovement = iAdvancedCostalRaidMovement;
+    }
+    if (unit->GetCombatModifiers().GetAdvancedPillaging() && iAdvancedPillageMovement < iMovement) {
+        iMovement = iAdvancedPillageMovement;
+    }
+    if (iPillageMovement < iMovement) {
+        iMovement = iPillageMovement;
+    }
+    if (iMovement == INT_MAX) {
+        iMovement = unit->GetMaxMoves();
+    }
+    return iMovement;
 }
 
 // Linux XP2 RVA 0x2be0760

@@ -557,19 +557,17 @@ namespace GameCore::Pathfinder {
 
 // Linux XP2 RVA 0x2a51d40
 const ResultNode * ResultNodeArray::GetTurnDest(int iTurn) const {
-    uint i = size();
-    if (i == 0) return nullptr;
-
-    uint index = i - 1;
-    const ResultNode * current = &at(index);
-    bool onTurn = current->m_iData2 == iTurn;
-    while (index != 0) {
-        --index;
-        if (onTurn && at(index).m_iData2 > iTurn) return current;
-        current = &at(index);
-        onTurn = current->m_iData2 == iTurn;
+    for (uint i = size(); i != 0;) {
+        --i;
+        const auto & kNode = at(i);
+        if (i == 0) {
+            return kNode.m_iData2 == iTurn ? &kNode : nullptr;
+        }
+        if (kNode.m_iData2 == iTurn && at(i - 1).m_iData2 > iTurn) {
+            return &kNode;
+        }
     }
-    return onTurn ? current : nullptr;
+    return nullptr;
 }
 
 } // namespace GameCore::Pathfinder

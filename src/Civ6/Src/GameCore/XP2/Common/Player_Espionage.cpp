@@ -890,11 +890,11 @@ bool Espionage::IsCityWithSources(GameCore::Player::CityID kID) const {
 // Linux XP2 RVA 0x2af2fd0
 int Espionage::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) const {
     if (pkCity) {
-        for (const GameCore::Player::CityWithSources & source : m_CitiesWithSources.get()) {
-            if (source.m_ePlayer != pkCity->GetOwner() || source.m_uiID != pkCity->GetID()) continue;
-            return source.m_iExpireTurn - GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        for (const GameCore::Player::CityWithSources & kCity : m_CitiesWithSources.get()) {
+            if (kCity.m_ePlayer == pkCity->GetOwner() && kCity.m_uiID == pkCity->GetID()) {
+                return kCity.m_iExpireTurn - GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+            }
         }
-        return 0;
     }
     return 0;
 }

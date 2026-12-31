@@ -543,15 +543,17 @@ bool Instance::AddOutgoingVisibility(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2bbbc60
 bool Instance::RemoveOutgoingVisibility(PlayerTypes ePlayer) {
-    auto& entries = m_aOutgoingVisibility.edit();
-    for (auto it = entries.begin(); it != entries.end(); ++it) {
-        if (it->ePlayer != ePlayer) continue;
-        if (it->uCount == 1) {
-            entries.erase(it);
-            return true;
+    auto & kList = m_aOutgoingVisibility.edit();
+    for (auto itr = kList.begin(); itr != kList.end(); ++itr) {
+        if (itr->ePlayer == ePlayer) {
+            if (itr->uCount == 1) {
+                kList.erase(itr);
+                return true;
+            } else {
+                itr->uCount--;
+                return false;
+            }
         }
-        --it->uCount;
-        return false;
     }
     return false;
 }
@@ -581,15 +583,17 @@ bool Instance::AddOutgoingVisibilityBlocker(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2bbbdd0
 bool Instance::RemoveOutgoingVisibilityBlocker(PlayerTypes ePlayer) {
-    auto& entries = m_aOutgoingVisibilityBlockers.edit();
-    for (auto it = entries.begin(); it != entries.end(); ++it) {
-        if (it->ePlayer != ePlayer) continue;
-        if (it->uCount == 1) {
-            entries.erase(it);
-            return true;
+    auto & kList = m_aOutgoingVisibilityBlockers.edit();
+    for (auto itr = kList.begin(); itr != kList.end(); ++itr) {
+        if (itr->ePlayer == ePlayer) {
+            if (itr->uCount == 1) {
+                kList.erase(itr);
+                return true;
+            } else {
+                itr->uCount--;
+                return false;
+            }
         }
-        --it->uCount;
-        return false;
     }
     return false;
 }

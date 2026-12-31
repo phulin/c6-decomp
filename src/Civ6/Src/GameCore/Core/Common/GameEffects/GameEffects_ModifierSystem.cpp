@@ -442,10 +442,11 @@ GameEffects::ModifierReferenceList GameEffects::ModifierSystem::GetModifiersOwne
 GameEffects::ModifierReferenceList GameEffects::ModifierSystem::GetModifiersReferencing(
     const GameEffects::ModifierObjectReference& object) const {
     ModifierReferenceList modifiers;
-    if (!object) return modifiers;
+    if (object) {
     for (const auto& m : m_Modifiers) {
         const auto& modifier = m.second;
         if (modifier->References(object)) modifiers.push_back(modifier);
+    }
     }
     return modifiers;
 }

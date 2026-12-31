@@ -960,7 +960,8 @@ bool Achievements::ShutdownGame() {
 
 // Linux XP2 RVA 0x28f1ee0
 bool Achievements::CanUnlockAchievements() {
-    bool allowed = CheckIntegrity();
+    bool allowed = true;
+    allowed &= CheckIntegrity();
     allowed &= !WorldBuilder::Manager::GetInstance().IsActive();
     allowed &= IsNotTutorial();
     return allowed;
@@ -1268,14 +1269,14 @@ void Achievements::Check_VictoryMapTypeAchievements(PlayerTypes player) {
         Path::FixedBuffer title;
         Path::GetFileTitle(script.c_str(), title.GetBufferWriter(), title.GetBufferSize());
         const std::vector<std::tuple<Path::FixedBuffer, std::string>> cheevos = {
-            {L"Continents", "NEW_ACHIEVEMENT_3_31"},
-            {L"InlandSea", "NEW_ACHIEVEMENT_4_0"},
-            {L"Island_Plates", "NEW_ACHIEVEMENT_4_1"},
-            {L"Shuffle", "NEW_ACHIEVEMENT_4_2"},
-            {L"Pangaea", "NEW_ACHIEVEMENT_4_3"},
-            {L"Fractal", "NEW_ACHIEVEMENT_4_4"},
-            {L"Archipelago", "RAF_ACHIEVEMENT_10"},
-            {L"Archipelago_XP2", "RAF_ACHIEVEMENT_10"},
+            {IOPATH("Continents"), "NEW_ACHIEVEMENT_3_31"},
+            {IOPATH("InlandSea"), "NEW_ACHIEVEMENT_4_0"},
+            {IOPATH("Island_Plates"), "NEW_ACHIEVEMENT_4_1"},
+            {IOPATH("Shuffle"), "NEW_ACHIEVEMENT_4_2"},
+            {IOPATH("Pangaea"), "NEW_ACHIEVEMENT_4_3"},
+            {IOPATH("Fractal"), "NEW_ACHIEVEMENT_4_4"},
+            {IOPATH("Archipelago"), "RAF_ACHIEVEMENT_10"},
+            {IOPATH("Archipelago_XP2"), "RAF_ACHIEVEMENT_10"},
         };
         for (auto cheevo : cheevos) {
             if (std::get<0>(cheevo) == title) UnlockAchievement(player, std::get<1>(cheevo).c_str());
@@ -1360,7 +1361,7 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
                 if (script.GetLength() != 0) {
                     Path::FixedBuffer title;
                     Path::GetFileTitle(script.c_str(), title.GetBufferWriter(), title.GetBufferSize());
-                    if (title == L"Island_Plates") UnlockAchievement(player, "NEW_ACHIEVEMENT_4_27");
+                    if (title == IOPATH("Island_Plates")) UnlockAchievement(player, "NEW_ACHIEVEMENT_4_27");
                 }
             }
         }
@@ -1383,7 +1384,7 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
             }
         }
 
-        if (m_bDarwin && m_bNewton) {
+        if (m_bDarwin == true && m_bNewton == true) {
             const auto* science = Definitions::GetVictoryDefinitions().Find(static_cast<uint>(victory));
             if (science && Platform::strcmp(science->GetVictoryType(), "VICTORY_TECHNOLOGY") == 0) {
                 const auto& scientist = Globals::GetPlayer(player);
@@ -1401,7 +1402,8 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
         }
 
         Globals::GetGame();
-        if (Game::Eras::Get().HasDarkAge(player) == true) UnlockAchievement(player, "RAF_ACHIEVEMENT_33");
+        const auto& eras = Game::Eras::Get();
+        if (eras.HasDarkAge(player) == true) UnlockAchievement(player, "RAF_ACHIEVEMENT_33");
 
         if (Game::Economic::Manager::Get().IsAllowedToUse(player)) {
             const auto size = m_Context->GetConfiguration().GetMapConfiguration().GetMapSize();
@@ -1417,12 +1419,12 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
         }
     } else if (IsRuleset("RULESET_SCENARIO_BLACKDEATH")) {
         if (Globals::GetGame()->GetCurrentGameTurn() > 80) UnlockAchievement(player, "VSV_ACHIEVEMENT_40");
-        if (m_aiCitiesConquered[static_cast<int>(player)] > 4) UnlockAchievement(player, "VSV_ACHIEVEMENT_41");
+        if (m_aiCitiesConquered[static_cast<int>(player)] >= 5) UnlockAchievement(player, "VSV_ACHIEVEMENT_41");
     } else if (IsRuleset("RULESET_SCENARIO_WARMACHINE")) {
         const auto& configuration = m_Context->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(player));
         const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
         if (leader && Platform::strcmp(leader->GetLeaderType(), "LEADER_WARMACHINE_SCENARIO_GERMANY") == 0
-            && Globals::GetGame()->GetCurrentGameTurn() < 26) {
+            && Globals::GetGame()->GetCurrentGameTurn() <= 25) {
             UnlockAchievement(player, "VSV_ACHIEVEMENT_46");
         }
         if (m_aiUnitsTrained[static_cast<int>(player)] == 0) UnlockAchievement(player, "VSV_ACHIEVEMENT_45");

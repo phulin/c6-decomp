@@ -432,12 +432,12 @@ bool IInstance::FindSecondContinent(GameCore::Map::Plot::Instance * pPlot, int i
 // Linux XP2 RVA 0x2a458f0
 bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
                                 GameCore::ContinentTypes eContinent, int iRange) const {
-    const int first = -iRange;
-    if (first > iRange) return false;
-    for (int dx = first; dx <= iRange; ++dx) {
-        for (int dy = first; dy <= iRange; ++dy) {
-            const auto * plot = GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), dx, dy, iRange);
-            if (plot && plot->GetContinentType() == eContinent) return true;
+    for (int iDX = -iRange; iDX <= iRange; iDX++) {
+        for (int iDY = -iRange; iDY <= iRange; iDY++) {
+            const auto * pLoopPlot = GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), iDX, iDY, iRange);
+            if (pLoopPlot && pLoopPlot->GetContinentType() == eContinent) {
+                return true;
+            }
         }
     }
     return false;

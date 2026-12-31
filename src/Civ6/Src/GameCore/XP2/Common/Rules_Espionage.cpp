@@ -352,16 +352,18 @@ Rules::EspionageResultTypes Instance::GetEscapeResult(
 
 // Linux XP2 RVA 0x2be74c0
 Instance::ResultsArray Instance::GetEscapeResultsArray(Unit::Instance* spy, Unit::Instance* counter, bool police) {
-    ResultsArray weights;
-    weights.resize(6, 0);
-    const int roll = ComputeEscapeNeededDieRoll(spy, counter, police);
-    weights[5] = 0;
-    weights[4] = 0;
-    weights[3] = 0;
-    weights[2] = GetNumRollsForResult(roll, 18);
-    weights[1] = GetNumRollsForResult(roll - 2, roll - 1);
-    weights[0] = GetNumRollsForResult(3, roll - 3);
-    return weights;
+    ResultsArray aReturnValue;
+    aReturnValue.resize(6, 0);
+    const int iNeededDieRoll = ComputeEscapeNeededDieRoll(spy, counter, police);
+    aReturnValue[5] = 0;
+    aReturnValue[4] = 0;
+    aReturnValue[3] = 0;
+    const int iFailMustEscape = GetNumRollsForResult(iNeededDieRoll, 18);
+    aReturnValue[2] = iFailMustEscape;
+    const int iCaptured = GetNumRollsForResult(iNeededDieRoll - 2, iNeededDieRoll - 1);
+    aReturnValue[1] = iCaptured;
+    aReturnValue[0] = GetNumRollsForResult(3, iNeededDieRoll - 3);
+    return aReturnValue;
 }
 
 // Linux XP2 RVA 0x2be75c0

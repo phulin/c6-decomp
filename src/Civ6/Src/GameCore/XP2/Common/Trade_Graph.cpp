@@ -403,14 +403,17 @@ void Edge::RemoveCurrentRoute() {
 
 // Linux XP2 RVA 0x2bf94a0
 void Edge::AddNewPathFromCacheResult(const Pathfinder::ResultNodeArray & kReversePath) {
-    auto& path = m_vMostRecentPath.edit();
-    path.clear();
-    if (kReversePath.size() <= 1) return;
-    path.reserve(kReversePath.size() - 1);
-    const auto& map = Map::GetInstance();
-    for (int i = static_cast<int>(kReversePath.size() - 1); i >= 0; --i) {
-        const auto location = kReversePath.at(i).GetLocation();
-        if (map.IsPlot(location)) path.push_back(map.GetPlotIndex(location));
+    auto & kOutput = m_vMostRecentPath.edit();
+    kOutput.clear();
+    if (kReversePath.size() > 1) {
+        kOutput.reserve(kReversePath.size() - 1);
+        const auto & kMap = Map::GetInstance();
+        for (int iReverseIndex = kReversePath.size() - 1; iReverseIndex >= 0; --iReverseIndex) {
+            const PlotCoord kLocation = kReversePath.at(iReverseIndex).GetLocation();
+            if (kMap.IsPlot(kLocation)) {
+                kOutput.push_back(kMap.GetPlotIndex(kLocation));
+            }
+        }
     }
 }
 

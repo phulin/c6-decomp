@@ -267,8 +267,7 @@ inline int StartPositioner::GetStartPositionCount(GameCore::LeaderTypes eLeader)
 }
 namespace GameCore::Map {
 inline int StartPositioner::GetStartPositionByIndex(int iIndex, GameCore::LeaderTypes eLeader) const {
-    const GameCore::Map::StartPosInfo info(eLeader);
-    return GetStartPositionByIndex(iIndex, info);
+    return GetStartPositionByIndex(iIndex, GameCore::Map::StartPosInfo(eLeader));
 }
 }
 namespace GameCore::Map {
@@ -279,8 +278,7 @@ inline int StartPositioner::GetStartPositionCount(GameCore::CivilizationTypes eC
 }
 namespace GameCore::Map {
 inline int StartPositioner::GetStartPositionByIndex(int iIndex, GameCore::CivilizationTypes eCiv) const {
-    const GameCore::Map::StartPosInfo info(eCiv);
-    return GetStartPositionByIndex(iIndex, info);
+    return GetStartPositionByIndex(iIndex, GameCore::Map::StartPosInfo(eCiv));
 }
 }
 namespace GameCore::Map {

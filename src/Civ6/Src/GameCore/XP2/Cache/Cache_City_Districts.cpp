@@ -184,13 +184,19 @@ const GameCore::Cache::District::Instance * Districts::GetDistrict(GameCore::Dis
 // Linux XP2 RVA 0x2715a20
 bool Districts::IsComplete(GameCore::DistrictTypes eDistrict, int iPlotIndex) const {
     eDistrict = GameCore::Types::GetIndex(eDistrict);
+    const GameCore::Cache::District::Instance * pkDistrict = nullptr;
     if (iPlotIndex >= 0) {
-        if (const GameCore::Cache::District::Instance * pkDistrict = GetDistrictAt(iPlotIndex)) return pkDistrict->IsComplete();
-        return false;
+        pkDistrict = GetDistrictAt(iPlotIndex);
+        if (pkDistrict) {
+            return pkDistrict->IsComplete();
+        }
+    } else {
+    for (auto itr = m_kDistricts.begin(); itr != m_kDistricts.end(); ++itr) {
+        const GameCore::Cache::District::Instance * pkDistrict = Find(*itr);
+        if (pkDistrict && pkDistrict->GetType() == eDistrict && pkDistrict->IsComplete()) {
+            return true;
+        }
     }
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        const GameCore::Cache::District::Instance * pkDistrict = Find(*it);
-        if (pkDistrict && pkDistrict->GetType() == eDistrict && pkDistrict->IsComplete()) return true;
     }
     return false;
 }
@@ -198,13 +204,19 @@ bool Districts::IsComplete(GameCore::DistrictTypes eDistrict, int iPlotIndex) co
 // Linux XP2 RVA 0x2715b70
 bool Districts::IsPillaged(GameCore::DistrictTypes eDistrict, int iPlotIndex) const {
     eDistrict = GameCore::Types::GetIndex(eDistrict);
+    const GameCore::Cache::District::Instance * pkDistrict = nullptr;
     if (iPlotIndex >= 0) {
-        if (const GameCore::Cache::District::Instance * pkDistrict = GetDistrictAt(iPlotIndex)) return pkDistrict->IsPillaged();
-        return false;
+        pkDistrict = GetDistrictAt(iPlotIndex);
+        if (pkDistrict) {
+            return pkDistrict->IsPillaged();
+        }
+    } else {
+    for (auto itr = m_kDistricts.begin(); itr != m_kDistricts.end(); ++itr) {
+        const GameCore::Cache::District::Instance * pkDistrict = Find(*itr);
+        if (pkDistrict && pkDistrict->GetType() == eDistrict && pkDistrict->IsPillaged()) {
+            return true;
+        }
     }
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        const GameCore::Cache::District::Instance * pkDistrict = Find(*it);
-        if (pkDistrict && pkDistrict->GetType() == eDistrict && pkDistrict->IsPillaged()) return true;
     }
     return false;
 }

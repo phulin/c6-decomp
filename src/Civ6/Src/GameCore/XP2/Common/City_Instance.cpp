@@ -1434,18 +1434,20 @@ void Instance::AddYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYi
 
 // Linux XP2 RVA 0x2898390
 void Instance::RemoveYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
-    if (!(int(eYield) != -1 && int(eImprovement) != -1)) return;
-    // The first matching key stops the copy of the remaining rows.
-    auto previous = m_aCityYieldPerTerrainClassCitiesImprovementList.edit();
-    m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
-    bool removed = false;
-    for (const auto& row : previous) {
-        if (removed) continue;
-        if (row.m_eYieldType == eYield || row.m_eImprovementType == eImprovement || row.m_iAmount == iDelta) {
-            removed = true;
-            continue;
+    if (int(eImprovement) != -1 && int(eYield) != -1) {
+        // The first matching key stops the copy of the remaining rows.
+        auto aTemp = m_aCityYieldPerTerrainClassCitiesImprovementList.edit();
+        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
+        bool bRemoved = false;
+        for (const auto & kModifier : aTemp) {
+            if (!bRemoved) {
+                if (kModifier.m_eYieldType != eYield && kModifier.m_eImprovementType != eImprovement && kModifier.m_iAmount != iDelta) {
+                    m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(kModifier);
+                } else {
+                    bRemoved = true;
+                }
+            }
         }
-        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(row);
     }
 }
 
@@ -1824,20 +1826,23 @@ const GameCore::LocalizationString& GameCore::City::Instance::GetLocalizedName()
 
 // Linux XP2 RVA 0x2898500
 bool GameCore::City::Instance::RestoreVisualState() {
+    bool bResult = true;
     Reporting::Event::Send(0xfa5b1159u, GetComponentID(), GetLocation());
-    const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
-    if (state == true)
-        Reporting::Event::Send(0x1d355e83u, GetComponentID(), state);
+    const int eVisState = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
+    if (eVisState != 0) {
+        Reporting::Event::Send(0x1d355e83u, GetComponentID(), eVisState);
+    }
     EditGrowth().RestoreVisualState();
-    auto& districts = EditDistricts();
-    bool success = true;
-    for (auto it = districts.Begin(); it != districts.End(); ++it) {
-        if (auto* district = districts.EditDistrictByID(*it))
-            success &= district->RestoreVisualState();
+    City::Districts & kDistricts = EditDistricts();
+    for (auto itr = kDistricts.Begin(); itr != kDistricts.End(); ++itr) {
+        District::Instance * pkDistrict = kDistricts.EditDistrictByID(*itr);
+        if (pkDistrict) {
+            bResult &= pkDistrict->RestoreVisualState();
+        }
     }
     EditBuildQueue().RestoreVisualState();
     EditBuildings().RestoreVisualState();
-    return success;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2898630

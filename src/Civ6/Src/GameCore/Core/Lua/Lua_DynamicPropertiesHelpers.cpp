@@ -10,18 +10,20 @@ namespace GameCore::Lua::Utility {
 
 // Linux XP2 RVA 0x2c9b170
 int GetProperty(lua_State* L, int index, const PropertyMap& properties) {
-    unsigned int key = 0;
+    unsigned int hKey = 0;
     if (lua_isnumber(L, index)) {
-        key = static_cast<unsigned int>(lua_tointeger(L, index));
+        hKey = static_cast<unsigned int>(lua_tointeger(L, index));
     } else if (lua_isstring(L, index)) {
-        const char* name = lua_tostring(L, index);
-        if (!*name) return 0;
-        key = properties.GetManager()->CreateKey(name);
+        const char * pszString = lua_tostring(L, index);
+        if (*pszString == '\0') {
+            return 0;
+        }
+        hKey = properties.GetManager()->CreateKey(pszString);
     }
-
-    const Data::TypedVariant* value = properties.FindVariant(key);
-    if (value) {
-        Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+    const Data::TypedVariant * pkVariant = properties.FindVariant(hKey);
+    if (pkVariant) {
+        const Data::TypedVariant & kVariant = *pkVariant;
+        Context::Globals::GetScriptSystem()->PushDataVariantValue(L, kVariant);
         return 1;
     }
     return 0;

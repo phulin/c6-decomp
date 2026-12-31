@@ -53,7 +53,10 @@ inline bool UTF8TextReader::Open(const ::Types::IOPath* szFilename) {
     Platform::FileData file;
     file.m_Flags |= Platform::IO_FLAG_READ;
     if (Platform::OpenFile(szFilename, file) != Platform::IO_OK) return false;
-    if (file.m_uiSize > 0) {
+    if (file.m_uiSize == 0) {
+        m_nFileSize = 0;
+        m_bIsOpen = true;
+    } else {
         m_kMemoryBuffer.SetOffset(0);
         m_kMemoryBuffer.GrowToFit(file.m_uiSize + 1);
         do {
@@ -68,9 +71,6 @@ inline bool UTF8TextReader::Open(const ::Types::IOPath* szFilename) {
             if (std::memcmp(m_kMemoryBuffer.GetBytes(), "\xef\xbb\xbf", 3) == 0)
                 m_kMemoryBuffer.SetOffset(3);
         }
-    } else {
-        m_nFileSize = 0;
-        m_bIsOpen = true;
     }
     return true;
 }

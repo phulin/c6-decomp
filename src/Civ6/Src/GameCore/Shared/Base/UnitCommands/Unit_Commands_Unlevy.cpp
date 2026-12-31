@@ -82,17 +82,15 @@ Unlevy::Unlevy() {
 // Linux XP2 RVA 0x2d91600
 bool Unlevy::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
                       bool bIsExclusionTest, ResultsType* pkResults) {
-    if (!pkUnit || !pkUnit->IsLevied() || pkUnit->IsDelayedDeath()) return false;
-
-    const GameCore::PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
-    if (originalOwner == pkUnit->GetOwner()) return false;
-    if (!Context::Globals::IsPlayerAlive(pkUnit->GetOriginalOwner())) return false;
-
-    const auto* start = pkUnit->GetDynamicProperties().FindVariant(0xa61b2d8cu);
-    const auto* duration = pkUnit->GetDynamicProperties().FindVariant(0x22d3a66au);
-    if (start && duration &&
-        static_cast<int>(*start) + static_cast<int>(*duration) >
-            Context::Globals::GetGame()->GetCurrentGameTurn()) return true;
+    if (pkUnit && pkUnit->IsLevied() && !pkUnit->IsDelayedDeath() && pkUnit->GetOriginalOwner() != pkUnit->GetOwner() &&
+        Context::Globals::IsPlayerAlive(pkUnit->GetOriginalOwner())) {
+        const auto * pLevyTurn = pkUnit->GetDynamicProperties().FindVariant(0xa61b2d8cu);
+        const auto * pLevyDuration = pkUnit->GetDynamicProperties().FindVariant(0x22d3a66au);
+        if (pLevyDuration && pLevyTurn &&
+            static_cast<int>(*pLevyTurn) + static_cast<int>(*pLevyDuration) > Context::Globals::GetGame()->GetCurrentGameTurn()) {
+            return true;
+        }
+    }
     return false;
 }
 

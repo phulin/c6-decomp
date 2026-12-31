@@ -59,17 +59,18 @@ void CityIsOwnerCapitalContinent::OnCapitalChanged(GameCore::PlayerTypes player)
 RequirementState CityIsOwnerCapitalContinent::Test() {
     RequirementState state = RequirementState::NotMet;
     const auto* cityInterface = GetSubject()->QueryInterface<ICityInterface>();
-    if (!cityInterface) cityInterface = GetContext()->QueryInterface<ICityInterface>();
+    if (!cityInterface)
+        cityInterface = GetContext()->QueryInterface<ICityInterface>();
     const auto* myCity = cityInterface ? cityInterface->GetCity() : nullptr;
     if (myCity) {
         const auto ePlayer = myCity->GetOwner();
         if (ePlayer != GameCore::PlayerTypes::NO_PLAYER) {
             const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-            if (kPlayer.GetCities().GetCapitalCity()) {
+            if (!kPlayer.GetCities().GetCapitalCity()) {
+                state = RequirementState::Met;
+            } else {
                 if (kPlayer.GetCapitalContinent() == myCity->GetPlot()->GetContinentType())
                     state = RequirementState::Met;
-            } else {
-                state = RequirementState::Met;
             }
         }
     }

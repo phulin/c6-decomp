@@ -355,7 +355,6 @@ const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) con
         } else {
             Platform::snprintf(pszBuffer, uiBufferSize, "Invalid Resource (%d)", static_cast<int>(resource));
         }
-        return pszBuffer;
     }
     return pszBuffer;
 }

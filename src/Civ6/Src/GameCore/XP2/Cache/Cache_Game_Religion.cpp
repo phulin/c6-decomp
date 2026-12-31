@@ -29,18 +29,16 @@ void Religion::Initialize(const GameCore::Game::Religion* pkGame, bool) { Fill(p
 
 // Linux XP2 RVA 0x2766d10
 void Religion::Fill(const GameCore::Game::Religion* pkGame, Values& kValues, bool) {
-    const auto& vReligions = pkGame->m_kReligions.get();
-    const uint uiCount = vReligions.size();
-    kValues.m_Religions.resize(uiCount);
-    auto* pkEntry = kValues.m_Religions.data();
-    for (uint i = 0; i < uiCount; ++i, ++pkEntry) {
-        const auto& kSource = vReligions[i];
-        const auto eReligion = kSource.m_eReligion;
-        pkEntry->m_eReligion = eReligion;
-        pkEntry->m_eFounder = kSource.m_eFounder;
-        pkEntry->m_iTurnFounded = kSource.m_iTurnFounded;
-        pkEntry->m_szCustomName = pkGame->GetReligion(eReligion)->GetName();
-        pkEntry->m_Beliefs = kSource.m_Beliefs;
+    const uint uiSize = pkGame->m_kReligions.get().size();
+    kValues.m_Religions.resize(uiSize);
+    auto * pkBuffer = kValues.m_Religions.data();
+    for (uint uiIndex = 0; uiIndex < uiSize; ++uiIndex, ++pkBuffer) {
+        const auto & kReligionEntry = pkGame->m_kReligions.get()[uiIndex];
+        pkBuffer->m_eReligion = kReligionEntry.m_eReligion;
+        pkBuffer->m_eFounder = kReligionEntry.m_eFounder;
+        pkBuffer->m_iTurnFounded = kReligionEntry.m_iTurnFounded;
+        pkBuffer->m_szCustomName = pkGame->GetReligion(pkBuffer->m_eReligion)->GetName();
+        pkBuffer->m_Beliefs = kReligionEntry.m_Beliefs;
     }
 }
 

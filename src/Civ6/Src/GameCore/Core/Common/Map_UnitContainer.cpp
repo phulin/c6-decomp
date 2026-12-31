@@ -134,16 +134,19 @@ GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Add(int x, int y)
 
 // Linux XP2 RVA 0x2a4e100
 bool SparseComponentIDGrid::Remove(const GameCore::Player::ComponentID & id, int x, int y) {
-    const unsigned index = y * m_uiWidth + x;
-    if (index < m_uiMaxIndex) {
-        auto* cell = m_paEntries[index];
-        if (!cell || !cell->Remove(id)) return false;
-        if (cell->size() == 0) {
-            m_pkAllocator->Free(cell);
-            m_paEntries[index] = nullptr;
-            --m_uiNumAllocated;
+    const uint uiIndex = y * m_uiWidth + x;
+    if (uiIndex < m_uiMaxIndex) {
+        auto * pkEntry = m_paEntries[uiIndex];
+        if (pkEntry) {
+            if (pkEntry->Remove(id)) {
+                if (pkEntry->size() == 0) {
+                    m_pkAllocator->Free(pkEntry);
+                    m_paEntries[uiIndex] = nullptr;
+                    --m_uiNumAllocated;
+                }
+                return true;
+            }
         }
-        return true;
     }
     return false;
 }

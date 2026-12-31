@@ -1015,14 +1015,15 @@ int ClimateData::GetTotalCO2Footprint() const {
 
 // Linux XP2 RVA 0x296a6e0
 bool ClimateData::IsDroughtRelatedImprovement(RandomEventTypes event, ImprovementTypes improvement) const {
-    auto&& v_ = Definitions::GetRandomEventDefinitions();
-    const auto* row = v_.Find(static_cast<unsigned>(event));
-    if (row) {
-        for (const auto* entry : row->GetPillagedImprovementCollection()) {
-            const auto* definition = Definitions::GetImprovementDefinitions().Find(entry->GetImprovementType());
-            if (definition->GetCollectionIndex() == static_cast<unsigned>(improvement)) return true;
+    const auto & pRandomEvents = Definitions::GetRandomEventDefinitions();
+    const auto * pkRandomEvent = pRandomEvents.Find(static_cast<unsigned>(event));
+    if (pkRandomEvent) {
+        for (const auto * kImprovementDef : pkRandomEvent->GetPillagedImprovementCollection()) {
+            const auto * pkImprovement = Definitions::GetImprovementDefinitions().Find(kImprovementDef->GetImprovementType());
+            if (static_cast<ImprovementTypes>(pkImprovement->GetCollectionIndex()) == improvement) {
+                return true;
+            }
         }
-        return false;
     }
     return false;
 }

@@ -89,45 +89,45 @@ static const Map::Player::Visibility::Instance* GetVisibilityInstance(PlayerType
 
 // Linux XP2 RVA 0x2cde9c0
 int32 IPlayerVisibility::lIsRevealed(lua_State* L) {
-    const auto* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    int iPlotIndex, iNextParamIndex;
-    if (pkInstance && Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
-        bool bRevealed = false;
-        if (pkInstance->IsValid(iPlotIndex))
-            bRevealed = pkInstance->IsRevealed(iPlotIndex);
-        lua_pushboolean(L, bRevealed);
-        return 1;
+    const auto * pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance) {
+        int iPlotIndex;
+        int iNextParamIndex;
+        if (Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
+            lua_pushboolean(L, pkInstance->IsValid(iPlotIndex) && pkInstance->IsRevealed(iPlotIndex));
+            return 1;
+        }
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2cdea50
 int32 IPlayerVisibility::lIsVisible(lua_State* L) {
-    const auto* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    int iPlotIndex, iNextParamIndex;
-    if (pkInstance && Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
-        bool bVisible = false;
-        if (pkInstance->IsValid(iPlotIndex))
-            bVisible = pkInstance->IsVisible(iPlotIndex);
-        lua_pushboolean(L, bVisible);
-        return 1;
+    const auto * pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance) {
+        int iPlotIndex;
+        int iNextParamIndex;
+        if (Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
+            lua_pushboolean(L, pkInstance->IsValid(iPlotIndex) && pkInstance->IsVisible(iPlotIndex));
+            return 1;
+        }
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2cdeae0
 int32 IPlayerVisibility::lGetState(lua_State* L) {
-    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    if (view) {
-        PlotCoord location;
-        if (Utility::GetPlotLocation(L, &location, 2, 0, nullptr) &&
-            location.IsValid() && view->IsValid(location))
-            lua_pushinteger(L, int(view->GetRevealedState(location)));
-        else
-            lua_pushinteger(L, 0);
-    } else {
-        lua_pushinteger(L, 0);
+    const auto * pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance) {
+        PlotCoord kLocation;
+        if (Utility::GetPlotLocation(L, &kLocation, 2, 0, nullptr)) {
+            if (kLocation.IsValid() && pkInstance->IsValid(kLocation)) {
+                lua_pushinteger(L, int(pkInstance->GetRevealedState(kLocation)));
+                return 1;
+            }
+        }
     }
+    lua_pushinteger(L, 0);
     return 1;
 }
 

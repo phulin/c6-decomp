@@ -1340,36 +1340,48 @@ void GameCore::Barbarian::ClansManager::ClearTribeUniqueUnitClaim(GameCore::Unit
 int GameCore::Barbarian::ClansManager::GetOperationInterval(
     const GameCore::Barbarian::Instance& kTribe,
     GameCore::Player::Operations::Types::TypeHash eOperationTypeHash) const {
-    const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
-        static_cast<uint>(kTribe.GetTribeType()));
-    if (!pkTribeInfo) return 0;
-    int iTurnInterval = 0;
-    if (eOperationTypeHash == GameCore::Player::Operations::Types::HIRE_CLAN) {
-        iTurnInterval = int(pkTribeInfo->GetProperty(0xa01fa79bu));
-    } else if (eOperationTypeHash == GameCore::Player::Operations::Types::BRIBE_CLAN) {
-        iTurnInterval = int(pkTribeInfo->GetProperty(0x4ce8f602u));
-    } else if (eOperationTypeHash == GameCore::Player::Operations::Types::INCITE_CLAN) {
-        iTurnInterval = int(pkTribeInfo->GetProperty(0x32a2418eu));
+    int iInterval = 0;
+    const auto * const pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(static_cast<uint>(kTribe.GetTribeType()));
+    if (pkTribeInfo) {
+        switch (eOperationTypeHash) {
+        case GameCore::Player::Operations::Types::HIRE_CLAN:
+            iInterval = pkTribeInfo->GetProperty(0xa01fa79bu);
+            break;
+        case GameCore::Player::Operations::Types::BRIBE_CLAN:
+            iInterval = pkTribeInfo->GetProperty(0x4ce8f602u);
+            break;
+        case GameCore::Player::Operations::Types::INCITE_CLAN:
+            iInterval = pkTribeInfo->GetProperty(0x32a2418eu);
+            break;
+        }
+        return GameCore::Rules::Economic::Get().AdjustForGameSpeed(iInterval);
     }
-    return GameCore::Rules::Economic::Get().AdjustForGameSpeed(iTurnInterval);
+    return 0;
 }
 
 // Linux XP2 RVA 0x263a880
 int GameCore::Barbarian::ClansManager::GetOperationConversionPointChange(
     const GameCore::Barbarian::Instance& kTribe,
     GameCore::Player::Operations::Types::TypeHash eOperationTypeHash) const {
-    const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
-        static_cast<uint>(kTribe.GetTribeType()));
-    if (!pkTribeInfo) return 0;
-    uint uiProperty = 0;
-    switch (eOperationTypeHash) {
-    case GameCore::Player::Operations::Types::HIRE_CLAN: uiProperty = 0xe7296347u; break;
-    case GameCore::Player::Operations::Types::INCITE_CLAN: uiProperty = 0xedcccd3bu; break;
-    case GameCore::Player::Operations::Types::BRIBE_CLAN: uiProperty = 0x3c16f937u; break;
-    case GameCore::Player::Operations::Types::RANSOM_CLAN: uiProperty = 0x1f94481cu; break;
-    default: break;
+    int iConversionPointChange = 0;
+    const auto * const pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(static_cast<uint>(kTribe.GetTribeType()));
+    if (pkTribeInfo) {
+        switch (eOperationTypeHash) {
+        case GameCore::Player::Operations::Types::HIRE_CLAN:
+            iConversionPointChange = pkTribeInfo->GetProperty(0xe7296347u);
+            break;
+        case GameCore::Player::Operations::Types::INCITE_CLAN:
+            iConversionPointChange = pkTribeInfo->GetProperty(0xedcccd3bu);
+            break;
+        case GameCore::Player::Operations::Types::BRIBE_CLAN:
+            iConversionPointChange = pkTribeInfo->GetProperty(0x3c16f937u);
+            break;
+        case GameCore::Player::Operations::Types::RANSOM_CLAN:
+            iConversionPointChange = pkTribeInfo->GetProperty(0x1f94481cu);
+            break;
+        }
     }
-    return uiProperty ? int(pkTribeInfo->GetProperty(uiProperty)) : 0;
+    return iConversionPointChange;
 }
 
 // Linux XP2 RVA 0x263a910

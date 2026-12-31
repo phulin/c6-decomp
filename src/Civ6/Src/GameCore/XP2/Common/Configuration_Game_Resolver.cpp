@@ -268,7 +268,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
     Path::FixedBuffer szScriptName;
     kConfig.GetMapConfiguration().GetScript(szScriptName.GetBufferWriter(), szScriptName.GetBufferSize());
     String::Buffer<260, String::UTF8> strUTF8BaseName;
-    strUTF8BaseName.TranslateFrom<String::WIDE_CHAR>(szScriptName.c_str());
+    strUTF8BaseName.TranslateFrom<String::IOPathEncoding>(szScriptName.c_str());
 
     ::Types::HashTable<unsigned int, 1, 0> startPositionsByPlotIndex;
     startPositionsByPlotIndex.Reserve(kCivs.size());

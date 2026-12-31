@@ -475,33 +475,42 @@ Item::Instance* Instance::EditItemByType(PlayerTypes from, PlayerTypes to, Item:
 // Linux XP2 RVA 0x2c69030
 void Instance::ClearItemsByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
                                  uint subtype, uint value) {
-    auto it = m_Items.begin();
-    while (it != m_Items.end()) {
-        Item::Instance* item = it->get();
-        if ((type == Item::Types::ALL || item->GetType() == static_cast<uint>(type)) &&
-            ((item->GetFromPlayer() == from && item->GetToPlayer() == to) ||
-             (item->IsBidirectional() && item->GetOtherPlayer(from) == to)) &&
-            (!subtype || item->GetSubType() == subtype) &&
-            static_cast<uint>(item->GetValueType()) == value) {
-            it = RemoveItem(it);
-        } else {
-            ++it;
+    for (auto itr = m_Items.begin(); itr != m_Items.end();) {
+        Item::Instance * rItem = itr->get();
+        bool bFound = false;
+        if (type == Item::Types::ALL || rItem->GetType() == static_cast<uint>(type)) {
+            if ((rItem->GetFromPlayer() == from && rItem->GetToPlayer() == to) ||
+                (rItem->IsBidirectional() && rItem->GetOtherPlayer(from) == to)) {
+                if (subtype == 0 || subtype == rItem->GetSubType()) {
+                    if (value == static_cast<uint>(rItem->GetValueType())) {
+                        itr = RemoveItem(itr);
+                        bFound = true;
+                    }
+                }
+            }
+        }
+        if (!bFound) {
+            ++itr;
         }
     }
 }
 
 // Linux XP2 RVA 0x2c69140
 void Instance::ClearItemsByType(PlayerTypes from, PlayerTypes to, Item::Types type, uint subtype) {
-    auto it = m_Items.begin();
-    while (it != m_Items.end()) {
-        Item::Instance* item = it->get();
-        if ((type == Item::Types::ALL || item->GetType() == static_cast<uint>(type)) &&
-            ((item->GetFromPlayer() == from && item->GetToPlayer() == to) ||
-             (item->IsBidirectional() && item->GetOtherPlayer(from) == to)) &&
-            (!subtype || item->GetSubType() == subtype)) {
-            it = RemoveItem(it);
-        } else {
-            ++it;
+    for (auto itr = m_Items.begin(); itr != m_Items.end();) {
+        Item::Instance * rItem = itr->get();
+        bool bFound = false;
+        if (type == Item::Types::ALL || rItem->GetType() == static_cast<uint>(type)) {
+            if ((rItem->GetFromPlayer() == from && rItem->GetToPlayer() == to) ||
+                (rItem->IsBidirectional() && rItem->GetOtherPlayer(from) == to)) {
+                if (subtype == 0 || subtype == rItem->GetSubType()) {
+                    itr = RemoveItem(itr);
+                    bFound = true;
+                }
+            }
+        }
+        if (!bFound) {
+            ++itr;
         }
     }
 }

@@ -5,7 +5,7 @@ namespace GameCore::Fractal {
 
 // Linux XP2 RVA 0x2d32a60
 GameCore::DirectionTypes EstimateDirection(int iDX, int iDY) {
-    constexpr double displacements[6][2] = {{0.5, 0.866025}, {1.0, 0.0}, {0.5, -0.866025},
+    static double displacements[6][2] = {{0.5, 0.866025}, {1.0, 0.0}, {0.5, -0.866025},
                                             {-0.5, -0.866025}, {-1.0, 0.0}, {-0.5, -0.866025}};
     double dBestScore = 0.0;
     int iBestDirection = -1;

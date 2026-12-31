@@ -721,17 +721,27 @@ bool NameManager::GetUnitNamePart(const GameCore::Unit::Instance & unit, uint pa
 
 // Linux XP2 RVA 0x2a00d20
 uint NameManager::GetUnitNamePrefix(const GameCore::Unit::Instance & unit) {
+    uint result = 0x5ec7dee4;
     const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
-    const GameCore::Definition::Unit * const & unitDefinition =
-        unitDefinitions.Find(static_cast<uint32_t>(unit.GetType()));
+    const GameCore::Definition::Unit * const & unitDefinition = unitDefinitions.Find(static_cast<uint32_t>(unit.GetType()));
     if (unitDefinition) {
         const uint promotionHash = unitDefinition->GetPromotionClassHash();
-        if (promotionHash == 0xf3d8b4e2) return 0x5bf076e1;
-        else if (promotionHash == 0xf8a352ea) return 0x3c911ac4;
-        else if (promotionHash == 0x0d3ca786) return 0xcf985825;
-        else if (promotionHash == 0x7c2e488b) return 0x689c153d;
+        switch (promotionHash) {
+        case 0xf3d8b4e2:
+            result = 0x5bf076e1;
+            break;
+        case 0xf8a352ea:
+            result = 0x3c911ac4;
+            break;
+        case 0x0d3ca786:
+            result = 0xcf985825;
+            break;
+        case 0x7c2e488b:
+            result = 0x689c153d;
+            break;
+        }
     }
-    return 0x5ec7dee4;
+    return result;
 }
 
 // Linux XP2 RVA 0x2a00da0

@@ -140,7 +140,7 @@ static void LogPathGeneration(const GameCore::Formation::Instance* formation, co
     auto* logFile = GameCore::Context::Globals::GetLogging()->GetLogFile(
         GameCore::Context::Globals::GetEngineUtility()->IsGameCoreThread()
             || GameCore::Messages::Manager::IsExecutingMessage()
-            ? L"AStar_GC.log" : L"AStar_APP.log",
+            ? IOPATH("AStar_GC.log") : IOPATH("AStar_APP.log"),
         0, "Game Turn, Player, Unit, From X, From Y, To X, To Y, Info, Checksum");
     if (!logFile || !logFile->IsEnabled()) return;
     if (formation->GetUnitCount() > 0

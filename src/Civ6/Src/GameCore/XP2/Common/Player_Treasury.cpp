@@ -792,13 +792,14 @@ GameCore::FixedPoint Treasury::CalculateGoldYieldExcludingTrade() {
     m_xCachedNetIncomeExcludingTrade = GetGoldYield();
     for (const auto& dealId : m_aiGoldDiplomaticDeals.get()) {
         const auto* dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
-        if (!dealItem) continue;
+        if (dealItem != nullptr) {
         if (dealItem->GetToPlayer() == m_pPlayer.operator->()->GetID()) {
             m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() -
                 FixedPointT<8>(dealItem->GetAmount());
         } else if (dealItem->GetFromPlayer() == m_pPlayer.operator->()->GetID()) {
             m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() +
                 FixedPointT<8>(dealItem->GetAmount());
+        }
         }
     }
     return m_xCachedNetIncomeExcludingTrade.get();

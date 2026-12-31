@@ -152,18 +152,17 @@ GameCore::TurnSegmentTypes Manager::GetResolutions(::Types::Vector<GameCore::Res
 
 // Linux XP2 RVA 0x280b9b0
 int Manager::GetMaxVotesandFavorArray(GameCore::PlayerTypes tPlayer, ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& outputCosts) const {
-    const auto& players = GameCore::Player::Manager::GetInstance();
+    const auto & pPlayerManager = GameCore::Player::Manager::GetInstance();
     outputCosts.clear();
-    if (GameCore::Player::Manager::HasInstance() && players.IsValid(tPlayer)) {
-        const int favor = GameCore::Player::Congress::Get(tPlayer).GetDiplomaticFavor();
-        int votes = 1;
-        int cost;
-        do {
-            cost = GameCore::Rules::Economic::Get().GetFavorCostOfVotes(votes);
-            outputCosts.push_back(cost);
-            ++votes;
-        } while (cost <= favor);
-        return votes - 2;
+    if (GameCore::Player::Manager::HasInstance() && pPlayerManager.IsValid(tPlayer)) {
+        const int myFavor = GameCore::Player::Congress::Get(tPlayer).GetDiplomaticFavor();
+        for (int votes = 1;; ++votes) {
+            const int FavorCost = GameCore::Rules::Economic::Get().GetFavorCostOfVotes(votes);
+            outputCosts.push_back(FavorCost);
+            if (FavorCost > myFavor) {
+                return votes - 1;
+            }
+        }
     }
     return 0;
 }

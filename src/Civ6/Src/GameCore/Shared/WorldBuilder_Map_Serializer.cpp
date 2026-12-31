@@ -598,7 +598,7 @@ bool ReadStartPositions(IDatabasePtr pkDatabase, GameCore::Map::Instance* pkMap)
             Path::FixedBuffer script;
             config->GetMapConfiguration().GetScript(script.GetBufferWriter(), script.GetBufferSize());
             ::String::Buffer<260, ::String::UTF8> name;
-            name.TranslateFrom<::String::WIDE_CHAR>(script.c_str());
+            name.TranslateFrom<::String::IOPathEncoding>(script.c_str());
             if (auto* database = context->GetConfigurationDatabase()) {
                 Database::QueryPtr pQuery(
                     database->Query("SELECT Plot, Type, Value from MapStartPositions where Map = ?", -1));

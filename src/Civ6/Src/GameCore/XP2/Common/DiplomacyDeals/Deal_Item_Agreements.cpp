@@ -223,7 +223,7 @@ bool Agreements::IsAssociatedWith(const Instance& other) const {
 // Linux XP2 RVA 0x2c6d900
 bool Agreements::ValidateAssociated(Instance& other) const {
     if (other.GetType() == GetType()) {
-        auto& reverse = static_cast<Agreements&>(other);
+        auto & reverse = static_cast<Agreements &>(other);
         reverse.SetPlayers(GetToPlayer(), GetFromPlayer());
         reverse.EditParameters().Copy(GetParameters(), nullptr, false);
         reverse.SetAgreementType(GetAgreementType());
@@ -232,9 +232,10 @@ bool Agreements::ValidateAssociated(Instance& other) const {
         reverse.SetLocked(IsLocked());
         return true;
     }
-    return GetAgreementType() == AgreementTypes::MAKE_PEACE &&
-               other.GetType() == static_cast<uint>(Types::CITIES) &&
-               static_cast<const Cities&>(other).GetCity()->IsOccupied(true);
+    if (GetAgreementType() == AgreementTypes::MAKE_PEACE && other.GetType() == static_cast<uint>(Types::CITIES)) {
+        return static_cast<const Cities &>(other).GetCity()->IsOccupied(true);
+    }
+    return false;
 }
 
 const int CurrentVersion = 2;
@@ -801,7 +802,6 @@ const char* Agreements::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
             const char* pszName = GameCore::Types::GetName(alliance);
             if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
         }
-        return pszBuffer;
     }
     return pszBuffer;
 }

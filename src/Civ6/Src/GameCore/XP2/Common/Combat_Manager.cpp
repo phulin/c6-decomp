@@ -1208,16 +1208,36 @@ PlotCoord Manager::FindRetreatWhenKilledPlot(const Unit::Instance* pkUnit, bool 
 
 // Linux XP2 RVA 0x28cd390
 CombatTypes Manager::GetCombatTypeFromMembers(Results& kCombatResults) {
-    if (auto* attacker = kCombatResults.GetUnit(MEMBER_ATTACKER)) {
-        if (attacker->GetDomain() == DomainTypes::DOMAIN_AIR) return CombatTypes::COMBAT_AIR;
-        if (kCombatResults.GetWMDType() != WMDTypes::NO_WMD) return CombatTypes::COMBAT_ICBM;
-        if (auto* unit = kCombatResults.GetUnit(MEMBER_DEFENDER)) return GetCombatType(attacker, unit);
-        if (auto* district = kCombatResults.GetDistrict(MEMBER_DEFENDER)) return GetCombatType(attacker, district);
-    } else if (auto* district = kCombatResults.GetDistrict(MEMBER_ATTACKER)) {
-        if (kCombatResults.GetWMDType() != WMDTypes::NO_WMD) return CombatTypes::COMBAT_ICBM;
-        return GetCombatType(district, kCombatResults.GetUnit(MEMBER_DEFENDER));
+    CombatTypes eType = CombatTypes::NO_COMBAT;
+    const auto * pkUnitAttacker = kCombatResults.GetUnit(MEMBER_ATTACKER);
+    if (pkUnitAttacker) {
+        if (pkUnitAttacker->GetDomain() == DomainTypes::DOMAIN_AIR) {
+            eType = CombatTypes::COMBAT_AIR;
+        } else if (kCombatResults.GetWMDType() != WMDTypes::NO_WMD) {
+            eType = CombatTypes::COMBAT_ICBM;
+        } else {
+            const auto * pkUnitDefender = kCombatResults.GetUnit(MEMBER_DEFENDER);
+            if (pkUnitDefender) {
+                eType = GetCombatType(pkUnitAttacker, pkUnitDefender);
+            } else {
+                const auto * pkDistrictDefender = kCombatResults.GetDistrict(MEMBER_DEFENDER);
+                if (pkDistrictDefender) {
+                    eType = GetCombatType(pkUnitAttacker, pkDistrictDefender);
+                }
+            }
+        }
+    } else {
+        const auto * pkDistrictAttacker = kCombatResults.GetDistrict(MEMBER_ATTACKER);
+        if (pkDistrictAttacker) {
+            if (kCombatResults.GetWMDType() != WMDTypes::NO_WMD) {
+                eType = CombatTypes::COMBAT_ICBM;
+            } else {
+                const auto * pkUnitDefender = kCombatResults.GetUnit(MEMBER_DEFENDER);
+                eType = GetCombatType(pkDistrictAttacker, pkUnitDefender);
+            }
+        }
     }
-    return CombatTypes::NO_COMBAT;
+    return eType;
 }
 
 // Linux XP2 RVA 0x28cf1a0
@@ -1837,18 +1857,22 @@ void Manager::ResolveAirUnitVsLocationCombat(const Results& kResults, uint uiPar
 
 // Linux XP2 RVA 0x28d55f0
 void Manager::ResolveAirCombat(const Results& kResults, uint uiParentEventID) {
-    switch (kResults.GetWMDType() != WMDTypes::NO_WMD
-            ? CombatVersusTypes::COMBAT_UNIT_VS_LOCATION : kResults.GetVersusType()) {
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        ResolveAirUnitVsUnitCombat(kResults, uiParentEventID);
-        return;
-    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        ResolveAirUnitVsDistrictCombat(kResults, uiParentEventID);
-        return;
-    case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION:
+    if (kResults.GetWMDType() != WMDTypes::NO_WMD) {
         ResolveAirUnitVsLocationCombat(kResults, uiParentEventID);
-        return;
-    default: return;
+    } else {
+        switch (kResults.GetVersusType()) {
+        case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
+            ResolveAirUnitVsUnitCombat(kResults, uiParentEventID);
+            break;
+        case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
+            ResolveAirUnitVsDistrictCombat(kResults, uiParentEventID);
+            break;
+        case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION:
+            ResolveAirUnitVsLocationCombat(kResults, uiParentEventID);
+            break;
+        default:
+            break;
+        }
     }
 }
 
@@ -4545,19 +4569,28 @@ bool Manager::TestAirAttackInto(const Unit::Instance* pkAttacker, const PlotCoor
 
 // Linux XP2 RVA 0x28ccaf0
 bool Manager::PriorityTargetAttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation) {
-    Results results;
-    const auto type = pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat()
-        ? CombatTypes::COMBAT_BOMBARD : CombatTypes::COMBAT_RANGED;
-    const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
-                         MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT;
-    auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, options);
-    if (!defender || !GenerateCombatResults(type, pkAttacker, defender, &results, NO_OPTIONS)) return false;
-    Unit::Operations::Manager::Edit().SetAutomateType(defender, UnitAutomateTypes::NO_AUTOMATE);
-    pkAttacker->SetFortifyTurns(0);
-    Unit::Operations::Manager::Edit().SetAutomateType(pkAttacker, UnitAutomateTypes::NO_AUTOMATE);
-    Unit::Placement::CompleteMovement(pkAttacker);
-    ResolveCombat(results);
-    return true;
+    bool bResult = false;
+    Results kCombatResults;
+    CombatTypes eCombatType = CombatTypes::COMBAT_RANGED;
+    if (pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat()) {
+        eCombatType = CombatTypes::COMBAT_BOMBARD;
+    }
+    uint mDefenderFlags = MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT;
+    if (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0)) {
+        mDefenderFlags |= 0x10;
+    }
+    Unit::Instance * pkDefender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, mDefenderFlags);
+    if (pkDefender) {
+        if (GenerateCombatResults(eCombatType, pkAttacker, pkDefender, &kCombatResults, NO_OPTIONS)) {
+            Unit::Operations::Manager::Edit().SetAutomateType(pkDefender, UnitAutomateTypes::NO_AUTOMATE);
+            pkAttacker->SetFortifyTurns(0);
+            Unit::Operations::Manager::Edit().SetAutomateType(pkAttacker, UnitAutomateTypes::NO_AUTOMATE);
+            Unit::Placement::CompleteMovement(pkAttacker);
+            ResolveCombat(kCombatResults);
+            bResult = true;
+        }
+    }
+    return bResult;
 }
 
 // Linux XP2 RVA 0x28cc5a0

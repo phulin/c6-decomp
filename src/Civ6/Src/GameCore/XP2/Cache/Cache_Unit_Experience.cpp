@@ -62,16 +62,12 @@ const char * Experience::GetVeteranName() const {
 
 // Linux XP2 RVA 0x28015e0
 void Experience::GetPromotions(GameCore::Cache::Unit::Experience::PromotionTypeArray & kPromotions) const {
-    const auto* promotions = m_kValues.m_abHasPromotion.begin();
-    const auto* promotionsEnd = m_kValues.m_abHasPromotion.end();
-    if (promotions != promotionsEnd) {
-        const auto count = promotionsEnd - promotions;
-        std::size_t i = 0;
-        do {
-            if (promotions[i])
-                kPromotions.push_back(static_cast<GameCore::UnitPromotionTypes>(i));
-            ++i;
-        } while (i != count);
+    int iIndex = 0;
+    for (bool bHasPromotion : m_kValues.m_abHasPromotion) {
+        if (bHasPromotion) {
+            kPromotions.push_back(static_cast<GameCore::UnitPromotionTypes>(iIndex));
+        }
+        ++iIndex;
     }
 }
 

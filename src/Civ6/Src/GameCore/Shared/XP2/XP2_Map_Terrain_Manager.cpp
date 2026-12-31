@@ -980,12 +980,13 @@ bool CoastalLowlandDataModel::HasFloodProtectionAt(const GameCore::Player::CityI
                                                     const GameCore::PlotCoord& location,
                                                     GameCore::BuildingTypes* protectingBuilding,
                                                     int* progress) const {
-    const int plotIndex = GameCore::Map::GetInstance().GetPlotIndex(location);
-    const auto* lowland = GetCoastalLowLand(plotIndex);
-    if (!lowland || lowland->m_bSubmerged || !HasFloodProtection(cityID, protectingBuilding, progress)) return false;
-
-    const auto* plot = GetParent().GetPlot(location);
-    if (plot) return plot->GetCityAttributes().GetOwningCity() == cityID;
+    const auto * const pkLowland = GetCoastalLowLand(GameCore::Map::GetInstance().GetPlotIndex(location));
+    if (pkLowland && !pkLowland->m_bSubmerged && HasFloodProtection(cityID, protectingBuilding, progress)) {
+        const auto * pkPlot = GetParent().GetPlot(location);
+        if (pkPlot) {
+            return pkPlot->GetCityAttributes().GetOwningCity() == cityID;
+        }
+    }
     return false;
 }
 

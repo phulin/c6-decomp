@@ -124,13 +124,18 @@ int Instance::GetBarbarianTribeIndex() const {
 
 // Linux XP2 RVA 0x28059d0
 bool Instance::GetAirUnits(eastl::vector<const Instance*, eastl::allocator>* pkUnitList) const {
-    const auto& children = ObjectPairing::Manager::GetInstance().GetChildren(GetComponentID());
-    for (auto child = children.begin(); child != children.end(); ++child) {
-        if (child->GetType() != 1) continue;
-        const auto* unit = Context::GetPlayer(GetOwner()).GetUnits().Find(child->GetID());
-        if (unit && unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) pkUnitList->push_back(unit);
+    const auto & kChildArray = ObjectPairing::Manager::GetInstance().GetChildren(GetComponentID());
+    for (auto it = kChildArray.begin(); it != kChildArray.end(); ++it) {
+        if (it->GetType() == 1) {
+            const auto & pkPlayer = Context::GetPlayer(GetOwner());
+            const auto & pkPlayerUnits = pkPlayer.GetUnits();
+            const auto * pkUnit = pkPlayerUnits.Find(it->GetID());
+            if (pkUnit && pkUnit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) {
+                pkUnitList->push_back(pkUnit);
+            }
+        }
     }
-    return pkUnitList->size() != 0;
+    return pkUnitList->size() > 0;
 }
 
 // Linux XP2 RVA 0x2805740

@@ -1365,30 +1365,38 @@ void Manager::RecalculateValues() {
 void Manager::OnImprovementPillaged(GameCore::Map::Plot::Instance * plot,
                                     GameCore::ImprovementTypes improvementType) {
     RecalculateValues();
-    const GameCore::Definition::Improvement * improvement =
-        Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    if (!plot || !improvement) return;
-    const GameCore::PlayerTypes player = plot->GetOwner();
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-    if (!mode) return;
-    if (mode->IsIndustry()) DeactivateIndustry(player, plot->GetLocation());
-    else if (mode->IsCorporation()) DeactivateCorporation(player, plot->GetLocation());
+    const auto * kImprovementInfo = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
+    if (kImprovementInfo != nullptr && plot != nullptr) {
+        const GameCore::PlayerTypes ePlayer = plot->GetOwner();
+        const auto & improvementModeCollection = Definitions::GetImprovement_MODEDefinitions();
+        const auto * improvementModeDef = improvementModeCollection.Find(kImprovementInfo->GetTypeHash());
+        if (improvementModeDef != nullptr) {
+            if (improvementModeDef->IsIndustry()) {
+                DeactivateIndustry(ePlayer, plot->GetLocation());
+            } else if (improvementModeDef->IsCorporation()) {
+                DeactivateCorporation(ePlayer, plot->GetLocation());
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2648290
 void Manager::OnImprovementRepaired(GameCore::Map::Plot::Instance * plot,
                                     GameCore::ImprovementTypes improvementType) {
     RecalculateValues();
-    const GameCore::Definition::Improvement * improvement =
-        Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    if (!plot || !improvement) return;
-    const GameCore::PlayerTypes player = plot->GetOwner();
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-    if (!mode) return;
-    if (mode->IsIndustry()) ReactivateIndustry(player, plot->GetLocation());
-    else if (mode->IsCorporation()) ReactivateCorporation(player, plot->GetLocation());
+    const auto * kImprovementInfo = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
+    if (kImprovementInfo != nullptr && plot != nullptr) {
+        const GameCore::PlayerTypes ePlayer = plot->GetOwner();
+        const auto & improvementModeCollection = Definitions::GetImprovement_MODEDefinitions();
+        const auto * improvementModeDef = improvementModeCollection.Find(kImprovementInfo->GetTypeHash());
+        if (improvementModeDef != nullptr) {
+            if (improvementModeDef->IsIndustry()) {
+                ReactivateIndustry(ePlayer, plot->GetLocation());
+            } else if (improvementModeDef->IsCorporation()) {
+                ReactivateCorporation(ePlayer, plot->GetLocation());
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2648360
@@ -1630,18 +1638,22 @@ bool Manager::CityHasResourceCorporation(
 
 // Linux XP2 RVA 0x264a3e0
 bool Manager::IsAllowedToUse(GameCore::PlayerTypes player) const {
-    if (!IsActive()) return false;
+    if (IsActive()) {
     if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-        if (!Player::Manager::Get().IsHuman(player)) return true;
-        const GameCore::AllowanceTypes allowance =
-            Capabilities::Manager::Get().GetAllowance(player, 0x10c40410u);
-        return allowance == GameCore::AllowanceTypes::Full ||
-               allowance == GameCore::AllowanceTypes::View;
+        if (Player::Manager::Get().IsHuman(player)) {
+            const GameCore::AllowanceTypes allowance =
+                Capabilities::Manager::Get().GetAllowance(player, 0x10c40410u);
+            return allowance == GameCore::AllowanceTypes::Full ||
+                   allowance == GameCore::AllowanceTypes::View;
+        }
+        return true;
     }
     const GameCore::PlayerTypes local = Game::GetInstance().GetLocalPlayer();
     if (local == GameCore::PlayerTypes::NO_PLAYER) return true;
     return Capabilities::Manager::Get().GetAllowance(local, 0x10c40410u) ==
         GameCore::AllowanceTypes::Full;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x264a5c0

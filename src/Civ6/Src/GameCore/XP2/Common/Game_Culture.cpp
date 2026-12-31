@@ -690,20 +690,21 @@ bool Culture::HasGreatWorkBeenCreated(GreatWorkTypes eWork) const {
 // Linux XP2 RVA 0x29786b0
 bool Culture::CanAddGreatWorkToTile(PlayerTypes eOwningPlayer,
                                     GreatPersonIndividualTypes eGreatPerson, PlotCoord kCoord) const {
-    if (!CanAddGreatWork(eGreatPerson)) return false;
-    bool bCanAddGreatWork = true;
+    if (!CanAddGreatWork(eGreatPerson)) {
+        return false;
+    }
     const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(kCoord);
     if (pkPlot) {
         const Map::Plot::CityAttributes & kAttrib = pkPlot->GetCityAttributes();
         const PlayerTypes ePlayer = kAttrib.GetPlayer();
-        if (ePlayer != static_cast<PlayerTypes>(-1) && ePlayer == eOwningPlayer) {
-            const Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
-            const Player::Cities & kCities = kPlayer.GetCities();
-            City::Instance * pkCity = kCities.Find(kAttrib.GetOwningCity().GetID());
-            if (pkCity) bCanAddGreatWork = pkCity->GetBuildings().CanAddGreatWorkToBuilding(eGreatPerson, kCoord);
+        if (ePlayer != PlayerTypes::NO_PLAYER && eOwningPlayer == ePlayer) {
+            const City::Instance * pkCity = Context::Globals::GetPlayer(ePlayer).GetCities().Find(kAttrib.GetOwningCity().GetID());
+            if (pkCity) {
+                return pkCity->GetBuildings().CanAddGreatWorkToBuilding(eGreatPerson, kCoord);
+            }
         }
     }
-    return bCanAddGreatWork;
+    return true;
 }
 
 // Linux XP2 RVA 0x2978860

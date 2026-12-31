@@ -395,7 +395,7 @@ inline bool Diplomatic::IsMajorThreat(GameCore::PlayerTypes opponent) const {
 }
 namespace GameCore::AI {
 inline void Diplomatic::TrackTradedFavor(int favorAmt) {
-    m_favorTradedThisTurn = int(unsigned(m_favorTradedThisTurn.get()) + unsigned(favorAmt));
+    m_favorTradedThisTurn += favorAmt;
 }
 }
 namespace GameCore::AI {

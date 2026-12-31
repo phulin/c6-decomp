@@ -386,9 +386,10 @@ void Resources::GetReservedResourceAmounts(::Types::Vector<int, ::Types::LinearA
     amounts.clear();
     amounts.resize(GameCore::Definitions::GetResourceDefinitions().GetCount(), 0);
     for (const auto * const pkResourceInfo : GameCore::Definitions::GetResourceDefinitions()) {
-        if (pkResourceInfo == nullptr) continue;
-        const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
-        amounts[static_cast<int>(resource)] += GetReservedResourceAmount(resource);
+        if (pkResourceInfo) {
+            ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
+            amounts[static_cast<int>(resource)] += GetReservedResourceAmount(resource);
+        }
     }
 }
 
@@ -1145,17 +1146,17 @@ void Resources::OnImprovementPillaged(GameCore::Map::Plot::Instance * plot, Impr
 
 // Linux XP2 RVA 0x2b70b40
 void Resources::OnDistrictConstructed(const GameCore::District::Instance * district) {
-    if (nullptr == district || district->GetPlot() == nullptr || district->GetDefinition() == nullptr ||
-        district->GetOwner() != GetPlayer().GetID() || district->GetDefinition()->IsInternalOnly()) return;
-    const ResourceTypes newResource = GetResourceExtractableAt(district->GetPlot(), district->GetType());
-    const ResourceTypes oldResource = GetResourceExtractableAt(district->GetPlot(), DistrictTypes(-1));
-    if (GameCore::Definition::Utility::IsResourceArtifact(newResource)) {
-        GameCore::Map::Resource::Builder & kResourceBuilder = GameCore::Context::Globals::EditMap()->GetResourceBuilder();
-        GameCore::Map::Plot::Instance * const mutablePlot = GameCore::Context::Globals::EditMap()->EditPlot(district->GetLocation());
-        kResourceBuilder.SetResourceType(mutablePlot, ResourceTypes(-1), 0);
-        return;
+    if (district != nullptr && district->GetPlot() != nullptr && district->GetDefinition() != nullptr &&
+        district->GetOwner() == GetPlayer().GetID() && !district->GetDefinition()->IsInternalOnly()) {
+        const ResourceTypes newResource = GetResourceExtractableAt(district->GetPlot(), district->GetType());
+        const ResourceTypes oldResource = GetResourceExtractableAt(district->GetPlot(), DistrictTypes(-1));
+        if (GameCore::Definition::Utility::IsResourceArtifact(newResource)) {
+            auto & kBuilder = GameCore::Context::Globals::EditMap()->GetResourceBuilder();
+            kBuilder.SetResourceType(GameCore::Context::Globals::EditMap()->EditPlot(district->GetLocation()), ResourceTypes(-1), 0);
+        } else {
+            HandleResourceChangeOnTile(district->GetPlot(), oldResource, newResource);
+        }
     }
-    HandleResourceChangeOnTile(district->GetPlot(), oldResource, newResource);
 }
 
 // Linux XP2 RVA 0x2b70c70
@@ -1178,44 +1179,50 @@ void Resources::OnDistrictPillaged(const GameCore::District::Instance * district
 
 // Linux XP2 RVA 0x2b70e10
 void Resources::OnDistrictDestroyed(const GameCore::District::Instance * district) {
-    if (district == nullptr || nullptr == district->GetPlot() || district->GetDefinition() == nullptr ||
-        district->GetOwner() != GetPlayer().GetID() || district->GetDefinition()->IsInternalOnly()) return;
-    const bool bPillaged = district->IsPillaged();
-    const bool bComplete = district->IsComplete();
-    if (bPillaged || !bComplete) return;
-    const ResourceTypes newResource = GetResourceExtractableAt(district->GetPlot(), DistrictTypes(-1));
-    const ResourceTypes oldResource = GetResourceExtractableAt(district->GetPlot(), district->GetType());
-    HandleResourceChangeOnTile(district->GetPlot(), oldResource, newResource);
+    if (district != nullptr && nullptr != district->GetPlot() && district->GetDefinition() != nullptr &&
+        district->GetOwner() == GetPlayer().GetID() && !district->GetDefinition()->IsInternalOnly()) {
+        const bool wasPillaged = district->IsPillaged();
+        const bool wasCompleted = district->IsComplete();
+        if (!wasPillaged && wasCompleted) {
+            const ResourceTypes newResource = GetResourceExtractableAt(district->GetPlot(), DistrictTypes(-1));
+            const ResourceTypes oldResource = GetResourceExtractableAt(district->GetPlot(), district->GetType());
+            HandleResourceChangeOnTile(district->GetPlot(), oldResource, newResource);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2b70f10
 void Resources::OnBuildingConstructed(GameCore::City::Instance * city, BuildingTypes building, int plotIndex, bool originalConstruction) {
     (void)originalConstruction;
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
-    if (city == nullptr || map == nullptr || city->GetOwner() != GetPlayer().GetID()) return;
-    const auto * const buildingInfo = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
-    if (buildingInfo == nullptr || !buildingInfo->IsRequiresPlacement()) return;
-    const GameCore::Map::Plot::Instance * const plot = map->GetPlot(plotIndex);
-    if (plot == nullptr) return;
-    const DistrictTypes cityCenter = static_cast<DistrictTypes>(0x62f1b509u);
-    const ResourceTypes newResource = GetResourceExtractableAt(plot, cityCenter);
-    const ResourceTypes oldResource = GetResourceExtractableAt(plot, DistrictTypes(-1));
-    HandleResourceChangeOnTile(plot, oldResource, newResource);
+    if (city != nullptr && map != nullptr && city->GetOwner() == GetPlayer().GetID()) {
+        const auto * const buildingInfo = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
+        if (buildingInfo != nullptr && buildingInfo->IsRequiresPlacement()) {
+            const GameCore::Map::Plot::Instance * const plot = map->GetPlot(plotIndex);
+            if (plot != nullptr) {
+                const ResourceTypes newResource = GetResourceExtractableAt(plot, DistrictTypes(0x62f1b509u));
+                const ResourceTypes oldResource = GetResourceExtractableAt(plot, DistrictTypes(-1));
+                HandleResourceChangeOnTile(plot, oldResource, newResource);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2b70fe0
 void Resources::OnBuildingDestroyed(GameCore::City::Instance * city, BuildingTypes building, int plotIndex, bool originalConstruction) {
     (void)originalConstruction;
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
-    if (city == nullptr || map == nullptr || city->GetOwner() != GetPlayer().GetID()) return;
-    const auto * const buildingInfo = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
-    if (buildingInfo == nullptr || !buildingInfo->IsRequiresPlacement()) return;
-    const GameCore::Map::Plot::Instance * const plot = map->GetPlot(plotIndex);
-    if (plot == nullptr) return;
-    const DistrictTypes cityCenter = static_cast<DistrictTypes>(0x62f1b509u);
-    const ResourceTypes oldResource = GetResourceExtractableAt(plot, DistrictTypes(-1));
-    const ResourceTypes newResource = GetResourceExtractableAt(plot, cityCenter);
-    HandleResourceChangeOnTile(plot, newResource, oldResource);
+    if (city != nullptr && map != nullptr && city->GetOwner() == GetPlayer().GetID()) {
+        const auto * const buildingInfo = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
+        if (buildingInfo != nullptr && buildingInfo->IsRequiresPlacement()) {
+            const GameCore::Map::Plot::Instance * const plot = map->GetPlot(plotIndex);
+            if (plot != nullptr) {
+                const ResourceTypes oldResource = GetResourceExtractableAt(plot, DistrictTypes(-1));
+                const ResourceTypes newResource = GetResourceExtractableAt(plot, DistrictTypes(0x62f1b509u));
+                HandleResourceChangeOnTile(plot, newResource, oldResource);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2b704f0
@@ -1529,14 +1536,16 @@ ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * pl
 
 // Linux XP2 RVA 0x2b703c0
 int Resources::GetNumOwnedLuxuries() const {
-    int count = 0;
-    for (const auto* resource : Definitions::GetResourceDefinitions()) {
-        if (resource->GetResourceClassTypeHash() == 0xa9f06a65u &&
-            HasResource(static_cast<ResourceTypes>(resource->GetCollectionIndex()),
-                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED))
-            ++count;
+    int iReturnValue = 0;
+    const auto & kResources = Definitions::GetResourceDefinitions();
+    for (auto * kRes : kResources) {
+        if (kRes->GetResourceClassTypeHash() == 0xa9f06a65u) {
+            if (HasResource(static_cast<ResourceTypes>(kRes->GetCollectionIndex()), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)) {
+                iReturnValue++;
+            }
+        }
     }
-    return count;
+    return iReturnValue;
 }
 
 } // namespace GameCore::Player
@@ -1595,8 +1604,7 @@ AutoVariableString CityResource::toString() const {
 
 // Linux XP2 RVA 0x2b6cff0
 int Resources::GetReservedResourceAmount(ResourceTypes eResource) const {
-    if (eResource > ResourceTypes::NO_RESOURCE &&
-        static_cast<uint>(eResource) < m_aiReservedResources.get().size()) {
+    if (static_cast<int>(eResource) >= 0 && static_cast<uint>(eResource) < m_aiReservedResources.get().size()) {
         return m_aiReservedResources.get()[static_cast<int>(eResource)];
     }
     return 0;
@@ -1669,16 +1677,22 @@ int Resources::GetExtraAccumulationModifier(GameCore::ResourceTypes eResource) c
 
 // Linux XP2 RVA 0x2b71320
 int Resources::CalculateExcessLuxuries() const {
-    int excess = 0;
-    const auto& resources = Definitions::GetResourceDefinitions();
-    for (auto it = resources.begin(); it != resources.end(); ++it) {
-        const auto type = static_cast<ResourceTypes>((*it)->GetCollectionIndex());
-        if (Definition::Utility::IsResourceLuxury(type) &&
-            Map::Resource::Manager::CanAccessResourceForAmenities(GetPlayer(), type) &&
-            GetAvailableResourceAmount(type, true) >= 2)
-            excess += GetAvailableResourceAmount(type, true) - 1;
+    int iExcess = 0;
+    const auto & kResources = Definitions::GetResourceDefinitions();
+    for (auto itr = kResources.begin(); itr != kResources.end(); ++itr) {
+        const auto eResource = static_cast<ResourceTypes>((*itr)->GetCollectionIndex());
+        if (Definition::Utility::IsResourceLuxury(eResource)) {
+            if (Map::Resource::Manager::CanAccessResourceForAmenities(GetPlayer(), eResource)) {
+                if (GetAvailableResourceAmount(eResource, true) > 1) {
+                    iExcess += GetAvailableResourceAmount(eResource, true) - 1;
+                }
+            }
+        }
     }
-    return excess < 0 ? 0 : excess;
+    if (iExcess > 0) {
+        return iExcess;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Player

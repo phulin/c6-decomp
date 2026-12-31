@@ -133,18 +133,20 @@ bool DisperseClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Comman
 
 // Linux XP2 RVA 0x2d7ff80
 void DisperseClan::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
-    if (!pkUnit) return;
-
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
-    if (!location.IsValid()) return;
-
-    const auto* plot = Context::Globals::GetMap()->GetPlot(location);
-    if (!plot) return;
-
-    plot->GetImprovementType();
-    pkUnit->FinishMoves();
-    Barbarian::Manager::Edit().EditClansManager().ClearCamp(location, pkUnit->GetOwner(), pkUnit);
-    BaseHandler::Start(pkUnit, kCommand);
+    if (pkUnit) {
+        const GameCore::PlotCoord kSourceLocation(pkUnit->GetLocation());
+        if (kSourceLocation.IsValid()) {
+            const auto * const pkCampPlot = Context::Globals::GetMap()->GetPlot(kSourceLocation);
+            if (pkCampPlot) {
+                const ImprovementTypes ePlotImprovement = pkCampPlot->GetImprovementType();
+                (void)ePlotImprovement;
+                pkUnit->FinishMoves();
+                auto & kClansManager = Barbarian::Manager::Edit().EditClansManager();
+                kClansManager.ClearCamp(kSourceLocation, pkUnit->GetOwner(), pkUnit);
+                BaseHandler::Start(pkUnit, kCommand);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2d80080

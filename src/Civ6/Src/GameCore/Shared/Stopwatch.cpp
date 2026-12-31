@@ -115,7 +115,7 @@ void Stopwatch::Log(const char* szMessage, double dtSeconds) {
     if (disabled || !(dtSeconds >= m_dtsecondsThreshold)) return;
     if (ms_iLoggingDepth != -1 && m_nesting > ms_iLoggingDepth) return;
 
-    const ::Types::IOPath* fileName = m_szLogFile ? m_szLogFile : L"gamecore_stopwatch.csv";
+    const ::Types::IOPath* fileName = m_szLogFile ? m_szLogFile : IOPATH("gamecore_stopwatch.csv");
     auto* log = m_pkLogFile;
     if (!log && fileName) log = Context::Globals::GetLogging()->GetLogFile(fileName, m_logFlags, nullptr);
     if (log) {

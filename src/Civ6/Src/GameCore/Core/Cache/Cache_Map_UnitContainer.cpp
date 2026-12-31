@@ -23,17 +23,18 @@ void UnitContainer::Initialize(int iX, int iY, const GameCore::Map::ComponentIDF
 // Linux XP2 RVA 0x27c4430
 void UnitContainer::Update(int iX, int iY, const GameCore::Map::ComponentIDFixedVector & kUnits, int iLayerIndex, bool bSyncCheck) {
     if (bSyncCheck) {
-        const auto* cachedUnits = m_aLayers[iLayerIndex].GetGrid()->Get(iX, iY);
-        if (cachedUnits && cachedUnits->size() && cachedUnits->size() == kUnits.size()) {
-            for (int i = 0; i < cachedUnits->size(); ++i) {}
+        const auto * pkTo = m_aLayers[iLayerIndex].GetGrid()->Get(iX, iY);
+        if (pkTo && pkTo->size() > 0) {
+            if (pkTo->size() == kUnits.size()) {
+                for (uint uiIndex = 0; uiIndex < pkTo->size(); ++uiIndex) {}
+            }
         }
     }
-    const auto unitCount = kUnits.size();
-    auto* grid = m_aLayers[iLayerIndex].GetGrid();
-    if (unitCount) {
-        *grid->Add(iX, iY) = kUnits;
+    if (kUnits.size() == 0) {
+        m_aLayers[iLayerIndex].GetGrid()->Clear(iX, iY);
     } else {
-        grid->Clear(iX, iY);
+        auto * pkEntry = m_aLayers[iLayerIndex].GetGrid()->Add(iX, iY);
+        *pkEntry = kUnits;
     }
 }
 

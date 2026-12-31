@@ -2434,16 +2434,16 @@ void Diplomacy::Uninitialize() {
 
 // Linux XP2 RVA 0x2aa2e80
 void Diplomacy::DoWarWearinessDecay() {
-    const auto& others = Manager::GetInstance().GetAliveMajors();
-    for (const auto& other : others) {
-        if (!HasMet(other->GetID()) || GetWarWearinessFrom(other->GetID()) <= 0) continue;
-        const bool war = IsAtWarWith(other->GetID());
-        const auto id = other->GetID();
-        const auto* parameters = Context::Globals::GetParameters();
-        if (war)
-            ChangeWarWearinessFrom(id, static_cast<int>(0u - parameters->WAR_WEARINESS_DECAY_TURN_AT_WAR()), "At War Decay");
-        else
-            ChangeWarWearinessFrom(id, static_cast<int>(0u - parameters->WAR_WEARINESS_DECAY_TURN_AT_PEACE()), "At Peace Decay");
+    for (const auto & player : Manager::GetInstance().GetAliveMajors()) {
+        if (HasMet(player->GetID())) {
+            if (GetWarWearinessFrom(player->GetID()) > 0) {
+                if (IsAtWarWith(player->GetID())) {
+                    ChangeWarWearinessFrom(player->GetID(), -Context::Globals::GetParameters()->WAR_WEARINESS_DECAY_TURN_AT_WAR(), "At War Decay");
+                } else {
+                    ChangeWarWearinessFrom(player->GetID(), -Context::Globals::GetParameters()->WAR_WEARINESS_DECAY_TURN_AT_PEACE(), "At Peace Decay");
+                }
+            }
+        }
     }
 }
 
@@ -2759,16 +2759,12 @@ int Diplomacy::GetTurnsSinceOpenBordersEnded(PlayerTypes otherPlayer) const {
 
 // Linux XP2 RVA 0x2aab250
 int Diplomacy::GetAllianceLevelWithPlayer(PlayerTypes otherPlayer) const {
-    const int points = GetAlliancePointsWithPlayer(otherPlayer);
-    const auto* parameters = Context::Globals::GetParameters();
-    int level = points >= 0;
-    const int levelTwo = Rules::Economic::Get().AdjustForGameSpeed(
-        parameters->ALLIANCE_LEVEL_TWO_XP());
-    level += points >= levelTwo;
-    const int levelThree = Rules::Economic::Get().AdjustForGameSpeed(
-        parameters->ALLIANCE_LEVEL_THREE_XP());
-    if (points >= levelThree) ++level;
-    return level;
+    const int alliancePoint = GetAlliancePointsWithPlayer(otherPlayer);
+    const auto * const & globals = Context::Globals::GetParameters();
+    int output = (alliancePoint >= 0) ? 1 : 0;
+    output += (alliancePoint >= Rules::Economic::Get().AdjustForGameSpeed(globals->ALLIANCE_LEVEL_TWO_XP())) ? 1 : 0;
+    output += (alliancePoint >= Rules::Economic::Get().AdjustForGameSpeed(globals->ALLIANCE_LEVEL_THREE_XP())) ? 1 : 0;
+    return output;
 }
 
 // Linux XP2 RVA 0x2aab350
@@ -3070,16 +3066,15 @@ void Diplomacy::CheckForEarlyResearchAgreementTrigger(TechTypes technology) {
 
 // Linux XP2 RVA 0x2aae920
 int Diplomacy::AdjustAnyWarmongerByFriendship(int warmongerPoints, PlayerTypes opponent) const {
-    const int denouncedReduction =
-        Context::Globals::GetParameters()->WARMONGER_REDUCTION_IF_DENOUNCED();
-    const int warReduction =
-        Context::Globals::GetParameters()->WARMONGER_REDUCTION_IF_AT_WAR();
+    const int iReductionForDenounced = Context::Globals::GetParameters()->WARMONGER_REDUCTION_IF_DENOUNCED();
+    const int iReductionForAtWar = Context::Globals::GetParameters()->WARMONGER_REDUCTION_IF_AT_WAR();
+    int iReturnValue = warmongerPoints;
     if (IsAtWarWith(opponent)) {
-        warmongerPoints -= warmongerPoints * warReduction / 100;
+        iReturnValue -= warmongerPoints * iReductionForAtWar / 100;
     } else if (HasDenounced(opponent) || HasBeenDenouncedBy(opponent)) {
-        warmongerPoints -= warmongerPoints * denouncedReduction / 100;
+        iReturnValue -= warmongerPoints * iReductionForDenounced / 100;
     }
-    return warmongerPoints;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2aac690
@@ -3873,15 +3868,10 @@ void Diplomacy::OnPlayersMet(GameCore::Player::Instance* player1,
 void Diplomacy::SetHasCityConvertedBy(GameCore::PlayerTypes player, bool value,
                                       const GameCore::City::Instance& city) {
     m_bConvertedCity.edit()[static_cast<std::int64_t>(player)] = value;
-
-    auto& convertedSignal = Context::Globals::GetGame()->GetSignals().OnCityConverted;
-    GameCore::Player::Instance* otherPlayer = &Context::Globals::GetPlayer(player);
-    GameCore::Player::Instance* thisPlayer = m_pPlayer.edit();
-    convertedSignal.Dispatch(otherPlayer, thisPlayer, city);
-
-    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    Context::Globals::GetGame()->GetSignals().OnCityConverted.Dispatch(&Context::Globals::GetPlayer(player), m_pPlayer.edit(), city);
+    const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
     if (value) {
-        AddIncursionData(player, PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES, currentTurn);
+        AddIncursionData(player, PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES, iCurrentTurn);
         UpdatePromise(player, PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES);
     }
 }
@@ -5895,30 +5885,38 @@ int Diplomacy::CalculateYieldPerEmbassy(YieldTypes eYield) const {
 
 // Linux XP2 RVA 0x2ab0e90
 int Diplomacy::CalculateFavorPerDelegation() const {
-    const int rate = GetFavorPerDelegation();
-    if (rate <= 0) return 0;
-    int count = 0;
-    const auto& players = Manager::GetInstance().GetAliveMajors();
-    const auto begin = players.begin();
-    const auto end = players.end();
-    for (auto it = begin; it != end; ++it)
-        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
-            ++count;
-    return count * rate;
+    const int iDelegationValue = GetFavorPerDelegation();
+    if (iDelegationValue > 0) {
+        const Manager & kPlayerManager = Manager::GetInstance();
+        int iCount = 0;
+        for (Instance * const & kPlayer : kPlayerManager.GetAliveMajors()) {
+            if (kPlayer->GetID() != GetPlayer().GetID()) {
+                if (kPlayer->GetDiplomacy().HasDelegationAt(GetPlayer().GetID())) {
+                    ++iCount;
+                }
+            }
+        }
+        return iDelegationValue * iCount;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ab0f50
 int Diplomacy::CalculateFavorPerEmbassy() const {
-    const int rate = GetFavorPerEmbassy();
-    if (rate <= 0) return 0;
-    int count = 0;
-    const auto& players = Manager::GetInstance().GetAliveMajors();
-    const auto begin = players.begin();
-    const auto end = players.end();
-    for (auto it = begin; it != end; ++it)
-        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
-            ++count;
-    return count * rate;
+    const int iEmbassyValue = GetFavorPerEmbassy();
+    if (iEmbassyValue > 0) {
+        const Manager & kPlayerManager = Manager::GetInstance();
+        int iCount = 0;
+        for (Instance * const & kPlayer : kPlayerManager.GetAliveMajors()) {
+            if (kPlayer->GetID() != GetPlayer().GetID()) {
+                if (kPlayer->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID())) {
+                    ++iCount;
+                }
+            }
+        }
+        return iEmbassyValue * iCount;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Player

@@ -81,19 +81,20 @@ bool Instance::AreSameOrReplacement(DistrictTypes first, DistrictTypes second) {
 
 // Linux XP2 RVA 0x26ad7d0
 bool Instance::CanBeBuiltAdjacentToCity(DistrictTypes districtType, PlayerTypes playerType) {
-    bool result = false;
     if (districtType != DistrictTypes::NO_DISTRICT && playerType != PlayerTypes::NO_PLAYER) {
-        const auto& player = Context::Globals::GetPlayer(playerType);
-        const auto* district = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(districtType));
-        if (district) {
-            result = true;
-            if (district->IsNoAdjacentCity()) goto done;
-            if (player.GetDistricts().GetDistrictCannotBeBuiltAdjacentToCity(districtType)) goto done;
-            result = false;
+        const auto & kPlayer = Context::Globals::GetPlayer(playerType);
+        const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(districtType));
+        if (pDistrictInfo) {
+            if (pDistrictInfo->IsNoAdjacentCity()) {
+                return true;
+            }
+            if (kPlayer.GetDistricts().GetDistrictCannotBeBuiltAdjacentToCity(districtType)) {
+                return true;
+            }
         }
+        return false;
     }
-done:
-    return result;
+    return false;
 }
 
 Instance::Instance() = default;

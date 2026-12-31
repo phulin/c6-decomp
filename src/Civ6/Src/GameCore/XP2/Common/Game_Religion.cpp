@@ -571,14 +571,14 @@ void Religion::UpdateNextReligionForCities() {
 
 // Linux XP2 RVA 0x2a173f0
 void Religion::MarkNearbyCitiesDirty(PlotCoord kLocation) {
-    const int distance = Context::Globals::GetParameters()->RELIGION_SPREAD_ADJACENT_CITY_DISTANCE();
-    const auto & map = Map::Get();
-    const auto & players = Player::Manager::GetInstance().EditAlive();
-    for (auto * player : players) {
-        auto & cities = player->EditCities();
-        for (auto city = cities.Begin(); city != cities.End(); ++city) {
-            if (map.GetPlotDistance(kLocation, city.operator->()->GetLocation()) < distance + distance)
-                city.operator->()->EditReligion().SetNextReligionDirty();
+    const int iMaxSpreadDistance = Context::Globals::GetParameters()->RELIGION_SPREAD_ADJACENT_CITY_DISTANCE() * 2;
+    const Map::Instance & kMap = Map::Get();
+    for (Player::Instance * pkPlayer : Player::Manager::GetInstance().EditAlive()) {
+        Player::Cities & kPlayerCities = pkPlayer->EditCities();
+        for (auto pCity = kPlayerCities.Begin(); pCity != kPlayerCities.End(); ++pCity) {
+            if (kMap.GetPlotDistance(kLocation, pCity->GetLocation()) < iMaxSpreadDistance) {
+                pCity->EditReligion().SetNextReligionDirty();
+            }
         }
     }
 }

@@ -1231,17 +1231,21 @@ void Techs::SetNumFreeTechBoostOnNewEra(int numBoosts, bool applyImmediately) {
 
 // Linux XP2 RVA 0x2b8d8e0
 int Techs::GetPercentCompleteAllTechs() const {
-    const auto& kGameTechs = Game::Techs::Get();
-    int iPercentComplete = 100;
+    int iNumResearched = 0;
+    const auto & kGameTechs = Game::Techs::Get();
     const uint uiNumPossible = kGameTechs.GetNumTechs();
-    if (uiNumPossible != 0) {
-        int iNumResearched = 0;
-        for (GameCore::TechTypes eTech : kGameTechs) if (HasTech(eTech)) ++iNumResearched;
-        if (iNumResearched <= uiNumPossible) {
-            iPercentComplete = iNumResearched * 100 / static_cast<int>(uiNumPossible);
+    if (uiNumPossible == 0) {
+        return 100;
+    }
+    for (GameCore::TechTypes eTech : kGameTechs) {
+        if (HasTech(eTech)) {
+            ++iNumResearched;
         }
     }
-    return iPercentComplete;
+    if (static_cast<uint>(iNumResearched) > uiNumPossible) {
+        return 100;
+    }
+    return iNumResearched * 100 / static_cast<int>(uiNumPossible);
 }
 
 // Linux XP2 RVA 0x2b8d9e0

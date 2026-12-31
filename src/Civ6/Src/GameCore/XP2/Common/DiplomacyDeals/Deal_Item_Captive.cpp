@@ -117,14 +117,18 @@ GameCore::Diplomacy::Deal::ValidationResult Captive::IsValid(
 // Linux XP2 RVA 0x2c6dfe0
 void Captive::Read(Serialization::IStream& stream) {
     Instance::Read(stream);
-    int version;
-    stream >> version;
-    if (version == 1 && Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
-        const auto* spy = Player::Manager::GetInstance()
-                              .GetPlayer(m_eFromPlayer)
-                              .GetEspionage()
-                              .GetNthCapturedSpy(GetCapturedSpyIndex());
-        SetCapturedSpyIndex(spy ? spy->m_iNameIndex : -1);
+    int iVersion;
+    stream >> iVersion;
+    if (iVersion == 1) {
+        if (Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+            const auto & kFromPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+            const auto * pkSpy = kFromPlayer.GetEspionage().GetNthCapturedSpy(GetCapturedSpyIndex());
+            if (pkSpy) {
+                SetCapturedSpyIndex(pkSpy->m_iNameIndex);
+            } else {
+                SetCapturedSpyIndex(-1);
+            }
+        }
     }
 }
 

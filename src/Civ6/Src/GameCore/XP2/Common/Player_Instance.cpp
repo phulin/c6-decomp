@@ -809,18 +809,17 @@ void Instance::OnGreatPersonCreated(GameCore::Unit::Instance* pUnit,
 
 // Linux XP2 RVA 0x2b304e0
 void Instance::SetAlive(bool bIsAlive) {
-    const bool changed = m_bIsAlive != bIsAlive;
+    const bool bChanged = m_bIsAlive != bIsAlive;
     InitializeAliveState(bIsAlive);
     GameCore::Player::Manager::GetInstance().InitializeLists();
-    if (bIsAlive && changed) {
+    if (bIsAlive && bChanged) {
         GameCore::Player::Processor::SetPlayerRevived(*this);
         GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Dispatch(this);
     }
-    if (changed) {
-        GameCore::Reporting::Event::Type eventType(0xa0a8f479u);
-        GameCore::Reporting::Value player(0xf06a2af2u, static_cast<int>(GetID()));
-        GameCore::Reporting::Value alive(0x15808e44u, m_bIsAlive.get());
-        GameCore::Reporting::Event::Send(eventType, player, alive);
+    if (bChanged) {
+        GameCore::Reporting::Event::Send(0xa0a8f479u,
+            GameCore::Reporting::Value(0xf06a2af2u, static_cast<int>(GetID())),
+            GameCore::Reporting::Value(0x15808e44u, m_bIsAlive.get()));
     }
 }
 

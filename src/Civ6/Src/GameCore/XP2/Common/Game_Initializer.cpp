@@ -743,14 +743,16 @@ static void LogParticipants(const GameCore::Configuration::Game::Instance& kConf
 // Linux XP2 RVA 0x29f5390
 bool Initializer::ResolveScriptPath(const GameCore::Configuration::Game::Instance& kConfig,
                                     Path::FixedBuffer& szScriptName) {
-    const GameCore::Configuration::Map::Instance& kMapConfig = kConfig.GetMapConfiguration();
+    const auto & kMapConfig = kConfig.GetMapConfiguration();
     if (kMapConfig.HasScript()) {
         kMapConfig.GetScript(szScriptName.GetBufferWriter(), szScriptName.GetBufferSize());
-        GameCore::Interfaces::IEngineUtility1* pUtil = GameCore::Context::Globals::GetEngineUtility();
-        if (!pUtil) return true;
-
-        String::BufferIOPath<260> kOutput;
-        if (pUtil->ResolveModPath(szScriptName.c_str(), kOutput)) szScriptName.Assign(kOutput);
+        auto * pUtil = GameCore::Context::Globals::GetEngineUtility();
+        if (pUtil) {
+            String::BufferIOPath<260> kOutput;
+            if (pUtil->ResolveModPath(szScriptName.c_str(), kOutput)) {
+                szScriptName.Assign(kOutput);
+            }
+        }
         return true;
     }
     return false;
@@ -765,7 +767,7 @@ bool Initializer::OpenWorldBuilderMap(const GameCore::Configuration::Game::Insta
         if (ResolveScriptPath(kConfig, szScriptName)) {
             Path::FixedBuffer szExtension;
             Path::GetFileExtension(szScriptName.c_str(), szExtension.GetBufferWriter(), szExtension.GetBufferSize());
-            if (szExtension.CompareNoCase(L".Civ6Map") == 0) {
+            if (szExtension.CompareNoCase(IOPATH(".Civ6Map")) == 0) {
                 GameCore::WorldBuilder::SerializationDatabase::ErrorCode eErrorCode;
                 pkDatabase = kWorldBuilder.OpenSerializationDatabase(szScriptName.c_str(), &eErrorCode);
             }
@@ -952,7 +954,7 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
 
         if (bMissingStartingPosition && bCallScript) {
             if (!bPredefinedStartPositions) {
-                GameCore::Map::Generator kGenerator(L"SetDefaultAssignedStartingPlots.lua");
+                GameCore::Map::Generator kGenerator(IOPATH("SetDefaultAssignedStartingPlots.lua"));
                 bSuccess = kGenerator.AssignStartingPositions();
             } else {
                 GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
@@ -1415,13 +1417,12 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                                     GameCore::Configuration::Game::Instance& kConfig,
                                     GameCore::Interfaces::IErrorResults1* pkResults) {
     GameCore::Game::ms_bIsGenerating = true;
-    auto&& r_ = GameCore::WorldBuilder::Manager::GetInstance();
-    if (r_.IsActive())
+    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive())
         kConfig.EditMapConfiguration().SetWorldBuilder(true);
 
     InitializeGameInstance(pkInstance, kConfig);
     InitializePlayers(pkInstance, kConfig);
-    if (!r_.IsActive()) {
+    if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
         InitializeAISystems(pkInstance);
         InitializePlayerHistoricalAgendas();
         InitializePlayerRandomAgendas(kConfig);
@@ -1439,9 +1440,9 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
     if (ResolveScriptPath(kConfig, scriptPath)) {
         Path::FixedBuffer extension;
         Path::GetFileExtension(scriptPath.c_str(), extension.GetBufferWriter(), extension.GetBufferSize());
-        if (extension.CompareNoCase(L".lua") == 0) {
+        if (extension.CompareNoCase(IOPATH(".lua")) == 0) {
             GameCore::Map::Generator generator(scriptPath.c_str());
-            if (r_.IsActive())
+            if (GameCore::WorldBuilder::Manager::GetInstance().IsActive())
                 mapParameters.m_bWrapX =
                     GameCore::Configuration::Map::GetInstance().GetMapWorldWrap();
             generator.GetMapInitData(mapParameters, mapConfig.GetMapSize());
@@ -1462,10 +1463,9 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                                    GameCore::Error::Cause::SCRIPT_PROCESSING,
                                    "InitializePlayersFromStartPositions failed");
             }
-        } else if (extension.CompareNoCase(L".Civ6Map") == 0) {
+        } else if (extension.CompareNoCase(IOPATH(".Civ6Map")) == 0) {
             if (OpenWorldBuilderMap(kConfig)) {
-                GameCore::WorldBuilder::Manager& worldBuilder =
-                    r_;
+                auto& worldBuilder = GameCore::WorldBuilder::Manager::GetInstance();
                 worldBuilder.ResolvePlayerRemapping(kConfig);
                 worldBuilder.ReadRequiredConfigurationFromSerializationDatabase(kConfig);
                 worldBuilder.ReadGameStateFromSerializationDatabase();
@@ -1479,7 +1479,7 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                     Path::FixedBuffer luaPath;
                     Path::GetFilePath(scriptPath.c_str(), directory.GetBufferWriter(), directory.GetBufferSize());
                     Path::GetFileTitle(scriptPath.c_str(), title.GetBufferWriter(), title.GetBufferSize());
-                    title += L".lua";
+                    title += IOPATH(".lua");
                     Path::Concat(directory.c_str(), title.c_str(), luaPath.GetBufferWriter(), luaPath.GetBufferSize());
                     GameCore::Scripting::Manager::GetInstance().LoadState(luaPath.c_str(), false, false);
                 } else if (pkResults) {
@@ -1489,7 +1489,7 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                 }
             } else {
                 String::Buffer<260, String::ASCII> printablePath;
-                printablePath.TranslateFrom<String::WIDE_CHAR>(scriptPath.c_str());
+                printablePath.TranslateFrom<String::IOPathEncoding>(scriptPath.c_str());
                 GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
                 if (log)
                     log->Message("Unable to open map file %s", printablePath.c_str());
@@ -1500,16 +1500,15 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                     // XP2 passes the path directly as the format string. It assumes no format specifiers.
                     pkResults->AddTo(entry, GameCore::Error::Param::FILE, printablePath.c_str());
                 }
-                result = false;
             }
         }
     }
 
     if (result) {
         GameCore::Scripting::Manager::GetInstance().LoadGameplayScripts();
-        if (!r_.IsActive())
+        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive())
             InitializeVictoryConditions(pkInstance);
-        if (!r_.IsActive()) {
+        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
             GameCore::Lua::Utility::SendLuaEvent(GameCore::Context::Globals::GetScriptSystem(),
                                                   GameCore::Interfaces::IScriptSystem1::EventTarget::GAMECORE,
                                                   "NewGameInitialized", nullptr);
@@ -1679,8 +1678,7 @@ void Initializer::PlaceOnSameTeam(GameCore::PlayerTypes ePlayer1, GameCore::Play
 
 // Linux XP2 RVA 0x29f6d10
 void Initializer::InitializePlayerHistoricalAgendas() {
-    for (GameCore::Player::Instance* const& pkPlayer :
-         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+    for (GameCore::Player::Instance* const& pkPlayer : GameCore::Player::Manager::GetInstance().EditAliveMajors()) {
         const GameCore::AgendaTypes eAgenda = GameCore::AI::GlobalAi::GetHistoricalAgenda(pkPlayer);
         if (eAgenda != static_cast<GameCore::AgendaTypes>(-1))
             pkPlayer->AddAgenda(eAgenda, static_cast<GameCore::DiplomaticVisibilityTypes>(0));

@@ -1002,15 +1002,16 @@ void Governors::UnassignGovernor(GameCore::Governor::Instance * pkGovernor, bool
 
 // Linux XP2 RVA 0x2b0c240
 const int Governors::GetTurnsToEstablish(GameCore::HashID eGovernorHash) const {
-    const int iScaledBaseTurns = GetBaseTurnsUntilEstablished() * 100;
-    const GameCore::Definition::Governor * const pDefinition =
-        Definitions::GetGovernorDefinitions().Find(static_cast<uint>(eGovernorHash));
+    const int iTransitionTime = GetBaseTurnsUntilEstablished() * 100;
+    int iTransitionStrength;
+    int iTurnsToEstablish = -1;
+    const auto & kGovernors = Definitions::GetGovernorDefinitions();
+    const auto * const pDefinition = kGovernors.Find(static_cast<uint>(eGovernorHash));
     if (pDefinition) {
-        const int iTransitionStrength = pDefinition->GetTransitionStrength();
-        const int iTurnsToEstablish = iScaledBaseTurns / iTransitionStrength;
-        return iTurnsToEstablish;
+        iTransitionStrength = pDefinition->GetTransitionStrength();
+        iTurnsToEstablish = iTransitionTime / iTransitionStrength;
     }
-    return -1;
+    return iTurnsToEstablish;
 }
 
 // Linux XP2 RVA 0x2b0cbd0

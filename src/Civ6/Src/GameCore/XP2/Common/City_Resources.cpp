@@ -374,19 +374,20 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28c6c70
 int Resources::GetCalculatedYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
-    if (eYield == GameCore::YieldTypes::NO_YIELD) return 0;
-    if (GetYieldByNumberOfResources(eYield) <= 0) return 0;
-
-    const int yield = GetYieldByNumberOfResources(eYield);
-    int count = 0;
-    const auto & resourceDefinitions = GameCore::Definitions::GetResourceDefinitions();
-    for (auto it = resourceDefinitions.begin(); it != resourceDefinitions.end(); ++it) {
-        if (CountLocalResourceTypes(
-                static_cast<GameCore::ResourceTypes>((*it)->GetCollectionIndex()), true) > 0) {
-            ++count;
+    int iAmount = 0;
+    if (eYield != GameCore::YieldTypes::NO_YIELD && GetYieldByNumberOfResources(eYield) > 0) {
+        const int iMultiplier = GetYieldByNumberOfResources(eYield);
+        const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+        for (auto itr = kResources.begin(); itr != kResources.end(); ++itr) {
+            const auto eResource = static_cast<GameCore::ResourceTypes>((*itr)->GetCollectionIndex());
+            const int iCount = CountLocalResourceTypes(eResource, true);
+            if (iCount > 0) {
+                ++iAmount;
+            }
         }
+        iAmount *= iMultiplier;
     }
-    return count * yield;
+    return iAmount;
 }
 
 // Linux XP2 RVA 0x28c6d10

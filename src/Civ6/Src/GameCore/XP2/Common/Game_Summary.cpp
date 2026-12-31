@@ -630,7 +630,7 @@ void Instance::TransferDataToHallofFame() {
     ::Path::FixedBuffer szMapPath;
     pConfiguration->GetMapConfiguration().GetScript(szMapPath.GetBufferWriter(), szMapPath.GetBufferSize());
     ::String::Buffer<260, ::String::Encoding::UTF8> szMap;
-    szMap.TranslateFrom<::String::Encoding::WIDE_CHAR>(szMapPath.c_str());
+    szMap.TranslateFrom<::String::IOPathEncoding>(szMapPath.c_str());
 
     if (!pHallofFame->BeginGameTransfer(szRuleset)) return;
 

@@ -448,7 +448,8 @@ void Instance::SetHandicapTypeID(HandicapTypes eHandicap) {
 
 // Linux XP2 RVA 0x28ebe00
 const char* Instance::GetSlotName() const {
-    switch (GetSlotStatus()) {
+    const SlotStatus slotStatus = GetSlotStatus();
+    switch (slotStatus) {
     case SlotStatus::SS_OPEN:
         if (IsHumanRequired()) return "LOC_SLOTTYPE_HUMANREQ";
         return "LOC_SLOTTYPE_OPEN";

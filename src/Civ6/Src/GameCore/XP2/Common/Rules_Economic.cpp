@@ -518,17 +518,20 @@ int Instance::GetHappinessInEra(GameCore::ResourceTypes resource, GameCore::EraT
 
 // Linux XP2 RVA 0x2be3420
 GameCore::HappinessTypes Instance::GetHappinessFromSurplusAmenities(int surplus) {
-    const auto& happiness = Definitions::GetHappinessDefinitions();
-    auto current = happiness.begin();
-    const auto end = happiness.end();
-    for (; current != end; ++current) {
-        const auto* row = *current;
-        if (!row) continue;
-        if (row->GetMinimumAmenityScore().IsValid() && row->GetMinimumAmenityScore().Get() > surplus) continue;
-        if (row->GetMaximumAmenityScore().IsValid() && row->GetMaximumAmenityScore().Get() < surplus) continue;
-        return static_cast<GameCore::HappinessTypes>(row->GetCollectionIndex());
+    GameCore::HappinessTypes eHappiness = GameCore::HappinessTypes::NO_HAPPINESS_LEVEL;
+    for (const auto * pkHappinessInfo : Definitions::GetHappinessDefinitions()) {
+        if (pkHappinessInfo) {
+            if (pkHappinessInfo->GetMinimumAmenityScore().IsValid() && surplus < pkHappinessInfo->GetMinimumAmenityScore().Get()) {
+                continue;
+            }
+            if (pkHappinessInfo->GetMaximumAmenityScore().IsValid() && surplus > pkHappinessInfo->GetMaximumAmenityScore().Get()) {
+                continue;
+            }
+            eHappiness = static_cast<GameCore::HappinessTypes>(pkHappinessInfo->GetCollectionIndex());
+            break;
+        }
     }
-    return GameCore::HappinessTypes::NO_HAPPINESS_LEVEL;
+    return eHappiness;
 }
 
 // Linux XP2 RVA 0x2be3740

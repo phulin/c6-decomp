@@ -154,39 +154,38 @@ Manager::~Manager() { Uninitialize(); }
 
 } // namespace GameCore::Scripting
 
-namespace Platform {
-int _wcsicmp(const wchar_t*, const wchar_t*);
-}
-
 namespace GameCore::Scripting {
 
 // Linux XP2 RVA 0x2d4d260
 bool Manager::LoadState(const ::Types::IOPath* path, bool allowRedirection,
                         bool /*errorOnFail*/) {
-    if (!path || !*path) return false;
-    UnloadState(path);
+    bool bLoaded = false;
+    if (path && *path) {
+        UnloadState(path);
 
-    auto* scripts = Context::Globals::GetScriptSystem();
-    Path::FixedBuffer title;
-    Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
+        auto* scripts = Context::Globals::GetScriptSystem();
+        Path::FixedBuffer title;
+        Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
 
-    String::Buffer<260, String::UTF8> name;
-    name.TranslateFrom<String::WIDE_CHAR>(title.c_str());
-    const bool found = scripts->FileExists(path, allowRedirection);
-    if (!found) return false;
-
-    auto* state = scripts->CreateLuaThread(name.c_str(), false);
-    if (!scripts->LoadFile(state, path)) {
-        scripts->FreeLuaThread(state);
-        return false;
+        String::Buffer<260, String::UTF8> name;
+        name.TranslateFrom<String::IOPathEncoding>(title.c_str());
+        const bool bFound = scripts->FileExists(path, allowRedirection);
+        if (bFound) {
+            auto* state = scripts->CreateLuaThread(name.c_str(), false);
+            bLoaded = scripts->LoadFile(state, path);
+            if (!bLoaded) {
+                scripts->FreeLuaThread(state);
+                state = nullptr;
+            }
+            if (state) {
+                m_aLuaStates.push_back(StateEntry());
+                m_aLuaStates.back().m_pkState = state;
+                m_aLuaStates.back().m_szPath = title;
+                scripts->ExposeStateToTuner(state);
+            }
+        }
     }
-    if (state) {
-        m_aLuaStates.push_back(StateEntry{});
-        m_aLuaStates.back().m_pkState = state;
-        m_aLuaStates.back().m_szPath = title;
-        scripts->ExposeStateToTuner(state);
-    }
-    return true;
+    return bLoaded;
 }
 
 // Linux XP2 RVA 0x2d4d450
@@ -197,10 +196,11 @@ void Manager::UnloadState(const ::Types::IOPath* path) {
         Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
 
         for (auto it = m_aLuaStates.begin(); it != m_aLuaStates.end(); ++it) {
-            if (Platform::_wcsicmp(title.c_str(), (*it).m_szPath.c_str()) != 0) continue;
+            if (Platform::_stricmp(title.c_str(), (*it).m_szPath.c_str()) == 0) {
             scripts->FreeLuaThread((*it).m_pkState);
             m_aLuaStates.erase(it);
             break;
+            }
         }
     }
 }

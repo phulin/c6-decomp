@@ -221,17 +221,28 @@ bool Instance::IsBridgeBetweenPlots(const GameCore::Map::Plot::Instance* from,
 // Linux XP2 RVA 0x2bed4f0
 GameCore::TerritoryTypes Instance::GetDiplomaticTerritory(GameCore::PlayerTypes player,
         const GameCore::Map::Plot::Instance* plot) {
-    if (!plot || player == GameCore::PlayerTypes(-1)) return GameCore::TerritoryTypes(-1);
-    if (plot->GetOwner() == GameCore::PlayerTypes(-1)) return GameCore::TerritoryTypes(2);
-    if (plot->GetOwner() == player) return GameCore::TerritoryTypes(1);
-
-    const auto* requesting_player = GameCore::Context::Globals::FindPlayer(player);
-    const auto* owner_player = GameCore::Context::Globals::FindPlayer(plot->GetOwner());
-    if (requesting_player && owner_player) {
-        if (player == owner_player->GetInfluence().GetSuzerain()) return GameCore::TerritoryTypes(1);
-        return GameCore::TerritoryTypes(requesting_player->GetDiplomacy().HasAllied(plot->GetOwner()) ? 1 : 3);
+    if (plot && player != GameCore::PlayerTypes(-1)) {
+        if (plot->GetOwner() == GameCore::PlayerTypes(-1)) {
+            return GameCore::TerritoryTypes(2);
+        }
+        if (plot->GetOwner() == player) {
+            return GameCore::TerritoryTypes(1);
+        }
+        const auto * kPlayer = GameCore::Context::Globals::FindPlayer(player);
+        const auto * kPlotOwner = GameCore::Context::Globals::FindPlayer(plot->GetOwner());
+        if (kPlayer && kPlotOwner) {
+            const PlayerTypes eSuzerain = kPlotOwner->GetInfluence().GetSuzerain();
+            if (player == eSuzerain) {
+                return GameCore::TerritoryTypes(1);
+            }
+            if (kPlayer->GetDiplomacy().HasAllied(plot->GetOwner())) {
+                return GameCore::TerritoryTypes(1);
+            }
+            return GameCore::TerritoryTypes(3);
+        }
+        return GameCore::TerritoryTypes(2);
     }
-    return GameCore::TerritoryTypes(2);
+    return GameCore::TerritoryTypes(-1);
 }
 
 // Linux XP2 RVA 0x2bed5a0
@@ -402,19 +413,24 @@ bool Instance::CanEmbarkTo(const GameCore::Formation::Instance* formation,
 bool Instance::CanDisembarkTo(const GameCore::Formation::Instance* formation,
         const GameCore::Map::Plot::Instance* from, const GameCore::Map::Plot::Instance* to,
         bool override_embarked_check, bool break_mixed_formation) {
-    if (!formation->CanEmbark()) return false;
-    if ((!formation->IsEmbarked() && !override_embarked_check) ||
-        !from->IsWater()) return false;
-    if (!from->IsAdjacentToLand()) return false;
-    GameCore::DirectionTypes direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
-        from->GetLocation(), to->GetLocation());
-    bool is_cliff_crossing = from->IsCliffCrossing(direction);
-    if (is_cliff_crossing && !from->IsCity() &&
-        !to->IsCity() && !formation->GetIgnoreCliffs()) return false;
-    return GameCore::Unit::Placement::IsValidLocation(formation, to->GetLocation(),
-        (break_mixed_formation ? 128u : 0u) | 1u, nullptr, 0x7fffffff,
-        std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
-            const GameCore::Definition::Unit*)>{}) == 1;
+    if (formation->CanEmbark()) {
+        if (formation->IsEmbarked() || override_embarked_check) {
+            if (from->IsWater()) {
+                if (from->IsAdjacentToLand()) {
+                    const GameCore::DirectionTypes direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
+                        from->GetLocation(), to->GetLocation());
+                    const bool is_cliff_crossing = from->IsCliffCrossing(direction);
+                    if (!is_cliff_crossing || from->IsCity() || to->IsCity() || formation->GetIgnoreCliffs()) {
+                        return GameCore::Unit::Placement::IsValidLocation(formation, to->GetLocation(),
+                            (break_mixed_formation ? 128u : 0u) | 1u, nullptr, 0x7fffffff,
+                            std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
+                                const GameCore::Definition::Unit*)>{}) == 1;
+                    }
+                }
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2bee850

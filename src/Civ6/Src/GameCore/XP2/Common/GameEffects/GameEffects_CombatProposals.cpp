@@ -44,28 +44,30 @@ void GameEffects::CombatProposals::ForgetAllCombat() {
 GameCore::Message::Handle GameEffects::CombatProposals::WhenPlayerCombatProposed(
     GameCore::PlayerTypes ePlayer,
     std::function<void (const std::shared_ptr<GameEffects::IModifierObject> &)> func) {
-    auto handle = m_PlayerCombatProposedSignals[ePlayer].Subscribe(func);
+    auto & signal = m_PlayerCombatProposedSignals[ePlayer];
+    GameCore::Message::Handle result = signal.Subscribe(func);
     for (auto it = m_PlayerCombatProposedSignals.begin(); it != m_PlayerCombatProposedSignals.end();) {
         if (it->second.GetSubscriptionCount() == 0)
             it = m_PlayerCombatProposedSignals.erase(it);
         else
             ++it;
     }
-    return handle;
+    return result;
 }
 
 // Linux XP2 RVA 0x2343600
 GameCore::Message::Handle GameEffects::CombatProposals::WhenUnitCombatProposed(
     GameCore::Player::ComponentID unitId,
     std::function<void (const std::shared_ptr<GameEffects::IModifierObject> &)> func) {
-    auto handle = m_UnitCombatProposedSignals[unitId].Subscribe(func);
+    auto & signal = m_UnitCombatProposedSignals[unitId];
+    GameCore::Message::Handle result = signal.Subscribe(func);
     for (auto it = m_UnitCombatProposedSignals.begin(); it != m_UnitCombatProposedSignals.end();) {
         if (it->second.GetSubscriptionCount() == 0)
             it = m_UnitCombatProposedSignals.erase(it);
         else
             ++it;
     }
-    return handle;
+    return result;
 }
 
 // Linux XP2 RVA 0x23ca1a0

@@ -4650,18 +4650,21 @@ bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * 
 
 // Linux XP2 RVA 0x284dcd0
 bool BuildQueue::OnNewFrontEntry() {
-    if (!GetSize()) return false;
-    const auto* node = Front();
-    bool changed = false;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: changed = OnNewFrontUnit(); break;
-    case OrderTypes::ORDER_CONSTRUCT: changed = OnNewFrontBuilding(); break;
-    case OrderTypes::ORDER_ZONE: changed = OnNewFrontDistrict(); break;
-    case OrderTypes::ORDER_ADVANCE: changed = OnNewFrontProject(); break;
-    default: break;
+    bool bResult = false;
+    if (GetSize() > 0) {
+        const auto & kNode = *Front();
+        if (kNode.eDirective == OrderTypes::ORDER_TRAIN) {
+            bResult = OnNewFrontUnit();
+        } else if (kNode.eDirective == OrderTypes::ORDER_CONSTRUCT) {
+            bResult = OnNewFrontBuilding();
+        } else if (kNode.eDirective == OrderTypes::ORDER_ZONE) {
+            bResult = OnNewFrontDistrict();
+        } else if (kNode.eDirective == OrderTypes::ORDER_ADVANCE) {
+            bResult = OnNewFrontProject();
+        }
+        bResult = DoNewFrontCheck() ? true : bResult;
     }
-    if (DoNewFrontCheck()) return true;
-    return changed;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x284dbc0
@@ -5135,20 +5138,34 @@ int BuildQueue::GetTurnsLeft(GameCore::ProjectTypes eProject, GameCore::FixedPoi
 
 // Linux XP2 RVA 0x2854b30
 uint BuildQueue::GetCurrentProductionTypeHash() const {
-    const auto* node = Front();
-    if (!node) return 0;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN:
-        return !Definitions::GetUnitDefinitions().At(uint(node->GetUnitType())) ? 0 : Definitions::GetUnitDefinitions().At(uint(node->GetUnitType()))->GetTypeHash();
-    case OrderTypes::ORDER_CONSTRUCT:
-        return !Definitions::GetBuildingDefinitions().At(uint(node->GetBuildingType())) ? 0 : Definitions::GetBuildingDefinitions().At(uint(node->GetBuildingType()))->GetTypeHash();
-    case OrderTypes::ORDER_ZONE:
-        return !Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType())) ? 0 : Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType()))->GetTypeHash();
-    case OrderTypes::ORDER_ADVANCE:
-        if (!Definitions::GetProjectDefinitions().At(uint(node->GetProjectType()))) return 0;
-        return Definitions::GetProjectDefinitions().At(uint(node->GetProjectType()))->GetTypeHash();
-    default: return 0;
+    const auto * pFront = Front();
+    if (pFront) {
+        switch (pFront->eDirective) {
+        case OrderTypes::ORDER_TRAIN:
+            if (Definitions::GetUnitDefinitions().At(uint(pFront->GetUnitType()))) {
+                return Definitions::GetUnitDefinitions().At(uint(pFront->GetUnitType()))->GetTypeHash();
+            }
+            break;
+        case OrderTypes::ORDER_CONSTRUCT:
+            if (Definitions::GetBuildingDefinitions().At(uint(pFront->GetBuildingType()))) {
+                return Definitions::GetBuildingDefinitions().At(uint(pFront->GetBuildingType()))->GetTypeHash();
+            }
+            break;
+        case OrderTypes::ORDER_ZONE:
+            if (Definitions::GetDistrictDefinitions().At(uint(pFront->GetDistrictType()))) {
+                return Definitions::GetDistrictDefinitions().At(uint(pFront->GetDistrictType()))->GetTypeHash();
+            }
+            break;
+        case OrderTypes::ORDER_ADVANCE:
+            if (Definitions::GetProjectDefinitions().At(uint(pFront->GetProjectType()))) {
+                return Definitions::GetProjectDefinitions().At(uint(pFront->GetProjectType()))->GetTypeHash();
+            }
+            break;
+        default:
+            break;
+        }
     }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2854d60

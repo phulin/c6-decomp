@@ -454,19 +454,21 @@ int Culture::GetReligiousTourism() const {
 
 // Linux XP2 RVA 0x2880ac0
 int Culture::GetNonreligiousTourism() const {
-    int iReturnValue = GetCity().GetBuildings().GetTourismFromGreatWorks(false);
+    int iReturnValue = 0;
+    iReturnValue += GetCity().GetBuildings().GetTourismFromGreatWorks(false);
     iReturnValue += GetCity().GetBuildings().GetTourismFromWonders();
     iReturnValue += GetTourismFromImprovements();
     iReturnValue += GetTourismFromFeatures();
     iReturnValue += GetTourismFromDistricts();
     iReturnValue += GetTourismFromGreenEnergy();
-    const int iNationalParkValue = Game::NationalParks::Get().GetParkTourismForCity(&GetCity());
+    int iNationalParkValue = Game::NationalParks::Get().GetParkTourismForCity(&GetCity());
     if (GetNationalParkTourismModifier() > 0) {
-        iReturnValue += iNationalParkValue * (100 + GetNationalParkTourismModifier()) / 100;
-    } else {
-        iReturnValue += iNationalParkValue;
+        iNationalParkValue = iNationalParkValue * (100 + GetNationalParkTourismModifier()) / 100;
     }
-    return iReturnValue * (100 + GetPlayer().GetCulture().GetTourismModifier()) / 100;
+    iReturnValue += iNationalParkValue;
+    const int iModifier = 100 + GetPlayer().GetCulture().GetTourismModifier();
+    iReturnValue = iReturnValue * iModifier / 100;
+    return iReturnValue;
 }
 // Linux XP2 RVA 0x2880bd0
 int Culture::GetReligiousTourismModifier() const {
@@ -942,12 +944,13 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 
 // Linux XP2 RVA 0x2881060
 int Culture::GetTourismFromGreenEnergy() const {
-    int iReturn = 0;
     if (GetTourismFromGreenEnergyModifier() > 0) {
         const int iPower = GetCity().GetPower().GetFreePower().AsInt();
-        if (iPower > 0) iReturn = GetTourismFromGreenEnergyModifier() * iPower / 100;
+        if (iPower > 0) {
+            return GetTourismFromGreenEnergyModifier() * iPower / 100;
+        }
     }
-    return iReturn;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2882430

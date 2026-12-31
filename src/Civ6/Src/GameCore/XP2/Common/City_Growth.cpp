@@ -856,7 +856,7 @@ int Growth::GetAmenitiesFromReligion() const {
 void Growth::ChangeFeatureAppealModifier(GameCore::FeatureTypes eFeature, int iChange) {
     GameCore::City::FeatureAppealModifierArray::iterator it = FindUpdateFeatureAppealModifier(eFeature);
     if (it != m_aFeatureAppealModifiers.end()) {
-        if (unsigned(it->m_iModifier) == -unsigned(iChange)) {
+        if (it->m_iModifier == -iChange) {
             RemoveFeatureAppealModifier(eFeature);
         } else {
             it->m_iModifier += iChange;

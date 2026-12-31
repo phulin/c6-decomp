@@ -654,7 +654,8 @@ void Instance::PostInitialize(bool bWasLoad) {
 
 // Linux XP2 RVA 0x2661690
 bool Instance::RestoreVisualState() {
-    bool bResult = EditMap().RestoreVisualState();
+    bool bResult = true;
+    bResult &= EditMap().RestoreVisualState();
     for (uint i = 0; i < GetComponentCount(); ++i)
         EditComponentByIndex(i)->RestoreVisualState(Component::VisualStateSequence::PrePlayer);
     GetSignals().OnRestoreVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);
@@ -668,7 +669,8 @@ bool Instance::RestoreVisualState() {
 
 // Linux XP2 RVA 0x26617c0
 bool Instance::InitializeVisualState() {
-    bool bResult = EditMap().RestoreVisualState();
+    bool bResult = true;
+    bResult &= EditMap().RestoreVisualState();
     for (uint i = 0; i < GetComponentCount(); ++i)
         EditComponentByIndex(i)->InitializeVisualState(Component::VisualStateSequence::PrePlayer);
     GetSignals().OnInitializeVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);

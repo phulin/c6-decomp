@@ -58,25 +58,16 @@ GameEffects::RequirementState NearCultureBorder::Test() {
         const auto* playerOwner = ownerPlayerInterface->GetPlayer();
         const auto* playerOpponent = opponentPlayerInterface->GetPlayer();
         if (playerOwner == playerOpponent) return RequirementState::NeverMet;
-
         int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        int sinceTurn = currentTurn - m_iNumberOfTurnsToIgnoreTroopsAfterLiberation;
-        sinceTurn = std::max(0, sinceTurn);
-        if (playerOwner->GetDiplomacy().GetIncursionsSince(
-                playerOpponent->GetID(), GameCore::PromiseTypes::INCURSION_LIBERATED_CITY, sinceTurn, nullptr) > 0)
-            return RequirementState::NeverMet;
-
+        const int sinceTurn = std::max(currentTurn - m_iNumberOfTurnsToIgnoreTroopsAfterLiberation, 0);
+        if (playerOwner->GetDiplomacy().GetIncursionsSince(playerOpponent->GetID(), GameCore::PromiseTypes::INCURSION_LIBERATED_CITY, sinceTurn, nullptr) > 0) return RequirementState::NeverMet;
         const auto* const map = GameCore::Context::Globals::GetMap();
         const GameCore::PlayerTypes ownerId = playerOwner->GetID();
         const auto& knownArmy = playerOwner->GetTargets().GetKnowledgeBase().GetArmyKnowledge(playerOpponent->GetID());
         for (auto unitTypeKnowledge = knownArmy.begin(); unitTypeKnowledge != knownArmy.end(); ++unitTypeKnowledge) {
             int unitType = unitTypeKnowledge - knownArmy.begin();
             const auto* const unitDef = GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unitType));
-            if (unitDef->IsMakeTradeRoute() || unitDef->IsSpy() ||
-                GameCore::Definition::Utility::NameToFormationClassType(unitDef->GetFormationClassHash()) ==
-                    GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN)
-                continue;
-
+            if (unitDef->IsMakeTradeRoute() || unitDef->IsSpy() || GameCore::Definition::Utility::NameToFormationClassType(unitDef->GetFormationClassHash()) == GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN) continue;
             for (const auto& unitKnowledge : *unitTypeKnowledge) {
                 if (unitKnowledge.TurnsSinceObservation <= 2) {
                     const auto& location = unitKnowledge.Location;
@@ -98,7 +89,6 @@ GameEffects::RequirementState NearCultureBorder::Test() {
                 }
             }
         }
-
         numUnitsInRange = numUnitsInRange + numUnitsInRangeButInTheirTerritory / 4;
         if (numUnitsInRange >= m_NumberUnits) {
             ownerPlayerInterface->EditPlayer()->EditDiplomacy().UpdatePromise(

@@ -68,8 +68,7 @@ void Denounce::Process(Session::Instance* pkSession) {
         }
 
         if (Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI()) {
-            const auto idSession = GetSessionID();
-            Manager::AddStatement(idSession, MakeResponse(ResponseTypes::Type::NONE, SubTypes::Type::NONE));
+            Manager::AddStatement(GetSessionID(), MakeResponse(ResponseTypes::Type::NONE, SubTypes::Type::NONE));
             return;
         }
     }

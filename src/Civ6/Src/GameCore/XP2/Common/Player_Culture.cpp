@@ -2625,14 +2625,14 @@ bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
 
 // Linux XP2 RVA 0x2a7c7b0
 int Culture::GetTourismIntoFavorCalculated() const {
-    const auto& tourismIntoFavor = m_aTourismIntoFavor.get();
-    if (tourismIntoFavor.size() == 0) return 0;
-    GameCore::FixedPoint tourism = GetPlayer().GetStats().GetTourism();
-    for (const auto& conversion : tourismIntoFavor) {
-        tourism = tourism * GameCore::FixedPoint(conversion.m_iFavor)
-            / GameCore::FixedPoint(conversion.m_iTourism);
+    if (m_aTourismIntoFavor.get().size() < 1) {
+        return 0;
     }
-    return tourism.Floor();
+    GameCore::FixedPoint xTourism = GetPlayer().GetStats().GetTourism();
+    for (const auto & itr : m_aTourismIntoFavor.get()) {
+        xTourism = xTourism * GameCore::FixedPoint(itr.m_iFavor) / GameCore::FixedPoint(itr.m_iTourism);
+    }
+    return xTourism.Floor();
 }
 
 // Linux XP2 RVA 0x2a7cb20

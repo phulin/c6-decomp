@@ -1428,13 +1428,19 @@ void Instance::PostAutoArchiveCreate() {
 
 // Linux XP2 RVA 0x2c28d20
 const char* Instance::GetName() const {
-    const auto* definition = GetDefinition();
-    if (definition) {
+    const auto * unitDefinition = GetDefinition();
+    if (unitDefinition) {
         if (IsGreatPerson()) {
-            if (const auto* individual = GetGreatPerson().GetIndividualDefinition()) return individual->GetName();
+            const auto * gpDefinition = GetGreatPerson().GetIndividualDefinition();
+            if (gpDefinition) {
+                return gpDefinition->GetName();
+            }
         }
-        const char* veteran = GetExperience().GetVeteranName().c_str();
-        return *veteran ? veteran : definition->GetName();
+        const char * sVeteranName = GetExperience().GetVeteranName().c_str();
+        if (strlen(sVeteranName) > 0) {
+            return sVeteranName;
+        }
+        return unitDefinition->GetName();
     }
     return "Unknown Unit";
 }
@@ -1723,17 +1729,26 @@ bool Instance::GetCanAttackAfterMoving() const {
 
 // Linux XP2 RVA 0x2c28020
 bool Instance::IsReadyToMove() const {
-    if (!IsFormationMemberReadyToMove(this)) return false;
-    if (GetFormationUnitCount() < 2) return true;
-    const GameCore::Formation::Instance* pkFormation = GetFormation();
-    const GameCore::Player::Units& pkUnits = Context::Globals::GetPlayer(pkFormation->GetOwner()).GetUnits();
-    for (uint i = 0; i < pkFormation->GetUnitCount(); ++i) {
-        const uint formationID = pkFormation->GetUnitID(i);
-        if (formationID == GetID()) continue;
-        GameCore::Unit::Instance* formationUnit = pkUnits.Find(formationID);
-        if (formationUnit && !IsFormationMemberReadyToMove(formationUnit)) return false;
+    if (IsFormationMemberReadyToMove(this)) {
+        if (GetFormationUnitCount() > 1) {
+            const GameCore::Formation::Instance * pkFormation = GetFormation();
+            const GameCore::Player::Units & pkUnits = Context::Globals::GetPlayer(pkFormation->GetOwner()).GetUnits();
+            uint formationID;
+            for (uint i = 0; i < pkFormation->GetUnitCount(); ++i) {
+                formationID = pkFormation->GetUnitID(i);
+                if (formationID != GetID()) {
+                    GameCore::Unit::Instance * formationUnit = pkUnits.Find(formationID);
+                    if (formationUnit) {
+                        if (!IsFormationMemberReadyToMove(formationUnit)) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c28200

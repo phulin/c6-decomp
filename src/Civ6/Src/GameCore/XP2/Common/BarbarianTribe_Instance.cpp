@@ -1220,13 +1220,17 @@ void Instance::ChangePlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iDelta) 
 
 // Linux XP2 RVA 0x2828810
 void Instance::AddInciteTarget(PlayerTypes ePlayer) {
-    auto it = m_aInciteTargets.begin();
-    const auto end = m_aInciteTargets.end();
-    for (; it != end; ++it) {
-        if (it->m_Element == ePlayer) break;
+    bool bExists = false;
+    for (auto & itr : m_aInciteTargets) {
+        if (itr.m_Element == ePlayer) {
+            itr.m_iWeight++;
+            bExists = true;
+            break;
+        }
     }
-    if (it == end) m_aInciteTargets.push_back(ePlayer, 1);
-    else ++it->m_iWeight;
+    if (!bExists) {
+        m_aInciteTargets.push_back(ePlayer, 1);
+    }
     m_aInciteTargets.StableSortItems();
 }
 

@@ -30,13 +30,6 @@ constexpr const char* mapSource =
 
 } // namespace GameCore::Configuration::Map
 
-namespace Platform {
-int wcscpy_s(wchar_t*, std::size_t, const wchar_t*);
-namespace Details {
-template<typename T> int impl_strcpy_s(T*, std::size_t, const T*);
-}
-}
-
 namespace GameCore::Configuration::Map {
 
 // Linux XP2 RVA 0x28ea300
@@ -94,13 +87,13 @@ void Instance::BindEntries() {
 bool Instance::GetScript(char16_t* pszBuffer, unsigned int uiBufferLength) const {
     const auto& script = m_pkVariants->GetVariant(Key_MapScript);
     if (const auto* wide = static_cast<const char16_t*>(script)) {
-        Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, wide);
+        Platform::strcpy_s(pszBuffer, uiBufferLength, wide);
         return true;
     }
     if (const auto* narrow = static_cast<const char*>(script)) {
         String::Buffer<260, String::UTF16> converted;
         converted.TranslateFrom<String::UTF8>(narrow);
-        Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
         return true;
     }
     return false;
@@ -112,13 +105,13 @@ bool Instance::GetScript(wchar_t* pszBuffer, unsigned int uiBufferLength) const 
     if (const auto* narrow = static_cast<const char*>(script)) {
         String::Buffer<260, String::WIDE_CHAR> converted;
         converted.TranslateFrom<String::UTF8>(narrow);
-        Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
         return true;
     }
     if (const auto* wide = static_cast<const char16_t*>(script)) {
         String::Buffer<260, String::WIDE_CHAR> converted;
         converted.TranslateFrom<String::UTF16>(wide);
-        Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
         return true;
     }
     return false;
@@ -179,7 +172,7 @@ bool Instance::IsWorldBuilder() const {
     GetScript(scriptPath.GetBufferWriter(), scriptPath.GetBufferSize());
     ::Path::FixedBuffer extension;
     ::Path::GetFileExtension(scriptPath.c_str(), extension.GetBufferWriter(), extension.GetBufferSize());
-    if (extension.CompareNoCase(L".Civ6Map") == 0) return true;
+    if (extension.CompareNoCase(IOPATH(".Civ6Map")) == 0) return true;
     return false;
 }
 

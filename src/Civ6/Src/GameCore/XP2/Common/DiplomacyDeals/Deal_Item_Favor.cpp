@@ -115,15 +115,14 @@ int Favor::GetMaxAmount() const {
 
 // Linux XP2 RVA 0x2c6ff10
 void Favor::DoTransfer() {
-    if (!Player::Manager::GetInstance().IsAlive(m_eFromPlayer) ||
-        !Player::Manager::GetInstance().IsAlive(m_eToPlayer)) return;
-    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
-    const int balance = Player::Congress::Get(from).GetDiplomaticFavor();
-    const int payment = std::min(balance, m_iAmount);
-    Player::Congress::Edit(from).ChangeDiplomaticFavor(static_cast<int>(0u - payment), FavorChangeReason::TRADE);
-    Player::Congress::Edit(to).ChangeDiplomaticFavor(payment, FavorChangeReason::TRADE);
-    from.GetDiplomaticAI().TrackTradedFavor(payment);
+    if (Player::Manager::GetInstance().IsAlive(m_eFromPlayer) && Player::Manager::GetInstance().IsAlive(m_eToPlayer)) {
+        auto & kFromPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+        auto & kToPlayer = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+        const int iTransferAmount = std::min(Player::Congress::Get(kFromPlayer).GetDiplomaticFavor(), m_iAmount);
+        Player::Congress::Edit(kFromPlayer).ChangeDiplomaticFavor(-iTransferAmount, FavorChangeReason::TRADE);
+        Player::Congress::Edit(kToPlayer).ChangeDiplomaticFavor(iTransferAmount, FavorChangeReason::TRADE);
+        kFromPlayer.GetDiplomaticAI().TrackTradedFavor(iTransferAmount);
+    }
 }
 
 // Linux XP2 RVA 0x2c70350
