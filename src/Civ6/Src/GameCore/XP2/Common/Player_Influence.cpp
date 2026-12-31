@@ -675,7 +675,7 @@ void Influence::SetYieldPerGivenToken(YieldTypes yield, FixedPoint value) {
 FixedPoint Influence::GetYieldFromGivenTokens(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldPerGivenToken(yield);
-    if (FixedPoint(0) < rate) {
+    if (rate > FixedPoint(0)) {
         const int count = CountTokensGivenToAnyPlayer();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -697,7 +697,7 @@ void Influence::SetYieldPerTributary(YieldTypes yield, FixedPoint value) {
 FixedPoint Influence::GetYieldFromTributaries(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldPerTributary(yield);
-    if (FixedPoint(0) < rate) {
+    if (rate > FixedPoint(0)) {
         const int count = CountTributaries();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -719,7 +719,7 @@ void Influence::SetYieldModifierPerTributary(YieldTypes yield, FixedPoint value)
 FixedPoint Influence::GetYieldModifierFromTributaries(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldModifierPerTributary(yield);
-    if (FixedPoint(0) < rate) {
+    if (rate > FixedPoint(0)) {
         const int count = CountTributaries();
         if (count > 0) result += rate * FixedPoint(count);
     }
