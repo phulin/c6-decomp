@@ -142,8 +142,8 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
     }
     if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) &&
         !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(kPlayer.GetID(), pkPlot->GetIndex())) return false;
-    bool bCanHarvest = !kPlayer.GetResources().IsPreventHarvestResource();
-    if (!bCanHarvest || bIsExclusionTest) return bCanHarvest;
+    if (kPlayer.GetResources().IsPreventHarvestResource()) return false;
+    if (bIsExclusionTest) return true;
 
     if (pkResults) {
         const GameCore::Definition::Resource_HarvestReferenceCollection& harvests = pkResource->GetHarvests();

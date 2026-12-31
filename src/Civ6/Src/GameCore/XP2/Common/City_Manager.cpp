@@ -247,10 +247,10 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
                     !kDistricts.AreAllPillaged(pDistrict->GetType())) {
                     spawnLocation = pDistrict->GetPlot()->GetLocation();
                     if (!pUnitInfo->IsStackable()) {
+                        bool bExistingDistrictUnit = false;
                         const auto * pkMap = Context::Globals::GetMap();
                         const GameCore::Map::ComponentIDFixedVector & kUnits =
                             pkMap->GetUnits().GetUnits(spawnLocation, uiTargetUnitMapLayer);
-                        bool bExistingDistrictUnit = false;
                         for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnits.begin();
                              itr != kUnits.end(); ++itr) {
                             const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
@@ -259,9 +259,9 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
                         }
                         if (bExistingDistrictUnit && (pkCity->GetPlot()->IsCoastalLand(-1) ||
                                                       eUnitDomain != DomainTypes::DOMAIN_SEA)) {
+                            bool bExistingCityUnit = false;
                             const GameCore::Map::ComponentIDFixedVector & kCityUnits =
                                 pkMap->GetUnits().GetUnits(kLocation, uiTargetUnitMapLayer);
-                            bool bExistingCityUnit = false;
                             for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kCityUnits.begin();
                                  itr != kCityUnits.end(); ++itr) {
                                 const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
@@ -305,6 +305,7 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
                     kDistrictDefs.At(static_cast<uint>(pDistrict->GetType()))->IsAllowsHolyCity()) {
                     spawnLocation = pDistrict->GetPlot()->GetLocation();
                     if (!pUnitInfo->IsStackable()) {
+                        bool bExistingDistrictUnit = false;
                         const auto * pkMap = Context::Globals::GetMap();
                         const GameCore::Map::ComponentIDFixedVector & kUnits =
                             pkMap->GetUnits().GetUnits(spawnLocation, uiTargetUnitMapLayer);
@@ -361,7 +362,7 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
             GameCore::Unit::Placement::Set(pFirstUnit, spawnLocation, 1, 0);
             const GameCore::PlayerTypes owner = pkCity->GetOwner();
             if (owner != static_cast<GameCore::PlayerTypes>(-1) &&
-                pkCity->GetOwner() <= static_cast<GameCore::PlayerTypes>(63))
+                pkCity->GetOwner() < static_cast<GameCore::PlayerTypes>(64))
                 Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pFirstUnit, pkCity);
             kPlayer.EditStats().UnitConstructed(pFirstUnit);
             kPlayer.EditUnits().RecomputeCost(eUnitType);

@@ -229,28 +229,9 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
     const auto eResult = Rules::Espionage::Get().GetEspionageResult(
         eOperation, pkUnit, pkCounterSpy);
     switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
-        const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pkOperationDefinition = kOperations.Find(
             static_cast<uint>(eOperation));
         const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
         auto * pkDistrict = City::CManager::EditDistrictAt(pkUnit->GetLocation());
@@ -287,7 +268,8 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
         break;
     }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
-        const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pkOperationDefinition = kOperations.Find(
             static_cast<uint>(eOperation));
         const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
         auto * pkDistrict = City::CManager::EditDistrictAt(pkUnit->GetLocation());
@@ -324,6 +306,26 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
         Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
     default:
         break;
     }
@@ -331,11 +333,13 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
     if (!pkUnit->GetEspionage().IsEscapingSpy())
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
     pkUnit->EditEspionage().SetOperationEndTurn(0);
-    const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+
+    const int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
         GetIndexFromCitizenName(pkUnit->GetName());
-    const int level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++iLevel;
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-        nameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, level, -1);
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, -1);
 }
 
 // Linux XP2 RVA 0x2daf670

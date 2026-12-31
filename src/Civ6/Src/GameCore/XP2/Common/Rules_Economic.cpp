@@ -441,60 +441,54 @@ int Instance::ComputeCostEscalation(GameCore::CostProgressionModels eModel, int 
                                     int iParam1, int iData1,
                                     const GameCore::Player::Instance* pkPlayer) {
     int iReturnValue = iBaseCost;
-    switch (eModel) {
-    case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
-    case GameCore::CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES:
-    case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES:
-        return iBaseCost + iParam1 * iData1;
-    case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-        const int target = iParam1 * iBaseCost / 100;
-        return iBaseCost + (target - iBaseCost) * iData1 / 100;
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
+    if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES ||
+        eModel == GameCore::CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES ||
+        eModel == GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES) {
+        iReturnValue += (iParam1 * iData1);
+    } else if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS) {
+        const int iMaximumBoost = (iBaseCost * iParam1 / 100) - iBaseCost;
+        iReturnValue += ((iMaximumBoost * iData1) / 100);
+    } else if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH) {
         const double dGrowthRate = iParam1 / 100.0;
-        iReturnValue = static_cast<int>(iBaseCost * std::exp(iData1 * dGrowthRate));
-        if (iData1 <= 0) return iReturnValue;
-        const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
+        iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate * iData1));
+        if (iData1 > 0) {
+            const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
                                                 pkPlayer->GetCulture().GetPercentCompleteAllCivics());
-        return ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
-            iReturnValue, Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH: {
+            iReturnValue = ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+                iReturnValue, Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
+        }
+    } else if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH) {
         const double dGrowthRate = iParam1 / 100.0;
-        iReturnValue = static_cast<int>(iBaseCost * std::exp((iData1 / 100.0f) * dGrowthRate));
-        if (iData1 <= 0) return iReturnValue;
-        const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
+        iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate * (iData1 / 100.0f)));
+        if (iData1 > 0) {
+            const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
                                                 pkPlayer->GetCulture().GetPercentCompleteAllCivics());
-        return ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
-            iReturnValue, Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH: {
+            iReturnValue = ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+                iReturnValue, Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
+        }
+    } else if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH) {
         if (iData1 != 0) iReturnValue = (100 - iParam1) * iBaseCost / 100;
         const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
                                                 pkPlayer->GetCulture().GetPercentCompleteAllCivics());
-        return ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+        iReturnValue = ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
             iReturnValue, Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH: {
+    } else if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH) {
         const double dGrowthRate = iParam1 / 100.0;
-        iReturnValue = static_cast<int>(iBaseCost * std::exp(iData1 * dGrowthRate));
+        iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate * iData1));
         const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
                                                 pkPlayer->GetCulture().GetPercentCompleteAllCivics());
-        return ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+        iReturnValue = ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
             iReturnValue, Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_ERA_FLAT: {
+    } else if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_ERA_FLAT) {
         GameCore::EraTypes eCurrentEra = Game::Eras::Get().GetCurrentEra();
         const GameCore::Definition::Era *const pkEraInfo =
             Definitions::GetEraDefinitions().At(static_cast<uint>(eCurrentEra));
-        if (!pkEraInfo) return iReturnValue;
-        const int chronology = pkEraInfo->GetChronologyIndex();
-        if (chronology < 2) return iReturnValue;
-        return iReturnValue + (chronology - 1) * iParam1;
+        if (pkEraInfo) {
+            const int iErasElapsed = pkEraInfo->GetChronologyIndex() - 1;
+            if (iErasElapsed > 0) iReturnValue += (iErasElapsed * iParam1);
+        }
     }
-    default:
-        return iReturnValue;
-    }
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2be30c0

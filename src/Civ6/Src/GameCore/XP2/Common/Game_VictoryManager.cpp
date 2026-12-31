@@ -556,7 +556,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
             kDefeatLocation = pkCapital->GetLocation();
         }
         if (!kDefeatLocation.IsValid()) {
-            if (pDefeatedPlayer->GetUnits().GetCount()) {
+            if (pDefeatedPlayer->GetUnits().GetCount() > 0) {
                 for (const GameCore::City::Instance & kCity : pDefeatedPlayer->GetCities()) {
                     kDefeatLocation = kCity.GetLocation();
                     if (kDefeatLocation.IsValid()) {
@@ -564,7 +564,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                     }
                 }
             }
-            if (!kDefeatLocation.IsValid() && pDefeatedPlayer->GetUnits().GetCount()) {
+            if (!kDefeatLocation.IsValid() && pDefeatedPlayer->GetUnits().GetCount() > 0) {
                 for (const GameCore::Unit::Instance & kUnit : pDefeatedPlayer->GetUnits()) {
                     kDefeatLocation = kUnit.GetLocation();
                     if (kDefeatLocation.IsValid()) {
@@ -670,13 +670,12 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                         victory.RequirementSetEventHandle);
                 }
             }
-            m_VictoryRequirements.erase(
-                std::remove_if(m_VictoryRequirements.begin(), m_VictoryRequirements.end(),
+            auto itRemove = std::remove_if(m_VictoryRequirements.begin(), m_VictoryRequirements.end(),
                     // Linux XP2 RVA 0x2a34730
                     [](const VictoryRequirement & victory) {
                         return victory.RequiresMultipleTeams;
-                    }),
-                m_VictoryRequirements.end());
+                    });
+            m_VictoryRequirements.erase(itRemove, m_VictoryRequirements.end());
         }
     }
 
@@ -686,9 +685,8 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
         0x81a4085d,
         static_cast<int>(defeatedPlayer), static_cast<int>(defeatType));
     if (bShowDefeatDiplo) {
-        const GameCore::PlayerTypes localPlayer = GameCore::Context::Globals::GetLocalPlayer();
         GameCore::Diplomacy::Manager::RequestSession(
-            defeatedPlayer, localPlayer,
+            defeatedPlayer, GameCore::Context::Globals::GetLocalPlayer(),
             static_cast<GameCore::Diplomacy::Statement::Types::Type>(0x07ad627c), nullptr);
     }
 }

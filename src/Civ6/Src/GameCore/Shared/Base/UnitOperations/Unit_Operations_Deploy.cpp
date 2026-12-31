@@ -177,7 +177,7 @@ bool Deploy::CanDeployInPlot(const Unit::Instance * pkUnit,
     if (!pkPlot) return false;
 
     const Map::Instance * pkMap = Context::Globals::GetMap();
-    const PlotCoord kPlotLocation = pkPlot->GetLocation();
+    const PlotCoord & kPlotLocation = pkPlot->GetLocation();
     const int iMaxMoves = pkUnit->GetMaxMoves();
     if (pkPlot->IsImpassable()) return false;
 
@@ -201,11 +201,13 @@ bool Deploy::CanDeployInPlot(const Unit::Instance * pkUnit,
     const Player::ComponentID kParent = kPairing.GetParent(pkUnit->GetComponentID());
     const auto & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
     if (kParent.GetType() == 3) {
-        const auto * pkDistrict = kPlayer.GetDistricts().Find(kParent.GetID());
+        const auto & kDistricts = kPlayer.GetDistricts();
+        const auto * pkDistrict = kDistricts.Find(kParent.GetID());
         if (pkDistrict) kParentLocation = pkDistrict->GetLocation();
     }
     if (!kParentLocation.IsValid() && kParent.GetType() == 1) {
-        const auto * pkCarrier = kPlayer.GetUnits().Find(kParent.GetID());
+        const auto & kPlayerUnits = kPlayer.GetUnits();
+        const auto * pkCarrier = kPlayerUnits.Find(kParent.GetID());
         if (pkCarrier) kParentLocation = pkCarrier->GetLocation();
     }
     if (!kParentLocation.IsValid() && kParent.GetType() == 0x46) {
@@ -220,9 +222,7 @@ bool Deploy::CanDeployInPlot(const Unit::Instance * pkUnit,
     for (auto it = kUnits.begin(); it != kUnits.end(); ++it) {
         const auto * pkOtherUnit = Unit::CManager::GetUnit(*it);
         if (pkOtherUnit->GetOwner() != pkUnit->GetOwner()) return false;
-        const auto eOtherFormationClass = pkOtherUnit->GetFormationClass();
-        const auto eUnitFormationClass = pkUnit->GetFormationClass();
-        if (pkOtherUnit != pkUnit && eOtherFormationClass == eUnitFormationClass) return false;
+        if (pkOtherUnit->GetFormationClass() == pkUnit->GetFormationClass() && pkOtherUnit != pkUnit) return false;
     }
     return true;
 }

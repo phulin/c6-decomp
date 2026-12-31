@@ -809,9 +809,8 @@ void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
         WaitForJobs();
     } else {
         MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
-        if (pkPathfinder && aAvailableEntries.size()) {
-            (void)aAvailableEntries[0];
-            kThisThreadJob.Execute(0);
+        if (pkPathfinder && aAvailableEntries.size() > 0) {
+            kThisThreadJob.Execute(static_cast<uint32>(aAvailableEntries[0]));
             pkPathfinder->ReleaseLock();
         }
     }

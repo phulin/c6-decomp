@@ -1009,7 +1009,8 @@ void GameCore::Barbarian::ClansManager::RefreshAllTribeConversionValidity() {
 bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
     GameCore::Definition::BarbarianTribe_MapConditionSet * pkSetInfo,
     GameCore::Map::Plot::Instance * pkPlot) {
-    if (!pkSetInfo || !pkPlot) return false;
+    if (!pkSetInfo) return false;
+    if (!pkPlot) return false;
     const auto* pkMap = GameCore::Context::Globals::GetMap();
     for (const auto* pkConditionInfo :
          GameCore::Definitions::GetBarbarianTribe_MapConditionDefinitions()) {
@@ -1023,7 +1024,9 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
             const auto* pkTerrainInfo = GameCore::Definitions::GetTerrainDefinitions().Find(
                 pkConditionInfo->GetTerrainTypeHash());
             const auto eTerrain = static_cast<GameCore::TerrainTypes>(pkTerrainInfo->GetCollectionIndex());
-            if (iRange > 0) {
+            if (iRange <= 0) {
+                bValidTerrain = pkPlot->GetTerrainType() == eTerrain;
+            } else {
                 // Linux XP2 RVA 0x263c980
                 const auto fTerrainCheck = [&eTerrain, &bValidTerrain](
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
@@ -1032,8 +1035,6 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
                         bValidTerrain |= true;
                 };
                 pkMap->IterateNeighbors(pkPlot, iRange, fTerrainCheck);
-            } else {
-                bValidTerrain = pkPlot->GetTerrainType() == eTerrain;
             }
             if (bInvert) bValidTerrain = !bValidTerrain;
         }
@@ -1043,7 +1044,9 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
             const auto* pkFeatureInfo = GameCore::Definitions::GetFeatureDefinitions().Find(
                 pkConditionInfo->GetFeatureTypeHash());
             const auto eFeature = static_cast<GameCore::FeatureTypes>(pkFeatureInfo->GetCollectionIndex());
-            if (iRange > 0) {
+            if (iRange <= 0) {
+                bValidFeature = pkPlot->GetFeatureType() == eFeature;
+            } else {
                 // Linux XP2 RVA 0x263ca90
                 const auto fFeatureCheck = [&eFeature, &bValidFeature](
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
@@ -1052,8 +1055,6 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
                         bValidFeature |= true;
                 };
                 pkMap->IterateNeighbors(pkPlot, iRange, fFeatureCheck);
-            } else {
-                bValidFeature = pkPlot->GetFeatureType() == eFeature;
             }
             if (bInvert) bValidFeature = !bValidFeature;
         }
@@ -1063,7 +1064,9 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
             const auto* pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(
                 pkConditionInfo->GetResourceTypeHash());
             const auto eResource = static_cast<GameCore::ResourceTypes>(pkResourceInfo->GetCollectionIndex());
-            if (iRange > 0) {
+            if (iRange <= 0) {
+                bValidResource = pkPlot->GetResourceType() == eResource;
+            } else {
                 // Linux XP2 RVA 0x263cba0
                 const auto fResourceCheck = [&eResource, &bValidResource](
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
@@ -1072,8 +1075,6 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
                         bValidResource |= true;
                 };
                 pkMap->IterateNeighbors(pkPlot, iRange, fResourceCheck);
-            } else {
-                bValidResource = pkPlot->GetResourceType() == eResource;
             }
             if (bInvert) bValidResource = !bValidResource;
         }

@@ -460,11 +460,8 @@ void Power::RecalculatePower() {
     GameCore::Game::Instance * pkGame = GameCore::Context::Globals::EditGame();
     if (pkGame != nullptr) {
         GameCore::Game::Signals & kSignals = pkGame->GetSignals();
-        bool bHasPower = false;
-        const bool bFirstTime = !m_bEverGeneratedPower;
-        if (bFirstTime) {
-            bHasPower = GetFreePower() + GetTemporaryPower() > GameCore::FixedPoint(0);
-        }
+        const bool bHasPower = !m_bEverGeneratedPower &&
+            GetFreePower() + GetTemporaryPower() > GameCore::FixedPoint(0);
         kSignals.OnCityPowerChanged.Dispatch(m_pCity.get(), bHasPower);
         if (!m_bEverGeneratedPower && bHasPower) {
             m_bEverGeneratedPower = true;

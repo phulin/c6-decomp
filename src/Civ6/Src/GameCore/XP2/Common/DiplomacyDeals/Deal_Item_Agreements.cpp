@@ -354,7 +354,9 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
         } else if (IsActionTypeAlliance(GetAgreementType())) {
             AllianceTypes iIndex = GameCore::Types::GetIndex(
                 static_cast<AllianceTypes>(static_cast<int>(GetValueType())));
-            if (iIndex != AllianceTypes::NO_ALLIANCE) {
+            if (iIndex == AllianceTypes::NO_ALLIANCE) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
+            } else {
                 Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
                 Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
                 if (kFromPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) != PlayerTypes::NO_PLAYER ||
@@ -362,8 +364,6 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
                     !kFromPlayer.GetDiplomacy().HasDeclaredFriendship(GetToPlayer())) {
                     eResult = ValidationResult::INVALID;
                 }
-            } else {
-                eResult = ValidationResult::MISSING_DEPENDENCY;
             }
         } else if (GetAgreementType() == AgreementTypes::JOINT_WAR) {
             PlayerTypes eWarWithPlayer = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
@@ -391,8 +391,8 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
                 !Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
                 !Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
                 eResult = ValidationResult::MISSING_DEPENDENCY;
-            } else if (!gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) ||
-                       !gameDiplomacy.IsAtWar(GetToPlayer(), eWarWithPlayer)) {
+            } else if (!gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) &&
+                       gameDiplomacy.IsAtWar(GetToPlayer(), eWarWithPlayer)) {
                 const Player::Instance& kFromPlayer =
                     Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
                 const Player::Instance& kToPlayer =

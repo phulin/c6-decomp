@@ -812,9 +812,10 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
 void Manager::SendNotification(const City::Instance* city, const PlotCoord& location, RandomEventTypes event,
                                int tiles, int population, int units) {
     RandomEvents::Get();
-    const auto* definition = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned>(event));
+    const auto& randomEvents = Definitions::GetRandomEventDefinitions();
+    const auto* definition = randomEvents.Find(static_cast<unsigned>(event));
     int turn = Game::GetInstance().GetCurrentGameTurn();
-    if (!city || !definition) return;
+    if (!definition || !city) return;
     Localization::String message, summary;
     if (definition->GetSeverity() == 0) {
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV0_MESSAGE"));
@@ -824,11 +825,9 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
         summary << population;
         summary << units;
         const auto& players = Player::Manager::GetInstance().GetAliveMajors();
-        auto player = players.begin();
-        const auto playerEnd = players.end();
-        for (; player != playerEnd; ++player) {
-            if ((*player)->GetVisibility().IsRevealed(location))
-                Reporting::Notification::Send((*player)->GetID(), 0x68aaa411u, location, message, summary);
+        for (auto* const& player : players) {
+            if (player->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send(player->GetID(), 0x68aaa411u, location, message, summary);
         }
     } else if (definition->GetSeverity() == 1) {
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_MESSAGE"));
@@ -838,11 +837,9 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
         summary << population;
         summary << units;
         const auto& players = Player::Manager::GetInstance().GetAliveMajors();
-        auto player = players.begin();
-        const auto playerEnd = players.end();
-        for (; player != playerEnd; ++player) {
-            if ((*player)->GetVisibility().IsRevealed(location))
-                Reporting::Notification::Send((*player)->GetID(), 0x1fad9487u, location, message, summary);
+        for (auto* const& player : players) {
+            if (player->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send(player->GetID(), 0x1fad9487u, location, message, summary);
         }
     } else if (definition->GetSeverity() == 2) {
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_MESSAGE"));
@@ -852,11 +849,9 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
         summary << population;
         summary << units;
         const auto& players = Player::Manager::GetInstance().GetAliveMajors();
-        auto player = players.begin();
-        const auto playerEnd = players.end();
-        for (; player != playerEnd; ++player) {
-            if ((*player)->GetVisibility().IsRevealed(location))
-                Reporting::Notification::Send((*player)->GetID(), 0x86a4c53du, location, message, summary);
+        for (auto* const& player : players) {
+            if (player->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send(player->GetID(), 0x86a4c53du, location, message, summary);
         }
     }
     if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u)) {

@@ -698,13 +698,13 @@ void Achievements::OnCityChangesReligion(City::Instance* pCity, ReligionTypes eO
     if (eOldReligion == eNewReligion) return;
     if (IsRuleset("RULESET_SCENARIO_INDONESIA_KHMER")) {
         auto* game = Globals::GetGame();
-        if (eNewReligion == ReligionTypes::NO_RELIGION || !game) return;
+        if (!game || eNewReligion == ReligionTypes::NO_RELIGION) return;
         const auto& gameReligion = Game::Religion::Get();
         const auto& religions = gameReligion.GetReligions();
         const auto founder = gameReligion.GetReligion(eNewReligion)->m_eFounder;
+        int converted = 0;
         const auto& players = game->GetPlayerManager();
         const auto& cities = game->GetMap().GetCities();
-        int converted = 0;
         for (const auto& religion : religions) {
             if (religion.m_eReligion == eNewReligion) continue;
             const auto holyCity = cities.GetCity(religion.m_kHolyCityCoord);
@@ -816,7 +816,7 @@ void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroCla
     const auto& eras = Definitions::GetEraDefinitions();
     const auto industrialHash = Utilities::MakeHash("ERA_INDUSTRIAL");
     const auto* industrial = eras.Find(industrialHash);
-    if (industrial && player.GetStats().GetNumUnitsConstructed(pkUnit->GetType()) > 0) {
+    if (industrial && player.GetStats().GetNumUnitsConstructed(pkUnit->GetType()) >= 1) {
         const auto currentType = Game::Eras::Get().GetCurrentEra();
         const auto* current = eras.At(static_cast<uint>(currentType));
         if (current && current->GetChronologyIndex() > industrial->GetChronologyIndex()) {
@@ -825,10 +825,10 @@ void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroCla
     }
     const auto& heroes = Game::HeroesManager::Get();
     const auto& heroClasses = Definitions::GetHeroClassDefinitions();
-    auto* engine = Globals::GetEngineUtility();
-    auto* achievements = engine->GetAchievements();
     uint claimedNow = 0;
     uint claimedEver = 0;
+    auto* engine = Globals::GetEngineUtility();
+    auto* achievements = engine->GetAchievements();
     if (engine && achievements) {
         for (const auto* heroClass : heroClasses) {
             const auto type = static_cast<HeroClassTypes>(heroClass->GetCollectionIndex());
@@ -842,10 +842,10 @@ void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroCla
                 if (claims == 0) {
                     achievements->SetStat(stat.c_str(), 1);
                     ++claimedEver;
-                } else if (claims > 0) {
+                } else if (claims >= 1) {
                     ++claimedEver;
                 }
-            } else if (claims > 0) {
+            } else if (claims >= 1) {
                 ++claimedEver;
             }
         }
@@ -2949,7 +2949,7 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
             const auto* pyramid = Definitions::GetImprovementDefinitions().Find(pyramidHash);
             if (pyramid) {
                 const auto* map = Globals::GetMap();
-                for (uint direction = 0; direction < 6; ++direction) {
+                for (int direction = 0; direction < 6; ++direction) {
                     const auto* plot = map->GetAdjacentPlot(pDistrict->GetPlot()->GetLocation(),
                                                             static_cast<DirectionTypes>(direction));
                     if (!plot || static_cast<int>(plot->GetImprovementType()) != pyramid->GetCollectionIndex()) continue;
@@ -2964,7 +2964,7 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
                             }
                         }
                     });
-                    if (districts <= 5) continue;
+                    if (districts < 6) continue;
                     UnlockAchievement(pDistrict->GetOwner(), "DLC5_ACHIEVEMENT_02");
                     break;
                 }
@@ -2991,8 +2991,7 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
     }
     const auto aerodromeHash = Utilities::MakeHash("DISTRICT_AERODROME");
     const auto volcanoHash = Utilities::MakeHash("FEATURE_EYJAFJALLAJOKULL");
-    const auto& defs_ = Definitions::GetDistrictDefinitions();
-    const auto* aerodrome = defs_.Find(aerodromeHash);
+    const auto* aerodrome = Definitions::GetDistrictDefinitions().Find(aerodromeHash);
     const auto* volcano = Definitions::GetFeatureDefinitions().Find(volcanoHash);
     const auto* map = Globals::GetMap();
     if (aerodrome && volcano && map) {
@@ -3002,8 +3001,7 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
             int nearby = 0;
             for (const auto& district : player.GetDistricts()) {
                 const auto* plot = district.GetPlot();
-                const auto type = district.GetType();
-                if (!plot || type != aerodromeType) continue;
+                if (district.GetType() != aerodromeType || !plot) continue;
                 bool nearVolcano = false;
                 map->IterateNeighbors(plot, 2, [&nearVolcano, volcanoType](const Map::Plot::Instance* neighbor) {
                     if (neighbor && neighbor->GetFeatureType() == volcanoType) nearVolcano = true;
@@ -3050,7 +3048,7 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
                             paired = true;
                         }
                     });
-                if (paired) UnlockAchievement(owner, "RAF_ACHIEVEMENT_17");
+                if (paired == true) UnlockAchievement(owner, "RAF_ACHIEVEMENT_17");
             }
         }
     }

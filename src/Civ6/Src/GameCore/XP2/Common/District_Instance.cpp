@@ -762,10 +762,10 @@ void Instance::SetComplete(bool bState, bool bOriginalCompletion) {
                     GameCore::PlotCoord initialSpawnLocation = GetLocation();
                     uint uiTargetUnitMapLayer = Rules::Placement::GetInstance().GetDefaultMapLayer(eUnitType);
                     const auto & kMap = *Context::Globals::GetMap();
+                    const GameCore::Unit::Instance * interferingUnit = nullptr;
                     const auto & kUnitManager = GameCore::Unit::Manager::Get();
                     const GameCore::Map::ComponentIDFixedVector & kDistrictUnits =
                         kMap.GetUnits().GetUnits(initialSpawnLocation, uiTargetUnitMapLayer);
-                    const GameCore::Unit::Instance * interferingUnit = nullptr;
                     for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kDistrictUnits.begin();
                          itr != kDistrictUnits.end(); ++itr) {
                         const GameCore::Unit::Instance * const pkDistrictUnit = GameCore::Unit::CManager::GetUnit(*itr);

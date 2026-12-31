@@ -115,35 +115,13 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
     auto eResult = Rules::Espionage::Get().GetEspionageResult(
         eOperation, pkUnit, pkCounterSpy);
     if (pkUnit->GetPlot()->IsCity()) {
-        const bool bMinor = Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor();
-        int iAdjustedResult = 0;
-        if (!bMinor) iAdjustedResult = static_cast<int>(eResult);
-        if (eResult != Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
-            iAdjustedResult = static_cast<int>(eResult);
-        eResult = static_cast<Rules::EspionageResultTypes>(iAdjustedResult);
+        if (Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor()) {
+            if (eResult == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
+                eResult = Rules::EspionageResultTypes::ESPIONAGE_KILLED;
+        }
     }
 
     switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         const auto & kOperations = Definitions::GetUnitOperationDefinitions();
         const auto * pDistrict = kOperations.Find(static_cast<uint>(eOperation))->GetTargetDistrictReference();
@@ -154,34 +132,18 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
         Rules::Espionage::Get().ResetSpyData(pkUnit);
 
         Localization::String szSummary;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_SUMMARY");
-            szSummary = text;
-        }
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_SUMMARY");
         szSummary << pkUnit->GetName();
         szSummary << pkCity->GetName();
         Localization::String szMessage;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_MESSAGE");
-            szMessage = text;
-        }
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(),
             0xeeb7c6d5u, pkUnit->GetComponentID(),
             szMessage, szSummary);
 
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_SUMMARY");
-            szSummary = text;
-        }
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_SUMMARY");
         szSummary << pkCity->GetName();
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_MESSAGE");
-            szMessage = text;
-        }
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_MESSAGE");
         Reporting::Notification::Send(pkCity->GetOwner(),
             0xff110dd1u, pkUnit->GetLocation(),
             szMessage, szSummary);
@@ -194,34 +156,18 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
         Rules::Espionage::Get().LevelUpSpy(pkUnit);
 
         Localization::String szSummary;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_SUMMARY");
-            szSummary = text;
-        }
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_SUMMARY");
         szSummary << pkUnit->GetName();
         szSummary << pkCity->GetName();
         Localization::String szMessage;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_MESSAGE");
-            szMessage = text;
-        }
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(),
             0xeeb7c6d5u, pkUnit->GetComponentID(),
             szMessage, szSummary);
 
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_SUMMARY");
-            szSummary = text;
-        }
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_SUMMARY");
         szSummary << pkCity->GetName();
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_MESSAGE");
-            szMessage = text;
-        }
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_MESSAGE");
         Reporting::Notification::Send(pkCity->GetOwner(),
             0xff110dd1u, pkUnit->GetLocation(),
             szMessage, szSummary);
@@ -231,6 +177,26 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
         Context::Globals::GetPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
     default:
         break;
     }
@@ -239,14 +205,12 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
     pkUnit->EditEspionage().SetOperationEndTurn(0);
 
-    const auto eOwner = pkUnit->GetOwner();
-    auto & kNameManager = Context::Globals::GetPlayer(eOwner).GetNameManager();
-    const int iNameIndex = kNameManager.GetIndexFromCitizenName(pkUnit->GetName());
-    const int iLevel = pkUnit->GetExperience().GetLevel() +
-        pkUnit->GetExperience().CanPromote();
-    auto & kPlayerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
-    kPlayerEspionage.AddSpyMission(iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex,
-        pkCity->GetID(), eResult, iLevel, -1);
+    const int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName());
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++iLevel;
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, -1);
 }
 
 // Linux XP2 RVA 0x2db7340

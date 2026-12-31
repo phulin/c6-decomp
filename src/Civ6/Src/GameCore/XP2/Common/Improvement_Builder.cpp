@@ -789,7 +789,8 @@ bool Builder::ValidAdjacentResource(const GameCore::Map::Plot::Instance* pkPlot,
                 hasAdjacentSeaResource = true;
         };
         map->IterateNeighbors(pkPlot, 1, checkNeighborFcn);
-        return hasAdjacentSeaResource;
+        if (!hasAdjacentSeaResource) return false;
+        return true;
     } else if (improvement->IsRequiresAdjacentBonusOrLuxury()) {
         bool hasAdjacentBonusOrLuxury = false;
         const auto* map = Context::Globals::GetMap();
@@ -803,7 +804,8 @@ bool Builder::ValidAdjacentResource(const GameCore::Map::Plot::Instance* pkPlot,
             if (classType == 0xa9f06a65 || classType == 0xa3fcd07b) hasAdjacentBonusOrLuxury = true;
         };
         map->IterateNeighbors(pkPlot, 1, checkNeighborFcn);
-        return hasAdjacentBonusOrLuxury;
+        if (!hasAdjacentBonusOrLuxury) return false;
+        return true;
     } else if (improvement->IsRequiresAdjacentLuxury()) {
         bool hasAdjacentLuxury = false;
         const auto* map = Context::Globals::GetMap();
@@ -816,7 +818,8 @@ bool Builder::ValidAdjacentResource(const GameCore::Map::Plot::Instance* pkPlot,
                 hasAdjacentLuxury = true;
         };
         map->IterateNeighbors(pkPlot, 1, checkNeighborFcn);
-        return hasAdjacentLuxury;
+        if (!hasAdjacentLuxury) return false;
+        return true;
     }
     return false;
 }

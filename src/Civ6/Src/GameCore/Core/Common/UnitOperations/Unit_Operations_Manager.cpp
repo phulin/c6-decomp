@@ -412,11 +412,12 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
             if (ShouldShowMoves(pkUnit)) {
                 if (GameCore::Context::Globals::GetLocalObserver() !=
                         GameCore::PlayerTypes::NO_PLAYER &&
-                    pkUnit->GetOwner() == GameCore::Context::Globals::GetLocalObserver() &&
+                    pkUnit->GetOwner() != GameCore::Context::Globals::GetLocalObserver() &&
                     GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(
-                        pkUnit->GetLocation())) continue;
-                Reporting::Event::Send(0xb6b48d9cu,
-                                       pkUnit->GetX(), pkUnit->GetY());
+                        pkUnit->GetLocation())) {
+                    Reporting::Event::Send(0xb6b48d9cu,
+                                           pkUnit->GetX(), pkUnit->GetY());
+                }
 
             }
         }

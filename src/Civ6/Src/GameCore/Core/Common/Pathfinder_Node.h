@@ -181,7 +181,7 @@ inline WorkingNode::WorkingNode() {
 }
 namespace GameCore::Pathfinder {
 inline void WorkingNode::Clear() {
-    m_pParent = m_pNext = m_pPrev = nullptr;
+    m_pPrev = m_pNext = m_pParent = nullptr;
     m_xTotalCost = 0;
     m_xKnownCost = 0;
     m_xExitCost = 0;

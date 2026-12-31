@@ -541,52 +541,58 @@ bool Yields::IsBonusValid(GameCore::PlayerTypes player, const GameCore::Definiti
     if (yieldChange->GetYieldChange() == 0) {
         return false;
     }
-    if (const auto * civic = yieldChange->GetPrereqCivicReference()) {
-        const auto index = civic->GetCollectionIndex();
-        if (!owner.GetCulture().HasCivic(static_cast<GameCore::CivicTypes>(index))) {
-            return false;
+    bool bCivicValid = true;
+    const GameCore::Definition::Civic * const prereqCivic = yieldChange->GetPrereqCivicReference();
+    if (prereqCivic) {
+        const auto eCivic = static_cast<GameCore::CivicTypes>(prereqCivic->GetCollectionIndex());
+        bCivicValid = owner.GetCulture().HasCivic(eCivic);
+    }
+    if (bCivicValid) {
+        const GameCore::Definition::Civic * const obsoleteCivic = yieldChange->GetObsoleteCivicReference();
+        if (obsoleteCivic) {
+            const auto eCivic = static_cast<GameCore::CivicTypes>(obsoleteCivic->GetCollectionIndex());
+            bCivicValid = !owner.GetCulture().HasCivic(eCivic);
         }
     }
-    if (const auto * civic = yieldChange->GetObsoleteCivicReference()) {
-        const auto index = civic->GetCollectionIndex();
-        if (owner.GetCulture().HasCivic(static_cast<GameCore::CivicTypes>(index))) {
-            return false;
-        }
-    }
-    if (const auto * tech = yieldChange->GetPrereqTechReference()) {
-        const auto index = tech->GetCollectionIndex();
-        if (!owner.GetTechs().HasTech(static_cast<GameCore::TechTypes>(index))) {
-            return false;
-        }
-    }
-    if (const auto * tech = yieldChange->GetObsoleteTechReference()) {
-        const auto index = tech->GetCollectionIndex();
-        if (owner.GetTechs().HasTech(static_cast<GameCore::TechTypes>(index))) {
-            return false;
-        }
+    if (!bCivicValid) {
+        return false;
     }
 
-    auto it = GameCore::Definitions::GetExcludedAdjacencyDefinitions().begin();
-    const auto end = GameCore::Definitions::GetExcludedAdjacencyDefinitions().end();
-    for (; it != end; ++it) {
-        const auto & exclusion = *it;
+    bool bTechValid = true;
+    const GameCore::Definition::Technology * const prereqTech = yieldChange->GetPrereqTechReference();
+    if (prereqTech) {
+        const auto eTech = static_cast<GameCore::TechTypes>(prereqTech->GetCollectionIndex());
+        bTechValid = owner.GetTechs().HasTech(eTech);
+    }
+    if (bTechValid) {
+        const GameCore::Definition::Technology * const obsoleteTech = yieldChange->GetObsoleteTechReference();
+        if (obsoleteTech) {
+            const auto eTech = static_cast<GameCore::TechTypes>(obsoleteTech->GetCollectionIndex());
+            bTechValid = !owner.GetTechs().HasTech(eTech);
+        }
+    }
+    if (!bTechValid) {
+        return false;
+    }
+
+    const auto & exclusions = GameCore::Definitions::GetExcludedAdjacencyDefinitions();
+    for (GameCore::Definition::ExcludedAdjacency * const & exclusion : exclusions) {
         if (std::strcmp(exclusion->GetYieldChangeId(), yieldChange->GetID()) != 0) {
             continue;
         }
         const auto * trait = exclusion->GetTraitReference();
-        auto * context = Context::Globals::GetContext();
-        const auto & configuration = context->GetConfiguration();
-        const auto playerID = owner.GetID();
-        const auto & playerConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(playerID));
+        const auto & configuration = Context::Globals::GetContext()->GetConfiguration();
+        const auto & playerConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(owner.GetID()));
         const auto civilizationID = playerConfig.GetCivilizationTypeID();
-        const auto& defs_ = GameCore::Definitions::GetCivilizationDefinitions();
-        const auto * civilization = defs_.Find(static_cast<unsigned int>(civilizationID));
+        const auto& civilizationDefinitions = GameCore::Definitions::GetCivilizationDefinitions();
+        const auto * civilization = civilizationDefinitions.Find(static_cast<unsigned int>(civilizationID));
         if (!civilization || civilization->GetTraitCollection().Contains(trait)) {
             return false;
         }
         const auto & leaderConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(owner.GetID()));
         const auto leaderID = leaderConfig.GetLeaderTypeID();
-        const auto * leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned int>(leaderID));
+        const auto & leaderDefinitions = GameCore::Definitions::GetLeaderDefinitions();
+        const auto * leader = leaderDefinitions.Find(static_cast<unsigned int>(leaderID));
         if (!leader || leader->GetTraitCollection().Contains(trait)) {
             return false;
         }

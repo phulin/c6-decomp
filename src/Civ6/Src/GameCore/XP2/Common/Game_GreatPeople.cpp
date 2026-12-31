@@ -461,6 +461,7 @@ void GreatPeople::ClaimPerson(GameCore::PlayerTypes ePlayer,
 bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerTypes eRecipient,
         const NewPersonInitializationParameters kParams) {
     if (!kPersonEntry.IsValid()) return false;
+    bool bSuccess = false;
     GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
     if (!pGame) return false;
     kPersonEntry.m_eClaimant = eRecipient;
@@ -481,35 +482,37 @@ bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerType
     if (!kLocation.IsValid()) return false;
     GameCore::Unit::Instance *const pUnit = GameCore::Unit::Manager::Edit().InitUnit(
         &kPlayer, eUnitType, GameCore::PlotCoord());
-    if (!pUnit) return false;
-    const GameCore::GreatPersonIndividualTypes eIndividual = kPersonEntry.m_eIndividual;
-    const GameCore::GreatPersonClassTypes eClass = kPersonEntry.m_eClass;
-    const int iActionCharges = pIndividualInfo->GetActionCharges();
-    pUnit->EditGreatPerson().Set(kPersonEntry.m_eIndividual, kPersonEntry.m_eClass, iActionCharges);
-    GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0);
-    if (kParams.bDepleteMovement) pUnit->FinishMoves();
-    GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
-    GameCore::AI::GameModifierAnalysis treeTrigger;
-    treeTrigger.UnitList.push_back(pUnit->GetID());
-    LogPersonGrantedToPlayer(kPersonEntry);
-    if (kParams.bBypassPresentTimeline) m_vPastTimeline.edit().push_back(kPersonEntry);
-    else RemoveAndReplacePerson(kPersonEntry);
-    GameCore::Game::Signals& kGameSignals = GameCore::Context::Globals::GetGame()->GetSignals();
-    kGameSignals.OnGreatPersonCreated.Dispatch(
-        pUnit, eIndividual, kParams.ePatronageYield, kParams.iPatronagePercent);
-    if (!(pUnit->GetGreatPerson().HasPassiveEffect() &&
-          pUnit->GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes::NO_ERA &&
-          pUnit->GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
-              static_cast<int>(kPlayer.GetEra()))) {
-        kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
-            GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
+    if (pUnit) {
+        const GameCore::GreatPersonIndividualTypes eIndividual = kPersonEntry.m_eIndividual;
+        const GameCore::GreatPersonClassTypes eClass = kPersonEntry.m_eClass;
+        const int iActionCharges = pIndividualInfo->GetActionCharges();
+        bSuccess = true;
+        pUnit->EditGreatPerson().Set(kPersonEntry.m_eIndividual, kPersonEntry.m_eClass, iActionCharges);
+        GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0);
+        if (kParams.bDepleteMovement) pUnit->FinishMoves();
+        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
+        GameCore::AI::GameModifierAnalysis treeTrigger;
+        treeTrigger.UnitList.push_back(pUnit->GetID());
+        LogPersonGrantedToPlayer(kPersonEntry);
+        if (kParams.bBypassPresentTimeline) m_vPastTimeline.edit().push_back(kPersonEntry);
+        else RemoveAndReplacePerson(kPersonEntry);
+        GameCore::Game::Signals& kGameSignals = GameCore::Context::Globals::GetGame()->GetSignals();
+        kGameSignals.OnGreatPersonCreated.Dispatch(
+            pUnit, eIndividual, kParams.ePatronageYield, kParams.iPatronagePercent);
+        if (!(pUnit->GetGreatPerson().HasPassiveEffect() &&
+              pUnit->GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes::NO_ERA &&
+              pUnit->GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
+                  static_cast<int>(kPlayer.GetEra()))) {
+            kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
+                GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
+        }
+        GameCore::Reporting::Event::Send(0x8dfa08b7u,
+            pUnit->GetComponentID(), static_cast<int>(eClass),
+            static_cast<int>(eIndividual));
+        GameCore::Reporting::Event::Send(0x49ebbfc5);
+        CheckGuarantees(GameCore::EraTypes::NO_ERA, GameCore::PlayerTypes::NO_PLAYER);
     }
-    GameCore::Reporting::Event::Send(0x8dfa08b7u,
-        pUnit->GetComponentID(), static_cast<int>(eClass),
-        static_cast<int>(eIndividual));
-    GameCore::Reporting::Event::Send(0x49ebbfc5);
-    CheckGuarantees(GameCore::EraTypes::NO_ERA, GameCore::PlayerTypes::NO_PLAYER);
-    return true;
+    return bSuccess;
 }
 
 // Linux XP2 RVA 0x29cf9f0
@@ -1166,8 +1169,9 @@ bool GreatPeople::CanEverEarnClass(GameCore::PlayerTypes ePlayer,
                                    bool bCheckSpawnLocations, ::String::Basic * pText) const {
     const TimelineEntry * pEntry = GetAvailablePerson(eClass);
     if (!pEntry || !pEntry->IsValid()) return false;
+    bool bCanEverEarn = true;
     const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    bool bCanEverEarn = kPlayer.GetGreatPeoplePoints().CanEarnPoints();
+    if (!kPlayer.GetGreatPeoplePoints().CanEarnPoints()) bCanEverEarn = false;
     const GameCore::Definition::GreatPersonClass *const pClassInfo =
         GameCore::Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
     if (!pClassInfo) return false;
@@ -1329,12 +1333,11 @@ void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
     GuaranteeList aTempList = m_vGuaranteeList.edit();
     m_vGuaranteeList.edit().clear();
     for (GuaranteeEntry kGuarantee : aTempList) {
-        bool bIsMatch = kGuarantee.m_eEra == eNewEra;
+        bool bIsMatch = eNewEra == kGuarantee.m_eEra;
         bool bKeepInList = true;
         if (bIsMatch) {
             if (ePlayerFilter == GameCore::PlayerTypes::NO_PLAYER ||
-                kGuarantee.m_ePlayer == ePlayerFilter) {
-                bKeepInList = false;
+                ePlayerFilter == kGuarantee.m_ePlayer) {
                 if (kGuarantee.m_eEra == GameCore::EraTypes::NO_ERA &&
                     CountPeopleReceivedByPlayer(kGuarantee.m_eClass, kGuarantee.m_ePlayer) > 0) {
                     bKeepInList = false;
@@ -1346,24 +1349,18 @@ void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
                     const GameCore::Definition::GreatPersonClass *const pClassInfo =
                         GameCore::Definitions::GetGreatPersonClassDefinitions().At(
                             static_cast<uint>(kGuarantee.m_eClass));
-                    bool bObsoleteReligion = false;
-                    if (pStartEra) {
-                        if (pStartEra->IsObsoleteReligion()) {
-                            if (pClassInfo)
-                                bObsoleteReligion = pClassInfo->GetUnitReference()->IsFoundReligion();
-                        }
-                    }
-                    if (!bObsoleteReligion) {
+                    if (pStartEra && pStartEra->IsObsoleteReligion() && pClassInfo &&
+                        pClassInfo->GetUnitReference()->IsFoundReligion()) {
+                        bKeepInList = false;
+                    } else {
                         TimelineEntry kNewPerson = RollNewPerson(kGuarantee.m_eClass,
                             GameCore::Rules::Era::Get().GetFirstEra(), true, kGuarantee.m_ePlayer);
-                        if (!kNewPerson.IsValid()) {
-                            bKeepInList = true;
-                        } else {
+                        if (kNewPerson.IsValid()) {
                             NewPersonInitializationParameters kParams;
                             kParams.bBypassPresentTimeline = true;
                             const bool bPersonAwarded =
                                 GrantPerson(kNewPerson, kGuarantee.m_ePlayer, kParams);
-                            bKeepInList = !bPersonAwarded;
+                            if (bPersonAwarded) bKeepInList = false;
                         }
                     }
                 } else {
@@ -1372,14 +1369,12 @@ void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
                     if (iMaxAllowedInGame == CountPeopleAnywhereInTimeline(kGuarantee.m_eClass)) {
                         const bool bPersonAwarded =
                             AwardFreePersonByClass(kGuarantee.m_ePlayer, kGuarantee.m_eClass);
-                        bKeepInList = !bPersonAwarded;
-                    } else {
-                        bKeepInList = true;
+                        if (bPersonAwarded) bKeepInList = false;
                     }
                 }
             }
         }
-        if (bKeepInList == true) {
+        if (bKeepInList) {
             m_vGuaranteeList.edit().push_back(kGuarantee);
         }
     }

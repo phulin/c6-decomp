@@ -614,9 +614,7 @@ void Stats::Reset() {
     m_aiNumProjectsAdvanced.edit().resize(projects.GetCount(), 0);
     m_aiWondersLostPlots.edit().clear();
     m_axCachedYields.edit().clear();
-    auto& cachedYields = m_axCachedYields.edit();
-    const auto yieldCount = Definitions::GetYieldDefinitions().GetCount();
-    cachedYields.resize(yieldCount, GameCore::FixedPoint(0));
+    m_axCachedYields.edit().resize(Definitions::GetYieldDefinitions().GetCount(), GameCore::FixedPoint(0));
     m_iMaxMeleeStrengthTrained = 0;
     m_iMaxRangedStrengthTrained = 0;
     m_iMaxBombardStrengthTrained = 0;

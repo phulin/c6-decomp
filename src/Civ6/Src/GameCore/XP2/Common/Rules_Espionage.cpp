@@ -636,9 +636,10 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
     Rules::EspionageResultTypes result = GetEscapeResult(spy, counterSpy, police);
     if (spy->GetPlot()->IsCity() && Context::Globals::GetPlayer(spy->GetPlot()->GetOwner()).IsMinor() &&
         result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
-        result = static_cast<Rules::EspionageResultTypes>(0);
+        result = Rules::EspionageResultTypes::ESPIONAGE_KILLED;
 
-    if (result == Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE) {
+    switch (result) {
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE: {
         AwardLoot(spy);
         const int travelTime = districtDefinitions.At(static_cast<uint>(spy->GetEspionage().GetEscapeRoute()))->GetTravelTime();
         Localization::String message;
@@ -660,14 +661,19 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
         } else {
             Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
         }
-    } else if (result == Rules::EspionageResultTypes::ESPIONAGE_KILLED) {
-        Shared::Instance::AwardCounterYield(spy, city->GetOwner());
-        KillSpy(spy->GetEspionage().GetOperation(), spy, counterSpy);
-    } else if (result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED) {
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
         Shared::Instance::AwardCounterYield(spy, city->GetOwner());
         CaptureSpy(spy->GetEspionage().GetOperation(), spy, counterSpy);
-    } else {
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Shared::Instance::AwardCounterYield(spy, city->GetOwner());
+        KillSpy(spy->GetEspionage().GetOperation(), spy, counterSpy);
+        break;
+    default:
         JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
+        break;
     }
     Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
     if (city) {

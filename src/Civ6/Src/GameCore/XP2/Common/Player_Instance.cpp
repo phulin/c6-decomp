@@ -618,7 +618,7 @@ bool Instance::Initialize(const GameCore::Player::InitializationParameters& kPar
     CopyAssignment(m_eHandicap, handicap);
     m_bIsScratch = kParams.m_bIsScratch;
     m_bIsObserver = kParams.m_bIsObserver;
-    if (!m_bIsScratch && !m_bIsObserver) {
+    if (!m_bIsObserver && !m_bIsScratch) {
         if (!kParams.m_bSerialization && !kParams.m_bIsCandidate) {
             InitializeAliveState(kParams.m_bAlive);
         }

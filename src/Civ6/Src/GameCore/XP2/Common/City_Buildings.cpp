@@ -984,7 +984,7 @@ int Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes eYield,
             iReturnValue += iThisSlotValue;
         }
 
-        int iThemingModifier = 0;
+        int iThemingModifier = 100;
         if (IsBuildingThemedCorrectly(eBuilding)) {
             const auto* const buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
             if (buildingInfo) {
@@ -993,10 +993,11 @@ int Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes eYield,
                 for (auto it = info.begin(); it != info.end(); ++it)
                     iDefinitionModifier += (*it)->GetThemingYieldMultiplier();
                 const int iPlayerReplacement = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAllGreatWorksYieldReplacement();
-                iThemingModifier = std::max(iDefinitionModifier, iPlayerReplacement);
+                if (iDefinitionModifier >= iPlayerReplacement) iThemingModifier += iDefinitionModifier;
+                else iThemingModifier += iPlayerReplacement;
             }
         }
-        if (iThemingModifier != 0) iReturnValue = (100 + iThemingModifier) * iReturnValue / 100;
+        if (iThemingModifier != 100) iReturnValue = iThemingModifier * iReturnValue / 100;
     }
     return iReturnValue;
 }

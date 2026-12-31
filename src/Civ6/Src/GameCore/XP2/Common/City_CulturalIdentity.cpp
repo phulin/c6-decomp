@@ -1133,7 +1133,7 @@ GameCore::PlayerTypes CulturalIdentity::GetPotentialTransferPlayer() const {
     for (const GameCore::City::PlayerTotalIdentityPressure& kPressure : xPlayers) {
         if (kPressure.ePlayer == GetCity().GetOwner()) continue;
         if (kPressure.ePlayer == PlayerTypes::NO_PLAYER ||
-            static_cast<int>(kPressure.ePlayer) > 63) continue;
+            static_cast<int>(kPressure.ePlayer) >= 64) continue;
         if (kPressure.xIdentityPressure > FixedPoint(0) &&
             kPressure.ePlayer != PlayerTypes::NO_PLAYER &&
             kPressure.xIdentityPressure > xHighestIdentityStrength) {
@@ -1148,9 +1148,12 @@ GameCore::PlayerTypes CulturalIdentity::GetPotentialTransferPlayer() const {
             return eHighestIdentityNonOwner;
     }
     const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
-    for (GameCore::PlayerTypes eFreeCitiesPlayer : kPlayerManager.GetAliveFreeCityIDs())
-        return eFreeCitiesPlayer;
-    return PlayerTypes::NO_PLAYER;
+    PlayerTypes eFreeCitiesPlayer = PlayerTypes::NO_PLAYER;
+    for (GameCore::PlayerTypes ePlayer : kPlayerManager.GetAliveFreeCityIDs()) {
+        eFreeCitiesPlayer = ePlayer;
+        break;
+    }
+    return eFreeCitiesPlayer;
 }
 
 // Linux XP2 RVA 0x2877900

@@ -908,7 +908,7 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         district->GetCostProgressionModelHash());
     int iBaseCost = district->GetCost();
     int iParam1 = district->GetCostProgressionParam1();
-    int iUpdatedCost = iBaseCost;
+    int iUpdatedCost;
     switch (model) {
     case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
     case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
@@ -918,9 +918,8 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         break;
     }
     case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-        const int iTechProgress = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
-        const int iCivicProgress = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
-        int iData1 = iTechProgress > iCivicProgress
+        int iData1 = GetPlayer().GetTechs().GetPercentCompleteAllTechs() >
+                GetPlayer().GetCulture().GetPercentCompleteAllCivics()
             ? GetPlayer().GetTechs().GetPercentCompleteAllTechs()
             : GetPlayer().GetCulture().GetPercentCompleteAllCivics();
         iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
@@ -952,7 +951,7 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         const int iCount = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
         const auto xAverage = stats.GetAverageNumConstructableDistricts();
         int iData1;
-        if (xAverage.AsInt() > 0 && static_cast<float>(iCount) <= xAverage.AsFloat()) {
+        if (xAverage.AsInt() >= 1 && static_cast<float>(iCount) <= xAverage.AsFloat()) {
             iData1 = static_cast<int>(xAverage.AsFloat() * 100.0f -
                                       static_cast<float>(iCount) * 100.0f);
         } else {
@@ -962,7 +961,11 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
             model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
         break;
     }
+    case GameCore::CostProgressionModels::NO_COST_PROGRESSION:
+        iUpdatedCost = iBaseCost;
+        break;
     default:
+        iUpdatedCost = iBaseCost;
         break;
     }
 

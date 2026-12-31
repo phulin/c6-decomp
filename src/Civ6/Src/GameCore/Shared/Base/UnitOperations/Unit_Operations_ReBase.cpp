@@ -156,7 +156,7 @@ bool ReBase::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation &
                 !GameCore::Rules::Movement::Get().IsOccupiedByEnemy(
                     pkDistrict->GetOwner(), pkPlot->GetIndex(), true)) {
                 if (pkDistrict->GetComponentID() != pairing.GetParent(pkUnit->GetComponentID()) &&
-                    pkDistrict->GetAirSlots() > pairing.GetNumChildren(pkDistrict->GetComponentID())) {
+                    pkDistrict->GetAirSlots() - pairing.GetNumChildren(pkDistrict->GetComponentID()) > 0) {
                     if (destination == pkUnit->GetLocation()) {
                         if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
                     } else {
@@ -173,7 +173,7 @@ bool ReBase::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation &
             if (unit->GetLocation() == destination) {
                 if (unit->GetAirSlots() > 0) {
                     if (unit->GetComponentID() != pairing.GetParent(pkUnit->GetComponentID()) &&
-                        unit->GetAirSlots() > pairing.GetNumChildren(unit->GetComponentID())) {
+                        unit->GetAirSlots() - pairing.GetNumChildren(unit->GetComponentID()) > 0) {
                         if (destination == pkUnit->GetLocation()) {
                             if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
                         } else {
@@ -195,7 +195,7 @@ bool ReBase::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation &
                         static_cast<unsigned int>(pkPlot->GetImprovementType()));
                     const int airSlots = pkImprovement->GetAirSlots();
                     if (pkPlot->GetImprovementID() != pairing.GetParent(pkUnit->GetComponentID()) &&
-                        airSlots > pairing.GetNumChildren(pkPlot->GetImprovementID())) {
+                        airSlots - pairing.GetNumChildren(pkPlot->GetImprovementID()) > 0) {
                         if (destination == pkUnit->GetLocation()) {
                             if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
                         } else {

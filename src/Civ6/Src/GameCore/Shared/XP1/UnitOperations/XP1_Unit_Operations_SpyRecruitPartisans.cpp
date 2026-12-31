@@ -164,34 +164,14 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
         return;
     }
 
-    const bool originalOwner = pkCity->GetOwner() == pkCity->GetOriginalOwner();
+    int iRebellionLevel = 1;
+    if (pkCity->GetOwner() != pkCity->GetOriginalOwner()) ++iRebellionLevel;
     const int iMaxLoyalty = Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
-    int iRebellionLevel = 2 - originalOwner +
-        (pkCity->GetCulturalIdentity().GetLoyalty() < FixedPointT<8u>(iMaxLoyalty / 2));
+    if (pkCity->GetCulturalIdentity().GetLoyalty() < FixedPointT<8u>(iMaxLoyalty / 2)) ++iRebellionLevel;
     Rules::EspionageResultTypes eResult = Rules::Espionage::Get().GetEspionageResult(
         eOperation, pkUnit, pkCounterSpy);
 
     switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         pkCity->EditCulturalIdentity().SpawnRebelPartisans(iRebellionLevel, pkUnit->GetPlot());
         const Definition::UnitOperationCollection &kOperations =
@@ -216,34 +196,18 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
         Rules::Espionage::Get().ResetSpyData(pkUnit);
 
         Localization::String summary;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_SUMMARY");
         summary << pkUnit->GetName();
         summary << pkCity->GetName();
         Localization::String message;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(),
             0xfb13594au, pkUnit->GetComponentID(),
             message, summary);
 
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_SUMMARY");
         summary << pkCity->GetName();
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_MESSAGE");
         Reporting::Notification::Send(pkCity->GetOwner(),
             0x65e11dd4u, pkUnit->GetLocation(),
             message, summary);
@@ -270,34 +234,18 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
         Rules::Espionage::Get().LevelUpSpy(pkUnit);
 
         Localization::String summary;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_SUMMARY");
         summary << pkUnit->GetName();
         summary << pkCity->GetName();
         Localization::String message;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(),
             0xfb13594au, pkUnit->GetComponentID(),
             message, summary);
 
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_SUMMARY");
         summary << pkCity->GetName();
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_MESSAGE");
         Reporting::Notification::Send(pkCity->GetOwner(),
             0x65e11dd4u, pkUnit->GetLocation(),
             message, summary);
@@ -307,6 +255,26 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
         Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
     default:
         break;
     }
@@ -315,12 +283,12 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
     pkUnit->EditEspionage().SetOperationEndTurn(0);
 
-    auto &nameManager = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager();
-    const auto nameIndex = nameManager.GetIndexFromCitizenName(pkUnit->GetName());
-    const auto level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
-    auto &playerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
-    playerEspionage.AddSpyMission(nameIndex, eOperation, pkCity->GetOwner(), iPlotIndex,
-        pkCity->GetID(), eResult, level, -1);
+    const int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName());
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++iLevel;
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, -1);
 }
 
 // Linux XP2 RVA 0x2dbfa10

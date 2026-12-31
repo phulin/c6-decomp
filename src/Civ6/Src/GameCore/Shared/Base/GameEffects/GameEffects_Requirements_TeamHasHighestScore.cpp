@@ -102,8 +102,7 @@ RequirementState TeamHasHighestScore::Test() {
                     indexed.emplace(p->GetTeam(), 0);
                 }
                 for (GameCore::Player::Instance * const& p : majors) {
-                    const FixedPointT<8> score(p->GetScore());
-                    indexed[p->GetTeam()] += score;
+                    indexed[p->GetTeam()] += p->GetScore();
                 }
 
                 scores.reserve(majors.size());

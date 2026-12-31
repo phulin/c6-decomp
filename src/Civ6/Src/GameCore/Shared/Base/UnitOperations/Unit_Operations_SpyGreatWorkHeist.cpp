@@ -306,12 +306,13 @@ void SpyGreatWorkHeist::ResolveOperation(Unit::Instance * pkUnit) {
     if (!pkUnit->GetEspionage().IsEscapingSpy())
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
     pkUnit->EditEspionage().SetOperationEndTurn(0);
+
     const int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
         GetIndexFromCitizenName(pkUnit->GetName());
-    const int iLevel = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++iLevel;
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult,
-        iLevel, static_cast<int>(iIndex));
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, static_cast<int>(iIndex));
 }
 
 // Linux XP2 RVA 0x2db0700

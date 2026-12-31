@@ -196,12 +196,13 @@ int Instance::GetAppeal(const GameCore::Map::Plot::Instance* plot) {
             }
         }
     };
-    GameCore::Map::GetInstance().IterateRing(plot, 1, accumulateAdjacent);
+    const auto& kMap = GameCore::Map::GetInstance();
+    kMap.IterateRing(plot, 1, accumulateAdjacent);
 
     if (plot->HasFeatureBeenAdded()) return total;
     const auto feature = plot->GetFeatureType();
     const auto owner = plot->GetOwner();
-    if (feature == GameCore::FeatureTypes::NO_FEATURE || owner == GameCore::PlayerTypes::NO_PLAYER) return total;
+    if (owner == GameCore::PlayerTypes::NO_PLAYER || feature == GameCore::FeatureTypes::NO_FEATURE) return total;
     const auto* featureDefinition = GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint>(feature));
     if (!featureDefinition) return total;
     const auto* civic = featureDefinition->GetAddCivicReference();

@@ -926,7 +926,7 @@ GameCore::FixedPoint Movement::PathCost(
             }
             if (explore && !to->IsHills()) score += GameCore::FixedPoint(300);
             const uint unitLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-            if (unitLimit && !(finder->GetInfo() & 4)) {
+            if (unitLimit > 0 && !(finder->GetInfo() & 4)) {
                 const auto & occupants = m_pkParent->GetUnits().GetUnits(to->GetLocation(), cache->m_uiLayerID);
                 if (Unit::Placement::GetFriendlyUnitsOfTypeCount(
                         static_cast<const Formation::Instance *>(pointer), occupants, false) >=
@@ -944,17 +944,20 @@ GameCore::FixedPoint Movement::PathCost(
         score = score * GameCore::FixedPoint(1000);
     }
     if (explore) {
-        const unsigned int count = cache->GetPlayerVisibility().GetAdjacentNonRevealedCount(
-            to->GetLocation());
-        const unsigned int unseen = !cache->GetPlayerVisibility().IsRevealed(to->GetLocation());
-        score += GameCore::FixedPoint(static_cast<int>(7u - count - unseen) * 10);
+        int iUnseenPlots = cache->GetPlayerVisibility().GetAdjacentNonRevealedCount(to->GetLocation());
+        if (!cache->GetPlayerVisibility().IsRevealed(to->GetLocation())) ++iUnseenPlots;
+        score += GameCore::FixedPoint((7 - iUnseenPlots) * 10);
     }
-    if (revealed && cache->IncludesLandUnit() && water &&
-        (!cache->IsHuman() || cache->IsAutomated())) {
-        score += GameCore::FixedPoint(1000);
+    if (revealed) {
+        if (cache->IncludesLandUnit() && water && (!cache->IsHuman() || cache->IsAutomated())) {
+            score += GameCore::FixedPoint(1000);
+        }
+        score += GameCore::FixedPoint(2);
+    } else if (explore) {
+        score += GameCore::FixedPoint(2);
+    } else {
+        score += GameCore::FixedPoint(3);
     }
-    if (revealed || explore) score += GameCore::FixedPoint(2);
-    else score += GameCore::FixedPoint(3);
     return score;
 }
 

@@ -104,10 +104,10 @@ bool GrantFreeCheapestBuilding::Apply(GameEffects::CityReference city) {
                     if (building->GetMaxWorldInstances() == -1
                             && building->GetMaxPlayerInstances() == -1
                             && !building->IsIsWonder()
-                            && (iCheapestCost < 0 || iCost < iCheapestCost)) {
+                            && (iCost < iCheapestCost || iCheapestCost < 0)) {
+                        iCheapestCost = iCost;
                         eBuilding = static_cast<GameCore::BuildingTypes>(
                                 (*it)->GetCollectionIndex());
-                        iCheapestCost = iCost;
                     }
                 }
             }

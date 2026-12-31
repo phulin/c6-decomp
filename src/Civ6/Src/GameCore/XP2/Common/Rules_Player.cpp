@@ -311,10 +311,8 @@ void Instance::OnPlotVisibilityChanged(const GameCore::Map::Plot::Instance* pkPl
     const int player = static_cast<int>(pkPlayer->GetID());
     const GameCore::CivilizationTypes civilization = pkPlayer->GetCivilizationType();
     const int plotIndex = pkPlot->GetIndex();
-    GameCore::Unit::Instance* unit = nullptr;
-    if (kRevealedBy.GetType() == GameCore::Player::ComponentID::UNIT) {
-        unit = GameCore::Unit::CManager::EditUnit(kRevealedBy);
-    }
+    GameCore::Unit::Instance* unit = kRevealedBy.GetType() == GameCore::Player::ComponentID::UNIT
+        ? GameCore::Unit::CManager::EditUnit(kRevealedBy) : nullptr;
 
     if (GameCore::Map::Feature::Manager::Get().IsVolcano(plotIndex)) {
         const GameCore::CivilizationTypes discoverer = pkPlayer->GetCivilizationType();

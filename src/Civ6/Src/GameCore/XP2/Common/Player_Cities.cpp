@@ -1079,9 +1079,8 @@ void Cities::SetCanEverConstruct() {
         for (const auto & kOverridePair : m_buildingBuildOverrides.get()) {
             m_buildingBuildMap.edit()[static_cast<size_t>(kOverridePair.first)] = kOverridePair.second;
             for (GameCore::BuildingTypes uniqueBuilding : playerUniques) {
-                const GameCore::Definition::BuildingCollection & uniqueBuildingDefinitions =
-                    GameCore::Definitions::GetBuildingDefinitions();
-                const GameCore::Definition::Building * const pkUniqueBuildingInfo = uniqueBuildingDefinitions.Find(
+                const GameCore::Definition::Building * const pkUniqueBuildingInfo =
+                    GameCore::Definitions::GetBuildingDefinitions().Find(
                     static_cast<uint>(uniqueBuilding));
                 if (!pkUniqueBuildingInfo) continue;
                 const auto & replaces = pkUniqueBuildingInfo->GetReplacesCollection();

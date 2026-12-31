@@ -1249,7 +1249,8 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
     SetSubmerged(iPlotIndex, true);
     SetFlooded(iPlotIndex, false);
     if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
-        GameCore::Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+        auto& kImprovementBuilder = GameCore::Context::Globals::EditMap()->GetImprovementBuilder();
+        kImprovementBuilder.SetImprovementType(
             pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1), GameCore::DirectionTypes(-1), false);
     } else {
         GameCore::DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
@@ -1304,7 +1305,8 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
     GameCore::ResourceTypes eOldResource = pkPlot->GetResourceType();
     kResourceBuilder.SetResourceType(pkPlot, GameCore::ResourceTypes(-1), 0);
     if (eOldResource != GameCore::ResourceTypes(-1)) {
-        const GameCore::Definition::Resource* pkOldResource = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(eOldResource));
+        const auto& kResources = GameCore::Definitions::GetResourceDefinitions();
+        const GameCore::Definition::Resource* pkOldResource = kResources.Find(static_cast<unsigned int>(eOldResource));
         if (pkOldResource && pkOldResource->GetSeaFrequency() > 0)
             kResourceBuilder.SetResourceType(pkPlot, eOldResource, 1);
     }

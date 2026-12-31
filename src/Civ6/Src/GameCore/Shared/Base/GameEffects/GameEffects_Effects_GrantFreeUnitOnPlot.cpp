@@ -42,21 +42,16 @@ bool GrantFreeUnitOnPlot::Initialize(const GameEffects::EffectParameters & param
 bool GrantFreeUnitOnPlot::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
-    bool result = false;
     if (playerInterface != nullptr && plotInterface != nullptr) {
         if (playerInterface->GetPlayer() != nullptr) {
-            GameCore::UnitTypes unitType;
+            GameCore::UnitTypes unitType = m_UnitType;
             if (m_AllowUniqueOverride) {
                 unitType = playerInterface->GetPlayer()->GetUnits().GetBuildUnit(m_UnitType);
-            } else {
-                unitType = m_UnitType;
             }
 
             auto * unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
                 static_cast<uint32_t>(m_UnitType));
-            const bool validLocation = plotInterface->GetPlotLocation().IsValid();
-            result = true;
-            if (unitDefinition != nullptr && validLocation) {
+            if (plotInterface->GetPlotLocation().IsValid() && unitDefinition != nullptr) {
                 auto * unit = GameCore::Unit::Manager::Edit().InitUnit(
                     playerInterface->EditPlayer(), unitType, plotInterface->GetPlotLocation());
                 if (unit != nullptr) {
@@ -68,12 +63,12 @@ bool GrantFreeUnitOnPlot::Apply(const GameEffects::ModifierObjectReference & obj
                         if (placement == 2) {
                             GameCore::Unit::Placement::Set(unit->EditFormation(), alternateLocation, 1, 0);
                         } else {
+                            uint ownerCount = 0;
                             const GameCore::Map::ComponentIDFixedVector & units =
                                 GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
                                     unit->GetLocation(), unit->GetLocationLayer());
-                            int ownerCount = 0;
                             for (auto it = units.begin(); it != units.end(); ++it) {
-                                if (it->GetPlayer() == unit->GetOwner()) ++ownerCount;
+                                ownerCount += it->GetPlayer() == unit->GetOwner() ? 1 : 0;
                             }
                             if (ownerCount > 1) {
                                 const auto * alternatePlot = GameCore::Unit::Placement::FindAlternateLocation(
@@ -91,9 +86,10 @@ bool GrantFreeUnitOnPlot::Apply(const GameEffects::ModifierObjectReference & obj
                     }
                 }
             }
+            return true;
         }
     }
-    return result;
+    return false;
 }
 
 // Linux XP2 RVA 0x236b980

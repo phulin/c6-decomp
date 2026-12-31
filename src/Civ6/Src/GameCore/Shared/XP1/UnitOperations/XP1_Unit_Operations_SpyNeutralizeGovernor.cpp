@@ -267,10 +267,12 @@ void SpyNeutralizeGovernor::ResolveOperation(Unit::Instance *pkUnit) {
     }
     pkUnit->EditEspionage().SetOperationEndTurn(0);
 
-    const int level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    const int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName());
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++iLevel;
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-        Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
-        GetIndexFromCitizenName(pkUnit->GetName()), operation, city->GetOwner(), plotIndex, city->GetID(), result, level, -1);
+        iNameIndex, operation, city->GetOwner(), plotIndex, city->GetID(), result, iLevel, -1);
 }
 
 // Linux XP2 RVA 0x2dbf830

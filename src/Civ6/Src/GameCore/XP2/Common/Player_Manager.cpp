@@ -441,105 +441,111 @@ bool Manager::SetLocalPlayerAndObserver(PlayerTypes eLocalPlayer, PlayerTypes eL
 // Linux XP2 RVA 0x2b51f50
 void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
                    const Map::Plot::Instance* pkPlot, ComponentID kViewingObject) {
-    if (ePlayer1 == PlayerTypes::NO_PLAYER || ePlayer2 == PlayerTypes::NO_PLAYER) return;
-    Instance& player1 = Context::Globals::GetPlayer(ePlayer1);
-    Instance& player2 = Context::Globals::GetPlayer(ePlayer2);
-    if (ePlayer1 == ePlayer2 || !player1.IsAlive() || !player2.IsAlive() ||
-        player1.GetDiplomacy().HasMet(ePlayer2)) return;
+    if (ePlayer1 != PlayerTypes::NO_PLAYER && ePlayer2 != PlayerTypes::NO_PLAYER) {
+#ifdef _MSC_VER
+        Instance& player1 = GetPlayer(ePlayer1);
+        Instance& player2 = GetPlayer(ePlayer2);
+#else
+        Instance& player1 = Context::Globals::GetPlayer(ePlayer1);
+        Instance& player2 = Context::Globals::GetPlayer(ePlayer2);
+#endif
+        if (ePlayer1 == ePlayer2 || !player1.IsAlive() || !player2.IsAlive() ||
+            player1.GetDiplomacy().HasMet(ePlayer2)) return;
 
-    player1.EditDiplomacy().SetHasMet(ePlayer2);
-    player2.EditDiplomacy().SetHasMet(ePlayer1);
-    Unit::Placement::CompleteMovement(kViewingObject);
+        player1.EditDiplomacy().SetHasMet(ePlayer2);
+        player2.EditDiplomacy().SetHasMet(ePlayer1);
+        Unit::Placement::CompleteMovement(kViewingObject);
 
-    if (player1.IsBarbarian() || player2.IsBarbarian()) {
-        Reporting::Event::Send(0x09a285e8, kViewingObject,
+        if (player1.IsBarbarian() || player2.IsBarbarian()) {
+            Reporting::Event::Send(0x09a285e8, kViewingObject,
+                                   static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
+            return;
+        }
+
+        bool bSendNotification = pkPlot != nullptr;
+        if (Context::Globals::GetConfiguration()->IsAnyMultiplayer() &&
+            player1.IsMajor() && player2.IsMajor() &&
+            player1.IsHuman() ^ player2.IsHuman()) {
+            bSendNotification = false;
+        }
+        if (bSendNotification) {
+            Localization::String message;
+            message = static_cast<const Localization::String &>(Localization::Lookup(
+                player2.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
+                                  : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
+            Localization::String summary;
+            summary = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
+            String::BasicA name(player2.IsMajor()
+                ? player2.GetName()
+                : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8());
+            summary << name.c_str();
+            summary << player2.GetCivilizationDescription();
+            Reporting::Notification::Send(ePlayer1, 0x8953b839,
+                                          pkPlot->GetLocation(), message, summary);
+
+            message = static_cast<const Localization::String &>(Localization::Lookup(
+                player1.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
+                                  : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
+            summary = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
+            name = player1.IsMajor()
+                ? player1.GetName()
+                : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8();
+            summary << name.c_str();
+            summary << player1.GetCivilizationDescription();
+            Reporting::Notification::Send(ePlayer2, 0x8953b839,
+                                          pkPlot->GetLocation(), message, summary);
+        }
+
+        Reporting::Event::Send(0x133d411c, kViewingObject,
                                static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
-        return;
-    }
+        if ((player1.IsMajor() && player2.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) ||
+            (player1.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE && player2.IsMajor())) {
+            Reporting::Event::Send(0x08b3bf96, kViewingObject,
+                                   static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
+        }
 
-    bool bSendNotification = pkPlot != nullptr;
-    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer() &&
-        player1.IsMajor() && player2.IsMajor() &&
-        player1.IsHuman() != player2.IsHuman()) {
-        bSendNotification = false;
-    }
-    if (bSendNotification) {
-        Localization::String message;
-        message = static_cast<const Localization::String &>(Localization::Lookup(
-            player2.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
-                              : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
-        Localization::String summary;
-        summary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
-        String::BasicA name(player2.IsMajor()
-            ? player2.GetName()
-            : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8());
-        summary << name.c_str();
-        summary << player2.GetCivilizationDescription();
-        Reporting::Notification::Send(ePlayer1, 0x8953b839,
-                                      pkPlot->GetLocation(), message, summary);
+        if (player1.IsMajor() && player2.IsMajor() && pkPlot) {
+            Reporting::Event::Send(0x892f171c, kViewingObject,
+                                   static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
+            if (!Context::Globals::IsGenerating() && player1.IsHuman() ^ player2.IsHuman()) {
+                int firstDistance = 0x7fffffff;
+                int secondDistance = 0x7fffffff;
+                auto* firstCity = player1.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
+                if (firstCity) {
+                    firstDistance = Context::Globals::GetMap()->GetPlotDistance(firstCity->GetLocation(), pkPlot->GetLocation());
+                }
+                auto* secondCity = player2.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
+                if (secondCity) {
+                    secondDistance = Context::Globals::GetMap()->GetPlotDistance(secondCity->GetLocation(), pkPlot->GetLocation());
+                }
 
-        message = static_cast<const Localization::String &>(Localization::Lookup(
-            player1.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
-                              : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
-        summary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
-        name = player1.IsMajor()
-            ? player1.GetName()
-            : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8();
-        summary << name.c_str();
-        summary << player1.GetCivilizationDescription();
-        Reporting::Notification::Send(ePlayer2, 0x8953b839,
-                                      pkPlot->GetLocation(), message, summary);
-    }
-
-    Reporting::Event::Send(0x133d411c, kViewingObject,
-                           static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
-    if ((player1.IsMajor() && player2.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) ||
-        (player1.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE && player2.IsMajor())) {
-        Reporting::Event::Send(0x08b3bf96, kViewingObject,
-                               static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
-    }
-
-    if (player1.IsMajor() && player2.IsMajor() && pkPlot) {
-        Reporting::Event::Send(0x892f171c, kViewingObject,
-                               static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
-        if (!Context::Globals::IsGenerating() && player1.IsHuman() != player2.IsHuman()) {
-            int firstDistance = 0x7fffffff;
-            int secondDistance = 0x7fffffff;
-            auto* firstCity = player1.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
-            if (firstCity) {
-                firstDistance = Context::Globals::GetMap()->GetPlotDistance(firstCity->GetLocation(), pkPlot->GetLocation());
-            }
-            auto* secondCity = player2.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
-            if (secondCity) {
-                secondDistance = Context::Globals::GetMap()->GetPlotDistance(secondCity->GetLocation(), pkPlot->GetLocation());
-            }
-
-            PlotCoord hospitalityLocation;
-            const int hospitalityDistance = Context::Globals::GetParameters()
-                ->DIPLOMACY_FIRST_MEET_HOSPITALITY_DISTANCE();
-            uint statementType = 0xd69a0de2;
-            if (firstDistance <= hospitalityDistance) {
-                if (firstDistance < secondDistance) {
-                    hospitalityLocation = firstCity->GetLocation();
-                    statementType = 0x411e77e0;
-                } else {
+                PlotCoord hospitalityLocation;
+                const int hospitalityDistance = Context::Globals::GetParameters()
+                    ->DIPLOMACY_FIRST_MEET_HOSPITALITY_DISTANCE();
+                uint statementType = 0xd69a0de2;
+                if (firstDistance <= hospitalityDistance) {
+                    if (firstDistance < secondDistance) {
+                        hospitalityLocation = firstCity->GetLocation();
+                        statementType = 0x411e77e0;
+                    } else {
+                        hospitalityLocation = secondCity->GetLocation();
+                        statementType = 0x6c01793e;
+                    }
+                } else if (secondDistance <= hospitalityDistance) {
                     hospitalityLocation = secondCity->GetLocation();
                     statementType = 0x6c01793e;
                 }
-            } else if (secondDistance <= hospitalityDistance) {
-                hospitalityLocation = secondCity->GetLocation();
-                statementType = 0x6c01793e;
+                auto* statement = GameCore::Diplomacy::Statement::FirstMeeting::Create(
+                    GameCore::Diplomacy::Statement::Types::Type(statementType),
+                    player1.IsHuman() ? ePlayer2 : ePlayer1, player1.IsHuman() ? ePlayer1 : ePlayer2);
+                statement->SetHospitalityCityLocation(hospitalityLocation);
+                GameCore::Diplomacy::Manager::RequestSession(statement);
             }
-            auto* statement = GameCore::Diplomacy::Statement::FirstMeeting::Create(
-                GameCore::Diplomacy::Statement::Types::Type(statementType),
-                player1.IsHuman() ? ePlayer2 : ePlayer1, player1.IsHuman() ? ePlayer1 : ePlayer2);
-            statement->SetHospitalityCityLocation(hospitalityLocation);
-            GameCore::Diplomacy::Manager::RequestSession(statement);
         }
+        Context::Globals::GetGame()->GetSignals().OnPlayersMet.Dispatch(&player1, &player2);
     }
-    Context::Globals::GetGame()->GetSignals().OnPlayersMet.Dispatch(&player1, &player2);
 }
 
 // Linux XP2 RVA 0x2b52e70

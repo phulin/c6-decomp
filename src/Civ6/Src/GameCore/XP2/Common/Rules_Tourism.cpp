@@ -123,12 +123,11 @@ static constexpr int iThreeDieSixProb[] = {
 // Linux XP2 RVA 0x2bf2450
 bool Tourism::CanEverTourismBomb(const Unit::Instance * pkUnit) {
     if (!pkUnit) return false;
-    const auto & kUnitDefinitions = Definitions::GetUnitDefinitions();
-    const auto * pUnitInfo = kUnitDefinitions.Find(static_cast<uint>(pkUnit->GetType()));
+    const auto * pUnitInfo = Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkUnit->GetType()));
     if (!pUnitInfo) return false;
-    const auto & kUnitXP2Definitions = Definitions::GetUnit_XP2Definitions();
-    const auto * pUnitXP2 = kUnitXP2Definitions.Find(pUnitInfo->GetTypeHash());
-    return pUnitXP2 && pUnitXP2->IsTourismBombPossible();
+    const auto * pUnitXP2 = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+    if (pUnitXP2 == nullptr || !pUnitXP2->IsTourismBombPossible()) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2bf24c0
@@ -138,7 +137,11 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
         res.FullFailure = true;
         return false;
     }
-    if (pkPlot->IsCity() || pkPlot->IsImpassable()) {
+    if (pkPlot->IsCity()) {
+        res.FullFailure = true;
+        return false;
+    }
+    if (pkPlot->IsImpassable()) {
         res.FullFailure = true;
         return false;
     }
@@ -150,20 +153,18 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
         }
     }
 
-    const auto & kUnitDefinitions = Definitions::GetUnitDefinitions();
-    const auto * pUnitInfo = kUnitDefinitions.Find(static_cast<uint>(pkUnit->GetType()));
+    const auto * pUnitInfo = Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkUnit->GetType()));
     if (!pUnitInfo) {
         res.FullFailure = true;
         return false;
     }
-    const auto & kUnitXP2Definitions = Definitions::GetUnit_XP2Definitions();
-    const auto * pUnitXP2 = kUnitXP2Definitions.Find(pUnitInfo->GetTypeHash());
+    const auto * pUnitXP2 = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
     if (!pUnitXP2 || !CanEverTourismBomb(pkUnit)) {
         res.FullFailure = true;
         return false;
     }
 
-    if (pkUnit->GetExperience().GetVeteranName().c_str()[0] == '\0') {
+    if (strlen(pkUnit->GetExperience().GetVeteranName().c_str()) == 0) {
         res.NeedsUnitName = true;
         return false;
     }
@@ -195,7 +196,7 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
     }
 
     const auto * pDistrict = pkCity->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
-    if (pDistrict && pDistrict->IsComplete() && !pDistrict->IsPillaged() &&
+    if (pDistrict && pDistrict->IsComplete() == true && !pDistrict->IsPillaged() &&
         pkUnit->GetRockBand().GetModifiedTourismBombValueDistrict(pDistrict->GetType()) > 0) {
         res.MeetsRequirements = true;
         return true;

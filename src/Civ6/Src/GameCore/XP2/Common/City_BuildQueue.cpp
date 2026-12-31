@@ -1485,20 +1485,21 @@ bool BuildQueue::OnNewFrontDistrict() {
 
 // Linux XP2 RVA 0x285ada0
 bool BuildQueue::OnNewFrontBuilding() {
+    bool bResult = false;
     const auto* pFront = Front();
     GameCore::BuildingTypes eBuilding = pFront->GetBuildingType();
     const auto eDirective = pFront->eDirective;
-    bool bResult = false;
     const GameCore::Definition::BuildingReference pBuildingInfo =
         Definitions::GetBuildingDefinitions().At(uint(eBuilding));
     if (pBuildingInfo) {
+        bResult = true;
         Requirements::Results kResults;
         if (!CanConstruct(eBuilding, kResults, false, false, false, false, true)) {
             JustPopFront();
+            bResult = false;
         } else {
             auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
             auto& kPlayerResources = kPlayer.EditResources();
-            bResult = true;
             for (auto * const pResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
                 if (!pResourceCostInfo) continue;
                 if (!pResourceCostInfo->GetBuildingReference() ||
@@ -4542,7 +4543,7 @@ bool BuildQueue::CheckIfUnitFinished(const GameCore::City::BuildQueueNode * pFro
                 if (eMilitaryFormation == MilitaryFormationTypes(-1))
                     eMilitaryFormation = MilitaryFormationTypes(0);
 
-                for (int iI = 0; iI <= GetExtraUnitCopy(eUnitType); ++iI) {
+                for (int iI = 0; iI < GetExtraUnitCopy(eUnitType) + 1; ++iI) {
                     if (pUnitInfo->GetFormationClass() &&
                         Definition::Utility::NameToFormationClassType(pUnitInfo->GetFormationClassHash()) !=
                             FormationClassTypes::FORMATION_CLASS_CIVILIAN) {

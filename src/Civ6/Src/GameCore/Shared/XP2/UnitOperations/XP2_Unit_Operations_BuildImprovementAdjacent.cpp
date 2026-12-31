@@ -515,12 +515,14 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
         }
 
         pkUnit->ChangeBuildCharges(-1);
-        if (pkUnit->GetBuildCharges() > 0) {
+        if (pkUnit->GetBuildCharges() <= 0) {
+            if (pkUnit->IsEmbarked() || !pkUnit->IsCombat()) {
+                GameCore::Reporting::Event::Send(0xc1300ee7u,
+                    pkUnit->GetComponentID(), 0);
+                kPlayer.EditUnits().DelayedDestroy(pkUnit);
+            }
+        } else {
             pkUnit->FinishMoves();
-        } else if (pkUnit->IsEmbarked() || !pkUnit->IsCombat()) {
-            GameCore::Reporting::Event::Send(0xc1300ee7u,
-                pkUnit->GetComponentID(), 0);
-            kPlayer.EditUnits().DelayedDestroy(pkUnit);
         }
         kCallerData.bAction = true;
     }

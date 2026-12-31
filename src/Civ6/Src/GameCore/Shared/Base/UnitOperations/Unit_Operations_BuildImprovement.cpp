@@ -552,18 +552,20 @@ void BuildImprovement::Start(Unit::Instance * pkUnit, const Node & kNode, StartD
         bool bUnitCanBuildFree = false;
         for (const auto & pValidUnit : kValidBuildUnits) {
             if (pValidUnit->GetUnitReference()->GetUnitTypeHash() == pkUnit->GetDefinition()->GetTypeHash()) {
-                bUnitCanBuildFree = !pValidUnit->IsConsumesCharge();
+                if (!pValidUnit->IsConsumesCharge()) bUnitCanBuildFree = true;
                 break;
             }
         }
         if (!bUnitCanBuildFree) pkUnit->ChangeBuildCharges(-1);
 
-        if (pkUnit->GetBuildCharges() > 0) {
-            pkUnit->FinishMoves();
-        } else if (pkUnit->IsEmbarked() || !pkUnit->IsCombat()) {
-            GameCore::Reporting::Event::Send(0xc1300ee7u,
-                pkUnit->GetComponentID(), 0);
-            kPlayer.EditUnits().DelayedDestroy(pkUnit);
+        if (pkUnit->GetBuildCharges() <= 0) {
+            if (pkUnit->IsEmbarked() || !pkUnit->IsCombat()) {
+                GameCore::Reporting::Event::Send(0xc1300ee7u,
+                    pkUnit->GetComponentID(), 0);
+                kPlayer.EditUnits().DelayedDestroy(pkUnit);
+            } else {
+                pkUnit->FinishMoves();
+            }
         } else {
             pkUnit->FinishMoves();
         }

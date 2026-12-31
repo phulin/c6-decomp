@@ -447,9 +447,7 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
 // Linux XP2 RVA 0x2beb550
 int GameCore::Rules::Improvements::Instance::UnitTakeMovementDamage(
     GameCore::Unit::Instance * pkUnit, GameCore::PlotCoord kPreviousLocation) {
-    if (!pkUnit) return 0;
-    if (pkUnit->IsDelayedDeath()) return 0;
-    if (!pkUnit->GetPlot()) return 0;
+    if (!pkUnit || pkUnit->IsDelayedDeath() || !pkUnit->GetPlot()) return 0;
     const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
     GameCore::Map::Instance * pkMap = GameCore::Context::Globals::EditMap();
     GameCore::Player::Instance & kPlayer =
@@ -459,8 +457,8 @@ int GameCore::Rules::Improvements::Instance::UnitTakeMovementDamage(
     if (!pkPrevPlot) return 0;
     int iPlayerDamage[64] = {};
     int iDamageDealt = 0;
-    const GameCore::Map::Plot::Instance * pkCenterPlot = pkPlot;
     int iPropertyIncrementValue = 1;
+    const GameCore::Map::Plot::Instance * pkCenterPlot = pkPlot;
     // Linux XP2 RVA 0x2bebfa0
     auto tilecheck = [this, &iDamageDealt, &iPlayerDamage, &pkCenterPlot, &kPlayerDiplomacy,
                       &iPropertyIncrementValue](const GameCore::Map::Plot::Instance * pkOtherPlot) {

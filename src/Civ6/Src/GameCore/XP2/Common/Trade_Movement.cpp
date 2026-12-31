@@ -320,7 +320,7 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
     auto * pkCacheData = static_cast<TradePathCacheData *>(pkFinder->GetScratchBuffer());
     kToNodeCacheData.bPlotVisibleToTeam = true;
     kToNodeCacheData.bIsMountain = pkToPlot->IsMountain();
-    kToNodeCacheData.bIsCanyon = pkToPlot->IsImpassable() ? !kToNodeCacheData.bIsMountain : false;
+    kToNodeCacheData.bIsCanyon = pkToPlot->IsImpassable() && !kToNodeCacheData.bIsMountain;
     kToNodeCacheData.bIsWater = pkToPlot->IsWater();
     kToNodeCacheData.bIsRevealedToTeam = pkCacheData->GetPlayerVisibility().IsRevealed(pkToPlot->GetIndex());
     kToNodeCacheData.bContainsVisibleOtherFriendlyTeamCity = false;
@@ -331,10 +331,10 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
     if (kToPlotCityAttributes.IsCity()) {
         const auto eCityOwner = kToPlotCityAttributes.GetWorkingCity().GetOwner();
         if (eCityOwner != PlayerTypes::NO_PLAYER && pkCacheData->GetOwner() != eCityOwner) {
-            if (pkCacheData->m_abIsAtWarWith[static_cast<int>(eCityOwner)])
-                kToNodeCacheData.bContainsVisibleEnemyCity = true;
-            else
+            if (!pkCacheData->m_abIsAtWarWith[static_cast<int>(eCityOwner)])
                 kToNodeCacheData.bContainsVisibleOtherFriendlyTeamCity = true;
+            else
+                kToNodeCacheData.bContainsVisibleEnemyCity = true;
         }
     }
     kToNodeCacheData.bContainsVisibleEnemy = false;

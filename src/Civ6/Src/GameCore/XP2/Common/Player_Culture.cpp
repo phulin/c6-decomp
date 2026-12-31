@@ -3360,33 +3360,32 @@ void Culture::DistributeTourists() {
             iTotalTourists += iTourists;
         }
     }
-    if (iTotalLifetimeTourism <= 0 || iTotalTourists <= 0) return;
-
-    // Linux XP2 RVA 0x2a7dae0
-    const auto compareLocations = [](const GameCore::Player::TourismLocation& first,
-            const GameCore::Player::TourismLocation& second) {
-        return first.m_iLifetimeTourism > second.m_iLifetimeTourism;
-    };
-    eastl::sort(m_aTourismLocations.edit().begin(), m_aTourismLocations.edit().end(),
-        compareLocations);
-    int iLeftToAssign = iTotalTourists;
-    for (auto& kLocation : m_aTourismLocations.edit()) {
-        const int iAmountForRounding = iTotalLifetimeTourism / 2;
-        const int iTouristsHere =
-            (kLocation.m_iLifetimeTourism * iTotalTourists + iAmountForRounding)
-            / iTotalLifetimeTourism;
-        GameCore::Player::TouristCount kCount;
-        kCount.m_ePlayerTouristsFrom = GameCore::PlayerTypes(-1);
-        if (iTouristsHere > 0)
-            kCount.m_iTouristCount = std::min(iTouristsHere, iLeftToAssign);
-        else
-            kCount.m_iTouristCount = 1;
-        kLocation.m_aTouristCounts.push_back(kCount);
-        iLeftToAssign -= kCount.m_iTouristCount;
-        if (iLeftToAssign <= 0) return;
-    }
-    if (m_aTourismLocations.get().size() > 0) {
-        m_aTourismLocations.edit()[0].m_aTouristCounts[0].m_iTouristCount += iLeftToAssign;
+    if (iTotalTourists > 0 && iTotalLifetimeTourism > 0) {
+        eastl::sort(m_aTourismLocations.edit().begin(), m_aTourismLocations.edit().end(),
+            // Linux XP2 RVA 0x2a7dae0
+            [](const GameCore::Player::TourismLocation& first, const GameCore::Player::TourismLocation& second) {
+                return first.m_iLifetimeTourism > second.m_iLifetimeTourism;
+            });
+        int iLeftToAssign = iTotalTourists;
+        for (auto& kLocation : m_aTourismLocations.edit()) {
+            const int iAmountForRounding = iTotalLifetimeTourism / 2;
+            const int iTouristsHere =
+                (kLocation.m_iLifetimeTourism * iTotalTourists + iAmountForRounding)
+                / iTotalLifetimeTourism;
+            GameCore::Player::TouristCount kCount;
+            kCount.m_ePlayerTouristsFrom = GameCore::PlayerTypes(-1);
+            if (iTouristsHere > 0)
+                kCount.m_iTouristCount = std::min(iTouristsHere, iLeftToAssign);
+            else
+                kCount.m_iTouristCount = 1;
+            kLocation.m_aTouristCounts.push_back(kCount);
+            iLeftToAssign -= kCount.m_iTouristCount;
+            if (iLeftToAssign <= 0) break;
+        }
+        if (iLeftToAssign > 0 && m_aTourismLocations.get().size() > 0) {
+            auto& kLocation = m_aTourismLocations.edit()[0];
+            kLocation.m_aTouristCounts[0].m_iTouristCount += iLeftToAssign;
+        }
     }
 }
 

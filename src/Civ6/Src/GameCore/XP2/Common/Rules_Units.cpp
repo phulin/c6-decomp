@@ -788,7 +788,6 @@ GameCore::UnitTypes Instance::GetUpgradeUnitTypeForGoodyHut(
                 if (iUpgradeUnitEra < 2) return eUpgradeUnit;
             }
         }
-        return static_cast<GameCore::UnitTypes>(-1);
     }
     return static_cast<GameCore::UnitTypes>(-1);
 }

@@ -473,7 +473,7 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
             it->IsMarkedForDelete() || it->GetCity()->IsDelayedDeath()) continue;
         if (IsOccupiedByEnemy(it->GetOwner(), current_base->GetIndex(), true)) continue;
         if (!(it->GetComponentID() == pairing.GetParent(unit->GetComponentID())) &&
-            it->GetAirSlots() <= pairing.GetNumChildren(it->GetComponentID())) continue;
+            it->GetAirSlots() - pairing.GetNumChildren(it->GetComponentID()) <= 0) continue;
         const auto distance = map->GetPlotDistance(it->GetLocation(), current_location);
         if (distance > range) continue;
         const auto& district_location = it->GetLocation();
@@ -489,7 +489,7 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
     const auto& units = player.GetUnits().GetList();
     for (auto it = units.Begin(); it != units.End(); it++) {
         if (!(it->GetComponentID() == pairing.GetParent(unit->GetComponentID())) &&
-            it->GetAirSlots() <= pairing.GetNumChildren(it->GetComponentID())) continue;
+            it->GetAirSlots() - pairing.GetNumChildren(it->GetComponentID()) <= 0) continue;
         if (map->GetPlotDistance(it->GetLocation(), current_location) > range) continue;
         if (it->GetLocation() == unit->GetLocation()) {
             if (unit->GetActivityType() == GameCore::UnitActivityTypes(0x5ff1bbdf)) {

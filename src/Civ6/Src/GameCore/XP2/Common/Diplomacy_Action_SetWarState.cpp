@@ -141,60 +141,65 @@ void SetWarState::Process() {
             statementType = StatementType::DECLARE_SURPRISE_WAR;
             break;
         case WarTypes::FORMAL_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_FORMAL_WAR
-                : StatementType::DECLARE_FORMAL_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_FORMAL_WAR;
+            else
+                statementType = StatementType::DECLARE_FORMAL_WAR;
             break;
         case WarTypes::HOLY_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_HOLY_WAR
-                : StatementType::DECLARE_HOLY_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_HOLY_WAR;
+            else
+                statementType = StatementType::DECLARE_HOLY_WAR;
             break;
         case WarTypes::RECONQUEST_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_RECONQUEST_WAR
-                : StatementType::DECLARE_RECONQUEST_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_RECONQUEST_WAR;
+            else
+                statementType = StatementType::DECLARE_RECONQUEST_WAR;
             break;
         case WarTypes::LIBERATION_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_LIBERATION_WAR
-                : StatementType::DECLARE_LIBERATION_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_LIBERATION_WAR;
+            else
+                statementType = StatementType::DECLARE_LIBERATION_WAR;
             break;
         case WarTypes::PROTECTORATE_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_PROTECTORATE_WAR
-                : StatementType::DECLARE_PROTECTORATE_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_PROTECTORATE_WAR;
+            else
+                statementType = StatementType::DECLARE_PROTECTORATE_WAR;
             break;
         case WarTypes::COLONIAL_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_COLONIAL_WAR
-                : StatementType::DECLARE_COLONIAL_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_COLONIAL_WAR;
+            else
+                statementType = StatementType::DECLARE_COLONIAL_WAR;
             break;
         case WarTypes::TERRITORIAL_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_TERRITORIAL_WAR
-                : StatementType::DECLARE_TERRITORIAL_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_TERRITORIAL_WAR;
+            else
+                statementType = StatementType::DECLARE_TERRITORIAL_WAR;
             break;
         case WarTypes::GOLDEN_AGE_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_GOLDEN_AGE_WAR
-                : StatementType::DECLARE_GOLDEN_AGE_WAR;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_GOLDEN_AGE_WAR;
+            else
+                statementType = StatementType::DECLARE_GOLDEN_AGE_WAR;
             break;
         case WarTypes::EMERGENCY_WAR:
             statementType = StatementType::DECLARE_EMERGENCY_WAR;
             break;
         case WarTypes::WAR_OF_RETRIBUTION:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_WAR_OF_RETRIBUTION
-                : StatementType::DECLARE_WAR_OF_RETRIBUTION;
+            if (m_bIsJointWar)
+                statementType = StatementType::DECLARE_JOINT_WAR_OF_RETRIBUTION;
+            else
+                statementType = StatementType::DECLARE_WAR_OF_RETRIBUTION;
             break;
         case WarTypes::IDEOLOGICAL_WAR:
-            statementType = m_bIsJointWar
-                ? StatementType::DECLARE_JOINT_IDEOLOGICAL_WAR
-                : StatementType::DECLARE_IDEOLOGICAL_WAR;
-            break;
-        default:
-            break;
+            statementType = StatementType::DECLARE_IDEOLOGICAL_WAR;
+            if (m_bIsJointWar) statementType = StatementType::DECLARE_JOINT_IDEOLOGICAL_WAR;
         }
         GameCore::Diplomacy::Manager::RequestSession(
             GameCore::Diplomacy::Statement::DeclareWar::Create(

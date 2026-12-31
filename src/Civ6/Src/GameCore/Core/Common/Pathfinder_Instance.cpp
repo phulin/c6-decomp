@@ -196,7 +196,7 @@ void GameCore::Pathfinder::Instance::ReleaseLock() { m_kLock.Leave(); }
 bool GameCore::Pathfinder::Instance::GeneratePath(int startX, int startY, int destX, int destY,
                                                    int info, bool reuse) {
     GameCore::Context::Globals::GetContext()->GetConfiguration();
-    if (m_bForceReset || startX != m_iXstart || startY != m_iYstart || info != m_iInfo) reuse = false;
+    if (m_bForceReset || m_iXstart != startX || m_iYstart != startY || m_iInfo != info) reuse = false;
     m_iXdest = destX;
     m_iYdest = destY;
     m_iXstart = startX;

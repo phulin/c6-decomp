@@ -80,29 +80,20 @@ namespace GameCore::Diplomacy::Statement {
 void MakeDeal::Process(Session::Instance* pkSession) {
     if (GetResponseType() == static_cast<ResponseTypes::Type>(0x7e9d1c4au)) {
         if (Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI()) {
-            const auto sessionID = GetSessionID();
-            auto* response = Instance::MakeResponse(static_cast<ResponseTypes::Type>(0xcaff10c3u));
-            Manager::AddStatement(sessionID, response);
-            return;
-        }
-        if (GetToPlayer() == Context::Globals::GetLocalPlayer() ||
-            GetFromPlayer() == Context::Globals::GetLocalPlayer()) {
+            Manager::AddStatement(GetSessionID(), Instance::MakeResponse(static_cast<ResponseTypes::Type>(0xcaff10c3u)));
+        } else if (GetToPlayer() == Context::Globals::GetLocalPlayer() ||
+                   GetFromPlayer() == Context::Globals::GetLocalPlayer()) {
             if (m_kDeal.GetSize() != 0) {
-                const auto fromPlayer = GetFromPlayer();
-                const auto toPlayer = GetToPlayer();
-                Deal::Manager::PrepareDealFromStatement(fromPlayer, toPlayer, m_kDeal);
+                Deal::Manager::PrepareDealFromStatement(GetFromPlayer(), GetToPlayer(), m_kDeal);
             }
 
             ParameterMap parameters;
             ToVariants(parameters, pkSession);
             Reporting::Event::Send(0xfc731e25u, parameters);
         }
-        return;
     } else if (GetToPlayer() == Context::Globals::GetLocalPlayer()) {
         if (m_kDeal.GetSize() != 0) {
-            const auto fromPlayer = GetFromPlayer();
-            const auto toPlayer = GetToPlayer();
-            Deal::Manager::PrepareDealFromStatement(fromPlayer, toPlayer, m_kDeal);
+            Deal::Manager::PrepareDealFromStatement(GetFromPlayer(), GetToPlayer(), m_kDeal);
         }
 
         if (GetDealAction() == Deal::ProposalAction::ADJUSTED ||
@@ -110,48 +101,35 @@ void MakeDeal::Process(Session::Instance* pkSession) {
             GetDealAction() == Deal::ProposalAction::DEMANDED ||
             GetDealAction() == Deal::ProposalAction::EQUALIZE ||
             GetDealAction() == Deal::ProposalAction::INSPECT) {
-            if (!m_kDeal.GetSize()) {
+            if (m_kDeal.GetSize() != 0) {
+                Instance::Process(pkSession);
+            } else {
                 Manager::CloseSession(GetSessionID());
-                return;
             }
-        } else if (Player::Manager::GetInstance().IsHuman(GetFromPlayer())) {
+        } else if (!Player::Manager::GetInstance().IsHuman(GetFromPlayer())) {
+            Instance::Process(pkSession);
+        } else {
             Manager::CloseSession(GetSessionID());
-            return;
         }
-        Instance::Process(pkSession);
-        return;
-    }
-
-    if (GetFromPlayer() != Context::Globals::GetLocalPlayer()) return;
-
-    if (GetResponseType() == static_cast<ResponseTypes::Type>(0x7332f7d6u)) {
-        const bool toIsAI = Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI();
-        const auto sessionID = GetSessionID();
-        if (toIsAI) {
-            auto* response = Instance::MakeResponse(static_cast<ResponseTypes::Type>(0x7332f7d6u),
-                                                    static_cast<SubTypes::Type>(0xc20ef7ffu));
-            Manager::AddStatement(sessionID, response);
+    } else if (GetFromPlayer() == Context::Globals::GetLocalPlayer()) {
+        if (GetResponseType() == static_cast<ResponseTypes::Type>(0x7332f7d6u)) {
+            if (Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI()) {
+                Manager::AddStatement(GetSessionID(), Instance::MakeResponse(static_cast<ResponseTypes::Type>(0x7332f7d6u),
+                    static_cast<SubTypes::Type>(0xc20ef7ffu)));
+            } else {
+                Manager::CloseSession(GetSessionID());
+            }
+        } else if (GetResponseType() == static_cast<ResponseTypes::Type>(0x164480cdu) ||
+                   GetResponseType() == static_cast<ResponseTypes::Type>(0x8fb405fdu)) {
+            if (GetInitiatorType() == static_cast<InitiatorTypes::Type>(0x58446a70u)) {
+                Manager::AddStatement(GetSessionID(), Instance::MakeResponse(GetResponseType(), static_cast<SubTypes::Type>(0x374a9ab5u)));
+            } else {
+                Manager::CloseSession(GetSessionID());
+            }
         } else {
-            Manager::CloseSession(sessionID);
+            Instance::Process(pkSession);
         }
-        return;
     }
-
-    if (GetResponseType() == static_cast<ResponseTypes::Type>(0x164480cdu) ||
-        GetResponseType() == static_cast<ResponseTypes::Type>(0x8fb405fdu)) {
-        const auto initiatorType = GetInitiatorType();
-        const auto sessionID = GetSessionID();
-        if (initiatorType == static_cast<InitiatorTypes::Type>(0x58446a70u)) {
-            const auto responseType = GetResponseType();
-            auto* response = Instance::MakeResponse(responseType, static_cast<SubTypes::Type>(0x374a9ab5u));
-            Manager::AddStatement(sessionID, response);
-        } else {
-            Manager::CloseSession(sessionID);
-        }
-        return;
-    }
-
-    Instance::Process(pkSession);
 }
 
 // Linux XP2 RVA 0x291ac50

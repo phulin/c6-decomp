@@ -54,64 +54,64 @@ bool StealPopOnPlotToCreateUnit::Apply(const GameEffects::ModifierObjectReferenc
         m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
     GameEffects::IPlotInterface * plotInterface =
         object->QueryInterface<GameEffects::IPlotInterface>();
-    if (playerInterface == nullptr || plotInterface == nullptr) return false;
+    if (playerInterface != nullptr && plotInterface != nullptr && playerInterface->GetPlayer() != nullptr) {
+        GameCore::UnitTypes unitType = m_UnitType;
+        if (m_AllowUniqueOverride) {
+            unitType = playerInterface->GetPlayer()->GetUnits().GetBuildUnit(m_UnitType);
+        }
 
-    if (playerInterface->GetPlayer() == nullptr) return false;
-
-    GameCore::UnitTypes unitType;
-    if (m_AllowUniqueOverride) {
-        unitType = playerInterface->GetPlayer()->GetUnits().GetBuildUnit(m_UnitType);
-    } else {
-        unitType = m_UnitType;
-    }
-
-    const GameCore::Definition::Unit * unitDefinition =
-        GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(m_UnitType));
-    const bool validLocation = plotInterface->GetPlotLocation().IsValid();
-    if (unitDefinition == nullptr || !validLocation) return true;
-
-    if (plotInterface->GetPlot() == nullptr) return false;
-
-    GameCore::City::Instance * city = GameCore::City::CManager::EditCity(
-        plotInterface->GetPlot()->GetCityAttributes().GetOwningCity());
-    if (city == nullptr || city->GetPopulation() <= m_Amount) return false;
-
-    city->ChangePopulation(-m_Amount);
-    GameCore::Unit::Instance * unit = GameCore::Unit::Manager::Edit().InitUnit(
-        playerInterface->EditPlayer(), unitType, plotInterface->GetPlotLocation());
-    if (unit == nullptr) return true;
-
-    if (m_AllowAlternative) {
-        GameCore::PlotCoord alternateLocation;
-        const auto placement = GameCore::Unit::Placement::IsValidLocation(
-            unit->GetFormation(), plotInterface->GetPlotLocation(), 16,
-            &alternateLocation, 0x7fffffff, {});
-        if (placement == 2) {
-            GameCore::Unit::Placement::Set(unit->EditFormation(), alternateLocation, 1, 0);
-        } else {
-            const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
-            const GameCore::Map::ComponentIDFixedVector & units = map->GetUnits().GetUnits(
-                unit->GetLocation(), unit->GetLocationLayer());
-            int sameOwnerCount = 0;
-            for (auto iterator = units.begin(); iterator != units.end(); ++iterator) {
-                sameOwnerCount += iterator->GetPlayer() == unit->GetOwner();
+        const GameCore::Definition::Unit * unitDefinition =
+            GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(m_UnitType));
+        if (plotInterface->GetPlotLocation().IsValid() && unitDefinition != nullptr) {
+            bool bStolen = false;
+            if (plotInterface->GetPlot() != nullptr) {
+                GameCore::City::Instance * city = GameCore::City::CManager::EditCity(
+                    plotInterface->GetPlot()->GetCityAttributes().GetOwningCity());
+                if (city != nullptr && city->GetPopulation() - m_Amount > 0) {
+                    city->ChangePopulation(-m_Amount);
+                    bStolen = true;
+                }
             }
-            if (sameOwnerCount > 1) {
-                const GameCore::Map::Plot::Instance * alternatePlot =
-                    GameCore::Unit::Placement::FindAlternateLocation(
-                        unit, plotInterface->GetPlotLocation(), 3, true, {});
-                if (alternatePlot != nullptr) {
-                    GameCore::Unit::Placement::Set(
-                        unit->EditFormation(), alternatePlot->GetLocation(), 1, 0);
+            if (!bStolen) return false;
+
+            GameCore::Unit::Instance * unit = GameCore::Unit::Manager::Edit().InitUnit(
+                playerInterface->EditPlayer(), unitType, plotInterface->GetPlotLocation());
+            if (unit != nullptr) {
+                if (m_AllowAlternative) {
+                    GameCore::PlotCoord alternateLocation;
+                    const auto placement = GameCore::Unit::Placement::IsValidLocation(
+                        unit->GetFormation(), plotInterface->GetPlotLocation(), 16,
+                        &alternateLocation, 0x7fffffff, {});
+                    if (placement == 2) {
+                        GameCore::Unit::Placement::Set(unit->EditFormation(), alternateLocation, 1, 0);
+                    } else {
+                        uint uMyUnitsHere = 0;
+                        const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
+                        const GameCore::Map::ComponentIDFixedVector & units = map->GetUnits().GetUnits(
+                            unit->GetLocation(), unit->GetLocationLayer());
+                        for (auto iterator = units.begin(); iterator != units.end(); ++iterator) {
+                            uMyUnitsHere += iterator->GetPlayer() == unit->GetOwner();
+                        }
+                        if (uMyUnitsHere > 1) {
+                            const GameCore::Map::Plot::Instance * alternatePlot =
+                                GameCore::Unit::Placement::FindAlternateLocation(
+                                    unit, plotInterface->GetPlotLocation(), 3, true, {});
+                            if (alternatePlot != nullptr) {
+                                GameCore::Unit::Placement::Set(
+                                    unit->EditFormation(), alternatePlot->GetLocation(), 1, 0);
+                            }
+                        }
+                    }
+                }
+
+                if (!unit->GetLocation().IsValid()) {
+                    GameCore::Unit::Manager::Edit().DestroyUnit(unit, false);
                 }
             }
         }
+        return true;
     }
-
-    if (!unit->GetLocation().IsValid()) {
-        GameCore::Unit::Manager::Edit().DestroyUnit(unit, false);
-    }
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects
