@@ -219,7 +219,8 @@ void IUnit::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x27ada00
 int32 IUnit::lGetLocation(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLocation());
+    auto* pkInstance = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, pkInstance->GetLocation());
     return 1;
 }
 

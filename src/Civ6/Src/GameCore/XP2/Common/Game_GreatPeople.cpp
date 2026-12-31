@@ -1126,6 +1126,7 @@ bool GreatPeople::CanEverEarnIndividual(GameCore::PlayerTypes ePlayer,
                                         ::String::Basic * pText) const {
     const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
     if (!pEntry || !pEntry->IsValid()) return false;
+    bool bCanEverEarn = true;
     const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
         GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
     if (!pIndividualInfo) return false;
@@ -1133,22 +1134,21 @@ bool GreatPeople::CanEverEarnIndividual(GameCore::PlayerTypes ePlayer,
     if (!pClassInfo) return false;
     const GameCore::GreatPersonClassTypes eClass =
         static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
-    bool bCanEverEarn = CanEverEarnClass(ePlayer, eClass, true, pText);
+    if (!CanEverEarnClass(ePlayer, eClass, true, pText)) bCanEverEarn = false;
     if (pEntry->m_eClaimant != GameCore::PlayerTypes::NO_PLAYER && pEntry->m_eClaimant != ePlayer) {
         if (pText) {
             if (!pText->IsEmpty()) *pText += "[NEWLINE]";
-            Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_CLAIMED_BY_OTHER");
-            *pText += sLoc.toUTF8();
+            *pText += Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_CLAIMED_BY_OTHER").toUTF8();
         }
         bCanEverEarn = false;
     }
     for (const RejectionEntry & kRejection : m_vRejectionList.get()) {
-        if (kRejection.m_eRejectingPlayer != ePlayer || kRejection.m_eIndividual != eIndividual) continue;
-        bCanEverEarn = false;
-        if (pText) {
-            if (!pText->IsEmpty()) *pText += "[NEWLINE]";
-            Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_ALREADY_REJECTED");
-            *pText += sLoc.toUTF8();
+        if (kRejection.m_eRejectingPlayer == ePlayer && kRejection.m_eIndividual == eIndividual) {
+            if (pText) {
+                if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+                *pText += Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_ALREADY_REJECTED").toUTF8();
+            }
+            bCanEverEarn = false;
         }
     }
     return bCanEverEarn;

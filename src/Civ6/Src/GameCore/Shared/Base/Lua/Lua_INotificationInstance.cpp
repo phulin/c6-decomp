@@ -148,22 +148,27 @@ namespace GameCore::Lua {
 
 int32 INotificationInstance::lGetIconName(lua_State* L) {
     auto* notification = GetInstance(L, 1, true);
-    if (!notification) return 0;
-    const auto* def = Definitions::GetNotificationDefinitions().Find(static_cast<uint>(notification->GetType()));
-    const char* icon = def ? def->GetIcon() : nullptr;
-    if (!icon) {
-        const auto* value = notification->GetParameters().FindVariant(0x3a59791a);
-        if (value) icon = static_cast<const char*>(*value);
+    if (notification) {
+        const auto& definitions = Definitions::GetNotificationDefinitions();
+        const auto* def = definitions.Find(static_cast<uint>(GetInstance(L, 1, true)->GetType()));
+        if (def && def->GetIcon()) {
+            lua_pushstring(L, def->GetIcon());
+            return 1;
+        }
+        if (const auto* value = notification->GetParameters().FindVariant(0x3a59791a)) {
+            if (const char* icon = static_cast<const char*>(*value)) {
+                lua_pushstring(L, icon);
+                return 1;
+            }
+        }
+        if (def) {
+            ::String::Buffer<512, ::String::ASCII> fallback;
+            fallback.Format("ICON_%s", def->GetTypeName());
+            lua_pushstring(L, fallback.c_str());
+            return 1;
+        }
     }
-    if (icon) {
-        lua_pushstring(L, icon);
-        return 1;
-    }
-    if (!def) return 0;
-    ::String::Buffer<512, ::String::ASCII> fallback;
-    fallback.Format("ICON_%s", def->GetTypeName());
-    lua_pushstring(L, fallback.c_str());
-    return 1;
+    return 0;
 }
 
 int32 INotificationInstance::lGetValue(lua_State* L) {

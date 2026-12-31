@@ -52,11 +52,7 @@ inline void hks_obj_newlightuserdata(void* pointer, HksObject* object) {
 
 // Linux XP2 RVA 0x2773c20
 inline int hks_obj_isstring(const HksObject* object) {
-    switch (object->t & TYPE_MASK) {
-    case TNUMBER:
-    case TSTRING: return 1;
-    default: return 0;
-    }
+    return static_cast<unsigned>((object->t & TYPE_MASK) - TNUMBER) <= 1;
 }
 
 // Linux XP2 RVA 0x2773d40

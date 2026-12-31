@@ -167,7 +167,8 @@ void IDistrict::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x2781a80
 int32 IDistrict::lGetLocation(lua_State* L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLocation());
+    auto* pkInstance = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, pkInstance->GetLocation());
     return 1;
 }
 

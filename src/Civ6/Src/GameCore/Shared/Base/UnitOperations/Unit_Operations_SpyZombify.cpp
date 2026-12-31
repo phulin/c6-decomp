@@ -268,7 +268,7 @@ void SpyZombify::SpawnSomeZombies(Unit::Instance * pkUnit) {
         Definitions::GetUnitDefinitions().Find("UNIT_MODE_ZOMBIE");
     if (!pZombieDef) return;
     if (Player::Manager::Edit().GetAliveBarbarians().size() == 0) return;
-    Player::Instance * pBarbarianPlayer = Player::Manager::Edit().GetAliveBarbarians()[0];
+    Player::Instance * pBarbarianPlayer = Player::Manager::Edit().EditAliveBarbarians()[0];
     if (!pBarbarianPlayer) return;
 
     eastl::vector<PlotCoord> plotsToCheck;
@@ -283,7 +283,7 @@ void SpyZombify::SpawnSomeZombies(Unit::Instance * pkUnit) {
     for (const PlotCoord cPlot : plotsToCheck) {
         int iDiceRoll = Context::Globals::GetGame()->GetRandNum(
             100, pszRandReason);
-        if (iChance > iDiceRoll) {
+        if (iDiceRoll < iChance) {
             auto * pUnit = Unit::Manager::Edit().InitUnit(pBarbarianPlayer,
                 static_cast<UnitTypes>(pZombieDef->GetCollectionIndex()), cPlot);
             if (pUnit) {

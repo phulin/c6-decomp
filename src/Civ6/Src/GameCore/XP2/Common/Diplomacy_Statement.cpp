@@ -238,19 +238,20 @@ bool Instance::GetDefaultNotificationText(const char* szKey, Localization::Strin
 // Linux XP2 RVA 0x2918960
 bool Instance::GetDefaultNotificationText(const char* szKey, const char* szSuffix,
                                           Localization::String& kMessage, Localization::String& kSummary) const {
-    if (!szSuffix) return false;
+    if (szSuffix) {
+        String::Buffer<256, String::ASCII> key;
+        key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_MESSAGE_%s", szKey, szSuffix);
+        kMessage = Localization::Lookup(key.c_str());
+        kMessage << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+            static_cast<uint>(GetFromPlayer())).GetPlayerName();
 
-    String::Buffer<256, String::ASCII> key;
-    key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_MESSAGE_%s", szKey, szSuffix);
-    kMessage = Localization::Lookup(key.c_str());
-    kMessage << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
-        static_cast<uint>(GetFromPlayer())).GetPlayerName();
-
-    key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_SUMMARY_%s", szKey, szSuffix);
-    kSummary = Localization::Lookup(key.c_str());
-    kSummary << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
-        static_cast<uint>(GetFromPlayer())).GetPlayerName();
-    return true;
+        key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_SUMMARY_%s", szKey, szSuffix);
+        kSummary = Localization::Lookup(key.c_str());
+        kSummary << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+            static_cast<uint>(GetFromPlayer())).GetPlayerName();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2918620

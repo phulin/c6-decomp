@@ -103,7 +103,8 @@ uint SparsePlotData<T>::Size() const { return m_mapPlotToIndex.size(); }
 // Linux XP2 RVA 0x2de9f80
 template<class T>
 bool SparsePlotData<T>::IsAllocated(int index) const {
-    return index >= 0 && index < int(m_mapPlotToIndex.size()) && m_mapPlotToIndex[index] != -1;
+    if (index < 0 || index >= int(m_mapPlotToIndex.size())) return false;
+    return m_mapPlotToIndex[index] != -1;
 }
 
 // Linux XP2 template SparsePlotData.Subscript

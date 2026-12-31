@@ -2090,7 +2090,8 @@ const Volcano * Manager::GetVolcano(NamedVolcanoTypes volcano) const {
     auto it = std::find_if(sites.begin(), sites.end(), [volcano](const Volcano& site) {
         return site.m_eVolcano == volcano;
     });
-    return it != sites.end() ? &*it : nullptr;
+    if (it != sites.end()) return &*it;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2dd6c30

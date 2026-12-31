@@ -1598,7 +1598,7 @@ void Instance::SetFlooded(const Flood& kFlood) {
             Reporting::Value(0x15808e44u, true),
             Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()->GetPlayerVisibility()
                 .GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(plot))),
-            Reporting::Value(0x892b274au, static_cast<int>(kFlood.m_bMitigated)));
+            Reporting::Value(0x892b274au, kFlood.m_bMitigated ? 1 : 0));
     }
 }
 
