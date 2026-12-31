@@ -774,13 +774,13 @@ Value* HashTable_Base<Value>::Set_Base(uint nHash, Value kVal, Selector kSelecto
             m_pHashes[nSlot] = nHash;
             ++m_nElements;
             Value* const pOut = &m_pValues[nSlot];
-            m_nMaxProbe = Platform::Max(m_nMaxProbe, nProbe);
+            m_nMaxProbe = m_nMaxProbe > nProbe ? m_nMaxProbe : nProbe;
             return pOut;
         }
         if (Replace && m_pHashes[nSlot] == nHash && kSelector(m_pValues[nSlot])) {
             m_pValues[nSlot] = kVal;
             Value* const pOut = &m_pValues[nSlot];
-            m_nMaxProbe = Platform::Max(m_nMaxProbe, nProbe);
+            m_nMaxProbe = m_nMaxProbe > nProbe ? m_nMaxProbe : nProbe;
             return pOut;
         }
         const uint nOther = m_pHashes[nSlot];
@@ -789,7 +789,7 @@ Value* HashTable_Base<Value>::Set_Base(uint nHash, Value kVal, Selector kSelecto
         if (nLength < nProbe) {
             std::swap(m_pValues[nSlot], kVal);
             m_pHashes[nSlot] = nHash;
-            m_nMaxProbe = Platform::Max(m_nMaxProbe, nProbe);
+            m_nMaxProbe = m_nMaxProbe > nProbe ? m_nMaxProbe : nProbe;
             nProbe = nLength;
             nHash = nOther;
         }
