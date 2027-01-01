@@ -143,7 +143,7 @@ int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
     auto* pkInstance = GetInstance(L, 1, true);
 
     uint it = 0;
-    auto eType = static_cast<GameCore::TechTypes>(-1);
+    GameCore::TechTypes eType;
 
     bool bFound = false;
     const auto& kQueue = pkInstance->GetResearchQueue();
@@ -155,16 +155,16 @@ int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
 
     if (lua_type(L, -1) <= LUA_TNIL) {
         it = 0;
-        if (kQueue.size() > 0) {
-            eType = kQueue.front();
+        if (kQueue.size() != 0) {
             bFound = true;
+            eType = kQueue.front();
         }
     } else {
         it = lua_tointeger(L, -1);
         ++it;
         if (it < kQueue.size()) {
-            eType = kQueue.at(it);
             bFound = true;
+            eType = kQueue.at(it);
         }
     }
     lua_pop(L, 1);

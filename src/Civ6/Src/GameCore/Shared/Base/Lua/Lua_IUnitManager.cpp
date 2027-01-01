@@ -499,7 +499,7 @@ int32 IUnitManager::lReportActivation(lua_State * L) {
         auto* pkUnit = GameCore::Lua::IUnit::GetInstance(L, 1, true);
         if (pkUnit) {
             uint uiSubType = 0;
-            if (iParamCount >= 2) {
+            if (iParamCount > 1) {
                 uiSubType = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
             }
 

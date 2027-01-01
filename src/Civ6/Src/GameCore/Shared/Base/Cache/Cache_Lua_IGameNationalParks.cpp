@@ -204,7 +204,8 @@ int32 IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
     for (int i = 0; i < count; ++i) {
         const auto* park = instance->GetAtIndex(i);
         if (park) {
-            auto plots = ::Lua::Table::Create(L, static_cast<uint>(park->m_aPlotIndices.size()), 0);
+            const uint plotCount = static_cast<uint>(park->m_aPlotIndices.size());
+            auto plots = ::Lua::Table::Create(L, plotCount, 0);
             int k = 1;
             for (auto plot : park->m_aPlotIndices) {
                 plots.SetField<unsigned int>(k, static_cast<unsigned int>(plot));

@@ -130,7 +130,7 @@ int32 IGameHistoryManager::lGetAllMomentsData(lua_State * L) {
 int32 IGameHistoryManager::lHasPrideMoments(lua_State * L) {
     bool bHasPrideMoments = false;
     const int iNumArgs = lua_gettop(L);
-    if (iNumArgs >= 2) {
+    if (iNumArgs > 1) {
         auto* pkInstance = GetInstance(L, 1, true);
 
         const int iPlayerID = lua_tointeger(L, 2);
