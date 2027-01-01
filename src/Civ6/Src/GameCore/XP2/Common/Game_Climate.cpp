@@ -1296,24 +1296,29 @@ uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, G
             if (pRandomEvent) {
                 const int iHexes = pRandomEvent->GetHexes();
                 if (iHexes > 1) {
-                    if (iHexes == 3) {
+                    switch (iHexes) {
+                    case 3: {
                         const auto * pPlot = pkMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(0));
                         if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
 
                         pPlot = pkMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(5));
                         if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
-                    } else if (iHexes == 7) {
+                        break;
+                    }
+                    case 7:
                         for (int iDirection = 0; iDirection < 6; ++iDirection) {
                             const auto * pPlot = pkMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iDirection));
                             if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
                         }
-                    } else if (iHexes == 19) {
-                        for (int iDX = -2; iDX < 3; ++iDX) {
-                            for (int iDY = -2; iDY < 3; ++iDY) {
+                        break;
+                    case 19:
+                        for (int iDX = -2; iDX <= 2; ++iDX) {
+                            for (int iDY = -2; iDY <= 2; ++iDY) {
                                 const auto * pPlot = pkMap->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, 2);
                                 if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
                             }
                         }
+                        break;
                     }
                 }
             }

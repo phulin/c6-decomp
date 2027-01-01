@@ -1389,56 +1389,58 @@ GameCore::PlotCoord GreatPeople::GetBestSpawnLocation(
     kResult.SetInvalid();
     const GameCore::Definition::GreatPersonClass *const pClassInfo =
         GameCore::Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
-    if (!pClassInfo) return kResult;
-    const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
-    const GameCore::Definition::District *const pDistrictInfo = pClassInfo->GetDistrictReference();
-    if (!pUnitInfo || !pDistrictInfo) return kResult;
-    const GameCore::DomainTypes eDomain =
-        GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
-    const GameCore::DistrictTypes eRequiredDistrict =
-        static_cast<GameCore::DistrictTypes>(pDistrictInfo->GetCollectionIndex());
-    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
-    if (eDomain == GameCore::DomainTypes::DOMAIN_LAND) {
-        int iHighestPopulation = (-2147483647 - 1);
-        for (const GameCore::City::Instance &kCity : kPlayer.GetCities()) {
-            if (!kCity.GetDistricts().HasDistrict(eRequiredDistrict, true, false)) continue;
-            if (kCity.GetPopulation() <= iHighestPopulation) continue;
-            iHighestPopulation = kCity.GetPopulation();
-            kResult = kCity.GetLocation();
-        }
-        if (kResult.IsValid()) return kResult;
-        const GameCore::City::Instance *const pCapital = kPlayer.GetCities().GetCapitalCity();
-        if (pCapital)
-            kResult = pCapital->GetLocation();
-        else
-            kResult = GameCore::Context::Globals::GetPlayer(eRecipient).GetStartingValues().GetLocation();
-        return kResult;
-    }
-    if (eDomain != GameCore::DomainTypes::DOMAIN_SEA) return kResult;
-    int iHighestPopulation = (-2147483647 - 1);
-    GameCore::PlotCoord kBestHarbor;
-    kBestHarbor.SetInvalid();
-    GameCore::PlotCoord kBestOther;
-    kBestOther.SetInvalid();
-    for (const GameCore::District::Instance &kDistrict : kPlayer.GetDistricts()) {
-        const GameCore::Map::Plot::Instance *const pPlot = kDistrict.GetPlot();
-        const GameCore::Definition::District *const pDistrictDefinition =
-            GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(kDistrict.GetType()));
-        if (!pPlot || !pDistrictDefinition || pDistrictDefinition->IsInternalOnly()) continue;
-        if (!pPlot->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1))) continue;
-        const GameCore::City::Instance *const pCity = kDistrict.GetCity();
-        if (!pCity) continue;
-        if (kDistrict.GetMilitaryDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
-            if (pCity->GetPopulation() > iHighestPopulation) {
-                iHighestPopulation = pCity->GetPopulation();
-                kBestHarbor = pPlot->GetLocation();
+    if (pClassInfo) {
+        const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
+        const GameCore::Definition::District *const pDistrictInfo = pClassInfo->GetDistrictReference();
+        if (pUnitInfo && pDistrictInfo) {
+            const GameCore::DomainTypes eDomain =
+                GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+            const GameCore::DistrictTypes eRequiredDistrict =
+                static_cast<GameCore::DistrictTypes>(pDistrictInfo->GetCollectionIndex());
+            const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
+            if (eDomain == GameCore::DomainTypes::DOMAIN_LAND) {
+                int iHighestPopulation = (-2147483647 - 1);
+                for (const GameCore::City::Instance &kCity : kPlayer.GetCities()) {
+                    if (!kCity.GetDistricts().HasDistrict(eRequiredDistrict, true, false)) continue;
+                    if (kCity.GetPopulation() <= iHighestPopulation) continue;
+                    iHighestPopulation = kCity.GetPopulation();
+                    kResult = kCity.GetLocation();
+                }
+                if (!kResult.IsValid()) {
+                    const GameCore::City::Instance *const pCapital = kPlayer.GetCities().GetCapitalCity();
+                    if (pCapital)
+                        kResult = pCapital->GetLocation();
+                    else
+                        kResult = GameCore::Context::Globals::GetPlayer(eRecipient).GetStartingValues().GetLocation();
+                }
+            } else if (eDomain == GameCore::DomainTypes::DOMAIN_SEA) {
+                int iHighestPopulation = (-2147483647 - 1);
+                GameCore::PlotCoord kBestHarbor;
+                kBestHarbor.SetInvalid();
+                GameCore::PlotCoord kBestOther;
+                kBestOther.SetInvalid();
+                for (const GameCore::District::Instance &kDistrict : kPlayer.GetDistricts()) {
+                    const GameCore::Map::Plot::Instance *const pPlot = kDistrict.GetPlot();
+                    const GameCore::Definition::District *const pDistrictDefinition =
+                        GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(kDistrict.GetType()));
+                    if (!pPlot || !pDistrictDefinition || pDistrictDefinition->IsInternalOnly()) continue;
+                    if (!pPlot->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1))) continue;
+                    const GameCore::City::Instance *const pCity = kDistrict.GetCity();
+                    if (!pCity) continue;
+                    if (kDistrict.GetMilitaryDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
+                        if (pCity->GetPopulation() > iHighestPopulation) {
+                            iHighestPopulation = pCity->GetPopulation();
+                            kBestHarbor = pPlot->GetLocation();
+                        }
+                    } else {
+                        kBestOther = pPlot->GetLocation();
+                    }
+                }
+                if (kBestHarbor.IsValid()) kResult = kBestHarbor;
+                else if (kBestOther.IsValid()) kResult = kBestOther;
             }
-        } else {
-            kBestOther = pPlot->GetLocation();
         }
     }
-    if (kBestHarbor.IsValid()) kResult = kBestHarbor;
-    else if (kBestOther.IsValid()) kResult = kBestOther;
     return kResult;
 }
 

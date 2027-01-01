@@ -956,16 +956,19 @@ void Manager::ReportGossip(OccurrenceRef item) {
         TurnVisibility visibility = GetMostRecent(major->GetID(), item->m_eViewedPlayer);
         if (other != PlayerTypes::NO_PLAYER) {
             const auto& otherVisibility = GetMostRecent(major->GetID(), other);
-            if (otherVisibility.GetVisibility() > visibility.GetVisibility()) visibility = otherVisibility;
+            if (otherVisibility.GetVisibility() > visibility.GetVisibility()) {
+                visibility = otherVisibility;
+            }
         }
         const auto* definition = definitions.Find(static_cast<uint>(item->m_eType));
         if (definition && visibility.GetVisibility() >= definition->GetVisibilityLevel()
             && item->m_eViewedPlayer != major->GetID() && item->GetOtherPlayer() != major->GetID()) {
-            if (definition->IsFilter()) {
+            if (!definition->IsFilter()) {
+                SendGossip(major->GetID(), item);
+            } else {
                 m_queuedGossips.push_back(item);
-                return;
+                break;
             }
-            SendGossip(major->GetID(), item);
         }
     }
 }

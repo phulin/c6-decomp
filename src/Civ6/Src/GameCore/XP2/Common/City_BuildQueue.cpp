@@ -4235,7 +4235,7 @@ bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
     int iDestinationLocation, int iSourceLocation) {
     using InsertMode = GameCore::City::Operations::Request::InsertMode;
 
-    if (eMode >= InsertMode::POP_FRONT && eMode <= InsertMode::REMOVE_AT) {
+    if (eMode == InsertMode::POP_FRONT || eMode == InsertMode::POP_BACK || eMode == InsertMode::REMOVE_AT) {
         Remove(eMode, iDestinationLocation);
         return true;
     }
@@ -4247,14 +4247,14 @@ bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
     if (bIsFirst) m_uiPreviousProductionTypeHash = 0;
 
     if (eMode == InsertMode::INSERT_AT) {
-        if (iDestinationLocation >= int(GetSize())) iDestinationLocation = int(GetSize());
-        if (iDestinationLocation < 0) iDestinationLocation = 0;
+        iDestinationLocation = iDestinationLocation < int(GetSize()) ? iDestinationLocation : int(GetSize());
+        iDestinationLocation = iDestinationLocation < 0 ? 0 : iDestinationLocation;
         if (iDestinationLocation == 0) eMode = InsertMode::PREPEND;
         else if (iDestinationLocation == int(GetSize())) eMode = InsertMode::APPEND;
         else InsertAt(uint(iDestinationLocation), kNewNode);
     } else if (eMode == InsertMode::REPLACE_AT) {
-        if (iDestinationLocation >= int(GetSize())) iDestinationLocation = int(GetSize());
-        if (iDestinationLocation < 0) iDestinationLocation = 0;
+        iDestinationLocation = iDestinationLocation < int(GetSize()) ? iDestinationLocation : int(GetSize());
+        iDestinationLocation = iDestinationLocation < 0 ? 0 : iDestinationLocation;
         if (iDestinationLocation >= int(GetSize())) eMode = InsertMode::APPEND;
     }
 
@@ -4265,32 +4265,42 @@ bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
         bIsFirst = true;
         GetQueue().PushFront(kNewNode);
     } else if (eMode == InsertMode::SWAP) {
-        if (iSourceLocation == iDestinationLocation || uint(iSourceLocation) >= GetSize() ||
-            uint(iDestinationLocation) >= GetSize()) return false;
-        bIsFirst = iDestinationLocation == 0 || iSourceLocation == 0;
-        if (bIsFirst) OnRemoveFrontEntry();
-        GetQueue().Swap(uint(iSourceLocation), uint(iDestinationLocation));
+        if (iSourceLocation != iDestinationLocation && uint(iSourceLocation) < GetSize() &&
+            uint(iDestinationLocation) < GetSize()) {
+            bIsFirst = iDestinationLocation == 0 || iSourceLocation == 0;
+            if (bIsFirst) OnRemoveFrontEntry();
+            GetQueue().Swap(uint(iSourceLocation), uint(iDestinationLocation));
+        } else {
+            return false;
+        }
     } else if (eMode == InsertMode::MOVE_TO) {
-        if (iDestinationLocation == iSourceLocation || uint(iSourceLocation) >= GetSize() ||
-            uint(iDestinationLocation) >= GetSize()) return false;
-        bIsFirst = iDestinationLocation == 0 || iSourceLocation == 0;
-        if (bIsFirst) OnRemoveFrontEntry();
-        GetQueue().Move(uint(iSourceLocation), uint(iDestinationLocation));
+        if (iSourceLocation != iDestinationLocation && uint(iSourceLocation) < GetSize() &&
+            uint(iDestinationLocation) < GetSize()) {
+            bIsFirst = iDestinationLocation == 0 || iSourceLocation == 0;
+            if (bIsFirst) OnRemoveFrontEntry();
+            GetQueue().Move(uint(iSourceLocation), uint(iDestinationLocation));
+        } else {
+            return false;
+        }
     } else if (eMode == InsertMode::REPLACE_AT) {
-        if (uint(iDestinationLocation) >= GetSize()) return false;
-        bIsFirst = iDestinationLocation == 0;
-        if (bIsFirst) OnRemoveFrontEntry();
-        GetQueue().RemoveAt(uint(iDestinationLocation));
-        InsertAt(uint(iDestinationLocation), kNewNode);
+        if (uint(iDestinationLocation) < GetSize()) {
+            bIsFirst = iDestinationLocation == 0;
+            if (bIsFirst) OnRemoveFrontEntry();
+            GetQueue().RemoveAt(uint(iDestinationLocation));
+            InsertAt(uint(iDestinationLocation), kNewNode);
+        } else {
+            return false;
+        }
     }
 
     if (bIsFirst) {
         m_bRequiresFrontCheck = true;
-        const bool bResult = DoNewFrontCheck();
-        return bResult;
+        const bool bReturnValue = DoNewFrontCheck();
+        return bReturnValue;
+    } else {
+        Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
+            0xd3a03c77, iDestinationLocation);
     }
-    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
-        0xd3a03c77, iDestinationLocation);
     return true;
 }
 
@@ -5263,11 +5273,9 @@ bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
     const auto eDistrictIndex = Types::GetIndex(eDistrictType);
     const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrictIndex));
     if (pDistrictInfo && PreCreateDistrict(*pDistrictInfo, kLocation)) {
-        bool bResult = false;
         if (iProgressPercentage >= 100) {
             if (PostCreateDistrict(*pDistrictInfo, kLocation, false)) {
                 m_axDistrictProgress[int(eDistrictIndex)] = 0;
-                bResult = true;
                 const auto eCurrentProductionDistrict = GetCurrentProductionDistrict();
                 if (eCurrentProductionDistrict != DistrictTypes(-1)) {
                     Requirements::Results kResults;
@@ -5278,6 +5286,7 @@ bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
                             GetCity().GetComponentID(), 2, -1);
                     }
                 }
+                return true;
             }
         } else {
             const auto* pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrictIndex, false);
@@ -5295,7 +5304,6 @@ bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
                     pkDistrict->GetComponentID(), kLocation, int(eDistrictIndex), iProgressPercentage);
             }
         }
-        return bResult;
     }
     return false;
 }

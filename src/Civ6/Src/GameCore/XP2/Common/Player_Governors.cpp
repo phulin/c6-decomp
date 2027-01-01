@@ -891,56 +891,58 @@ const bool Governors::CanEverAppointGovernor(GameCore::GovernorTypes eGovernor) 
     const GameCore::Definition::Leader * const pLeader = kLeaders.Find(static_cast<uint>(eLeader));
     const GameCore::Definition::Governor * governorInfo =
         Definitions::GetGovernorDefinitions().At(static_cast<uint>(eGovernor));
-    if (!governorInfo) return true;
-
-    for (const auto * const secretSocietyInfo : governorInfo->GetSecretSocietyCollection()) {
-        if (!secretSocietyInfo) continue;
-        const GameCore::SecretSocietyTypes eSecretSociety =
-            static_cast<GameCore::SecretSocietyTypes>(secretSocietyInfo->GetCollectionIndex());
-        if (!IsAwareOfSecretSociety(eSecretSociety)) return false;
-        const GameCore::SecretSocietyTypes ePlayerMembership = GetSecretSociety();
-        if (ePlayerMembership != eSecretSociety && ePlayerMembership != GameCore::SecretSocietyTypes(-1))
-            return false;
-    }
-
-    const GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace> & replacementGovernors =
-        Definitions::GetGovernorReplaceDefinitions();
-    GameCore::GovernorTypes eReplacementGovernor = GameCore::GovernorTypes(-1);
-    if (replacementGovernors.GetCount() > 0) {
-        for (auto * const & sharedReplaceIt : replacementGovernors)
-            if (sharedReplaceIt && sharedReplaceIt->GetBaseGovernorReference()->GetCollectionIndex() == static_cast<uint>(eGovernor))
-                eReplacementGovernor = static_cast<GameCore::GovernorTypes>(sharedReplaceIt->GetCollectionIndex());
-    }
-
-    if (eReplacementGovernor != GameCore::GovernorTypes(-1)) {
-        const GameCore::Definition::Governor * replacementGovernorInfo =
-            Definitions::GetGovernorDefinitions().At(static_cast<uint>(eReplacementGovernor));
-        if (!replacementGovernorInfo->GetTraitType()) return true;
-        if (pCiv) {
-            const auto & civTraitCollection = pCiv->GetTraitCollection();
-            for (const auto & trait : civTraitCollection)
-                if (trait->GetTraitTypeHash() == replacementGovernorInfo->GetTraitTypeHash()) return false;
+    if (governorInfo != nullptr) {
+        for (const auto * const secretSocietyInfo : governorInfo->GetSecretSocietyCollection()) {
+            if (!secretSocietyInfo) continue;
+            const GameCore::SecretSocietyTypes eSecretSociety =
+                static_cast<GameCore::SecretSocietyTypes>(secretSocietyInfo->GetCollectionIndex());
+            if (!IsAwareOfSecretSociety(eSecretSociety)) return false;
+            const GameCore::SecretSocietyTypes ePlayerMembership = GetSecretSociety();
+            if (ePlayerMembership != eSecretSociety && ePlayerMembership != GameCore::SecretSocietyTypes(-1))
+                return false;
         }
-        if (pLeader) {
-            const auto & leaderTraitCollection = pLeader->GetTraitCollection();
-            for (const auto & ldrTrait : leaderTraitCollection)
-                if (ldrTrait->GetTraitTypeHash() == replacementGovernorInfo->GetTraitTypeHash()) return false;
-        }
-        return true;
-    }
 
-    if (!governorInfo->GetTraitType()) return true;
-    if (pCiv) {
-        const auto & civTraitCollection = pCiv->GetTraitCollection();
-        for (const auto & trait : civTraitCollection)
-            if (trait->GetTraitTypeHash() == governorInfo->GetTraitTypeHash()) return true;
+        GameCore::GovernorTypes eReplacementGovernor = GameCore::GovernorTypes(-1);
+        const GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace> & replacementGovernors =
+            Definitions::GetGovernorReplaceDefinitions();
+        if (replacementGovernors.GetCount() > 0) {
+            for (auto * const & sharedReplaceIt : replacementGovernors)
+                if (sharedReplaceIt && sharedReplaceIt->GetBaseGovernorReference()->GetCollectionIndex() == static_cast<uint>(eGovernor))
+                    eReplacementGovernor = static_cast<GameCore::GovernorTypes>(sharedReplaceIt->GetCollectionIndex());
+        }
+
+        if (eReplacementGovernor != GameCore::GovernorTypes(-1)) {
+            const GameCore::Definition::Governor * replacementGovernorInfo =
+                Definitions::GetGovernorDefinitions().At(static_cast<uint>(eReplacementGovernor));
+            if (replacementGovernorInfo->GetTraitType() != nullptr) {
+                if (pCiv) {
+                    const auto & civTraitCollection = pCiv->GetTraitCollection();
+                    for (const auto & trait : civTraitCollection)
+                        if (trait->GetTraitTypeHash() == replacementGovernorInfo->GetTraitTypeHash()) return false;
+                }
+                if (pLeader) {
+                    const auto & leaderTraitCollection = pLeader->GetTraitCollection();
+                    for (const auto & ldrTrait : leaderTraitCollection)
+                        if (ldrTrait->GetTraitTypeHash() == replacementGovernorInfo->GetTraitTypeHash()) return false;
+                }
+            }
+        } else {
+            if (governorInfo->GetTraitType() != nullptr) {
+                if (pCiv) {
+                    const auto & civTraitCollection = pCiv->GetTraitCollection();
+                    for (const auto & trait : civTraitCollection)
+                        if (trait->GetTraitTypeHash() == governorInfo->GetTraitTypeHash()) return true;
+                }
+                if (pLeader) {
+                    const auto & leaderTraitCollection = pLeader->GetTraitCollection();
+                    for (const auto & ldrTrait : leaderTraitCollection)
+                        if (ldrTrait->GetTraitTypeHash() == governorInfo->GetTraitTypeHash()) return true;
+                }
+                return false;
+            }
+        }
     }
-    if (pLeader) {
-        const auto & leaderTraitCollection = pLeader->GetTraitCollection();
-        for (const auto & ldrTrait : leaderTraitCollection)
-            if (ldrTrait->GetTraitTypeHash() == governorInfo->GetTraitTypeHash()) return true;
-    }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2b0a840

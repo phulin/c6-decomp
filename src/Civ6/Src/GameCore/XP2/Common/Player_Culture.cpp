@@ -2194,8 +2194,7 @@ bool Culture::CanPolicyBeSlotted(GameCore::PolicyTypes ePolicy,
             government = GameCore::Definitions::GetGovernmentDefinitions().Find(
                 static_cast<unsigned int>(eGovernment));
         } else if (GetCurrentGovernment() != GameCore::GovernmentTypes(-1)) {
-            const auto& governmentDefinitions = GameCore::Definitions::GetGovernmentDefinitions();
-            government = governmentDefinitions.Find(
+            government = GameCore::Definitions::GetGovernmentDefinitions().Find(
                 static_cast<unsigned int>(GetCurrentGovernment()));
         }
         const auto governmentHash = GameCore::Utilities::MakeHash(exclusive->GetGovernmentType());
@@ -2203,7 +2202,10 @@ bool Culture::CanPolicyBeSlotted(GameCore::PolicyTypes ePolicy,
             return true;
         }
     }
-    return !bExclusivePolicy;
+    if (bExclusivePolicy == true) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2a74440

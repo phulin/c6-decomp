@@ -1147,13 +1147,13 @@ void GreatPeoplePoints::OnProjectAdvanced(GameCore::ProjectTypes eProject, GameC
         pProjectInfo->GetGreatPersonPointsReference();
     const GameCore::City::Instance * pCity = GetPlayer().GetCities().Find(cityID);
     const GameCore::Definition::District * pDistrictRef = pProjectInfo->GetPrereqDistrictReference();
-    int pointsMultiplierFromBuildings = 100;
+    int iBuildingBonus = 0;
     if (pCity && pDistrictRef) {
         const GameCore::District::Instance * pDistrict = pCity->GetDistricts().GetDistrict(
             static_cast<GameCore::DistrictTypes>(pDistrictRef->GetCollectionIndex()), true);
         if (pDistrict && pDistrict->GetPlot() && !pDistrict->IsPillaged() && pDistrict->IsComplete()) {
             const int iNumBuildings = pCity->GetBuildings().GetNumBuildingsAtLocation(pDistrict->GetPlot()->GetIndex());
-            pointsMultiplierFromBuildings += iNumBuildings * static_cast<int>(GetPlayer().GetDynamicProperties().GetVariant(0x27be6039));
+            iBuildingBonus = iNumBuildings * static_cast<int>(GetPlayer().GetDynamicProperties().GetVariant(0x27be6039));
         }
     }
     for (const GameCore::Definition::Project_GreatPersonPoint * const & pPointInfo : kPointInfos) {
@@ -1162,7 +1162,7 @@ void GreatPeoplePoints::OnProjectAdvanced(GameCore::ProjectTypes eProject, GameC
         if (!pClassReference) continue;
         const auto eClass = static_cast<GameCore::GreatPersonClassTypes>(pClassReference->GetCollectionIndex());
         int iPoints = IsGreatPersonClassNoPoints(eClass) ? 0 : pPointInfo->GetPoints();
-        iPoints = iPoints * pointsMultiplierFromBuildings / 100;
+        iPoints = iPoints * (100 + iBuildingBonus) / 100;
         const GameCore::CostProgressionModels eModel = GameCore::Definition::Utility::NameToCostProgressionModel(
             static_cast<int>(pPointInfo->GetPointProgressionModelHash()));
         if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS) {

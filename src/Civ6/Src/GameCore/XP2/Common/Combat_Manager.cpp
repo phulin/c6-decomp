@@ -773,14 +773,21 @@ bool Manager::TestAirAttackInto(const Unit::Instance* pkAttacker, const PlotCoor
     if (pkAttacker->GetAttacksRemaining() <= 0) return false;
     const auto& diplomacy = Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetDiplomacy();
     auto* district = GetEnemyDefensibleDistrict(kLocation, pkAttacker->GetOwner());
-    if (district && district->IsComplete() && !diplomacy.AreTeamsFriendly(district->GetOwner()) &&
-        Rules::Combat::Get().CanAttackTarget(pkAttacker, district, GetCombatType(pkAttacker, district)))
-        return true;
-    auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(),
-                                     pkAttacker, CAN_BE_NON_COMBAT);
-    if (!defender) return Rules::Combat::Get().CanAirPillage(pkAttacker, 0, kLocation);
-    if (diplomacy.AreTeamsFriendly(defender->GetOwner())) return false;
-    return Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, GetCombatType(pkAttacker, defender));
+    if (district != nullptr && district->IsComplete() && !diplomacy.AreTeamsFriendly(district->GetOwner())) {
+        if (Rules::Combat::Get().CanAttackTarget(pkAttacker, district, GetCombatType(pkAttacker, district))) {
+            return true;
+        }
+    }
+
+    auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, CAN_BE_NON_COMBAT);
+    if (defender != nullptr) {
+        if (!diplomacy.AreTeamsFriendly(defender->GetOwner())) {
+            return Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, GetCombatType(pkAttacker, defender));
+        }
+        return false;
+    }
+
+    return Rules::Combat::Get().CanAirPillage(pkAttacker, 0, kLocation);
 }
 
 // Linux XP2 RVA 0x28ce3a0
@@ -974,13 +981,15 @@ Unit::Instance* Manager::GetBestDefender(const PlotCoord& kLocation, PlayerTypes
                                         if (pkAttackingUnit) {
                                             if (pkAttackingUnit->GetReligion().GetReligiousStrength() > 0 &&
                                                 pkLoopUnit->GetReligion().GetReligiousStrength() > 0) {
-                                                return pkLoopUnit;
+                                                pkBestUnit = pkLoopUnit;
+                                                break;
                                             }
                                             if ((uiOptions & BYPASS_COMBAT_UNIT) && bCanBypassCombatUnits) {
                                                 if (pkLoopUnit->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT ||
                                                     (pkLoopUnit->IsEmbarked() &&
                                                      !pkLoopUnit->GetCombatModifiers().CanFightWhileEmbarked())) {
-                                                    return pkLoopUnit;
+                                                    pkBestUnit = pkLoopUnit;
+                                                    break;
                                                 }
                                             }
                                         }
