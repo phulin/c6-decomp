@@ -92,7 +92,7 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
 namespace GameCore::Configuration::Player {
-extern Data::VariantKey Key_SlotStatus;
+extern const Data::VariantKey Key_SlotStatus;
 }
 
 namespace GameCore::Messages {

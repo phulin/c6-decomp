@@ -233,8 +233,8 @@ int strcmp(const char*, const char*);
 }
 
 namespace GameCore::Configuration::Game {
-extern Data::VariantKey Key_StartTurn;
-extern Data::VariantKey Key_StartYear;
+extern const Data::VariantKey Key_StartTurn;
+extern const Data::VariantKey Key_StartYear;
 }
 
 namespace GameCore::Game {

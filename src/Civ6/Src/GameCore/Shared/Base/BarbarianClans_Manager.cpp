@@ -249,7 +249,7 @@ OStream& operator<<(OStream& stream, const GameCore::Barbarian::UniqueUnitClaimD
 } // namespace Serialization
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; extern YieldTypes YIELD_FAITH; }
-namespace GameCore::Configuration::Player { extern Data::VariantKey Key_SlotStatus; }
+namespace GameCore::Configuration::Player { extern const Data::VariantKey Key_SlotStatus; }
 
 namespace GameCore::Barbarian {
 

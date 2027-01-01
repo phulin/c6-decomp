@@ -387,7 +387,7 @@ void GameCore::Player::StartingValues::SetLocation(GameCore::Player::Instance & 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }
-namespace GameCore::Configuration::Player { extern Data::VariantKey Key_IsAlive; }
+namespace GameCore::Configuration::Player { extern const Data::VariantKey Key_IsAlive; }
 
 namespace GameCore::Player {
 

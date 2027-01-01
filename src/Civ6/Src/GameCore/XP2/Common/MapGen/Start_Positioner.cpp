@@ -884,7 +884,7 @@ StartPosInfo::StartPosInfo(GameCore::CivilizationTypes eCiv) : m_eType(StartPosT
 } // namespace GameCore::Map
 
 namespace GameCore::Configuration::Player {
-extern ::Data::VariantKey Key_StartingPosition;
+extern const ::Data::VariantKey Key_StartingPosition;
 }
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"

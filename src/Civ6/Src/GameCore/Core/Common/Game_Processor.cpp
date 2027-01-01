@@ -79,7 +79,7 @@ template<class T, size_t N, bool Overflow, class Allocator>
 AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<T, N, Overflow, Allocator>&);
 
 namespace GameCore::Configuration::Game {
-extern Data::VariantKey Key_LastTurnPhaseType;
+extern const Data::VariantKey Key_LastTurnPhaseType;
 Instance & EditInstance();
 }
 

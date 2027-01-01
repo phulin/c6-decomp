@@ -99,6 +99,7 @@ bool Instance::GetScript(char16_t* pszBuffer, unsigned int uiBufferLength) const
     return false;
 }
 
+#ifndef _MSC_VER
 // Linux XP2 RVA 0x28ea510
 bool Instance::GetScript(wchar_t* pszBuffer, unsigned int uiBufferLength) const {
     const auto& script = m_pkVariants->GetVariant(Key_MapScript);
@@ -116,6 +117,7 @@ bool Instance::GetScript(wchar_t* pszBuffer, unsigned int uiBufferLength) const 
     }
     return false;
 }
+#endif
 
 // Linux XP2 RVA 0x28ea600
 bool Instance::GetScript(char* pszBuffer, unsigned int uiBufferLength) const {

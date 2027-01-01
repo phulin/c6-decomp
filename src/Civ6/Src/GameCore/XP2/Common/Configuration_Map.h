@@ -24,8 +24,10 @@ public:
     bool HasScript() const;
     // XP2 declaration 0x28ea460
     bool GetScript(char16 * pszBuffer, uint uiBufferLength) const;
+#ifndef _MSC_VER
     // XP2 declaration 0x28ea510
     bool GetScript(wchar * pszBuffer, uint uiBufferLength) const;
+#endif
     // XP2 declaration 0x28ea600
     bool GetScript(char * pszBuffer, uint uiBufferLength) const;
     // XP2 declaration 0x28ea6e0

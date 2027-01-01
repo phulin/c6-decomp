@@ -48,7 +48,7 @@ UI	?lGetReview@IWorldCongress@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
 UI	?lGetSingleEmergency@IEmergencyManager@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
 UI	?lIsAttackChangeWarState@ICombatManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
 UI	?lWritePrideMomentInfo@IGameHistoryManager@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
-World Builder	??$TranslateFrom@$03@?$BasicT@V?$StaticHeapAllocator@$04$0A@@Platform@@$00@String@@QEAA?AW4ConvertStringResult@Platform@@PEB_W@Z
+World Builder	??$TranslateFrom@$01@?$BasicT@V?$StaticHeapAllocator@$04$0A@@Platform@@$00@String@@QEAA?AW4ConvertStringResult@Platform@@PEB_S@Z
 World Builder	??0BaseCommand@City@WorldBuilder@GameCore@@QEAA@PEAVInstance@13@@Z
 World Builder	??0BaseCommand@Map@WorldBuilder@GameCore@@QEAA@W4Type@0123@AEBUPlotCoord@3@@Z
 World Builder	??0BaseCommand@Map@WorldBuilder@GameCore@@QEAA@W4Type@0123@PEAVInstance@Plot@13@@Z
@@ -75,7 +75,7 @@ World Builder	?Begin@Tokenizer@String@@QEAA?AViterator@12@W4ITERATION_TYPE@12@@Z
 World Builder	?CopyState@CommandInitializeBase@Player@WorldBuilder@GameCore@@IEAAXW4States@1234@@Z
 World Builder	?CreateBuilding@Manager@City@WorldBuilder@GameCore@@QEAA_NAEBVCityID@Player@4@W4BuildingTypes@4@IAEBUPlotCoord@4@PEAUResults@Requirements@4@@Z
 World Builder	?CreateDistrict@Manager@City@WorldBuilder@GameCore@@QEAA_NAEBVCityID@Player@4@W4DistrictTypes@4@IAEBUPlotCoord@4@PEAUResults@Requirements@4@@Z
-World Builder	?CreateSerializationDatabase@Manager@WorldBuilder@GameCore@@QEAAPEAVIDatabaseConnection1@Database@@PEB_WPEAW4ErrorCode@SerializationDatabase@23@@Z
+World Builder	?CreateSerializationDatabase@Manager@WorldBuilder@GameCore@@QEAAPEAVIDatabaseConnection1@Database@@PEB_SPEAW4ErrorCode@SerializationDatabase@23@@Z
 World Builder	?EditCliff@Manager@Map@WorldBuilder@GameCore@@QEAA_N_NAEBUPlotCoord@4@W4DirectionTypes@4@0@Z
 World Builder	?EditRiver@Manager@Map@WorldBuilder@GameCore@@QEAA?AW4IResultCode@Command@34@_NAEBUPlotCoord@4@W4DirectionTypes@4@0@Z
 World Builder	?EndBlock@Manager@Command@WorldBuilder@GameCore@@QEAAXXZ

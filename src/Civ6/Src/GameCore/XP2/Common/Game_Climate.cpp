@@ -562,8 +562,8 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Climate::Manager& writeTo
 } // namespace Serialization
 
 namespace GameCore::Configuration::Map {
-extern Data::VariantKey Key_StartingTemperatureAverageValue;
-extern Data::VariantKey Key_MapTemperatureType;
+extern const Data::VariantKey Key_StartingTemperatureAverageValue;
+extern const Data::VariantKey Key_MapTemperatureType;
 }
 
 namespace GameCore::Game::Climate {

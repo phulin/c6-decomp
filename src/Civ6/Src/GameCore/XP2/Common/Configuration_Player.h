@@ -153,7 +153,7 @@ public:
     void SetTeam(GameCore::TeamTypes eTeam);
 };
 
-extern Data::VariantKey Key_LeaderRandomPoolID;
+extern const Data::VariantKey Key_LeaderRandomPoolID;
 
 } // namespace GameCore::Configuration::Player
 

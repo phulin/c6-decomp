@@ -156,7 +156,7 @@ namespace GameCore::Player {
 extern const PropertyValue ms_kEmptyValue;
 }
 namespace GameCore::Configuration::Player {
-extern Data::VariantKey Key_SlotStatus;
+extern const Data::VariantKey Key_SlotStatus;
 }
 
 namespace GameCore::Player {
