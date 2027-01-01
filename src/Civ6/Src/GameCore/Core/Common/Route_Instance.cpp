@@ -1,57 +1,147 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include <utility>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+namespace GameCore::Map::Route {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Map::Route
+
 namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bcf310
+Route::Connections Route::Instance::GetExplicitConnections() const {
+    const auto* value = GetProperties().FindVariant(0x4aacad17u);
+    if (value) return Route::Connections(static_cast<std::uint64_t>(*value));
+    return Route::Connections();
+}
+
+// Linux XP2 RVA 0x2bcf360
+const GameCore::Map::Route::Instance::PropertyMap & Route::Instance::GetProperties() const {
+    return m_pkOwner->GetDynamicProperties(GameCore::Map::Properties::Route);
+}
+
+// Linux XP2 RVA 0x2bcf380
+GameCore::Map::Route::Instance::PropertyMap & Route::Instance::EditProperties() {
+    return m_pkOwner->EditDynamicProperties(GameCore::Map::Properties::Route);
+}
+
+// Linux XP2 RVA 0x2bcf3a0
+void Route::Portal::Instance::Initialize(int iEntrancePlotIndex) {
+    m_iEntrancePlotIndex = iEntrancePlotIndex;
+    m_aSourcePlots.clear();
+}
+
+// Linux XP2 RVA 0x2bcf3b0
+GameCore::PlotCoord Route::Portal::Instance::GetEntrancePlotLocation() const {
+    return Map::GetInstance().GetPlotXY(m_iEntrancePlotIndex);
+}
+
+// Linux XP2 RVA 0x2bcf3e0
+const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetEntrancePlot() const {
+    return Map::GetInstance().GetPlot(m_iEntrancePlotIndex);
+}
 
 // Linux XP2 RVA 0x2bcf400
 bool Route::Portal::Instance::HasExitAt(int iExitPlotIndex) const {
@@ -68,6 +158,12 @@ bool Route::Portal::Instance::HasExitAt(const GameCore::PlotCoord & kLocation) c
 GameCore::PlotCoord Route::Portal::Instance::GetExitPlotLocation(uint uiIndex) const {
     if (uiIndex < m_aExitPlots.size()) return Map::GetInstance().GetPlotXY(m_aExitPlots[uiIndex]);
     return PlotCoord();
+}
+
+// Linux XP2 RVA 0x2bcf510
+const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetExitPlot(uint uiExitIndex) const {
+    if (uiExitIndex >= m_aExitPlots.size()) return nullptr;
+    return Map::GetInstance().GetPlot(m_aExitPlots[uiExitIndex]);
 }
 
 // Linux XP2 RVA 0x2bcf600
@@ -102,13 +198,21 @@ bool Route::Portal::Instance::RemoveSourceAt(int iSourcePlot) {
 
 } // namespace GameCore::Map
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-
 namespace GameCore::Map::Route::Portal {
 
 // Linux XP2 RVA 0x2bcf960
 bool AreaInstance::AddSourceAt(int index) {
     if (Instance::AddSourceAt(index)) {
+        AttachAreas();
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bcfa30
+bool AreaInstance::RemoveSourceAt(int index) {
+    if (Instance::RemoveSourceAt(index)) {
+        m_kAreas.clear();
         AttachAreas();
         return true;
     }
@@ -126,14 +230,28 @@ void AreaInstance::AttachAreas() {
     }
 }
 
-// Linux XP2 RVA 0x2bcfa30
-bool AreaInstance::RemoveSourceAt(int index) {
-    if (Instance::RemoveSourceAt(index)) {
-        m_kAreas.clear();
-        AttachAreas();
-        return true;
+// Linux XP2 RVA 0x2bcfa60
+bool AreaInstance::LinksArea(const GameCore::Map::Area::Instance* area) const {
+    for (const auto* linked : m_kAreas) {
+        if (linked == area) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2bcfad0
+bool AreaInstance::LinksAnyArea(const AreaArray& other) const {
+    for (const auto* area : m_kAreas) {
+        for (const auto* candidate : other) {
+            if (area == candidate) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bcfab0
+void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) {
+    AreaArray::base_type& areas = m_kAreas;
+    areas.push_back(area);
 }
 
 // Linux XP2 RVA 0x2bcfb60
@@ -194,12 +312,6 @@ bool AreaInstance::Write(Serialization::OStream& stream) const {
 
 } // namespace GameCore::Map::Route::Portal
 
-namespace GameCore::Map::Route {
-const uint RouteManager_CurrentVersion = 1;
-const uint PortalManager_CurrentVersion = 1;
-const uint AreaPortal_CurrentVersion = 2;
-}
-
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2bcfde0
@@ -230,12 +342,28 @@ Route::Manager * Route::Manager::CreateComponent(GameCore::Map::IInstance * pkPa
         0x17c, 0x33, 0) Route::Manager(pkParent);
 }
 
+// Linux XP2 RVA 0x2bcff90
+Route::Manager::Manager(GameCore::Map::IInstance * pkParent)
+    : GameCore::Map::Component::IInstance(pkParent) {}
+
 // Linux XP2 RVA 0x2bd0020
 void Route::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
     m_pkParent = pkParent;
     GetPropertyValueManager()->RegisterKey("Route");
     m_kMapAreaPortals.Initialize(pkParent->GetGridWidth(), pkParent->GetGridHeight());
 }
+
+} // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2bd00d0
+void GameCore::Map::Route::Manager::Uninitialize() {
+}
+
+// Linux XP2 RVA 0x2bd00e0
+void GameCore::Map::Route::Manager::Reset() {
+}
+
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2bd00f0
 bool Route::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
@@ -244,6 +372,23 @@ bool Route::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
         loadFrom >> uiVersion;
         ReadPortals(loadFrom);
     }
+    return true;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Route {
+
+const uint RouteManager_CurrentVersion = 1;
+
+} // namespace GameCore::Map::Route
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bd0230
+bool Route::Manager::Write(Serialization::OStream & saveTo) const {
+    saveTo << RouteManager_CurrentVersion;
+    WritePortals(saveTo);
     return true;
 }
 
@@ -274,12 +419,17 @@ bool Route::Manager::ReadPortals(Serialization::IStream & loadFrom) {
     return true;
 }
 
-// Linux XP2 RVA 0x2bd0230
-bool Route::Manager::Write(Serialization::OStream & saveTo) const {
-    saveTo << RouteManager_CurrentVersion;
-    WritePortals(saveTo);
-    return true;
-}
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Route {
+
+const uint PortalManager_CurrentVersion = 1;
+
+const uint AreaPortal_CurrentVersion = 2;
+
+} // namespace GameCore::Map::Route
+
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2bd0260
 bool Route::Manager::WritePortals(Serialization::OStream & saveTo) const {
@@ -294,6 +444,11 @@ bool Route::Manager::WritePortals(Serialization::OStream & saveTo) const {
             kPortal.Write(saveTo);
     }
     return true;
+}
+
+// Linux XP2 RVA 0x2bd0070
+Data::TypedVariantManager * Route::Manager::GetPropertyValueManager() {
+    return Map::GetInstance().GetPropertyValueManager();
 }
 
 // Linux XP2 RVA 0x2bd0420
@@ -417,108 +572,6 @@ int Route::Manager::GetSourcePlotInArea(
     }
     return -1;
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map::Route {
-
-uint Manager::ms_uiComponentIndex = ~0u;
-
-} // namespace GameCore::Map::Route
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2bcf310
-Route::Connections Route::Instance::GetExplicitConnections() const {
-    const auto* value = GetProperties().FindVariant(0x4aacad17u);
-    if (value) return Route::Connections(static_cast<std::uint64_t>(*value));
-    return Route::Connections();
-}
-
-// Linux XP2 RVA 0x2bcf360
-const GameCore::Map::Route::Instance::PropertyMap & Route::Instance::GetProperties() const {
-    return m_pkOwner->GetDynamicProperties(GameCore::Map::Properties::Route);
-}
-
-// Linux XP2 RVA 0x2bcf380
-GameCore::Map::Route::Instance::PropertyMap & Route::Instance::EditProperties() {
-    return m_pkOwner->EditDynamicProperties(GameCore::Map::Properties::Route);
-}
-
-// Linux XP2 RVA 0x2bcf3a0
-void Route::Portal::Instance::Initialize(int iEntrancePlotIndex) {
-    m_iEntrancePlotIndex = iEntrancePlotIndex;
-    m_aSourcePlots.clear();
-}
-
-// Linux XP2 RVA 0x2bcf3b0
-GameCore::PlotCoord Route::Portal::Instance::GetEntrancePlotLocation() const {
-    return Map::GetInstance().GetPlotXY(m_iEntrancePlotIndex);
-}
-
-// Linux XP2 RVA 0x2bcf3e0
-const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetEntrancePlot() const {
-    return Map::GetInstance().GetPlot(m_iEntrancePlotIndex);
-}
-
-// Linux XP2 RVA 0x2bcf510
-const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetExitPlot(uint uiExitIndex) const {
-    if (uiExitIndex >= m_aExitPlots.size()) return nullptr;
-    return Map::GetInstance().GetPlot(m_aExitPlots[uiExitIndex]);
-}
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map::Route::Portal {
-
-// Linux XP2 RVA 0x2bcfa60
-bool AreaInstance::LinksArea(const GameCore::Map::Area::Instance* area) const {
-    for (const auto* linked : m_kAreas) {
-        if (linked == area) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2bcfab0
-void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) {
-    AreaArray::base_type& areas = m_kAreas;
-    areas.push_back(area);
-}
-
-// Linux XP2 RVA 0x2bcfad0
-bool AreaInstance::LinksAnyArea(const AreaArray& other) const {
-    for (const auto* area : m_kAreas) {
-        for (const auto* candidate : other) {
-            if (area == candidate) return true;
-        }
-    }
-    return false;
-}
-
-} // namespace GameCore::Map::Route::Portal
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2bcff90
-Route::Manager::Manager(GameCore::Map::IInstance * pkParent)
-    : GameCore::Map::Component::IInstance(pkParent) {}
-
-// Linux XP2 RVA 0x2bd0070
-Data::TypedVariantManager * Route::Manager::GetPropertyValueManager() {
-    return Map::GetInstance().GetPropertyValueManager();
-}
-
-} // namespace GameCore::Map
-
-// Linux XP2 RVA 0x2bd00d0
-void GameCore::Map::Route::Manager::Uninitialize() {
-}
-
-// Linux XP2 RVA 0x2bd00e0
-void GameCore::Map::Route::Manager::Reset() {
-}
-
-namespace GameCore::Map {
 
 void Route::Portal::Instance::RemoveExitAt(int iExitPlotIndex) {
     for (auto it = m_aExitPlots.begin(); it != m_aExitPlots.end(); ++it) {

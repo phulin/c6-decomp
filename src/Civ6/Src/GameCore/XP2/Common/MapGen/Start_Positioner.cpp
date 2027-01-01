@@ -1,220 +1,290 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
+
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
 #include "EASTL/sort.h"
+
 #include <algorithm>
+
 #include <utility>
+
 #include "EASTL/algorithm.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include <cstring>
 
-namespace GameCore { extern YieldTypes YIELD_GOLD; }
+namespace GameCore {
+
+ extern YieldTypes YIELD_GOLD;
+
+} // namespace GameCore
 
 namespace GameCore::Map {
 
 inline void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer);
 
-// Linux XP2 RVA 0x2d0f390
-int StartPositioner::GetStartPosition(const GameCore::Map::StartPosInfo& kInfo) const {
-    for (const auto& entry : m_StartPositions) {
-        if (entry.second == kInfo) return entry.first;
-    }
-    return -1;
-}
+} // namespace GameCore::Map
 
-// Linux XP2 RVA 0x2d0f610
-int StartPositioner::GetStartPositionCount(const GameCore::Map::StartPosInfo& kInfo) const {
-    int count = 0;
-    for (const auto& entry : m_StartPositions) {
-        if (entry.second == kInfo) ++count;
-    }
-    return count;
-}
+namespace GameCore::Configuration::Player {
 
-// Linux XP2 RVA 0x2d0f6a0
-int StartPositioner::GetStartPositionByIndex(int iIndex,
-                                             const GameCore::Map::StartPosInfo& kInfo) const {
-    for (const auto& entry : m_StartPositions) {
-        if (entry.second == kInfo) {
-            if (iIndex-- <= 0) return entry.first;
-        }
-    }
-    return -1;
-}
+extern const ::Data::VariantKey Key_StartingPosition;
 
-// Linux XP2 RVA 0x2d0f2e0
-void StartPositioner::SetStartPosition(int iPlot, const GameCore::Map::StartPosInfo& kInfo) {
-    switch (kInfo.m_eType) {
-    case StartPosType::RANDOM_MAJOR:
-    case StartPosType::RANDOM_MINOR:
-        break;
-    case StartPosType::NONE:
-        ClearStartPosition(iPlot);
-        return;
-    default: {
-        const int existing = GetStartPosition(kInfo);
-        if (existing == iPlot) return;
-        if (existing != -1) ClearStartPosition(existing);
-        break;
-    }
-    }
+} // namespace GameCore::Configuration::Player
 
-    GameCore::Map::StartPosInfo& entry = m_StartPositions[iPlot];
-    if (entry.m_eType == StartPosType::PLAYER) {
-        GameCore::Map::ClearPlayerStartPositionConfig(entry.m_ePlayer);
-    }
-    entry = kInfo;
-    SetPlotStartPositionState(iPlot, true);
-    if (kInfo.m_eType == StartPosType::PLAYER) {
-        GameCore::Map::SetPlayerStartPositionConfig(kInfo.m_ePlayer, iPlot);
-    }
-}
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
-// Linux XP2 RVA 0x2d0f430
-void StartPositioner::ClearStartPosition(int iPlot) {
-    auto it = m_StartPositions.find(iPlot);
-    if (it != m_StartPositions.end()) {
-        const GameCore::Map::StartPosInfo info = it->second;
-        m_StartPositions.erase(it);
-        SetPlotStartPositionState(iPlot, false);
-        if (info.m_eType == StartPosType::PLAYER) {
-            GameCore::Map::ClearPlayerStartPositionConfig(info.m_ePlayer);
-        }
-    }
-}
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 
-// Linux XP2 RVA 0x2d0f4e0
-void StartPositioner::SetPlotStartPositionState(int iPlot, bool bIsStartPos) {
-    GameCore::Map::Instance& map = GameCore::Map::EditInstance();
-    GameCore::Map::Plot::Instance* plot = map.EditPlot(iPlot);
-    if (plot) {
-        plot->SetStartingPlot(bIsStartPos);
-        GameCore::Reporting::Event::Type eventType(0x9aeed0e9, 0x0ffed77c);
-        const GameCore::PlotCoord location = plot->GetLocation();
-        GameCore::Reporting::Event::Send(eventType, location);
-    }
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d0cd10
+StartPositioner::StartPositioner(Map::Instance* map) : m_map(map) {
+    Uninitialize();
 }
 
 int ms_iGoldExchangeRate = -1;
+
 int ms_iBonusResourceFertility = -1;
+
 int ms_iCoastFertility = -1;
+
 int ms_iFreshWaterFertility = -1;
+
 int ms_iLuxuryResourceFertility = -1;
+
 int ms_iMountainAdjacentFertility = -1;
+
 int ms_iNaturalWonderAdjacentFertility = -1;
+
 int ms_iRiverFertility = -1;
+
 int ms_iSnowIceFertility = -1;
+
 int ms_iStrategicResourceFertility = -1;
+
 int ms_iStrategicResourceAdditional = -1;
+
 int ms_iStrategicResourceRange = -1;
-int ms_iAllOceanRadius = 3;
+
 int ms_iTundraFertilityModifier = -1;
+
 FeatureTypes ms_eIce = static_cast<FeatureTypes>(-1);
+
 int ms_numYields = 0;
+
 TerrainTypes ms_eTERRAIN_SNOW = static_cast<TerrainTypes>(-1);
+
 TerrainTypes ms_eTERRAIN_SNOW_HILLS = static_cast<TerrainTypes>(-1);
+
 TerrainTypes ms_eTERRAIN_SNOW_MOUNTAIN = static_cast<TerrainTypes>(-1);
+
 TerrainTypes ms_eTERRAIN_TUNDRA = static_cast<TerrainTypes>(-1);
+
 TerrainTypes ms_eTERRAIN_TUNDRA_HILLS = static_cast<TerrainTypes>(-1);
+
 TerrainTypes ms_eTERRAIN_TUNDRA_MOUNTAIN = static_cast<TerrainTypes>(-1);
 
 // Linux XP2 RVA 0x2d0cf40
@@ -251,11 +321,6 @@ void StartPositioner::Initialize() {
     ms_eTERRAIN_TUNDRA_MOUNTAIN = GameCore::Types::GetIndex(static_cast<TerrainTypes>(static_cast<int>(0xdf49ddbdu)));
 }
 
-// Linux XP2 RVA 0x2d0cd10
-StartPositioner::StartPositioner(Map::Instance* map) : m_map(map) {
-    Uninitialize();
-}
-
 // Linux XP2 RVA 0x2d0cde0
 void StartPositioner::Uninitialize() {
     m_iNumMajorCivs = m_iNumMinorCivs = 0;
@@ -283,49 +348,44 @@ void StartPositioner::Uninitialize() {
     ms_eTERRAIN_SNOW_MOUNTAIN = static_cast<TerrainTypes>(-1);
 }
 
+// Linux XP2 RVA 0x2d0d140
+void StartPositioner::DivideMapIntoMajorRegions(int iNumMajorCivs, unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, bool bStartLargestLandmassOnly) {
+    Initialize();
+    ComputeTileFertilityValues();
+    int iLandmass = -1;
+    if (bStartLargestLandmassOnly) iLandmass = FindLargestLandmass();
+    CreateMajorRegions(uiMinMajorCivFertility, uiMinMinorCivFertility, iLandmass);
+    m_iNumMajorCivs = iNumMajorCivs;
+    ComputeNumMajorDivisionsNeeded(iNumMajorCivs);
+    DivideMajorRegions();
+    // Linux XP2 RVA 0x2d0fd80
+    eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
+        return a.GetFertility() > b.GetFertility();
+    });
+}
+
+// Linux XP2 RVA 0x2d0d660
+void StartPositioner::DivideMapIntoMinorRegions(int iNumMinorCivs) {
+    for (auto region : m_MajorStartRegions) {
+        region.SetUsed(false);
+        region.SetNumDivisions(0);
+        m_MinorStartRegions.push_back(region);
+    }
+    RecomputeRegionFertility();
+    ComputeNumMinorDivisionsNeeded(iNumMinorCivs);
+    DivideMinorRegions();
+    // Linux XP2 RVA 0x2d10660
+    eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
+        return a.GetFertility() > b.GetFertility();
+    });
+}
+
 // Linux XP2 RVA 0x2d0da20
 void StartPositioner::MarkMajorRegionUsed(int iIndex) {
     m_MajorStartRegions[iIndex].SetUsed(true);
 }
 
-// Linux XP2 RVA 0x2d0e020
-int StartPositioner::GetTotalOceanStartCandidates(bool bWaterMap) const {
-    int iReturnValue = 0;
-    Instance& kMap = EditInstance();
-    int iRange = ms_iAllOceanRadius;
-    if (bWaterMap)
-        iRange = std::max(1, iRange - 1);
-
-    int iConsecutiveCandidates = 0;
-    eastl::vector<int> aCandidateIndices;
-    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
-        Plot::Instance* pkPlot = kMap.EditPlotUnchecked(iI);
-        if (pkPlot->GetTerrainType() == static_cast<TerrainTypes>(16) && pkPlot->GetFeatureType() == static_cast<FeatureTypes>(-1)) {
-            ++iConsecutiveCandidates;
-            if (iConsecutiveCandidates > 2 * iRange)
-                ++iReturnValue;
-        } else {
-            iConsecutiveCandidates = 0;
-        }
-    }
-    return iReturnValue;
-}
-
-// Linux XP2 RVA 0x2d0def0
-int StartPositioner::FindNearestCiv(int iTileIndex, eastl::vector<int>& aLandStartIndices,
-                                    eastl::vector<int>& aSelectedWaterIndices) {
-    GameCore::Map::Instance& map = GameCore::Map::EditInstance();
-    int distance = 0x7fffffff;
-    for (int other : aLandStartIndices) {
-        const int current = map.GetPlotDistance(iTileIndex, other);
-        if (current < distance) distance = current;
-    }
-    for (int other : aSelectedWaterIndices) {
-        const int current = map.GetPlotDistance(iTileIndex, other);
-        if (current < distance) distance = current;
-    }
-    return distance;
-}
+int ms_iAllOceanRadius = 3;
 
 // Linux XP2 RVA 0x2d0da40
 int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
@@ -391,6 +451,43 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
     return int(chosen.size());
 }
 
+// Linux XP2 RVA 0x2d0e020
+int StartPositioner::GetTotalOceanStartCandidates(bool bWaterMap) const {
+    int iReturnValue = 0;
+    Instance& kMap = EditInstance();
+    int iRange = ms_iAllOceanRadius;
+    if (bWaterMap)
+        iRange = std::max(1, iRange - 1);
+
+    int iConsecutiveCandidates = 0;
+    eastl::vector<int> aCandidateIndices;
+    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
+        Plot::Instance* pkPlot = kMap.EditPlotUnchecked(iI);
+        if (pkPlot->GetTerrainType() == static_cast<TerrainTypes>(16) && pkPlot->GetFeatureType() == static_cast<FeatureTypes>(-1)) {
+            ++iConsecutiveCandidates;
+            if (iConsecutiveCandidates > 2 * iRange)
+                ++iReturnValue;
+        } else {
+            iConsecutiveCandidates = 0;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2d0e110
+unsigned int StartPositioner::GetTotalMapFertility() const {
+    unsigned total = 0;
+    for (const auto& area : m_ContinentInfo) total += area.m_uiFertility;
+    return total;
+}
+
+// Linux XP2 RVA 0x2d0e160
+unsigned StartPositioner::GetTotalMajorRegionFertility() const {
+    unsigned total = 0;
+    for (const auto& region : m_MajorStartRegions) total += region.GetFertility();
+    return total;
+}
+
 // Linux XP2 RVA 0x2d0e1b0
 int StartPositioner::GetNumDivisionsPlanned(bool bMajor) const {
     unsigned total = 0;
@@ -402,39 +499,232 @@ int StartPositioner::GetNumDivisionsPlanned(bool bMajor) const {
     return int(total);
 }
 
-// Linux XP2 RVA 0x2d0f550
-GameCore::Map::StartPosInfo StartPositioner::GetStartPosInfo(int iPlot) const {
-    const auto found = m_StartPositions.find(iPlot);
-    if (found != m_StartPositions.end()) return found->second;
-    return StartPosInfo::None();
+// Linux XP2 RVA 0x2d0d1d0
+void StartPositioner::ComputeTileFertilityValues() {
+    auto& map = Map::EditInstance();
+    for (int i = 0; i < map.GetPlotCount(); ++i) {
+        const auto* plot = map.EditPlotUnchecked(i);
+        const auto continent = plot->GetContinentType();
+        if (continent == static_cast<ContinentTypes>(-1)) continue;
+        const auto fertility = GetPlotFertility(plot, -1, false);
+        // XP2 changes a copy before recording the persistent area data.
+        auto continents = map.GetContinents();
+        // Linux XP2 RVA 0x2d113b0
+        auto match = eastl::find_if(continents.begin(), continents.end(), [&](const Continent::Instance& row) {
+            return continent == row.GetContinentType();
+        });
+        match->ChangePlotCount(1);
+        match->ChangeFertility(fertility);
+        AddAreaInfo(plot, fertility);
+    }
+    // Linux XP2 RVA 0x2d11850
+    eastl::sort(m_ContinentInfo.begin(), m_ContinentInfo.end(), [](const GameCore::ContinentStartInfo& a, const GameCore::ContinentStartInfo& b) {
+        return a.m_uiFertility > b.m_uiFertility;
+    });
 }
 
-// Linux XP2 RVA 0x2d0edd0
-bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance* pkPlot,
-                                             int iMajorIndex, int iTolerance) const {
-    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return false;
-    GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
-    if (region.WasChoppedNorthEdge()) {
-        int y = pkPlot->GetY();
-        y += iTolerance;
-        if (y > region.GetBoundaries().m_iNorthEdge) return true;
+// Linux XP2 RVA 0x2d0d750
+void StartPositioner::RecomputeRegionFertility() {
+    auto& map = Map::EditInstance();
+    for (auto& region : m_MinorStartRegions) {
+        unsigned fertility = 0;
+        for (int i = 0; i < map.GetPlotCount(); ++i) {
+            const auto* plot = map.GetPlotUnchecked(i);
+            const auto* landmass = plot->GetLandmass();
+            if (region.GetContinentType() != plot->GetContinentType() ||
+                region.GetLandmassID() != landmass->GetID() ||
+                region.GetBoundaries().m_iNorthEdge < plot->GetY() ||
+                region.GetBoundaries().m_iSouthEdge > plot->GetY() ||
+                region.GetBoundaries().m_iEastEdge < plot->GetX() ||
+                region.GetBoundaries().m_iWestEdge > plot->GetX()) continue;
+            fertility += GetPlotFertility(plot, -1, true);
+        }
+        region.SetFertility(fertility);
     }
-    if (region.WasChoppedSouthEdge()) {
-        int y = pkPlot->GetY();
-        y -= iTolerance;
-        if (y < region.GetBoundaries().m_iSouthEdge) return true;
+}
+
+// Linux XP2 RVA 0x2d0d3e0
+void StartPositioner::CreateMajorRegions(unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, int iLargestLandmass) {
+    for (auto& area : m_ContinentInfo) {
+        if (area.m_uiFertility < uiMinMinorCivFertility) continue;
+        if ((iLargestLandmass == -1 || iLargestLandmass == area.m_iLandmassID) &&
+            area.m_uiFertility >= uiMinMajorCivFertility) {
+            GameCore::Map::StartRegion::Instance region;
+            region.ChangePlotCount(area.m_iPlotCount);
+            region.SetContinentType(area.m_eContinent);
+            region.SetLandmassID(area.m_iLandmassID);
+            region.SetFertility(area.m_uiFertility);
+            region.SetBoundaries(area.m_Boundaries);
+            m_MajorStartRegions.push_back(region);
+        } else {
+            GameCore::Map::StartRegion::Instance region;
+            region.ChangePlotCount(area.m_iPlotCount);
+            region.SetContinentType(area.m_eContinent);
+            region.SetLandmassID(area.m_iLandmassID);
+            region.SetFertility(area.m_uiFertility);
+            region.SetBoundaries(area.m_Boundaries);
+            m_MinorStartRegions.push_back(region);
+        }
     }
-    if (region.WasChoppedEastEdge()) {
-        int y = pkPlot->GetY();
-        y += iTolerance;
-        if (y > region.GetBoundaries().m_iEastEdge) return true;
+}
+
+// Linux XP2 RVA 0x2d0d540
+void StartPositioner::ComputeNumMajorDivisionsNeeded(int iMajorRegionsNeeded) {
+    while (!m_MajorStartRegions.empty() && GetNumDivisionsPlanned(true) < iMajorRegionsNeeded) {
+        // Linux XP2 RVA 0x2d12040
+        eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
+            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
+                   b.GetFertility() / (b.GetNumDivisions() + 1u);
+        });
+        m_MajorStartRegions[0].ChangeNumDivisions(1);
     }
-    if (region.WasChoppedWestEdge()) {
-        int y = pkPlot->GetY();
-        y -= iTolerance;
-        if (y < region.GetBoundaries().m_iWestEdge) return true;
+}
+
+// Linux XP2 RVA 0x2d0d900
+void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNeeded) {
+    while (!m_MinorStartRegions.empty() && GetNumDivisionsPlanned(false) < iMinorRegionsNeeded) {
+        // Linux XP2 RVA 0x2d12940
+        eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
+            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
+                   b.GetFertility() / (b.GetNumDivisions() + 1u);
+        });
+        m_MinorStartRegions[0].ChangeNumDivisions(1);
     }
-    return false;
+}
+
+// Linux XP2 RVA 0x2d0d5c0
+void StartPositioner::DivideMajorRegions() {
+    auto regions = m_MajorStartRegions;
+    m_MajorStartRegions.clear();
+    for (auto& region : regions) DivideContinentIntoRegions(region, true);
+}
+
+// Linux XP2 RVA 0x2d0d980
+void StartPositioner::DivideMinorRegions() {
+    auto regions = m_MinorStartRegions;
+    m_MinorStartRegions.clear();
+    for (auto& region : regions) DivideContinentIntoRegions(region, false);
+}
+
+// Linux XP2 RVA 0x2d0e820
+void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Instance & region, bool major) {
+    SubdivideRegion(region, major);
+}
+
+// Linux XP2 RVA 0x2d0e830
+void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kRegion, bool bMajor) {
+    const int numDivisions = kRegion.GetNumDivisions();
+    if (numDivisions <= 1) {
+        if (bMajor) m_MajorStartRegions.push_back(kRegion);
+        else m_MinorStartRegions.push_back(kRegion);
+        return;
+    }
+
+    const int width = kRegion.GetBoundaries().m_iEastEdge -
+                      kRegion.GetBoundaries().m_iWestEdge;
+    int children = 0;
+    int divisions = 0;
+    switch (numDivisions) {
+    case 2: children = 2; divisions = 1; break;
+    case 3: children = 3; divisions = 1; break;
+    case 4: children = 2; divisions = 2; break;
+    case 5:
+    case 6: children = 3; divisions = 2; break;
+    case 7:
+    case 8: children = 2; divisions = 4; break;
+    case 9: children = 3; divisions = 3; break;
+    case 10:
+    case 11:
+    case 12: children = 3; divisions = 4; break;
+    case 13:
+    case 14:
+    case 15:
+    case 16: children = 2; divisions = 8; break;
+    case 17:
+    case 18: children = 3; divisions = 6; break;
+    case 19:
+    case 20: children = 2; divisions = 10; break;
+    case 21:
+    case 22:
+    case 23:
+    case 24: children = 3; divisions = 8; break;
+    default: return;
+    }
+
+    const bool taller = kRegion.GetBoundaries().m_iNorthEdge -
+                       kRegion.GetBoundaries().m_iSouthEdge >= width;
+
+    if (children == 2) {
+        GameCore::Map::StartRegion::Instance second;
+        ChopIntoTwoRegions(taller, kRegion, second, 50);
+        kRegion.SetNumDivisions(divisions);
+        SubdivideRegion(kRegion, bMajor);
+        second.SetNumDivisions(divisions);
+        SubdivideRegion(second, bMajor);
+    } else {
+        GameCore::Map::StartRegion::Instance second;
+        GameCore::Map::StartRegion::Instance third;
+        ChopIntoThreeRegions(taller, kRegion, second, third);
+        kRegion.SetNumDivisions(divisions);
+        SubdivideRegion(kRegion, bMajor);
+        second.SetNumDivisions(divisions);
+        SubdivideRegion(second, bMajor);
+        third.SetNumDivisions(divisions);
+        SubdivideRegion(third, bMajor);
+    }
+}
+
+// Linux XP2 RVA 0x2d0ea50
+void StartPositioner::ChopIntoTwoRegions(bool bTaller,
+                                         GameCore::Map::StartRegion::Instance& kFirstRegion,
+                                         GameCore::Map::StartRegion::Instance& kSecondRegion,
+                                         int iChopPercent) {
+    int score = 0;
+    kSecondRegion.SetContinentType(kFirstRegion.GetContinentType());
+    kSecondRegion.SetLandmassID(kFirstRegion.GetLandmassID());
+    int target = kFirstRegion.GetFertility() * iChopPercent / 100;
+    if (bTaller) {
+        GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
+        GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
+        int cursor = first.m_iSouthEdge;
+        while (score < target && cursor < first.m_iNorthEdge) {
+            score += ComputeRowFertility(kFirstRegion.GetContinentType(), kFirstRegion.GetLandmassID(),
+                                         first.m_iWestEdge, first.m_iEastEdge, cursor, cursor);
+            ++cursor;
+        }
+        first.m_iNorthEdge = cursor - 1;
+        kFirstRegion.SetBoundaries(first);
+        kFirstRegion.SetChoppedNorthEdge(true);
+        second.m_iSouthEdge = cursor;
+        kSecondRegion.SetBoundaries(second);
+        kSecondRegion.SetChoppedSouthEdge(true);
+    } else {
+        GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
+        GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
+        int cursor = first.m_iWestEdge;
+        while (score < target && cursor < first.m_iEastEdge) {
+            score += ComputeRowFertility(kFirstRegion.GetContinentType(), kFirstRegion.GetLandmassID(),
+                                         cursor, cursor, first.m_iSouthEdge, first.m_iNorthEdge);
+            ++cursor;
+        }
+        first.m_iEastEdge = cursor - 1;
+        kFirstRegion.SetBoundaries(first);
+        kFirstRegion.SetChoppedEastEdge(true);
+        second.m_iWestEdge = cursor;
+        kSecondRegion.SetBoundaries(second);
+        kSecondRegion.SetChoppedWestEdge(true);
+    }
+    kSecondRegion.SetFertility(kFirstRegion.GetFertility() - score);
+    kFirstRegion.SetFertility(score);
+}
+
+// Linux XP2 RVA 0x2d0ec90
+void StartPositioner::ChopIntoThreeRegions(bool bTaller,
+                                           GameCore::Map::StartRegion::Instance& kFirstRegion,
+                                           GameCore::Map::StartRegion::Instance& kSecondRegion,
+                                           GameCore::Map::StartRegion::Instance& kThirdRegion) {
+    ChopIntoTwoRegions(bTaller, kFirstRegion, kSecondRegion, 33);
+    ChopIntoTwoRegions(bTaller, kSecondRegion, kThirdRegion, 50);
 }
 
 // Linux XP2 RVA 0x2d0e240
@@ -544,137 +834,26 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
     return total > 0 ? unsigned(total) : 0u;
 }
 
-// Linux XP2 RVA 0x2d0d1d0
-void StartPositioner::ComputeTileFertilityValues() {
-    auto& map = Map::EditInstance();
-    for (int i = 0; i < map.GetPlotCount(); ++i) {
-        const auto* plot = map.EditPlotUnchecked(i);
-        const auto continent = plot->GetContinentType();
-        if (continent == static_cast<ContinentTypes>(-1)) continue;
-        const auto fertility = GetPlotFertility(plot, -1, false);
-        // XP2 changes a copy before recording the persistent area data.
-        auto continents = map.GetContinents();
-        // Linux XP2 RVA 0x2d113b0
-        auto match = eastl::find_if(continents.begin(), continents.end(), [&](const Continent::Instance& row) {
-            return continent == row.GetContinentType();
-        });
-        match->ChangePlotCount(1);
-        match->ChangeFertility(fertility);
-        AddAreaInfo(plot, fertility);
-    }
-    // Linux XP2 RVA 0x2d11850
-    eastl::sort(m_ContinentInfo.begin(), m_ContinentInfo.end(), [](const GameCore::ContinentStartInfo& a, const GameCore::ContinentStartInfo& b) {
-        return a.m_uiFertility > b.m_uiFertility;
-    });
-}
-
-// Linux XP2 RVA 0x2d0d750
-void StartPositioner::RecomputeRegionFertility() {
-    auto& map = Map::EditInstance();
-    for (auto& region : m_MinorStartRegions) {
-        unsigned fertility = 0;
-        for (int i = 0; i < map.GetPlotCount(); ++i) {
-            const auto* plot = map.GetPlotUnchecked(i);
-            const auto* landmass = plot->GetLandmass();
-            if (region.GetContinentType() != plot->GetContinentType() ||
-                region.GetLandmassID() != landmass->GetID() ||
-                region.GetBoundaries().m_iNorthEdge < plot->GetY() ||
-                region.GetBoundaries().m_iSouthEdge > plot->GetY() ||
-                region.GetBoundaries().m_iEastEdge < plot->GetX() ||
-                region.GetBoundaries().m_iWestEdge > plot->GetX()) continue;
-            fertility += GetPlotFertility(plot, -1, true);
-        }
-        region.SetFertility(fertility);
-    }
-}
-
-// Linux XP2 RVA 0x2d0d3e0
-void StartPositioner::CreateMajorRegions(unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, int iLargestLandmass) {
-    for (auto& area : m_ContinentInfo) {
-        if (area.m_uiFertility < uiMinMinorCivFertility) continue;
-        if ((iLargestLandmass == -1 || iLargestLandmass == area.m_iLandmassID) &&
-            area.m_uiFertility >= uiMinMajorCivFertility) {
-            GameCore::Map::StartRegion::Instance region;
-            region.ChangePlotCount(area.m_iPlotCount);
-            region.SetContinentType(area.m_eContinent);
-            region.SetLandmassID(area.m_iLandmassID);
-            region.SetFertility(area.m_uiFertility);
-            region.SetBoundaries(area.m_Boundaries);
-            m_MajorStartRegions.push_back(region);
-        } else {
-            GameCore::Map::StartRegion::Instance region;
-            region.ChangePlotCount(area.m_iPlotCount);
-            region.SetContinentType(area.m_eContinent);
-            region.SetLandmassID(area.m_iLandmassID);
-            region.SetFertility(area.m_uiFertility);
-            region.SetBoundaries(area.m_Boundaries);
-            m_MinorStartRegions.push_back(region);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2d0d5c0
-void StartPositioner::DivideMajorRegions() {
-    auto regions = m_MajorStartRegions;
-    m_MajorStartRegions.clear();
-    for (auto& region : regions) DivideContinentIntoRegions(region, true);
-}
-
-// Linux XP2 RVA 0x2d0d140
-void StartPositioner::DivideMapIntoMajorRegions(int iNumMajorCivs, unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, bool bStartLargestLandmassOnly) {
-    Initialize();
-    ComputeTileFertilityValues();
-    int iLandmass = -1;
-    if (bStartLargestLandmassOnly) iLandmass = FindLargestLandmass();
-    CreateMajorRegions(uiMinMajorCivFertility, uiMinMinorCivFertility, iLandmass);
-    m_iNumMajorCivs = iNumMajorCivs;
-    ComputeNumMajorDivisionsNeeded(iNumMajorCivs);
-    DivideMajorRegions();
-    // Linux XP2 RVA 0x2d0fd80
-    eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-        return a.GetFertility() > b.GetFertility();
-    });
-}
-
-// Linux XP2 RVA 0x2d0d980
-void StartPositioner::DivideMinorRegions() {
-    auto regions = m_MinorStartRegions;
-    m_MinorStartRegions.clear();
-    for (auto& region : regions) DivideContinentIntoRegions(region, false);
-}
-
-// Linux XP2 RVA 0x2d0d660
-void StartPositioner::DivideMapIntoMinorRegions(int iNumMinorCivs) {
-    for (auto region : m_MajorStartRegions) {
-        region.SetUsed(false);
-        region.SetNumDivisions(0);
-        m_MinorStartRegions.push_back(region);
-    }
-    RecomputeRegionFertility();
-    ComputeNumMinorDivisionsNeeded(iNumMinorCivs);
-    DivideMinorRegions();
-    // Linux XP2 RVA 0x2d10660
-    eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-        return a.GetFertility() > b.GetFertility();
-    });
-}
-
-// Linux XP2 RVA 0x2d0d310
-int StartPositioner::FindLargestLandmass() const {
-    const Map::Instance & kMap = Map::GetInstance();
-    int iLargest = -1;
-    int iLargestPlotCount = 0;
-    const auto & kLandmassArray = kMap.GetLandmasses().GetLandmasses();
-    for (const auto & kLandmass : kLandmassArray) {
-        if (!kLandmass.IsWater()) {
-            const int iPlotCount = kLandmass.GetPlotCount();
-            if (iPlotCount > iLargestPlotCount) {
-                iLargest = kLandmass.GetID();
-                iLargestPlotCount = iPlotCount;
+// Linux XP2 RVA 0x2d0ecd0
+unsigned int StartPositioner::ComputeRowFertility(GameCore::ContinentTypes eContinent,
+                                                  GameCore::IDType iLandmassID,
+                                                  int xMin, int xMax, int yMin, int yMax) {
+    const GameCore::Map::Instance& map = GameCore::Map::GetInstance();
+    if (yMin < 0) yMin = 0;
+    if (yMax >= map.GetGridHeight()) yMax = map.GetGridHeight() - 1;
+    unsigned int total = 0;
+    for (int y = yMin; y <= yMax; ++y) {
+        for (int x = xMin; x <= xMax; ++x) {
+            const GameCore::Map::Plot::Instance* plot = m_map->GetPlot(x, y);
+            if (plot) {
+                if (plot->GetContinentType() != eContinent) continue;
+                if (plot->GetLandmass()->GetID() == int(iLandmassID)) {
+                    total += GetPlotFertility(plot, -1, false);
+                }
             }
         }
     }
-    return iLargest;
+    return total;
 }
 
 // Linux XP2 RVA 0x2d0e6d0
@@ -709,189 +888,70 @@ void StartPositioner::AddAreaInfo(const GameCore::Map::Plot::Instance* pkPlot,
     }
 }
 
-// Linux XP2 RVA 0x2d0ecd0
-unsigned int StartPositioner::ComputeRowFertility(GameCore::ContinentTypes eContinent,
-                                                  GameCore::IDType iLandmassID,
-                                                  int xMin, int xMax, int yMin, int yMax) {
-    const GameCore::Map::Instance& map = GameCore::Map::GetInstance();
-    if (yMin < 0) yMin = 0;
-    if (yMax >= map.GetGridHeight()) yMax = map.GetGridHeight() - 1;
-    unsigned int total = 0;
-    for (int y = yMin; y <= yMax; ++y) {
-        for (int x = xMin; x <= xMax; ++x) {
-            const GameCore::Map::Plot::Instance* plot = m_map->GetPlot(x, y);
-            if (plot) {
-                if (plot->GetContinentType() != eContinent) continue;
-                if (plot->GetLandmass()->GetID() == int(iLandmassID)) {
-                    total += GetPlotFertility(plot, -1, false);
-                }
-            }
-        }
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x2d0ea50
-void StartPositioner::ChopIntoTwoRegions(bool bTaller,
-                                         GameCore::Map::StartRegion::Instance& kFirstRegion,
-                                         GameCore::Map::StartRegion::Instance& kSecondRegion,
-                                         int iChopPercent) {
-    int score = 0;
-    kSecondRegion.SetContinentType(kFirstRegion.GetContinentType());
-    kSecondRegion.SetLandmassID(kFirstRegion.GetLandmassID());
-    int target = kFirstRegion.GetFertility() * iChopPercent / 100;
-    if (bTaller) {
-        GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
-        GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
-        int cursor = first.m_iSouthEdge;
-        while (score < target && cursor < first.m_iNorthEdge) {
-            score += ComputeRowFertility(kFirstRegion.GetContinentType(), kFirstRegion.GetLandmassID(),
-                                         first.m_iWestEdge, first.m_iEastEdge, cursor, cursor);
-            ++cursor;
-        }
-        first.m_iNorthEdge = cursor - 1;
-        kFirstRegion.SetBoundaries(first);
-        kFirstRegion.SetChoppedNorthEdge(true);
-        second.m_iSouthEdge = cursor;
-        kSecondRegion.SetBoundaries(second);
-        kSecondRegion.SetChoppedSouthEdge(true);
-    } else {
-        GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
-        GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
-        int cursor = first.m_iWestEdge;
-        while (score < target && cursor < first.m_iEastEdge) {
-            score += ComputeRowFertility(kFirstRegion.GetContinentType(), kFirstRegion.GetLandmassID(),
-                                         cursor, cursor, first.m_iSouthEdge, first.m_iNorthEdge);
-            ++cursor;
-        }
-        first.m_iEastEdge = cursor - 1;
-        kFirstRegion.SetBoundaries(first);
-        kFirstRegion.SetChoppedEastEdge(true);
-        second.m_iWestEdge = cursor;
-        kSecondRegion.SetBoundaries(second);
-        kSecondRegion.SetChoppedWestEdge(true);
-    }
-    kSecondRegion.SetFertility(kFirstRegion.GetFertility() - score);
-    kFirstRegion.SetFertility(score);
-}
-
-// Linux XP2 RVA 0x2d0e830
-void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kRegion, bool bMajor) {
-    const int numDivisions = kRegion.GetNumDivisions();
-    if (numDivisions <= 1) {
-        if (bMajor) m_MajorStartRegions.push_back(kRegion);
-        else m_MinorStartRegions.push_back(kRegion);
-        return;
-    }
-
-    const int width = kRegion.GetBoundaries().m_iEastEdge -
-                      kRegion.GetBoundaries().m_iWestEdge;
-    int children = 0;
-    int divisions = 0;
-    switch (numDivisions) {
-    case 2: children = 2; divisions = 1; break;
-    case 3: children = 3; divisions = 1; break;
-    case 4: children = 2; divisions = 2; break;
-    case 5:
-    case 6: children = 3; divisions = 2; break;
-    case 7:
-    case 8: children = 2; divisions = 4; break;
-    case 9: children = 3; divisions = 3; break;
-    case 10:
-    case 11:
-    case 12: children = 3; divisions = 4; break;
-    case 13:
-    case 14:
-    case 15:
-    case 16: children = 2; divisions = 8; break;
-    case 17:
-    case 18: children = 3; divisions = 6; break;
-    case 19:
-    case 20: children = 2; divisions = 10; break;
-    case 21:
-    case 22:
-    case 23:
-    case 24: children = 3; divisions = 8; break;
-    default: return;
-    }
-
-    const bool taller = kRegion.GetBoundaries().m_iNorthEdge -
-                       kRegion.GetBoundaries().m_iSouthEdge >= width;
-
-    if (children == 2) {
-        GameCore::Map::StartRegion::Instance second;
-        ChopIntoTwoRegions(taller, kRegion, second, 50);
-        kRegion.SetNumDivisions(divisions);
-        SubdivideRegion(kRegion, bMajor);
-        second.SetNumDivisions(divisions);
-        SubdivideRegion(second, bMajor);
-    } else {
-        GameCore::Map::StartRegion::Instance second;
-        GameCore::Map::StartRegion::Instance third;
-        ChopIntoThreeRegions(taller, kRegion, second, third);
-        kRegion.SetNumDivisions(divisions);
-        SubdivideRegion(kRegion, bMajor);
-        second.SetNumDivisions(divisions);
-        SubdivideRegion(second, bMajor);
-        third.SetNumDivisions(divisions);
-        SubdivideRegion(third, bMajor);
-    }
-}
-
-// Linux XP2 RVA 0x2d0f750
-bool StartPositioner::RestoreVisualState() {
-    if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
-        const auto& map = GameCore::Map::GetInstance();
-        const int plotCount = map.GetPlotCount();
-        for (int i = 0; i < plotCount; ++i) {
-            const GameCore::Map::Plot::Instance* plot = map.GetPlotUnchecked(i);
-            if (plot->IsStartingPlot())
-                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9aeed0e9, 0x0ffed77c), plot->GetLocation());
-        }
-    }
-    return true;
-}
-
-StartPositioner::~StartPositioner() = default;
-}
-
-namespace GameCore::Map {
-
-int StartPositioner::GetRegionEdgePenalty(const GameCore::Map::Plot::Instance* pkPlot,
-                                          int iMajorIndex) const {
-    int iPenalty = 0;
-    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return iPenalty;
+// Linux XP2 RVA 0x2d0edd0
+bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance* pkPlot,
+                                             int iMajorIndex, int iTolerance) const {
+    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return false;
     GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
-    const int x = (region.GetBoundaries().m_iEastEdge + region.GetBoundaries().m_iWestEdge) / 2;
-    const int y = (region.GetBoundaries().m_iNorthEdge + region.GetBoundaries().m_iSouthEdge) / 2;
-    GameCore::PlotCoord midpoint(x, y);
-    if (midpoint.y == region.GetBoundaries().m_iNorthEdge ||
-        midpoint.x == region.GetBoundaries().m_iEastEdge) return 100;
-    const int dy = (10 * (pkPlot->GetY() - midpoint.y)) /
-                   (region.GetBoundaries().m_iNorthEdge - midpoint.y);
-    const int dx = (10 * (pkPlot->GetX() - midpoint.x)) /
-                   (region.GetBoundaries().m_iEastEdge - midpoint.x);
-    iPenalty = std::abs(dy) + std::abs(dx);
-    return iPenalty;
+    if (region.WasChoppedNorthEdge()) {
+        int y = pkPlot->GetY();
+        y += iTolerance;
+        if (y > region.GetBoundaries().m_iNorthEdge) return true;
+    }
+    if (region.WasChoppedSouthEdge()) {
+        int y = pkPlot->GetY();
+        y -= iTolerance;
+        if (y < region.GetBoundaries().m_iSouthEdge) return true;
+    }
+    if (region.WasChoppedEastEdge()) {
+        int y = pkPlot->GetY();
+        y += iTolerance;
+        if (y > region.GetBoundaries().m_iEastEdge) return true;
+    }
+    if (region.WasChoppedWestEdge()) {
+        int y = pkPlot->GetY();
+        y -= iTolerance;
+        if (y < region.GetBoundaries().m_iWestEdge) return true;
+    }
+    return false;
 }
 
-// Linux XP2 RVA 0x2d0f800
-StartPosInfo::StartPosInfo(GameCore::LeaderTypes eLeader) : m_eType(StartPosType::LEADER), m_eLeader(GameCore::Types::GetIndex(eLeader)) {}
-
-// Linux XP2 RVA 0x2d0f820
-StartPosInfo::StartPosInfo(GameCore::CivilizationTypes eCiv) : m_eType(StartPosType::CIV), m_eCiv(GameCore::Types::GetIndex(eCiv)) {}
-
-} // namespace GameCore::Map
-
-namespace GameCore::Configuration::Player {
-extern const ::Data::VariantKey Key_StartingPosition;
+// Linux XP2 RVA 0x2d0f040
+int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Instance* pkPlot,
+                                                 int iMajorIndex) const {
+    int maximum = 0;
+    int zone = GameCore::Context::Globals::GetParameters()->START_DISTANCE_FERTILITY_EXCLUSION_ZONE();
+    const StartPosMap& positions = GetStartPositions();
+    for (const auto& start : positions) {
+        const int startIndex = start.first;
+        const int distance = GameCore::Map::GetInstance().GetPlotDistance(startIndex, pkPlot->GetIndex());
+        if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size()))
+            zone /= 2;
+        int iThisCivPenalty = 0;
+        if (distance == zone + 2) iThisCivPenalty = 25;
+        else if (distance == zone + 1) iThisCivPenalty = 50;
+        else if (distance == zone) iThisCivPenalty = 75;
+        else if (distance < zone) return 100;
+        if (iThisCivPenalty > maximum) maximum = iThisCivPenalty;
+    }
+    return maximum;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
-
-namespace GameCore::Map {
+// Linux XP2 RVA 0x2d0def0
+int StartPositioner::FindNearestCiv(int iTileIndex, eastl::vector<int>& aLandStartIndices,
+                                    eastl::vector<int>& aSelectedWaterIndices) {
+    GameCore::Map::Instance& map = GameCore::Map::EditInstance();
+    int distance = 0x7fffffff;
+    for (int other : aLandStartIndices) {
+        const int current = map.GetPlotDistance(iTileIndex, other);
+        if (current < distance) distance = current;
+    }
+    for (int other : aSelectedWaterIndices) {
+        const int current = map.GetPlotDistance(iTileIndex, other);
+        if (current < distance) distance = current;
+    }
+    return distance;
+}
 
 // Linux XP2 RVA 0x2d0f1d0
 void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
@@ -917,77 +977,64 @@ inline void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer) {
     SetPlayerStartPositionConfig(ePlayer, -1);
 }
 
-// Linux XP2 RVA 0x2d0d540
-void StartPositioner::ComputeNumMajorDivisionsNeeded(int iMajorRegionsNeeded) {
-    while (!m_MajorStartRegions.empty() && GetNumDivisionsPlanned(true) < iMajorRegionsNeeded) {
-        // Linux XP2 RVA 0x2d12040
-        eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
-                   b.GetFertility() / (b.GetNumDivisions() + 1u);
-        });
-        m_MajorStartRegions[0].ChangeNumDivisions(1);
+// Linux XP2 RVA 0x2d0f2e0
+void StartPositioner::SetStartPosition(int iPlot, const GameCore::Map::StartPosInfo& kInfo) {
+    switch (kInfo.m_eType) {
+    case StartPosType::RANDOM_MAJOR:
+    case StartPosType::RANDOM_MINOR:
+        break;
+    case StartPosType::NONE:
+        ClearStartPosition(iPlot);
+        return;
+    default: {
+        const int existing = GetStartPosition(kInfo);
+        if (existing == iPlot) return;
+        if (existing != -1) ClearStartPosition(existing);
+        break;
+    }
+    }
+
+    GameCore::Map::StartPosInfo& entry = m_StartPositions[iPlot];
+    if (entry.m_eType == StartPosType::PLAYER) {
+        GameCore::Map::ClearPlayerStartPositionConfig(entry.m_ePlayer);
+    }
+    entry = kInfo;
+    SetPlotStartPositionState(iPlot, true);
+    if (kInfo.m_eType == StartPosType::PLAYER) {
+        GameCore::Map::SetPlayerStartPositionConfig(kInfo.m_ePlayer, iPlot);
     }
 }
 
-// Linux XP2 RVA 0x2d0d900
-void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNeeded) {
-    while (!m_MinorStartRegions.empty() && GetNumDivisionsPlanned(false) < iMinorRegionsNeeded) {
-        // Linux XP2 RVA 0x2d12940
-        eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
-                   b.GetFertility() / (b.GetNumDivisions() + 1u);
-        });
-        m_MinorStartRegions[0].ChangeNumDivisions(1);
+// Linux XP2 RVA 0x2d0f430
+void StartPositioner::ClearStartPosition(int iPlot) {
+    auto it = m_StartPositions.find(iPlot);
+    if (it != m_StartPositions.end()) {
+        const GameCore::Map::StartPosInfo info = it->second;
+        m_StartPositions.erase(it);
+        SetPlotStartPositionState(iPlot, false);
+        if (info.m_eType == StartPosType::PLAYER) {
+            GameCore::Map::ClearPlayerStartPositionConfig(info.m_ePlayer);
+        }
     }
 }
 
-// Linux XP2 RVA 0x2d0e110
-unsigned int StartPositioner::GetTotalMapFertility() const {
-    unsigned total = 0;
-    for (const auto& area : m_ContinentInfo) total += area.m_uiFertility;
-    return total;
-}
-
-// Linux XP2 RVA 0x2d0e160
-unsigned StartPositioner::GetTotalMajorRegionFertility() const {
-    unsigned total = 0;
-    for (const auto& region : m_MajorStartRegions) total += region.GetFertility();
-    return total;
-}
-
-// Linux XP2 RVA 0x2d0e820
-void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Instance & region, bool major) {
-    SubdivideRegion(region, major);
-}
-
-// Linux XP2 RVA 0x2d0ec90
-void StartPositioner::ChopIntoThreeRegions(bool bTaller,
-                                           GameCore::Map::StartRegion::Instance& kFirstRegion,
-                                           GameCore::Map::StartRegion::Instance& kSecondRegion,
-                                           GameCore::Map::StartRegion::Instance& kThirdRegion) {
-    ChopIntoTwoRegions(bTaller, kFirstRegion, kSecondRegion, 33);
-    ChopIntoTwoRegions(bTaller, kSecondRegion, kThirdRegion, 50);
-}
-
-// Linux XP2 RVA 0x2d0f040
-int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Instance* pkPlot,
-                                                 int iMajorIndex) const {
-    int maximum = 0;
-    int zone = GameCore::Context::Globals::GetParameters()->START_DISTANCE_FERTILITY_EXCLUSION_ZONE();
-    const StartPosMap& positions = GetStartPositions();
-    for (const auto& start : positions) {
-        const int startIndex = start.first;
-        const int distance = GameCore::Map::GetInstance().GetPlotDistance(startIndex, pkPlot->GetIndex());
-        if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size()))
-            zone /= 2;
-        int iThisCivPenalty = 0;
-        if (distance == zone + 2) iThisCivPenalty = 25;
-        else if (distance == zone + 1) iThisCivPenalty = 50;
-        else if (distance == zone) iThisCivPenalty = 75;
-        else if (distance < zone) return 100;
-        if (iThisCivPenalty > maximum) maximum = iThisCivPenalty;
+// Linux XP2 RVA 0x2d0f4e0
+void StartPositioner::SetPlotStartPositionState(int iPlot, bool bIsStartPos) {
+    GameCore::Map::Instance& map = GameCore::Map::EditInstance();
+    GameCore::Map::Plot::Instance* plot = map.EditPlot(iPlot);
+    if (plot) {
+        plot->SetStartingPlot(bIsStartPos);
+        GameCore::Reporting::Event::Type eventType(0x9aeed0e9, 0x0ffed77c);
+        const GameCore::PlotCoord location = plot->GetLocation();
+        GameCore::Reporting::Event::Send(eventType, location);
     }
-    return maximum;
+}
+
+// Linux XP2 RVA 0x2d0f550
+GameCore::Map::StartPosInfo StartPositioner::GetStartPosInfo(int iPlot) const {
+    const auto found = m_StartPositions.find(iPlot);
+    if (found != m_StartPositions.end()) return found->second;
+    return StartPosInfo::None();
 }
 
 // Linux XP2 RVA 0x2d0f5b0
@@ -995,5 +1042,91 @@ GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
     const auto found = m_StartPositions.find(iPlot);
     return found != m_StartPositions.end() ? found->second.m_eType : StartPosType::NONE;
 }
+
+// Linux XP2 RVA 0x2d0f390
+int StartPositioner::GetStartPosition(const GameCore::Map::StartPosInfo& kInfo) const {
+    for (const auto& entry : m_StartPositions) {
+        if (entry.second == kInfo) return entry.first;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2d0f610
+int StartPositioner::GetStartPositionCount(const GameCore::Map::StartPosInfo& kInfo) const {
+    int count = 0;
+    for (const auto& entry : m_StartPositions) {
+        if (entry.second == kInfo) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2d0f6a0
+int StartPositioner::GetStartPositionByIndex(int iIndex,
+                                             const GameCore::Map::StartPosInfo& kInfo) const {
+    for (const auto& entry : m_StartPositions) {
+        if (entry.second == kInfo) {
+            if (iIndex-- <= 0) return entry.first;
+        }
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2d0f750
+bool StartPositioner::RestoreVisualState() {
+    if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+        const auto& map = GameCore::Map::GetInstance();
+        const int plotCount = map.GetPlotCount();
+        for (int i = 0; i < plotCount; ++i) {
+            const GameCore::Map::Plot::Instance* plot = map.GetPlotUnchecked(i);
+            if (plot->IsStartingPlot())
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9aeed0e9, 0x0ffed77c), plot->GetLocation());
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d0d310
+int StartPositioner::FindLargestLandmass() const {
+    const Map::Instance & kMap = Map::GetInstance();
+    int iLargest = -1;
+    int iLargestPlotCount = 0;
+    const auto & kLandmassArray = kMap.GetLandmasses().GetLandmasses();
+    for (const auto & kLandmass : kLandmassArray) {
+        if (!kLandmass.IsWater()) {
+            const int iPlotCount = kLandmass.GetPlotCount();
+            if (iPlotCount > iLargestPlotCount) {
+                iLargest = kLandmass.GetID();
+                iLargestPlotCount = iPlotCount;
+            }
+        }
+    }
+    return iLargest;
+}
+
+StartPositioner::~StartPositioner() = default;
+
+int StartPositioner::GetRegionEdgePenalty(const GameCore::Map::Plot::Instance* pkPlot,
+                                          int iMajorIndex) const {
+    int iPenalty = 0;
+    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return iPenalty;
+    GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
+    const int x = (region.GetBoundaries().m_iEastEdge + region.GetBoundaries().m_iWestEdge) / 2;
+    const int y = (region.GetBoundaries().m_iNorthEdge + region.GetBoundaries().m_iSouthEdge) / 2;
+    GameCore::PlotCoord midpoint(x, y);
+    if (midpoint.y == region.GetBoundaries().m_iNorthEdge ||
+        midpoint.x == region.GetBoundaries().m_iEastEdge) return 100;
+    const int dy = (10 * (pkPlot->GetY() - midpoint.y)) /
+                   (region.GetBoundaries().m_iNorthEdge - midpoint.y);
+    const int dx = (10 * (pkPlot->GetX() - midpoint.x)) /
+                   (region.GetBoundaries().m_iEastEdge - midpoint.x);
+    iPenalty = std::abs(dy) + std::abs(dx);
+    return iPenalty;
+}
+
+// Linux XP2 RVA 0x2d0f800
+StartPosInfo::StartPosInfo(GameCore::LeaderTypes eLeader) : m_eType(StartPosType::LEADER), m_eLeader(GameCore::Types::GetIndex(eLeader)) {}
+
+// Linux XP2 RVA 0x2d0f820
+StartPosInfo::StartPosInfo(GameCore::CivilizationTypes eCiv) : m_eType(StartPosType::CIV), m_eCiv(GameCore::Types::GetIndex(eCiv)) {}
 
 } // namespace GameCore::Map

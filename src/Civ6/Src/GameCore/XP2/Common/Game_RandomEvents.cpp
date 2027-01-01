@@ -1,173 +1,358 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_DamagedUnit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_PillagedBuilding.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_PillagedDistrict.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitRetreat_XP1.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Frequency.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RealismSetting.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
+
 #include "EASTL/fixed_vector.h"
+
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace Serialization {
 
 static const int HistoricalEvent_CurrentVersion = 4;
+
+} // namespace Serialization
+
+namespace Types {
+
+using LinearAlloc::Default;
+
+using LinearAlloc::DefaultInline;
+
+using LinearAlloc::DefaultInlineStatic;
+
+using LinearAlloc::FixedBuffer;
+
+using GameCore::AI::BehaviorTree::BehaviorTreePriority;
+
+using Text = String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII>;
+
+} // namespace Types
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2a0db90
 OStream& operator<<(OStream& stream, const GameCore::Game::HistoricalEvent& value) {
@@ -281,6 +466,7 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Un
 namespace GameCore::Game {
 
 uint RandomEvents::ms_uiComponentIndex = ~0u;
+
 uint RandomEvents::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x2a0ef80
@@ -299,10 +485,18 @@ void RandomEvents::RegisterComponent(const char * pszComponentID, GameCore::Game
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x2a125e0
-int RandomEvents::PillageDistrict(int plot) {
-    PlayerTypes owner;
-    return PillageDistrict(plot, owner);
+// Linux XP2 RVA 0x2a0f040
+RandomEvents* RandomEvents::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+                C6_GAME_FILE(R"(XP2\Common\Game_RandomEvents.cpp)", "XP2/Common/Game_RandomEvents.cpp"),
+                190, 0x33, 0) RandomEvents();
+}
+
+// Linux XP2 RVA 0x2a0f0b0
+RandomEvents::RandomEvents()
+    : m_syncArchive(*this, AutoVariableString("Game::RandomEvents"), AutoVariable::GetSyncManager()) {
+    m_syncArchive.SetID(GameCore::Player::ComponentID(
+        GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_RANDOM_EVENTS).GetBits());
 }
 
 // Linux XP2 RVA 0x2a0f300
@@ -329,62 +523,170 @@ void RandomEvents::Initialize(Game::IInstance* parent) {
     m_aHistoricalEvents.clear();
 }
 
-// Linux XP2 RVA 0x2a0f040
-RandomEvents* RandomEvents::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-                C6_GAME_FILE(R"(XP2\Common\Game_RandomEvents.cpp)", "XP2/Common/Game_RandomEvents.cpp"),
-                190, 0x33, 0) RandomEvents();
+} // namespace GameCore::Game
+
+namespace Types {
+
+template void LinearAlloc::Fixed_BaseInternal<FixedPointT<8>>::FreeLinearBlock(const LINEAR_BLOCK&);
+
+template struct LinearAlloc::FixedBuffer<FixedPointT<8>>;
+
+template Vector<FixedPointT<8>, FixedBuffer<FixedPointT<8>>>::Vector(const FixedBuffer<FixedPointT<8>>&);
+
+template DefaultInline<GameCore::BuildingTypes, 3, 1, 0>::DefaultInline();
+
+template DefaultInline<GameCore::PlayerTypes, 64, 51, 0>::DefaultInline();
+
+template struct LinearAlloc::DefaultInlineStatic<GameCore::BuildingTypes, 3, Platform::StaticHeapAllocator<1, 0>>;
+
+template struct LinearAlloc::DefaultInlineStatic<GameCore::PlayerTypes, 64, Platform::StaticHeapAllocator<51, 0>>;
+
+// Linux XP2 RVA 0x2860980
+template bool DefaultInlineStatic<GameCore::City::BuildQueueNode, 8, Platform::StaticHeapAllocator<51, 0>>::operator==(DefaultInlineStatic&);
+
+template bool DefaultInlineStatic<FixedPointT<8>, 64, Platform::StaticHeapAllocator<1, 0>>::operator==(DefaultInlineStatic&);
+
+// Linux XP2 RVA 0x29449b0
+template bool DefaultInlineStatic<unsigned, 4, Platform::StaticHeapAllocator<1, 51>>::operator==(DefaultInlineStatic&);
+
+// Linux XP2 RVA 0x2a02380
+template Text* Vector<Text, Default<1, 0>>::erase(Text*, Text*);
+
+template const Text* Vector<Text, Default<1, 0>>::cbegin() const;
+
+template const Text* Vector<Text, Default<1, 0>>::cend() const;
+
+// Linux XP2 RVA 0x2d31d40
+template GameCore::Player::ComponentID* Vector<GameCore::Player::ComponentID, Default<1, 0>>::erase(GameCore::Player::ComponentID*);
+
+// Linux XP2 RVA 0x2d31d30
+template GameCore::Player::ComponentID& Vector<GameCore::Player::ComponentID, Default<1, 0>>::operator[](size_t);
+
+// Linux XP2 RVA 0x2bfd3b0
+template GameCore::Trade::PathfinderCachingJob::WorkEntry& Vector<GameCore::Trade::PathfinderCachingJob::WorkEntry, Default<1, 0>>::at(size_t);
+
+// Linux XP2 RVA 0x203bcb0
+template const int& Vector<int, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x2145260
+template const short& Vector<short, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x2a52780
+template const GameCore::Pathfinder::ResultNode& Vector<GameCore::Pathfinder::ResultNode, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x293ec60
+template const unsigned& Vector<unsigned, DefaultInline<unsigned, 4, 1, 51>>::at(size_t) const;
+
+// Linux XP2 RVA 0x26d4ee0
+template const BehaviorTreePriority<GameCore::BuildingTypes>& Vector<BehaviorTreePriority<GameCore::BuildingTypes>, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x26d5060
+template const BehaviorTreePriority<GameCore::DistrictTypes>& Vector<BehaviorTreePriority<GameCore::DistrictTypes>, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x26d7320
+template const BehaviorTreePriority<GameCore::UnitTypes>& Vector<BehaviorTreePriority<GameCore::UnitTypes>, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x26deb60
+template const BehaviorTreePriority<GameCore::ImprovementTypes>& Vector<BehaviorTreePriority<GameCore::ImprovementTypes>, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x2849950
+template void Vector<GameCore::Message::Handle, Default<1, 0>>::reserve(size_t);
+
+// Linux XP2 RVA 0x2832700
+template const GameCore::Barbarian::Instance& Vector<GameCore::Barbarian::Instance, Default<1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x214f1c0
+template const bool& Vector<bool, DefaultInline<bool, 64, 1, 0>>::at(size_t) const;
+
+// Linux XP2 RVA 0x1fccaa0
+template GameCore::AI::BoostManager::BoostManagement* Vector<GameCore::AI::BoostManager::BoostManagement, Default<1, 0>>::erase(
+    GameCore::AI::BoostManager::BoostManagement*, GameCore::AI::BoostManager::BoostManagement*);
+
+// Linux XP2 RVA 0x2a13440
+template unsigned Vector<int, Default<1, 0>>::emplace_back<int&>(int&);
+
+// Linux XP2 RVA 0x2d7f960
+template bool Vector<GameCore::Player::ComponentID, DefaultInline<GameCore::Player::ComponentID, 8, 1, 51>>::empty() const;
+
+// Linux XP2 RVA 0x2b9cab0
+template std::pair<unsigned, unsigned>* Vector<std::pair<unsigned, unsigned>, Default<1, 0>>::erase(
+    std::pair<unsigned, unsigned>*, std::pair<unsigned, unsigned>*);
+
+template struct LinearAlloc::FixedBuffer<unsigned short>;
+
+// Linux XP2 RVA 0x243bcc0
+template void LinearAlloc::Fixed_BaseInternal<unsigned short>::FreeLinearBlock(const LINEAR_BLOCK&);
+
+// Linux XP2 RVA 0x2d9b080
+template DefaultInline<unsigned, 8, 51, 0>::DefaultInline();
+
+template struct LinearAlloc::DefaultInlineStatic<unsigned, 8, Platform::StaticHeapAllocator<51, 0>>;
+
+// Linux XP2 RVA 0x28e8d60
+template uint HashTable<unsigned, 1, 0>::size() const;
+
+// Linux XP2 RVA 0x2a13400
+template int& StaticArray<int, 19>::operator[](size_t);
+
+// Linux XP2 RVA 0x2a133f0
+template StaticArray<int, 19>& StaticArray<StaticArray<int, 19>, 64>::operator[](size_t);
+
+// Linux XP2 RVA 0x2add530
+template const unsigned& StaticArray<unsigned, 64>::operator[](size_t) const;
+
+// Linux XP2 RVA 0x2add4b0
+template void StaticArray<unsigned, 64>::fill(const unsigned&);
+
+// Linux XP2 RVA 0x2a13b50
+template const int& StaticArray<int, 19>::operator[](size_t) const;
+
+// Linux XP2 RVA 0x2a13b40
+template const StaticArray<int, 19>& StaticArray<StaticArray<int, 19>, 64>::operator[](size_t) const;
+
+// Linux XP2 RVA 0x2ab6b30
+template GameCore::Player::CasusBelliData& StaticArray<GameCore::Player::CasusBelliData, 64>::operator[](size_t);
+
+} // namespace Types
+
+// Linux XP2 RVA 0x2ab6b40
+template GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>& Types::StaticArray<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>::operator[](std::uint64_t);
+
+// Linux XP2 RVA 0x2ab6b90
+template void Types::StaticArray<int, 64ul>::fill(int const&);
+
+// Linux XP2 RVA 0x2a0d770
+template AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<GameCore::PlayerTypes, 65, true>&);
+
+template struct eastl::hash<GameCore::TeamTypes>;
+
+// Linux XP2 RVA 0x29b5ca0
+template struct eastl::hash<GameCore::GossipTypes>;
+
+// These copy constructors are inline. Using them here emits them for other files.
+ static void EmitCopies(void* memory, const GameCore::Player::ComponentID& id,
+                                     const GameCore::Game::Gossip::TurnVisibility& visibility) {
+    new (memory) GameCore::Player::ComponentID(id);
+    new (memory) GameCore::Game::Gossip::TurnVisibility(visibility);
 }
 
-// Linux XP2 RVA 0x2a0f0b0
-RandomEvents::RandomEvents()
-    : m_syncArchive(*this, AutoVariableString("Game::RandomEvents"), AutoVariable::GetSyncManager()) {
-    m_syncArchive.SetID(GameCore::Player::ComponentID(
-        GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_RANDOM_EVENTS).GetBits());
+// Linux XP2 RVA 0x2cedac0
+template const GameCore::Map::Area::Instance* RecycledIDContainer<GameCore::Map::Area::Instance, 8, 16>::EndIndex(int*) const;
+
+// Linux XP2 RVA 0x2cedb90
+template const GameCore::Map::Area::Instance* RecycledIDContainer<GameCore::Map::Area::Instance, 8, 16>::PrevIndex(int*) const;
+
+// Linux XP2 RVA 0x294d2f0
+template RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator RecycledIDContainer<GameCore::City::Instance, 8, 16>::cbegin() const;
+
+// Linux XP2 RVA 0x2a0f450
+void GameCore::Game::RandomEvents::Uninitialize() {
 }
+
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a0f460
 void RandomEvents::Reset() {
     RandomEvents::Initialize(m_pkParent);
-}
-
-// Linux XP2 RVA 0x2a0f570
-GameCore::RealismSettingTypes RandomEvents::GetRealism() const {
-    if (m_eRealismOverride != GameCore::RealismSettingTypes::NO_REALISM_SETTING)
-        return m_eRealismOverride;
-    return Context::Globals::GetConfiguration()->GetRealism();
-}
-
-// Linux XP2 RVA 0x2a0f720
-void RandomEvents::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
-    auto& kFeatureManager = Map::Feature::Manager::Edit();
-    auto& kRiverManager = Map::River::Manager::Edit();
-    auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
-    if (log) {
-        ::String::Basic logMessage;
-        const int iTotalCO2 = Climate::Manager::Get().GetTotalCO2Footprint();
-        const int iCO2Buildings = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[0];
-        const int iCO2Projects = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[1];
-        const int iCO2Routes = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[2];
-        const int iCO2Units = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[3];
-        const int iDeforestation = Climate::Manager::Get().GetCO2FootprintModifier();
-        const int iClimateChange = Climate::Manager::Get().GetClimateChangeLevel();
-        const int iTotalVolcanoes = kFeatureManager.GetNumNormalVolcanoes(false);
-        const int iNWVolcanoes = kFeatureManager.GetNumNaturalWonderVolcanoes();
-        const int iActiveVolcanoes = kFeatureManager.GetNumActiveVolcanoes();
-        const int iEruptions = kFeatureManager.GetNumEruptions();
-        const int iFloodableRivers = kRiverManager.GetNumFloodableRivers();
-        const int iFloods = kRiverManager.GetNumFloods();
-        const int iNaturalWonderEruptions = kFeatureManager.GetNumNaturalWondersEruptions();
-
-        logMessage.Reserve(128);
-        logMessage.Format("%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d",
-                          Context::Globals::GetGame()->GetCurrentGameTurn(), static_cast<int>(eRealism),
-                          iTotalCO2, iCO2Buildings, iCO2Projects, iCO2Routes, iCO2Units,
-                          iDeforestation, iClimateChange, iTotalVolcanoes, iNWVolcanoes,
-                          iActiveVolcanoes, iEruptions, iFloodableRivers, iFloods, iNaturalWonderEruptions);
-        log->Message(logMessage.c_str());
-    }
 }
 
 // Linux XP2 RVA 0x2a0f470
@@ -409,335 +711,6 @@ void RandomEvents::DoTurn() {
             ApplyEvent(kChosenEvent);
     }
     GameCore::Game::Climate::Manager::Edit().SendNotifications();
-}
-
-// Linux XP2 RVA 0x2a0f590
-bool RandomEvents::ChangeVolcanoStatus(GameCore::RealismSettingTypes eRealism) {
-    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
-    bool bReturnValue = false;
-    const int iTotalVolcanoes = kFeatureManager.GetNumNormalVolcanoes(false);
-    const int iTotalNamedVolcanoes = kFeatureManager.GetNumNormalVolcanoes(true);
-    const int iGameTurns = GetExpectedGameTurns();
-    if (iTotalNamedVolcanoes > 0 && iGameTurns > 0) {
-        const auto* pRealismSetting = Definitions::GetRealismSettingDefinitions().At(
-            static_cast<unsigned int>(eRealism));
-        if (pRealismSetting) {
-            const int iCurrentPercent = kFeatureManager.GetPercentVolcanoesActive();
-            const bool bEnoughActiveVolcanoes = iCurrentPercent >= pRealismSetting->GetPercentVolcanoesActive();
-            const int iTotalGameChanges = iTotalVolcanoes * 2;
-            int iTurnsBetweenChanges = iGameTurns / iTotalGameChanges;
-            if (!bEnoughActiveVolcanoes) {
-                if (iTotalNamedVolcanoes - kFeatureManager.GetNumActiveVolcanoes() > 0) {
-                    int iActiveVolcanoShortfall = pRealismSetting->GetPercentVolcanoesActive() - kFeatureManager.GetPercentVolcanoesActive();
-                    iActiveVolcanoShortfall *= iTotalNamedVolcanoes;
-                    if (iActiveVolcanoShortfall >= 200)
-                        iTurnsBetweenChanges /= iActiveVolcanoShortfall / 100;
-
-                    const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
-                        static_cast<unsigned short>(iTurnsBetweenChanges), "Active Volcano Roll");
-                    if (iDieRoll == 0) {
-                        kFeatureManager.SetVolcanoActive(true);
-                        bReturnValue = true;
-                    }
-                }
-            } else if (kFeatureManager.GetNumActiveVolcanoes() > 0) {
-                const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
-                    static_cast<unsigned short>(iTurnsBetweenChanges), "Active Volcano Roll");
-                if (iDieRoll == 0) {
-                    kFeatureManager.SetVolcanoInactive(true);
-                    bReturnValue = true;
-                }
-            }
-        }
-    }
-    return bReturnValue;
-}
-
-// Linux XP2 RVA 0x2a0f990
-GameCore::Game::PossibleEvent RandomEvents::ChooseEvent() {
-    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-    const int chosenEventIndex = m_aWeightedEvents.ChooseByWeight(&fcn, "Random Event Roll");
-    return m_aPossibleEvents[static_cast<unsigned int>(chosenEventIndex)];
-}
-
-// Linux XP2 RVA 0x2a0fa00
-void RandomEvents::ApplyEvent(const GameCore::Game::PossibleEvent& kEventIn) {
-    GameCore::Game::PossibleEvent kEvent = kEventIn;
-    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
-    auto& kRiverManager = GameCore::Map::River::Manager::Edit();
-    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
-    kEvent.m_eRandomEvent = GameCore::Types::GetIndex(kEvent.m_eRandomEvent);
-    kEvent.m_eRiver = GameCore::Types::GetIndex(kEvent.m_eRiver);
-    kEvent.m_eVolcano = GameCore::Types::GetIndex(kEvent.m_eVolcano);
-    kEvent.m_eNaturalWonderVolcano = GameCore::Types::GetIndex(kEvent.m_eNaturalWonderVolcano);
-    const auto* pkEvent = pRandomEvents.Find(static_cast<unsigned int>(kEvent.m_eRandomEvent));
-    if (!pkEvent || !IsEventAllowed(*pkEvent))
-        return;
-
-    const auto* const pNaturalWonderInfo = pkEvent->GetNaturalWonderReference();
-    GameCore::Game::HistoricalEvent kThisTurnEvent;
-    kThisTurnEvent.m_eRandomEvent = kEvent.m_eRandomEvent;
-    kThisTurnEvent.m_eRiver = kEvent.m_eRiver;
-    kThisTurnEvent.m_eVolcano = kEvent.m_eVolcano;
-    kThisTurnEvent.m_eNaturalWonderVolcano = kEvent.m_eNaturalWonderVolcano;
-    kThisTurnEvent.m_iStartTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn;
-    if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
-        kThisTurnEvent.m_bSpread = true;
-    if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-1) ||
-        kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
-        kEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
-
-    using Operator = GameCore::RandomEventEffectOperatorTypes::TypeHash;
-    Operator eEffectOperator = static_cast<Operator>(pkEvent->GetEffectOperatorTypeHash());
-    if (eEffectOperator == Operator::VOLCANO) {
-        kFeatureManager.TriggerEvent(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::FLOODPLAIN) {
-        kRiverManager.TriggerEvent(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::STORM) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
-    } else if (eEffectOperator == Operator::DROUGHT) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn +
-            Rules::Economic::Get().AdjustForGameSpeed(pkEvent->GetDuration());
-    } else if (eEffectOperator == Operator::ONE_OFF ||
-               eEffectOperator == Operator::COMET_STRIKE ||
-               eEffectOperator == Operator::FIRE ||
-               eEffectOperator == Operator::METEOR_SHOWER ||
-               eEffectOperator == Operator::SOLAR_FLARE) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
-    } else if (eEffectOperator == Operator::FEATURE && pNaturalWonderInfo) {
-        kFeatureManager.TriggerNaturalWonderEvent(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::NUCLEAR_ACCIDENT) {
-        GameCore::Game::Fallout::Manager::GetInstance().TriggerNuclearAccident(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::SEA_LEVEL) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
-    }
-
-    m_aHistoricalEvents.push_back(kThisTurnEvent);
-}
-
-// Linux XP2 RVA 0x2a11f30
-int RandomEvents::GetExpectedGameTurns() const {
-    int iTotalGameTurns = Context::Globals::GetGame()->GetGameEndTurn()
-        - Context::Globals::GetGame()->GetGameStartTurn();
-    if (iTotalGameTurns <= 0) {
-        const auto* kConfig = Context::Globals::GetConfiguration();
-        if (kConfig) {
-            iTotalGameTurns = 0;
-            const GameCore::GameSpeedTypes gameSpeed = kConfig->GetGameSpeedType();
-            const auto& definitions = Definitions::GetGameSpeedDefinitions();
-            const auto* definition = definitions.Find(static_cast<unsigned int>(gameSpeed));
-            if (definition) {
-                const auto& turns = definition->GetGameSpeedTurnCollection();
-                for (const auto* const& turn : turns) {
-                    if (turn)
-                        iTotalGameTurns += turn->GetTurnsPerIncrement();
-                }
-            }
-        }
-        if (iTotalGameTurns <= 0)
-            iTotalGameTurns = 500;
-    }
-    return iTotalGameTurns;
-}
-
-// Linux XP2 RVA 0x2a11fe0
-float RandomEvents::GetFrequency(GameCore::RealismSettingTypes eRealism,
-                                 GameCore::RandomEventTypes eEvent) const {
-    float fRtnValue = 0.0f;
-    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
-    const auto& pRealismSettings = Definitions::GetRealismSettingDefinitions();
-    const auto* pkEvent = pRandomEvents.At(
-        static_cast<unsigned int>(GameCore::Types::GetIndex(eEvent)));
-    if (pkEvent) {
-        const auto& kFrequencies = pkEvent->GetFrequencyCollection();
-        for (const auto* const& frequency : kFrequencies) {
-            const auto* pSetting = pRealismSettings.Find(frequency->GetRealismSettingTypeHash());
-            if (pSetting && pSetting->GetCollectionIndex() == static_cast<unsigned int>(eRealism)) {
-                fRtnValue = frequency->GetOccurrencesPerGame();
-                break;
-            }
-        }
-    }
-    return fRtnValue;
-}
-
-// Linux XP2 RVA 0x2a12090
-bool RandomEvents::IsEventAllowed(const GameCore::Definition::RandomEvent& kEvent) {
-    const uint eEffectOperator = kEvent.GetEffectOperatorTypeHash();
-    if (eEffectOperator == 0x312a5e66u || eEffectOperator == 0x91b41b84u ||
-        eEffectOperator == 0x91ddd92eu || eEffectOperator == 0x7784fe95u) {
-        const auto & kCapabilities = Game::Capabilities::Manager::Get();
-        const PlayerTypes eLocalPlayer = Game::GetInstance().GetLocalPlayer();
-        if (eLocalPlayer != PlayerTypes(-1)) {
-            const AllowanceTypes eAllowance = kCapabilities.Get().GetAllowance(eLocalPlayer, 0x5fbfd802u);
-            if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-                return eAllowance > AllowanceTypes::None && eAllowance <= AllowanceTypes::View;
-            } else {
-                return eAllowance == AllowanceTypes::Full;
-            }
-        }
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2a121a0
-eastl::vector<GameCore::Game::HistoricalEvent*, eastl::allocator>
-RandomEvents::GetEventsForTurn(int iTurn) {
-    eastl::vector<GameCore::Game::HistoricalEvent*, eastl::allocator> output;
-    for (auto& kEvent : m_aHistoricalEvents) {
-        if (kEvent.m_iStartTurn == iTurn)
-            output.push_back(&kEvent);
-    }
-    return output;
-}
-
-// Linux XP2 RVA 0x2a12120
-GameCore::Game::HistoricalEvent* RandomEvents::GetCurrentTurnEventAtPlot(int kPlotIndex) {
-    auto pEvents = GetEventsForTurn(Context::Globals::GetGame()->GetCurrentGameTurn());
-    for (auto* pEvent : pEvents) {
-        if (kPlotIndex == pEvent->m_iStartPlot)
-            return pEvent;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2a12240
-GameCore::Game::HistoricalEvent* RandomEvents::GetCurrentTurnEvent() {
-    auto pEvents = GetEventsForTurn(Context::Globals::GetGame()->GetCurrentGameTurn());
-    for (auto* pEvent : pEvents) {
-        const auto* pEventDef = Definitions::GetRandomEventDefinitions().Find(
-            static_cast<unsigned int>(pEvent->m_eRandomEvent));
-        if (pEventDef && !pEventDef->IsUnitTriggered() && !pEvent->m_bSpread)
-            return pEvent;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2a12d20
-void RandomEvents::SetRealism(GameCore::RealismSettingTypes newRealism) {
-    const auto* pRealismDef = Definitions::GetRealismSettingDefinitions().Find(
-        static_cast<unsigned int>(newRealism));
-    if (pRealismDef) {
-        m_eRealismOverride = static_cast<GameCore::RealismSettingTypes>(pRealismDef->GetCollectionIndex());
-        CompilePossibleEvents(m_eRealismOverride);
-    }
-}
-
-// Linux XP2 RVA 0x2a12a00
-void RandomEvents::GetLocationsForPossibleTriggerableEvents(
-    GameCore::PlayerTypes eTriggerPlayer,
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& possibleLocations,
-    GameCore::PlayerTypes eTargetPlayer) const {
-    if (eTriggerPlayer == GameCore::PlayerTypes(-1))
-        return;
-    possibleLocations.clear();
-    const auto* map = Context::Globals::GetMap();
-    for (int i = 0; i < map->GetPlotCount(); ++i) {
-        if (!IsPossibleToTriggerEventForTile(eTriggerPlayer, i))
-            continue;
-        if (eTargetPlayer != GameCore::PlayerTypes(-1)) {
-            const auto* pkTile = map->GetPlot(i);
-            if (!pkTile || pkTile->GetOwner() != eTargetPlayer)
-                continue;
-        }
-        possibleLocations.push_back(i);
-    }
-}
-
-// Linux XP2 RVA 0x2a12ac0
-bool RandomEvents::IsPossibleToTriggerEventForTile(GameCore::PlayerTypes eTriggerPlayer,
-                                                    int iTileLocation) const {
-    if (eTriggerPlayer == GameCore::PlayerTypes(-1))
-        return false;
-    const auto& kPlayer = GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer);
-    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
-    auto& kRiverManager = GameCore::Map::River::Manager::Edit();
-    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
-    (void)kFeatureManager;
-    (void)kRiverManager;
-    (void)pRandomEvents;
-    const auto* pkMap = Context::Globals::GetMap();
-    const auto* pkTile = pkMap->GetPlot(iTileLocation);
-    if (!pkTile || pkTile->IsImpassable() || !kPlayer.IsValid() ||
-        kPlayer.GetVisibility().GetRevealedState(static_cast<unsigned int>(iTileLocation)) ==
-            GameCore::RevealedState(0))
-        return false;
-    if (!kPlayer.GetDiplomacy().IsAtWarWith(pkTile->GetOwner()) &&
-        pkTile->GetOwner() != eTriggerPlayer &&
-        pkTile->GetOwner() != GameCore::PlayerTypes(-1))
-        return false;
-
-    for (const auto& possibleEvent : m_aPossibleTriggerableEvents) {
-        auto kPossibleEvent = possibleEvent;
-        if (IsPossibleEventOkayForTile(kPossibleEvent, iTileLocation))
-            return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2a12c00
-GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForTile(
-    GameCore::PlayerTypes eTriggerPlayer, int iTileLocation) const {
-    GameCore::Game::PossibleEventList kOutputEvents;
-    if (eTriggerPlayer == GameCore::PlayerTypes(-1))
-        return kOutputEvents;
-
-    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
-    auto& kRiverManager = GameCore::Map::River::Manager::Edit();
-    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
-    (void)kFeatureManager;
-    (void)kRiverManager;
-    (void)pRandomEvents;
-    const auto* pkMap = Context::Globals::GetMap();
-    if (!pkMap->GetPlot(iTileLocation))
-        return kOutputEvents;
-
-    if (pkMap->GetPlot(iTileLocation)->GetOwner() != eTriggerPlayer &&
-        pkMap->GetPlot(iTileLocation)->GetOwner() != GameCore::PlayerTypes(-1)) {
-        if (!GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer)
-                 .GetDiplomacy().IsAtWarWith(pkMap->GetPlot(iTileLocation)->GetOwner()))
-            return kOutputEvents;
-    }
-    for (auto kPossibleEvent : m_aPossibleTriggerableEvents) {
-        if (IsPossibleEventOkayForTile(kPossibleEvent, iTileLocation))
-            kOutputEvents.push_back(kPossibleEvent);
-    }
-    return kOutputEvents;
-}
-
-// Linux XP2 RVA 0x2a102b0
-int RandomEvents::PillageImprovement(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
-    if (pkPlot->IsOwned() &&
-        pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city) {
-            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-            if (!pkGovernor || !pkGovernor->IsEstablished() ||
-                !pkGovernor->GetPreventStructuralDamage()) {
-                auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
-                kBuilder.SetImprovementPillaged(pkPlot, true, GameCore::PlayerTypes(-1));
-                iAffectedPlayer = pkPlot->GetOwner();
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a125c0
-int RandomEvents::PillageImprovement(int plot) {
-    PlayerTypes owner;
-    return PillageImprovement(plot, owner);
 }
 
 // Linux XP2 RVA 0x2a0fcb0
@@ -875,509 +848,6 @@ void RandomEvents::DealEventDamage(uint eRandomEvent_Damage_Index, int iPlotInde
         if (static_cast<std::uint64_t>(eDamagePlayer) <= 63ul)
             vPlayerDamages.vValues[static_cast<std::uint64_t>(eDamagePlayer)][15] += iDamaged;
     }
-}
-
-// Linux XP2 RVA 0x2a103a0
-int RandomEvents::DestroyImprovement(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    int iReturnValue = 0;
-    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
-    if (pkPlot->IsOwned() && pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city) {
-            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                const auto& kImprovementInfo = Definitions::GetImprovementDefinitions();
-                const auto& kImprovementXP2Info = Definitions::GetImprovement_XP2Definitions();
-                const auto* pkInfo = kImprovementInfo.Find(static_cast<unsigned int>(pkPlot->GetImprovementType()));
-                if (pkInfo) {
-                    const auto* pkXP2Info = kImprovementXP2Info.Find(pkInfo->GetImprovementTypeHash());
-                    if (pkXP2Info && pkXP2Info->IsDisasterResistant())
-                        iReturnValue = PillageImprovement(iPlotIndex);
-                    else {
-                        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
-                        kBuilder.SetImprovementType(pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1),
-                            GameCore::DirectionTypes(-1), false);
-                        iAffectedPlayer = pkPlot->GetOwner();
-                        iReturnValue = 1;
-                    }
-                }
-            }
-        }
-    }
-    return iReturnValue;
-}
-
-// Linux XP2 RVA 0x2a10500
-int RandomEvents::PillageSpecifiedImprovement(int iPlotIndex, GameCore::RandomEventTypes eEvent,
-                                               GameCore::PlayerTypes& iAffectedPlayer) {
-    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
-    const auto eImprovement = pkPlot->GetImprovementType();
-    if (pkPlot->IsOwned() && eImprovement != GameCore::ImprovementTypes(-1)) {
-        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-        if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
-            return 0;
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (!city)
-            return 0;
-        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-        if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-            return 0;
-        auto& builder = Context::Globals::EditMap()->GetImprovementBuilder();
-        builder.SetImprovementPillaged(pkPlot, true, GameCore::PlayerTypes(-1));
-        iAffectedPlayer = pkPlot->GetOwner();
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a10e40
-int RandomEvents::DestroySpecifiedImprovement(int iPlotIndex, GameCore::RandomEventTypes eEvent,
-                                               GameCore::PlayerTypes& iAffectedPlayer) {
-    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
-    const auto eImprovement = pkPlot->GetImprovementType();
-    if (pkPlot->IsOwned() && eImprovement != GameCore::ImprovementTypes(-1)) {
-        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-        if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
-            return 0;
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (!city)
-            return 0;
-        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-        if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-            return 0;
-        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
-        kBuilder.SetImprovementType(pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1),
-            GameCore::DirectionTypes(-1), false);
-        iAffectedPlayer = pkPlot->GetOwner();
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a10f70
-int RandomEvents::PillageBuilding(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (pkPlot->IsOwned() && pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1) && !pkPlot->IsCity()) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city) {
-            auto* pkDistrict = GameCore::City::CManager::EditDistrictAt(pkPlot->GetLocation());
-            if (pkDistrict) {
-                const auto eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
-                if (eBuildingToPillage != GameCore::BuildingTypes(-1)) {
-                    const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-                    const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
-            buildingDefinitions.Find(static_cast<unsigned int>(eBuildingToPillage))->GetBuildingTypeHash());
-                    if (buildingDefXp2) {
-                        if (buildingDefXp2->IsPillage()) {
-                            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-                            const auto& kGovernors = GameCore::Player::Governors::Get(kPlayer);
-                            const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
-                            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                                city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
-                                iAffectedPlayer = city->GetOwner();
-                                return 1;
-                            }
-                        }
-                    } else {
-                        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-                        const auto& kGovernors = GameCore::Player::Governors::Get(kPlayer);
-                        const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
-                        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                            city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
-                            iAffectedPlayer = city->GetOwner();
-                            return 1;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a110f0
-int RandomEvents::PillageDistrict(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    int iReturnValue = 0;
-    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (pkPlot->IsOwned() && pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1) && !pkPlot->IsCity()) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city) {
-            if (city->GetBuildings().GetWonderAtLocation(
-                    Context::Globals::GetMap()->GetPlotIndex(pkPlot->GetLocation())) == GameCore::BuildingTypes(-1)) {
-                auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-                const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-                const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-                if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                    auto& kDistricts = city->EditDistricts();
-                    auto* pkDistrict = kDistricts.EditDistrictAt(pkPlot->GetLocation());
-                    if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetTypeHash() != 0x62f1b509u) {
-                        for (auto* const& building : Definitions::GetBuildingDefinitions()) {
-                            const GameCore::BuildingTypes eBuilding =
-                                static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
-                            if (city->GetBuildings().HasBuilding(eBuilding) &&
-                                city->GetBuildings().GetBuildingLocation(eBuilding) == iPlotIndex) {
-                                [[maybe_unused]] const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-                                const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
-                                    building->GetBuildingTypeHash());
-                                if (!buildingDefXp2 || buildingDefXp2->IsPillage())
-                                    city->EditBuildings().SetPillaged(eBuilding, true, false, GameCore::PlayerTypes(-1));
-                            }
-                        }
-                        city->EditDistricts().SetPillaged(pkDistrict, true, GameCore::PlayerTypes(-1),
-                            GameCore::CityTransferTypes(-1));
-                        iAffectedPlayer = city->GetOwner();
-                        iReturnValue = 1;
-                    }
-                }
-            }
-        }
-    }
-    return iReturnValue;
-}
-
-// Linux XP2 RVA 0x2a107f0
-int RandomEvents::PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEventTypes eEvent,
-                                            GameCore::PlayerTypes& iAffectedPlayer) {
-    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
-    auto eDistrict = pkPlot->GetDistrictType();
-    const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
-    const auto* pkDistrictDef = Definitions::GetDistrictDefinitions().Find(static_cast<unsigned int>(eDistrict));
-    if (pkEventDef && pkDistrictDef) {
-        for (const auto* pDistrictPillageDef : Definitions::GetRandomEvent_PillagedDistrictDefinitions()) {
-            if (pDistrictPillageDef->GetRandomEventTypeHash() == pkEventDef->GetTypeHash() && pkDistrictDef->GetTypeHash() == pDistrictPillageDef->GetDistrictTypeHash()) {
-                auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-                if (city) {
-                    if (city->GetBuildings().GetWonderAtLocation(Context::Globals::GetMap()->GetPlotIndex(
-                pkPlot->GetLocation())) == GameCore::BuildingTypes(-1)) {
-                        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-                        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-                        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-                        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                            auto* pkDistrict = city->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
-                            if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetTypeHash() != 0x62f1b509u) {
-                                const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-                                for (auto* const& building : buildingDefinitions) {
-                                    const GameCore::BuildingTypes eBuilding =
-                                        static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
-                                    if (city->GetBuildings().HasBuilding(eBuilding) &&
-                                        city->GetBuildings().GetBuildingLocation(eBuilding) == iPlotIndex)
-                                        city->EditBuildings().SetPillaged(eBuilding, true, false, GameCore::PlayerTypes(-1));
-                                }
-                                city->EditDistricts().SetPillaged(pkDistrict, true, GameCore::PlayerTypes(-1),
-                                    GameCore::CityTransferTypes(-1));
-                                iAffectedPlayer = city->GetOwner();
-                                return 1;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a10620
-int RandomEvents::DestroySpecifiedBuilding(int iPlotIndex, GameCore::RandomEventTypes eEvent,
-                                            GameCore::PlayerTypes& iAffectedPlayer) {
-    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
-    if (pkPlot->IsOwned() && pkPlot->IsCity()) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city) {
-            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
-                if (pkEventDef) {
-                    const auto& kPillagedBuildings = Definitions::GetRandomEvent_PillagedBuildingDefinitions();
-                    for (const auto* pDamageDef : kPillagedBuildings) {
-                        const auto* pkBuildingDef = Definitions::GetBuildingDefinitions().Find(
-                            pDamageDef->GetBuildingTypeHash());
-                        if (pkBuildingDef && pDamageDef->GetRandomEventTypeHash() == pkEventDef->GetTypeHash()) {
-                            if (city->EditBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(
-                                    pkBuildingDef->GetCollectionIndex())))
-                                city->EditBuildings().RemoveBuilding(static_cast<GameCore::BuildingTypes>(
-                                    pkBuildingDef->GetCollectionIndex()));
-                        }
-                    }
-                    iAffectedPlayer = city->GetOwner();
-                    return 1;
-                }
-            }
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a11380
-int RandomEvents::DestroyCity(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    int iReturnValue = 0;
-    if (pkPlot->IsOwned()) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city->GetPlot()->GetIndex() == iPlotIndex) {
-            iAffectedPlayer = city->GetOwner();
-            Context::Globals::GetGame()->GetSignals().OnCityRazed.Dispatch(city->GetOwner(), city);
-            GameCore::City::Manager::DestroyCityAndMoveCapital(city, false);
-            iReturnValue = 1;
-        }
-    }
-    return iReturnValue;
-}
-
-// Linux XP2 RVA 0x2a11440
-int RandomEvents::LosePopulation(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    int iReturnValue = 0;
-    if (pkPlot->IsOwned()) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city && city->GetPopulation() > 1) {
-            city->ChangePopulation(-1);
-            iAffectedPlayer = city->GetOwner();
-            iReturnValue = 1;
-        }
-    }
-    return iReturnValue;
-}
-
-// Linux XP2 RVA 0x2a114d0
-int RandomEvents::KillCivilian(int iPlotIndex, GameCore::RandomEventTypes eEvent,
-                               GameCore::PlayerTypes& iAffectedPlayer) {
-    const auto* pkMap = Context::Globals::GetMap();
-    const auto& kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
-    ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>> aUnitsToKill;
-    aUnitsToKill.reserve(kPlotUnits.size());
-    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
-        const auto& kUnitID = *itr;
-        auto* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
-        if (!pkUnit || pkUnit->IsDelayedDeath() || pkUnit->GetFormationClass() != GameCore::FormationClassTypes(2) ||
-            pkUnit->GetDefinition()->IsCanRetreatWhenCaptured())
-            continue;
-        const auto& kEvents = Definitions::GetRandomEventDefinitions();
-        const auto* pkEventDef = kEvents.Find(static_cast<unsigned int>(eEvent));
-        if (!pkEventDef)
-            continue;
-        const auto eEventIndex = static_cast<GameCore::RandomEventTypes>(pkEventDef->GetCollectionIndex());
-        auto& kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
-        if (kPlayer.GetRandomEventNoUnitDamage(eEventIndex))
-            continue;
-        aUnitsToKill.push_back(kUnitID);
-        iAffectedPlayer = pkUnit->GetOwner();
-    }
-    for (const auto& kUnitID : aUnitsToKill)
-        GameCore::Unit::Manager::Edit().Kill(GameCore::Unit::CManager::EditUnit(kUnitID), true,
-            GameCore::PlayerTypes(-1));
-    return static_cast<int>(aUnitsToKill.size());
-}
-
-// Linux XP2 RVA 0x2a10af0
-int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes eEvent,
-                                      GameCore::PlayerTypes& iAffectedPlayer, int iMin, int iMax) {
-    int iNumKilled = 0;
-    const auto* pkMap = Context::Globals::GetMap();
-    const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
-    if (!pkEventDef)
-        return iNumKilled;
-    const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
-    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
-        auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
-        if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath())
-            continue;
-        for (const auto* pDamageDef : Definitions::GetRandomEvent_DamagedUnitDefinitions()) {
-            const auto* pUnitDef = Definitions::GetUnitDefinitions().Find(pDamageDef->GetUnitTypeHash());
-            if (!pUnitDef || pDamageDef->GetRandomEventTypeHash() != pkEventDef->GetTypeHash() ||
-                pkLoopUnit->GetType() != static_cast<GameCore::UnitTypes>(pUnitDef->GetCollectionIndex()))
-                continue;
-            GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-            int iDieRoll = Context::Globals::GetGame()->GetRandNum(
-                static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
-            int iDamage = iMin + iDieRoll;
-            if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
-                auto& kPlayerUnit = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
-                if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
-                    auto& kPlotPlayer = Context::Globals::GetPlayer(
-                        pkMap->GetPlot(iPlotIndex)->GetOwner());
-                    if (kPlayerUnit.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
-                        int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
-                        iDamage = iDamage * (100 + iModified) / 100;
-                    }
-                }
-                if (kPlayerUnit.GetRandomEventNoUnitDamage(eEvent))
-                    iDamage = 0;
-                iAffectedPlayer = pkLoopUnit->GetOwner();
-            }
-            GameCore::Unit::Manager::Edit().ChangeDamage(pkLoopUnit, iDamage, GameCore::PlayerTypes(-1));
-            if (pkLoopUnit->IsDead())
-                ++iNumKilled;
-        }
-    }
-    return iNumKilled;
-}
-
-// Linux XP2 RVA 0x2a116e0
-int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int iMin, int iMax,
-                             GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes& iAffectedPlayer) {
-    int iNumKilled = 0;
-    const auto* pkMap = Context::Globals::GetMap();
-    const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
-    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
-        auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
-        if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath() ||
-            pkLoopUnit->GetFormationClass() == GameCore::FormationClassTypes(2) || pkLoopUnit->GetDomain() != eDomain)
-            continue;
-        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-            Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-        int iDieRoll = Context::Globals::GetGame()->GetRandNum(
-            static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
-        int iDamage = iMin + iDieRoll;
-        if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
-            auto& kUnitPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
-            if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
-                auto& kPlotPlayer = Context::Globals::GetPlayer(
-                    pkMap->GetPlot(iPlotIndex)->GetOwner());
-                if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
-                    int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
-                    iDamage = iDamage * (100 + iModified) / 100;
-                }
-            }
-            if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent))
-                iDamage = 0;
-            if (pkLoopUnit->GetDisasterCharges() > 0)
-                iDamage = 0;
-            const auto* pUnitDef = Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(pkLoopUnit->GetType()));
-            if (pUnitDef) {
-                for (const auto* pRetreatDef : Definitions::GetUnitRetreat_XP1Definitions()) {
-                    if (pRetreatDef->GetUnitTypeHash() == pUnitDef->GetTypeHash()) {
-                        iDamage = 0;
-                        break;
-                    }
-                }
-            }
-            iAffectedPlayer = pkLoopUnit->GetOwner();
-        }
-        GameCore::Unit::Manager::Edit().ChangeDamage(pkLoopUnit, iDamage, GameCore::PlayerTypes(-1));
-        if (pkLoopUnit->IsDead()) {
-            ++iNumKilled;
-        } else {
-            GameCore::Unit::Operations::Manager::Edit().Clear(pkLoopUnit);
-            GameCore::Unit::Operations::Manager::Edit().SetActivityType(
-                pkLoopUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
-        }
-    }
-    return iNumKilled;
-}
-
-// Linux XP2 RVA 0x2a11a50
-int RandomEvents::DamageGarrison(int iPlotIndex, int iMin, int iMax, GameCore::RandomEventTypes,
-                                 GameCore::PlayerTypes&) {
-    const auto* pkMap = Context::Globals::GetMap();
-    if (pkMap->GetPlot(iPlotIndex)->IsDistrict()) {
-        auto* pkCity = GameCore::City::CManager::EditCity(
-            pkMap->GetPlot(iPlotIndex)->GetCityAttributes().GetOwningCity());
-        if (pkCity) {
-            auto& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
-            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(pkCity);
-            if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-                return 0;
-            auto* pkDistrict = pkCity->EditDistricts().EditDistrictAt(iPlotIndex);
-            if (pkDistrict && pkDistrict->IsComplete() &&
-                pkDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) {
-                GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                    Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-                const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
-                    static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
-                const int iDamage = iMin + iDieRoll;
-                pkDistrict->ChangeDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON, iDamage,
-                    GameCore::PlayerTypes(-1));
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a11bb0
-int RandomEvents::DamageOuterDefenses(int iPlotIndex, int iMin, int iMax, GameCore::RandomEventTypes,
-                                      GameCore::PlayerTypes&) {
-    const auto* pkMap = Context::Globals::GetMap();
-    if (pkMap->GetPlot(iPlotIndex)->IsDistrict()) {
-        auto* pkCity = GameCore::City::CManager::EditCity(
-            pkMap->GetPlot(iPlotIndex)->GetCityAttributes().GetOwningCity());
-        if (pkCity) {
-            auto& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
-            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(pkCity);
-            if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-                return 0;
-            auto* pkDistrict = pkCity->EditDistricts().EditDistrictAt(iPlotIndex);
-            const auto eDefenseType = GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER;
-            if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetMaxDamage(eDefenseType) > 0 &&
-                pkDistrict->GetMaxDamage(eDefenseType) > pkDistrict->GetDamage(eDefenseType)) {
-                GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                    Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-                const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
-                    static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
-                const int iDamage = iMin + iDieRoll;
-                pkDistrict->ChangeDamage(eDefenseType, iDamage, GameCore::PlayerTypes(-1));
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a11d30
-int RandomEvents::SpreadEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent,
-                              GameCore::PlayerTypes&) {
-    const auto* pkMap = Context::Globals::GetMap();
-    const auto* pEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
-    if (eEvent == GameCore::RandomEventTypes(0))
-        return 0;
-
-    GameCore::Game::PossibleEventList kPossibleEvents;
-    const auto processAffectedPlotsInternalFcn = [this, &kPossibleEvents, eEvent](
-        const GameCore::Map::Plot::Instance* pkPlot) {
-        GameCore::Game::PossibleEvent kEvent;
-        kEvent.m_eRandomEvent = eEvent;
-        kEvent.m_eRiver = GameCore::NamedRiverTypes(-1);
-        kEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
-        kEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
-        kEvent.m_iLocationPlotIndex = -1;
-        kEvent.m_eSeverity = GameCore::RandomEventSeverityTypes(-2);
-        if (IsPossibleEventOkayForTile(kEvent, pkPlot->GetIndex())) {
-            kEvent.m_iLocationPlotIndex = pkPlot->GetIndex();
-            kPossibleEvents.push_back(kEvent);
-        }
-    };
-    (void)pEventDef;
-    pkMap->IterateRing(pkMap->GetPlot(iPlotIndex), 1, processAffectedPlotsInternalFcn);
-
-    for (auto kEvent : kPossibleEvents) {
-        const auto* pkPlot = Context::Globals::GetMap()->GetPlot(kEvent.m_iLocationPlotIndex);
-        if (pkPlot) {
-            const auto kCityID = pkPlot->GetCityAttributes().GetOwningCity();
-            const auto* city = GameCore::City::CManager::GetCity(kCityID);
-            if (city) {
-                auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-                const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-                const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-                if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-                    continue;
-            }
-            if (IsPossibleEventOkayForTile(kEvent, kEvent.m_iLocationPlotIndex))
-                ApplyEvent(kEvent);
-        }
-    }
-    return static_cast<int>(kPossibleEvents.size());
 }
 
 // Linux XP2 RVA 0x2a0e190
@@ -1607,6 +1077,71 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
     }
 }
 
+// Linux XP2 RVA 0x2a0f720
+void RandomEvents::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
+    auto& kFeatureManager = Map::Feature::Manager::Edit();
+    auto& kRiverManager = Map::River::Manager::Edit();
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
+    if (log) {
+        ::String::Basic logMessage;
+        const int iTotalCO2 = Climate::Manager::Get().GetTotalCO2Footprint();
+        const int iCO2Buildings = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[0];
+        const int iCO2Projects = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[1];
+        const int iCO2Routes = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[2];
+        const int iCO2Units = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[3];
+        const int iDeforestation = Climate::Manager::Get().GetCO2FootprintModifier();
+        const int iClimateChange = Climate::Manager::Get().GetClimateChangeLevel();
+        const int iTotalVolcanoes = kFeatureManager.GetNumNormalVolcanoes(false);
+        const int iNWVolcanoes = kFeatureManager.GetNumNaturalWonderVolcanoes();
+        const int iActiveVolcanoes = kFeatureManager.GetNumActiveVolcanoes();
+        const int iEruptions = kFeatureManager.GetNumEruptions();
+        const int iFloodableRivers = kRiverManager.GetNumFloodableRivers();
+        const int iFloods = kRiverManager.GetNumFloods();
+        const int iNaturalWonderEruptions = kFeatureManager.GetNumNaturalWondersEruptions();
+
+        logMessage.Reserve(128);
+        logMessage.Format("%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d",
+                          Context::Globals::GetGame()->GetCurrentGameTurn(), static_cast<int>(eRealism),
+                          iTotalCO2, iCO2Buildings, iCO2Projects, iCO2Routes, iCO2Units,
+                          iDeforestation, iClimateChange, iTotalVolcanoes, iNWVolcanoes,
+                          iActiveVolcanoes, iEruptions, iFloodableRivers, iFloods, iNaturalWonderEruptions);
+        log->Message(logMessage.c_str());
+    }
+}
+
+// Linux XP2 RVA 0x2a12120
+GameCore::Game::HistoricalEvent* RandomEvents::GetCurrentTurnEventAtPlot(int kPlotIndex) {
+    auto pEvents = GetEventsForTurn(Context::Globals::GetGame()->GetCurrentGameTurn());
+    for (auto* pEvent : pEvents) {
+        if (kPlotIndex == pEvent->m_iStartPlot)
+            return pEvent;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a12240
+GameCore::Game::HistoricalEvent* RandomEvents::GetCurrentTurnEvent() {
+    auto pEvents = GetEventsForTurn(Context::Globals::GetGame()->GetCurrentGameTurn());
+    for (auto* pEvent : pEvents) {
+        const auto* pEventDef = Definitions::GetRandomEventDefinitions().Find(
+            static_cast<unsigned int>(pEvent->m_eRandomEvent));
+        if (pEventDef && !pEventDef->IsUnitTriggered() && !pEvent->m_bSpread)
+            return pEvent;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a121a0
+eastl::vector<GameCore::Game::HistoricalEvent*, eastl::allocator>
+RandomEvents::GetEventsForTurn(int iTurn) {
+    eastl::vector<GameCore::Game::HistoricalEvent*, eastl::allocator> output;
+    for (auto& kEvent : m_aHistoricalEvents) {
+        if (kEvent.m_iStartTurn == iTurn)
+            output.push_back(&kEvent);
+    }
+    return output;
+}
+
 // Linux XP2 RVA 0x2a122f0
 eastl::vector<GameCore::Player::CityID, eastl::allocator> RandomEvents::GetCurrentAffectedCities() {
     eastl::vector<GameCore::Player::CityID, eastl::allocator> aReturnValue;
@@ -1659,6 +1194,782 @@ eastl::vector<GameCore::Player::CityID, eastl::allocator> RandomEvents::GetCurre
         }
     }
     return aReturnValue;
+}
+
+// Linux XP2 RVA 0x2a0f590
+bool RandomEvents::ChangeVolcanoStatus(GameCore::RealismSettingTypes eRealism) {
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+    bool bReturnValue = false;
+    const int iTotalVolcanoes = kFeatureManager.GetNumNormalVolcanoes(false);
+    const int iTotalNamedVolcanoes = kFeatureManager.GetNumNormalVolcanoes(true);
+    const int iGameTurns = GetExpectedGameTurns();
+    if (iTotalNamedVolcanoes > 0 && iGameTurns > 0) {
+        const auto* pRealismSetting = Definitions::GetRealismSettingDefinitions().At(
+            static_cast<unsigned int>(eRealism));
+        if (pRealismSetting) {
+            const int iCurrentPercent = kFeatureManager.GetPercentVolcanoesActive();
+            const bool bEnoughActiveVolcanoes = iCurrentPercent >= pRealismSetting->GetPercentVolcanoesActive();
+            const int iTotalGameChanges = iTotalVolcanoes * 2;
+            int iTurnsBetweenChanges = iGameTurns / iTotalGameChanges;
+            if (!bEnoughActiveVolcanoes) {
+                if (iTotalNamedVolcanoes - kFeatureManager.GetNumActiveVolcanoes() > 0) {
+                    int iActiveVolcanoShortfall = pRealismSetting->GetPercentVolcanoesActive() - kFeatureManager.GetPercentVolcanoesActive();
+                    iActiveVolcanoShortfall *= iTotalNamedVolcanoes;
+                    if (iActiveVolcanoShortfall >= 200)
+                        iTurnsBetweenChanges /= iActiveVolcanoShortfall / 100;
+
+                    const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+                        static_cast<unsigned short>(iTurnsBetweenChanges), "Active Volcano Roll");
+                    if (iDieRoll == 0) {
+                        kFeatureManager.SetVolcanoActive(true);
+                        bReturnValue = true;
+                    }
+                }
+            } else if (kFeatureManager.GetNumActiveVolcanoes() > 0) {
+                const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+                    static_cast<unsigned short>(iTurnsBetweenChanges), "Active Volcano Roll");
+                if (iDieRoll == 0) {
+                    kFeatureManager.SetVolcanoInactive(true);
+                    bReturnValue = true;
+                }
+            }
+        }
+    }
+    return bReturnValue;
+}
+
+// Linux XP2 RVA 0x2a0f990
+GameCore::Game::PossibleEvent RandomEvents::ChooseEvent() {
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    const int chosenEventIndex = m_aWeightedEvents.ChooseByWeight(&fcn, "Random Event Roll");
+    return m_aPossibleEvents[static_cast<unsigned int>(chosenEventIndex)];
+}
+
+// Linux XP2 RVA 0x2a11f30
+int RandomEvents::GetExpectedGameTurns() const {
+    int iTotalGameTurns = Context::Globals::GetGame()->GetGameEndTurn()
+        - Context::Globals::GetGame()->GetGameStartTurn();
+    if (iTotalGameTurns <= 0) {
+        const auto* kConfig = Context::Globals::GetConfiguration();
+        if (kConfig) {
+            iTotalGameTurns = 0;
+            const GameCore::GameSpeedTypes gameSpeed = kConfig->GetGameSpeedType();
+            const auto& definitions = Definitions::GetGameSpeedDefinitions();
+            const auto* definition = definitions.Find(static_cast<unsigned int>(gameSpeed));
+            if (definition) {
+                const auto& turns = definition->GetGameSpeedTurnCollection();
+                for (const auto* const& turn : turns) {
+                    if (turn)
+                        iTotalGameTurns += turn->GetTurnsPerIncrement();
+                }
+            }
+        }
+        if (iTotalGameTurns <= 0)
+            iTotalGameTurns = 500;
+    }
+    return iTotalGameTurns;
+}
+
+// Linux XP2 RVA 0x2a0fa00
+void RandomEvents::ApplyEvent(const GameCore::Game::PossibleEvent& kEventIn) {
+    GameCore::Game::PossibleEvent kEvent = kEventIn;
+    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+    auto& kRiverManager = GameCore::Map::River::Manager::Edit();
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    kEvent.m_eRandomEvent = GameCore::Types::GetIndex(kEvent.m_eRandomEvent);
+    kEvent.m_eRiver = GameCore::Types::GetIndex(kEvent.m_eRiver);
+    kEvent.m_eVolcano = GameCore::Types::GetIndex(kEvent.m_eVolcano);
+    kEvent.m_eNaturalWonderVolcano = GameCore::Types::GetIndex(kEvent.m_eNaturalWonderVolcano);
+    const auto* pkEvent = pRandomEvents.Find(static_cast<unsigned int>(kEvent.m_eRandomEvent));
+    if (!pkEvent || !IsEventAllowed(*pkEvent))
+        return;
+
+    const auto* const pNaturalWonderInfo = pkEvent->GetNaturalWonderReference();
+    GameCore::Game::HistoricalEvent kThisTurnEvent;
+    kThisTurnEvent.m_eRandomEvent = kEvent.m_eRandomEvent;
+    kThisTurnEvent.m_eRiver = kEvent.m_eRiver;
+    kThisTurnEvent.m_eVolcano = kEvent.m_eVolcano;
+    kThisTurnEvent.m_eNaturalWonderVolcano = kEvent.m_eNaturalWonderVolcano;
+    kThisTurnEvent.m_iStartTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn;
+    if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
+        kThisTurnEvent.m_bSpread = true;
+    if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-1) ||
+        kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
+        kEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
+
+    using Operator = GameCore::RandomEventEffectOperatorTypes::TypeHash;
+    Operator eEffectOperator = static_cast<Operator>(pkEvent->GetEffectOperatorTypeHash());
+    if (eEffectOperator == Operator::VOLCANO) {
+        kFeatureManager.TriggerEvent(kEvent, kThisTurnEvent);
+    } else if (eEffectOperator == Operator::FLOODPLAIN) {
+        kRiverManager.TriggerEvent(kEvent, kThisTurnEvent);
+    } else if (eEffectOperator == Operator::STORM) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
+    } else if (eEffectOperator == Operator::DROUGHT) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn +
+            Rules::Economic::Get().AdjustForGameSpeed(pkEvent->GetDuration());
+    } else if (eEffectOperator == Operator::ONE_OFF ||
+               eEffectOperator == Operator::COMET_STRIKE ||
+               eEffectOperator == Operator::FIRE ||
+               eEffectOperator == Operator::METEOR_SHOWER ||
+               eEffectOperator == Operator::SOLAR_FLARE) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
+    } else if (eEffectOperator == Operator::FEATURE && pNaturalWonderInfo) {
+        kFeatureManager.TriggerNaturalWonderEvent(kEvent, kThisTurnEvent);
+    } else if (eEffectOperator == Operator::NUCLEAR_ACCIDENT) {
+        GameCore::Game::Fallout::Manager::GetInstance().TriggerNuclearAccident(kEvent, kThisTurnEvent);
+    } else if (eEffectOperator == Operator::SEA_LEVEL) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+    }
+
+    m_aHistoricalEvents.push_back(kThisTurnEvent);
+}
+
+// Linux XP2 RVA 0x2a11fe0
+float RandomEvents::GetFrequency(GameCore::RealismSettingTypes eRealism,
+                                 GameCore::RandomEventTypes eEvent) const {
+    float fRtnValue = 0.0f;
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    const auto& pRealismSettings = Definitions::GetRealismSettingDefinitions();
+    const auto* pkEvent = pRandomEvents.At(
+        static_cast<unsigned int>(GameCore::Types::GetIndex(eEvent)));
+    if (pkEvent) {
+        const auto& kFrequencies = pkEvent->GetFrequencyCollection();
+        for (const auto* const& frequency : kFrequencies) {
+            const auto* pSetting = pRealismSettings.Find(frequency->GetRealismSettingTypeHash());
+            if (pSetting && pSetting->GetCollectionIndex() == static_cast<unsigned int>(eRealism)) {
+                fRtnValue = frequency->GetOccurrencesPerGame();
+                break;
+            }
+        }
+    }
+    return fRtnValue;
+}
+
+// Linux XP2 RVA 0x2a102b0
+int RandomEvents::PillageImprovement(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
+    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
+    if (pkPlot->IsOwned() &&
+        pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city) {
+            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+            if (!pkGovernor || !pkGovernor->IsEstablished() ||
+                !pkGovernor->GetPreventStructuralDamage()) {
+                auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+                kBuilder.SetImprovementPillaged(pkPlot, true, GameCore::PlayerTypes(-1));
+                iAffectedPlayer = pkPlot->GetOwner();
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a125c0
+int RandomEvents::PillageImprovement(int plot) {
+    PlayerTypes owner;
+    return PillageImprovement(plot, owner);
+}
+
+// Linux XP2 RVA 0x2a10f70
+int RandomEvents::PillageBuilding(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
+    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    if (pkPlot->IsOwned() && pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1) && !pkPlot->IsCity()) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city) {
+            auto* pkDistrict = GameCore::City::CManager::EditDistrictAt(pkPlot->GetLocation());
+            if (pkDistrict) {
+                const auto eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
+                if (eBuildingToPillage != GameCore::BuildingTypes(-1)) {
+                    const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+                    const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
+            buildingDefinitions.Find(static_cast<unsigned int>(eBuildingToPillage))->GetBuildingTypeHash());
+                    if (buildingDefXp2) {
+                        if (buildingDefXp2->IsPillage()) {
+                            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                            const auto& kGovernors = GameCore::Player::Governors::Get(kPlayer);
+                            const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
+                            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                                city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
+                                iAffectedPlayer = city->GetOwner();
+                                return 1;
+                            }
+                        }
+                    } else {
+                        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                        const auto& kGovernors = GameCore::Player::Governors::Get(kPlayer);
+                        const auto* pkGovernor = kGovernors.GetAssignedGovernor(city);
+                        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                            city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
+                            iAffectedPlayer = city->GetOwner();
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a103a0
+int RandomEvents::DestroyImprovement(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
+    int iReturnValue = 0;
+    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
+    if (pkPlot->IsOwned() && pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city) {
+            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                const auto& kImprovementInfo = Definitions::GetImprovementDefinitions();
+                const auto& kImprovementXP2Info = Definitions::GetImprovement_XP2Definitions();
+                const auto* pkInfo = kImprovementInfo.Find(static_cast<unsigned int>(pkPlot->GetImprovementType()));
+                if (pkInfo) {
+                    const auto* pkXP2Info = kImprovementXP2Info.Find(pkInfo->GetImprovementTypeHash());
+                    if (pkXP2Info && pkXP2Info->IsDisasterResistant())
+                        iReturnValue = PillageImprovement(iPlotIndex);
+                    else {
+                        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+                        kBuilder.SetImprovementType(pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1),
+                            GameCore::DirectionTypes(-1), false);
+                        iAffectedPlayer = pkPlot->GetOwner();
+                        iReturnValue = 1;
+                    }
+                }
+            }
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a110f0
+int RandomEvents::PillageDistrict(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
+    int iReturnValue = 0;
+    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    if (pkPlot->IsOwned() && pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1) && !pkPlot->IsCity()) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city) {
+            if (city->GetBuildings().GetWonderAtLocation(
+                    Context::Globals::GetMap()->GetPlotIndex(pkPlot->GetLocation())) == GameCore::BuildingTypes(-1)) {
+                auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+                const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+                if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                    auto& kDistricts = city->EditDistricts();
+                    auto* pkDistrict = kDistricts.EditDistrictAt(pkPlot->GetLocation());
+                    if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetTypeHash() != 0x62f1b509u) {
+                        for (auto* const& building : Definitions::GetBuildingDefinitions()) {
+                            const GameCore::BuildingTypes eBuilding =
+                                static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
+                            if (city->GetBuildings().HasBuilding(eBuilding) &&
+                                city->GetBuildings().GetBuildingLocation(eBuilding) == iPlotIndex) {
+                                [[maybe_unused]] const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+                                const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
+                                    building->GetBuildingTypeHash());
+                                if (!buildingDefXp2 || buildingDefXp2->IsPillage())
+                                    city->EditBuildings().SetPillaged(eBuilding, true, false, GameCore::PlayerTypes(-1));
+                            }
+                        }
+                        city->EditDistricts().SetPillaged(pkDistrict, true, GameCore::PlayerTypes(-1),
+                            GameCore::CityTransferTypes(-1));
+                        iAffectedPlayer = city->GetOwner();
+                        iReturnValue = 1;
+                    }
+                }
+            }
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a125e0
+int RandomEvents::PillageDistrict(int plot) {
+    PlayerTypes owner;
+    return PillageDistrict(plot, owner);
+}
+
+// Linux XP2 RVA 0x2a11380
+int RandomEvents::DestroyCity(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
+    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    int iReturnValue = 0;
+    if (pkPlot->IsOwned()) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city->GetPlot()->GetIndex() == iPlotIndex) {
+            iAffectedPlayer = city->GetOwner();
+            Context::Globals::GetGame()->GetSignals().OnCityRazed.Dispatch(city->GetOwner(), city);
+            GameCore::City::Manager::DestroyCityAndMoveCapital(city, false);
+            iReturnValue = 1;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a11440
+int RandomEvents::LosePopulation(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
+    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    int iReturnValue = 0;
+    if (pkPlot->IsOwned()) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city && city->GetPopulation() > 1) {
+            city->ChangePopulation(-1);
+            iAffectedPlayer = city->GetOwner();
+            iReturnValue = 1;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a114d0
+int RandomEvents::KillCivilian(int iPlotIndex, GameCore::RandomEventTypes eEvent,
+                               GameCore::PlayerTypes& iAffectedPlayer) {
+    const auto* pkMap = Context::Globals::GetMap();
+    const auto& kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
+    ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>> aUnitsToKill;
+    aUnitsToKill.reserve(kPlotUnits.size());
+    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+        const auto& kUnitID = *itr;
+        auto* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
+        if (!pkUnit || pkUnit->IsDelayedDeath() || pkUnit->GetFormationClass() != GameCore::FormationClassTypes(2) ||
+            pkUnit->GetDefinition()->IsCanRetreatWhenCaptured())
+            continue;
+        const auto& kEvents = Definitions::GetRandomEventDefinitions();
+        const auto* pkEventDef = kEvents.Find(static_cast<unsigned int>(eEvent));
+        if (!pkEventDef)
+            continue;
+        const auto eEventIndex = static_cast<GameCore::RandomEventTypes>(pkEventDef->GetCollectionIndex());
+        auto& kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        if (kPlayer.GetRandomEventNoUnitDamage(eEventIndex))
+            continue;
+        aUnitsToKill.push_back(kUnitID);
+        iAffectedPlayer = pkUnit->GetOwner();
+    }
+    for (const auto& kUnitID : aUnitsToKill)
+        GameCore::Unit::Manager::Edit().Kill(GameCore::Unit::CManager::EditUnit(kUnitID), true,
+            GameCore::PlayerTypes(-1));
+    return static_cast<int>(aUnitsToKill.size());
+}
+
+// Linux XP2 RVA 0x2a116e0
+int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int iMin, int iMax,
+                             GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes& iAffectedPlayer) {
+    int iNumKilled = 0;
+    const auto* pkMap = Context::Globals::GetMap();
+    const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
+    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+        auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
+        if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath() ||
+            pkLoopUnit->GetFormationClass() == GameCore::FormationClassTypes(2) || pkLoopUnit->GetDomain() != eDomain)
+            continue;
+        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+        int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+            static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
+        int iDamage = iMin + iDieRoll;
+        if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
+            auto& kUnitPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
+            if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
+                auto& kPlotPlayer = Context::Globals::GetPlayer(
+                    pkMap->GetPlot(iPlotIndex)->GetOwner());
+                if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
+                    int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
+                    iDamage = iDamage * (100 + iModified) / 100;
+                }
+            }
+            if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent))
+                iDamage = 0;
+            if (pkLoopUnit->GetDisasterCharges() > 0)
+                iDamage = 0;
+            const auto* pUnitDef = Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(pkLoopUnit->GetType()));
+            if (pUnitDef) {
+                for (const auto* pRetreatDef : Definitions::GetUnitRetreat_XP1Definitions()) {
+                    if (pRetreatDef->GetUnitTypeHash() == pUnitDef->GetTypeHash()) {
+                        iDamage = 0;
+                        break;
+                    }
+                }
+            }
+            iAffectedPlayer = pkLoopUnit->GetOwner();
+        }
+        GameCore::Unit::Manager::Edit().ChangeDamage(pkLoopUnit, iDamage, GameCore::PlayerTypes(-1));
+        if (pkLoopUnit->IsDead()) {
+            ++iNumKilled;
+        } else {
+            GameCore::Unit::Operations::Manager::Edit().Clear(pkLoopUnit);
+            GameCore::Unit::Operations::Manager::Edit().SetActivityType(
+                pkLoopUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
+        }
+    }
+    return iNumKilled;
+}
+
+// Linux XP2 RVA 0x2a10500
+int RandomEvents::PillageSpecifiedImprovement(int iPlotIndex, GameCore::RandomEventTypes eEvent,
+                                               GameCore::PlayerTypes& iAffectedPlayer) {
+    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
+    const auto eImprovement = pkPlot->GetImprovementType();
+    if (pkPlot->IsOwned() && eImprovement != GameCore::ImprovementTypes(-1)) {
+        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
+        if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
+            return 0;
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!city)
+            return 0;
+        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+        if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
+            return 0;
+        auto& builder = Context::Globals::EditMap()->GetImprovementBuilder();
+        builder.SetImprovementPillaged(pkPlot, true, GameCore::PlayerTypes(-1));
+        iAffectedPlayer = pkPlot->GetOwner();
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a10e40
+int RandomEvents::DestroySpecifiedImprovement(int iPlotIndex, GameCore::RandomEventTypes eEvent,
+                                               GameCore::PlayerTypes& iAffectedPlayer) {
+    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
+    const auto eImprovement = pkPlot->GetImprovementType();
+    if (pkPlot->IsOwned() && eImprovement != GameCore::ImprovementTypes(-1)) {
+        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
+        if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
+            return 0;
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!city)
+            return 0;
+        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+        if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
+            return 0;
+        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+        kBuilder.SetImprovementType(pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1),
+            GameCore::DirectionTypes(-1), false);
+        iAffectedPlayer = pkPlot->GetOwner();
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a107f0
+int RandomEvents::PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEventTypes eEvent,
+                                            GameCore::PlayerTypes& iAffectedPlayer) {
+    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
+    auto eDistrict = pkPlot->GetDistrictType();
+    const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
+    const auto* pkDistrictDef = Definitions::GetDistrictDefinitions().Find(static_cast<unsigned int>(eDistrict));
+    if (pkEventDef && pkDistrictDef) {
+        for (const auto* pDistrictPillageDef : Definitions::GetRandomEvent_PillagedDistrictDefinitions()) {
+            if (pDistrictPillageDef->GetRandomEventTypeHash() == pkEventDef->GetTypeHash() && pkDistrictDef->GetTypeHash() == pDistrictPillageDef->GetDistrictTypeHash()) {
+                auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+                if (city) {
+                    if (city->GetBuildings().GetWonderAtLocation(Context::Globals::GetMap()->GetPlotIndex(
+                pkPlot->GetLocation())) == GameCore::BuildingTypes(-1)) {
+                        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+                        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+                        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                            auto* pkDistrict = city->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
+                            if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetTypeHash() != 0x62f1b509u) {
+                                const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+                                for (auto* const& building : buildingDefinitions) {
+                                    const GameCore::BuildingTypes eBuilding =
+                                        static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
+                                    if (city->GetBuildings().HasBuilding(eBuilding) &&
+                                        city->GetBuildings().GetBuildingLocation(eBuilding) == iPlotIndex)
+                                        city->EditBuildings().SetPillaged(eBuilding, true, false, GameCore::PlayerTypes(-1));
+                                }
+                                city->EditDistricts().SetPillaged(pkDistrict, true, GameCore::PlayerTypes(-1),
+                                    GameCore::CityTransferTypes(-1));
+                                iAffectedPlayer = city->GetOwner();
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a10620
+int RandomEvents::DestroySpecifiedBuilding(int iPlotIndex, GameCore::RandomEventTypes eEvent,
+                                            GameCore::PlayerTypes& iAffectedPlayer) {
+    auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
+    if (pkPlot->IsOwned() && pkPlot->IsCity()) {
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city) {
+            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
+                if (pkEventDef) {
+                    const auto& kPillagedBuildings = Definitions::GetRandomEvent_PillagedBuildingDefinitions();
+                    for (const auto* pDamageDef : kPillagedBuildings) {
+                        const auto* pkBuildingDef = Definitions::GetBuildingDefinitions().Find(
+                            pDamageDef->GetBuildingTypeHash());
+                        if (pkBuildingDef && pDamageDef->GetRandomEventTypeHash() == pkEventDef->GetTypeHash()) {
+                            if (city->EditBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(
+                                    pkBuildingDef->GetCollectionIndex())))
+                                city->EditBuildings().RemoveBuilding(static_cast<GameCore::BuildingTypes>(
+                                    pkBuildingDef->GetCollectionIndex()));
+                        }
+                    }
+                    iAffectedPlayer = city->GetOwner();
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a10af0
+int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes eEvent,
+                                      GameCore::PlayerTypes& iAffectedPlayer, int iMin, int iMax) {
+    int iNumKilled = 0;
+    const auto* pkMap = Context::Globals::GetMap();
+    const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
+    if (!pkEventDef)
+        return iNumKilled;
+    const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
+    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+        auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
+        if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath())
+            continue;
+        for (const auto* pDamageDef : Definitions::GetRandomEvent_DamagedUnitDefinitions()) {
+            const auto* pUnitDef = Definitions::GetUnitDefinitions().Find(pDamageDef->GetUnitTypeHash());
+            if (!pUnitDef || pDamageDef->GetRandomEventTypeHash() != pkEventDef->GetTypeHash() ||
+                pkLoopUnit->GetType() != static_cast<GameCore::UnitTypes>(pUnitDef->GetCollectionIndex()))
+                continue;
+            GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+            int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+                static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
+            int iDamage = iMin + iDieRoll;
+            if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
+                auto& kPlayerUnit = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
+                if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
+                    auto& kPlotPlayer = Context::Globals::GetPlayer(
+                        pkMap->GetPlot(iPlotIndex)->GetOwner());
+                    if (kPlayerUnit.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
+                        int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
+                        iDamage = iDamage * (100 + iModified) / 100;
+                    }
+                }
+                if (kPlayerUnit.GetRandomEventNoUnitDamage(eEvent))
+                    iDamage = 0;
+                iAffectedPlayer = pkLoopUnit->GetOwner();
+            }
+            GameCore::Unit::Manager::Edit().ChangeDamage(pkLoopUnit, iDamage, GameCore::PlayerTypes(-1));
+            if (pkLoopUnit->IsDead())
+                ++iNumKilled;
+        }
+    }
+    return iNumKilled;
+}
+
+// Linux XP2 RVA 0x2a11a50
+int RandomEvents::DamageGarrison(int iPlotIndex, int iMin, int iMax, GameCore::RandomEventTypes,
+                                 GameCore::PlayerTypes&) {
+    const auto* pkMap = Context::Globals::GetMap();
+    if (pkMap->GetPlot(iPlotIndex)->IsDistrict()) {
+        auto* pkCity = GameCore::City::CManager::EditCity(
+            pkMap->GetPlot(iPlotIndex)->GetCityAttributes().GetOwningCity());
+        if (pkCity) {
+            auto& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
+            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(pkCity);
+            if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
+                return 0;
+            auto* pkDistrict = pkCity->EditDistricts().EditDistrictAt(iPlotIndex);
+            if (pkDistrict && pkDistrict->IsComplete() &&
+                pkDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) {
+                GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                    Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+                const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+                    static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
+                const int iDamage = iMin + iDieRoll;
+                pkDistrict->ChangeDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON, iDamage,
+                    GameCore::PlayerTypes(-1));
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a11bb0
+int RandomEvents::DamageOuterDefenses(int iPlotIndex, int iMin, int iMax, GameCore::RandomEventTypes,
+                                      GameCore::PlayerTypes&) {
+    const auto* pkMap = Context::Globals::GetMap();
+    if (pkMap->GetPlot(iPlotIndex)->IsDistrict()) {
+        auto* pkCity = GameCore::City::CManager::EditCity(
+            pkMap->GetPlot(iPlotIndex)->GetCityAttributes().GetOwningCity());
+        if (pkCity) {
+            auto& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
+            const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(pkCity);
+            if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
+                return 0;
+            auto* pkDistrict = pkCity->EditDistricts().EditDistrictAt(iPlotIndex);
+            const auto eDefenseType = GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER;
+            if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetMaxDamage(eDefenseType) > 0 &&
+                pkDistrict->GetMaxDamage(eDefenseType) > pkDistrict->GetDamage(eDefenseType)) {
+                GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                    Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+                const int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+                    static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
+                const int iDamage = iMin + iDieRoll;
+                pkDistrict->ChangeDamage(eDefenseType, iDamage, GameCore::PlayerTypes(-1));
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a11d30
+int RandomEvents::SpreadEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent,
+                              GameCore::PlayerTypes&) {
+    const auto* pkMap = Context::Globals::GetMap();
+    const auto* pEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
+    if (eEvent == GameCore::RandomEventTypes(0))
+        return 0;
+
+    GameCore::Game::PossibleEventList kPossibleEvents;
+    const auto processAffectedPlotsInternalFcn = [this, &kPossibleEvents, eEvent](
+        const GameCore::Map::Plot::Instance* pkPlot) {
+        GameCore::Game::PossibleEvent kEvent;
+        kEvent.m_eRandomEvent = eEvent;
+        kEvent.m_eRiver = GameCore::NamedRiverTypes(-1);
+        kEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
+        kEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
+        kEvent.m_iLocationPlotIndex = -1;
+        kEvent.m_eSeverity = GameCore::RandomEventSeverityTypes(-2);
+        if (IsPossibleEventOkayForTile(kEvent, pkPlot->GetIndex())) {
+            kEvent.m_iLocationPlotIndex = pkPlot->GetIndex();
+            kPossibleEvents.push_back(kEvent);
+        }
+    };
+    (void)pEventDef;
+    pkMap->IterateRing(pkMap->GetPlot(iPlotIndex), 1, processAffectedPlotsInternalFcn);
+
+    for (auto kEvent : kPossibleEvents) {
+        const auto* pkPlot = Context::Globals::GetMap()->GetPlot(kEvent.m_iLocationPlotIndex);
+        if (pkPlot) {
+            const auto kCityID = pkPlot->GetCityAttributes().GetOwningCity();
+            const auto* city = GameCore::City::CManager::GetCity(kCityID);
+            if (city) {
+                auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+                const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+                const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+                if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
+                    continue;
+            }
+            if (IsPossibleEventOkayForTile(kEvent, kEvent.m_iLocationPlotIndex))
+                ApplyEvent(kEvent);
+        }
+    }
+    return static_cast<int>(kPossibleEvents.size());
+}
+
+// Linux XP2 RVA 0x2a12a00
+void RandomEvents::GetLocationsForPossibleTriggerableEvents(
+    GameCore::PlayerTypes eTriggerPlayer,
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& possibleLocations,
+    GameCore::PlayerTypes eTargetPlayer) const {
+    if (eTriggerPlayer == GameCore::PlayerTypes(-1))
+        return;
+    possibleLocations.clear();
+    const auto* map = Context::Globals::GetMap();
+    for (int i = 0; i < map->GetPlotCount(); ++i) {
+        if (!IsPossibleToTriggerEventForTile(eTriggerPlayer, i))
+            continue;
+        if (eTargetPlayer != GameCore::PlayerTypes(-1)) {
+            const auto* pkTile = map->GetPlot(i);
+            if (!pkTile || pkTile->GetOwner() != eTargetPlayer)
+                continue;
+        }
+        possibleLocations.push_back(i);
+    }
+}
+
+// Linux XP2 RVA 0x2a12c00
+GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForTile(
+    GameCore::PlayerTypes eTriggerPlayer, int iTileLocation) const {
+    GameCore::Game::PossibleEventList kOutputEvents;
+    if (eTriggerPlayer == GameCore::PlayerTypes(-1))
+        return kOutputEvents;
+
+    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+    auto& kRiverManager = GameCore::Map::River::Manager::Edit();
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    (void)kFeatureManager;
+    (void)kRiverManager;
+    (void)pRandomEvents;
+    const auto* pkMap = Context::Globals::GetMap();
+    if (!pkMap->GetPlot(iTileLocation))
+        return kOutputEvents;
+
+    if (pkMap->GetPlot(iTileLocation)->GetOwner() != eTriggerPlayer &&
+        pkMap->GetPlot(iTileLocation)->GetOwner() != GameCore::PlayerTypes(-1)) {
+        if (!GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer)
+                 .GetDiplomacy().IsAtWarWith(pkMap->GetPlot(iTileLocation)->GetOwner()))
+            return kOutputEvents;
+    }
+    for (auto kPossibleEvent : m_aPossibleTriggerableEvents) {
+        if (IsPossibleEventOkayForTile(kPossibleEvent, iTileLocation))
+            kOutputEvents.push_back(kPossibleEvent);
+    }
+    return kOutputEvents;
+}
+
+// Linux XP2 RVA 0x2a12ac0
+bool RandomEvents::IsPossibleToTriggerEventForTile(GameCore::PlayerTypes eTriggerPlayer,
+                                                    int iTileLocation) const {
+    if (eTriggerPlayer == GameCore::PlayerTypes(-1))
+        return false;
+    const auto& kPlayer = GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer);
+    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+    auto& kRiverManager = GameCore::Map::River::Manager::Edit();
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    (void)kFeatureManager;
+    (void)kRiverManager;
+    (void)pRandomEvents;
+    const auto* pkMap = Context::Globals::GetMap();
+    const auto* pkTile = pkMap->GetPlot(iTileLocation);
+    if (!pkTile || pkTile->IsImpassable() || !kPlayer.IsValid() ||
+        kPlayer.GetVisibility().GetRevealedState(static_cast<unsigned int>(iTileLocation)) ==
+            GameCore::RevealedState(0))
+        return false;
+    if (!kPlayer.GetDiplomacy().IsAtWarWith(pkTile->GetOwner()) &&
+        pkTile->GetOwner() != eTriggerPlayer &&
+        pkTile->GetOwner() != GameCore::PlayerTypes(-1))
+        return false;
+
+    for (const auto& possibleEvent : m_aPossibleTriggerableEvents) {
+        auto kPossibleEvent = possibleEvent;
+        if (IsPossibleEventOkayForTile(kPossibleEvent, iTileLocation))
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a12620
@@ -1764,10 +2075,50 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
     return false;
 }
 
-RandomEvents::~RandomEvents() = default;
+// Linux XP2 RVA 0x2a0f570
+GameCore::RealismSettingTypes RandomEvents::GetRealism() const {
+    if (m_eRealismOverride != GameCore::RealismSettingTypes::NO_REALISM_SETTING)
+        return m_eRealismOverride;
+    return Context::Globals::GetConfiguration()->GetRealism();
 }
 
-namespace GameCore::Game {
+// Linux XP2 RVA 0x2a12d20
+void RandomEvents::SetRealism(GameCore::RealismSettingTypes newRealism) {
+    const auto* pRealismDef = Definitions::GetRealismSettingDefinitions().Find(
+        static_cast<unsigned int>(newRealism));
+    if (pRealismDef) {
+        m_eRealismOverride = static_cast<GameCore::RealismSettingTypes>(pRealismDef->GetCollectionIndex());
+        CompilePossibleEvents(m_eRealismOverride);
+    }
+}
+
+// Linux XP2 RVA 0x2a12090
+bool RandomEvents::IsEventAllowed(const GameCore::Definition::RandomEvent& kEvent) {
+    const uint eEffectOperator = kEvent.GetEffectOperatorTypeHash();
+    if (eEffectOperator == 0x312a5e66u || eEffectOperator == 0x91b41b84u ||
+        eEffectOperator == 0x91ddd92eu || eEffectOperator == 0x7784fe95u) {
+        const auto & kCapabilities = Game::Capabilities::Manager::Get();
+        const PlayerTypes eLocalPlayer = Game::GetInstance().GetLocalPlayer();
+        if (eLocalPlayer != PlayerTypes(-1)) {
+            const AllowanceTypes eAllowance = kCapabilities.Get().GetAllowance(eLocalPlayer, 0x5fbfd802u);
+            if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+                return eAllowance > AllowanceTypes::None && eAllowance <= AllowanceTypes::View;
+            } else {
+                return eAllowance == AllowanceTypes::Full;
+            }
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a12d70
+PlayerRandomDamageArray::PlayerRandomDamageArray() {
+    for (auto& row : vValues)
+        for (auto& value : row)
+            value = 0;
+}
+
+RandomEvents::~RandomEvents() = default;
 
 // Linux XP2 RVA 0x2a12df0
 void PlayerRandomDamageArray::SendSignal(GameCore::RandomEventTypes eRandomEvent) {
@@ -1778,12 +2129,24 @@ void PlayerRandomDamageArray::SendSignal(GameCore::RandomEventTypes eRandomEvent
     }
 }
 
+// Linux XP2 RVA 0x2a130b0
+void PlayerRandomDamageArray::AdjustFertility(GameCore::PlayerTypes iPlayer, int amount) {
+    if (static_cast<unsigned int>(iPlayer) > 63u) return;
+    vValues[static_cast<std::size_t>(iPlayer)][13] += amount;
+}
+
 // Linux XP2 RVA 0x2a12ee0
 int PlayerRandomDamageArray::GetAffectedTilesCount(GameCore::PlayerTypes iPlayer) const {
     if (static_cast<unsigned int>(iPlayer) <= 63u)
         return vValues[static_cast<std::size_t>(iPlayer)][0] + vValues[static_cast<std::size_t>(iPlayer)][1] + vValues[static_cast<std::size_t>(iPlayer)][4] + vValues[static_cast<std::size_t>(iPlayer)][5]
             + vValues[static_cast<std::size_t>(iPlayer)][2] + vValues[static_cast<std::size_t>(iPlayer)][11] + vValues[static_cast<std::size_t>(iPlayer)][15] + vValues[static_cast<std::size_t>(iPlayer)][2]
             + vValues[static_cast<std::size_t>(iPlayer)][17];
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a130e0
+int PlayerRandomDamageArray::GetFertilityAdded(GameCore::PlayerTypes iPlayer) const {
+    if (static_cast<unsigned int>(iPlayer) <= 63u) return vValues[static_cast<std::size_t>(iPlayer)][13];
     return 0;
 }
 
@@ -1800,158 +2163,10 @@ int PlayerRandomDamageArray::GetKilledUnitsCount(GameCore::PlayerTypes iPlayer) 
     return 0;
 }
 
-// Linux XP2 RVA 0x2a130b0
-void PlayerRandomDamageArray::AdjustFertility(GameCore::PlayerTypes iPlayer, int amount) {
-    if (static_cast<unsigned int>(iPlayer) > 63u) return;
-    vValues[static_cast<std::size_t>(iPlayer)][13] += amount;
-}
-
-// Linux XP2 RVA 0x2a130e0
-int PlayerRandomDamageArray::GetFertilityAdded(GameCore::PlayerTypes iPlayer) const {
-    if (static_cast<unsigned int>(iPlayer) <= 63u) return vValues[static_cast<std::size_t>(iPlayer)][13];
-    return 0;
-}
-
 // Linux XP2 RVA 0x2a13110
 const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & PlayerRandomDamageArray::GetDistrictsPillaged() const {
     return m_DistrictsPillaged;
 }
-
-// Linux XP2 RVA 0x2a12d70
-PlayerRandomDamageArray::PlayerRandomDamageArray() {
-    for (auto& row : vValues)
-        for (auto& value : row)
-            value = 0;
-}
-
-} // namespace GameCore::Game
-
-namespace Types {
-
-using LinearAlloc::Default;
-using LinearAlloc::DefaultInline;
-using LinearAlloc::DefaultInlineStatic;
-using LinearAlloc::FixedBuffer;
-using GameCore::AI::BehaviorTree::BehaviorTreePriority;
-using Text = String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII>;
-
-template void LinearAlloc::Fixed_BaseInternal<FixedPointT<8>>::FreeLinearBlock(const LINEAR_BLOCK&);
-template struct LinearAlloc::FixedBuffer<FixedPointT<8>>;
-template Vector<FixedPointT<8>, FixedBuffer<FixedPointT<8>>>::Vector(const FixedBuffer<FixedPointT<8>>&);
-
-template DefaultInline<GameCore::BuildingTypes, 3, 1, 0>::DefaultInline();
-template DefaultInline<GameCore::PlayerTypes, 64, 51, 0>::DefaultInline();
-template struct LinearAlloc::DefaultInlineStatic<GameCore::BuildingTypes, 3, Platform::StaticHeapAllocator<1, 0>>;
-template struct LinearAlloc::DefaultInlineStatic<GameCore::PlayerTypes, 64, Platform::StaticHeapAllocator<51, 0>>;
-// Linux XP2 RVA 0x2860980
-template bool DefaultInlineStatic<GameCore::City::BuildQueueNode, 8, Platform::StaticHeapAllocator<51, 0>>::operator==(DefaultInlineStatic&);
-template bool DefaultInlineStatic<FixedPointT<8>, 64, Platform::StaticHeapAllocator<1, 0>>::operator==(DefaultInlineStatic&);
-// Linux XP2 RVA 0x29449b0
-template bool DefaultInlineStatic<unsigned, 4, Platform::StaticHeapAllocator<1, 51>>::operator==(DefaultInlineStatic&);
-
-// Linux XP2 RVA 0x2a02380
-template Text* Vector<Text, Default<1, 0>>::erase(Text*, Text*);
-template const Text* Vector<Text, Default<1, 0>>::cbegin() const;
-template const Text* Vector<Text, Default<1, 0>>::cend() const;
-
-// Linux XP2 RVA 0x2d31d40
-template GameCore::Player::ComponentID* Vector<GameCore::Player::ComponentID, Default<1, 0>>::erase(GameCore::Player::ComponentID*);
-// Linux XP2 RVA 0x2d31d30
-template GameCore::Player::ComponentID& Vector<GameCore::Player::ComponentID, Default<1, 0>>::operator[](size_t);
-// Linux XP2 RVA 0x2bfd3b0
-template GameCore::Trade::PathfinderCachingJob::WorkEntry& Vector<GameCore::Trade::PathfinderCachingJob::WorkEntry, Default<1, 0>>::at(size_t);
-// Linux XP2 RVA 0x203bcb0
-template const int& Vector<int, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x2145260
-template const short& Vector<short, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x2a52780
-template const GameCore::Pathfinder::ResultNode& Vector<GameCore::Pathfinder::ResultNode, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x293ec60
-template const unsigned& Vector<unsigned, DefaultInline<unsigned, 4, 1, 51>>::at(size_t) const;
-// Linux XP2 RVA 0x26d4ee0
-template const BehaviorTreePriority<GameCore::BuildingTypes>& Vector<BehaviorTreePriority<GameCore::BuildingTypes>, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x26d5060
-template const BehaviorTreePriority<GameCore::DistrictTypes>& Vector<BehaviorTreePriority<GameCore::DistrictTypes>, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x26d7320
-template const BehaviorTreePriority<GameCore::UnitTypes>& Vector<BehaviorTreePriority<GameCore::UnitTypes>, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x26deb60
-template const BehaviorTreePriority<GameCore::ImprovementTypes>& Vector<BehaviorTreePriority<GameCore::ImprovementTypes>, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x2849950
-template void Vector<GameCore::Message::Handle, Default<1, 0>>::reserve(size_t);
-// Linux XP2 RVA 0x2832700
-template const GameCore::Barbarian::Instance& Vector<GameCore::Barbarian::Instance, Default<1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x214f1c0
-template const bool& Vector<bool, DefaultInline<bool, 64, 1, 0>>::at(size_t) const;
-// Linux XP2 RVA 0x1fccaa0
-template GameCore::AI::BoostManager::BoostManagement* Vector<GameCore::AI::BoostManager::BoostManagement, Default<1, 0>>::erase(
-    GameCore::AI::BoostManager::BoostManagement*, GameCore::AI::BoostManager::BoostManagement*);
-
-// Linux XP2 RVA 0x2a13440
-template unsigned Vector<int, Default<1, 0>>::emplace_back<int&>(int&);
-// Linux XP2 RVA 0x2d7f960
-template bool Vector<GameCore::Player::ComponentID, DefaultInline<GameCore::Player::ComponentID, 8, 1, 51>>::empty() const;
-// Linux XP2 RVA 0x2b9cab0
-template std::pair<unsigned, unsigned>* Vector<std::pair<unsigned, unsigned>, Default<1, 0>>::erase(
-    std::pair<unsigned, unsigned>*, std::pair<unsigned, unsigned>*);
-
-template struct LinearAlloc::FixedBuffer<unsigned short>;
-// Linux XP2 RVA 0x243bcc0
-template void LinearAlloc::Fixed_BaseInternal<unsigned short>::FreeLinearBlock(const LINEAR_BLOCK&);
-// Linux XP2 RVA 0x2d9b080
-template DefaultInline<unsigned, 8, 51, 0>::DefaultInline();
-template struct LinearAlloc::DefaultInlineStatic<unsigned, 8, Platform::StaticHeapAllocator<51, 0>>;
-
-// Linux XP2 RVA 0x28e8d60
-template uint HashTable<unsigned, 1, 0>::size() const;
-
-// Linux XP2 RVA 0x2a13400
-template int& StaticArray<int, 19>::operator[](size_t);
-// Linux XP2 RVA 0x2a133f0
-template StaticArray<int, 19>& StaticArray<StaticArray<int, 19>, 64>::operator[](size_t);
-// Linux XP2 RVA 0x2add530
-template const unsigned& StaticArray<unsigned, 64>::operator[](size_t) const;
-// Linux XP2 RVA 0x2add4b0
-template void StaticArray<unsigned, 64>::fill(const unsigned&);
-// Linux XP2 RVA 0x2a13b50
-template const int& StaticArray<int, 19>::operator[](size_t) const;
-// Linux XP2 RVA 0x2a13b40
-template const StaticArray<int, 19>& StaticArray<StaticArray<int, 19>, 64>::operator[](size_t) const;
-// Linux XP2 RVA 0x2ab6b30
-template GameCore::Player::CasusBelliData& StaticArray<GameCore::Player::CasusBelliData, 64>::operator[](size_t);
-
-} // namespace Types
-
-// Linux XP2 RVA 0x2ab6b40
-template GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>& Types::StaticArray<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>::operator[](std::uint64_t);
-// Linux XP2 RVA 0x2ab6b90
-template void Types::StaticArray<int, 64ul>::fill(int const&);
-
-// Linux XP2 RVA 0x2a0d770
-template AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<GameCore::PlayerTypes, 65, true>&);
-
-template struct eastl::hash<GameCore::TeamTypes>;
-// Linux XP2 RVA 0x29b5ca0
-template struct eastl::hash<GameCore::GossipTypes>;
-
-// These copy constructors are inline. Using them here emits them for other files.
- static void EmitCopies(void* memory, const GameCore::Player::ComponentID& id,
-                                     const GameCore::Game::Gossip::TurnVisibility& visibility) {
-    new (memory) GameCore::Player::ComponentID(id);
-    new (memory) GameCore::Game::Gossip::TurnVisibility(visibility);
-}
-
-// Linux XP2 RVA 0x2cedac0
-template const GameCore::Map::Area::Instance* RecycledIDContainer<GameCore::Map::Area::Instance, 8, 16>::EndIndex(int*) const;
-// Linux XP2 RVA 0x2cedb90
-template const GameCore::Map::Area::Instance* RecycledIDContainer<GameCore::Map::Area::Instance, 8, 16>::PrevIndex(int*) const;
-// Linux XP2 RVA 0x294d2f0
-template RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator RecycledIDContainer<GameCore::City::Instance, 8, 16>::cbegin() const;
-
-// Linux XP2 RVA 0x2a0f450
-void GameCore::Game::RandomEvents::Uninitialize() {
-}
-
-namespace GameCore::Game {
 
 int RandomEvents::DestroyImprovement(int plot) {
     PlayerTypes owner;

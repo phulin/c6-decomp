@@ -1,26 +1,232 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 1;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
+#include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include <EASTL/sort.h>
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2a048f0
 OStream& operator<<(OStream& stream, const GameCore::Game::ParkData& value) {
@@ -43,15 +249,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::ParkData& value) {
     return stream;
 }
 
-} // namespace Serialization
-
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-
-namespace Serialization {
-
 // Linux XP2 RVA 0x2a049b0
 OStream& operator<<(OStream& stream, const GameCore::Game::NationalParks& value) {
     stream << CurrentVersion;
@@ -69,27 +266,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::NationalParks& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-
 namespace GameCore::Game {
 
 ParkData::ParkData() : m_eFounder(static_cast<PlayerTypes>(-1)), m_iTurnFounded(-1) {}
@@ -99,125 +275,23 @@ ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder) {
     m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 
+// Linux XP2 RVA 0x2a04ae0
+AutoVariableString ParkData::toString() const {
+    AutoVariableString returnVal;
+    returnVal.reserve(0x200);
+    returnVal.sprintf("m_eFounder = %i, m_iTurnFounded = %i, m_szName = %s",
+                      m_eFounder, m_iTurnFounded, m_szName.c_str());
+    return returnVal;
+}
+
 // Linux XP2 RVA 0x2a04b60
 NationalParkID ParkData::GetID() const {
     if (static_cast<uint>(m_aPlotIndices.size()) > 0) return NationalParkID(m_eFounder, static_cast<unsigned int>(m_aPlotIndices[0]));
     return NationalParkID(m_eFounder, 0);
 }
 
-} // namespace GameCore::Game
-
-// Linux XP2 RVA 0x2a07440
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::ParkData & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/Shared/Optional.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include <EASTL/sort.h>
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2a04e30
-void NationalParks::Initialize(Game::IInstance* parent) {
-    m_pkParent = parent;
-    m_kParks.edit().clear();
-}
-
-// Linux XP2 RVA 0x2a04e50
-void NationalParks::Uninitialize() {
-    m_kParks.edit().clear();
-}
-
-// Linux XP2 RVA 0x2a04e70
-void NationalParks::Reset() {
-    m_kParks.edit().clear();
-}
-
-// Linux XP2 RVA 0x2a06410
-bool NationalParks::IsNationalPark(PlotCoord location) const {
-    return FindPark(location) != nullptr;
-}
-
-// Linux XP2 RVA 0x2a06670
-const ParkData* NationalParks::FindPark(PlotCoord location) const {
-    if (!location.IsValid()) return nullptr;
-    const int index = Context::Globals::GetMap()->GetPlotIndex(location);
-    if (index < 0) return nullptr;
-    for (const auto& park : m_kParks.get()) {
-        const auto& plots = park.m_aPlotIndices;
-        if (eastl::find(plots.begin(), plots.end(), index) != plots.end()) return &park;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2a067f0
-const ParkData* NationalParks::GetAtLocation(PlotCoord location) const {
-    return FindPark(location);
-}
-
 uint NationalParks::ms_uiComponentIndex = ~0u;
+
 uint NationalParks::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x2a04bb0
@@ -249,6 +323,30 @@ NationalParks::NationalParks()
       m_kParks(AutoVariableString("m_kParks"), m_syncArchive) {
     m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_NATIONALPARKS).GetBits());
 }
+
+// Linux XP2 RVA 0x2a04e30
+void NationalParks::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    m_kParks.edit().clear();
+}
+
+// Linux XP2 RVA 0x2a04e50
+void NationalParks::Uninitialize() {
+    m_kParks.edit().clear();
+}
+
+// Linux XP2 RVA 0x2a04e70
+void NationalParks::Reset() {
+    m_kParks.edit().clear();
+}
+
+} // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2a04e90
+void GameCore::Game::NationalParks::DoTurn() {
+}
+
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a04ea0
 void NationalParks::DesignatePark(PlayerTypes ePlayer, PlotCoord kBaseTile) {
@@ -300,26 +398,6 @@ void NationalParks::DesignatePark(PlayerTypes ePlayer, PlotCoord kBaseTile) {
             }
         }
     }
-}
-
-// Linux XP2 RVA 0x2a051f0
-bool NationalParks::RestoreVisualState(const ParkData * pkPark) {
-    if (pkPark) {
-        if (pkPark->m_aPlotIndices.size() > 0) {
-            const PlotCoord kBaseTile = Map::GetInstance().GetPlotXY(pkPark->m_aPlotIndices[0]);
-            if (kBaseTile.IsValid()) {
-                const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
-                if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-                    Reporting::Event::Send(0xbe698d56,
-                        Reporting::Value(0x8c468e3c, kBaseTile),
-                        Reporting::Value(0xf06a2af2, static_cast<int>(pkPark->m_eFounder)),
-                        Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
-                    RestoreVisibility(pkPark);
-                }
-            }
-        }
-    }
-    return true;
 }
 
 // Linux XP2 RVA 0x2a05350
@@ -468,35 +546,6 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
     return aReturnValue;
 }
 
-// Linux XP2 RVA 0x2a06030
-bool NationalParks::IsValidParkTile(const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
-    if (!pkPlot) return false;
-    if (pkPlot->GetOwner() != ePlayer) return false;
-    if (pkPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) return false;
-    if (pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT) return false;
-    if (!pkPlot->IsMountain() && !pkPlot->IsNaturalWonder() && pkPlot->GetAppeal() < 2) return false;
-    return !IsNationalPark(pkPlot->GetLocation());
-}
-
-// Linux XP2 RVA 0x2a060d0
-bool NationalParks::HasPassableTile(int iBasePlotIndex) const {
-    Map::Instance * pkMap = Context::Globals::EditMap();
-    const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iBasePlotIndex);
-    if (pkPlot) {
-        const Map::Plot::Instance * nwPlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
-        if (nwPlot) {
-            const Map::Plot::Instance * nePlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
-            if (nePlot) {
-                const Map::Plot::Instance * topPlot = pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
-                if (topPlot) {
-                    return !pkPlot->IsImpassable() || !nwPlot->IsImpassable() || !nePlot->IsImpassable() || !topPlot->IsImpassable();
-                }
-            }
-        }
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x2a06230
 NationalParks::PlotArray NationalParks::GetPossibleParkTiles(PlayerTypes ePlayer) const {
     Map::Instance * pkMap = Context::Globals::EditMap();
@@ -519,6 +568,16 @@ NationalParks::PlotArray NationalParks::GetPossibleParkTiles(PlayerTypes ePlayer
         aReturnValue.push_back(topPlot->GetIndex());
     }
     return aReturnValue;
+}
+
+// Linux XP2 RVA 0x2a06030
+bool NationalParks::IsValidParkTile(const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
+    if (!pkPlot) return false;
+    if (pkPlot->GetOwner() != ePlayer) return false;
+    if (pkPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) return false;
+    if (pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT) return false;
+    if (!pkPlot->IsMountain() && !pkPlot->IsNaturalWonder() && pkPlot->GetAppeal() < 2) return false;
+    return !IsNationalPark(pkPlot->GetLocation());
 }
 
 // Linux XP2 RVA 0x2a06440
@@ -546,6 +605,18 @@ const Map::Plot::Instance * NationalParks::GetAssociatedBaseTile(
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2a06670
+const ParkData* NationalParks::FindPark(PlotCoord location) const {
+    if (!location.IsValid()) return nullptr;
+    const int index = Context::Globals::GetMap()->GetPlotIndex(location);
+    if (index < 0) return nullptr;
+    for (const auto& park : m_kParks.get()) {
+        const auto& plots = park.m_aPlotIndices;
+        if (eastl::find(plots.begin(), plots.end(), index) != plots.end()) return &park;
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2a06730
 const ParkData * NationalParks::FindParkID(NationalParkID kID) const {
     if (kID.IsValid()) {
@@ -568,6 +639,16 @@ const ParkData * NationalParks::GetAtIndex(uint uiIndex) const {
     return uiIndex < m_kParks.get().size() ? &m_kParks.get()[uiIndex] : nullptr;
 }
 
+// Linux XP2 RVA 0x2a067f0
+const ParkData* NationalParks::GetAtLocation(PlotCoord location) const {
+    return FindPark(location);
+}
+
+// Linux XP2 RVA 0x2a06410
+bool NationalParks::IsNationalPark(PlotCoord location) const {
+    return FindPark(location) != nullptr;
+}
+
 // Linux XP2 RVA 0x2a06820
 Localization::String NationalParks::GetNationalParkName(PlotCoord kLocation) const {
     const ParkData * pkPark = FindPark(kLocation);
@@ -585,19 +666,6 @@ int NationalParks::GetParkTourismForCity(const City::Instance * pkCity) const {
             pkPlot->GetCityAttributes().GetOwningCity().GetID() == pkCity->GetID())
             iReturnValue += GetTourismFromPark(kPark);
     }
-    return iReturnValue;
-}
-
-// Linux XP2 RVA 0x2a06990
-int NationalParks::GetTourismFromPark(const ParkData & kPark) const {
-    int iReturnValue = 0;
-    for (const int & iPlotIndex : kPark.m_aPlotIndices) {
-        const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-        if (pkPlot) iReturnValue += pkPlot->GetAppeal();
-    }
-    if (kPark.m_eFounder != PlayerTypes::NO_PLAYER && iReturnValue > 0)
-        iReturnValue *= Context::Globals::GetPlayer(kPark.m_eFounder)
-            .GetCulture().GetTourismNationalParksModifier().AsInt();
     return iReturnValue;
 }
 
@@ -630,6 +698,106 @@ void NationalParks::ComputeParkAmenitiesForPlayer(PlayerTypes ePlayer) {
             Context::Globals::GetParameters()->NATIONAL_PARK_AMENITIES_OWNING_CITY());
         ApplyNationalParkAmenityToNearbyCities(ePlayer, pkPlot, pkCity);
     }
+}
+
+// Linux XP2 RVA 0x2a051f0
+bool NationalParks::RestoreVisualState(const ParkData * pkPark) {
+    if (pkPark) {
+        if (pkPark->m_aPlotIndices.size() > 0) {
+            const PlotCoord kBaseTile = Map::GetInstance().GetPlotXY(pkPark->m_aPlotIndices[0]);
+            if (kBaseTile.IsValid()) {
+                const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
+                if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+                    Reporting::Event::Send(0xbe698d56,
+                        Reporting::Value(0x8c468e3c, kBaseTile),
+                        Reporting::Value(0xf06a2af2, static_cast<int>(pkPark->m_eFounder)),
+                        Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
+                    RestoreVisibility(pkPark);
+                }
+            }
+        }
+    }
+    return true;
+}
+
+} // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2a06ff0
+bool GameCore::Game::NationalParks::RestoreVisualState(Component::VisualStateSequence sequence) {
+    if (sequence == Component::VisualStateSequence::PrePlayer) {
+        for (const auto& park : m_kParks.get())
+            RestoreVisualState(&park);
+    }
+    return true;
+}
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a06e60
+bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
+    if (pkPark) {
+        const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
+        if (kVisManager.AreVisibilityUpdateMessagesDisabled()) return true;
+
+        const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
+        const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
+        for (int plotIndex : pkPark->m_aPlotIndices) {
+            const PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
+            Reporting::Event::Send(0xd5243371,
+                Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
+                Reporting::Value(0x8c468e3c, kLocation),
+                Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
+        }
+        return true;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a06990
+int NationalParks::GetTourismFromPark(const ParkData & kPark) const {
+    int iReturnValue = 0;
+    for (const int & iPlotIndex : kPark.m_aPlotIndices) {
+        const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
+        if (pkPlot) iReturnValue += pkPlot->GetAppeal();
+    }
+    if (kPark.m_eFounder != PlayerTypes::NO_PLAYER && iReturnValue > 0)
+        iReturnValue *= Context::Globals::GetPlayer(kPark.m_eFounder)
+            .GetCulture().GetTourismNationalParksModifier().AsInt();
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a07090
+int NationalParks::GetTourismFromParkAt(int plotIndex) const {
+    Map::Instance& map = *Context::Globals::EditMap();
+    const Map::Plot::Instance * pkPlot = map.GetPlot(plotIndex);
+    int iReturnValue = pkPlot->GetAppeal();
+
+    const Map::Plot::Instance * nwPlot =
+        map.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+    if (nwPlot) iReturnValue += nwPlot->GetAppeal();
+    const Map::Plot::Instance * nePlot =
+        map.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+    if (nePlot) iReturnValue += nePlot->GetAppeal();
+    if (nwPlot) {
+        const Map::Plot::Instance * topPlot =
+            map.GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+        if (topPlot) iReturnValue += topPlot->GetAppeal();
+    }
+
+    if (pkPlot->GetOwner() != PlayerTypes::NO_PLAYER) {
+        Player::Instance & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
+        const City::Instance * city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city && city->GetCulture().GetNationalParkTourismModifier() > 0) {
+            const int iModifier = 100 + city->GetCulture().GetNationalParkTourismModifier();
+            iReturnValue = iReturnValue * iModifier / 100;
+        }
+        const Player::Culture & kPlayerCulture =
+            Context::Globals::GetPlayer(pkPlot->GetOwner()).GetCulture();
+        FixedPointT<8u> xReturn = FixedPointT<8u>(iReturnValue) *
+            kPlayerCulture.GetTourismNationalParksModifier();
+        iReturnValue = xReturn.AsInt();
+    }
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2a06cc0
@@ -672,60 +840,6 @@ void NationalParks::ApplyNationalParkAmenityToNearbyCities(
             if (iNumAwarded >= iNumCities) break;
         }
     }
-}
-
-// Linux XP2 RVA 0x2a06e60
-bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
-    if (pkPark) {
-        const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
-        if (kVisManager.AreVisibilityUpdateMessagesDisabled()) return true;
-
-        const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
-        const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
-        for (int plotIndex : pkPark->m_aPlotIndices) {
-            const PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
-            Reporting::Event::Send(0xd5243371,
-                Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
-                Reporting::Value(0x8c468e3c, kLocation),
-                Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
-        }
-        return true;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2a07090
-int NationalParks::GetTourismFromParkAt(int plotIndex) const {
-    Map::Instance& map = *Context::Globals::EditMap();
-    const Map::Plot::Instance * pkPlot = map.GetPlot(plotIndex);
-    int iReturnValue = pkPlot->GetAppeal();
-
-    const Map::Plot::Instance * nwPlot =
-        map.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
-    if (nwPlot) iReturnValue += nwPlot->GetAppeal();
-    const Map::Plot::Instance * nePlot =
-        map.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
-    if (nePlot) iReturnValue += nePlot->GetAppeal();
-    if (nwPlot) {
-        const Map::Plot::Instance * topPlot =
-            map.GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
-        if (topPlot) iReturnValue += topPlot->GetAppeal();
-    }
-
-    if (pkPlot->GetOwner() != PlayerTypes::NO_PLAYER) {
-        Player::Instance & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
-        const City::Instance * city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city && city->GetCulture().GetNationalParkTourismModifier() > 0) {
-            const int iModifier = 100 + city->GetCulture().GetNationalParkTourismModifier();
-            iReturnValue = iReturnValue * iModifier / 100;
-        }
-        const Player::Culture & kPlayerCulture =
-            Context::Globals::GetPlayer(pkPlot->GetOwner()).GetCulture();
-        FixedPointT<8u> xReturn = FixedPointT<8u>(iReturnValue) *
-            kPlayerCulture.GetTourismNationalParksModifier();
-        iReturnValue = xReturn.AsInt();
-    }
-    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2a07260
@@ -774,38 +888,31 @@ void NationalParks::GetCitiesToReceiveExtraAmeneties(
     }
 }
 
-} // namespace GameCore::Game
-
-// Linux XP2 RVA 0x2a06ff0
-bool GameCore::Game::NationalParks::RestoreVisualState(Component::VisualStateSequence sequence) {
-    if (sequence == Component::VisualStateSequence::PrePlayer) {
-        for (const auto& park : m_kParks.get())
-            RestoreVisualState(&park);
+// Linux XP2 RVA 0x2a060d0
+bool NationalParks::HasPassableTile(int iBasePlotIndex) const {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iBasePlotIndex);
+    if (pkPlot) {
+        const Map::Plot::Instance * nwPlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+        if (nwPlot) {
+            const Map::Plot::Instance * nePlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            if (nePlot) {
+                const Map::Plot::Instance * topPlot = pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+                if (topPlot) {
+                    return !pkPlot->IsImpassable() || !nwPlot->IsImpassable() || !nePlot->IsImpassable() || !topPlot->IsImpassable();
+                }
+            }
+        }
     }
-    return true;
-}
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2a04ae0
-AutoVariableString ParkData::toString() const {
-    AutoVariableString returnVal;
-    returnVal.reserve(0x200);
-    returnVal.sprintf("m_eFounder = %i, m_iTurnFounded = %i, m_szName = %s",
-                      m_eFounder, m_iTurnFounded, m_szName.c_str());
-    return returnVal;
+    return false;
 }
 
 } // namespace GameCore::Game
 
-// Linux XP2 RVA 0x2a04e90
-void GameCore::Game::NationalParks::DoTurn() {
+// Linux XP2 RVA 0x2a07440
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::ParkData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }
 
 namespace GameCore::Game {

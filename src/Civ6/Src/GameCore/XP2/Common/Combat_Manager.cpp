@@ -384,6 +384,18 @@
 
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
 
+namespace GameCore::AI {
+
+extern AiEvent AI_EVENT_UNIT_CAPTURED;
+
+} // namespace GameCore::AI
+
+namespace GameCore {
+
+extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE;
+
+} // namespace GameCore
+
 namespace GameCore::Combat {
 
 // Linux XP2 RVA 0x28c9640
@@ -1385,18 +1397,6 @@ void Manager::SetCombatTypeFromMembers(Results* pkCombatResults) {
 
 // XP2 keeps the unwind path through FreeLinearBlock in the local
 // cityPopulation vector destructor (0x28df910).
-
-namespace GameCore::AI {
-
-extern AiEvent AI_EVENT_UNIT_CAPTURED;
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-
-extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE;
-
-} // namespace GameCore
 
 namespace GameCore::Combat {
 

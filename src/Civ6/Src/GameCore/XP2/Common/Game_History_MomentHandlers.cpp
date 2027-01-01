@@ -1,77 +1,154 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 #include <cstdint>
+
 #include <functional>
+
 #include <EASTL/utility.h>
 
-namespace GameCore::Map::Plot { class Instance; }
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Map::Plot {
+
+ class Instance;
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h"
 
@@ -107,7 +184,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
 
 namespace GameCore::Game::History {
 
@@ -123,7 +204,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
 
 namespace GameCore::Game::History {
 
@@ -139,7 +224,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
 
 namespace GameCore::Game::History {
 
@@ -155,7 +244,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
 
 namespace GameCore::Game::History {
 
@@ -171,7 +264,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
 
 namespace GameCore::Game::History {
 
@@ -187,7 +284,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Player { class Instance; }
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
 
 namespace GameCore::Game::History {
 
@@ -203,7 +304,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Player { class CityID; }
+namespace GameCore::Player {
+
+ class CityID;
+
+} // namespace GameCore::Player
 
 namespace GameCore::Game::History {
 
@@ -237,7 +342,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
 
 namespace GameCore::Game::History {
 
@@ -289,7 +398,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Governor { class Instance; }
+namespace GameCore::Governor {
+
+ class Instance;
+
+} // namespace GameCore::Governor
 
 namespace GameCore::Game::History {
 
@@ -305,7 +418,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Governor { class Instance; }
+namespace GameCore::Governor {
+
+ class Instance;
+
+} // namespace GameCore::Governor
 
 namespace GameCore::Game::History {
 
@@ -321,7 +438,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 namespace GameCore::Game::History {
 
@@ -337,7 +458,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 namespace GameCore::Game::History {
 
@@ -371,7 +496,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore { struct PlotCoord; }
+namespace GameCore {
+
+ struct PlotCoord;
+
+} // namespace GameCore
 
 namespace GameCore::Game::History {
 
@@ -443,7 +572,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Player { class Instance; }
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
 
 namespace GameCore::Game::History {
 
@@ -459,7 +592,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
 
 namespace GameCore::Game::History {
 
@@ -475,7 +612,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 namespace GameCore::Game::History {
 
@@ -491,7 +632,11 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 namespace GameCore::Game::History {
 
@@ -507,8 +652,17 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::City { class Instance; }
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::City {
+
+ class Instance;
+
+} // namespace GameCore::City
+
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 namespace GameCore::Game::History {
 
@@ -532,8 +686,17 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore { struct PlotCoord; }
-namespace GameCore::Unit { class Instance; }
+namespace GameCore {
+
+ struct PlotCoord;
+
+} // namespace GameCore
+
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 namespace GameCore::Game::History {
 
@@ -549,8 +712,13 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Congress { class Manager; }
-namespace GameCore::Congress { class Resolution; }
+namespace GameCore::Congress {
+
+ class Manager;
+
+ class Resolution;
+
+} // namespace GameCore::Congress
 
 namespace GameCore::Game::History {
 
@@ -566,8 +734,13 @@ public:
 
 } // namespace GameCore::Game::History
 
-namespace GameCore::Congress { class Manager; }
-namespace GameCore::Congress { class Resolution; }
+namespace GameCore::Congress {
+
+ class Manager;
+
+ class Resolution;
+
+} // namespace GameCore::Congress
 
 namespace GameCore::Game::History {
 
@@ -582,168 +755,510 @@ public:
 };
 
 inline InquisitionLaunchedMomentDispatcher::~InquisitionLaunchedMomentDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline ReligionFoundedMomentDispatcher::~ReligionFoundedMomentDispatcher() = default;
-}
+
+} // namespace GameCore::Game::History
 
 #include "Civ6/Src/GameCore/Core/Common/StaticRegistry.h"
+
 namespace GameCore::Game::History {
+
 inline ResourceMonopolyGained::~ResourceMonopolyGained() = default;
-}
 
-namespace GameCore::Game::History {
 inline RiverFloodMitigated::~RiverFloodMitigated() = default;
-}
 
-namespace GameCore::Game::History {
 inline TechCompletedMomentDispatcher::~TechCompletedMomentDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline TradingPostChangedDispatcher::~TradingPostChangedDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline UnitArmyFormedMomentDispatcher::~UnitArmyFormedMomentDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline UnitCorpsFormedMomentDispatcher::~UnitCorpsFormedMomentDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline UnitCreatedMomentDispatcher::~UnitCreatedMomentDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline UnitTourismBombMomentDispatcher::~UnitTourismBombMomentDispatcher() = default;
-}
 
-namespace GameCore::Game::History {
 inline WorldCongressResolutionBidSuccessful::~WorldCongressResolutionBidSuccessful() = default;
-}
 
-namespace GameCore::Game::History {
 inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSuccessful() = default;
-}
+
+} // namespace GameCore::Game::History
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-
-
 
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 
+namespace GameCore {
+
+extern YieldTypes YIELD_FAITH;
+
+extern YieldTypes YIELD_GOLD;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
+
+namespace GameCore {
+
+extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 namespace GameCore::Game::History {
+
+using DefaultCollector = Message::SignalBase::CollectorDefault<void>;
+
+} // namespace GameCore::Game::History
+
+namespace {
+
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::WorldCongressResolutionVoteSuccessful> autoregWorldCongressResolutionVoteSuccessful;
+
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::HeroCreated> autoregHeroCreated;
+
+} // namespace
+
+namespace GameCore::Game::History {
+
+bool HeroCreated::Initialize() {
+    if (auto* game = Context::Globals::EditGame()) {
+        Listen(game->GetSignals().OnHeroCreated,
+               Message::Slot(this, &HeroCreated::OnSignal));
+    }
+    return true;
+}
+
+void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
+                           GameCore::HeroClassTypes eHeroClass) {
+    if (!pkUnit) return;
+
+    const auto* heroClass =
+        Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
+    if (!heroClass) return;
+
+    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const Player::Stats& stats = player.GetStats();
+    const int numConstructed = stats.GetNumUnitsConstructed(
+        static_cast<UnitTypes>(heroClass->GetUnitReference()->GetCollectionIndex()));
+
+    {
+        MomentTypes momentType;
+        if (numConstructed > 0) {
+            const MomentTypes firstMoment = static_cast<MomentTypes>(0x29e380a0);
+            momentType = HasMoment(firstMoment, player.GetID())
+                             ? static_cast<MomentTypes>(0xf2084e48)
+                             : firstMoment;
+        } else {
+            const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_CREATED_FIRST;
+            momentType = HasMoment(firstMoment, player.GetID())
+                             ? MomentTypes::MOMENT_HERO_CREATED
+                             : firstMoment;
+        }
+
+        Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
+        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
+                            static_cast<int>(eHeroClass));
+        HandleMoment(moment);
+    }
+
+    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) return;
+
+    const MomentTypes firstSeaMoment = static_cast<MomentTypes>(0x1269d6e0);
+    MomentTypes seaMomentType = firstSeaMoment;
+    if (HasMoment(firstSeaMoment, PlayerTypes::NO_PLAYER)) {
+        if (HasMoment(firstSeaMoment, player.GetID())) return;
+
+        seaMomentType = static_cast<MomentTypes>(0x08ac7f62);
+        if (HasMoment(seaMomentType, player.GetID())) return;
+    }
+
+    Moment seaMoment(seaMomentType, player.GetID(), pkUnit->GetLocation());
+    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
+                           static_cast<int>(pkUnit->GetType()));
+    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
+                           static_cast<int>(player.GetEra()));
+    HandleMoment(seaMoment);
+}
+
+} // namespace GameCore::Game::History
+
+namespace {
+
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::HeroExpired> autoregHeroExpired;
+
+} // namespace
+
+namespace GameCore::Game::History {
+
+bool HeroExpired::Initialize() {
+    if (auto* game = Context::Globals::EditGame()) {
+        Listen(game->GetSignals().OnHeroExpired,
+               Message::Slot(this, &HeroExpired::OnSignal));
+    }
+    return true;
+}
+
+void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
+                           GameCore::HeroClassTypes eHeroClass) {
+    if (!pkUnit) return;
+
+    if (!Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass)))
+        return;
+
+    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_EXPIRED_FIRST;
+    const MomentTypes momentType =
+        HasMoment(firstMoment, player.GetID()) ? MomentTypes::MOMENT_HERO_EXPIRED : firstMoment;
+
+    Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
+                        static_cast<int>(eHeroClass));
+    HandleMoment(moment);
+}
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Unit::Instance *, HeroClassTypes), DefaultCollector>&,
+    std::function<void (Unit::Instance *, HeroClassTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, ResourceTypes), DefaultCollector>&,
+    std::function<void (PlayerTypes, ResourceTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Unit::Instance *, Map::Plot::Instance *, GreatWorkTypes), DefaultCollector>&,
+    std::function<void (const Unit::Instance *, const Map::Plot::Instance *, GreatWorkTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, ReligionTypes, BeliefTypes), DefaultCollector>&,
+    std::function<void (PlayerTypes, ReligionTypes, BeliefTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (City::Instance *, bool), DefaultCollector>&,
+    std::function<void (const City::Instance *, bool)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (City::Instance *, ReligionTypes, ReligionTypes), DefaultCollector>&,
+    std::function<void (const City::Instance *, ReligionTypes, ReligionTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (const City::Instance *, int), DefaultCollector>&,
+    std::function<void (const City::Instance *, int)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (const City::Instance *, ResourceTypes), DefaultCollector>&,
+    std::function<void (const City::Instance *, ResourceTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (const City::Instance *, PlayerTypes, CityTransferTypes), DefaultCollector>&,
+    std::function<void (const City::Instance *, PlayerTypes, CityTransferTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Player::Instance *, CivicTypes), DefaultCollector>&,
+    std::function<void (Player::Instance *, CivicTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Player::CityID, CoastalLowlandTypes), DefaultCollector>&,
+    std::function<void (Player::CityID, CoastalLowlandTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, int, bool), DefaultCollector>&,
+    std::function<void (PlayerTypes, int, bool)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, const City::Instance *), DefaultCollector>&,
+    std::function<void (PlayerTypes, const City::Instance *)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, EmergencyTypes, int), DefaultCollector>&,
+    std::function<void (PlayerTypes, EmergencyTypes, int)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (EraTypes, EraTypes), DefaultCollector>&,
+    std::function<void (EraTypes, EraTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (const Governor::Instance *, GovernorPromotionTypes), DefaultCollector>&,
+    std::function<void (const Governor::Instance *, GovernorPromotionTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (const Governor::Instance *), DefaultCollector>&,
+    std::function<void (const Governor::Instance *)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, ReligionTypes), DefaultCollector>&,
+    std::function<void (PlayerTypes, ReligionTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, PlotCoord), DefaultCollector>&,
+    std::function<void (PlayerTypes, PlotCoord)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (RandomEventTypes), DefaultCollector>&,
+    std::function<void (RandomEventTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (PlayerTypes, NamedRiverTypes, RandomEventTypes), DefaultCollector>&,
+    std::function<void (PlayerTypes, NamedRiverTypes, RandomEventTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Player::Instance *, TechTypes), DefaultCollector>&,
+    std::function<void (Player::Instance *, TechTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (const City::Instance &, PlayerTypes, bool), DefaultCollector>&,
+    std::function<void (const City::Instance &, PlayerTypes, bool)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (const Unit::Instance *), DefaultCollector>&,
+    std::function<void (const Unit::Instance *)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Unit::Instance *, const City::Instance *), DefaultCollector>&,
+    std::function<void (const Unit::Instance *, const City::Instance *)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Unit::Instance *, const PlotCoord &, int, RockBandResultTypes), DefaultCollector>&,
+    std::function<void (const Unit::Instance *, const PlotCoord &, int, RockBandResultTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Congress::Manager &, const Congress::Resolution &, PlayerTypes), DefaultCollector>&,
+    std::function<void (Congress::Manager &, const Congress::Resolution &, PlayerTypes)>);
+
+template void IHistoricMomentDispatcher::Listen(
+    Message::Signal<void (Congress::Manager &, const Congress::Resolution &), DefaultCollector>&,
+    std::function<void (Congress::Manager &, const Congress::Resolution &)>);
+
+} // namespace GameCore::Game::History
+
+namespace {
+
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ResourceMonopolyGained> autoregResourceMonopolyGained;
+
+} // namespace
+
+namespace GameCore::Game::History {
+
+// Linux XP2 RVA 0x29e1730
+void IHistoricMomentDispatcher::HandleMoment(GameCore::Game::History::Moment & moment) {
+    if (Context::Globals::EditGame()) {
+        auto& manager = Manager::Edit();
+        manager.HandleMoment(moment);
+    }
+}
 
 // Linux XP2 RVA 0x29e1760
 bool IHistoricMomentDispatcher::HasMoment(MomentTypes type, PlayerTypes player) const {
@@ -781,16 +1296,17 @@ bool IHistoricMomentDispatcher::HasMomentWithActionPlot(
 
 } // namespace GameCore::Game::History
 
-namespace GameCore {
-extern YieldTypes YIELD_FAITH;
-extern YieldTypes YIELD_GOLD;
-}
-
 namespace GameCore::Game::History::OnGreatPersonCreated {
 
 // Linux XP2 RVA 0x29e1950
 Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnGreatPersonCreated.Subscribe(&HandleSignal);
+}
+
+// Linux XP2 RVA 0x29e1b50
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnGreatPersonCreated.Unsubscribe(handle);
+    handle.clear();
 }
 
 // Linux XP2 RVA 0x29e19c0
@@ -837,6 +1353,12 @@ Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnFindNewContinent.Subscribe(&HandleSignal);
 }
 
+// Linux XP2 RVA 0x29e1d10
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnFindNewContinent.Unsubscribe(handle);
+    handle.clear();
+}
+
 // Linux XP2 RVA 0x29e1c00
 void HandleSignal(PlayerTypes ePlayer, ContinentTypes eContinent) {
     if (!Context::Globals::GetPlayer(ePlayer).HasFoundAnyNewContinent()) return;
@@ -859,6 +1381,34 @@ Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnFindWonder.Subscribe(&HandleSignal);
 }
 
+// Linux XP2 RVA 0x29e1f10
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnFindWonder.Unsubscribe(handle);
+    handle.clear();
+}
+
+// Linux XP2 RVA 0x29e1dc0
+void HandleSignal(PlayerTypes ePlayer, FeatureTypes eNaturalWonder, PlotCoord kLocation) {
+    if (!Context::Globals::EditGame()) return;
+    auto& history = Manager::Edit();
+    bool first = true;
+    for (const auto* other : Context::Globals::GetPlayerManager().GetWasEverAliveMajors()) {
+        if (other && other->GetID() != ePlayer && other->GetRevealedFeature(eNaturalWonder)) {
+            first = false;
+            break;
+        }
+    }
+    if (first) {
+        Moment moment(MomentTypes::MOMENT_FIND_NATURAL_WONDER_FIRST_IN_WORLD, ePlayer, PlotCoord());
+        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_FEATURE, static_cast<int>(eNaturalWonder));
+        history.HandleMoment(moment);
+    } else {
+        Moment moment(MomentTypes::MOMENT_FIND_NATURAL_WONDER, ePlayer, PlotCoord());
+        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_FEATURE, static_cast<int>(eNaturalWonder));
+        history.HandleMoment(moment);
+    }
+}
+
 } // namespace GameCore::Game::History::OnFindWonder
 
 namespace GameCore::Game::History::OnImprovementDestroyedByUnit {
@@ -866,6 +1416,12 @@ namespace GameCore::Game::History::OnImprovementDestroyedByUnit {
 // Linux XP2 RVA 0x29e1f50
 Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnImprovementDestroyedByUnit.Subscribe(&HandleSignal);
+}
+
+// Linux XP2 RVA 0x29e2200
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnImprovementDestroyedByUnit.Unsubscribe(handle);
+    handle.clear();
 }
 
 // Linux XP2 RVA 0x29e1fc0
@@ -909,6 +1465,12 @@ Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnPantheonFounded.Subscribe(&HandleSignal);
 }
 
+// Linux XP2 RVA 0x29e23f0
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPantheonFounded.Unsubscribe(handle);
+    handle.clear();
+}
+
 // Linux XP2 RVA 0x29e22d0
 void HandleSignal(PlayerTypes ePlayer, BeliefTypes eBelief) {
     if (!Context::Globals::EditGame()) return;
@@ -933,6 +1495,12 @@ namespace GameCore::Game::History::OnPlayerGaveInfluenceToken {
 // Linux XP2 RVA 0x29e2430
 Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnPlayerGaveInfluenceToken.Subscribe(&HandleSignal);
+}
+
+// Linux XP2 RVA 0x29e26f0
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayerGaveInfluenceToken.Unsubscribe(handle);
+    handle.clear();
 }
 
 // Linux XP2 RVA 0x29e24a0
@@ -979,6 +1547,12 @@ Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnPlayerLevyMilitary.Subscribe(&HandleSignal);
 }
 
+// Linux XP2 RVA 0x29e2930
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayerLevyMilitary.Unsubscribe(handle);
+    handle.clear();
+}
+
 // Linux XP2 RVA 0x29e27a0
 void HandleSignal(PlayerTypes eLevyingPlayer, PlayerTypes eProvidingPlayer) {
     if (!Context::Globals::EditGame()) return;
@@ -1013,6 +1587,12 @@ namespace GameCore::Game::History::OnPlayersMet {
 // Linux XP2 RVA 0x29e2990
 Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnPlayersMet.Subscribe(&HandleSignal);
+}
+
+// Linux XP2 RVA 0x29e2d20
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayersMet.Unsubscribe(handle);
+    handle.clear();
 }
 
 // Linux XP2 RVA 0x29e2a00
@@ -1071,6 +1651,12 @@ Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnUnitTriggerGoodyHut.Subscribe(&HandleSignal);
 }
 
+// Linux XP2 RVA 0x29e2ee0
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnUnitTriggerGoodyHut.Unsubscribe(handle);
+    handle.clear();
+}
+
 // Linux XP2 RVA 0x29e2dd0
 void HandleSignal(const Unit::Instance* pkUnit, GoodyHutTypes eGoodyHutType) {
     if (!Context::Globals::EditGame()) return;
@@ -1090,11 +1676,49 @@ void HandleSignal(const Unit::Instance* pkUnit, GoodyHutTypes eGoodyHutType) {
 
 } // namespace GameCore::Game::History::OnUnitTriggerGoodyHut
 
+namespace GameCore::Game::History::OnPlotTriggerGoodyHut {
+
+// Linux XP2 RVA 0x29e2f20
+Message::Handle SubscribeToSignal() {
+    return Game::GetInstance().GetSignals().OnPlotTriggerGoodyHut.Subscribe(&HandleSignal);
+}
+
+// Linux XP2 RVA 0x29e30a0
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlotTriggerGoodyHut.Unsubscribe(handle);
+    handle.clear();
+}
+
+// Linux XP2 RVA 0x29e2f90
+void HandleSignal(const Map::Plot::Instance* pkPlot, GoodyHutTypes eGoodyHutType) {
+    if (!Context::Globals::EditGame()) return;
+    auto& history = Manager::Edit();
+    const auto* subType = Definitions::GetGoodyHutSubTypeDefinitions().Find(static_cast<uint>(eGoodyHutType));
+    if (subType) {
+        const auto* hut = Definitions::GetGoodyHutDefinitions().Find(subType->GetGoodyHut());
+        if (hut && !hut->IsShowMoment()) return;
+    }
+    if (pkPlot) {
+        const auto& player = Context::Globals::GetPlayer(pkPlot->GetOwner());
+        Moment moment(MomentTypes::MOMENT_GOODY_HUT_TRIGGERED, player.GetID(), pkPlot->GetLocation());
+        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA, static_cast<int>(player.GetID()));
+        history.HandleMoment(moment);
+    }
+}
+
+} // namespace GameCore::Game::History::OnPlotTriggerGoodyHut
+
 namespace GameCore::Game::History::OnWarDeclared {
 
 // Linux XP2 RVA 0x29e30e0
 Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnWarDeclared.Subscribe(&HandleSignal);
+}
+
+// Linux XP2 RVA 0x29e32b0
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnWarDeclared.Unsubscribe(handle);
+    handle.clear();
 }
 
 // Linux XP2 RVA 0x29e3150
@@ -1130,6 +1754,12 @@ namespace GameCore::Game::History::OnWorldCircumnavigated {
 // Linux XP2 RVA 0x29e32f0
 Message::Handle SubscribeToSignal() {
     return Game::GetInstance().GetSignals().OnWorldCircumnavigated.Subscribe(&HandleSignal);
+}
+
+// Linux XP2 RVA 0x29e3460
+void UnsubscribeFromSignal(Message::Handle handle) {
+    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnWorldCircumnavigated.Unsubscribe(handle);
+    handle.clear();
 }
 
 // Linux XP2 RVA 0x29e3360
@@ -1212,8 +1842,10 @@ void ArtifactExtracted::OnSignal(const GameCore::Unit::Instance* pkUnit,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ArtifactExtracted> autoregArtifactExtracted;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1262,8 +1894,10 @@ void BeliefAddedToReligionMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::BeliefAddedToReligionMomentDispatcher> autoregBeliefAddedToReligionMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1370,8 +2004,10 @@ bool BuildingConstructedMomentDispatcher::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::BuildingConstructedMomentDispatcher> autoregBuildingConstructedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1542,8 +2178,10 @@ void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityBuiltMomentDispatcher> autoregCityBuiltMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1615,8 +2253,10 @@ void CityChangesReligionMomentDispatcher::OnSignal(
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityChangesReligionMomentDispatcher> autoregCityChangesReligionMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1675,8 +2315,10 @@ void CityPopulationChangedMomentDispatcher::OnSignal(const City::Instance* city,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityPopulationChangedMomentDispatcher> autoregCityPopulationChangedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1716,8 +2358,10 @@ void CityPowerGeneratedFromResource::OnSignal(const GameCore::City::Instance* pk
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityPowerGeneratedFromResource> autoregCityPowerGeneratedFromResource;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1770,11 +2414,10 @@ void CityTransferredMomentDispatcher::OnSignal(
 } // namespace GameCore::Game::History
 
 namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityTransferredMomentDispatcher> autoregCityTransferredMomentDispatcher;
-}
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityTransferredMomentDispatcher> autoregCityTransferredMomentDispatcher;
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1838,8 +2481,10 @@ void CivicCompletedMomentDispatcher::OnSignal(Player::Instance* player, CivicTyp
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CivicCompletedMomentDispatcher> autoregCivicCompletedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -1875,8 +2520,10 @@ void CoastalFloodMitigated::OnSignal(GameCore::Player::CityID kMitigatingCity,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CoastalFloodMitigated> autoregCoastalFloodMitigated;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2045,8 +2692,10 @@ bool CombatOccurredMomentDispatcher::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CombatOccurredMomentDispatcher> autoregCombatOccurredMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2071,8 +2720,10 @@ void DiplomaticVPChanged::OnSignal(PlayerTypes ePlayer, int iChange, bool bVicto
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DiplomaticVPChanged> autoregDiplomaticVPChanged;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2107,12 +2758,10 @@ void DisloyalCityKeptMomentDispatcher::OnSignal(
 } // namespace GameCore::Game::History
 
 namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DisloyalCityKeptMomentDispatcher> autoregDisloyalCityKeptMomentDispatcher;
-}
 
-namespace GameCore {
-extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE;
-}
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DisloyalCityKeptMomentDispatcher> autoregDisloyalCityKeptMomentDispatcher;
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2204,8 +2853,10 @@ bool DistrictConstructedMomentDispatcher::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DistrictConstructedMomentDispatcher> autoregDistrictConstructedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2262,10 +2913,10 @@ void EmergencyEndedMomentDispatcher::OnSignal(
 } // namespace GameCore::Game::History
 
 namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::EmergencyEndedMomentDispatcher> autoregEmergencyEndedMomentDispatcher;
-}
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::EmergencyEndedMomentDispatcher> autoregEmergencyEndedMomentDispatcher;
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2310,8 +2961,10 @@ void GameEraChangedMomentDispatcher::OnSignal(GameCore::EraTypes,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GameEraChangedMomentDispatcher> autoregGameEraChangedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2381,8 +3034,10 @@ bool GovernmentEnactedMomentDispatcher::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GovernmentEnactedMomentDispatcher> autoregGovernmentEnactedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2436,8 +3091,10 @@ void GovernorPromotedMomentDispatcher::OnSignal(const Governor::Instance* govern
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GovernorPromotedMomentDispatcher> autoregGovernorPromotedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2488,8 +3145,10 @@ void GovernorAppointedMomentDispatcher::OnSignal(const Governor::Instance* gover
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GovernorAppointedMomentDispatcher> autoregGovernorAppointedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2651,8 +3310,10 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ImprovementConstructedMomentDispatcher> autoregImprovementConstructedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2688,8 +3349,10 @@ void InquisitionLaunchedMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::InquisitionLaunchedMomentDispatcher> autoregInquisitionLaunchedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2720,8 +3383,10 @@ void NationalParkCreatedDispatcher::OnSignal(PlayerTypes ePlayer,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::NationalParkCreatedDispatcher> autoregNationalParkCreatedDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2810,8 +3475,10 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ProjectCompletedMomentDispatcher> autoregProjectCompletedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2839,8 +3506,10 @@ void RandomEventSeaLevelDispatcher::OnSignal(GameCore::RandomEventTypes eRandomE
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::RandomEventSeaLevelDispatcher> autoregRandomEventSeaLevelDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2877,8 +3546,10 @@ void ReligionFoundedMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ReligionFoundedMomentDispatcher> autoregReligionFoundedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -2912,13 +3583,14 @@ void RiverFloodMitigated::OnSignal(PlayerTypes eMitigatingPlayer,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::RiverFloodMitigated> autoregRiverFloodMitigated;
-}
+
+} // namespace
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
 #endif
-#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 
 namespace GameCore::Game::History {
 
@@ -2972,8 +3644,10 @@ bool RouteChangedDispatched::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::RouteChangedDispatched> autoregRouteChangedDispatched;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3037,10 +3711,10 @@ void TechCompletedMomentDispatcher::OnSignal(Player::Instance* player, TechTypes
 } // namespace GameCore::Game::History
 
 namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::TechCompletedMomentDispatcher> autoregTechCompletedMomentDispatcher;
-}
 
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::TechCompletedMomentDispatcher> autoregTechCompletedMomentDispatcher;
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3120,8 +3794,10 @@ void TradingPostChangedDispatcher::OnSignal(const GameCore::City::Instance& city
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::TradingPostChangedDispatcher> autoregTradingPostChangedDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3165,8 +3841,10 @@ bool UnitPromotedMomentDispatcher::Initialize() {
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitPromotedMomentDispatcher> autoregUnitPromotedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3220,8 +3898,10 @@ void UnitArmyFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* un
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitArmyFormedMomentDispatcher> autoregUnitArmyFormedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3275,8 +3955,10 @@ void UnitCorpsFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* u
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitCorpsFormedMomentDispatcher> autoregUnitCorpsFormedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3404,8 +4086,10 @@ void UnitCreatedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* unit,
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitCreatedMomentDispatcher> autoregUnitCreatedMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3458,8 +4142,10 @@ void UnitTourismBombMomentDispatcher::OnSignal(const GameCore::Unit::Instance* p
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitTourismBombMomentDispatcher> autoregUnitTourismBombMomentDispatcher;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3489,8 +4175,10 @@ void WorldCongressResolutionBidSuccessful::OnSignal(
 } // namespace GameCore::Game::History
 
 namespace {
+
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::WorldCongressResolutionBidSuccessful> autoregWorldCongressResolutionBidSuccessful;
-}
+
+} // namespace
 
 namespace GameCore::Game::History {
 
@@ -3527,376 +4215,3 @@ void WorldCongressResolutionVoteSuccessful::OnSignal(
 }
 
 } // namespace GameCore::Game::History
-
-namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::WorldCongressResolutionVoteSuccessful> autoregWorldCongressResolutionVoteSuccessful;
-}
-
-namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::HeroCreated> autoregHeroCreated;
-}
-
-namespace GameCore::Game::History {
-
-bool HeroCreated::Initialize() {
-    if (auto* game = Context::Globals::EditGame()) {
-        Listen(game->GetSignals().OnHeroCreated,
-               Message::Slot(this, &HeroCreated::OnSignal));
-    }
-    return true;
-}
-
-void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
-                           GameCore::HeroClassTypes eHeroClass) {
-    if (!pkUnit) return;
-
-    const auto* heroClass =
-        Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
-    if (!heroClass) return;
-
-    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const Player::Stats& stats = player.GetStats();
-    const int numConstructed = stats.GetNumUnitsConstructed(
-        static_cast<UnitTypes>(heroClass->GetUnitReference()->GetCollectionIndex()));
-
-    {
-        MomentTypes momentType;
-        if (numConstructed > 0) {
-            const MomentTypes firstMoment = static_cast<MomentTypes>(0x29e380a0);
-            momentType = HasMoment(firstMoment, player.GetID())
-                             ? static_cast<MomentTypes>(0xf2084e48)
-                             : firstMoment;
-        } else {
-            const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_CREATED_FIRST;
-            momentType = HasMoment(firstMoment, player.GetID())
-                             ? MomentTypes::MOMENT_HERO_CREATED
-                             : firstMoment;
-        }
-
-        Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
-                            static_cast<int>(eHeroClass));
-        HandleMoment(moment);
-    }
-
-    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) return;
-
-    const MomentTypes firstSeaMoment = static_cast<MomentTypes>(0x1269d6e0);
-    MomentTypes seaMomentType = firstSeaMoment;
-    if (HasMoment(firstSeaMoment, PlayerTypes::NO_PLAYER)) {
-        if (HasMoment(firstSeaMoment, player.GetID())) return;
-
-        seaMomentType = static_cast<MomentTypes>(0x08ac7f62);
-        if (HasMoment(seaMomentType, player.GetID())) return;
-    }
-
-    Moment seaMoment(seaMomentType, player.GetID(), pkUnit->GetLocation());
-    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
-                           static_cast<int>(pkUnit->GetType()));
-    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
-                           static_cast<int>(player.GetEra()));
-    HandleMoment(seaMoment);
-}
-
-} // namespace GameCore::Game::History
-
-namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::HeroExpired> autoregHeroExpired;
-}
-
-namespace GameCore::Game::History {
-
-bool HeroExpired::Initialize() {
-    if (auto* game = Context::Globals::EditGame()) {
-        Listen(game->GetSignals().OnHeroExpired,
-               Message::Slot(this, &HeroExpired::OnSignal));
-    }
-    return true;
-}
-
-void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
-                           GameCore::HeroClassTypes eHeroClass) {
-    if (!pkUnit) return;
-
-    if (!Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass)))
-        return;
-
-    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_EXPIRED_FIRST;
-    const MomentTypes momentType =
-        HasMoment(firstMoment, player.GetID()) ? MomentTypes::MOMENT_HERO_EXPIRED : firstMoment;
-
-    Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
-    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
-                        static_cast<int>(eHeroClass));
-    HandleMoment(moment);
-}
-
-using DefaultCollector = Message::SignalBase::CollectorDefault<void>;
-
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Unit::Instance *, HeroClassTypes), DefaultCollector>&,
-    std::function<void (Unit::Instance *, HeroClassTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, ResourceTypes), DefaultCollector>&,
-    std::function<void (PlayerTypes, ResourceTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Unit::Instance *, Map::Plot::Instance *, GreatWorkTypes), DefaultCollector>&,
-    std::function<void (const Unit::Instance *, const Map::Plot::Instance *, GreatWorkTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, ReligionTypes, BeliefTypes), DefaultCollector>&,
-    std::function<void (PlayerTypes, ReligionTypes, BeliefTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (City::Instance *, bool), DefaultCollector>&,
-    std::function<void (const City::Instance *, bool)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (City::Instance *, ReligionTypes, ReligionTypes), DefaultCollector>&,
-    std::function<void (const City::Instance *, ReligionTypes, ReligionTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (const City::Instance *, int), DefaultCollector>&,
-    std::function<void (const City::Instance *, int)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (const City::Instance *, ResourceTypes), DefaultCollector>&,
-    std::function<void (const City::Instance *, ResourceTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (const City::Instance *, PlayerTypes, CityTransferTypes), DefaultCollector>&,
-    std::function<void (const City::Instance *, PlayerTypes, CityTransferTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Player::Instance *, CivicTypes), DefaultCollector>&,
-    std::function<void (Player::Instance *, CivicTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Player::CityID, CoastalLowlandTypes), DefaultCollector>&,
-    std::function<void (Player::CityID, CoastalLowlandTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, int, bool), DefaultCollector>&,
-    std::function<void (PlayerTypes, int, bool)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, const City::Instance *), DefaultCollector>&,
-    std::function<void (PlayerTypes, const City::Instance *)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, EmergencyTypes, int), DefaultCollector>&,
-    std::function<void (PlayerTypes, EmergencyTypes, int)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (EraTypes, EraTypes), DefaultCollector>&,
-    std::function<void (EraTypes, EraTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (const Governor::Instance *, GovernorPromotionTypes), DefaultCollector>&,
-    std::function<void (const Governor::Instance *, GovernorPromotionTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (const Governor::Instance *), DefaultCollector>&,
-    std::function<void (const Governor::Instance *)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, ReligionTypes), DefaultCollector>&,
-    std::function<void (PlayerTypes, ReligionTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, PlotCoord), DefaultCollector>&,
-    std::function<void (PlayerTypes, PlotCoord)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (RandomEventTypes), DefaultCollector>&,
-    std::function<void (RandomEventTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (PlayerTypes, NamedRiverTypes, RandomEventTypes), DefaultCollector>&,
-    std::function<void (PlayerTypes, NamedRiverTypes, RandomEventTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Player::Instance *, TechTypes), DefaultCollector>&,
-    std::function<void (Player::Instance *, TechTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (const City::Instance &, PlayerTypes, bool), DefaultCollector>&,
-    std::function<void (const City::Instance &, PlayerTypes, bool)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (const Unit::Instance *), DefaultCollector>&,
-    std::function<void (const Unit::Instance *)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Unit::Instance *, const City::Instance *), DefaultCollector>&,
-    std::function<void (const Unit::Instance *, const City::Instance *)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Unit::Instance *, const PlotCoord &, int, RockBandResultTypes), DefaultCollector>&,
-    std::function<void (const Unit::Instance *, const PlotCoord &, int, RockBandResultTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Congress::Manager &, const Congress::Resolution &, PlayerTypes), DefaultCollector>&,
-    std::function<void (Congress::Manager &, const Congress::Resolution &, PlayerTypes)>);
-template void IHistoricMomentDispatcher::Listen(
-    Message::Signal<void (Congress::Manager &, const Congress::Resolution &), DefaultCollector>&,
-    std::function<void (Congress::Manager &, const Congress::Resolution &)>);
-
-} // namespace GameCore::Game::History
-
-namespace {
-GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ResourceMonopolyGained> autoregResourceMonopolyGained;
-}
-
-namespace GameCore::Game::History {
-
-// Linux XP2 RVA 0x29e1730
-void IHistoricMomentDispatcher::HandleMoment(GameCore::Game::History::Moment & moment) {
-    if (Context::Globals::EditGame()) {
-        auto& manager = Manager::Edit();
-        manager.HandleMoment(moment);
-    }
-}
-
-} // namespace GameCore::Game::History
-
-namespace GameCore::Game::History::OnGreatPersonCreated {
-
-// Linux XP2 RVA 0x29e1b50
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnGreatPersonCreated.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnGreatPersonCreated
-
-namespace GameCore::Game::History::OnFindNewContinent {
-
-// Linux XP2 RVA 0x29e1d10
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnFindNewContinent.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnFindNewContinent
-
-namespace GameCore::Game::History::OnFindWonder {
-
-// Linux XP2 RVA 0x29e1dc0
-void HandleSignal(PlayerTypes ePlayer, FeatureTypes eNaturalWonder, PlotCoord kLocation) {
-    if (!Context::Globals::EditGame()) return;
-    auto& history = Manager::Edit();
-    bool first = true;
-    for (const auto* other : Context::Globals::GetPlayerManager().GetWasEverAliveMajors()) {
-        if (other && other->GetID() != ePlayer && other->GetRevealedFeature(eNaturalWonder)) {
-            first = false;
-            break;
-        }
-    }
-    if (first) {
-        Moment moment(MomentTypes::MOMENT_FIND_NATURAL_WONDER_FIRST_IN_WORLD, ePlayer, PlotCoord());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_FEATURE, static_cast<int>(eNaturalWonder));
-        history.HandleMoment(moment);
-    } else {
-        Moment moment(MomentTypes::MOMENT_FIND_NATURAL_WONDER, ePlayer, PlotCoord());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_FEATURE, static_cast<int>(eNaturalWonder));
-        history.HandleMoment(moment);
-    }
-}
-
-// Linux XP2 RVA 0x29e1f10
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnFindWonder.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnFindWonder
-
-namespace GameCore::Game::History::OnImprovementDestroyedByUnit {
-
-// Linux XP2 RVA 0x29e2200
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnImprovementDestroyedByUnit.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnImprovementDestroyedByUnit
-
-namespace GameCore::Game::History::OnPantheonFounded {
-
-// Linux XP2 RVA 0x29e23f0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPantheonFounded.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnPantheonFounded
-
-namespace GameCore::Game::History::OnPlayerGaveInfluenceToken {
-
-// Linux XP2 RVA 0x29e26f0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayerGaveInfluenceToken.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnPlayerGaveInfluenceToken
-
-namespace GameCore::Game::History::OnPlayerLevyMilitary {
-
-// Linux XP2 RVA 0x29e2930
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayerLevyMilitary.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnPlayerLevyMilitary
-
-namespace GameCore::Game::History::OnPlayersMet {
-
-// Linux XP2 RVA 0x29e2d20
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayersMet.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnPlayersMet
-
-namespace GameCore::Game::History::OnUnitTriggerGoodyHut {
-
-// Linux XP2 RVA 0x29e2ee0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnUnitTriggerGoodyHut.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnUnitTriggerGoodyHut
-
-namespace GameCore::Game::History::OnPlotTriggerGoodyHut {
-
-// Linux XP2 RVA 0x29e2f20
-Message::Handle SubscribeToSignal() {
-    return Game::GetInstance().GetSignals().OnPlotTriggerGoodyHut.Subscribe(&HandleSignal);
-}
-
-// Linux XP2 RVA 0x29e2f90
-void HandleSignal(const Map::Plot::Instance* pkPlot, GoodyHutTypes eGoodyHutType) {
-    if (!Context::Globals::EditGame()) return;
-    auto& history = Manager::Edit();
-    const auto* subType = Definitions::GetGoodyHutSubTypeDefinitions().Find(static_cast<uint>(eGoodyHutType));
-    if (subType) {
-        const auto* hut = Definitions::GetGoodyHutDefinitions().Find(subType->GetGoodyHut());
-        if (hut && !hut->IsShowMoment()) return;
-    }
-    if (pkPlot) {
-        const auto& player = Context::Globals::GetPlayer(pkPlot->GetOwner());
-        Moment moment(MomentTypes::MOMENT_GOODY_HUT_TRIGGERED, player.GetID(), pkPlot->GetLocation());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA, static_cast<int>(player.GetID()));
-        history.HandleMoment(moment);
-    }
-}
-
-// Linux XP2 RVA 0x29e30a0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlotTriggerGoodyHut.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnPlotTriggerGoodyHut
-
-namespace GameCore::Game::History::OnWarDeclared {
-
-// Linux XP2 RVA 0x29e32b0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnWarDeclared.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnWarDeclared
-
-namespace GameCore::Game::History::OnWorldCircumnavigated {
-
-// Linux XP2 RVA 0x29e3460
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnWorldCircumnavigated.Unsubscribe(handle);
-    handle.clear();
-}
-
-} // namespace GameCore::Game::History::OnWorldCircumnavigated

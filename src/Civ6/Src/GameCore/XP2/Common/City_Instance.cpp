@@ -1,327 +1,682 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityAIManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include <algorithm>
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldPerEra.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChangeBonusWithPower.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_YieldsOutsideTerritory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_LoyaltyLevel.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveBuilding.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Economic_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInitializationParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_InitializationParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_TurnManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 51;
+
+} // namespace Serialization
+
+namespace GameCore {
+
+ extern int NUM_YIELD_TYPES;
+
+ extern GameCore::YieldTypes YIELD_PRODUCTION;
+
+ extern GameCore::YieldTypes YIELD_SCIENCE;
+
+ extern GameCore::YieldTypes YIELD_CULTURE;
+
+ extern GameCore::YieldTypes YIELD_GOLD;
+
+ extern GameCore::YieldTypes YIELD_FOOD;
+
+} // namespace GameCore
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace GameCore {
+
+ extern int NUM_YIELD_TYPES;
+
+} // namespace GameCore
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2890910
 OStream& operator<<(OStream& stream, const GameCore::City::DynamicAdjacencyBonus& value) {
@@ -401,6 +756,64 @@ OStream& operator<<(OStream& stream, const GameCore::City::HappinessModifiers& v
     stream << value.m_eYieldType;
     stream << value.iYieldAmount;
     stream << value.iGreatPersonAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2890d60
+IStream& operator>>(IStream& stream, GameCore::City::HappinessModifiers& value) {
+    stream >> value.m_eHappinessType;
+    stream >> value.m_eGreatPersonClassType;
+    stream >> value.m_eYieldType;
+    stream >> value.iYieldAmount;
+    stream >> value.iGreatPersonAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2890db0
+OStream& operator<<(OStream& stream, const GameCore::City::TerrainModifiers& value) {
+    stream << value.m_eTerrainType;
+    stream << value.m_eAdjacentImprovementType;
+    stream << value.m_eYieldType;
+    stream << value.iYieldAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2890e00
+IStream& operator>>(IStream& stream, GameCore::City::TerrainModifiers& value) {
+    stream >> value.m_eTerrainType;
+    stream >> value.m_eAdjacentImprovementType;
+    stream >> value.m_eYieldType;
+    stream >> value.iYieldAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2890e50
+OStream& operator<<(OStream& stream, const GameCore::City::ImprovementValidTerrain& value) {
+    stream << value.m_eTerrainType;
+    stream << value.m_eImprovementType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2890e80
+IStream& operator>>(IStream& stream, GameCore::City::ImprovementValidTerrain& value) {
+    stream >> value.m_eTerrainType;
+    stream >> value.m_eImprovementType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2890eb0
+OStream& operator<<(OStream& stream, const GameCore::City::TerrainClassYieldImprovementModifiers& value) {
+    stream << value.m_eImprovementType;
+    stream << value.m_eYieldType;
+    stream << value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2890ef0
+IStream& operator>>(IStream& stream, GameCore::City::TerrainClassYieldImprovementModifiers& value) {
+    stream >> value.m_eImprovementType;
+    stream >> value.m_eYieldType;
+    stream >> value.m_iAmount;
     return stream;
 }
 
@@ -685,32 +1098,7 @@ IStream& operator>>(IStream& stream, GameCore::City::Instance& writeTo) {
 
 } // namespace Serialization
 
-namespace GameCore { extern int NUM_YIELD_TYPES; }
-namespace GameCore { extern GameCore::YieldTypes YIELD_PRODUCTION; }
-namespace GameCore { extern GameCore::YieldTypes YIELD_SCIENCE; }
-namespace GameCore { extern GameCore::YieldTypes YIELD_CULTURE; }
-namespace GameCore { extern GameCore::YieldTypes YIELD_GOLD; }
-namespace GameCore { extern GameCore::YieldTypes YIELD_FOOD; }
-
 namespace GameCore::City {
-
-// Linux XP2 RVA 0x2896bb0
-GameCore::FixedPoint ApplyYieldModifiers(
-    GameCore::FixedPoint xBuildingYield, GameCore::YieldTypes eYield,
-    GameCore::BuildingTypes eBuildingType, const GameCore::City::Buildings& rCityBuildings) {
-    xBuildingYield += FixedPoint(rCityBuildings.GetYieldChange(eBuildingType, eYield));
-    const int iPlotIndex = rCityBuildings.GetBuildingLocation(eBuildingType);
-    const auto* pPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (pPlot && pPlot->GetFeatureType() != GameCore::FeatureTypes(-1))
-        xBuildingYield += FixedPoint(rCityBuildings.GetYieldChangeFromFeature(pPlot->GetFeatureType(), eYield));
-    int iModifier = rCityBuildings.GetYieldModifier(eBuildingType, eYield);
-    if (iModifier != 0) {
-        iModifier += 100;
-        xBuildingYield = xBuildingYield * FixedPoint(iModifier) / FixedPoint(100);
-    }
-    xBuildingYield += FixedPoint(rCityBuildings.GetYieldChangeCityStates(eBuildingType, eYield));
-    return xBuildingYield;
-}
 
 // Linux XP2 RVA 0x2892010
 Instance::Instance()
@@ -827,29 +1215,152 @@ bool Instance::IsFinalKindOf(uint uiType) const {
     return uiType == 0;
 }
 
-// Linux XP2 RVA 0x28939b0
-void Instance::SubscribeToSignals() {
-    GameCore::Game::Instance* pkGame = Context::Globals::GetGame();
-    if (!pkGame) return;
-    GameCore::Game::Signals& kSignals = pkGame->GetSignals();
-    m_kOnPlayerGaveInfluenceTokenHandle = kSignals.OnPlayerGaveInfluenceToken.Subscribe(
-        [this](GameCore::Player::Instance* pkFrom, GameCore::Player::Instance* pkTo, int iTokens,
-               GameCore::PlayerTypes, bool) {
-            if (!pkFrom || !pkTo || pkTo->GetID() != GetOwner()) return;
-            EditCulture().OnPlayerGaveInfluenceToken(pkFrom->GetID(), iTokens);
-            EditReligion().OnPlayerGaveInfluenceToken(pkFrom->GetID(), iTokens);
-        });
-    m_kOnGreatPersonActivatedHandle = kSignals.OnGreatPersonActivated.Subscribe(
-        [this](GameCore::Unit::Instance* pkUnit, GameCore::GreatPersonIndividualTypes eGreatPerson) {
-            if (!pkUnit || pkUnit->GetOwner() != GetOwner()) return;
-            EditCulture().OnGreatPersonExpended(pkUnit, eGreatPerson);
-        });
+// Linux XP2 RVA 0x2894390
+void Instance::Initialize(const GameCore::City::IInitializationParameters& kParams) {
+    m_kLocation.edit().x = -9999;
+    m_kLocation.edit().y = -9999;
+    m_iPopulation = 0;
+    ResetCache();
+
+    m_aYieldModifiers.edit().Reset(0);
+    m_aFollowerYieldModifiers.edit().Reset(0);
+    m_aYieldModifiersPerGovernorTitle.edit().Reset(FixedPoint(0));
+    m_aYieldChanges.edit().Reset(0);
+    m_aYieldPerDistrict.edit().Reset(0);
+    m_aExtraYieldPerPopulation.edit().Reset(FixedPoint(0));
+    m_aAllowIncomingRegionalStackingCounts.edit().Reset(0);
+    m_aYieldPerUnitComplete.edit().Reset(0);
+    m_aYieldPerBuildingComplete.edit().Reset(0);
+    m_aYieldPerWonderComplete.edit().Reset(0);
+    m_aYieldPerTerrainClassCities.edit().Reset(0);
+    m_aProjectYield.edit().Reset(FixedPoint(0));
+    m_aYieldModifierFromFaithCity.edit().Reset(0);
+
+    m_aCityHappinessModifierList.edit().clear();
+    m_aCityTerrainModifierList.edit().clear();
+    m_aCityImprovementValidTerrainList.edit().clear();
+    m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
+    m_uiProjectYieldProjectHash = static_cast<unsigned int>(GameCore::INVALID_ID);
+    m_iHousingPerDistrict = 0;
+    m_aDynamicBonuses.edit().clear();
+    m_aYieldPerTerrainType.edit().clear();
+    m_iMaxUnitLevel = 2;
+    m_xUnitExperienceModifier = FixedPoint(0);
+
+    m_iAttacksPerTurn = 1;
+    m_iGreatPersonPointBonusPercent = 0;
+    m_bSettlerConsumePop = true;
+    m_aYieldPerFlood.edit().Reset(0);
+    m_aAllowedImprovements.edit().clear();
+    int iUnitCount = Definitions::GetUnitDefinitions().GetCount();
+    m_aPopulationChangeOnCreation.edit().clear();
+    m_aPopulationChangeOnCreation.edit().resize(iUnitCount, 0);
+    m_aYieldChangeBonusWithPowerModifier.edit().Reset(0);
+    m_iEspionageDefenseBonus = 0;
+    m_bProjectProduction = false;
+    m_iPreventBypassOuterDefenses = 0;
+    m_iPreventMeleeAttackOuterDefenses = 0;
+    SetLastTransferType(kParams.m_eTransferType);
+
+    m_szName = ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>("");
+
+    const GameCore::PlayerTypes& eCurrentOwner = m_eOwner.get();
+    CopyAssignment(m_eOwnerBeforeOccupation, eCurrentOwner);
+    m_eLiberator = GameCore::PlayerTypes(-1);
+    m_eJustConqueredFrom = GameCore::PlayerTypes(-1);
+    m_eJustRebelledFrom = GameCore::PlayerTypes(-1);
+    m_iLastBarbarianInvasionTurn = -1;
+    m_iWonderEnvoy = 0;
+
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_eOwner.get());
+    m_pCityBuildAI = player.GetCityManager().Create();
+    if (m_pCityBuildAI) {
+        m_pCityBuildAI->Initialize(this, false);
+        m_cityAiId = m_pCityBuildAI->GetComponentID().GetID();
+    } else {
+        m_cityAiId = GameCore::INVALID_ID;
+    }
+
+    const int iTurnCityFounded =
+        static_cast<const GameCore::City::InitializationParameters&>(kParams).m_iTurnCityFounded;
+    if (iTurnCityFounded >= 0) {
+        SetTurnCityFounded(iTurnCityFounded);
+    } else {
+        SetTurnCityFounded(Context::Globals::GetGame()->GetCurrentGameTurn());
+    }
+
+    for (int& WarmongerPenalty : m_iLastWarmongerPenalty.edit()) WarmongerPenalty = 0;
+}
+
+// Linux XP2 RVA 0x2894940
+bool Instance::IsStateLocked() const {
+    return Game::GetInstance().IsGameStateLocked();
+}
+
+// Linux XP2 RVA 0x2894950
+void Instance::OnGameStateLocked(bool bState) {
+    if (bState) for (auto& value : m_aCachedYields) value.Reset();
+}
+
+// Linux XP2 RVA 0x2891fc0
+void Instance::ResetCache() {
+    m_aCachedYields.assign(Definitions::GetYieldDefinitions().GetCount(), CachedValue<FixedPoint>());
+}
+
+// Linux XP2 RVA 0x28949a0
+void Instance::SetComponentID(GameCore::PlayerTypes eOwner, GameCore::IDType id) {
+    m_id = id;
+    m_eOwner = eOwner;
+    m_syncArchive.SetID(GetComponentID().GetBits());
+}
+
+// Linux XP2 RVA 0x2894a10
+bool Instance::IsOccupied(bool ignoreNoPenalty) const {
+    if (!ignoreNoPenalty && Context::Globals::GetPlayer(GetOwner()).GetDiplomacy().IsNoOccupationPenalties())
+        return false;
+    return m_bOccupied.get();
+}
+
+// Linux XP2 RVA 0x2894a50
+void Instance::SetOccupied(bool bNewValue) {
+    const bool old = IsOccupied(true);
+    m_bOccupied = bNewValue;
+    if (old != m_bOccupied.get()) Reporting::Event::Send(0xde2d2813, GetComponentID());
+}
+
+// Linux XP2 RVA 0x2894ac0
+bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
+    if (m_kDistricts.get().HasDistrictOfMilitaryDomain(domain)) {
+        return true;
+    }
+    if (domain == DomainTypes::DOMAIN_LAND) {
+        return true;
+    } else if (domain == DomainTypes::DOMAIN_SEA) {
+        const auto * pkPlot = GetPlot();
+        if (
+#ifdef _MSC_VER
+            pkPlot &&
+#endif
+            pkPlot->HasCityAttributes() && pkPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2894b30
 const char * Instance::GetName() const {
     return m_szName.get().c_str();
 }
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x2894b40
+const GameCore::LocalizationString& GameCore::City::Instance::GetLocalizedName() const {
+    return m_szName.get();
+}
+
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x2894b50
 void Instance::SetName(const char* pszName) {
@@ -863,40 +1374,40 @@ void Instance::SetName(const char* pszName) {
         Reporting::Event::Send(0xd4820ab3, GetComponentID());
 }
 
-// Linux XP2 RVA 0x2898eb0
-void Instance::AddCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) {
-    m_aAllowedImprovements.edit().push_back(eImprovement);
+// Linux XP2 RVA 0x2894c30
+void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
+    const bool renamed = m_szName.get().GetLength() && m_szName.get() != szName;
+    CopyAssignment(m_szName, szName);
+    if (renamed) Context::Globals::GetGame()->GetSignals().OnCityRenamed.Dispatch(*this);
+    if (GetLocation().IsValid())
+        Reporting::Event::Send(0xd4820ab3, GetComponentID());
 }
 
-// Linux XP2 RVA 0x2898710
-const GameCore::District::Instance & Instance::GetDistrict() const {
-    return *m_kDistricts.get().GetDistrictAt(m_kLocation.get());
+// Linux XP2 RVA 0x2894cf0
+void Instance::ChangePopulation(int iChange) {
+    if (m_iPopulation.get() + iChange > 0) {
+        m_iPopulation += iChange;
+        EditCitizens().ChangeNumCitizens(iChange);
+        EditReligion().DoPopulationChange(iChange);
+        Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Dispatch(this, iChange);
+        Reporting::Event::Send(0x10419f1fu, GetComponentID(), m_iPopulation.get());
+    }
 }
 
-// Linux XP2 RVA 0x2898730
-GameCore::District::Instance & Instance::EditDistrict() {
-    return *m_kDistricts.edit().EditDistrictAt(m_kLocation.get());
+// Linux XP2 RVA 0x2894da0
+void Instance::SetAsCapital(bool bNewValue) {
+    if (m_bCapital != bNewValue) {
+        m_bCapital = bNewValue;
+        Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
+        Reporting::Event::Send(0x7bbbe6e0, GetComponentID());
+    }
 }
 
-// Linux XP2 RVA 0x2899300
-GameEffects::ModifierObjectReference Instance::GetModifierObject() const {
-    return m_ModifierObject;
-}
-
-// Linux XP2 RVA 0x28992e0
-bool Instance::IsCityState() const {
-    return Context::Globals::GetPlayer(m_eOwner.get()).GetLevel() ==
-           CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
-}
-
-// Linux XP2 RVA 0x2891fc0
-void Instance::ResetCache() {
-    m_aCachedYields.assign(Definitions::GetYieldDefinitions().GetCount(), CachedValue<FixedPoint>());
-}
-
-// Linux XP2 RVA 0x2894950
-void Instance::OnGameStateLocked(bool bState) {
-    if (bState) for (auto& value : m_aCachedYields) value.Reset();
+// Linux XP2 RVA 0x2894e30
+void Instance::SetAsOriginalCapital(bool bNewValue) {
+    m_bOriginalCapital = bNewValue;
+    Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
+    Reporting::Event::Send(0x7bbbe6e0, GetComponentID());
 }
 
 // Linux XP2 RVA 0x2894ea0
@@ -1027,19 +1538,95 @@ GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield,
     return attr;
 }
 
-// Linux XP2 RVA 0x2896290
-GameCore::FixedPoint Instance::GetYieldFromOutgoingTradeRoutes(GameCore::YieldTypes eYield) const {
-    return GameCore::Trade::Manager::Get().CalculateYieldFromOutgoingRoutes(GetComponentID(), eYield);
+// Linux XP2 RVA 0x28968f0
+GameAttribute Instance::CalculateProductionSpecificYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const {
+    GameAttribute attr(bIncludeSteps, FixedPoint(0), FixedPoint(0));
+    attr.Modifier().SetMinValue(FixedPoint(-100));
+    attr.Base().ReserveSteps(4);
+    attr.Modifier().ReserveSteps(4);
+    AddProductionSpecificYield(attr, eYield, eProductionKind);
+    attr.Base().ShrinkToFit();
+    attr.Modifier().ShrinkToFit();
+    return attr;
 }
 
-// Linux XP2 RVA 0x2897370
-GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionType) const {
-    return CalculateYield(eYield, eProductionType, false).Value();
+// Linux XP2 RVA 0x28965a0
+void Instance::AddProductionSpecificYield(GameAttribute& attr, GameCore::YieldTypes eYield,
+    GameCore::City::ProductionKind eProductionKind) const {
+    if (eYield == YIELD_PRODUCTION) {
+        if (eProductionKind == GameCore::City::ProductionKind::UNIT) {
+            attr.Base().AddStep(FixedPoint(GetUnitProductionBonus()),
+                "LOC_CITY_YIELD_FROM_UNIT_PRODUCTION_BONUS");
+            if (m_kBuildQueue.get().GetCityUnitProductionModifier() != FixedPoint(1)) {
+                const int iAmount = (FixedPoint(100) *
+                    (m_kBuildQueue.get().GetCityUnitProductionModifier() - FixedPoint(1))).Round();
+                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_UNIT_PRODUCTION_MODIFIER");
+            }
+        } else if (eProductionKind == GameCore::City::ProductionKind::DISTRICT) {
+            attr.Base().AddStep(FixedPoint(GetDistrictProductionBonus()),
+                "LOC_CITY_YIELD_FROM_DISTRICT_PRODUCTION_BONUS");
+            if (m_kBuildQueue.get().GetDistrictProductionModifier() != FixedPoint(1)) {
+                const int iAmount = (FixedPoint(100) *
+                    (m_kBuildQueue.get().GetDistrictProductionModifier() - FixedPoint(1))).Round();
+                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_DISTRICT_PRODUCTION_MODIFIER");
+            }
+        } else if (eProductionKind == GameCore::City::ProductionKind::BUILDING) {
+            attr.Base().AddStep(FixedPoint(GetBuildingProductionBonus()),
+                "LOC_CITY_YIELD_FROM_BUILDING_PRODUCTION_BONUS");
+            if (m_kBuildQueue.get().GetBuildingProductionModifier() != FixedPoint(1)) {
+                const int iAmount = (FixedPoint(100) *
+                    (m_kBuildQueue.get().GetBuildingProductionModifier() - FixedPoint(1))).Round();
+                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_BUILDING_PRODUCTION_MODIFIER");
+            }
+        }
+    }
 }
 
-// Linux XP2 RVA 0x28973c0
-GameCore::FixedPoint Instance::GetYieldFromBuildings(GameCore::YieldTypes eYield) const {
-    return CalculateYieldFromBuildings(eYield, false).Value();
+// Linux XP2 RVA 0x28969f0
+GameCore::FixedPoint CalculateYieldFromBuildingType(
+    const GameCore::Definition::BuildingReference& pkBuildingType,
+    GameCore::YieldTypes eYield, bool bCityIsPowered, int iModifiedPowerYield) {
+    if (!pkBuildingType) return FixedPoint(0);
+
+    FixedPoint xYield(0);
+
+    for (const auto* pkYieldChange : pkBuildingType->GetYieldChanges()) {
+        if (pkYieldChange && pkYieldChange->GetYieldReference()->GetCollectionIndex() == int(eYield)) {
+            xYield += FixedPoint(pkYieldChange->GetYieldChange());
+        }
+    }
+    if (bCityIsPowered) {
+        for (auto* const pkYieldChange : Definitions::GetBuilding_YieldChangeBonusWithPowerDefinitions()) {
+            if (pkYieldChange->GetBuildingTypeHash() == pkBuildingType->GetBuildingTypeHash() &&
+                pkYieldChange->GetYieldReference()) {
+                const GameCore::YieldTypes ePoweredYieldType = static_cast<GameCore::YieldTypes>(
+                    pkYieldChange->GetYieldReference()->GetCollectionIndex());
+                if (ePoweredYieldType != GameCore::YieldTypes(-1) && ePoweredYieldType == eYield) {
+                    xYield += FixedPoint(pkYieldChange->GetYieldChange());
+                    xYield += FixedPoint(iModifiedPowerYield);
+                }
+            }
+        }
+    }
+    return xYield;
+}
+
+// Linux XP2 RVA 0x2896bb0
+GameCore::FixedPoint ApplyYieldModifiers(
+    GameCore::FixedPoint xBuildingYield, GameCore::YieldTypes eYield,
+    GameCore::BuildingTypes eBuildingType, const GameCore::City::Buildings& rCityBuildings) {
+    xBuildingYield += FixedPoint(rCityBuildings.GetYieldChange(eBuildingType, eYield));
+    const int iPlotIndex = rCityBuildings.GetBuildingLocation(eBuildingType);
+    const auto* pPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    if (pPlot && pPlot->GetFeatureType() != GameCore::FeatureTypes(-1))
+        xBuildingYield += FixedPoint(rCityBuildings.GetYieldChangeFromFeature(pPlot->GetFeatureType(), eYield));
+    int iModifier = rCityBuildings.GetYieldModifier(eBuildingType, eYield);
+    if (iModifier != 0) {
+        iModifier += 100;
+        xBuildingYield = xBuildingYield * FixedPoint(iModifier) / FixedPoint(100);
+    }
+    xBuildingYield += FixedPoint(rCityBuildings.GetYieldChangeCityStates(eBuildingType, eYield));
+    return xBuildingYield;
 }
 
 // Linux XP2 RVA 0x2895b60
@@ -1146,6 +1733,85 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
     return value;
 }
 
+// Linux XP2 RVA 0x2897020
+GameCore::FixedPoint Instance::CalculateYieldFromOwnedBuilding(
+    GameCore::BuildingTypes eBuildingType, GameCore::YieldTypes eYield) const {
+    if (m_kBuildings.get().HasBuilding(eBuildingType) &&
+        !m_kBuildings.get().IsPillaged(eBuildingType)) {
+        const auto* const pkBuildingType = Definitions::GetBuildingDefinitions().At(unsigned(eBuildingType));
+        if (pkBuildingType) {
+            const int iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
+            FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
+                pkBuildingType, eYield, GetPower().IsFullyPowered(), iPowerYield);
+            const GameCore::City::Buildings& thisCityBuildings = GetBuildings();
+            int iErasSinceConstruction = int(GameCore::Game::Eras::Get().GetCurrentEra()) -
+                int(thisCityBuildings.GetEraCreated(eBuildingType));
+            if (iErasSinceConstruction > 0) {
+                const auto& kBuildingDefs = Definitions::GetBuildingDefinitions();
+                const auto& kEraDefs = Definitions::GetBuilding_YieldPerEraDefinitions();
+                for (auto* kDef : kEraDefs) {
+                    if (!kBuildingDefs.Find(kDef->GetBuildingTypeHash()) ||
+                        kBuildingDefs.Find(kDef->GetBuildingTypeHash())->GetCollectionIndex() != int(eBuildingType)) continue;
+                    const GameCore::YieldTypes eLoopYield =
+                        GameCore::Definition::Utility::NameToYieldType(kDef->GetYieldTypeHash());
+                    if (eLoopYield != eYield) continue;
+                    const int iYieldPerEra = kDef->GetYieldChange() * iErasSinceConstruction;
+                    xBaseYield = xBaseYield + FixedPoint(iYieldPerEra);
+                }
+            }
+            FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
+                xBaseYield, eYield, eBuildingType, m_kBuildings.get());
+            if (pkBuildingType->GetRegionalRange() > 0) {
+                const int iPlotIndex = m_kBuildings.get().GetBuildingLocation(eBuildingType);
+                const GameCore::District::Instance* pkPlotDistrict = GameCore::City::CManager::GetDistrictAt(iPlotIndex);
+                if (pkPlotDistrict) xBuildingYield += FixedPoint(pkPlotDistrict->GetExtraRegionalYield(eYield));
+            }
+            return xBuildingYield;
+        }
+    }
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2896100
+TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, bool bIncludeSteps) const {
+    TrackedValue tv(bIncludeSteps, FixedPoint(0));
+    auto it = m_kDistricts.get().Begin();
+    while (it != m_kDistricts.get().End()) {
+        const GameCore::District::Instance* pkDistrict = m_kDistricts.get().Find(*it);
+        if (pkDistrict && pkDistrict->IsComplete()) {
+            const int iYield = pkDistrict->GetYield(eYield);
+            tv.AddStep(FixedPoint(iYield), "LOC_CITY_YIELD_FROM_DISTRICTS_TOOLTIP", pkDistrict->GetName());
+        }
+        ++it;
+    }
+    if (m_aYieldPerDistrict.get()[int(eYield)] > 0) {
+        int numDistricts = GetDistricts().GetNumDistricts(true, true, false, true, true);
+        FixedPoint fromNumDistricts(m_aYieldPerDistrict.get()[int(eYield)] * numDistricts);
+        tv.AddStep(fromNumDistricts, "LOC_CITY_YIELD_FROM_NUM_DISTRICTS_TOOLTIP", numDistricts);
+    }
+    tv.ShrinkToFit();
+    return tv;
+}
+
+// Linux XP2 RVA 0x2897270
+GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
+    const auto index = Types::GetIndex(eYield);
+    if (index == YieldTypes::NO_YIELD) return FixedPoint(0);
+    if (!IsStateLocked()) {
+        GameAttribute attr = CalculateYield(index, false);
+        return attr.Value();
+    }
+    const auto& cached = m_aCachedYields[int(index)];
+    return cached.IsCached()
+        ? cached.Get()
+        : cached.Set(CalculateYield(index, false).Value());
+}
+
+// Linux XP2 RVA 0x2897370
+GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionType) const {
+    return CalculateYield(eYield, eProductionType, false).Value();
+}
+
 // Linux XP2 RVA 0x2895950
 GameCore::FixedPoint Instance::GetYieldFromTiles(GameCore::YieldTypes eYield) const {
     FixedPoint value(0);
@@ -1180,6 +1846,11 @@ GameCore::FixedPoint Instance::GetYieldFromTiles(GameCore::YieldTypes eYield) co
     return value;
 }
 
+// Linux XP2 RVA 0x28973c0
+GameCore::FixedPoint Instance::GetYieldFromBuildings(GameCore::YieldTypes eYield) const {
+    return CalculateYieldFromBuildings(eYield, false).Value();
+}
+
 // Linux XP2 RVA 0x2895f50
 GameCore::FixedPoint Instance::GetYieldFromPopulation(GameCore::YieldTypes eYield) const {
     FixedPoint xPopulationYield(0);
@@ -1204,84 +1875,19 @@ GameCore::FixedPoint Instance::GetYieldFromPopulation(GameCore::YieldTypes eYiel
     return xPopulationYield;
 }
 
-// Linux XP2 RVA 0x2896100
-TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, bool bIncludeSteps) const {
-    TrackedValue tv(bIncludeSteps, FixedPoint(0));
-    auto it = m_kDistricts.get().Begin();
-    while (it != m_kDistricts.get().End()) {
-        const GameCore::District::Instance* pkDistrict = m_kDistricts.get().Find(*it);
-        if (pkDistrict && pkDistrict->IsComplete()) {
-            const int iYield = pkDistrict->GetYield(eYield);
-            tv.AddStep(FixedPoint(iYield), "LOC_CITY_YIELD_FROM_DISTRICTS_TOOLTIP", pkDistrict->GetName());
-        }
-        ++it;
-    }
-    if (m_aYieldPerDistrict.get()[int(eYield)] > 0) {
-        int numDistricts = GetDistricts().GetNumDistricts(true, true, false, true, true);
-        FixedPoint fromNumDistricts(m_aYieldPerDistrict.get()[int(eYield)] * numDistricts);
-        tv.AddStep(fromNumDistricts, "LOC_CITY_YIELD_FROM_NUM_DISTRICTS_TOOLTIP", numDistricts);
-    }
-    tv.ShrinkToFit();
-    return tv;
-}
-
-// Linux XP2 RVA 0x28963f0
-int Instance::CalculateYieldPerTerrainType(GameCore::YieldTypes eYield) const {
-    auto it = m_aYieldPerTerrainType.get().begin();
-    int iReturn = 0;
-    for (; it != m_aYieldPerTerrainType.get().end(); ++it) {
-        if (it->m_eYieldType != eYield) continue;
-        const GameCore::TerrainTypes eTerrainType = it->m_eTerrainType;
-        const FixedPoint xMultiplier = it->m_xAmount;
-        int iTerrainAmount = 0;
-        const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
-        for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
-            const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(this, iI);
-            if (!pPlot) continue;
-            const GameCore::City::Instance* pWorkingCity =
-                Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(pPlot->GetLocation());
-            if (!pWorkingCity || pWorkingCity->GetID() != GetID()) continue;
-            const GameCore::TerrainTypes eTerrain = pPlot->GetTerrainType();
-            if (eTerrain != GameCore::TerrainTypes(-1) && eTerrain == eTerrainType) ++iTerrainAmount;
-        }
-        iReturn += (FixedPoint(iTerrainAmount) * xMultiplier).Floor();
-    }
-    return iReturn;
-}
-
 // Linux XP2 RVA 0x2897410
 GameCore::FixedPoint Instance::GetYieldFromDistricts(GameCore::YieldTypes eYield) const {
     return CalculateYieldFromDistricts(eYield, false).Value();
 }
 
-// Linux XP2 RVA 0x2898d10
-void Instance::AddYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    YieldPerTerrainType value;
-    value.m_eTerrainType = eTerrain;
-    value.m_eYieldType = eYield;
-    value.m_xAmount = xValue;
-    m_aYieldPerTerrainType.edit().push_back(value);
+// Linux XP2 RVA 0x2896290
+GameCore::FixedPoint Instance::GetYieldFromOutgoingTradeRoutes(GameCore::YieldTypes eYield) const {
+    return GameCore::Trade::Manager::Get().CalculateYieldFromOutgoingRoutes(GetComponentID(), eYield);
 }
 
-// Linux XP2 RVA 0x28949a0
-void Instance::SetComponentID(GameCore::PlayerTypes eOwner, GameCore::IDType id) {
-    m_id = id;
-    m_eOwner = eOwner;
-    m_syncArchive.SetID(GetComponentID().GetBits());
-}
-
-// Linux XP2 RVA 0x2894a10
-bool Instance::IsOccupied(bool ignoreNoPenalty) const {
-    if (!ignoreNoPenalty && Context::Globals::GetPlayer(GetOwner()).GetDiplomacy().IsNoOccupationPenalties())
-        return false;
-    return m_bOccupied.get();
-}
-
-// Linux XP2 RVA 0x2894a50
-void Instance::SetOccupied(bool bNewValue) {
-    const bool old = IsOccupied(true);
-    m_bOccupied = bNewValue;
-    if (old != m_bOccupied.get()) Reporting::Event::Send(0xde2d2813, GetComponentID());
+// Linux XP2 RVA 0x28962e0
+GameCore::FixedPoint Instance::GetYieldFromIncomingTradeRoutes(GameCore::YieldTypes eYield) const {
+    return GameCore::Trade::Manager::Get().CalculateYieldFromIncomingRoutes(GetComponentID(), eYield);
 }
 
 // Linux XP2 RVA 0x2896330
@@ -1293,24 +1899,22 @@ GameCore::FixedPoint Instance::GetYieldFromMajorTradePartners(GameCore::YieldTyp
     return total;
 }
 
-// Linux XP2 RVA 0x2896ff0
-bool Instance::IsAllowIncomingRegionalStacking(GameCore::YieldTypes eYield) const {
-    if (eYield == YieldTypes::NO_YIELD || int(eYield) >= NUM_YIELD_TYPES) return false;
-    const auto& counts = m_aAllowIncomingRegionalStackingCounts.get();
-    return counts[int(eYield)] > 0;
-}
-
-// Linux XP2 RVA 0x2898800
-void Instance::ChangeAllowIncomingRegionalStackingCount(GameCore::YieldTypes eYield, int iDelta) {
-    if (eYield == YieldTypes::NO_YIELD || int(eYield) >= NUM_YIELD_TYPES) return;
-    auto& count = m_aAllowIncomingRegionalStackingCounts.edit()[int(eYield)];
-    count += iDelta;
+// Linux XP2 RVA 0x2897460
+void Instance::SetYieldModifier(GameCore::YieldTypes eYield, int iValue) {
+    m_aYieldModifiers.edit()[int(eYield)] = iValue;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
 // Linux XP2 RVA 0x28974c0
 void Instance::ChangeYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
     auto& value = m_aYieldModifiers.edit()[int(eYield)];
     value += iDelta;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x2897520
+void Instance::SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue) {
+    m_aFollowerYieldModifiers.edit()[int(eYield)] = iValue;
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
@@ -1321,9 +1925,21 @@ void Instance::ChangeFollowerYieldModifier(GameCore::YieldTypes eYield, int iDel
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
+// Linux XP2 RVA 0x28975e0
+void Instance::SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
+    m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] = xValue;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
+}
+
 // Linux XP2 RVA 0x2897650
 void Instance::ChangeYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
     m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] += xDelta;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x28976c0
+void Instance::SetYieldChange(GameCore::YieldTypes eYield, int iValue) {
+    m_aYieldChanges.edit()[int(eYield)] = iValue;
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
@@ -1334,446 +1950,6 @@ void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
-// Linux XP2 RVA 0x2897cf0
-void Instance::AddCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
-    if (iYieldChange > 0 || iGreatPersonChange > 0) {
-        HappinessModifiers modifier;
-        modifier.m_eHappinessType = eHappiness;
-        modifier.m_eYieldType = eYield;
-        modifier.m_eGreatPersonClassType = eGreatPersonClass;
-        modifier.iYieldAmount = iYieldChange;
-        modifier.iGreatPersonAmount = iGreatPersonChange;
-        m_aCityHappinessModifierList.edit().push_back(modifier);
-    }
-}
-
-// Linux XP2 RVA 0x2897d40
-void Instance::RemoveCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
-    if (iYieldChange >= 0 && iGreatPersonChange >= 0) return;
-    // The first matching key stops the copy of the remaining rows.
-    auto previous = m_aCityHappinessModifierList.edit();
-    m_aCityHappinessModifierList.edit().clear();
-    bool removed = false;
-    for (const auto& row : previous) {
-        if (removed) continue;
-        if (row.m_eHappinessType == eHappiness || row.m_eYieldType == eYield ||
-            row.m_eGreatPersonClassType == eGreatPersonClass) {
-            removed = true;
-            continue;
-        }
-        if (row.iYieldAmount == iYieldChange || row.iGreatPersonAmount == iGreatPersonChange) continue;
-        m_aCityHappinessModifierList.edit().push_back(row);
-    }
-}
-
-// Linux XP2 RVA 0x2897f90
-void Instance::AddCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
-    if (iYieldChange > 0 && int(eAdjacentImprovement) != -1) {
-        TerrainModifiers modifier;
-        modifier.m_eTerrainType = eTerrain;
-        modifier.m_eYieldType = eYield;
-        modifier.m_eAdjacentImprovementType = eAdjacentImprovement;
-        modifier.iYieldAmount = iYieldChange;
-        m_aCityTerrainModifierList.edit().push_back(modifier);
-    }
-}
-
-// Linux XP2 RVA 0x2897fd0
-void Instance::RemoveCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
-    if (iYieldChange <= 0 || int(eAdjacentImprovement) == -1) return;
-    // The first matching key stops the copy of the remaining rows.
-    auto previous = m_aCityTerrainModifierList.edit();
-    m_aCityTerrainModifierList.edit().clear();
-    bool removed = false;
-    for (const auto& row : previous) {
-        if (removed) continue;
-        if (row.m_eTerrainType == eTerrain || row.m_eAdjacentImprovementType == eAdjacentImprovement ||
-            row.iYieldAmount == iYieldChange) {
-            removed = true;
-            continue;
-        }
-        m_aCityTerrainModifierList.edit().push_back(row);
-    }
-}
-
-// Linux XP2 RVA 0x28981d0
-void Instance::AddCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
-    if (int(eImprovement) != -1 && int(eTerrain) != -1) {
-        const ImprovementValidTerrain modifier{eTerrain, eImprovement};
-        m_aCityImprovementValidTerrainList.edit().push_back(modifier);
-    }
-}
-
-// Linux XP2 RVA 0x2898200
-void Instance::RemoveCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
-    if (!(int(eImprovement) != -1 && int(eTerrain) != -1)) return;
-    // The first matching key stops the copy of the remaining rows.
-    auto previous = m_aCityImprovementValidTerrainList.edit();
-    m_aCityImprovementValidTerrainList.edit().clear();
-    bool removed = false;
-    for (const auto& row : previous) {
-        if (removed) continue;
-        if (row.m_eTerrainType == eTerrain || row.m_eImprovementType == eImprovement) {
-            removed = true;
-            continue;
-        }
-        m_aCityImprovementValidTerrainList.edit().push_back(row);
-    }
-}
-
-// Linux XP2 RVA 0x2898350
-void Instance::AddYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
-    if (int(eImprovement) != -1 && int(eYield) != -1) {
-        TerrainClassYieldImprovementModifiers modifier;
-        modifier.m_eYieldType = eYield;
-        modifier.m_eImprovementType = eImprovement;
-        modifier.m_iAmount = iDelta;
-        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(modifier);
-    }
-}
-
-// Linux XP2 RVA 0x2898390
-void Instance::RemoveYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
-    if (int(eImprovement) != -1 && int(eYield) != -1) {
-        // The first matching key stops the copy of the remaining rows.
-        auto aTemp = m_aCityYieldPerTerrainClassCitiesImprovementList.edit();
-        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
-        bool bRemoved = false;
-        for (const auto & kModifier : aTemp) {
-            if (!bRemoved) {
-                if (kModifier.m_eYieldType != eYield && kModifier.m_eImprovementType != eImprovement && kModifier.m_iAmount != iDelta) {
-                    m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(kModifier);
-                } else {
-                    bRemoved = true;
-                }
-            }
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2897e70
-GameCore::FixedPoint Instance::GetCityHappinessYieldModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield) const {
-    FixedPoint total(0);
-    for (const auto& row : m_aCityHappinessModifierList.get())
-        if (row.m_eHappinessType == eHappiness && row.m_eYieldType == eYield) total += FixedPoint(row.iYieldAmount);
-    return total;
-}
-
-// Linux XP2 RVA 0x2897f00
-GameCore::FixedPoint Instance::GetCityHappinessGreatPersonModifier(GameCore::HappinessTypes eHappiness, GameCore::GreatPersonClassTypes eGreatPerson) const {
-    FixedPoint total(0);
-    for (const auto& row : m_aCityHappinessModifierList.get())
-        if (row.m_eHappinessType == eHappiness && row.m_eGreatPersonClassType == eGreatPerson) total += FixedPoint(row.iGreatPersonAmount);
-    return total;
-}
-
-// Linux XP2 RVA 0x28980d0
-GameCore::FixedPoint Instance::GetCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield) const {
-    FixedPoint total(0);
-    for (const auto& row : m_aCityTerrainModifierList.get())
-        if (row.m_eTerrainType == eTerrain && row.m_eAdjacentImprovementType == eAdjacentImprovement &&
-            row.m_eYieldType == eYield) total += FixedPoint(row.iYieldAmount);
-    return total;
-}
-
-// Linux XP2 RVA 0x2898170
-bool Instance::HasCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield) const {
-    for (const auto& row : m_aCityTerrainModifierList.get())
-        if (row.m_eTerrainType == eTerrain && row.m_eYieldType == eYield) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x28982f0
-bool Instance::HasCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) const {
-    for (const auto& row : m_aCityImprovementValidTerrainList.get())
-        if (row.m_eTerrainType == eTerrain && row.m_eImprovementType == eImprovement) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2898490
-int Instance::GetYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement) const {
-    unsigned total = 0;
-    for (const auto& row : m_aCityYieldPerTerrainClassCitiesImprovementList.get())
-        if (row.m_eYieldType == eYield && row.m_eImprovementType == eImprovement) total += row.m_iAmount;
-    return static_cast<int>(total);
-}
-
-// Linux XP2 RVA 0x2898fb0
-bool Instance::GetCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) const {
-    auto iter = m_aAllowedImprovements.get().begin();
-    while (iter != m_aAllowedImprovements.get().end()) {
-        if (*iter == eImprovement) return true;
-        ++iter;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2898ed0
-void Instance::RemoveCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) {
-    ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
-    bool removed = false;
-    auto iter = m_aAllowedImprovements.get().begin();
-    while (iter != m_aAllowedImprovements.get().end()) {
-        const auto type = *iter;
-        if (type == eImprovement && !removed) {
-            removed = true;
-        } else {
-            kept.push_back(type);
-        }
-        ++iter;
-    }
-    m_aAllowedImprovements.edit() = kept;
-}
-
-// Linux XP2 RVA 0x2898840
-void Instance::AddDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
-    DynamicAdjacencyBonus bonus;
-    bonus.m_eDistrict = eDistrict;
-    bonus.m_eTerrainType = eTerrain;
-    bonus.m_eFeatureType = eFeature;
-    bonus.m_eImprovementType = ImprovementTypes(-1);
-    bonus.m_bRiver = bIsRiver;
-    bonus.m_iAppeal = iAppeal;
-    bonus.m_bAdjacentDistrict = bAdjacentDistrict;
-    bonus.m_eYield = eYield;
-    bonus.m_iTilesRequired = iTilesRequired;
-    bonus.m_iAmount = iValue;
-    bonus.m_szDescription = szString;
-    m_aDynamicBonuses.edit().push_back(bonus);
-}
-
-// Linux XP2 RVA 0x2898a90
-void Instance::AddImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
-    DynamicAdjacencyBonus bonus;
-    bonus.m_eDistrict = eDistrict;
-    bonus.m_eTerrainType = TerrainTypes(-1);
-    bonus.m_eFeatureType = FeatureTypes(-1);
-    bonus.m_eImprovementType = eImprovement;
-    bonus.m_iAppeal = -1;
-    bonus.m_eYield = eYield;
-    bonus.m_iTilesRequired = iTilesRequired;
-    bonus.m_bRiver = false;
-    bonus.m_bAdjacentDistrict = false;
-    bonus.m_iAmount = iValue;
-    bonus.m_szDescription = szString;
-    m_aDynamicBonuses.edit().push_back(bonus);
-}
-
-// Linux XP2 RVA 0x2898c80
-GameCore::City::DynamicBonusList Instance::GetDynamicAdjacencyBonuses(GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const {
-    DynamicBonusList result;
-    const auto& bonuses = m_aDynamicBonuses.get();
-    for (auto iter = bonuses.begin(); iter != bonuses.end(); ++iter) {
-        const auto& row = *iter;
-        if (Rules::Districts::Get().AreSameOrReplacement(row.m_eDistrict, eDistrict) &&
-            (eYield == YieldTypes::NO_YIELD || row.m_eYield == eYield))
-            result.push_back(row);
-    }
-    return result;
-}
-
-// Linux XP2 RVA 0x2898d70
-void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    const auto newEnd = std::remove_if(m_aYieldPerTerrainType.edit().begin(), m_aYieldPerTerrainType.edit().end(), [eTerrain, eYield, xValue](const YieldPerTerrainType& row) {
-        return row.m_eTerrainType == eTerrain && row.m_xAmount == xValue && row.m_eYieldType == eYield;
-    });
-    m_aYieldPerTerrainType.edit().erase(newEnd, m_aYieldPerTerrainType.edit().end());
-}
-
-// Linux XP2 RVA 0x2898b50
-void Instance::RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield) {
-    const auto newEnd = std::remove_if(m_aDynamicBonuses.edit().begin(), m_aDynamicBonuses.edit().end(), [eDistrict, eImprovement, eYield](const DynamicAdjacencyBonus& row) {
-        return row.m_eDistrict == eDistrict && row.m_eImprovementType == eImprovement && row.m_eYield == eYield;
-    });
-    m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
-}
-
-// Linux XP2 RVA 0x2898910
-void Instance::RemoveDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield) {
-    const auto newEnd = std::remove_if(m_aDynamicBonuses.edit().begin(), m_aDynamicBonuses.edit().end(),
-        [eDistrict, eFeature, eTerrain, bIsRiver, iAppeal, bAdjacentDistrict, eYield](const DynamicAdjacencyBonus& row) {
-            return row.m_eDistrict == eDistrict && row.m_eFeatureType == eFeature &&
-                   row.m_eTerrainType == eTerrain && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
-                   row.m_bAdjacentDistrict == bAdjacentDistrict && row.m_eYield == eYield;
-        });
-    m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
-}
-
-// Linux XP2 RVA 0x2894300
-void Instance::SetModifierObject(GameEffects::ModifierObjectReference o) const {
-    const_cast<Instance*>(this)->m_ModifierObject = std::move(o);
-}
-
-// Linux XP2 RVA 0x2894ac0
-bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
-    if (m_kDistricts.get().HasDistrictOfMilitaryDomain(domain)) {
-        return true;
-    }
-    if (domain == DomainTypes::DOMAIN_LAND) {
-        return true;
-    } else if (domain == DomainTypes::DOMAIN_SEA) {
-        const auto * pkPlot = GetPlot();
-        if (
-#ifdef _MSC_VER
-            pkPlot &&
-#endif
-            pkPlot->HasCityAttributes() && pkPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2894cf0
-void Instance::ChangePopulation(int iChange) {
-    if (m_iPopulation.get() + iChange > 0) {
-        m_iPopulation += iChange;
-        EditCitizens().ChangeNumCitizens(iChange);
-        EditReligion().DoPopulationChange(iChange);
-        Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Dispatch(this, iChange);
-        Reporting::Event::Send(0x10419f1fu, GetComponentID(), m_iPopulation.get());
-    }
-}
-
-// Linux XP2 RVA 0x2894da0
-void Instance::SetAsCapital(bool bNewValue) {
-    if (m_bCapital != bNewValue) {
-        m_bCapital = bNewValue;
-        Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
-        Reporting::Event::Send(0x7bbbe6e0, GetComponentID());
-    }
-}
-
-// Linux XP2 RVA 0x2894e30
-void Instance::SetAsOriginalCapital(bool bNewValue) {
-    m_bOriginalCapital = bNewValue;
-    Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
-    Reporting::Event::Send(0x7bbbe6e0, GetComponentID());
-}
-
-// Linux XP2 RVA 0x28965a0
-void Instance::AddProductionSpecificYield(GameAttribute& attr, GameCore::YieldTypes eYield,
-    GameCore::City::ProductionKind eProductionKind) const {
-    if (eYield == YIELD_PRODUCTION) {
-        if (eProductionKind == GameCore::City::ProductionKind::UNIT) {
-            attr.Base().AddStep(FixedPoint(GetUnitProductionBonus()),
-                "LOC_CITY_YIELD_FROM_UNIT_PRODUCTION_BONUS");
-            if (m_kBuildQueue.get().GetCityUnitProductionModifier() != FixedPoint(1)) {
-                const int iAmount = (FixedPoint(100) *
-                    (m_kBuildQueue.get().GetCityUnitProductionModifier() - FixedPoint(1))).Round();
-                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_UNIT_PRODUCTION_MODIFIER");
-            }
-        } else if (eProductionKind == GameCore::City::ProductionKind::DISTRICT) {
-            attr.Base().AddStep(FixedPoint(GetDistrictProductionBonus()),
-                "LOC_CITY_YIELD_FROM_DISTRICT_PRODUCTION_BONUS");
-            if (m_kBuildQueue.get().GetDistrictProductionModifier() != FixedPoint(1)) {
-                const int iAmount = (FixedPoint(100) *
-                    (m_kBuildQueue.get().GetDistrictProductionModifier() - FixedPoint(1))).Round();
-                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_DISTRICT_PRODUCTION_MODIFIER");
-            }
-        } else if (eProductionKind == GameCore::City::ProductionKind::BUILDING) {
-            attr.Base().AddStep(FixedPoint(GetBuildingProductionBonus()),
-                "LOC_CITY_YIELD_FROM_BUILDING_PRODUCTION_BONUS");
-            if (m_kBuildQueue.get().GetBuildingProductionModifier() != FixedPoint(1)) {
-                const int iAmount = (FixedPoint(100) *
-                    (m_kBuildQueue.get().GetBuildingProductionModifier() - FixedPoint(1))).Round();
-                attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_BUILDING_PRODUCTION_MODIFIER");
-            }
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2894390
-void Instance::Initialize(const GameCore::City::IInitializationParameters& kParams) {
-    m_kLocation.edit().x = -9999;
-    m_kLocation.edit().y = -9999;
-    m_iPopulation = 0;
-    ResetCache();
-
-    m_aYieldModifiers.edit().Reset(0);
-    m_aFollowerYieldModifiers.edit().Reset(0);
-    m_aYieldModifiersPerGovernorTitle.edit().Reset(FixedPoint(0));
-    m_aYieldChanges.edit().Reset(0);
-    m_aYieldPerDistrict.edit().Reset(0);
-    m_aExtraYieldPerPopulation.edit().Reset(FixedPoint(0));
-    m_aAllowIncomingRegionalStackingCounts.edit().Reset(0);
-    m_aYieldPerUnitComplete.edit().Reset(0);
-    m_aYieldPerBuildingComplete.edit().Reset(0);
-    m_aYieldPerWonderComplete.edit().Reset(0);
-    m_aYieldPerTerrainClassCities.edit().Reset(0);
-    m_aProjectYield.edit().Reset(FixedPoint(0));
-    m_aYieldModifierFromFaithCity.edit().Reset(0);
-
-    m_aCityHappinessModifierList.edit().clear();
-    m_aCityTerrainModifierList.edit().clear();
-    m_aCityImprovementValidTerrainList.edit().clear();
-    m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
-    m_uiProjectYieldProjectHash = static_cast<unsigned int>(GameCore::INVALID_ID);
-    m_iHousingPerDistrict = 0;
-    m_aDynamicBonuses.edit().clear();
-    m_aYieldPerTerrainType.edit().clear();
-    m_iMaxUnitLevel = 2;
-    m_xUnitExperienceModifier = FixedPoint(0);
-
-    m_iAttacksPerTurn = 1;
-    m_iGreatPersonPointBonusPercent = 0;
-    m_bSettlerConsumePop = true;
-    m_aYieldPerFlood.edit().Reset(0);
-    m_aAllowedImprovements.edit().clear();
-    int iUnitCount = Definitions::GetUnitDefinitions().GetCount();
-    m_aPopulationChangeOnCreation.edit().clear();
-    m_aPopulationChangeOnCreation.edit().resize(iUnitCount, 0);
-    m_aYieldChangeBonusWithPowerModifier.edit().Reset(0);
-    m_iEspionageDefenseBonus = 0;
-    m_bProjectProduction = false;
-    m_iPreventBypassOuterDefenses = 0;
-    m_iPreventMeleeAttackOuterDefenses = 0;
-    SetLastTransferType(kParams.m_eTransferType);
-
-    m_szName = ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>("");
-
-    const GameCore::PlayerTypes& eCurrentOwner = m_eOwner.get();
-    CopyAssignment(m_eOwnerBeforeOccupation, eCurrentOwner);
-    m_eLiberator = GameCore::PlayerTypes(-1);
-    m_eJustConqueredFrom = GameCore::PlayerTypes(-1);
-    m_eJustRebelledFrom = GameCore::PlayerTypes(-1);
-    m_iLastBarbarianInvasionTurn = -1;
-    m_iWonderEnvoy = 0;
-
-    GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_eOwner.get());
-    m_pCityBuildAI = player.GetCityManager().Create();
-    if (m_pCityBuildAI) {
-        m_pCityBuildAI->Initialize(this, false);
-        m_cityAiId = m_pCityBuildAI->GetComponentID().GetID();
-    } else {
-        m_cityAiId = GameCore::INVALID_ID;
-    }
-
-    const int iTurnCityFounded =
-        static_cast<const GameCore::City::InitializationParameters&>(kParams).m_iTurnCityFounded;
-    if (iTurnCityFounded >= 0) {
-        SetTurnCityFounded(iTurnCityFounded);
-    } else {
-        SetTurnCityFounded(Context::Globals::GetGame()->GetCurrentGameTurn());
-    }
-
-    for (int& WarmongerPenalty : m_iLastWarmongerPenalty.edit()) WarmongerPenalty = 0;
-}
-
-// Linux XP2 RVA 0x2897270
-GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
-    const auto index = Types::GetIndex(eYield);
-    if (index == YieldTypes::NO_YIELD) return FixedPoint(0);
-    if (!IsStateLocked()) {
-        GameAttribute attr = CalculateYield(index, false);
-        return attr.Value();
-    }
-    const auto& cached = m_aCachedYields[int(index)];
-    return cached.IsCached()
-        ? cached.Get()
-        : cached.Set(CalculateYield(index, false).Value());
-}
-
 // Linux XP2 RVA 0x2897780
 void Instance::GetCityYields(GameCore::City::Instance::CityYieldsArray & yields) const {
     yields.resize(Definitions::GetYieldDefinitions().GetCount());
@@ -1781,102 +1957,9 @@ void Instance::GetCityYields(GameCore::City::Instance::CityYieldsArray & yields)
         yields[i] = CalculateYield(YieldTypes(i), true);
 }
 
-// Linux XP2 RVA 0x2899050
-bool Instance::GetManagedPlots(GameCore::City::Commands::ResultsType* pkResults) const {
-    int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetPlots;
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetCitizens;
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetMaxCitizens;
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetLockedCitizens;
-    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
-        const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(this, iI);
-        if (GetCitizens().CanWork(pPlot) || pPlot == GetPlot()) {
-            aTargetPlots.push_back(pPlot->GetIndex());
-            aTargetCitizens.push_back(GetCitizens().GetPlotWorkers(pPlot));
-            aTargetMaxCitizens.push_back(GetCitizens().GetPlotWorkerCapacity(pPlot));
-            aTargetLockedCitizens.push_back(GetCitizens().GetPlotForcedWorkers(pPlot));
-        }
-    }
-    bool bHasManagedPlots = false;
-    if (aTargetPlots.size() != 0) {
-        bHasManagedPlots = true;
-        if (pkResults) {
-            pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
-            pkResults->SetVariant(0xe0f3226cu, &aTargetCitizens.front(), aTargetCitizens.size());
-            pkResults->SetVariant(0x21864f9fu, &aTargetMaxCitizens.front(), aTargetMaxCitizens.size());
-            pkResults->SetVariant(0x1e46e15eu, &aTargetLockedCitizens.front(), aTargetLockedCitizens.size());
-        }
-    }
-    return bHasManagedPlots;
-}
-
-// Linux XP2 RVA 0x2898780
-void Instance::PostAutoArchiveCreate() {
-    m_syncArchive.SetID(GetComponentID().GetBits());
-    m_pCityBuildAI = Context::Globals::GetPlayer(m_eOwner.get()).GetCityManager().Find(m_cityAiId.get());
-    if (m_pCityBuildAI) m_pCityBuildAI->m_pCity = this;
-}
-
-} // namespace GameCore::City
-
-// Linux XP2 RVA 0x2894b40
-const GameCore::LocalizationString& GameCore::City::Instance::GetLocalizedName() const {
-    return m_szName.get();
-}
-
-// Linux XP2 RVA 0x2898500
-bool GameCore::City::Instance::RestoreVisualState() {
-    bool bResult = true;
-    Reporting::Event::Send(0xfa5b1159u, GetComponentID(), GetLocation());
-    const int eVisState = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
-    if (eVisState != 0) {
-        Reporting::Event::Send(0x1d355e83u, GetComponentID(), eVisState);
-    }
-    EditGrowth().RestoreVisualState();
-    City::Districts & kDistricts = EditDistricts();
-    for (auto itr = kDistricts.Begin(); itr != kDistricts.End(); ++itr) {
-        District::Instance * pkDistrict = kDistricts.EditDistrictByID(*itr);
-        if (pkDistrict) {
-            bResult &= pkDistrict->RestoreVisualState();
-        }
-    }
-    EditBuildQueue().RestoreVisualState();
-    EditBuildings().RestoreVisualState();
-    return bResult;
-}
-
-// Linux XP2 RVA 0x2898630
-bool GameCore::City::Instance::RestoreVisibility() {
-    bool success = true;
-    const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
-    Reporting::Event::Send(0x1d355e83u, GetComponentID(), state);
-    auto& districts = EditDistricts();
-    for (auto it = districts.Begin(); it != districts.End(); ++it) {
-        if (auto* district = districts.EditDistrictByID(*it))
-            success &= district->RestoreVisibility();
-    }
-    EditBuildQueue().RestoreVisibility();
-    EditBuildings().RestoreVisibility();
-    return success;
-}
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::City {
-
 bool Instance::HasDistrict() const {
     return m_kDistricts.get().GetDistrictAt(m_kLocation.get()) != nullptr;
 }
-
-} // namespace GameCore::City
-
-namespace GameCore { extern int NUM_YIELD_TYPES; }
-
-namespace GameCore::City {
 
 // Linux XP2 RVA 0x2897840
 void Instance::GetCityBuildingYields(GameCore::City::Instance::CityBuildingYieldsArray& rOut) const {
@@ -1949,75 +2032,459 @@ void Instance::GetCityBuildingPotentialYields(
     rOut.shrink_to_fit();
 }
 
-// Linux XP2 RVA 0x28969f0
-GameCore::FixedPoint CalculateYieldFromBuildingType(
-    const GameCore::Definition::BuildingReference& pkBuildingType,
-    GameCore::YieldTypes eYield, bool bCityIsPowered, int iModifiedPowerYield) {
-    if (!pkBuildingType) return FixedPoint(0);
-
-    FixedPoint xYield(0);
-
-    for (const auto* pkYieldChange : pkBuildingType->GetYieldChanges()) {
-        if (pkYieldChange && pkYieldChange->GetYieldReference()->GetCollectionIndex() == int(eYield)) {
-            xYield += FixedPoint(pkYieldChange->GetYieldChange());
-        }
+// Linux XP2 RVA 0x2897cf0
+void Instance::AddCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
+    if (iYieldChange > 0 || iGreatPersonChange > 0) {
+        HappinessModifiers modifier;
+        modifier.m_eHappinessType = eHappiness;
+        modifier.m_eYieldType = eYield;
+        modifier.m_eGreatPersonClassType = eGreatPersonClass;
+        modifier.iYieldAmount = iYieldChange;
+        modifier.iGreatPersonAmount = iGreatPersonChange;
+        m_aCityHappinessModifierList.edit().push_back(modifier);
     }
-    if (bCityIsPowered) {
-        for (auto* const pkYieldChange : Definitions::GetBuilding_YieldChangeBonusWithPowerDefinitions()) {
-            if (pkYieldChange->GetBuildingTypeHash() == pkBuildingType->GetBuildingTypeHash() &&
-                pkYieldChange->GetYieldReference()) {
-                const GameCore::YieldTypes ePoweredYieldType = static_cast<GameCore::YieldTypes>(
-                    pkYieldChange->GetYieldReference()->GetCollectionIndex());
-                if (ePoweredYieldType != GameCore::YieldTypes(-1) && ePoweredYieldType == eYield) {
-                    xYield += FixedPoint(pkYieldChange->GetYieldChange());
-                    xYield += FixedPoint(iModifiedPowerYield);
-                }
-            }
-        }
-    }
-    return xYield;
 }
 
-// Linux XP2 RVA 0x2897020
-GameCore::FixedPoint Instance::CalculateYieldFromOwnedBuilding(
-    GameCore::BuildingTypes eBuildingType, GameCore::YieldTypes eYield) const {
-    if (m_kBuildings.get().HasBuilding(eBuildingType) &&
-        !m_kBuildings.get().IsPillaged(eBuildingType)) {
-        const auto* const pkBuildingType = Definitions::GetBuildingDefinitions().At(unsigned(eBuildingType));
-        if (pkBuildingType) {
-            const int iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
-            FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
-                pkBuildingType, eYield, GetPower().IsFullyPowered(), iPowerYield);
-            const GameCore::City::Buildings& thisCityBuildings = GetBuildings();
-            int iErasSinceConstruction = int(GameCore::Game::Eras::Get().GetCurrentEra()) -
-                int(thisCityBuildings.GetEraCreated(eBuildingType));
-            if (iErasSinceConstruction > 0) {
-                const auto& kBuildingDefs = Definitions::GetBuildingDefinitions();
-                const auto& kEraDefs = Definitions::GetBuilding_YieldPerEraDefinitions();
-                for (auto* kDef : kEraDefs) {
-                    if (!kBuildingDefs.Find(kDef->GetBuildingTypeHash()) ||
-                        kBuildingDefs.Find(kDef->GetBuildingTypeHash())->GetCollectionIndex() != int(eBuildingType)) continue;
-                    const GameCore::YieldTypes eLoopYield =
-                        GameCore::Definition::Utility::NameToYieldType(kDef->GetYieldTypeHash());
-                    if (eLoopYield != eYield) continue;
-                    const int iYieldPerEra = kDef->GetYieldChange() * iErasSinceConstruction;
-                    xBaseYield = xBaseYield + FixedPoint(iYieldPerEra);
+// Linux XP2 RVA 0x2897d40
+void Instance::RemoveCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
+    if (iYieldChange >= 0 && iGreatPersonChange >= 0) return;
+    // The first matching key stops the copy of the remaining rows.
+    auto previous = m_aCityHappinessModifierList.edit();
+    m_aCityHappinessModifierList.edit().clear();
+    bool removed = false;
+    for (const auto& row : previous) {
+        if (removed) continue;
+        if (row.m_eHappinessType == eHappiness || row.m_eYieldType == eYield ||
+            row.m_eGreatPersonClassType == eGreatPersonClass) {
+            removed = true;
+            continue;
+        }
+        if (row.iYieldAmount == iYieldChange || row.iGreatPersonAmount == iGreatPersonChange) continue;
+        m_aCityHappinessModifierList.edit().push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x2897e70
+GameCore::FixedPoint Instance::GetCityHappinessYieldModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield) const {
+    FixedPoint total(0);
+    for (const auto& row : m_aCityHappinessModifierList.get())
+        if (row.m_eHappinessType == eHappiness && row.m_eYieldType == eYield) total += FixedPoint(row.iYieldAmount);
+    return total;
+}
+
+// Linux XP2 RVA 0x2897f00
+GameCore::FixedPoint Instance::GetCityHappinessGreatPersonModifier(GameCore::HappinessTypes eHappiness, GameCore::GreatPersonClassTypes eGreatPerson) const {
+    FixedPoint total(0);
+    for (const auto& row : m_aCityHappinessModifierList.get())
+        if (row.m_eHappinessType == eHappiness && row.m_eGreatPersonClassType == eGreatPerson) total += FixedPoint(row.iGreatPersonAmount);
+    return total;
+}
+
+// Linux XP2 RVA 0x2897f90
+void Instance::AddCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
+    if (iYieldChange > 0 && int(eAdjacentImprovement) != -1) {
+        TerrainModifiers modifier;
+        modifier.m_eTerrainType = eTerrain;
+        modifier.m_eYieldType = eYield;
+        modifier.m_eAdjacentImprovementType = eAdjacentImprovement;
+        modifier.iYieldAmount = iYieldChange;
+        m_aCityTerrainModifierList.edit().push_back(modifier);
+    }
+}
+
+// Linux XP2 RVA 0x2897fd0
+void Instance::RemoveCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
+    if (iYieldChange <= 0 || int(eAdjacentImprovement) == -1) return;
+    // The first matching key stops the copy of the remaining rows.
+    auto previous = m_aCityTerrainModifierList.edit();
+    m_aCityTerrainModifierList.edit().clear();
+    bool removed = false;
+    for (const auto& row : previous) {
+        if (removed) continue;
+        if (row.m_eTerrainType == eTerrain || row.m_eAdjacentImprovementType == eAdjacentImprovement ||
+            row.iYieldAmount == iYieldChange) {
+            removed = true;
+            continue;
+        }
+        m_aCityTerrainModifierList.edit().push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x28980d0
+GameCore::FixedPoint Instance::GetCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield) const {
+    FixedPoint total(0);
+    for (const auto& row : m_aCityTerrainModifierList.get())
+        if (row.m_eTerrainType == eTerrain && row.m_eAdjacentImprovementType == eAdjacentImprovement &&
+            row.m_eYieldType == eYield) total += FixedPoint(row.iYieldAmount);
+    return total;
+}
+
+// Linux XP2 RVA 0x2898170
+bool Instance::HasCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield) const {
+    for (const auto& row : m_aCityTerrainModifierList.get())
+        if (row.m_eTerrainType == eTerrain && row.m_eYieldType == eYield) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x28981d0
+void Instance::AddCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
+    if (int(eImprovement) != -1 && int(eTerrain) != -1) {
+        const ImprovementValidTerrain modifier{eTerrain, eImprovement};
+        m_aCityImprovementValidTerrainList.edit().push_back(modifier);
+    }
+}
+
+// Linux XP2 RVA 0x2898200
+void Instance::RemoveCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
+    if (!(int(eImprovement) != -1 && int(eTerrain) != -1)) return;
+    // The first matching key stops the copy of the remaining rows.
+    auto previous = m_aCityImprovementValidTerrainList.edit();
+    m_aCityImprovementValidTerrainList.edit().clear();
+    bool removed = false;
+    for (const auto& row : previous) {
+        if (removed) continue;
+        if (row.m_eTerrainType == eTerrain || row.m_eImprovementType == eImprovement) {
+            removed = true;
+            continue;
+        }
+        m_aCityImprovementValidTerrainList.edit().push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x28982f0
+bool Instance::HasCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) const {
+    for (const auto& row : m_aCityImprovementValidTerrainList.get())
+        if (row.m_eTerrainType == eTerrain && row.m_eImprovementType == eImprovement) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2898350
+void Instance::AddYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
+    if (int(eImprovement) != -1 && int(eYield) != -1) {
+        TerrainClassYieldImprovementModifiers modifier;
+        modifier.m_eYieldType = eYield;
+        modifier.m_eImprovementType = eImprovement;
+        modifier.m_iAmount = iDelta;
+        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(modifier);
+    }
+}
+
+// Linux XP2 RVA 0x2898390
+void Instance::RemoveYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
+    if (int(eImprovement) != -1 && int(eYield) != -1) {
+        // The first matching key stops the copy of the remaining rows.
+        auto aTemp = m_aCityYieldPerTerrainClassCitiesImprovementList.edit();
+        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
+        bool bRemoved = false;
+        for (const auto & kModifier : aTemp) {
+            if (!bRemoved) {
+                if (kModifier.m_eYieldType != eYield && kModifier.m_eImprovementType != eImprovement && kModifier.m_iAmount != iDelta) {
+                    m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(kModifier);
+                } else {
+                    bRemoved = true;
                 }
             }
-            FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
-                xBaseYield, eYield, eBuildingType, m_kBuildings.get());
-            if (pkBuildingType->GetRegionalRange() > 0) {
-                const int iPlotIndex = m_kBuildings.get().GetBuildingLocation(eBuildingType);
-                const GameCore::District::Instance* pkPlotDistrict = GameCore::City::CManager::GetDistrictAt(iPlotIndex);
-                if (pkPlotDistrict) xBuildingYield += FixedPoint(pkPlotDistrict->GetExtraRegionalYield(eYield));
-            }
-            return xBuildingYield;
         }
     }
-    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2898490
+int Instance::GetYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement) const {
+    unsigned total = 0;
+    for (const auto& row : m_aCityYieldPerTerrainClassCitiesImprovementList.get())
+        if (row.m_eYieldType == eYield && row.m_eImprovementType == eImprovement) total += row.m_iAmount;
+    return static_cast<int>(total);
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2898500
+bool GameCore::City::Instance::RestoreVisualState() {
+    bool bResult = true;
+    Reporting::Event::Send(0xfa5b1159u, GetComponentID(), GetLocation());
+    const int eVisState = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
+    if (eVisState != 0) {
+        Reporting::Event::Send(0x1d355e83u, GetComponentID(), eVisState);
+    }
+    EditGrowth().RestoreVisualState();
+    City::Districts & kDistricts = EditDistricts();
+    for (auto itr = kDistricts.Begin(); itr != kDistricts.End(); ++itr) {
+        District::Instance * pkDistrict = kDistricts.EditDistrictByID(*itr);
+        if (pkDistrict) {
+            bResult &= pkDistrict->RestoreVisualState();
+        }
+    }
+    EditBuildQueue().RestoreVisualState();
+    EditBuildings().RestoreVisualState();
+    return bResult;
+}
+
+// Linux XP2 RVA 0x2898630
+bool GameCore::City::Instance::RestoreVisibility() {
+    bool success = true;
+    const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
+    Reporting::Event::Send(0x1d355e83u, GetComponentID(), state);
+    auto& districts = EditDistricts();
+    for (auto it = districts.Begin(); it != districts.End(); ++it) {
+        if (auto* district = districts.EditDistrictByID(*it))
+            success &= district->RestoreVisibility();
+    }
+    EditBuildQueue().RestoreVisibility();
+    EditBuildings().RestoreVisibility();
+    return success;
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2898710
+const GameCore::District::Instance & Instance::GetDistrict() const {
+    return *m_kDistricts.get().GetDistrictAt(m_kLocation.get());
+}
+
+// Linux XP2 RVA 0x2898730
+GameCore::District::Instance & Instance::EditDistrict() {
+    return *m_kDistricts.edit().EditDistrictAt(m_kLocation.get());
+}
+
+// Linux XP2 RVA 0x2898780
+void Instance::PostAutoArchiveCreate() {
+    m_syncArchive.SetID(GetComponentID().GetBits());
+    m_pCityBuildAI = Context::Globals::GetPlayer(m_eOwner.get()).GetCityManager().Find(m_cityAiId.get());
+    if (m_pCityBuildAI) m_pCityBuildAI->m_pCity = this;
+}
+
+// Linux XP2 RVA 0x2898800
+void Instance::ChangeAllowIncomingRegionalStackingCount(GameCore::YieldTypes eYield, int iDelta) {
+    if (eYield == YieldTypes::NO_YIELD || int(eYield) >= NUM_YIELD_TYPES) return;
+    auto& count = m_aAllowIncomingRegionalStackingCounts.edit()[int(eYield)];
+    count += iDelta;
+}
+
+// Linux XP2 RVA 0x2896ff0
+bool Instance::IsAllowIncomingRegionalStacking(GameCore::YieldTypes eYield) const {
+    if (eYield == YieldTypes::NO_YIELD || int(eYield) >= NUM_YIELD_TYPES) return false;
+    const auto& counts = m_aAllowIncomingRegionalStackingCounts.get();
+    return counts[int(eYield)] > 0;
+}
+
+// Linux XP2 RVA 0x2898840
+void Instance::AddDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
+    DynamicAdjacencyBonus bonus;
+    bonus.m_eDistrict = eDistrict;
+    bonus.m_eTerrainType = eTerrain;
+    bonus.m_eFeatureType = eFeature;
+    bonus.m_eImprovementType = ImprovementTypes(-1);
+    bonus.m_bRiver = bIsRiver;
+    bonus.m_iAppeal = iAppeal;
+    bonus.m_bAdjacentDistrict = bAdjacentDistrict;
+    bonus.m_eYield = eYield;
+    bonus.m_iTilesRequired = iTilesRequired;
+    bonus.m_iAmount = iValue;
+    bonus.m_szDescription = szString;
+    m_aDynamicBonuses.edit().push_back(bonus);
+}
+
+// Linux XP2 RVA 0x2898910
+void Instance::RemoveDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield) {
+    const auto newEnd = std::remove_if(m_aDynamicBonuses.edit().begin(), m_aDynamicBonuses.edit().end(),
+        [eDistrict, eFeature, eTerrain, bIsRiver, iAppeal, bAdjacentDistrict, eYield](const DynamicAdjacencyBonus& row) {
+            return row.m_eDistrict == eDistrict && row.m_eFeatureType == eFeature &&
+                   row.m_eTerrainType == eTerrain && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
+                   row.m_bAdjacentDistrict == bAdjacentDistrict && row.m_eYield == eYield;
+        });
+    m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
+}
+
+// Linux XP2 RVA 0x2898a90
+void Instance::AddImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
+    DynamicAdjacencyBonus bonus;
+    bonus.m_eDistrict = eDistrict;
+    bonus.m_eTerrainType = TerrainTypes(-1);
+    bonus.m_eFeatureType = FeatureTypes(-1);
+    bonus.m_eImprovementType = eImprovement;
+    bonus.m_iAppeal = -1;
+    bonus.m_eYield = eYield;
+    bonus.m_iTilesRequired = iTilesRequired;
+    bonus.m_bRiver = false;
+    bonus.m_bAdjacentDistrict = false;
+    bonus.m_iAmount = iValue;
+    bonus.m_szDescription = szString;
+    m_aDynamicBonuses.edit().push_back(bonus);
+}
+
+// Linux XP2 RVA 0x2898b50
+void Instance::RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield) {
+    const auto newEnd = std::remove_if(m_aDynamicBonuses.edit().begin(), m_aDynamicBonuses.edit().end(), [eDistrict, eImprovement, eYield](const DynamicAdjacencyBonus& row) {
+        return row.m_eDistrict == eDistrict && row.m_eImprovementType == eImprovement && row.m_eYield == eYield;
+    });
+    m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
+}
+
+// Linux XP2 RVA 0x2898c80
+GameCore::City::DynamicBonusList Instance::GetDynamicAdjacencyBonuses(GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const {
+    DynamicBonusList result;
+    const auto& bonuses = m_aDynamicBonuses.get();
+    for (auto iter = bonuses.begin(); iter != bonuses.end(); ++iter) {
+        const auto& row = *iter;
+        if (Rules::Districts::Get().AreSameOrReplacement(row.m_eDistrict, eDistrict) &&
+            (eYield == YieldTypes::NO_YIELD || row.m_eYield == eYield))
+            result.push_back(row);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2898d10
+void Instance::AddYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
+    YieldPerTerrainType value;
+    value.m_eTerrainType = eTerrain;
+    value.m_eYieldType = eYield;
+    value.m_xAmount = xValue;
+    m_aYieldPerTerrainType.edit().push_back(value);
+}
+
+// Linux XP2 RVA 0x2898d70
+void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
+    const auto newEnd = std::remove_if(m_aYieldPerTerrainType.edit().begin(), m_aYieldPerTerrainType.edit().end(), [eTerrain, eYield, xValue](const YieldPerTerrainType& row) {
+        return row.m_eTerrainType == eTerrain && row.m_xAmount == xValue && row.m_eYieldType == eYield;
+    });
+    m_aYieldPerTerrainType.edit().erase(newEnd, m_aYieldPerTerrainType.edit().end());
+}
+
+// Linux XP2 RVA 0x28963f0
+int Instance::CalculateYieldPerTerrainType(GameCore::YieldTypes eYield) const {
+    auto it = m_aYieldPerTerrainType.get().begin();
+    int iReturn = 0;
+    for (; it != m_aYieldPerTerrainType.get().end(); ++it) {
+        if (it->m_eYieldType != eYield) continue;
+        const GameCore::TerrainTypes eTerrainType = it->m_eTerrainType;
+        const FixedPoint xMultiplier = it->m_xAmount;
+        int iTerrainAmount = 0;
+        const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
+        for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+            const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(this, iI);
+            if (!pPlot) continue;
+            const GameCore::City::Instance* pWorkingCity =
+                Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(pPlot->GetLocation());
+            if (!pWorkingCity || pWorkingCity->GetID() != GetID()) continue;
+            const GameCore::TerrainTypes eTerrain = pPlot->GetTerrainType();
+            if (eTerrain != GameCore::TerrainTypes(-1) && eTerrain == eTerrainType) ++iTerrainAmount;
+        }
+        iReturn += (FixedPoint(iTerrainAmount) * xMultiplier).Floor();
+    }
+    return iReturn;
+}
+
+// Linux XP2 RVA 0x2898eb0
+void Instance::AddCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) {
+    m_aAllowedImprovements.edit().push_back(eImprovement);
+}
+
+// Linux XP2 RVA 0x2898ed0
+void Instance::RemoveCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) {
+    ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
+    bool removed = false;
+    auto iter = m_aAllowedImprovements.get().begin();
+    while (iter != m_aAllowedImprovements.get().end()) {
+        const auto type = *iter;
+        if (type == eImprovement && !removed) {
+            removed = true;
+        } else {
+            kept.push_back(type);
+        }
+        ++iter;
+    }
+    m_aAllowedImprovements.edit() = kept;
+}
+
+// Linux XP2 RVA 0x2898fb0
+bool Instance::GetCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) const {
+    auto iter = m_aAllowedImprovements.get().begin();
+    while (iter != m_aAllowedImprovements.get().end()) {
+        if (*iter == eImprovement) return true;
+        ++iter;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28939b0
+void Instance::SubscribeToSignals() {
+    GameCore::Game::Instance* pkGame = Context::Globals::GetGame();
+    if (!pkGame) return;
+    GameCore::Game::Signals& kSignals = pkGame->GetSignals();
+    m_kOnPlayerGaveInfluenceTokenHandle = kSignals.OnPlayerGaveInfluenceToken.Subscribe(
+        [this](GameCore::Player::Instance* pkFrom, GameCore::Player::Instance* pkTo, int iTokens,
+               GameCore::PlayerTypes, bool) {
+            if (!pkFrom || !pkTo || pkTo->GetID() != GetOwner()) return;
+            EditCulture().OnPlayerGaveInfluenceToken(pkFrom->GetID(), iTokens);
+            EditReligion().OnPlayerGaveInfluenceToken(pkFrom->GetID(), iTokens);
+        });
+    m_kOnGreatPersonActivatedHandle = kSignals.OnGreatPersonActivated.Subscribe(
+        [this](GameCore::Unit::Instance* pkUnit, GameCore::GreatPersonIndividualTypes eGreatPerson) {
+            if (!pkUnit || pkUnit->GetOwner() != GetOwner()) return;
+            EditCulture().OnGreatPersonExpended(pkUnit, eGreatPerson);
+        });
+}
+
+// Linux XP2 RVA 0x28942c0
+void Instance::UnsubscribeFromSignals() {
+    if (!Context::Globals::GetGame()) return;
+    m_kOnPlayerGaveInfluenceTokenHandle.Unsubscribe();
+    m_kOnGreatPersonActivatedHandle.Unsubscribe();
+    m_kOnBuildingConstructedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2899050
+bool Instance::GetManagedPlots(GameCore::City::Commands::ResultsType* pkResults) const {
+    int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetPlots;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetCitizens;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetMaxCitizens;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> aTargetLockedCitizens;
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(this, iI);
+        if (GetCitizens().CanWork(pPlot) || pPlot == GetPlot()) {
+            aTargetPlots.push_back(pPlot->GetIndex());
+            aTargetCitizens.push_back(GetCitizens().GetPlotWorkers(pPlot));
+            aTargetMaxCitizens.push_back(GetCitizens().GetPlotWorkerCapacity(pPlot));
+            aTargetLockedCitizens.push_back(GetCitizens().GetPlotForcedWorkers(pPlot));
+        }
+    }
+    bool bHasManagedPlots = false;
+    if (aTargetPlots.size() != 0) {
+        bHasManagedPlots = true;
+        if (pkResults) {
+            pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+            pkResults->SetVariant(0xe0f3226cu, &aTargetCitizens.front(), aTargetCitizens.size());
+            pkResults->SetVariant(0x21864f9fu, &aTargetMaxCitizens.front(), aTargetMaxCitizens.size());
+            pkResults->SetVariant(0x1e46e15eu, &aTargetLockedCitizens.front(), aTargetLockedCitizens.size());
+        }
+    }
+    return bHasManagedPlots;
+}
+
+// Linux XP2 RVA 0x28992e0
+bool Instance::IsCityState() const {
+    return Context::Globals::GetPlayer(m_eOwner.get()).GetLevel() ==
+           CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
+}
+
+// Linux XP2 RVA 0x2899300
+GameEffects::ModifierObjectReference Instance::GetModifierObject() const {
+    return m_ModifierObject;
+}
+
+// Linux XP2 RVA 0x2894300
+void Instance::SetModifierObject(GameEffects::ModifierObjectReference o) const {
+    const_cast<Instance*>(this)->m_ModifierObject = std::move(o);
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x2899330
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::DynamicAdjacencyBonus & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 // Linux XP2 RVA 0x2899380
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::YieldPerTerrainType & readFrom) {
@@ -2048,138 +2515,3 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
     saveTo += readFrom.toString();
     return saveTo;
 }
-
-// Linux XP2 RVA 0x2899330
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::DynamicAdjacencyBonus & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2890d60
-IStream& operator>>(IStream& stream, GameCore::City::HappinessModifiers& value) {
-    stream >> value.m_eHappinessType;
-    stream >> value.m_eGreatPersonClassType;
-    stream >> value.m_eYieldType;
-    stream >> value.iYieldAmount;
-    stream >> value.iGreatPersonAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2890db0
-OStream& operator<<(OStream& stream, const GameCore::City::TerrainModifiers& value) {
-    stream << value.m_eTerrainType;
-    stream << value.m_eAdjacentImprovementType;
-    stream << value.m_eYieldType;
-    stream << value.iYieldAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2890e00
-IStream& operator>>(IStream& stream, GameCore::City::TerrainModifiers& value) {
-    stream >> value.m_eTerrainType;
-    stream >> value.m_eAdjacentImprovementType;
-    stream >> value.m_eYieldType;
-    stream >> value.iYieldAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2890e50
-OStream& operator<<(OStream& stream, const GameCore::City::ImprovementValidTerrain& value) {
-    stream << value.m_eTerrainType;
-    stream << value.m_eImprovementType;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2890e80
-IStream& operator>>(IStream& stream, GameCore::City::ImprovementValidTerrain& value) {
-    stream >> value.m_eTerrainType;
-    stream >> value.m_eImprovementType;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2890eb0
-OStream& operator<<(OStream& stream, const GameCore::City::TerrainClassYieldImprovementModifiers& value) {
-    stream << value.m_eImprovementType;
-    stream << value.m_eYieldType;
-    stream << value.m_iAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2890ef0
-IStream& operator>>(IStream& stream, GameCore::City::TerrainClassYieldImprovementModifiers& value) {
-    stream >> value.m_eImprovementType;
-    stream >> value.m_eYieldType;
-    stream >> value.m_iAmount;
-    return stream;
-}
-
-} // namespace Serialization
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x28942c0
-void Instance::UnsubscribeFromSignals() {
-    if (!Context::Globals::GetGame()) return;
-    m_kOnPlayerGaveInfluenceTokenHandle.Unsubscribe();
-    m_kOnGreatPersonActivatedHandle.Unsubscribe();
-    m_kOnBuildingConstructedHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x2894940
-bool Instance::IsStateLocked() const {
-    return Game::GetInstance().IsGameStateLocked();
-}
-
-// Linux XP2 RVA 0x2894c30
-void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
-    const bool renamed = m_szName.get().GetLength() && m_szName.get() != szName;
-    CopyAssignment(m_szName, szName);
-    if (renamed) Context::Globals::GetGame()->GetSignals().OnCityRenamed.Dispatch(*this);
-    if (GetLocation().IsValid())
-        Reporting::Event::Send(0xd4820ab3, GetComponentID());
-}
-
-// Linux XP2 RVA 0x28962e0
-GameCore::FixedPoint Instance::GetYieldFromIncomingTradeRoutes(GameCore::YieldTypes eYield) const {
-    return GameCore::Trade::Manager::Get().CalculateYieldFromIncomingRoutes(GetComponentID(), eYield);
-}
-
-// Linux XP2 RVA 0x28968f0
-GameAttribute Instance::CalculateProductionSpecificYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const {
-    GameAttribute attr(bIncludeSteps, FixedPoint(0), FixedPoint(0));
-    attr.Modifier().SetMinValue(FixedPoint(-100));
-    attr.Base().ReserveSteps(4);
-    attr.Modifier().ReserveSteps(4);
-    AddProductionSpecificYield(attr, eYield, eProductionKind);
-    attr.Base().ShrinkToFit();
-    attr.Modifier().ShrinkToFit();
-    return attr;
-}
-
-// Linux XP2 RVA 0x2897460
-void Instance::SetYieldModifier(GameCore::YieldTypes eYield, int iValue) {
-    m_aYieldModifiers.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-
-// Linux XP2 RVA 0x2897520
-void Instance::SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue) {
-    m_aFollowerYieldModifiers.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-
-// Linux XP2 RVA 0x28975e0
-void Instance::SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] = xValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-
-// Linux XP2 RVA 0x28976c0
-void Instance::SetYieldChange(GameCore::YieldTypes eYield, int iValue) {
-    m_aYieldChanges.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
-
-} // namespace GameCore::City

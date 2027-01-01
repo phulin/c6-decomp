@@ -1,149 +1,295 @@
 #include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Game_CapabilityTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "EASTL/string.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 static const char* const Achievements_SectionName = "CONTEXT_ACHIEVEMENTS";
@@ -152,10 +298,174 @@ namespace Serialization {
 
 template<class Key, class Value>
 OStream& operator<<(OStream& stream, const std::map<Key, Value>& value);
+
 template<class Key, class Value>
 IStream& operator>>(IStream& stream, std::map<Key, Value>& value);
 
 static const int Achivements_CurrentVersion = 17;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/String/Common/String_Palette.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "CivTech/Libs/Types/Types_HashTable.h"
+
+#include "CivTech/Libs/Types/Types_List.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include <algorithm>
+
+#include <cstring>
+
+#include <functional>
+
+#include <tuple>
+
+#include <vector>
+
+namespace Platform {
+
+int strcmp(const char*, const char*);
+
+int strncmp(const char*, const char*, std::size_t);
+
+} // namespace Platform
+
+namespace GameCore {
+
+extern YieldTypes YIELD_GOLD;
+
+} // namespace GameCore
+
+namespace GameCore::Context {
+
+using IntSet = std::MSVC2012::unordered_set<int, std::MSVC2012::hash<int>, std::equal_to<int>, std::allocator<int>>;
+
+using StringMap = std::MSVC2012::unordered_map<std::string, std::string, std::MSVC2012::hash<std::string>,
+    std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::string>>>;
+
+} // namespace GameCore::Context
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x28ec5d0
 OStream& operator<<(OStream& saveTo, const GameCore::Context::Achievements& readFrom) {
@@ -249,90 +559,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/String/Common/String_Palette.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "CivTech/Libs/Types/Types_HashTable.h"
-#include "CivTech/Libs/Types/Types_List.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "CivTech/SDKSources/HavokScript/source/lua.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-
-#include <algorithm>
-#include <cstring>
-#include <functional>
-#include <tuple>
-#include <vector>
-
-namespace Platform {
-int strcmp(const char*, const char*);
-int strncmp(const char*, const char*, std::size_t);
-}
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
 namespace GameCore::Context {
-
-using IntSet = std::MSVC2012::unordered_set<int, std::MSVC2012::hash<int>, std::equal_to<int>, std::allocator<int>>;
-using StringMap = std::MSVC2012::unordered_map<std::string, std::string, std::MSVC2012::hash<std::string>,
-    std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::string>>>;
 
 // Linux XP2 RVA 0x28ecc00
 Achievements::Achievements(Context::Instance* context)
@@ -438,29 +665,6 @@ Achievements::Achievements(Context::Instance* context)
       m_OnTradingPostChanged(),
       m_OnUnitTakeDefenseDamage() {
     Reset();
-}
-
-// Linux XP2 RVA 0x28edbe0
-void Achievements::Reset() {
-    m_aiTurnLastCivicBoost.assign(64, -1);
-    m_aiTurnLastTechBoost.assign(64, -1);
-    m_aiTurnFormalWar.assign(64, -1);
-    m_aiTurnSurpriseWar.assign(64, -1);
-    m_aiNumCivicBoostsThisTurn.assign(64, 0);
-    m_aiNumTechBoostsThisTurn.assign(64, 0);
-    m_aiGoldenAges.assign(64, 0);
-    m_aiGoldenAgeEra.assign(64, -1);
-    m_bDarwin = false;
-    m_bNewton = false;
-    m_bCometStrike = false;
-    m_DidoMoveContinents.assign(5, static_cast<uint>(-1));
-    m_aiUnitsTrained.assign(64, 0);
-    m_aiCitiesConquered.assign(64, 0);
-    m_aiCarbonRecaptures.assign(64, 0);
-    m_aiNobelBits.assign(64, 0);
-    m_aiPlagueDoctorsTrained.assign(64, 0);
-    m_iPlayerCitiesLostInDarkAge = 0;
-    m_iPlayerTechBoostsPastCurrentEra = 0;
 }
 
 // Linux XP2 RVA 0x28ee210
@@ -692,189 +896,6 @@ bool Achievements::StartupGame() {
     return true;
 }
 
-// Linux XP2 RVA 0x28f05b0
-void Achievements::OnCityChangesReligion(City::Instance* pCity, ReligionTypes eOldReligion,
-                                         ReligionTypes eNewReligion) {
-    if (eOldReligion == eNewReligion) return;
-    if (IsRuleset("RULESET_SCENARIO_INDONESIA_KHMER")) {
-        auto* game = Globals::GetGame();
-        if (!game || eNewReligion == ReligionTypes::NO_RELIGION) return;
-        const auto& gameReligion = Game::Religion::Get();
-        const auto& religions = gameReligion.GetReligions();
-        const auto founder = gameReligion.GetReligion(eNewReligion)->m_eFounder;
-        int converted = 0;
-        const auto& players = game->GetPlayerManager();
-        const auto& cities = game->GetMap().GetCities();
-        for (const auto& religion : religions) {
-            if (religion.m_eReligion == eNewReligion) continue;
-            const auto holyCity = cities.GetCity(religion.m_kHolyCityCoord);
-            const auto& holyPlayer = players.GetPlayer(holyCity.GetPlayer());
-            const auto* city = holyPlayer.GetCities().Find(holyCity.GetID());
-            if (city && city->GetReligion().GetMajorityReligion() == eNewReligion) ++converted;
-        }
-        if (converted >= 3) UnlockAchievement(Globals::GetPlayer(founder).GetID(), "DLC6_ACHIEVEMENT_10");
-        return;
-    }
-    const auto& cityPlots = Globals::GetMap()->GetCityPlots();
-    const auto* rockBand = Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_ROCK_BAND"));
-    if (!rockBand) return;
-    const auto rockBandType = rockBand->GetCollectionIndex();
-    const auto* map = Globals::GetMap();
-    bool followedElsewhere = false;
-    for (const auto* player : Globals::GetPlayerManager().GetAlive()) {
-        for (const auto& city : player->GetCities().GetList()) {
-            if (city.GetID() != pCity->GetID() && city.GetReligion().GetMajorityReligion() == eNewReligion) {
-                followedElsewhere = true;
-                break;
-            }
-        }
-    }
-    if (followedElsewhere) return;
-    Map::CityPlotArray plots;
-    cityPlots.GetPurchasedPlots(pCity->GetComponentID(), plots);
-    for (const auto* player : Globals::GetPlayerManager().GetAlive()) {
-        const auto& religion = player->GetReligion();
-        if (!religion.HasCreatedReligion() || religion.GetReligionTypeCreated() != eNewReligion) continue;
-        for (auto unit = player->GetUnits().Begin(); unit != player->GetUnits().End(); ++unit) {
-            if (static_cast<int>(unit->GetType()) != rockBandType) continue;
-            const auto* unitPlot = unit->GetPlot();
-            if (!unitPlot) continue;
-            for (const auto index : plots) {
-                const auto* plot = map->GetPlot(index);
-                if (plot->GetX() == unitPlot->GetX() && plot->GetY() == unitPlot->GetY()) {
-                    UnlockAchievement(unit->GetOwner(), "VSV_ACHIEVEMENT_19");
-                    break;
-                }
-            }
-        }
-    }
-}
-
-// Linux XP2 RVA 0x28f0dc0
-void Achievements::OnPlayerDefeated(PlayerTypes player, DefeatTypes) {
-    if (!CanUnlockAchievements() || !m_bCometStrike) return;
-    auto survivor = PlayerTypes::NO_PLAYER;
-    for (const auto& configuration : Globals::GetConfiguration()->GetPlayers()) {
-        if (configuration.GetID() == player || !configuration.IsAlive() || !configuration.IsMajor()) continue;
-        if (survivor != PlayerTypes::NO_PLAYER) return;
-        survivor = configuration.GetID();
-    }
-    if (survivor != PlayerTypes::NO_PLAYER) UnlockAchievement(survivor, "STK1_ACHIEVEMENT_06");
-}
-
-// Linux XP2 RVA 0x28f0f40
-void Achievements::OnPlotAcquiredFromCultureBomb(PlayerTypes eAcquiringPlayer, const PlotCoord&,
-                                                 const PlotCoord& kStealerLocation, BuildingTypes eRemovedWonder,
-                                                 ImprovementTypes eStolenImprovement, PlayerTypes) {
-    if (!CanUnlockAchievements()) return;
-    const auto civilizationType = Globals::GetPlayer(eAcquiringPlayer).GetCivilizationType();
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-    if (!civilization) return;
-    if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_POLAND") == 0 &&
-        eRemovedWonder != BuildingTypes::NO_BUILDING) {
-        UnlockAchievement(eAcquiringPlayer, "DLC2_ACHIEVEMENT_02");
-    }
-    if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_AUSTRALIA") == 0 &&
-        eStolenImprovement != ImprovementTypes::NO_IMPROVEMENT) {
-        const auto millHash = Utilities::MakeHash("IMPROVEMENT_LUMBER_MILL");
-        const auto* mill = Definitions::GetImprovementDefinitions().Find(millHash);
-        if (!mill) return;
-        const auto* plot = Globals::GetMap()->GetPlot(kStealerLocation);
-        const auto sheepHash = Utilities::MakeHash("RESOURCE_SHEEP");
-        const auto* sheep = Definitions::GetResourceDefinitions().Find(sheepHash);
-        if (sheep && plot && plot->GetResourceType() == static_cast<ResourceTypes>(sheep->GetCollectionIndex()) &&
-            static_cast<ImprovementTypes>(mill->GetCollectionIndex()) == eStolenImprovement) {
-            UnlockAchievement(eAcquiringPlayer, "DLC3_ACHIEVEMENT_02");
-        }
-    }
-}
-
-// Linux XP2 RVA 0x28f1210
-void Achievements::OnUnitPromotionEarned(const Unit::Instance* unit, UnitPromotionTypes) {
-    const auto warriorMonk = Definitions::GetUnitDefinitions().FindIndex("UNIT_WARRIOR_MONK");
-    if (warriorMonk != -1 && static_cast<int>(unit->GetType()) == warriorMonk && unit->GetExperience().GetLevel() >= 4) {
-        UnlockAchievement(unit->GetOwner(), "DLC6_ACHIEVEMENT_07");
-    }
-}
-
-// Linux XP2 RVA 0x28f1280
-void Achievements::OnUnitReligiousHeal(const Unit::Instance* unit, int numUnitsHealed) {
-    if (numUnitsHealed < 7) return;
-    const auto guru = Definitions::GetUnitDefinitions().FindIndex("UNIT_GURU");
-    if (guru != -1 && static_cast<int>(unit->GetType()) == guru) {
-        UnlockAchievement(unit->GetOwner(), "DLC6_ACHIEVEMENT_08");
-    }
-}
-
-// Linux XP2 RVA 0x28f1500
-void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroClass) {
-    if (!pkUnit || eHeroClass == HeroClassTypes::NO_HERO_CLASS || !CanUnlockAchievements()) return;
-    const auto& player = Globals::GetPlayer(pkUnit->GetOwner());
-    if (player.GetStats().GetNumUnitsConstructed(pkUnit->GetType()) >= 5) {
-        UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_05");
-    }
-    const auto& eras = Definitions::GetEraDefinitions();
-    const auto industrialHash = Utilities::MakeHash("ERA_INDUSTRIAL");
-    const auto* industrial = eras.Find(industrialHash);
-    if (industrial && player.GetStats().GetNumUnitsConstructed(pkUnit->GetType()) >= 1) {
-        const auto currentType = Game::Eras::Get().GetCurrentEra();
-        const auto* current = eras.At(static_cast<uint>(currentType));
-        if (current && current->GetChronologyIndex() > industrial->GetChronologyIndex()) {
-            UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_06");
-        }
-    }
-    const auto& heroes = Game::HeroesManager::Get();
-    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
-    uint claimedNow = 0;
-    uint claimedEver = 0;
-    auto* engine = Globals::GetEngineUtility();
-    auto* achievements = engine->GetAchievements();
-    if (engine && achievements) {
-        for (const auto* heroClass : heroClasses) {
-            const auto type = static_cast<HeroClassTypes>(heroClass->GetCollectionIndex());
-            if (type == HeroClassTypes::NO_HERO_CLASS) continue;
-            int claims = 0;
-            eastl::string stat;
-            stat.sprintf("STK4_STATS_ACHIEVEMENT_03_%d", heroClass->GetCollectionIndex());
-            achievements->GetStat(stat.c_str(), claims);
-            if (heroes.GetHeroClaimPlayer(type) == player.GetID()) {
-                ++claimedNow;
-                if (claims == 0) {
-                    achievements->SetStat(stat.c_str(), 1);
-                    ++claimedEver;
-                } else if (claims >= 1) {
-                    ++claimedEver;
-                }
-            } else if (claims >= 1) {
-                ++claimedEver;
-            }
-        }
-    }
-    if (claimedNow >= 5) UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_07");
-    if (claimedEver >= heroClasses.GetCount()) UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_03");
-}
-
-// Linux XP2 RVA 0x28f1940
-void Achievements::OnTradingPostChanged(const City::Instance&, PlayerTypes ePlayer, bool) {
-    if (!CanUnlockAchievements()) return;
-    const auto& pkMajor = Globals::GetPlayer(ePlayer);
-    int iNumSpecialCivs = 0;
-    for (const PlayerTypes eRecipientMajor : Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        if (ePlayer != eRecipientMajor) {
-            CivilizationTypes eCiv = Globals::GetPlayer(eRecipientMajor).GetCivilizationType();
-            const auto* civ = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(eCiv));
-            if (civ && (Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_BRAZIL") == 0 ||
-                        Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_INDIA") == 0 ||
-                        Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_JAPAN") == 0)) {
-                if (pkMajor.GetTrade().HasTradingPostInOpponentCity(eRecipientMajor, false)) {
-                    ++iNumSpecialCivs;
-                }
-            }
-        }
-    }
-    if (iNumSpecialCivs == 3) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_02");
-}
-
 // Linux XP2 RVA 0x28f1af0
 bool Achievements::ShutdownGame() {
     if (m_Context && m_Started) {
@@ -961,6 +982,34 @@ bool Achievements::ShutdownGame() {
     return true;
 }
 
+// Linux XP2 RVA 0x28edbe0
+void Achievements::Reset() {
+    m_aiTurnLastCivicBoost.assign(64, -1);
+    m_aiTurnLastTechBoost.assign(64, -1);
+    m_aiTurnFormalWar.assign(64, -1);
+    m_aiTurnSurpriseWar.assign(64, -1);
+    m_aiNumCivicBoostsThisTurn.assign(64, 0);
+    m_aiNumTechBoostsThisTurn.assign(64, 0);
+    m_aiGoldenAges.assign(64, 0);
+    m_aiGoldenAgeEra.assign(64, -1);
+    m_bDarwin = false;
+    m_bNewton = false;
+    m_bCometStrike = false;
+    m_DidoMoveContinents.assign(5, static_cast<uint>(-1));
+    m_aiUnitsTrained.assign(64, 0);
+    m_aiCitiesConquered.assign(64, 0);
+    m_aiCarbonRecaptures.assign(64, 0);
+    m_aiNobelBits.assign(64, 0);
+    m_aiPlagueDoctorsTrained.assign(64, 0);
+    m_iPlayerCitiesLostInDarkAge = 0;
+    m_iPlayerTechBoostsPastCurrentEra = 0;
+}
+
+// Linux XP2 RVA 0x28f1ec0
+bool Achievements::CheckIntegrity() {
+    return m_Context && m_Started;
+}
+
 // Linux XP2 RVA 0x28f1ee0
 bool Achievements::CanUnlockAchievements() {
     bool allowed = true;
@@ -968,15 +1017,6 @@ bool Achievements::CanUnlockAchievements() {
     allowed &= !WorldBuilder::Manager::GetInstance().IsActive();
     allowed &= IsNotTutorial();
     return allowed;
-}
-
-// Linux XP2 RVA 0x28f1f20
-bool Achievements::IsNotTutorial() {
-    if (CheckIntegrity()) {
-        const char* ruleset = m_Context->GetConfiguration().GetRuleSet();
-        if (ruleset && Platform::strcmp(ruleset, "RULESET_TUTORIAL") != 0) return true;
-    }
-    return false;
 }
 
 // Linux XP2 RVA 0x28f1f60
@@ -994,6 +1034,16 @@ void Achievements::UnlockAchievement(PlayerTypes player, const char* achievement
     }
 }
 
+// Linux XP2 RVA 0x28f1ff0
+void Achievements::IncrementStatAchievement(PlayerTypes player, const char* stat, const char* achievement,
+                                            int unlockThreshold, int progressDelta, int delta) {
+    if (Globals::GetLocalPlayer() != player || !CanUnlockAchievements()) return;
+    auto* utility = Globals::GetEngineUtility();
+    if (!utility) return;
+    auto* achievements = utility->GetAchievements();
+    if (achievements) achievements->IncrementStat(stat, achievement, unlockThreshold, progressDelta, delta);
+}
+
 // Linux XP2 RVA 0x28f2070
 bool Achievements::IsRegularGame() {
     if (CheckIntegrity()) {
@@ -1002,6 +1052,15 @@ bool Achievements::IsRegularGame() {
             && (Platform::strcmp(ruleset, "RULESET_STANDARD") == 0
                 || Platform::strcmp(ruleset, "RULESET_EXPANSION_1") == 0
                 || Platform::strcmp(ruleset, "RULESET_EXPANSION_2") == 0)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28f1f20
+bool Achievements::IsNotTutorial() {
+    if (CheckIntegrity()) {
+        const char* ruleset = m_Context->GetConfiguration().GetRuleSet();
+        if (ruleset && Platform::strcmp(ruleset, "RULESET_TUTORIAL") != 0) return true;
     }
     return false;
 }
@@ -1506,6 +1565,18 @@ void Achievements::OnTeamVictorious(TeamTypes team, VictoryTypes victory) {
     }
 }
 
+// Linux XP2 RVA 0x28f0dc0
+void Achievements::OnPlayerDefeated(PlayerTypes player, DefeatTypes) {
+    if (!CanUnlockAchievements() || !m_bCometStrike) return;
+    auto survivor = PlayerTypes::NO_PLAYER;
+    for (const auto& configuration : Globals::GetConfiguration()->GetPlayers()) {
+        if (configuration.GetID() == player || !configuration.IsAlive() || !configuration.IsMajor()) continue;
+        if (survivor != PlayerTypes::NO_PLAYER) return;
+        survivor = configuration.GetID();
+    }
+    if (survivor != PlayerTypes::NO_PLAYER) UnlockAchievement(survivor, "STK1_ACHIEVEMENT_06");
+}
+
 // Linux XP2 RVA 0x28f8680
 void Achievements::OnCivicBoostTriggered(Player::Instance* pkPlayer, CivicTypes) {
     if (!CanUnlockAchievements()) return;
@@ -1559,6 +1630,18 @@ void Achievements::OnInquisitionLaunched(PlayerTypes ePlayer, ReligionTypes) {
     if (civilization && Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_SPAIN") == 0) {
         UnlockAchievement(ePlayer, "NEW_ACHIEVEMENT_3_21");
     }
+}
+
+// Linux XP2 RVA 0x28f8970
+void Achievements::OnSpyGreatWorkHeist(PlayerTypes ePlayer, City::Instance*, bool bDetected) {
+    if (!CanUnlockAchievements()) return;
+    if (!bDetected) UnlockAchievement(ePlayer, "NEW_ACHIEVEMENT_4_10");
+}
+
+// Linux XP2 RVA 0x28f89b0
+void Achievements::OnSpyNeutralizeGovernor(PlayerTypes ePlayer, City::Instance*, bool) {
+    if (!CanUnlockAchievements()) return;
+    if (IsRegularGame()) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_26");
 }
 
 // Linux XP2 RVA 0x28f89f0
@@ -1663,6 +1746,14 @@ void Achievements::OnGreatPersonActivated(Unit::Instance* pkUnit, GreatPersonInd
                 if (hasDonatello && hasMichelangelo) UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_4_8");
             }
         }
+    }
+}
+
+// Linux XP2 RVA 0x28f9130
+void Achievements::OnPlayerGaveInfluenceToken(Player::Instance* pPlayer, Player::Instance* pPlayerMinor, int) {
+    if (!CanUnlockAchievements()) return;
+    if (pPlayerMinor->GetInfluence().GetSuzerain() == pPlayer->GetID()) {
+        UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_23");
     }
 }
 
@@ -1896,6 +1987,13 @@ void Achievements::OnImprovementConstructed(Map::Plot::Instance* pPlot, const Im
     }
 }
 
+// Linux XP2 RVA 0x28fa0f0
+void Achievements::OnUnitFormationChanged(const Unit::Instance* pUnit) {
+    if (!CanUnlockAchievements()) return;
+    const auto* formation = pUnit->GetFormation();
+    if (formation && formation->GetUnitCount() > 1) UnlockAchievement(pUnit->GetOwner(), "NEW_ACHIEVEMENT_4_13");
+}
+
 // Linux XP2 RVA 0x28fa150
 void Achievements::OnUnitSacrificed(const Unit::Instance* pUnit, const Unit::Instance* pSoothsayer) {
     const auto& promotions = Definitions::GetUnitPromotionDefinitions();
@@ -2031,6 +2129,22 @@ void Achievements::OnCityPopulationChanged(const City::Instance* pkCity, int) {
     }
 }
 
+// Linux XP2 RVA 0x28faa40
+void Achievements::OnCityLostToDarkAge(const City::Instance* pkCity) {
+    const auto& kCapabilities = Game::Capabilities::Manager::Get();
+    if (kCapabilities.HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) {
+        const PlayerTypes eCityOwner = pkCity->GetOwner();
+        if (eCityOwner == Globals::GetLocalPlayer()) {
+            if (Game::Eras::Get().HasDarkAge(eCityOwner)) {
+                ++m_iPlayerCitiesLostInDarkAge;
+                if (m_iPlayerCitiesLostInDarkAge >= 4) {
+                    UnlockAchievement(eCityOwner, "STK3_ACHIEVEMENT_05");
+                }
+            }
+        }
+    }
+}
+
 // Linux XP2 RVA 0x28faac0
 void Achievements::OnUnitWMDStrike(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot, WMDTypes eWMD) {
     if (!CanUnlockAchievements()) return;
@@ -2077,6 +2191,12 @@ void Achievements::OnUnitWMDStrike(Unit::Instance* pkUnit, const Map::Plot::Inst
     if (leader && IsRegularGame() && Platform::strcmp(leader->GetLeaderType(), "LEADER_CHANDRAGUPTA") == 0) {
         UnlockAchievement(pkUnit->GetOwner(), "RAF_ACHIEVEMENT_16");
     }
+}
+
+// Linux XP2 RVA 0x28fae80
+void Achievements::OnUnitNamed(Unit::Instance* pkUnit) {
+    if (!CanUnlockAchievements()) return;
+    if (pkUnit->GetOwner() != PlayerTypes::NO_PLAYER) UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_4_19");
 }
 
 // Linux XP2 RVA 0x28faed0
@@ -3282,6 +3402,108 @@ void Achievements::OnCapturedUnitCoastalRaid(const Unit::Instance* pkCapturingUn
     }
 }
 
+// Linux XP2 RVA 0x28f0f40
+void Achievements::OnPlotAcquiredFromCultureBomb(PlayerTypes eAcquiringPlayer, const PlotCoord&,
+                                                 const PlotCoord& kStealerLocation, BuildingTypes eRemovedWonder,
+                                                 ImprovementTypes eStolenImprovement, PlayerTypes) {
+    if (!CanUnlockAchievements()) return;
+    const auto civilizationType = Globals::GetPlayer(eAcquiringPlayer).GetCivilizationType();
+    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
+    if (!civilization) return;
+    if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_POLAND") == 0 &&
+        eRemovedWonder != BuildingTypes::NO_BUILDING) {
+        UnlockAchievement(eAcquiringPlayer, "DLC2_ACHIEVEMENT_02");
+    }
+    if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_AUSTRALIA") == 0 &&
+        eStolenImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+        const auto millHash = Utilities::MakeHash("IMPROVEMENT_LUMBER_MILL");
+        const auto* mill = Definitions::GetImprovementDefinitions().Find(millHash);
+        if (!mill) return;
+        const auto* plot = Globals::GetMap()->GetPlot(kStealerLocation);
+        const auto sheepHash = Utilities::MakeHash("RESOURCE_SHEEP");
+        const auto* sheep = Definitions::GetResourceDefinitions().Find(sheepHash);
+        if (sheep && plot && plot->GetResourceType() == static_cast<ResourceTypes>(sheep->GetCollectionIndex()) &&
+            static_cast<ImprovementTypes>(mill->GetCollectionIndex()) == eStolenImprovement) {
+            UnlockAchievement(eAcquiringPlayer, "DLC3_ACHIEVEMENT_02");
+        }
+    }
+}
+
+// Linux XP2 RVA 0x28f1210
+void Achievements::OnUnitPromotionEarned(const Unit::Instance* unit, UnitPromotionTypes) {
+    const auto warriorMonk = Definitions::GetUnitDefinitions().FindIndex("UNIT_WARRIOR_MONK");
+    if (warriorMonk != -1 && static_cast<int>(unit->GetType()) == warriorMonk && unit->GetExperience().GetLevel() >= 4) {
+        UnlockAchievement(unit->GetOwner(), "DLC6_ACHIEVEMENT_07");
+    }
+}
+
+// Linux XP2 RVA 0x28f05b0
+void Achievements::OnCityChangesReligion(City::Instance* pCity, ReligionTypes eOldReligion,
+                                         ReligionTypes eNewReligion) {
+    if (eOldReligion == eNewReligion) return;
+    if (IsRuleset("RULESET_SCENARIO_INDONESIA_KHMER")) {
+        auto* game = Globals::GetGame();
+        if (!game || eNewReligion == ReligionTypes::NO_RELIGION) return;
+        const auto& gameReligion = Game::Religion::Get();
+        const auto& religions = gameReligion.GetReligions();
+        const auto founder = gameReligion.GetReligion(eNewReligion)->m_eFounder;
+        int converted = 0;
+        const auto& players = game->GetPlayerManager();
+        const auto& cities = game->GetMap().GetCities();
+        for (const auto& religion : religions) {
+            if (religion.m_eReligion == eNewReligion) continue;
+            const auto holyCity = cities.GetCity(religion.m_kHolyCityCoord);
+            const auto& holyPlayer = players.GetPlayer(holyCity.GetPlayer());
+            const auto* city = holyPlayer.GetCities().Find(holyCity.GetID());
+            if (city && city->GetReligion().GetMajorityReligion() == eNewReligion) ++converted;
+        }
+        if (converted >= 3) UnlockAchievement(Globals::GetPlayer(founder).GetID(), "DLC6_ACHIEVEMENT_10");
+        return;
+    }
+    const auto& cityPlots = Globals::GetMap()->GetCityPlots();
+    const auto* rockBand = Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_ROCK_BAND"));
+    if (!rockBand) return;
+    const auto rockBandType = rockBand->GetCollectionIndex();
+    const auto* map = Globals::GetMap();
+    bool followedElsewhere = false;
+    for (const auto* player : Globals::GetPlayerManager().GetAlive()) {
+        for (const auto& city : player->GetCities().GetList()) {
+            if (city.GetID() != pCity->GetID() && city.GetReligion().GetMajorityReligion() == eNewReligion) {
+                followedElsewhere = true;
+                break;
+            }
+        }
+    }
+    if (followedElsewhere) return;
+    Map::CityPlotArray plots;
+    cityPlots.GetPurchasedPlots(pCity->GetComponentID(), plots);
+    for (const auto* player : Globals::GetPlayerManager().GetAlive()) {
+        const auto& religion = player->GetReligion();
+        if (!religion.HasCreatedReligion() || religion.GetReligionTypeCreated() != eNewReligion) continue;
+        for (auto unit = player->GetUnits().Begin(); unit != player->GetUnits().End(); ++unit) {
+            if (static_cast<int>(unit->GetType()) != rockBandType) continue;
+            const auto* unitPlot = unit->GetPlot();
+            if (!unitPlot) continue;
+            for (const auto index : plots) {
+                const auto* plot = map->GetPlot(index);
+                if (plot->GetX() == unitPlot->GetX() && plot->GetY() == unitPlot->GetY()) {
+                    UnlockAchievement(unit->GetOwner(), "VSV_ACHIEVEMENT_19");
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x28f1280
+void Achievements::OnUnitReligiousHeal(const Unit::Instance* unit, int numUnitsHealed) {
+    if (numUnitsHealed < 7) return;
+    const auto guru = Definitions::GetUnitDefinitions().FindIndex("UNIT_GURU");
+    if (guru != -1 && static_cast<int>(unit->GetType()) == guru) {
+        UnlockAchievement(unit->GetOwner(), "DLC6_ACHIEVEMENT_08");
+    }
+}
+
 // Linux XP2 RVA 0x29002d0
 void Achievements::OnPolicyEnacted(Player::Instance* pPlayer, PolicyTypes ePolicy) {
     const auto& kPolicies = Definitions::GetPolicyDefinitions();
@@ -3413,6 +3635,15 @@ void Achievements::OnPlayerGoldenAgeChanged(PlayerTypes ePlayer, bool bStarted) 
     }
 }
 
+// Linux XP2 RVA 0x2900b00
+void Achievements::OnPlayerDarkAgeChanged(PlayerTypes ePlayer, bool) {
+    if (Game::Capabilities::Manager::Get().HasCapability(
+            static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
+        Globals::GetLocalPlayer() == ePlayer) {
+        m_iPlayerCitiesLostInDarkAge = 0;
+    }
+}
+
 // Linux XP2 RVA 0x2900b40
 void Achievements::OnCityReligionChanged(PlayerTypes, Player::Instance& pPlayer2, ReligionTypes eMajority) {
     if (!IsRegularGame() || !CanUnlockAchievements() || eMajority == ReligionTypes::NO_RELIGION) return;
@@ -3523,6 +3754,13 @@ void Achievements::OnDealEnacted(PlayerTypes a, PlayerTypes b, const Diplomacy::
             UnlockAchievement(b, "RAF_ACHIEVEMENT_28");
         }
     }
+}
+
+// Linux XP2 RVA 0x2901290
+void Achievements::OnCommemorationBegun(CommemorationTypes, PlayerTypes ePlayer) {
+    if (!IsRegularGame() || !CanUnlockAchievements() || ePlayer == PlayerTypes::NO_PLAYER) return;
+    Globals::GetGame();
+    if (Game::Eras::Get().HasHeroicGoldenAge(ePlayer)) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_35");
 }
 
 // Linux XP2 RVA 0x29012f0
@@ -3651,10 +3889,76 @@ void Achievements::OnUnitMoved(Unit::Instance* pUnit, const PlotCoord& before, c
     }
 }
 
-Achievements::~Achievements() {}
+// Linux XP2 RVA 0x28f1500
+void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroClass) {
+    if (!pkUnit || eHeroClass == HeroClassTypes::NO_HERO_CLASS || !CanUnlockAchievements()) return;
+    const auto& player = Globals::GetPlayer(pkUnit->GetOwner());
+    if (player.GetStats().GetNumUnitsConstructed(pkUnit->GetType()) >= 5) {
+        UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_05");
+    }
+    const auto& eras = Definitions::GetEraDefinitions();
+    const auto industrialHash = Utilities::MakeHash("ERA_INDUSTRIAL");
+    const auto* industrial = eras.Find(industrialHash);
+    if (industrial && player.GetStats().GetNumUnitsConstructed(pkUnit->GetType()) >= 1) {
+        const auto currentType = Game::Eras::Get().GetCurrentEra();
+        const auto* current = eras.At(static_cast<uint>(currentType));
+        if (current && current->GetChronologyIndex() > industrial->GetChronologyIndex()) {
+            UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_06");
+        }
+    }
+    const auto& heroes = Game::HeroesManager::Get();
+    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
+    uint claimedNow = 0;
+    uint claimedEver = 0;
+    auto* engine = Globals::GetEngineUtility();
+    auto* achievements = engine->GetAchievements();
+    if (engine && achievements) {
+        for (const auto* heroClass : heroClasses) {
+            const auto type = static_cast<HeroClassTypes>(heroClass->GetCollectionIndex());
+            if (type == HeroClassTypes::NO_HERO_CLASS) continue;
+            int claims = 0;
+            eastl::string stat;
+            stat.sprintf("STK4_STATS_ACHIEVEMENT_03_%d", heroClass->GetCollectionIndex());
+            achievements->GetStat(stat.c_str(), claims);
+            if (heroes.GetHeroClaimPlayer(type) == player.GetID()) {
+                ++claimedNow;
+                if (claims == 0) {
+                    achievements->SetStat(stat.c_str(), 1);
+                    ++claimedEver;
+                } else if (claims >= 1) {
+                    ++claimedEver;
+                }
+            } else if (claims >= 1) {
+                ++claimedEver;
+            }
+        }
+    }
+    if (claimedNow >= 5) UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_07");
+    if (claimedEver >= heroClasses.GetCount()) UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_03");
 }
 
-namespace GameCore::Context {
+// Linux XP2 RVA 0x28f1940
+void Achievements::OnTradingPostChanged(const City::Instance&, PlayerTypes ePlayer, bool) {
+    if (!CanUnlockAchievements()) return;
+    const auto& pkMajor = Globals::GetPlayer(ePlayer);
+    int iNumSpecialCivs = 0;
+    for (const PlayerTypes eRecipientMajor : Globals::GetPlayerManager().GetAliveMajorIDs()) {
+        if (ePlayer != eRecipientMajor) {
+            CivilizationTypes eCiv = Globals::GetPlayer(eRecipientMajor).GetCivilizationType();
+            const auto* civ = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(eCiv));
+            if (civ && (Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_BRAZIL") == 0 ||
+                        Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_INDIA") == 0 ||
+                        Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_JAPAN") == 0)) {
+                if (pkMajor.GetTrade().HasTradingPostInOpponentCity(eRecipientMajor, false)) {
+                    ++iNumSpecialCivs;
+                }
+            }
+        }
+    }
+    if (iNumSpecialCivs == 3) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_02");
+}
+
+Achievements::~Achievements() {}
 
 void Achievements::OnUnitTakeDefenseDamage(const Unit::Instance*, PlayerTypes ePlayer, int iDamage) {
     if (CanUnlockAchievements() && iDamage >= 50) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_05");
@@ -3691,86 +3995,6 @@ void Achievements::OnBarbarianTribeUnitRansomed(Barbarian::Instance*, Unit::Inst
 // Linux XP2 RVA 0x28f1930
 void Achievements::OnBarbarianTribeIncited(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer, PlayerTypes) {
     ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
-}
-
-// Linux XP2 RVA 0x28f1ec0
-bool Achievements::CheckIntegrity() {
-    return m_Context && m_Started;
-}
-
-// Linux XP2 RVA 0x28f1ff0
-void Achievements::IncrementStatAchievement(PlayerTypes player, const char* stat, const char* achievement,
-                                            int unlockThreshold, int progressDelta, int delta) {
-    if (Globals::GetLocalPlayer() != player || !CanUnlockAchievements()) return;
-    auto* utility = Globals::GetEngineUtility();
-    if (!utility) return;
-    auto* achievements = utility->GetAchievements();
-    if (achievements) achievements->IncrementStat(stat, achievement, unlockThreshold, progressDelta, delta);
-}
-
-// Linux XP2 RVA 0x28f8970
-void Achievements::OnSpyGreatWorkHeist(PlayerTypes ePlayer, City::Instance*, bool bDetected) {
-    if (!CanUnlockAchievements()) return;
-    if (!bDetected) UnlockAchievement(ePlayer, "NEW_ACHIEVEMENT_4_10");
-}
-
-// Linux XP2 RVA 0x28f89b0
-void Achievements::OnSpyNeutralizeGovernor(PlayerTypes ePlayer, City::Instance*, bool) {
-    if (!CanUnlockAchievements()) return;
-    if (IsRegularGame()) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_26");
-}
-
-// Linux XP2 RVA 0x28f9130
-void Achievements::OnPlayerGaveInfluenceToken(Player::Instance* pPlayer, Player::Instance* pPlayerMinor, int) {
-    if (!CanUnlockAchievements()) return;
-    if (pPlayerMinor->GetInfluence().GetSuzerain() == pPlayer->GetID()) {
-        UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_23");
-    }
-}
-
-// Linux XP2 RVA 0x28fa0f0
-void Achievements::OnUnitFormationChanged(const Unit::Instance* pUnit) {
-    if (!CanUnlockAchievements()) return;
-    const auto* formation = pUnit->GetFormation();
-    if (formation && formation->GetUnitCount() > 1) UnlockAchievement(pUnit->GetOwner(), "NEW_ACHIEVEMENT_4_13");
-}
-
-// Linux XP2 RVA 0x28faa40
-void Achievements::OnCityLostToDarkAge(const City::Instance* pkCity) {
-    const auto& kCapabilities = Game::Capabilities::Manager::Get();
-    if (kCapabilities.HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) {
-        const PlayerTypes eCityOwner = pkCity->GetOwner();
-        if (eCityOwner == Globals::GetLocalPlayer()) {
-            if (Game::Eras::Get().HasDarkAge(eCityOwner)) {
-                ++m_iPlayerCitiesLostInDarkAge;
-                if (m_iPlayerCitiesLostInDarkAge >= 4) {
-                    UnlockAchievement(eCityOwner, "STK3_ACHIEVEMENT_05");
-                }
-            }
-        }
-    }
-}
-
-// Linux XP2 RVA 0x28fae80
-void Achievements::OnUnitNamed(Unit::Instance* pkUnit) {
-    if (!CanUnlockAchievements()) return;
-    if (pkUnit->GetOwner() != PlayerTypes::NO_PLAYER) UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_4_19");
-}
-
-// Linux XP2 RVA 0x2900b00
-void Achievements::OnPlayerDarkAgeChanged(PlayerTypes ePlayer, bool) {
-    if (Game::Capabilities::Manager::Get().HasCapability(
-            static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
-        Globals::GetLocalPlayer() == ePlayer) {
-        m_iPlayerCitiesLostInDarkAge = 0;
-    }
-}
-
-// Linux XP2 RVA 0x2901290
-void Achievements::OnCommemorationBegun(CommemorationTypes, PlayerTypes ePlayer) {
-    if (!IsRegularGame() || !CanUnlockAchievements() || ePlayer == PlayerTypes::NO_PLAYER) return;
-    Globals::GetGame();
-    if (Game::Eras::Get().HasHeroicGoldenAge(ePlayer)) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_35");
 }
 
 // Linux XP2 RVA 0x2901af0

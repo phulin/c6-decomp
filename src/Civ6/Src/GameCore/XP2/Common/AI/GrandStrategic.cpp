@@ -1,77 +1,154 @@
 #include <algorithm>
+
 #include <functional>
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 
 #include <array>
+
 #include <cmath>
+
 #include <cstdint>
+
 #include <memory>
+
 #include <EASTL/vector.h>
 
-namespace GameCore::AI { struct CitySiteEvaluation; }
-namespace GameCore::AI { struct PlotEvaluation; }
-namespace GameCore::Player { class Instance; }
+namespace GameCore::AI {
+
+ struct CitySiteEvaluation;
+
+ struct PlotEvaluation;
+
+} // namespace GameCore::AI
+
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
 
 namespace GameCore::AI::SiteEvaluators {
 
@@ -80,75 +157,801 @@ using EvalFunc = std::function<FixedPointT<8> (const GameCore::AI::CitySiteEvalu
 } // namespace GameCore::AI::SiteEvaluators
 
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PlotEvalCondition.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
+// file-local operators declared elsewhere: leave them as external calls
+#define C6_LENIENT
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SettlementPreference.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
+#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
+#include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PlunderTradeRoute.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveHeresy.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RestRepair.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Game_CapabilityTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+
+#include "EASTL/string.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Quests.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include <utility>
+
+namespace GameCore::AI {
+
+extern CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;
+
+extern CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY;
+
+extern CitySettlementPreferences SETTLEMENT_DECAY_AMOUNT;
+
+extern CitySettlementPreferences SETTLEMENT_DECAY_TURNS;
+
+extern CitySettlementPreferences SETTLEMENT_CITY_MINIMUM_VALUE;
+
+extern CitySettlementPreferences SETTLEMENT_CITY_VALUE_MULTIPLIER;
+
+extern AiEvent AI_EVENT_RELIGIOUS_CITY_CONVERTED;
+
+extern AiEvent AI_EVENT_DESIRE_SETTLE;
+
+extern AiEvent AI_EVENT_MANAGE_GREAT_PERSON;
+
+} // namespace GameCore::AI
+
+namespace GameCore {
+
+extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+// file-local operators declared elsewhere: leave them as external calls
+#define C6_LENIENT
+
+namespace Data {
+
+ class TypedVariantMap;
+
+ class VariantMap;
+
+ Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
+
+ Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&);
+
+ Serialization::IStream& operator>>(Serialization::IStream&, VariantMap&);
+
+ Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&);
+
+} // namespace Data
+
 namespace Serialization {
+
+ class IStream;
+
+ class OStream;
+
+ OStream& operator<<(OStream&, const GameCore::AI::Control::ControlPriority&);
+
+ IStream& operator>>(IStream&, GameCore::AI::Control::ControlPriority&);
+
+} // namespace Serialization
+
+namespace GameCore {
+
+extern PseudoYieldTypes PSEUDOYIELD_GPP_GENERAL;
+
+extern PseudoYieldTypes PSEUDOYIELD_GPP_MUSICIAN;
+
+extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+
+extern PseudoYieldTypes PSEUDOYIELD_DISTRICT;
+
+} // namespace GameCore
+
+// file-local operators declared elsewhere: leave them as external calls
+#define C6_LENIENT
+
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#include "CivTech/Libs/String/Common/String_Palette.h"
+
+#include "CivTech/Libs/Types/Types_List.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x211e160
+OStream& operator<<(OStream& stream, const GameCore::AI::GrandStrategic& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e290
+IStream& operator>>(IStream& stream, GameCore::AI::GrandStrategic& value) {
+    value.Read(stream);
+    return stream;
+}
 
 // Linux XP2 RVA 0x211e6c0
 OStream& operator<<(OStream& stream, const GameCore::AI::CitySiteEvaluation& value) {
@@ -190,6 +993,24 @@ IStream& operator>>(IStream& stream, GameCore::AI::CitySiteEvaluation& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x211e900
+OStream& operator<<(OStream& stream, const GameCore::AI::CitySettleSiteEvaluation& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.Location;
+    stream << value.Score;
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e950
+IStream& operator>>(IStream& stream, GameCore::AI::CitySettleSiteEvaluation& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.Location;
+    stream >> value.Score;
+    return stream;
+}
+
 // Linux XP2 RVA 0x211e990
 OStream& operator<<(OStream& stream, const GameCore::AI::CityPlanner& value) {
     const unsigned int version = 2;
@@ -219,7 +1040,31 @@ IStream& operator>>(IStream& stream, GameCore::AI::CityPlanner& value) {
 
 } // namespace Serialization
 
+// Linux XP2 RVA 0x211ec70
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CityPlanner & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x211ed60
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CitySettleSiteEvaluation & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x211edb0
+AutoVariableString CitySettleSiteEvaluation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x18);
+    text.sprintf("Plot %d,%d, Score %d", Location.x, Location.y, Score.AsInt());
+    return text;
+}
+
+// Linux XP2 RVA 0x211ee60
+CityPlanner::CityPlanner()
+    : m_player(nullptr) {}
 
 // Linux XP2 RVA 0x211ea90
 void CityPlanner::Initialize(GameCore::Player::Instance * player) {
@@ -249,6 +1094,58 @@ void CityPlanner::Initialize(GameCore::Player::Instance * player) {
         }
     }
     m_expansionScore = 0;
+}
+
+// Linux XP2 RVA 0x211ef30
+void CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& wondersHandler = Context::Globals::GetGame()->GetGlobalAi().GetWondersHandler();
+    auto& districtsHandler = Context::Globals::GetGame()->GetGlobalAi().GetDistrictsHandler();
+    auto& citySpecializationHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySpecializationHandler();
+    auto& citySiteHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySiteHandler();
+    wondersHandler.ExecuteAgendaQuery(m_wonderPreferences, agenda, m_player->GetHandicap());
+    districtsHandler.ExecuteAgendaQuery(m_districtPreferences, agenda, m_player->GetHandicap());
+    citySpecializationHandler.ExecuteAgendaQuery(m_defaultCitySpecializationOffsets, agenda, m_player->GetHandicap());
+    citySiteHandler.ExecuteAgendaQuery(m_settlePreferences, agenda, m_player->GetHandicap());
+}
+
+// Linux XP2 RVA 0x211ef20
+void CityPlanner::Uninitialize() {
+    m_settlePreferences.clear();
+}
+
+// Linux XP2 RVA 0x211f030
+void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
+    const int previous = m_turnsSinceCityFounding;
+    m_turnsSinceCityFounding = int(unsigned(previous) + 1);
+    if (previous >= turnLimit) {
+        m_expansionScore = std::max(int(unsigned(m_expansionScore) - settlementDecrement), settlementDecrement);
+        m_turnsSinceCityFounding = 0;
+    }
+}
+
+// XP2 defines this CityPlanner method in GrandStrategic.cpp at line 292.
+// Linux XP2 RVA 0x211f060
+void CityPlanner::InitializeCityPriorities(
+    const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& yieldAdvantages,
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& yieldPreferences) const {
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > yieldPriorityList;
+    yieldPriorityList.reserve(yieldAdvantages.size());
+    for (const FixedPointT<8>& curAdvantage : yieldAdvantages) {
+        int& priority = yieldPriorityList.emplace_back();
+        priority = 0;
+        for (const FixedPointT<8>& compareAdvantage : yieldAdvantages) {
+            if (compareAdvantage > curAdvantage) ++priority;
+        }
+    }
+
+    yieldPreferences.assign(yieldAdvantages.size(), FixedPointT<8>(0));
+    for (uint i = 0, n_end = yieldAdvantages.size(); i < n_end; ++i) {
+        if (yieldPriorityList[i] == 0) {
+            yieldPreferences[i] = 0.1f;
+        } else if (yieldPriorityList[i] == yieldPriorityList.size() - 1) {
+            yieldPreferences[i] = -0.1f;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x211f220
@@ -341,6 +1238,7 @@ bool CityPlanner::EvaluateSettleLocation(
 }
 
 namespace SiteEvaluators {
+
 std::array<EvalFunc, 12> evalFunctions{{
     // Linux XP2 RVA 0x21244a0
     [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
@@ -457,7 +1355,8 @@ std::array<EvalFunc, 12> evalFunctions{{
         }
     }
 }};
-}
+
+} // namespace SiteEvaluators
 
 // Linux XP2 RVA 0x211f6e0
 GameAttribute CityPlanner::ScorePlot(
@@ -519,6 +1418,12 @@ GameAttribute CityPlanner::ScorePlot(
     return score;
 }
 
+// Linux XP2 RVA 0x211fdf0
+void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
+    m_expansionScore = m_player->GetCities().GetCount() * perCity + baseScore;
+    m_turnsSinceCityFounding = 0;
+}
+
 // Linux XP2 RVA 0x211ecc0
 AutoVariableString CityPlanner::toString() const {
     AutoVariableString text;
@@ -535,324 +1440,14 @@ AutoVariableString CityPlanner::toString() const {
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x211ec70
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CityPlanner & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x211ed60
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CitySettleSiteEvaluation & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-// file-local operators declared elsewhere: leave them as external calls
-#define C6_LENIENT
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SettlementPreference.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
-#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
-#include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PlunderTradeRoute.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
-#include "Civ6/Src/GameCore/Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveHeresy.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RestRepair.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
-#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Game_CapabilityTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
-#include "EASTL/string.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Quests.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include <utility>
-
 // The XP2 analysis records can unwind through their last fixed-point copy.
 
 // (conversion instantiation removed)
 template const GameCore::AI::CitySettleSiteEvaluation*
 ::Types::Vector<GameCore::AI::CitySettleSiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
+
 template const GameCore::AI::CitySettleSiteEvaluation*
 ::Types::Vector<GameCore::AI::CitySettleSiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>::end() const;
-
-namespace GameCore::AI {
-extern CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;
-extern CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY;
-extern CitySettlementPreferences SETTLEMENT_DECAY_AMOUNT;
-extern CitySettlementPreferences SETTLEMENT_DECAY_TURNS;
-extern CitySettlementPreferences SETTLEMENT_CITY_MINIMUM_VALUE;
-extern CitySettlementPreferences SETTLEMENT_CITY_VALUE_MULTIPLIER;
-extern AiEvent AI_EVENT_RELIGIOUS_CITY_CONVERTED;
-extern AiEvent AI_EVENT_DESIRE_SETTLE;
-extern AiEvent AI_EVENT_MANAGE_GREAT_PERSON;
-}
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER;
-}
 
 namespace GameCore::AI {
 
@@ -875,13 +1470,6 @@ GrandStrategic::GrandStrategic()
     logging->SetLogFileName(
         GameCore::Utilities::MakeHash("PLAYER_SETTLEMENT_ANALYSIS_LOG_ID"), L"AI_SiteEval.csv", 0,
         "Game Turn, Player, Region, Plot, Yield Inner, Yields Total, Terrains, My nearest, Enemy nearest, Coastal, River, Valid, New Resources, Num Resources Inner, Num Resources Total, Num Features");
-}
-
-// Linux XP2 RVA 0x21214c0
-void GrandStrategic::InitializePostLoad() {
-    m_victoryManager.edit().InitializePostLoad();
-    auto& cities = m_pPlayer->EditCities();
-    for (auto& city : cities) city.EditCityBuildAI().InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x2120740
@@ -917,55 +1505,119 @@ void GrandStrategic::Initialize(GameCore::Player::Instance* player) {
     InitializeSignals();
 }
 
-// Linux XP2 RVA 0x2120ea0
-void GrandStrategic::InitializeSignals() {
-    m_unitProduction.Reset();
-    m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
-        Message::Slot(this, &GrandStrategic::DoTurnActivate));
-    m_startTurnSignal = m_pPlayer->GetSignals().OnStartNewTurn.Subscribe(
-        Message::Slot(this, &GrandStrategic::BeginTurn));
-    m_offTurnSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
-        Message::Slot(this, &GrandStrategic::DoOffTurn));
-    m_playerYieldBonus = m_pPlayer->GetSignals().YieldBonus.Subscribe(
-        Message::Slot(this, &GrandStrategic::DesiredYieldBonus));
-    m_cityConverted = Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Subscribe(
-        Message::Slot(this, &GrandStrategic::OnCityConverted));
-    m_eraChanged = Context::Globals::GetGame()->GetSignals().OnGameEraChanged.Subscribe(
-        Message::Slot(this, &GrandStrategic::OnEraChanged));
-    m_populationChangedHandle = Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Subscribe(
-        Message::Slot(this, &GrandStrategic::OnPopulationChanged));
+// Linux XP2 RVA 0x2121260
+void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& agendaHandler = Context::Globals::GetGame()->GetGlobalAi().GetAgendaHandler();
+    auto& commemorationsHandler = Context::Globals::GetGame()->GetGlobalAi().GetCommemorationsHandler();
+    auto& citySettlementHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySettlementHandler();
+    auto& unitPriorityHandler = Context::Globals::GetGame()->GetGlobalAi().GetUnitPriorityHandler();
+    auto& yieldBonusHandler = Context::Globals::GetGame()->GetGlobalAi().GetYieldBonusHandler();
+    auto& yieldSensitivityHandler = Context::Globals::GetGame()->GetGlobalAi().GetYieldSensitivityHandler();
+    auto& pseudoYieldBonusHandler = Context::Globals::GetGame()->GetGlobalAi().GetPseudoYieldBonusHandler();
+    auto& projectsHandler = Context::Globals::GetGame()->GetGlobalAi().GetProjectsHandler();
+    agendaHandler.ExecuteAgendaQuery(m_favoredAgendas, agenda, m_pPlayer->GetHandicap());
+    commemorationsHandler.ExecuteAgendaQuery(m_favoredCommemorations, agenda, m_pPlayer->GetHandicap());
+    citySettlementHandler.ExecuteAgendaQuery(m_settlementValues, agenda, m_pPlayer->GetHandicap());
+    unitPriorityHandler.ExecuteAgendaQuery(m_unitPriorityBoost, agenda, m_pPlayer->GetHandicap());
+    yieldBonusHandler.ExecuteAgendaQuery(m_yieldPriorityBoost, agenda, m_pPlayer->GetHandicap());
+    yieldSensitivityHandler.ExecuteAgendaQuery(m_yieldSensitivity.edit(), agenda, m_pPlayer->GetHandicap());
+    pseudoYieldBonusHandler.ExecuteAgendaQuery(m_pseudoYieldPriorityBoost.edit(), agenda, m_pPlayer->GetHandicap());
+    projectsHandler.ExecuteAgendaQuery(m_favoredProjects, agenda, m_pPlayer->GetHandicap());
+    m_victoryManager.edit().AddPlayerAgenda(agenda);
+    m_cityPlanner.edit().AddPlayerAgenda(agenda);
 }
 
-// Linux XP2 RVA 0x2122f70
-GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(
-    GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (!m_unitProduction.IsReady()) {
-        auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
-        globalAi.SubmitJob(m_victoryManager.edit(), "Victory Conditions");
-        for (auto& region : m_settleCities.edit())
-            globalAi.SubmitJob(region, "Settle City Evaluation");
-        globalAi.RunJobs();
-        m_unitProduction.CalculateBestUnits();
-        return shouldContinue();
+// Linux XP2 RVA 0x21214c0
+void GrandStrategic::InitializePostLoad() {
+    m_victoryManager.edit().InitializePostLoad();
+    auto& cities = m_pPlayer->EditCities();
+    for (auto& city : cities) city.EditCityBuildAI().InitializePostLoad();
+}
+
+// Linux XP2 RVA 0x21208b0
+void GrandStrategic::InitArchive() {
+    if (m_pPlayer->IsParticipant()) {
+        m_syncArchive.SetID(GameCore::Player::ComponentID{
+            m_pPlayer->GetID(), 0, GameCore::Player::ComponentID::AI_GRANDSTRATEGIC}.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
     }
-    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
-}
 
-// Linux XP2 RVA 0x2123670
-int GrandStrategic::GetBestSettleLocationInArea(GameCore::PlotCoord& location,
-                                                GameCore::IDType area) const {
-    GameCore::FixedPoint bestScore(0);
-    const auto& regions = Context::Globals::GetMap()->GetRegions();
-    for (const auto& evaluator : m_settleCities.get()) {
-        if (!evaluator.HasLocation()) continue;
-        const auto* region = regions.Get(evaluator.GetRegion());
-        if (!region || region->GetArea() != area) continue;
-        if (evaluator.begin()->Score > bestScore) {
-            bestScore = evaluator.begin()->Score;
-            location = evaluator.begin()->Location;
+    if (GlobalAi::HasAiPersonality(m_pPlayer)) {
+        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(m_pPlayer);
+        auto& agendaHandler = Context::Globals::GetGame()->GetGlobalAi().GetAgendaHandler();
+        auto& commemorationHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetCommemorationsHandler();
+        auto& settlementHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetCitySettlementHandler();
+        auto& unitPriorityHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetUnitPriorityHandler();
+        auto& yieldBonusHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetYieldBonusHandler();
+        auto& yieldSensitivityHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetYieldSensitivityHandler();
+        auto& pseudoYieldBonusHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetPseudoYieldBonusHandler();
+        auto& projectHandler = Context::Globals::GetGame()->GetGlobalAi().GetProjectsHandler();
+
+        if (type == static_cast<GameCore::LeaderTypes>(-1)) {
+            m_favoredAgendas.assign(Definitions::GetAgendaDefinitions().GetCount(), 0);
+            m_favoredCommemorations.assign(
+                Definitions::GetCommemorationTypeDefinitions().GetCount(), 0);
+            m_settlementValues.assign(Definitions::GetSettlementPreferenceDefinitions().GetCount(), 0);
+            m_unitPriorityBoost.assign(Definitions::GetUnitDefinitions().GetCount(), 0);
+            m_yieldPriorityBoost.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
+            m_favoredProjects.assign(Definitions::GetProjectDefinitions().GetCount(), 0);
+            m_yieldSensitivity.Reset(FixedPointT<8>(0));
+        } else {
+            const char* leaderName =
+                Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type))->GetLeaderType();
+            agendaHandler.ExecuteLeaderQuery(
+                m_favoredAgendas, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            commemorationHandler.ExecuteLeaderQuery(
+                m_favoredCommemorations, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            settlementHandler.ExecuteLeaderQuery(
+                m_settlementValues, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            unitPriorityHandler.ExecuteLeaderQuery(
+                m_unitPriorityBoost, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            yieldBonusHandler.ExecuteLeaderQuery(
+                m_yieldPriorityBoost, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            yieldSensitivityHandler.ExecuteLeaderQuery(
+                m_yieldSensitivity.edit(), leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            pseudoYieldBonusHandler.ExecuteLeaderQuery(
+                m_pseudoYieldPriorityBoost.edit(), leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            projectHandler.ExecuteLeaderQuery(
+                m_favoredProjects, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
         }
     }
-    return bestScore.AsInt();
+
+    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> queryStr;
+    queryStr = "SELECT scenario.CommandName, scenario.TargetHeuristic FROM ScenarioSpecificCommand scenario "
+               "WHERE scenario.TraitName IN ( SELECT TraitType FROM CivilizationTraits "
+               "WHERE CivilizationType = ? )";
+    auto* connection = Context::Globals::GetContext()->GetGameplayDatabase();
+    Database::QueryPtr query(connection->Query(queryStr.c_str(), -1));
+    const auto* civilizationDef =
+        Definitions::GetCivilizationDefinitions().Find(
+            static_cast<unsigned int>(m_pPlayer->GetCivilizationType()));
+    if (civilizationDef) {
+        const char* civilizationName = civilizationDef->GetCivilizationType();
+        query->Reset();
+        query->BindText(1, civilizationName, -1);
+        while (query->Step()) {
+            m_scenarioSpecificCommands.push_back();
+            m_scenarioSpecificCommands.back().first = query->GetText(0);
+            m_scenarioSpecificCommands.back().second = query->GetText(1);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2121570
@@ -998,6 +1650,11 @@ bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) 
     m_victoryManager.edit().BeginTurn();
     for (auto& region : m_settleCities.edit()) region.Reset();
     return true;
+}
+
+// Linux XP2 RVA 0x2121790
+bool GrandStrategic::IsPursuingStrategy(int strategyIndex) const {
+    return m_victoryManager.get().IsPursuingStrategy(strategyIndex);
 }
 
 // Linux XP2 RVA 0x21217a0
@@ -1209,86 +1866,40 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     }
 }
 
-// Linux XP2 RVA 0x2123ba0
-void GrandStrategic::GetBestSettleLocations(
-    uint numSpots, GameCore::FixedPoint minScore,
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& locations,
-    ::Types::Vector<GameCore::AI::SettleScoreInformation, ::Types::LinearAlloc::Default<1, 0>>& scores) const {
-    locations.clear();
-    scores.clear();
-    ::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>> bestScores;
-    FixedPoint lowestScore = minScore;
-    const auto* map = Context::Globals::GetMap();
-    ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0>> chosen(numSpots);
-    for (const auto& region : m_settleCities.get()) {
-        if (!region.HasLocation()) continue;
-        chosen.clear();
-        for (const CitySettleSiteEvaluation& evaluation : region) {
-            if (evaluation.Score <= minScore) break;
-            if (bestScores.size() >= numSpots && evaluation.Score < lowestScore) break;
-            bool isTooClose = false;
-            for (const PlotCoord& location : chosen) {
-                if (map->GetPlotDistance(location, evaluation.Location) < 3) {
-                    isTooClose = true;
-                    break;
-                }
-            }
-            if (isTooClose) continue;
-            chosen.push_back(evaluation.Location);
-            if (bestScores.size() < numSpots) {
-                lowestScore = bestScores.size() ? std::min(lowestScore, evaluation.Score) : evaluation.Score;
-                locations.push_back(map->GetPlot(evaluation.Location)->GetIndex());
-                bestScores.push_back(evaluation.Score);
-            } else {
-                const int index = std::min_element(bestScores.begin(), bestScores.end()) - bestScores.begin();
-                locations[index] = map->GetPlot(evaluation.Location)->GetIndex();
-                bestScores[index] = evaluation.Score;
-                lowestScore = *std::min_element(bestScores.begin(), bestScores.end());
-            }
+// Linux XP2 RVA 0x2122f70
+GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (!m_unitProduction.IsReady()) {
+        auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+        globalAi.SubmitJob(m_victoryManager.edit(), "Victory Conditions");
+        for (auto& region : m_settleCities.edit())
+            globalAi.SubmitJob(region, "Settle City Evaluation");
+        globalAi.RunJobs();
+        m_unitProduction.CalculateBestUnits();
+        return shouldContinue();
+    }
+    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
+}
+
+// Linux XP2 RVA 0x2123050
+void GrandStrategic::OnCityConverted(GameCore::City::Instance* city, GameCore::ReligionTypes from,
+                                     GameCore::ReligionTypes to) {
+    const auto* config = Context::Globals::GetConfiguration();
+    if (config && config->IsWorldBuilderEditor()) return;
+
+    if (GameCore::Player::Manager::GetInstance().GetPlayer(city->GetOwner()).IsMajor() &&
+        m_pPlayer->GetReligiousAI().GetFavoredReligion() != static_cast<GameCore::ReligionTypes>(-1)) {
+        if (from == m_pPlayer->GetReligiousAI().GetFavoredReligion() && from != to) {
+            GameModifierAnalysis treeTrigger;
+            treeTrigger.CityId = city->GetComponentID();
+            m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_RELIGIOUS_CITY_CONVERTED, &treeTrigger);
         }
     }
-
-    PlotEvaluation scratchpad;
-    scratchpad.Initialize();
-    CitySettleSiteEvaluation evaluation;
-    for (int i = 0; bestScores.size() > i; ++i) {
-        const Map::Plot::Instance* plot = map->GetPlot(locations[i]);
-        if (!plot) continue;
-        m_cityPlanner.get().EvaluateSettleLocation(plot, evaluation, scratchpad);
-        SettleScoreInformation information;
-        m_cityPlanner.get().ScorePlot(scratchpad, &information);
-        scores.push_back(information);
-    }
 }
 
-// Linux XP2 RVA 0x2123af0
-GameCore::FixedPoint GrandStrategic::GetPlayerDiscount() const {
-    return Context::Globals::GetGame()->GetGlobalAi().GetDefaultAiDiscount();
-}
-
-// Linux XP2 RVA 0x2121790
-bool GrandStrategic::IsPursuingStrategy(int strategyIndex) const {
-    return m_victoryManager.get().IsPursuingStrategy(strategyIndex);
-}
-
-// Linux XP2 RVA 0x21232e0
-GameCore::FixedPoint GrandStrategic::DesiredYieldBonus(GameCore::YieldTypes) {
-    return FixedPointT<8>(0);
-}
-
-// Linux XP2 RVA 0x2123270
-void GrandStrategic::OnPopulationChanged(const GameCore::City::Instance* city, int) {
-    if (city->GetOwner() == m_pPlayer->GetID()) {
-        m_cityPlanner.edit().ChangeExpansionScore(
-            -2 * m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_DECAY_AMOUNT)]);
-    }
-}
-
-// Linux XP2 RVA 0x21235f0
-bool GrandStrategic::IsDoneOffTurn() const {
-    bool doneOffTurn = true;
-    for (const auto& siteEval : m_settleCities.get()) doneOffTurn &= siteEval.IsReady();
-    return doneOffTurn && m_unitProduction.IsReady();
+// Linux XP2 RVA 0x2123170
+void GrandStrategic::OnEraChanged(GameCore::EraTypes, GameCore::EraTypes) {
+    if (!m_pPlayer->IsHuman()) m_commemorateEra = true;
 }
 
 // Linux XP2 RVA 0x2122c30
@@ -1343,39 +1954,17 @@ void GrandStrategic::CommemorateEraChange() {
     }
 }
 
-// Linux XP2 RVA 0x2121260
-void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    auto& agendaHandler = Context::Globals::GetGame()->GetGlobalAi().GetAgendaHandler();
-    auto& commemorationsHandler = Context::Globals::GetGame()->GetGlobalAi().GetCommemorationsHandler();
-    auto& citySettlementHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySettlementHandler();
-    auto& unitPriorityHandler = Context::Globals::GetGame()->GetGlobalAi().GetUnitPriorityHandler();
-    auto& yieldBonusHandler = Context::Globals::GetGame()->GetGlobalAi().GetYieldBonusHandler();
-    auto& yieldSensitivityHandler = Context::Globals::GetGame()->GetGlobalAi().GetYieldSensitivityHandler();
-    auto& pseudoYieldBonusHandler = Context::Globals::GetGame()->GetGlobalAi().GetPseudoYieldBonusHandler();
-    auto& projectsHandler = Context::Globals::GetGame()->GetGlobalAi().GetProjectsHandler();
-    agendaHandler.ExecuteAgendaQuery(m_favoredAgendas, agenda, m_pPlayer->GetHandicap());
-    commemorationsHandler.ExecuteAgendaQuery(m_favoredCommemorations, agenda, m_pPlayer->GetHandicap());
-    citySettlementHandler.ExecuteAgendaQuery(m_settlementValues, agenda, m_pPlayer->GetHandicap());
-    unitPriorityHandler.ExecuteAgendaQuery(m_unitPriorityBoost, agenda, m_pPlayer->GetHandicap());
-    yieldBonusHandler.ExecuteAgendaQuery(m_yieldPriorityBoost, agenda, m_pPlayer->GetHandicap());
-    yieldSensitivityHandler.ExecuteAgendaQuery(m_yieldSensitivity.edit(), agenda, m_pPlayer->GetHandicap());
-    pseudoYieldBonusHandler.ExecuteAgendaQuery(m_pseudoYieldPriorityBoost.edit(), agenda, m_pPlayer->GetHandicap());
-    projectsHandler.ExecuteAgendaQuery(m_favoredProjects, agenda, m_pPlayer->GetHandicap());
-    m_victoryManager.edit().AddPlayerAgenda(agenda);
-    m_cityPlanner.edit().AddPlayerAgenda(agenda);
+// Linux XP2 RVA 0x2123270
+void GrandStrategic::OnPopulationChanged(const GameCore::City::Instance* city, int) {
+    if (city->GetOwner() == m_pPlayer->GetID()) {
+        m_cityPlanner.edit().ChangeExpansionScore(
+            -2 * m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_DECAY_AMOUNT)]);
+    }
 }
 
-// Linux XP2 RVA 0x2123170
-void GrandStrategic::OnEraChanged(GameCore::EraTypes, GameCore::EraTypes) {
-    if (!m_pPlayer->IsHuman()) m_commemorateEra = true;
-}
-
-// Linux XP2 RVA 0x2123b20
-void GrandStrategic::CreateTertiaryRegions(
-    const std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>,
-                                       std::equal_to<unsigned int>, std::allocator<unsigned int>>& knownRegions) {
-    m_tertiaryRegions.edit().clear();
-    for (const auto& regionId : knownRegions) m_tertiaryRegions.edit().push_back(regionId);
+// Linux XP2 RVA 0x21232e0
+GameCore::FixedPoint GrandStrategic::DesiredYieldBonus(GameCore::YieldTypes) {
+    return FixedPointT<8>(0);
 }
 
 // Linux XP2 RVA 0x21232f0
@@ -1404,22 +1993,6 @@ void GrandStrategic::OnFoundCity(const GameCore::City::Instance* city) {
     }
 }
 
-// Linux XP2 RVA 0x2123050
-void GrandStrategic::OnCityConverted(GameCore::City::Instance* city, GameCore::ReligionTypes from,
-                                     GameCore::ReligionTypes to) {
-    const auto* config = Context::Globals::GetConfiguration();
-    if (config && config->IsWorldBuilderEditor()) return;
-
-    if (GameCore::Player::Manager::GetInstance().GetPlayer(city->GetOwner()).IsMajor() &&
-        m_pPlayer->GetReligiousAI().GetFavoredReligion() != static_cast<GameCore::ReligionTypes>(-1)) {
-        if (from == m_pPlayer->GetReligiousAI().GetFavoredReligion() && from != to) {
-            GameModifierAnalysis treeTrigger;
-            treeTrigger.CityId = city->GetComponentID();
-            m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_RELIGIOUS_CITY_CONVERTED, &treeTrigger);
-        }
-    }
-}
-
 // Linux XP2 RVA 0x2123400
 bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
     if (std::find(m_primaryRegions.get().begin(), m_primaryRegions.get().end(), regionId) != m_primaryRegions.get().end()) return true;
@@ -1442,63 +2015,11 @@ bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
     return true;
 }
 
-// XP2 defines this CityPlanner method in GrandStrategic.cpp at line 292.
-// Linux XP2 RVA 0x211f060
-void CityPlanner::InitializeCityPriorities(
-    const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& yieldAdvantages,
-    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& yieldPreferences) const {
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > yieldPriorityList;
-    yieldPriorityList.reserve(yieldAdvantages.size());
-    for (const FixedPointT<8>& curAdvantage : yieldAdvantages) {
-        int& priority = yieldPriorityList.emplace_back();
-        priority = 0;
-        for (const FixedPointT<8>& compareAdvantage : yieldAdvantages) {
-            if (compareAdvantage > curAdvantage) ++priority;
-        }
-    }
-
-    yieldPreferences.assign(yieldAdvantages.size(), FixedPointT<8>(0));
-    for (uint i = 0, n_end = yieldAdvantages.size(); i < n_end; ++i) {
-        if (yieldPriorityList[i] == 0) {
-            yieldPreferences[i] = 0.1f;
-        } else if (yieldPriorityList[i] == yieldPriorityList.size() - 1) {
-            yieldPreferences[i] = -0.1f;
-        }
-    }
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-
-namespace GameCore::AI {
-GrandStrategic::~GrandStrategic() = default;
-}
-
-// file-local operators declared elsewhere: leave them as external calls
-#define C6_LENIENT
-namespace Data { class TypedVariantMap; class VariantMap; Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&); Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&); Serialization::IStream& operator>>(Serialization::IStream&, VariantMap&); Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&); }
-namespace Serialization { class IStream; class OStream; OStream& operator<<(OStream&, const GameCore::AI::Control::ControlPriority&); IStream& operator>>(IStream&, GameCore::AI::Control::ControlPriority&); }
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_GPP_GENERAL;
-extern PseudoYieldTypes PSEUDOYIELD_GPP_MUSICIAN;
-extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
-extern PseudoYieldTypes PSEUDOYIELD_DISTRICT;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x2123770
-GameCore::FixedPoint GrandStrategic::GetSettleScoreFor(const GameCore::PlotCoord& location) const {
-    FixedPointT<8> plotScore(-1);
-    for (const auto& settleRegions : m_settleCities.get()) {
-        for (const auto& plotEval : settleRegions) {
-            if (plotEval.Location == location) return plotEval.Score;
-        }
-    }
-    return plotScore;
+// Linux XP2 RVA 0x21235f0
+bool GrandStrategic::IsDoneOffTurn() const {
+    bool doneOffTurn = true;
+    for (const auto& siteEval : m_settleCities.get()) doneOffTurn &= siteEval.IsReady();
+    return doneOffTurn && m_unitProduction.IsReady();
 }
 
 // Linux XP2 RVA 0x2122b50
@@ -1515,13 +2036,34 @@ int GrandStrategic::GetBestSettleLocation(GameCore::PlotCoord& location,
     return bestScore.AsInt();
 }
 
-// Linux XP2 RVA 0x2123a00
-GameCore::FixedPoint GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
-    return m_yieldPriorityBoost[static_cast<std::int64_t>(yield)] +
-           m_victoryManager.get().YieldBonus(yield) +
-           m_yieldSensitivityBoost.get()[static_cast<int>(yield)] +
-           m_pPlayer->GetEconomicAI().YieldBonus(yield) +
-           m_pPlayer->GetReligiousAI().YieldBonus(yield);
+// Linux XP2 RVA 0x2123670
+int GrandStrategic::GetBestSettleLocationInArea(GameCore::PlotCoord& location,
+                                                GameCore::IDType area) const {
+    GameCore::FixedPoint bestScore(0);
+    const auto& regions = Context::Globals::GetMap()->GetRegions();
+    for (const auto& evaluator : m_settleCities.get()) {
+        if (!evaluator.HasLocation()) continue;
+        const auto* region = regions.Get(evaluator.GetRegion());
+        if (!region || region->GetArea() != area) continue;
+        if (evaluator.begin()->Score > bestScore) {
+            bestScore = evaluator.begin()->Score;
+            location = evaluator.begin()->Location;
+        }
+    }
+    return bestScore.AsInt();
+}
+
+GrandStrategic::~GrandStrategic() = default;
+
+// Linux XP2 RVA 0x2123770
+GameCore::FixedPoint GrandStrategic::GetSettleScoreFor(const GameCore::PlotCoord& location) const {
+    FixedPointT<8> plotScore(-1);
+    for (const auto& settleRegions : m_settleCities.get()) {
+        for (const auto& plotEval : settleRegions) {
+            if (plotEval.Location == location) return plotEval.Score;
+        }
+    }
+    return plotScore;
 }
 
 // Linux XP2 RVA 0x2123840
@@ -1545,36 +2087,97 @@ GameCore::FixedPoint GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes
     return value;
 }
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x2123a00
+GameCore::FixedPoint GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorityBoost[static_cast<std::int64_t>(yield)] +
+           m_victoryManager.get().YieldBonus(yield) +
+           m_yieldSensitivityBoost.get()[static_cast<int>(yield)] +
+           m_pPlayer->GetEconomicAI().YieldBonus(yield) +
+           m_pPlayer->GetReligiousAI().YieldBonus(yield);
+}
 
-// file-local operators declared elsewhere: leave them as external calls
-#define C6_LENIENT
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
-#include "CivTech/Libs/String/Common/String_Palette.h"
-#include "CivTech/Libs/Types/Types_List.h"
+// Linux XP2 RVA 0x2123af0
+GameCore::FixedPoint GrandStrategic::GetPlayerDiscount() const {
+    return Context::Globals::GetGame()->GetGlobalAi().GetDefaultAiDiscount();
+}
 
-// The XP2 analysis records can unwind through their last fixed-point copy.
+// Linux XP2 RVA 0x2123b20
+void GrandStrategic::CreateTertiaryRegions(
+    const std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>,
+                                       std::equal_to<unsigned int>, std::allocator<unsigned int>>& knownRegions) {
+    m_tertiaryRegions.edit().clear();
+    for (const auto& regionId : knownRegions) m_tertiaryRegions.edit().push_back(regionId);
+}
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x2123ba0
+void GrandStrategic::GetBestSettleLocations(
+    uint numSpots, GameCore::FixedPoint minScore,
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& locations,
+    ::Types::Vector<GameCore::AI::SettleScoreInformation, ::Types::LinearAlloc::Default<1, 0>>& scores) const {
+    locations.clear();
+    scores.clear();
+    ::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>> bestScores;
+    FixedPoint lowestScore = minScore;
+    const auto* map = Context::Globals::GetMap();
+    ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0>> chosen(numSpots);
+    for (const auto& region : m_settleCities.get()) {
+        if (!region.HasLocation()) continue;
+        chosen.clear();
+        for (const CitySettleSiteEvaluation& evaluation : region) {
+            if (evaluation.Score <= minScore) break;
+            if (bestScores.size() >= numSpots && evaluation.Score < lowestScore) break;
+            bool isTooClose = false;
+            for (const PlotCoord& location : chosen) {
+                if (map->GetPlotDistance(location, evaluation.Location) < 3) {
+                    isTooClose = true;
+                    break;
+                }
+            }
+            if (isTooClose) continue;
+            chosen.push_back(evaluation.Location);
+            if (bestScores.size() < numSpots) {
+                lowestScore = bestScores.size() ? std::min(lowestScore, evaluation.Score) : evaluation.Score;
+                locations.push_back(map->GetPlot(evaluation.Location)->GetIndex());
+                bestScores.push_back(evaluation.Score);
+            } else {
+                const int index = std::min_element(bestScores.begin(), bestScores.end()) - bestScores.begin();
+                locations[index] = map->GetPlot(evaluation.Location)->GetIndex();
+                bestScores[index] = evaluation.Score;
+                lowestScore = *std::min_element(bestScores.begin(), bestScores.end());
+            }
+        }
+    }
 
-// Linux XP2 RVA 0x211e180
-void GrandStrategic::Write(Serialization::OStream& stream) const {
-    uint version = 12;
-    stream << version;
-    stream << m_pPlayer->GetID();
-    stream << m_cityPlanner;
-    stream << m_primaryRegions;
-    stream << m_expansionRegions;
-    stream << m_tertiaryRegions;
-    stream << m_settleCities;
-    stream << m_doneIslandCheck;
-    stream << m_isOnIsland;
-    stream << m_commemorateEra;
-    stream << m_victoryManager;
-    stream << m_pseudoYieldPriorityBoost;
-    stream << m_pseudoYieldAdjustments;
-    stream << m_unitProduction;
-    stream << m_yieldSensitivityBoost;
+    PlotEvaluation scratchpad;
+    scratchpad.Initialize();
+    CitySettleSiteEvaluation evaluation;
+    for (int i = 0; bestScores.size() > i; ++i) {
+        const Map::Plot::Instance* plot = map->GetPlot(locations[i]);
+        if (!plot) continue;
+        m_cityPlanner.get().EvaluateSettleLocation(plot, evaluation, scratchpad);
+        SettleScoreInformation information;
+        m_cityPlanner.get().ScorePlot(scratchpad, &information);
+        scores.push_back(information);
+    }
+}
+
+// Linux XP2 RVA 0x2120ea0
+void GrandStrategic::InitializeSignals() {
+    m_unitProduction.Reset();
+    m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &GrandStrategic::DoTurnActivate));
+    m_startTurnSignal = m_pPlayer->GetSignals().OnStartNewTurn.Subscribe(
+        Message::Slot(this, &GrandStrategic::BeginTurn));
+    m_offTurnSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
+        Message::Slot(this, &GrandStrategic::DoOffTurn));
+    m_playerYieldBonus = m_pPlayer->GetSignals().YieldBonus.Subscribe(
+        Message::Slot(this, &GrandStrategic::DesiredYieldBonus));
+    m_cityConverted = Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Subscribe(
+        Message::Slot(this, &GrandStrategic::OnCityConverted));
+    m_eraChanged = Context::Globals::GetGame()->GetSignals().OnGameEraChanged.Subscribe(
+        Message::Slot(this, &GrandStrategic::OnEraChanged));
+    m_populationChangedHandle = Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Subscribe(
+        Message::Slot(this, &GrandStrategic::OnPopulationChanged));
 }
 
 // Linux XP2 RVA 0x211e2b0
@@ -1648,173 +2251,30 @@ void GrandStrategic::Read(Serialization::IStream& stream) {
     m_unitProduction.Initialize(m_pPlayer);
 }
 
-// Linux XP2 RVA 0x21208b0
-void GrandStrategic::InitArchive() {
-    if (m_pPlayer->IsParticipant()) {
-        m_syncArchive.SetID(GameCore::Player::ComponentID{
-            m_pPlayer->GetID(), 0, GameCore::Player::ComponentID::AI_GRANDSTRATEGIC}.GetBits());
-    } else {
-        m_syncArchive.SetID(UINT32_MAX);
-    }
-
-    if (GlobalAi::HasAiPersonality(m_pPlayer)) {
-        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(m_pPlayer);
-        auto& agendaHandler = Context::Globals::GetGame()->GetGlobalAi().GetAgendaHandler();
-        auto& commemorationHandler =
-            Context::Globals::GetGame()->GetGlobalAi().GetCommemorationsHandler();
-        auto& settlementHandler =
-            Context::Globals::GetGame()->GetGlobalAi().GetCitySettlementHandler();
-        auto& unitPriorityHandler =
-            Context::Globals::GetGame()->GetGlobalAi().GetUnitPriorityHandler();
-        auto& yieldBonusHandler =
-            Context::Globals::GetGame()->GetGlobalAi().GetYieldBonusHandler();
-        auto& yieldSensitivityHandler =
-            Context::Globals::GetGame()->GetGlobalAi().GetYieldSensitivityHandler();
-        auto& pseudoYieldBonusHandler =
-            Context::Globals::GetGame()->GetGlobalAi().GetPseudoYieldBonusHandler();
-        auto& projectHandler = Context::Globals::GetGame()->GetGlobalAi().GetProjectsHandler();
-
-        if (type == static_cast<GameCore::LeaderTypes>(-1)) {
-            m_favoredAgendas.assign(Definitions::GetAgendaDefinitions().GetCount(), 0);
-            m_favoredCommemorations.assign(
-                Definitions::GetCommemorationTypeDefinitions().GetCount(), 0);
-            m_settlementValues.assign(Definitions::GetSettlementPreferenceDefinitions().GetCount(), 0);
-            m_unitPriorityBoost.assign(Definitions::GetUnitDefinitions().GetCount(), 0);
-            m_yieldPriorityBoost.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
-            m_favoredProjects.assign(Definitions::GetProjectDefinitions().GetCount(), 0);
-            m_yieldSensitivity.Reset(FixedPointT<8>(0));
-        } else {
-            const char* leaderName =
-                Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type))->GetLeaderType();
-            agendaHandler.ExecuteLeaderQuery(
-                m_favoredAgendas, leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-            commemorationHandler.ExecuteLeaderQuery(
-                m_favoredCommemorations, leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-            settlementHandler.ExecuteLeaderQuery(
-                m_settlementValues, leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-            unitPriorityHandler.ExecuteLeaderQuery(
-                m_unitPriorityBoost, leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-            yieldBonusHandler.ExecuteLeaderQuery(
-                m_yieldPriorityBoost, leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-            yieldSensitivityHandler.ExecuteLeaderQuery(
-                m_yieldSensitivity.edit(), leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-            pseudoYieldBonusHandler.ExecuteLeaderQuery(
-                m_pseudoYieldPriorityBoost.edit(), leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-            projectHandler.ExecuteLeaderQuery(
-                m_favoredProjects, leaderName,
-                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
-        }
-    }
-
-    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> queryStr;
-    queryStr = "SELECT scenario.CommandName, scenario.TargetHeuristic FROM ScenarioSpecificCommand scenario "
-               "WHERE scenario.TraitName IN ( SELECT TraitType FROM CivilizationTraits "
-               "WHERE CivilizationType = ? )";
-    auto* connection = Context::Globals::GetContext()->GetGameplayDatabase();
-    Database::QueryPtr query(connection->Query(queryStr.c_str(), -1));
-    const auto* civilizationDef =
-        Definitions::GetCivilizationDefinitions().Find(
-            static_cast<unsigned int>(m_pPlayer->GetCivilizationType()));
-    if (civilizationDef) {
-        const char* civilizationName = civilizationDef->GetCivilizationType();
-        query->Reset();
-        query->BindText(1, civilizationName, -1);
-        while (query->Step()) {
-            m_scenarioSpecificCommands.push_back();
-            m_scenarioSpecificCommands.back().first = query->GetText(0);
-            m_scenarioSpecificCommands.back().second = query->GetText(1);
-        }
-    }
-}
-
 } // namespace GameCore::AI
 
-namespace Serialization {
-
-// Linux XP2 RVA 0x211e160
-OStream& operator<<(OStream& stream, const GameCore::AI::GrandStrategic& value) {
-    value.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x211e290
-IStream& operator>>(IStream& stream, GameCore::AI::GrandStrategic& value) {
-    value.Read(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x211e900
-OStream& operator<<(OStream& stream, const GameCore::AI::CitySettleSiteEvaluation& value) {
-    const unsigned int version = 1;
-    stream << version;
-    stream << value.Location;
-    stream << value.Score;
-    return stream;
-}
-
-// Linux XP2 RVA 0x211e950
-IStream& operator>>(IStream& stream, GameCore::AI::CitySettleSiteEvaluation& value) {
-    unsigned int version;
-    stream >> version;
-    stream >> value.Location;
-    stream >> value.Score;
-    return stream;
-}
-
-} // namespace Serialization
+// The XP2 analysis records can unwind through their last fixed-point copy.
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x211edb0
-AutoVariableString CitySettleSiteEvaluation::toString() const {
-    AutoVariableString text;
-    text.reserve(0x18);
-    text.sprintf("Plot %d,%d, Score %d", Location.x, Location.y, Score.AsInt());
-    return text;
-}
-
-// Linux XP2 RVA 0x211ee60
-CityPlanner::CityPlanner()
-    : m_player(nullptr) {}
-
-// Linux XP2 RVA 0x211ef20
-void CityPlanner::Uninitialize() {
-    m_settlePreferences.clear();
-}
-
-// Linux XP2 RVA 0x211ef30
-void CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    auto& wondersHandler = Context::Globals::GetGame()->GetGlobalAi().GetWondersHandler();
-    auto& districtsHandler = Context::Globals::GetGame()->GetGlobalAi().GetDistrictsHandler();
-    auto& citySpecializationHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySpecializationHandler();
-    auto& citySiteHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySiteHandler();
-    wondersHandler.ExecuteAgendaQuery(m_wonderPreferences, agenda, m_player->GetHandicap());
-    districtsHandler.ExecuteAgendaQuery(m_districtPreferences, agenda, m_player->GetHandicap());
-    citySpecializationHandler.ExecuteAgendaQuery(m_defaultCitySpecializationOffsets, agenda, m_player->GetHandicap());
-    citySiteHandler.ExecuteAgendaQuery(m_settlePreferences, agenda, m_player->GetHandicap());
-}
-
-// Linux XP2 RVA 0x211f030
-void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
-    const int previous = m_turnsSinceCityFounding;
-    m_turnsSinceCityFounding = int(unsigned(previous) + 1);
-    if (previous >= turnLimit) {
-        m_expansionScore = std::max(int(unsigned(m_expansionScore) - settlementDecrement), settlementDecrement);
-        m_turnsSinceCityFounding = 0;
-    }
-}
-
-// Linux XP2 RVA 0x211fdf0
-void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
-    m_expansionScore = m_player->GetCities().GetCount() * perCity + baseScore;
-    m_turnsSinceCityFounding = 0;
+// Linux XP2 RVA 0x211e180
+void GrandStrategic::Write(Serialization::OStream& stream) const {
+    uint version = 12;
+    stream << version;
+    stream << m_pPlayer->GetID();
+    stream << m_cityPlanner;
+    stream << m_primaryRegions;
+    stream << m_expansionRegions;
+    stream << m_tertiaryRegions;
+    stream << m_settleCities;
+    stream << m_doneIslandCheck;
+    stream << m_isOnIsland;
+    stream << m_commemorateEra;
+    stream << m_victoryManager;
+    stream << m_pseudoYieldPriorityBoost;
+    stream << m_pseudoYieldAdjustments;
+    stream << m_unitProduction;
+    stream << m_yieldSensitivityBoost;
 }
 
 CityPlanner::~CityPlanner() {

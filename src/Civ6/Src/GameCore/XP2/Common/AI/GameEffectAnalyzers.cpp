@@ -1,246 +1,710 @@
 #include <algorithm>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbilityModifier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "CivTech/Libs/Telemetry/src/Telemetry.h"
+
 #include <cmath>
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
+namespace GameCore {
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_GOLD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+
+namespace GameCore {
+
+extern YieldTypes YIELD_CULTURE;
+
+extern YieldTypes YIELD_FOOD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+namespace GameCore {
+
+extern YieldTypes YIELD_FOOD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern YieldTypes YIELD_GOLD;
+
+extern YieldTypes YIELD_GOLD;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
+namespace GameCore {
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;
+
+extern YieldTypes YIELD_FAITH;
+
+extern PseudoYieldTypes PSEUDOYIELD_GOVERNOR;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE;
+
+extern YieldTypes YIELD_GOLD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern PseudoYieldTypes PSEUDOYIELD_WONDER;
+
+extern YieldTypes YIELD_FOOD;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
+
+extern YieldTypes YIELD_GOLD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_CITY_BASE;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_GOLD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern YieldTypes YIELD_GOLD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+ extern YieldTypes YIELD_GOLD;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;
+
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE;
+
+extern YieldTypes YIELD_SCIENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern YieldTypes YIELD_FAITH;
+
+extern YieldTypes YIELD_FAITH;
+
+extern YieldTypes YIELD_SCIENCE;
+
+extern YieldTypes YIELD_CULTURE;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+
+extern YieldTypes YIELD_GOLD;
+
+extern GameCore::PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern YieldTypes YIELD_GOLD;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_RELIGIOUS;
+
+ extern YieldTypes YIELD_GOLD;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+
+extern YieldTypes YIELD_SCIENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern YieldTypes YIELD_FAITH;
+
+} // namespace GameCore
+
+namespace GameCore::AI {
+
+extern AiTargetType TARGET_RELIGIOUS_UNIT;
+
+} // namespace GameCore::AI
+
+namespace GameCore {
+
+extern YieldTypes YIELD_GOLD;
+
+} // namespace GameCore
 
 namespace GameCore::AI {
 
@@ -410,14 +874,6 @@ bool AddReligiousUnitEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20bdc00
 GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -537,14 +993,6 @@ bool AdjustBuildingProductionEffect::Analyze(
         normalBonus, YIELD_PRODUCTION, nullptr).AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20be480
 GameEffectAnalysis::AnalysisData* AdjustBuildingPurchaseCostEffect::InitializeData(
@@ -750,14 +1198,6 @@ bool AdjustCityAirDefenseEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20bf380
 GameEffectAnalysis::AnalysisData* AdjustCityUnitProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -799,14 +1239,6 @@ bool AdjustCityUnitProductionEffect::Analyze(
     analysis.ExpectedBonusValue += value.AsInt() >> 1;
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bf690
 GameEffectAnalysis::AnalysisData* AdjustCityUnitDomainProductionEffect::InitializeData(
@@ -976,14 +1408,6 @@ bool AdjustCityCombatBonusEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c0130
 GameEffectAnalysis::AnalysisData* AdjustCityCorpsArmyProductionEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     CorpsDiscountData* data = nullptr;
@@ -1027,14 +1451,6 @@ bool AdjustCityCorpsArmyProductionEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_CULTURE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c0410
 GameEffectAnalysis::AnalysisData* AdjustCityBorderEffect::InitializeData(
@@ -1227,14 +1643,6 @@ bool AdjustCityGreatPersonEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_FOOD;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c10a0
 GameEffectAnalysis::AnalysisData* AdjustCityGrowthEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     CityGrowthData* data = nullptr;
@@ -1273,14 +1681,6 @@ bool AdjustCityGrowthEffect::Analyze(GameModifierAnalysis& analysis, const Analy
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c1300
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityIgnoreStrategicsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -1322,13 +1722,6 @@ bool AdjustCityIgnoreStrategicsEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c1590
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityInnerDefenseEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -1378,14 +1771,6 @@ bool AdjustCityOuterDefenseEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_FOOD;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c1860
 GameEffectAnalysis::AnalysisData* AdjustCityPopulationEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     CityPopData* data = nullptr;
@@ -1418,14 +1803,6 @@ bool AdjustCityPopulationEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c1a40
 GameEffectAnalysis::AnalysisData* AdjustCityProductionBuilding::InitializeData(const GameEffects::ArgumentList& arguments) const {
     ProductionChange* data = nullptr;
@@ -1453,14 +1830,6 @@ bool AdjustCityProductionBuilding::Analyze(GameModifierAnalysis& analysis, const
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c1c00
 GameEffectAnalysis::AnalysisData* AdjustCityProductionDistrict::InitializeData(const GameEffects::ArgumentList& arguments) const {
     ProductionChange* data = nullptr;
@@ -1487,14 +1856,6 @@ bool AdjustCityProductionDistrict::Analyze(GameModifierAnalysis& analysis, const
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c1dc0
 GameEffectAnalysis::AnalysisData* AdjustCityProductionUnit::InitializeData(const GameEffects::ArgumentList& arguments) const {
@@ -1666,14 +2027,6 @@ bool AdjustCitySpyDefenseEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c28a0
 GameEffectAnalysis::AnalysisData* AdjustCityTourismEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -1720,14 +2073,6 @@ bool AdjustCityTourismEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c2bc0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTourismImprovementsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     CityTourismImprovementData* data = nullptr;
@@ -1758,14 +2103,6 @@ bool AdjustCityTourismImprovementsEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c2dc0
 GameEffectAnalysis::AnalysisData* AdjustCityTourismInEraEffect::InitializeData(
@@ -1807,14 +2144,6 @@ bool AdjustCityTourismInEraEffect::Analyze(
         bonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c3090
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTourismPerFeatureEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -2020,34 +2349,6 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityDistrictYieldEffect::
     return data;
 }
 
-// Linux XP2 RVA 0x20c42b0
-bool AdjustCityDistrictYieldEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const DistrictYieldData*>(baseData);
-    if (!data) return false;
-    if (!analysis.City) return true;
-    const int count = analysis.City->GetDistricts().GetNumDistricts(true, true, true, false, false);
-    // At zero rate XP2 branches to the final add with the count still in eax.
-    if (analysis.DiscountRate == 0.0f) {
-        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(count));
-    } else {
-        const int total = int(unsigned(count) * unsigned(data->m_amount));
-        const auto stream = ValueManager::NormalizeYields(FixedPoint{total}, data->m_yield, nullptr);
-        const auto value =
-            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
-            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        analysis.ExpectedBonusValue += unsigned(value.AsInt());
-    }
-    return true;
-}
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c3d80
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBlockUnitEntryEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     BlockUnitEntryData* data = nullptr;
@@ -2124,6 +2425,26 @@ bool AdjustBlockUnitEntryEffect::Analyze(
     return true;
 }
 
+// Linux XP2 RVA 0x20c42b0
+bool AdjustCityDistrictYieldEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const DistrictYieldData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City) return true;
+    const int count = analysis.City->GetDistricts().GetNumDistricts(true, true, true, false, false);
+    // At zero rate XP2 branches to the final add with the count still in eax.
+    if (analysis.DiscountRate == 0.0f) {
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(count));
+    } else {
+        const int total = int(unsigned(count) * unsigned(data->m_amount));
+        const auto stream = ValueManager::NormalizeYields(FixedPoint{total}, data->m_yield, nullptr);
+        const auto value =
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x20c43f0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityPopulationYieldEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     PopulationYieldData* data = nullptr;
@@ -2159,14 +2480,6 @@ bool AdjustCityPopulationYieldEffect::Analyze(GameModifierAnalysis& analysis, co
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c4650
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityPopulationGoldEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -2398,6 +2711,33 @@ bool AdjustDistrictGreatPersonEffect::Analyze(GameModifierAnalysis& analysis, co
     return true;
 }
 
+// Linux XP2 RVA 0x20c53a0
+bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const {
+    const auto* data = static_cast<const DistrictGppData*>(baseData);
+    if (!data) return false;
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        ValueManager::NormalizePseudoYields(FixedPoint{float(data->m_amount) * 0.5f},
+            data->m_gppYieldType, analysis.Player, static_cast<PlayerTypes>(-1)),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    return true;
+}
+
+// Linux XP2 RVA 0x20c5450
+GameEffectAnalysis::AnalysisData* AdjustDistrictPropertyEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto key = processor.GetStringValue("Key", nullptr);
+    if (!amount || key.empty()) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        2702, 0x33, 0) DistrictPropertyData;
+    data->m_amount = amount;
+    data->m_key = Utilities::MakeHash(key.c_str());
+    return data;
+}
+
 // Linux XP2 RVA 0x20c55b0
 GameEffectAnalysis::AnalysisData* AdjustDistrictHousingEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     DistrictHousingData* data = nullptr;
@@ -2421,6 +2761,12 @@ bool AdjustDistrictHousingEffect::Analyze(GameModifierAnalysis& analysis, const 
         analysis.City->GetPopulation(), data->m_amount, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
+}
+
+// Linux XP2 RVA 0x20c5760
+bool AdjustDistrictPropertyEffect::Analyze(
+    GameModifierAnalysis&, const AnalysisData* baseData, AiMapChanges&) const {
+    return baseData != nullptr;
 }
 
 // Linux XP2 RVA 0x20c5770
@@ -2605,14 +2951,6 @@ bool AdjustGreatPersonPtsEffect::Analyze(
         bonusPoints, analysis.DiscountRate, analysis.TimeHorizon).AsInt());
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c6460
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGreatPersonPtsPercentEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -2826,14 +3164,6 @@ bool AdjustDistrictCreationEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c71b0
 GameEffectAnalysis::AnalysisData* AdjustDiplomaticBuildingFavorPerTurnEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -2870,14 +3200,6 @@ bool AdjustDiplomaticBuildingFavorPerTurnEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c74b0
 GameEffectAnalysis::AnalysisData* AdjustDiplomaticFavorEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -2905,14 +3227,6 @@ bool AdjustDiplomaticFavorEffect::Analyze(
     analysis.ExpectedBonusValue += discounted.AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c7670
 GameEffectAnalysis::AnalysisData* AdjustDiplomaticFavorPerTurnEffect::InitializeData(
@@ -2943,17 +3257,6 @@ bool AdjustDiplomaticFavorPerTurnEffect::Analyze(
     analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c7870
 GameEffectAnalysis::AnalysisData* AdjustDiplomaticPointsEffect::InitializeData(
@@ -3014,14 +3317,6 @@ bool AdjustDiplomaticPointsEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_FAITH;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c7ca0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustFaithDispersalEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -3101,14 +3396,6 @@ bool AdjustGovernmentSlotsEffect::Analyze(GameModifierAnalysis& analysis,
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_GOVERNOR;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c8130
 GameEffectAnalysis::AnalysisData* AdjustGovernorPointsEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -3141,14 +3428,6 @@ bool AdjustGovernorPointsEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c8330
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGrievanceGenerationEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -3209,18 +3488,6 @@ bool AdjustGrievanceGenerationEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-extern YieldTypes YIELD_PRODUCTION;
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-extern PseudoYieldTypes PSEUDOYIELD_WONDER;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c86e0
 GameEffectAnalysis::AnalysisData* AdjustGreatPersonBonusEffect::InitializeData(
@@ -3369,14 +3636,6 @@ bool AdjustGreatPersonBonusEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_FOOD;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20c9510
 GameEffectAnalysis::AnalysisData * AdjustHappinessEffect::InitializeData(
     const GameEffects::ArgumentList & arguments) const {
@@ -3412,14 +3671,6 @@ bool AdjustHappinessEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c9710
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustHealingFromDispersalEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -3457,13 +3708,31 @@ bool AdjustHealingFromDispersalEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+// Linux XP2 RVA 0x20c9970
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNoCapResourceEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
 }
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20c9980
+bool AdjustNoCapResourceEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
+    if (analysis.Player && analysis.Player->GetID() == analysis.Opponent &&
+        analysis.Resource != ResourceTypes::NO_RESOURCE) {
+        const int numResources = analysis.Player->GetResources().GetResourceAmount(
+            analysis.Resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        if (numResources > 1) {
+            FixedPoint income(0);
+            for (const GameCore::City::Instance& city : analysis.Player->GetCities()) {
+                const FixedPoint cityIncome = ValueManager::AmenityValue(
+                    *analysis.Player, city, 1, FixedPoint{analysis.DiscountRate},
+                    analysis.StartTurn, analysis.TimeHorizon);
+                income = income < cityIncome ? cityIncome : income;
+            }
+            analysis.ExpectedBonusValue += income.AsInt();
+        }
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x20c9af0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustInfluencePointsPerTurnEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -3498,13 +3767,37 @@ bool AdjustInfluencePointsPerTurnEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+// Linux XP2 RVA 0x20c9cf0
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNoGreatPersonPtsEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
 }
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20c9d00
+bool AdjustNoGreatPersonPtsEffect::Analyze(GameModifierAnalysis & analysis,
+                                           const GameEffectAnalysis::AnalysisData *,
+                                           AiMapChanges &) const {
+    const GameCore::GreatPersonClassTypes gpClass = analysis.GreatPersonClass;
+    FixedPoint income{0};
+    if (analysis.Player->GetID() == analysis.Opponent) {
+        for (GameCore::Player::Instance * const & major :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (major == analysis.Player) {
+                income -= major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(gpClass) *
+                    FixedPoint{2};
+            } else if (!analysis.Player->GetDiplomacy().HasAllied(major->GetID())) {
+                income += major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(gpClass);
+            }
+        }
+
+        const FixedPoint netIncome =
+            ValueManager::NormalizeYields(income, GameCore::YIELD_GOLD, analysis.Player);
+        analysis.ExpectedBonusValue +=
+            ValueManager::DiscountTimedIncomeStream(
+                netIncome, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+                analysis.TimeHorizon).AsInt();
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x20c9ed0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerReligiousTourismEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -3538,14 +3831,6 @@ bool AdjustPlayerReligiousTourismEffect::Analyze(
     analysis.ExpectedBonusValue += discounted.AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ca0f0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteFavorEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -3582,14 +3867,6 @@ bool AdjustPlayerTradeRouteFavorEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ca300
 GameEffectAnalysis::AnalysisData* AdjustPlayerTradeRoutePlunderFavorEffect::InitializeData(
@@ -3741,14 +4018,6 @@ bool PlayerUnitStrengthEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20cac20
 GameCore::AI::GameEffectAnalysis::AnalysisData * PlayerSuzerainFavorMultiplierEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     SuzerainFavorMultiplierFavorData* data = nullptr;
@@ -3781,14 +4050,6 @@ bool PlayerSuzerainFavorMultiplierEffect::Analyze(
     return false;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20caee0
 bool PlayerTokenForTradeRouteEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
@@ -3805,14 +4066,6 @@ bool PlayerTokenForTradeRouteEffect::Analyze(
     analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20caf70
 GameEffectAnalysis::AnalysisData* PlayerTourismEffect::InitializeData(
@@ -3889,14 +4142,6 @@ bool AdjustPlotYieldEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cb460
 GameEffectAnalysis::AnalysisData* AdjustProjectProductionEffect::InitializeData(
@@ -3998,14 +4243,6 @@ bool AdjustResourcePowerGovernorEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20cbc10
 GameEffectAnalysis::AnalysisData* AdjustRiverDistrictEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -4045,14 +4282,6 @@ bool AdjustRiverDistrictEffect::Analyze(
     analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cbf20
 GameEffectAnalysis::AnalysisData* AdjustRiverWonderEffect::InitializeData(
@@ -4096,14 +4325,6 @@ bool AdjustRiverWonderEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cc220
 GameEffectAnalysis::AnalysisData* AdjustSpaceRaceProductionEffect::InitializeData(
@@ -4176,6 +4397,24 @@ bool AdjustTradeRouteCapacityEffect::Analyze(
     const auto value = ValueManager::TradeRouteValue(analysis.Player, FixedPoint{analysis.DiscountRate},
                                                       analysis.StartTurn, analysis.TimeHorizon, data->m_amount);
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    return true;
+}
+
+// Linux XP2 RVA 0x20cc6f0
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteImmunityEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20cc700
+bool AdjustTradeRouteImmunityEffect::Analyze(
+    GameModifierAnalysis & analysis, const GameEffectAnalysis::AnalysisData *, AiMapChanges &) const {
+    if (analysis.Player && analysis.Unit1 != static_cast<GameCore::UnitTypes>(-1) &&
+        analysis.Player->GetTrade().GetOutgoingRouteCapacity() >
+            analysis.Player->GetUnits().GetNumUnitsOfType(analysis.Unit1)) {
+        analysis.ExpectedBonusValue += unsigned((ValueManager::TradeRouteValue(
+            analysis.Player, GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon, 1) * GameCore::FixedPoint{0.01f}).AsInt());
+    }
     return true;
 }
 
@@ -4260,15 +4499,6 @@ bool AdjustTradeRouteYieldOtherEffect::Analyze(
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ccd60
 GameEffectAnalysis::AnalysisData* AdjustUnitXpEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
@@ -4371,13 +4601,44 @@ bool AdjustUnitBypassWallEffect::Analyze(
     return baseData != nullptr;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
+// Linux XP2 RVA 0x20cd3a0
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitCannotAttackEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
 }
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20cd3b0
+bool AdjustUnitCannotAttackEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
+    if (!analysis.Unit && analysis.Unit1 == static_cast<GameCore::UnitTypes>(-1) || !analysis.Player) return false;
+
+    const GameCore::ReligionTypes myReligion =
+        analysis.Player->GetReligiousAI().GetFavoredReligion();
+    if (myReligion == static_cast<GameCore::ReligionTypes>(-1)) return true;
+
+    const auto& cities = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCities();
+    unsigned numUnconvertedCities = 0;
+    for (const GameCore::AI::CityKnowledge& cityKnowledge : cities) {
+        if (cityKnowledge.TimeSinceSeen() <= 2 &&
+            cityKnowledge.GetReligion() != myReligion) {
+            ++numUnconvertedCities;
+        }
+    }
+
+    const GameCore::AI::TargetList targets =
+        analysis.Player->GetTargets().GetTargetList().Filter(
+            // Linux XP2 RVA 0x20dc8d0
+            [](const GameCore::AI::AiTarget& target) {
+                return target.TargetType == TARGET_RELIGIOUS_UNIT;
+            });
+    if (targets.size() >= (numUnconvertedCities >> 1)) {
+        const GameCore::FixedPoint valueReduction{
+            float(targets.size()) / float(numUnconvertedCities)};
+        analysis.ExpectedBonusValue -= ValueManager::DiscountTimedIncomeStream(
+            valueReduction, GameCore::FixedPoint{analysis.DiscountRate},
+            analysis.StartTurn, analysis.TimeHorizon).AsInt();
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x20cd610
 GameEffectAnalysis::AnalysisData* AdjustUnitExtraMovesEffect::InitializeData(
@@ -4419,14 +4680,6 @@ bool AdjustUnitExtraMovesEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_CITY_BASE;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20cd970
 bool AdjustUnitLoyaltyDamageEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
@@ -4462,14 +4715,6 @@ bool AdjustUnitAttackWallEffect::Analyze(
     GameModifierAnalysis&, const AnalysisData* baseData, AiMapChanges&) const {
     return baseData != nullptr;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cdb70
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitAttackWallWholeGamePromotionClassEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -4556,14 +4801,6 @@ bool AdjustUnitGrantExperienceEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20ce260
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitTerrainEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     // Linux XP2 RVA 0x20df110
@@ -4588,15 +4825,6 @@ bool AdjustUnitTerrainEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ce3b0
 GameEffectAnalysis::AnalysisData* AdjustUnitMovement::InitializeData(const GameEffects::ArgumentList& arguments) const {
@@ -4628,14 +4856,6 @@ bool AdjustUnitMovement::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ce640
 GameEffectAnalysis::AnalysisData* AdjustUnitUpgradeDiscountEffect::InitializeData(
@@ -4669,14 +4889,6 @@ bool AdjustUnitUpgradeDiscountEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20ce8f0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustSeeThroughEffect::InitializeData(const GameEffects::ArgumentList &) const {
     return new (Platform::GetMemBlockType(),
@@ -4700,14 +4912,6 @@ bool AdjustSeeThroughEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cea20
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustIgnoreZocEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -4739,14 +4943,6 @@ bool AdjustIgnoreZocEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20cec00
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustParadropEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
@@ -4775,14 +4971,6 @@ bool AdjustParadropEffect::Analyze(
 
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cedd0
 GameEffectAnalysis::AnalysisData* AdjustUnitMaintenanceDiscount::InitializeData(const GameEffects::ArgumentList& arguments) const {
@@ -4822,14 +5010,6 @@ bool AdjustUnitMaintenanceDiscount::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cf0e0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustMoveAndAttackEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -4880,14 +5060,6 @@ bool AdjustInvalidTerrainEffect::Analyze(GameModifierAnalysis&,
     const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
     return baseData != nullptr;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cf3a0
 GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
@@ -4949,12 +5121,6 @@ bool AdjustUnitProductionEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore { extern YieldTypes YIELD_GOLD; }
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20cf820
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitPurchaseCostEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     UnitPurchaseData* data = nullptr;
@@ -5015,14 +5181,6 @@ bool AdjustUnitPropertyEffect::Analyze(
     return baseData != nullptr;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20cfc70
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitRockBandTourismBomValuePeaceEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     RockBandPeaceData* data = nullptr;
@@ -5076,14 +5234,6 @@ bool AdjustUnitRockBandTourismBomValuePeaceEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d0020
 GameEffectAnalysis::AnalysisData* AdjustUnitSeaMovesEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     MoveData* data = nullptr;
@@ -5119,14 +5269,6 @@ bool AdjustUnitSeaMovesEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d0250
 GameEffectAnalysis::AnalysisData* AdjustUnitSightEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     SightData* data = nullptr;
@@ -5158,14 +5300,6 @@ bool AdjustUnitSightEffect::Analyze(
 
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d0450
 GameEffectAnalysis::AnalysisData* AdjustWmdCountEffect::InitializeData(
@@ -5393,13 +5527,39 @@ bool AssignUnitPropertyEffect::Analyze(
     return baseData != nullptr;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE;
+// Linux XP2 RVA 0x20d16a0
+bool GrantHeroEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    analysis.ExpectedBonusValue += 1000;
+    return true;
 }
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20d16c0
+GameCore::AI::GameEffectAnalysis::AnalysisData * RecommissionReactorEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20d16d0
+bool RecommissionReactorEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData*, AiMapChanges&) const {
+    if (!analysis.City || !analysis.Player) return true;
+
+    const FixedPoint reactorFailureChance =
+        Game::Fallout::Manager::Get().GetChanceOfNuclearAccident(analysis.City, 1);
+    const FixedPoint chancePerTurn = reactorFailureChance * FixedPoint{0.01f};
+    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto* cityKnowledge = knowledge.GetKnownCity(analysis.City->GetComponentID());
+    if (!cityKnowledge) return true;
+
+    const FixedPoint cityValue = ValueManager::CityValue(*cityKnowledge, analysis.Player);
+    const FixedPoint value = ValueManager::DiscountTimedIncomeStream(
+        chancePerTurn * cityValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+        analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += value.AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x20d17f0
 GameCore::AI::GameEffectAnalysis::AnalysisData * DisableGrievanceDecayEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -5456,6 +5616,25 @@ bool EnableUnitFaithPurchaseEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
     analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(1));
+    return true;
+}
+
+// Linux XP2 RVA 0x20d1b90
+GameCore::AI::GameEffectAnalysis::AnalysisData * ExploreMapEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20d1ba0
+bool ExploreMapEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData*, AiMapChanges&) const {
+    if (analysis.Player) {
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            FixedPoint{analysis.Player->GetTargets().NumUnrevealedTiles()},
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            FixedPoint{analysis.Player->GetTargets().NumNotVisibleTiles() * 0.5f},
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    }
     return true;
 }
 
@@ -5531,6 +5710,34 @@ bool FeatureAdjacencyEffect::Analyze(
                 bonus, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
             ValueManager::DiscountIncomeStream(
                 bonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn)).AsInt();
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x20d2350
+GameCore::AI::GameEffectAnalysis::AnalysisData * GovernorCopyLuxuriesEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20d2360
+bool GovernorCopyLuxuriesEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
+    if (!analysis.City || !analysis.Player) return true;
+
+    const auto& cityPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(
+        analysis.City->GetOwner());
+    const auto& playerResources = cityPlayer.GetResources();
+    for (auto* const& resource : GameCore::Definitions::GetResourceDefinitions()) {
+        if (resource->GetResourceTypeHash() != 0xa9f06a65u) continue;
+        if (playerResources.GetResourceAmount(
+                static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()),
+                GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 0)
+            continue;
+
+        analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
+            *analysis.Player,
+            static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), 1,
+            FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon).AsInt();
     }
     return true;
 }
@@ -5666,14 +5873,6 @@ bool GrantAbilityEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisD
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_SCIENCE;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d2da0
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantAllTechBoostByEra::InitializeData(const GameEffects::ArgumentList & arguments) const {
     EraData* data = nullptr;
@@ -5794,6 +5993,38 @@ bool AdjustBuildingHousingEffect::Analyze(GameModifierAnalysis& analysis, const 
             cityAi, cityGrowth, analysis.DiscountRate, analysis.City->GetPopulation(),
             data->m_amount, analysis.StartTurn, analysis.TimeHorizon).AsInt());
     }
+    return true;
+}
+
+// Linux XP2 RVA 0x20d3740
+bool AdjustGreatPersonPatronageEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
+    const PatronageData* const data = static_cast<const PatronageData*>(baseData);
+    YieldTypes yieldType = data->yieldType;
+    if (yieldType == static_cast<YieldTypes>(-1)) yieldType = analysis.Yield;
+    if (yieldType == static_cast<YieldTypes>(-1)) return false;
+
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::GreatPersonClass>& greatPeople =
+        Definitions::GetGreatPersonClassDefinitions();
+    const Game::GreatPeople& timeline = Game::GreatPeople::Get();
+    FixedPoint bestCostPerson{-1};
+    for (Definition::GreatPersonClass* const& greatPersonClass : greatPeople) {
+        const GreatPersonClassTypes gpClass =
+            static_cast<GreatPersonClassTypes>(greatPersonClass->GetCollectionIndex());
+        const GreatPersonIndividualTypes gpIndividual = timeline.GetAvailablePersonByClass(gpClass);
+        if (gpIndividual == static_cast<GreatPersonIndividualTypes>(-1)) continue;
+
+        const FixedPoint patronCost{timeline.GetPatronizeCost(
+            analysis.Player->GetID(), gpIndividual, yieldType)};
+        bestCostPerson = bestCostPerson < patronCost ? patronCost : bestCostPerson;
+    }
+
+    const FixedPoint bonus = bestCostPerson.ScaleByPercentage(
+        FixedPoint{data->m_amount}, nullptr);
+    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+        bonus * FixedPoint{0.5f}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }
 
@@ -5995,6 +6226,31 @@ bool AdjustPlayerResourceStockpileCapEffect::Analyze(
     return true;
 }
 
+// Linux XP2 RVA 0x20d44f0
+bool AdjustPlayerValidBuildingEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const {
+    const auto* data = static_cast<const ValidBuildingData*>(baseData);
+    if (!data) return false;
+
+    FixedPointT<8> maxBuildingValue{0};
+    if (analysis.Player) {
+        const auto& cities = analysis.Player->GetCities();
+        auto city = cities.begin();
+        const auto end = cities.end();
+        while (city != end) {
+            const auto& currentCity = *city;
+            const FixedPointT<8> value = ValueManager::Value(
+                data->m_building, FixedPointT<8>{analysis.DiscountRate}, analysis.StartTurn,
+                analysis.TimeHorizon, *analysis.Player, currentCity, currentCity.GetLocation(), changes);
+            maxBuildingValue = maxBuildingValue < value ? value : maxBuildingValue;
+            ++city;
+        }
+    }
+
+    analysis.ExpectedBonusValue += int(float(maxBuildingValue.AsInt()) * 1.5f);
+    return true;
+}
+
 // Linux XP2 RVA 0x20d4670
 GameEffectAnalysis::AnalysisData* AdjustExtraUnitEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -6060,14 +6316,6 @@ bool GrantBuildingEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d49c0
 GameEffectAnalysis::AnalysisData* GrantInfluenceWonderEffect::InitializeData(
@@ -6242,13 +6490,17 @@ bool GrantFreeResourceExtractionEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+// Linux XP2 RVA 0x20d54a0
+bool GrantFreeResourceVisibilityEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData || !analysis.Player) return false;
+    const auto* const data = static_cast<const FreeResourceVisbilityData*>(baseData);
+    if (!analysis.Player->GetResources().IsResourceVisible(data->m_resource)) {
+        analysis.ExpectedBonusValue += 150;
+    }
+    return true;
 }
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d54f0
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantInfluenceTokenEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -6287,14 +6539,6 @@ bool GrantInfluenceTokenEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_FAITH;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d56a0
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFaithFromHarvest::InitializeData(const GameEffects::ArgumentList & arguments) const {
     FaithData* data = nullptr;
@@ -6321,14 +6565,6 @@ bool GrantFaithFromHarvest::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_FAITH;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d5830
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFaithFromFeature::InitializeData(const GameEffects::ArgumentList & arguments) const {
     FaithData* data = nullptr;
@@ -6354,14 +6590,6 @@ bool GrantFaithFromFeature::Analyze(
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_SCIENCE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d59c0
 GameEffectAnalysis::AnalysisData* GrantRandomTechBoostEffect::InitializeData(
@@ -6424,14 +6652,6 @@ bool GrantRandomTechBoostEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_CULTURE;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d5e20
 GameEffectAnalysis::AnalysisData* GrantRandomCivicBoostEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -6492,14 +6712,6 @@ bool GrantRandomCivicBoostEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d6280
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantSpyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -6630,14 +6842,6 @@ bool GrantYieldFromYieldRateEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d6a60
 GameEffectAnalysis::AnalysisData* AdjustPurchasePlotEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -6727,14 +6931,6 @@ bool AdjustResourceAccumulationEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern GameCore::PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d6f70
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustScienceVictoryPointsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     ScienceVictoryData* data = nullptr;
@@ -6769,6 +6965,44 @@ bool AdjustScienceVictoryPointsEffect::Analyze(
     analysis.ExpectedBonusValue += ValueManager::NormalizePseudoYields(
         GameCore::FixedPoint{baseValue}, GameCore::PSEUDOYIELD_SPACE_RACE,
         analysis.Player, static_cast<GameCore::PlayerTypes>(-1)).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x20d71a0
+GameCore::AI::GameEffectAnalysis::AnalysisData * MountainTunnelEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20d71b0
+bool MountainTunnelEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData*, AiMapChanges&) const {
+    if (!analysis.Plot || !analysis.Player) return true;
+
+    int numAdjacentRoads = 0;
+    const auto& map = Context::Globals::GetMap();
+    const auto& routeManager = Map::Route::Manager::Get(*map);
+    bool hasNeighborPortal = false;
+    bool hasNeighborMountain = false;
+    // Linux XP2 RVA 0x20dca90
+    const auto adjacentRoads = [&](const Map::Plot::Instance* plot) {
+        if (plot->IsRoute()) {
+            ++numAdjacentRoads;
+        } else if (routeManager.GetPortalAtPlot(plot)) {
+            hasNeighborPortal = true;
+        }
+        if (plot->IsMountain()) hasNeighborMountain = true;
+    };
+    map->IterateRing(analysis.Plot, 1, adjacentRoads);
+
+    if (!hasNeighborPortal && hasNeighborMountain) {
+        const FixedPoint tradeValuePerTurn =
+            ValueManager::GetBestTradeRouteValue(analysis.Player) *
+            FixedPoint{numAdjacentRoads} * FixedPoint{0.5f};
+        const FixedPoint value = ValueManager::DiscountTimedIncomeStream(
+            tradeValuePerTurn, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
     return true;
 }
 
@@ -6875,6 +7109,24 @@ bool AdjustPlayerYieldEffect::Analyze(
             ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
         analysis.ExpectedBonusValue += unsigned(value.AsInt());
     }
+    return true;
+}
+
+// Linux XP2 RVA 0x20d7e30
+bool AdjustPlayerYieldPerGreatPersonEffect::Analyze(
+    GameModifierAnalysis & analysis, const AnalysisData * baseData, AiMapChanges &) const {
+    const auto * data = static_cast<const YieldChangeData *>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    if (analysis.Yield != static_cast<YieldTypes>(-1) && analysis.Yield != data->m_yield) return true;
+    const int count = analysis.Player->GetResources().GetResourceAmount(
+        data->m_resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+    const int amount = int(unsigned(count) * unsigned(data->m_amount));
+    const auto stream = ValueManager::NormalizeYields(FixedPoint{amount}, data->m_yield, nullptr);
+    const auto value =
+        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 
@@ -6995,14 +7247,6 @@ bool AdjustCityTradeYieldPerDestStrategicInternational::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d85d0
 GameEffectAnalysis::AnalysisData* AdjustDistrictProductionEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     DistrictProductionData* data = nullptr;
@@ -7035,14 +7279,6 @@ bool AdjustDistrictProductionEffect::Analyze(GameModifierAnalysis& analysis, con
     analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d8810
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDuplicateFirstInfluenceTokenEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -7088,14 +7324,6 @@ bool AdjustDuplicateFirstInfluenceTokenEffect::Analyze(
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d8a10
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDuplicateInfluenceTokenRivalEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -7180,13 +7408,24 @@ bool AdjustFullAccessStrategicEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+// Linux XP2 RVA 0x20d8ef0
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustOpenBordersInfluenceEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return nullptr;
 }
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20d8f00
+bool AdjustOpenBordersInfluenceEffect::Analyze(
+    GameModifierAnalysis & analysis, const AnalysisData *, AiMapChanges &) const {
+    if (!analysis.Player) return true;
+
+    for (GameCore::Player::Instance * MinorCiv :
+         GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
+        if (MinorCiv->GetInfluence().GetSuzerain() != analysis.Player->GetID()) {
+            analysis.ExpectedBonusValue += 10;
+        }
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x20d8f90
 GameEffectAnalysis::AnalysisData* AdjustSpyBonusEffect::InitializeData(
@@ -7229,14 +7468,6 @@ bool AdjustSpyBonusEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20d91d0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNumberStolenTechsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     SpyBonusData* data = nullptr;
@@ -7277,13 +7508,16 @@ bool AdjustNumberStolenTechsEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+// Linux XP2 RVA 0x20d95e0
+bool AdjustCitySpyYieldEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.Player) return true;
+    const auto& data = *static_cast<const SpyYieldData*>(baseData);
+    const auto value = ValueManager::NormalizeYields(data.m_percentage * FixedPoint{100}, data.m_yield, analysis.Player);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    return true;
 }
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d9670
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteTourismEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -7475,14 +7709,6 @@ bool AdjustPlayerYieldPerTributaryModEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20da2a0
 GameEffectAnalysis::AnalysisData* AdjustPlayerDistrictPilliageModEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     PillageModData* data = nullptr;
@@ -7528,14 +7754,6 @@ bool AdjustPlayerDistrictPilliageModEffect::Analyze(
         expectedValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_RELIGIOUS;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20da5d0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitNoForeignSpreadEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -7635,12 +7853,6 @@ bool AdjustPlayerTradeRouteForeignEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore { extern YieldTypes YIELD_GOLD; }
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20dacf0
 GameEffectAnalysis::AnalysisData* AdjustPillageImprovementModEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     PillageModData* data = nullptr;
@@ -7692,14 +7904,6 @@ bool AdjustPillageImprovementModEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20db050
 GameEffectAnalysis::AnalysisData* AdjustUnitSpyOperationTimeEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
@@ -7736,14 +7940,6 @@ bool AdjustUnitSpyOperationTimeEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20db2a0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitStrengthReductionEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -7782,15 +7978,6 @@ bool AdjustUnitStrengthReductionEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_PRODUCTION;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20db4e0
 GameEffectAnalysis::AnalysisData* AdjustCityEraTagUnitProductionEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
@@ -7884,14 +8071,6 @@ bool AdjustPlayerWarWearinessModEffect::Analyze(
     }
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20dbbc0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustAllianceEnvoysEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
@@ -7995,14 +8174,6 @@ bool AdjustAllianceResearchAgreementEffect::Analyze(
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_SCIENCE;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20dc1c0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustAllianceScienceEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     AllianceScienceData* data = nullptr;
@@ -8030,14 +8201,6 @@ bool AdjustAllianceScienceEffect::Analyze(
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20dc3a0
 GameEffectAnalysis::AnalysisData* AdjustAllianceTourismEffect::InitializeData(
@@ -8072,14 +8235,6 @@ bool AdjustAllianceTourismEffect::Analyze(
     analysis.ExpectedBonusValue += bonusValue.AsInt();
     return true;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_FAITH;
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20dc5e0
 GameEffectAnalysis::AnalysisData* AdjustAllianceYieldFromReligionEffect::InitializeData(
@@ -8119,400 +8274,6 @@ bool AdjustAllianceYieldFromReligionEffect::Analyze(
         analysis.ExpectedBonusValue += value.AsInt();
         return true;
     }
-    return true;
-}
-
-extern AiTargetType TARGET_RELIGIOUS_UNIT;
-
-// Linux XP2 RVA 0x20cd3a0
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitCannotAttackEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20cd3b0
-bool AdjustUnitCannotAttackEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
-    if (!analysis.Unit && analysis.Unit1 == static_cast<GameCore::UnitTypes>(-1) || !analysis.Player) return false;
-
-    const GameCore::ReligionTypes myReligion =
-        analysis.Player->GetReligiousAI().GetFavoredReligion();
-    if (myReligion == static_cast<GameCore::ReligionTypes>(-1)) return true;
-
-    const auto& cities = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCities();
-    unsigned numUnconvertedCities = 0;
-    for (const GameCore::AI::CityKnowledge& cityKnowledge : cities) {
-        if (cityKnowledge.TimeSinceSeen() <= 2 &&
-            cityKnowledge.GetReligion() != myReligion) {
-            ++numUnconvertedCities;
-        }
-    }
-
-    const GameCore::AI::TargetList targets =
-        analysis.Player->GetTargets().GetTargetList().Filter(
-            // Linux XP2 RVA 0x20dc8d0
-            [](const GameCore::AI::AiTarget& target) {
-                return target.TargetType == TARGET_RELIGIOUS_UNIT;
-            });
-    if (targets.size() >= (numUnconvertedCities >> 1)) {
-        const GameCore::FixedPoint valueReduction{
-            float(targets.size()) / float(numUnconvertedCities)};
-        analysis.ExpectedBonusValue -= ValueManager::DiscountTimedIncomeStream(
-            valueReduction, GameCore::FixedPoint{analysis.DiscountRate},
-            analysis.StartTurn, analysis.TimeHorizon).AsInt();
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20c5450
-GameEffectAnalysis::AnalysisData* AdjustDistrictPropertyEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    const auto key = processor.GetStringValue("Key", nullptr);
-    if (!amount || key.empty()) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2702, 0x33, 0) DistrictPropertyData;
-    data->m_amount = amount;
-    data->m_key = Utilities::MakeHash(key.c_str());
-    return data;
-}
-
-// Linux XP2 RVA 0x20c5760
-bool AdjustDistrictPropertyEffect::Analyze(
-    GameModifierAnalysis&, const AnalysisData* baseData, AiMapChanges&) const {
-    return baseData != nullptr;
-}
-
-// Linux XP2 RVA 0x20c9970
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNoCapResourceEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20c9980
-bool AdjustNoCapResourceEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
-    if (analysis.Player && analysis.Player->GetID() == analysis.Opponent &&
-        analysis.Resource != ResourceTypes::NO_RESOURCE) {
-        const int numResources = analysis.Player->GetResources().GetResourceAmount(
-            analysis.Resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (numResources > 1) {
-            FixedPoint income(0);
-            for (const GameCore::City::Instance& city : analysis.Player->GetCities()) {
-                const FixedPoint cityIncome = ValueManager::AmenityValue(
-                    *analysis.Player, city, 1, FixedPoint{analysis.DiscountRate},
-                    analysis.StartTurn, analysis.TimeHorizon);
-                income = income < cityIncome ? cityIncome : income;
-            }
-            analysis.ExpectedBonusValue += income.AsInt();
-        }
-    }
-    return true;
-}
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern YieldTypes YIELD_GOLD;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20c9cf0
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNoGreatPersonPtsEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20c9d00
-bool AdjustNoGreatPersonPtsEffect::Analyze(GameModifierAnalysis & analysis,
-                                           const GameEffectAnalysis::AnalysisData *,
-                                           AiMapChanges &) const {
-    const GameCore::GreatPersonClassTypes gpClass = analysis.GreatPersonClass;
-    FixedPoint income{0};
-    if (analysis.Player->GetID() == analysis.Opponent) {
-        for (GameCore::Player::Instance * const & major :
-             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            if (major == analysis.Player) {
-                income -= major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(gpClass) *
-                    FixedPoint{2};
-            } else if (!analysis.Player->GetDiplomacy().HasAllied(major->GetID())) {
-                income += major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(gpClass);
-            }
-        }
-
-        const FixedPoint netIncome =
-            ValueManager::NormalizeYields(income, GameCore::YIELD_GOLD, analysis.Player);
-        analysis.ExpectedBonusValue +=
-            ValueManager::DiscountTimedIncomeStream(
-                netIncome, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
-                analysis.TimeHorizon).AsInt();
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20d8ef0
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustOpenBordersInfluenceEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20d8f00
-bool AdjustOpenBordersInfluenceEffect::Analyze(
-    GameModifierAnalysis & analysis, const AnalysisData *, AiMapChanges &) const {
-    if (!analysis.Player) return true;
-
-    for (GameCore::Player::Instance * MinorCiv :
-         GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
-        if (MinorCiv->GetInfluence().GetSuzerain() != analysis.Player->GetID()) {
-            analysis.ExpectedBonusValue += 10;
-        }
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20cc6f0
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteImmunityEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20cc700
-bool AdjustTradeRouteImmunityEffect::Analyze(
-    GameModifierAnalysis & analysis, const GameEffectAnalysis::AnalysisData *, AiMapChanges &) const {
-    if (analysis.Player && analysis.Unit1 != static_cast<GameCore::UnitTypes>(-1) &&
-        analysis.Player->GetTrade().GetOutgoingRouteCapacity() >
-            analysis.Player->GetUnits().GetNumUnitsOfType(analysis.Unit1)) {
-        analysis.ExpectedBonusValue += unsigned((ValueManager::TradeRouteValue(
-            analysis.Player, GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
-            analysis.TimeHorizon, 1) * GameCore::FixedPoint{0.01f}).AsInt());
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20d1b90
-GameCore::AI::GameEffectAnalysis::AnalysisData * ExploreMapEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20d1ba0
-bool ExploreMapEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData*, AiMapChanges&) const {
-    if (analysis.Player) {
-        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
-            FixedPoint{analysis.Player->GetTargets().NumUnrevealedTiles()},
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
-        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
-            FixedPoint{analysis.Player->GetTargets().NumNotVisibleTiles() * 0.5f},
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20d2350
-GameCore::AI::GameEffectAnalysis::AnalysisData * GovernorCopyLuxuriesEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20d2360
-bool GovernorCopyLuxuriesEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
-    if (!analysis.City || !analysis.Player) return true;
-
-    const auto& cityPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(
-        analysis.City->GetOwner());
-    const auto& playerResources = cityPlayer.GetResources();
-    for (auto* const& resource : GameCore::Definitions::GetResourceDefinitions()) {
-        if (resource->GetResourceTypeHash() != 0xa9f06a65u) continue;
-        if (playerResources.GetResourceAmount(
-                static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()),
-                GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 0)
-            continue;
-
-        analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
-            *analysis.Player,
-            static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), 1,
-            FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon).AsInt();
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20d71a0
-GameCore::AI::GameEffectAnalysis::AnalysisData * MountainTunnelEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20d71b0
-bool MountainTunnelEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData*, AiMapChanges&) const {
-    if (!analysis.Plot || !analysis.Player) return true;
-
-    int numAdjacentRoads = 0;
-    const auto& map = Context::Globals::GetMap();
-    const auto& routeManager = Map::Route::Manager::Get(*map);
-    bool hasNeighborPortal = false;
-    bool hasNeighborMountain = false;
-    // Linux XP2 RVA 0x20dca90
-    const auto adjacentRoads = [&](const Map::Plot::Instance* plot) {
-        if (plot->IsRoute()) {
-            ++numAdjacentRoads;
-        } else if (routeManager.GetPortalAtPlot(plot)) {
-            hasNeighborPortal = true;
-        }
-        if (plot->IsMountain()) hasNeighborMountain = true;
-    };
-    map->IterateRing(analysis.Plot, 1, adjacentRoads);
-
-    if (!hasNeighborPortal && hasNeighborMountain) {
-        const FixedPoint tradeValuePerTurn =
-            ValueManager::GetBestTradeRouteValue(analysis.Player) *
-            FixedPoint{numAdjacentRoads} * FixedPoint{0.5f};
-        const FixedPoint value = ValueManager::DiscountTimedIncomeStream(
-            tradeValuePerTurn, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
-            analysis.TimeHorizon);
-        analysis.ExpectedBonusValue += value.AsInt();
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20d16c0
-GameCore::AI::GameEffectAnalysis::AnalysisData * RecommissionReactorEffect::InitializeData(const GameEffects::ArgumentList &) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20d16d0
-bool RecommissionReactorEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData*, AiMapChanges&) const {
-    if (!analysis.City || !analysis.Player) return true;
-
-    const FixedPoint reactorFailureChance =
-        Game::Fallout::Manager::Get().GetChanceOfNuclearAccident(analysis.City, 1);
-    const FixedPoint chancePerTurn = reactorFailureChance * FixedPoint{0.01f};
-    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
-    const auto* cityKnowledge = knowledge.GetKnownCity(analysis.City->GetComponentID());
-    if (!cityKnowledge) return true;
-
-    const FixedPoint cityValue = ValueManager::CityValue(*cityKnowledge, analysis.Player);
-    const FixedPoint value = ValueManager::DiscountTimedIncomeStream(
-        chancePerTurn * cityValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
-        analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += value.AsInt();
-    return true;
-}
-
-// Linux XP2 RVA 0x20c53a0
-bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const {
-    const auto* data = static_cast<const DistrictGppData*>(baseData);
-    if (!data) return false;
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        ValueManager::NormalizePseudoYields(FixedPoint{float(data->m_amount) * 0.5f},
-            data->m_gppYieldType, analysis.Player, static_cast<PlayerTypes>(-1)),
-        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
-    return true;
-}
-
-// Linux XP2 RVA 0x20d16a0
-bool GrantHeroEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
-    AiMapChanges&) const {
-    if (!baseData) return false;
-    analysis.ExpectedBonusValue += 1000;
-    return true;
-}
-
-// Linux XP2 RVA 0x20d3740
-bool AdjustGreatPersonPatronageEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-
-    const PatronageData* const data = static_cast<const PatronageData*>(baseData);
-    YieldTypes yieldType = data->yieldType;
-    if (yieldType == static_cast<YieldTypes>(-1)) yieldType = analysis.Yield;
-    if (yieldType == static_cast<YieldTypes>(-1)) return false;
-
-    const Definition::DefinitionCollectionWithTypeIndex<Definition::GreatPersonClass>& greatPeople =
-        Definitions::GetGreatPersonClassDefinitions();
-    const Game::GreatPeople& timeline = Game::GreatPeople::Get();
-    FixedPoint bestCostPerson{-1};
-    for (Definition::GreatPersonClass* const& greatPersonClass : greatPeople) {
-        const GreatPersonClassTypes gpClass =
-            static_cast<GreatPersonClassTypes>(greatPersonClass->GetCollectionIndex());
-        const GreatPersonIndividualTypes gpIndividual = timeline.GetAvailablePersonByClass(gpClass);
-        if (gpIndividual == static_cast<GreatPersonIndividualTypes>(-1)) continue;
-
-        const FixedPoint patronCost{timeline.GetPatronizeCost(
-            analysis.Player->GetID(), gpIndividual, yieldType)};
-        bestCostPerson = bestCostPerson < patronCost ? patronCost : bestCostPerson;
-    }
-
-    const FixedPoint bonus = bestCostPerson.ScaleByPercentage(
-        FixedPoint{data->m_amount}, nullptr);
-    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
-        bonus * FixedPoint{0.5f}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
-    return true;
-}
-
-// Linux XP2 RVA 0x20d44f0
-bool AdjustPlayerValidBuildingEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const {
-    const auto* data = static_cast<const ValidBuildingData*>(baseData);
-    if (!data) return false;
-
-    FixedPointT<8> maxBuildingValue{0};
-    if (analysis.Player) {
-        const auto& cities = analysis.Player->GetCities();
-        auto city = cities.begin();
-        const auto end = cities.end();
-        while (city != end) {
-            const auto& currentCity = *city;
-            const FixedPointT<8> value = ValueManager::Value(
-                data->m_building, FixedPointT<8>{analysis.DiscountRate}, analysis.StartTurn,
-                analysis.TimeHorizon, *analysis.Player, currentCity, currentCity.GetLocation(), changes);
-            maxBuildingValue = maxBuildingValue < value ? value : maxBuildingValue;
-            ++city;
-        }
-    }
-
-    analysis.ExpectedBonusValue += int(float(maxBuildingValue.AsInt()) * 1.5f);
-    return true;
-}
-
-// Linux XP2 RVA 0x20d54a0
-bool GrantFreeResourceVisibilityEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
-    AiMapChanges&) const {
-    if (!baseData || !analysis.Player) return false;
-    const auto* const data = static_cast<const FreeResourceVisbilityData*>(baseData);
-    if (!analysis.Player->GetResources().IsResourceVisible(data->m_resource)) {
-        analysis.ExpectedBonusValue += 150;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x20d7e30
-bool AdjustPlayerYieldPerGreatPersonEffect::Analyze(
-    GameModifierAnalysis & analysis, const AnalysisData * baseData, AiMapChanges &) const {
-    const auto * data = static_cast<const YieldChangeData *>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return true;
-    if (analysis.Yield != static_cast<YieldTypes>(-1) && analysis.Yield != data->m_yield) return true;
-    const int count = analysis.Player->GetResources().GetResourceAmount(
-        data->m_resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    const int amount = int(unsigned(count) * unsigned(data->m_amount));
-    const auto stream = ValueManager::NormalizeYields(FixedPoint{amount}, data->m_yield, nullptr);
-    const auto value =
-        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
-        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
-    return true;
-}
-
-// Linux XP2 RVA 0x20d95e0
-bool AdjustCitySpyYieldEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.Player) return true;
-    const auto& data = *static_cast<const SpyYieldData*>(baseData);
-    const auto value = ValueManager::NormalizeYields(data.m_percentage * FixedPoint{100}, data.m_yield, analysis.Player);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

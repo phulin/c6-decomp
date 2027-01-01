@@ -1,40 +1,606 @@
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 1;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_TradeRouteYield.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/Types/Types_BitField.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
+#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+namespace GameCore {
+
+ extern YieldTypes YIELD_GOLD;
+
+} // namespace GameCore
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2c050b0
 OStream& operator<<(OStream& stream, const GameCore::Trade::Manager& value) {
@@ -55,270 +621,40 @@ IStream& operator>>(IStream& stream, GameCore::Trade::Manager& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_TradeRouteYield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
-#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
-#include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/Types/Types_BitField.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-
-namespace GameCore { extern YieldTypes YIELD_GOLD; }
-
-// Linux XP2 RVA 0x2c066b0
-bool GameCore::Trade::Manager::IsInstantRoadPlacement(GameCore::PlayerTypes) const { return false; }
-
 namespace GameCore::Trade {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+// Linux XP2 RVA 0x3c06800
+uint Manager::ms_uiComponentID;
+
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2c05140
+int PathTransportationFeatures::CalculateTransportationEfficiencyScore() const {
+    if (!Context::Globals::GetParameters()) return 0;
+    int score = multipleDomainFeatures * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_MULTIPLE_DOMAINS();
+    score += portalUses * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_PORTAL_USE();
+    score += bestRouteTiles * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_BEST_ROUTE_TILE();
+    score += waterTiles * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_WATER_TILE();
+    return score;
+}
+
+// Linux XP2 RVA 0x2c051d0
+const Manager & Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2c051f0
+Manager & Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2c05210
+void Manager::RegisterComponent(const char * pszComponentID, Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
 
 // Linux XP2 RVA 0x2c05290
 Manager * Manager::CreateComponent() {
@@ -335,115 +671,32 @@ Manager::Manager()
     m_syncArchive.SetID(componentID.GetBits());
 }
 
-// Linux XP2 RVA 0x2c05670
-void Manager::SubscribeToSignals() {
-    Game::Instance * pGame = Context::Globals::EditGame();
-    if (!pGame) return;
-    m_onUnitDestroyed = pGame->GetSignals().OnUnitDestroyed.Subscribe(
-        Message::Slot(this, &Manager::OnUnitDestroyed));
-    m_onCityDestroyed = pGame->GetSignals().OnCityDestroyed.Subscribe(
-        Message::Slot(this, &Manager::OnCityDestroyed));
-    m_onPlayerDestroyed = pGame->GetSignals().OnPlayerDestroyed.Subscribe(
-        Message::Slot(this, &Manager::OnPlayerDestroyed));
-    m_onWarDeclared = pGame->GetSignals().OnWarDeclared.Subscribe(
-        Message::Slot(this, &Manager::OnWarDeclared));
+// Linux XP2 RVA 0x2c05590
+void Manager::Initialize(Game::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    m_iTotalRoutesCreated = 0;
+    m_kGraph.Initialize();
+    InitializeLogging();
+    SubscribeToSignals();
 }
 
-// Linux XP2 RVA 0x2c06c60
-void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool relocateTrader,
-                                  RouteEndedReason reason) {
-    const Player::CityID & originCity = removedRoute.m_kOriginCity;
-    const Player::CityID & destinationCity = removedRoute.m_kDestinationCity;
-    if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER ||
-        !destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
-    Player::Instance * pOwner = &Context::Globals::GetPlayer(originCity.GetOwner());
-    const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
-    if (pPath) UpdateCitiesAlongPath(*pPath, originCity.GetOwner(), -1);
-    LogRouteEnded(reason, originCity, destinationCity, removedRoute.m_kRoute);
-
-    Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(
-        removedRoute.m_kRoute.GetResourceTypeAttached(), destinationCity, originCity);
-    const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
-    const Map::Instance & kMap = Map::GetInstance();
-    PlotCoord originalTraderLocation;
-    originalTraderLocation.SetInvalid();
-    auto&& r_ = pOwner->GetUnits();
-    if (r_.Find(traderUnit.GetID())) {
-        originalTraderLocation = r_.Find(traderUnit.GetID())->GetLocation();
-        if (relocateTrader && originalTraderLocation.IsValid() && !r_.Find(traderUnit.GetID())->IsDead() &&
-            !r_.Find(traderUnit.GetID())->IsDelayedDeath()) {
-            PlotCoord preferredLocation;
-            preferredLocation.SetInvalid();
-            City::Instance * pOriginCity = pOwner->GetCities().Find(originCity.GetID());
-            if (pOriginCity && !pOriginCity->IsDelayedDeath())
-                preferredLocation = pOriginCity->GetLocation();
-            RelocateTrader(r_.Find(traderUnit.GetID()), preferredLocation);
-        }
-    }
-
-    Player::Instance * pDestinationPlayer = &Context::Globals::GetPlayer(destinationCity.GetOwner());
-    const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
-    Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
-        pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
-    Reporting::Event::Send(0x20f2116e, static_cast<int>(pOwner->GetID()));
-    // XP2 requires the removed route to retain its path for reporting.
-    for (int iPlot : *pPath) {
-        const Map::Plot::Instance * pPlot = kMap.GetPlot(iPlot);
-        if (pPlot && pPlot->IsRoute()) {
-            Map::Route::Connections nConnectivityMask =
-                Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
-            Reporting::Event::Send(Reporting::Event::Type(0x7b65ff2eu, 0xa5eea1c0u),
-                                   pPlot->GetLocation(), nConnectivityMask.GetHighBits(),
-                                   nConnectivityMask.GetLowBits());
-        }
-    }
-    Reporting::Event::Send(0x67e685cau, originalTraderLocation, static_cast<int>(pOwner->GetID()));
-    Reporting::Event::Send(0x5d706996u, originCity, destinationCity);
+// Linux XP2 RVA 0x2c058a0
+void Manager::Uninitialize() {
+    m_iTotalRoutesCreated = 0;
+    m_kGraph.Uninitialize();
+    UnsubscribeFromSignals();
 }
 
-// Linux XP2 RVA 0x2c06420
-void Manager::LogRouteStarted(Player::CityID originCity, Player::CityID destinationCity,
-                              const Route & route) const {
-    LogEvent("Route Started", originCity, destinationCity, route.toLogString().c_str());
+// Linux XP2 RVA 0x2c05930
+void Manager::Reset() {
+    auto* parent = m_pkParent;
+    Uninitialize();
+    Initialize(parent);
 }
 
-// Linux XP2 RVA 0x2c0bf90
-void Manager::LogRouteEnded(RouteEndedReason reason, Player::CityID originCity,
-                            Player::CityID destinationCity, const Route & route) const {
-    ::String::Basic sReason = "";
-    switch (reason) {
-    case RouteEndedReason::EXPIRED: sReason = "Expired"; break;
-    case RouteEndedReason::CANCELED: sReason = "Canceled"; break;
-    case RouteEndedReason::PLUNDERED: sReason = "Plundered"; break;
-    case RouteEndedReason::UNIT_DESTROYED: sReason = "Unit Destroyed"; break;
-    case RouteEndedReason::CITY_DESTROYED: sReason = "City Destroyed"; break;
-    case RouteEndedReason::PLAYER_DESTROYED: sReason = "Player Destroyed"; break;
-    case RouteEndedReason::WAR_DECLARED: sReason = "War Declared"; break;
-    case RouteEndedReason::DISABLED_BY_EFFECT: sReason = "Disabled by Effect"; break;
-    default: sReason = "UNKNOWN"; break;
-    }
-    ::String::Basic sEvent("");
-    sEvent.Format("Route Ended (%s)", sReason.c_str());
-    LogEvent(sEvent.c_str(), originCity, destinationCity, route.toLogString().c_str());
-}
-
-// Linux XP2 RVA 0x2c0c740
-void Manager::LogEvent(const char * event, Player::CityID originCity,
-                       Player::CityID destinationCity, const char * otherInfo) const {
-    Interfaces::ILogFile1 * pLogFile = Context::Globals::GetLogging()->GetLogFile(0x8fb4f0c7u);
-    if (!pLogFile || !pLogFile->IsEnabled()) return;
-    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
-    const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
-    ::String::Basic line("");
-    line.Format("%d, %s, %s, %s", currentTurn, event,
-                pOriginCity ? pOriginCity->GetName() : "Invalid Origin City",
-                pDestinationCity ? pDestinationCity->GetName() : "Invalid Dest City");
-    if (otherInfo) {
-        line.Append(",");
-        line.Append(otherInfo);
-    }
-    pLogFile->Message(line.c_str());
+// Linux XP2 RVA 0x2c05960
+void Manager::DoTurn() {
+    if (ClearTempRoutes()) Context::Globals::GetGame()->GetSignals().OnPotentialTradeRoutesCleared.Dispatch();
 }
 
 // Linux XP2 RVA 0x2c05a00
@@ -508,51 +761,6 @@ void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
     }
 }
 
-// Linux XP2 RVA 0x2c06210
-bool Manager::FindNewPath(Player::CityID originCity, Player::CityID destinationCity,
-                          PlotIndexArray & pathPlots) const {
-    pathPlots.clear();
-    const Map::Instance * pMap = Context::Globals::GetMap();
-    if (!pMap) return false;
-    const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
-    const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
-    if (!pOriginCity || !pDestinationCity) return false;
-
-    bool success = false;
-    const PlotIndexArray * pReversePath = m_kGraph.GetPathToCity(destinationCity, originCity);
-    if (pReversePath) {
-        success = true;
-        for (auto reverseItr = pReversePath->rbegin(); reverseItr != pReversePath->rend(); ++reverseItr)
-            pathPlots.push_back(*reverseItr);
-    } else {
-        Pathfinder::ResultNodeArray kReversePath;
-        success = Movement::TestPath(originCity.GetOwner(), pOriginCity->GetLocation(),
-                                     pDestinationCity->GetLocation(), 0, &kReversePath);
-        if (success) {
-            for (int i = static_cast<int>(kReversePath.size() - 1); i >= 0; --i) {
-                const Map::Plot::Instance * pPlot = pMap->GetPlot(kReversePath.at(i).GetLocation());
-                if (pPlot) pathPlots.push_back(pPlot->GetIndex());
-            }
-        }
-    }
-    return success;
-}
-
-// Linux XP2 RVA 0x2c065d0
-void Manager::UpdateCitiesAlongPath(const PlotIndexArray & pathPlots, PlayerTypes tradePlayer, int routeChange) {
-    if (pathPlots.empty()) return;
-    if (routeChange < -1 || routeChange > 1) routeChange = Utilities::Range(routeChange, -1, 1);
-    const Map::Instance * pMap = Context::Globals::GetMap();
-    if (!pMap) return;
-    for (int plotIndex : pathPlots) {
-        const Map::Plot::Instance * pPlot = pMap->GetPlot(plotIndex);
-        if (!pPlot || !pPlot->IsCity()) continue;
-        City::Instance * pCity = City::CManager::EditCityAt(static_cast<unsigned>(plotIndex));
-        if (!pCity || pCity->GetOwner() == tradePlayer) continue;
-        pCity->EditTrade().ChangeNumForeignRoutesPassingThrough(routeChange);
-    }
-}
-
 // Linux XP2 RVA 0x2c06870
 void Manager::ExpireRoute(Player::CityID originCity, Player::CityID destinationCity) {
     if (!HasOutgoingRoute(originCity, destinationCity)) return;
@@ -587,30 +795,158 @@ void Manager::ExpireRoute(Player::CityID originCity, Player::CityID destinationC
     }
 }
 
-// Linux XP2 RVA 0x2c066c0
-void Manager::PlaceRoadAlongPath(const PlotIndexArray & pathPlots, PlayerTypes tradePlayer) {
-    if (pathPlots.empty()) return;
-    const Map::Instance * pMap = Context::Globals::GetMap();
-    if (!pMap) return;
-    for (int plotIndex : pathPlots) {
-        const Map::Plot::Instance * pPlot = pMap->GetPlot(plotIndex);
-        if (!pPlot) continue;
-        RouteTypes routeType = pMap->GetRouteBuilder().GetBestRouteToBuild(
-            pPlot, tradePlayer, UnitTypes::NO_UNIT);
-        if (routeType == RouteTypes::NO_ROUTE) continue;
-        if (!pMap->GetRouteBuilder().CanHaveRoute(pPlot, routeType)) continue;
-        if (pPlot->GetRouteType() != routeType || pPlot->IsRoutePillaged()) {
-            Map::Plot::Instance * editPlot = Map::EditInstance().EditPlot(plotIndex);
-            Map::EditInstance().GetRouteBuilder().SetRouteType(editPlot, routeType, tradePlayer);
+// Linux XP2 RVA 0x2c070d0
+void Manager::CancelRoute(Player::CityID originCity, Player::CityID destinationCity) {
+    if (!HasOutgoingRoute(originCity, destinationCity)) return;
+    CityRouteInfo removed;
+    m_kGraph.RemoveRouteByCityPair(originCity, destinationCity, removed);
+    CleanupRemovedRoute(removed, true, RouteEndedReason::CANCELED);
+}
+
+// Linux XP2 RVA 0x2c071a0
+void Manager::PlunderTrader(Unit::Instance & plunderingUnit, Unit::Instance & traderUnit,
+                            PlayerTypes plunderPlayer) {
+    Player::Instance & kPlunderPlayer = Context::Globals::GetPlayer(plunderPlayer);
+    FixedPoint plunderGold(0);
+    Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_MESSAGE");
+    Localization::String szSummary =
+        Localization::Lookup("LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_NO_ROUTE");
+    szSummary << kPlunderPlayer.GetCivilizationDescription();
+
+    if (traderUnit.GetTrade().IsOnActiveRoute()) {
+        const PlotCoord traderLocation = traderUnit.GetLocation();
+        const Player::CityID originCity = traderUnit.GetTrade().GetLastOriginTradeCity();
+        const Player::CityID destinationCity = traderUnit.GetTrade().GetLastDestinationTradeCity();
+        if (!HasOutgoingRoute(originCity, destinationCity)) return;
+        CityRouteInfo removedRoute;
+        m_kGraph.RemoveRouteByCityPair(originCity, destinationCity, removedRoute);
+        for (const auto * yieldDefinition : Definitions::GetYieldDefinitions()) {
+            const YieldTypes yield = static_cast<YieldTypes>(yieldDefinition->GetCollectionIndex());
+            const FixedPoint baseValue = removedRoute.m_kRoute.GetOriginYieldAmount(yield) +
+                                         removedRoute.m_kRoute.GetDestinationYieldAmount(yield);
+            const FixedPoint multiplier(yield == YIELD_GOLD ? 1 :
+                Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS());
+            plunderGold += baseValue * multiplier;
         }
-        if (!pPlot->IsRoute()) continue;
-        Map::Route::Connections nConnectivityMask =
-            Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
-        Reporting::Event::Type eventType(0x7b65ff2eu, 0xa5eea1c0u);
-        const int highBits = nConnectivityMask.GetHighBits();
-        const int lowBits = nConnectivityMask.GetLowBits();
-        Reporting::Event::Send(eventType, pPlot->GetLocation(), highBits, lowBits);
+        plunderGold *= FixedPoint(Rules::Economic::Get().AdjustForGameSpeed(
+            Context::Globals::GetParameters()->TRADE_ROUTE_TURN_DURATION_BASE()) / 2);
+        CleanupRemovedRoute(removedRoute, false, RouteEndedReason::PLUNDERED);
+
+        const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
+        const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
+        if (pOriginCity && pDestinationCity) {
+            szSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_ACTIVE_ROUTE");
+            szSummary << kPlunderPlayer.GetCivilizationDescription();
+            szSummary << pOriginCity->GetName();
+            szSummary << pDestinationCity->GetName();
+        }
+        Reporting::Notification::Send(traderUnit.GetOwner(), 0x6aaeb91fu,
+                                      traderUnit.GetComponentID(),
+                                      traderLocation, szMessage, szSummary);
+        Context::Globals::GetGame()->GetSignals().TradeRoutePlundered.Dispatch(
+            &plunderingUnit, &traderUnit, traderLocation);
     }
+
+    plunderGold = plunderGold.AsInt() > 50 ? plunderGold.AsInt() : 50;
+    FixedPoint plunderYieldModifier(plunderingUnit.GetCombatModifiers().GetPlunderYieldModifier());
+    if (plunderYieldModifier > FixedPoint(0)) {
+        FixedPoint extraPlunderGold = plunderGold * plunderYieldModifier / FixedPoint(100);
+        plunderGold += extraPlunderGold;
+    }
+    kPlunderPlayer.GrantYield(YIELD_GOLD, FixedPoint(plunderGold.AsInt()));
+    if (Context::Globals::ObserverCanSeePlayer(traderUnit.GetOwner()) ||
+        Context::Globals::ObserverCanSeePlayer(plunderPlayer)) {
+        Localization::String szGold = Localization::Lookup("LOC_KILL_GOLD");
+        szGold << plunderGold.AsInt();
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<uint>(YIELD_GOLD)),
+                               traderUnit.GetComponentID(), traderUnit.GetLocation(), szGold);
+    }
+}
+
+// Linux XP2 RVA 0x2c07800
+void Manager::RelocateTrader(Unit::Instance * pTraderUnit, PlotCoord preferredLocation) {
+    if (!pTraderUnit || pTraderUnit->GetTrade().IsOnActiveRoute()) return;
+    Player::Instance & kOwner = Context::Globals::EditPlayer(pTraderUnit->GetOwner());
+    const Map::Instance & kMap = Map::GetInstance();
+    const PlotCoord originalTraderLocation = pTraderUnit->GetLocation();
+    PlotCoord newTraderLocation;
+    newTraderLocation.SetInvalid();
+    int closestDistance = 0x7fffffff;
+    for (const City::Instance & kCity : kOwner.GetCities()) {
+        if (kCity.IsDelayedDeath()) continue;
+        if (preferredLocation.IsValid() && preferredLocation != originalTraderLocation &&
+            preferredLocation == kCity.GetLocation()) {
+            newTraderLocation = kCity.GetLocation();
+            break;
+        }
+        const int distance = kMap.GetPlotDistance(originalTraderLocation, kCity.GetLocation());
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            newTraderLocation = kCity.GetLocation();
+        }
+    }
+    if (newTraderLocation.IsValid() && originalTraderLocation != newTraderLocation) {
+        Unit::Placement::Set(pTraderUnit, newTraderLocation, 0, 0);
+        Unit::Operations::Manager::Edit().Clear(pTraderUnit);
+        pTraderUnit->FinishMoves();
+    }
+}
+
+// Linux XP2 RVA 0x2c079e0
+void Manager::DisableInternationalMajorsRoutesForPlayer(PlayerTypes disablePlayer) {
+    if (!Context::Globals::GetPlayerManager().IsValid(disablePlayer)) return;
+    CityRouteInfoArray removed;
+    for (const auto* other : Context::Globals::GetPlayerManager().GetWasEverAlive()) {
+        if (!other || disablePlayer == other->GetID() || !other->IsMajor()) continue;
+        m_kGraph.RemoveRoutesByPlayerPair(disablePlayer, other->GetID(), removed);
+        m_kGraph.RemoveRoutesByPlayerPair(other->GetID(), disablePlayer, removed);
+    }
+    CleanupRemovedRoutes(removed, true, RouteEndedReason::DISABLED_BY_EFFECT);
+}
+
+// Linux XP2 RVA 0x2c07b80
+void Manager::DisableInternationalMinorsRoutesForPlayer(PlayerTypes disablePlayer) {
+    if (!Context::Globals::GetPlayerManager().IsValid(disablePlayer)) return;
+    CityRouteInfoArray removed;
+    for (const auto* other : Context::Globals::GetPlayerManager().GetWasEverAlive()) {
+        if (!other || disablePlayer == other->GetID() || other->IsMajor()) continue;
+        m_kGraph.RemoveRoutesByPlayerPair(disablePlayer, other->GetID(), removed);
+        m_kGraph.RemoveRoutesByPlayerPair(other->GetID(), disablePlayer, removed);
+    }
+    CleanupRemovedRoutes(removed, true, RouteEndedReason::DISABLED_BY_EFFECT);
+}
+
+// Linux XP2 RVA 0x2c07cb0
+void Manager::DisableDomesticRoutesForPlayer(PlayerTypes disablePlayer) {
+    if (!Context::Globals::GetPlayerManager().IsValid(disablePlayer)) return;
+    CityRouteInfoArray removed;
+    m_kGraph.RemoveRoutesByPlayerPair(disablePlayer, disablePlayer, removed);
+    CleanupRemovedRoutes(removed, true, RouteEndedReason::DISABLED_BY_EFFECT);
+}
+
+// Linux XP2 RVA 0x2c07d30
+void Manager::UpdatePathsForIdleTrader(const Unit::Instance & traderUnit) {
+    if (traderUnit.IsDelayedDeath() || !traderUnit.GetDefinition() ||
+        !traderUnit.GetDefinition()->IsMakeTradeRoute() || traderUnit.GetTrade().IsOnActiveRoute()) return;
+    const PlotCoord location = traderUnit.GetLocation();
+    const auto* city = City::CManager::GetCityAt(location);
+    if (city && city->GetOwner() == traderUnit.GetOwner()) m_kGraph.UpdatePathsFromCity(city->GetComponentID());
+}
+
+// Linux XP2 RVA 0x2c07e00
+bool Manager::CanStartRoute(Player::CityID originCity, Player::CityID destinationCity, bool ignoreCapacity) {
+    return IsRouteAllowed(originCity, destinationCity, ignoreCapacity) &&
+           HasAnyPath(originCity, destinationCity);
+}
+
+// Linux XP2 RVA 0x2c06120
+bool Manager::CanStartRouteWithResource(Player::CityID originCity, Player::CityID destinationCity, ResourceTypes resourceType) {
+    if (!CanStartRoute(originCity, destinationCity, false)) return false;
+    const auto* city = City::CManager::GetCity(originCity);
+    Context::Globals::GetGame()->GetPlayer(originCity.GetOwner());
+    if (!city) return false;
+    return resourceType == ResourceTypes::NO_RESOURCE;
 }
 
 // Linux XP2 RVA 0x2c07e90
@@ -676,6 +1012,31 @@ bool Manager::FindPotentialRouteDestinations(const Unit::Instance & traderUnit,
     return false;
 }
 
+// Linux XP2 RVA 0x2c084a0
+bool Manager::IsWaterRouteAllowed(PlayerTypes originPlayer) const {
+    const Player::Instance & kOriginPlayer = Context::Globals::GetPlayer(originPlayer);
+    return kOriginPlayer.GetUnits().CanEmbark(GetTraderUnitType());
+}
+
+// Linux XP2 RVA 0x2c08510
+bool Manager::IsLandRouteAllowed(PlayerTypes originPlayer, int iX, int iY) const {
+    const auto* plot = Context::Globals::GetMap()->GetPlot(iX, iY);
+    if (!plot || originPlayer == PlayerTypes::NO_PLAYER) return false;
+    const auto& player = Context::Globals::GetPlayer(originPlayer);
+    if (plot->GetOwner() == originPlayer) return !player.GetTrade().IsForbidLandRouteDomestic();
+    return !player.GetTrade().IsForbidLandRouteInternational();
+}
+
+// Linux XP2 RVA 0x2c08580
+int Manager::GetLandTileRange(PlayerTypes originPlayer) const {
+    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetLandRangeRefuel();
+}
+
+// Linux XP2 RVA 0x2c085a0
+int Manager::GetWaterTileRange(PlayerTypes originPlayer) const {
+    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetWaterRangeRefuel();
+}
+
 // Linux XP2 RVA 0x2c085c0
 FixedPoint Manager::CalculateOriginYieldFromPotentialRoute(Player::CityID originCity,
                                                             Player::CityID destinationCity,
@@ -737,42 +1098,34 @@ void Manager::CalculateOriginYieldsFromPotentialRoute(Player::CityID originCity,
     }
 }
 
-// Linux XP2 RVA 0x2c08f00
-void Manager::CountTransportationFeaturesAlongPath(const PlotIndexArray & pathPlots,
-                                                    PlayerTypes tradePlayer,
-                                                    PathTransportationFeatures & transportationFeatures,
-                                                    bool includeOrigin) const {
-    if (pathPlots.empty()) return;
-    const Map::Instance * pMap = Context::Globals::GetMap();
-    if (!pMap) return;
-    for (int i = includeOrigin ? 0 : 1; i < static_cast<int>(pathPlots.size()); ++i) {
-        const int plotIndex = pathPlots[static_cast<unsigned>(i)];
-        const Map::Plot::Instance * pPlot = pMap->GetPlot(plotIndex);
-        if (!pPlot) continue;
-        if (pPlot->IsCity()) {
-            const City::Instance * pCity = City::CManager::GetCityAt(static_cast<unsigned>(plotIndex));
-            if (pCity && pCity->GetTrade().HasActiveTradingPost(tradePlayer)) {
-                if (pCity->GetOwner() != tradePlayer) ++transportationFeatures.foreignTradingPosts;
-                else ++transportationFeatures.ownTradingPosts;
-            }
-        } else {
-            if (pPlot->HasCityAttributes() &&
-                pPlot->GetCityAttributes().IsDomainValid(DomainTypes(2)) &&
-                pPlot->GetCityAttributes().IsDomainValid(DomainTypes(0)))
-                ++transportationFeatures.multipleDomainFeatures;
-        }
-        if (i >= 1) {
-            const Map::Plot::Instance * pPreviousPlot = pMap->GetPlot(pathPlots[static_cast<unsigned>(i - 1)]);
-            if (pPreviousPlot && pMap->GetPlotDistance(pPreviousPlot->GetLocation(), pPlot->GetLocation()) > 1)
-                ++transportationFeatures.portalUses;
-        }
-        if (pPlot->IsRoute() && !pPlot->IsRoutePillaged()) {
-            const RouteTypes bestRoute = pMap->GetRouteBuilder().GetBestRoutePossibleInGame();
-            if (bestRoute != RouteTypes::NO_ROUTE && bestRoute == pPlot->GetRouteType())
-                ++transportationFeatures.bestRouteTiles;
-        }
-        if (pPlot->IsWater()) ++transportationFeatures.waterTiles;
-    }
+// Linux XP2 RVA 0x2c08990
+FixedPoint Manager::CalculateDestinationYieldFromPotentialRoute(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield) const {
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2c089a0
+void Manager::CalculateDestinationYieldsFromPotentialRoute(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields) const {
+    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
+}
+
+// Linux XP2 RVA 0x2c089e0
+FixedPoint Manager::CalculateOriginYieldFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield, ResourceTypes resourceType) const {
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2c089f0
+void Manager::CalculateOriginYieldsFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields, ResourceTypes resourceType) const {
+    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
+}
+
+// Linux XP2 RVA 0x2c08a30
+FixedPoint Manager::CalculateDestinationYieldFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield, ResourceTypes resourceType) const {
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2c08a40
+void Manager::CalculateDestinationYieldsFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields, ResourceTypes resourceType) const {
+    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
 }
 
 // Linux XP2 RVA 0x2c08a80
@@ -874,12 +1227,14 @@ void Manager::CalculateOriginYieldsFromPath(Player::CityID originCity,
     }
 }
 
-// Linux XP2 RVA 0x2c0ab70
-Route & Manager::CreateTempRoute(Player::CityID originCity, Player::CityID destinationCity, ResourceTypes resourceType) {
-    Route route;
-    route.Initialize(-1, Context::Globals::GetGame()->GetCurrentGameTurn(), Player::UnitID(), originCity, destinationCity);
-    m_tempRoutes.emplace_back(route);
-    return m_tempRoutes.at(m_tempRoutes.size() - 1);
+// Linux XP2 RVA 0x2c095b0
+FixedPoint Manager::CalculateDestinationYieldFromPath(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield) const {
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2c095c0
+void Manager::CalculateDestinationYieldsFromPath(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields) const {
+    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
 }
 
 // Linux XP2 RVA 0x2c09600
@@ -1298,99 +1653,6 @@ FixedPoint Manager::CalculateDestinationReligiousPressureFromPotentialRoute(Play
     return value;
 }
 
-// Linux XP2 RVA 0x2c051d0
-const Manager & Manager::Get() {
-    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
-
-// Linux XP2 RVA 0x2c051f0
-Manager & Manager::Edit() {
-    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
-
-// Linux XP2 RVA 0x2c05210
-void Manager::RegisterComponent(const char * pszComponentID, Game::CreateComponentFunc kFunc) {
-    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
-    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
-}
-
-// Linux XP2 RVA 0x2c055e0
-void Manager::InitializeLogging() const {
-    ::String::Basic header("Turn, Event, Origin City, Destination City, Attached Resource, Origin Yields");
-    Context::Globals::GetLogging()->SetLogFileName(
-        0x8fb4f0c7u, L"Game_TradeManager.csv", 0, header.c_str());
-    Context::Globals::GetLogging()->SetTypeEnabled(0x8fb4f0c7u, true);
-}
-
-// Linux XP2 RVA 0x2c05590
-void Manager::Initialize(Game::IInstance * pkParent) {
-    m_pkParent = pkParent;
-    m_iTotalRoutesCreated = 0;
-    m_kGraph.Initialize();
-    InitializeLogging();
-    SubscribeToSignals();
-}
-
-// Linux XP2 RVA 0x2c058a0
-void Manager::Uninitialize() {
-    m_iTotalRoutesCreated = 0;
-    m_kGraph.Uninitialize();
-    UnsubscribeFromSignals();
-}
-
-// Linux XP2 RVA 0x2c05930
-void Manager::Reset() {
-    auto* parent = m_pkParent;
-    Uninitialize();
-    Initialize(parent);
-}
-
-// Linux XP2 RVA 0x2c05960
-void Manager::DoTurn() {
-    if (ClearTempRoutes()) Context::Globals::GetGame()->GetSignals().OnPotentialTradeRoutesCleared.Dispatch();
-}
-
-// Linux XP2 RVA 0x2c05990
-uint Manager::ClearTempRoutes() {
-    const uint count = static_cast<uint>(m_tempRoutes.size());
-    m_tempRoutes.clear();
-    return count;
-}
-
-// Linux XP2 RVA 0x2c0c890
-void Manager::IterateTempRoutes(const std::function<void (const Route &)> & fnCallback) const {
-    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) fnCallback(*route);
-}
-
-// Linux XP2 RVA 0x2c06540
-void Manager::DestroyTempRoute(Route & toDestroy) {
-    uint index = 0;
-    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
-        if (route->GetID() == toDestroy.GetID()) {
-            m_tempRoutes[index] = m_tempRoutes.back();
-            m_tempRoutes.pop_back();
-            break;
-        }
-        ++index;
-    }
-}
-
-// Linux XP2 RVA 0x2c064a0
-Route * Manager::EditTempRoute(Player::CityID fromCity, Player::CityID toCity) {
-    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
-        if (route->GetOriginCity() == fromCity && route->GetDestinationCity() == toCity) return &*route;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c0c8d0
-const Route * Manager::GetTempRoute(Player::CityID fromCity, Player::CityID toCity) const {
-    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
-        if (route->GetOriginCity() == fromCity && route->GetDestinationCity() == toCity) return &*route;
-    }
-    return nullptr;
-}
-
 // Linux XP2 RVA 0x2c0b670
 FixedPoint Manager::CalculateYieldFromOutgoingRoutes(Player::CityID city, YieldTypes yield) const {
     return m_kGraph.CountOutgoingRoutesYield(city, yield);
@@ -1399,6 +1661,17 @@ FixedPoint Manager::CalculateYieldFromOutgoingRoutes(Player::CityID city, YieldT
 // Linux XP2 RVA 0x2c0b6c0
 FixedPoint Manager::CalculateYieldFromIncomingRoutes(Player::CityID city, YieldTypes yield) const {
     return m_kGraph.CountIncomingRoutesYield(city, yield);
+}
+
+// Linux XP2 RVA 0x2c0b710
+bool Manager::HasAnyRoute(PlayerTypes firstPlayer, PlayerTypes secondPlayer) const {
+    if (CountOutgoingRoutesTo(firstPlayer, secondPlayer) > 0) return true;
+    return CountOutgoingRoutesTo(secondPlayer, firstPlayer) > 0;
+}
+
+// Linux XP2 RVA 0x2c0b8f0
+bool Manager::HasRouteTo(PlayerTypes firstPlayer, PlayerTypes secondPlayer) const {
+    return CountOutgoingRoutesTo(firstPlayer, secondPlayer) > 0;
 }
 
 // Linux XP2 RVA 0x2c06c10
@@ -1416,9 +1689,61 @@ int Manager::CountOutgoingRoutes(Player::CityID originCity) const {
     return m_kGraph.CountOutgoingRoutes(originCity);
 }
 
+// Linux XP2 RVA 0x2c08190
+int Manager::CountOutgoingRoutes(PlayerTypes originPlayer) const {
+    int count = 0;
+    const auto& player = Context::Globals::GetGame()->GetPlayer(originPlayer);
+    for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city)
+        if (city.data()->m_pObject) count += CountOutgoingRoutes(city->GetComponentID());
+    return count;
+}
+
+// Linux XP2 RVA 0x2c0b9a0
+int Manager::CountOutgoingRoutesTo(Player::CityID originCity, PlayerTypes destinationPlayer) const {
+    int count = 0;
+    const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
+    for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
+        if (HasOutgoingRoute(originCity, to->GetComponentID())) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2c0b740
+int Manager::CountOutgoingRoutesTo(PlayerTypes originPlayer, PlayerTypes destinationPlayer) const {
+    int count = 0;
+    const auto& origin = Context::Globals::GetGame()->GetPlayer(originPlayer);
+    const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
+    for (auto from = origin.GetCities().Begin(); origin.GetCities().End() != from; ++from)
+        for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
+            if (HasOutgoingRoute(from->GetComponentID(), to->GetComponentID())) ++count;
+    return count;
+}
+
 // Linux XP2 RVA 0x2c0ba90
 int Manager::CountIncomingRoutes(Player::CityID destinationCity) const {
     return m_kGraph.CountIncomingRoutes(destinationCity);
+}
+
+// Linux XP2 RVA 0x2c0bac0
+int Manager::CountOutgoingMajorTradingPartners(Player::CityID originCity) const {
+    if (!originCity.IsValid()) return 0;
+    int count = 0;
+    for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
+        if (originCity.GetOwner() != other && CountOutgoingRoutesTo(originCity, other) > 0) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2c0bb80
+int Manager::CountOutgoingMajorTradingPartners(PlayerTypes originPlayer) const {
+    if (originPlayer == PlayerTypes::NO_PLAYER) return 0;
+    int count = 0;
+    for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
+        if (originPlayer != other && CountOutgoingRoutesTo(originPlayer, other) > 0) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2c0bc30
+bool Manager::HasActiveRoute(PlotCoord plotLocation) const {
+    return HasActiveRoute(Context::Globals::GetMap()->GetPlotIndex(plotLocation));
 }
 
 // Linux XP2 RVA 0x2c0bc60
@@ -1431,36 +1756,9 @@ const PlotIndexArray * Manager::GetExistingPath(Player::CityID originCity, Playe
     return m_kGraph.GetPathToCity(originCity, destinationCity);
 }
 
-// Linux XP2 RVA 0x2c0bc30
-bool Manager::HasActiveRoute(PlotCoord plotLocation) const {
-    return HasActiveRoute(Context::Globals::GetMap()->GetPlotIndex(plotLocation));
-}
-
 // Linux XP2 RVA 0x2c061c0
 bool Manager::HasExistingPath(Player::CityID originCity, Player::CityID destinationCity) const {
     return GetExistingPath(originCity, destinationCity) != nullptr;
-}
-
-// Linux XP2 RVA 0x2c08110
-bool Manager::HasAnyPath(Player::CityID originCity, Player::CityID destinationCity) const {
-    return HasExistingPath(originCity, destinationCity) || HasNewPath(originCity, destinationCity);
-}
-
-// Linux XP2 RVA 0x2c07e00
-bool Manager::CanStartRoute(Player::CityID originCity, Player::CityID destinationCity, bool ignoreCapacity) {
-    return IsRouteAllowed(originCity, destinationCity, ignoreCapacity) &&
-           HasAnyPath(originCity, destinationCity);
-}
-
-// Linux XP2 RVA 0x2c0c150
-bool Manager::HasNewPath(Player::CityID originCity, Player::CityID destinationCity) const {
-    const auto * pMap = Context::Globals::GetMap();
-    if (!pMap) return false;
-    const auto * pOriginCity = City::CManager::GetCity(originCity);
-    const auto * pDestinationCity = City::CManager::GetCity(destinationCity);
-    if (!(pOriginCity && pDestinationCity)) return false;
-    const bool success = Movement::TestPath(originCity.GetOwner(), pOriginCity->GetLocation(), pDestinationCity->GetLocation(), 0, nullptr);
-    return success;
 }
 
 // Linux XP2 RVA 0x2c0bc90
@@ -1470,59 +1768,28 @@ int Manager::BestPathConnectingValue(Player::CityID originCity, Player::CityID d
     return path ? CheckRoadAlongPath(*path) : 0;
 }
 
-// Linux XP2 RVA 0x2c08990
-FixedPoint Manager::CalculateDestinationYieldFromPotentialRoute(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield) const {
-    return FixedPoint(0);
+// Linux XP2 RVA 0x2c084d0
+UnitTypes Manager::GetTraderUnitType() const {
+    UnitTypes eTrader = UnitTypes::NO_UNIT;
+    const auto* trader = Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_TRADER"));
+    if (trader) eTrader = static_cast<UnitTypes>(trader->GetCollectionIndex());
+    return eTrader;
 }
 
-// Linux XP2 RVA 0x2c089e0
-FixedPoint Manager::CalculateOriginYieldFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield, ResourceTypes resourceType) const {
-    return FixedPoint(0);
-}
-
-// Linux XP2 RVA 0x2c08a30
-FixedPoint Manager::CalculateDestinationYieldFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield, ResourceTypes resourceType) const {
-    return FixedPoint(0);
-}
-
-// Linux XP2 RVA 0x2c095b0
-FixedPoint Manager::CalculateDestinationYieldFromPath(Player::CityID originCity, Player::CityID destinationCity, YieldTypes yield) const {
-    return FixedPoint(0);
-}
-
-// Linux XP2 RVA 0x2c089a0
-void Manager::CalculateDestinationYieldsFromPotentialRoute(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields) const {
-    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
-}
-
-// Linux XP2 RVA 0x2c089f0
-void Manager::CalculateOriginYieldsFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields, ResourceTypes resourceType) const {
-    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
-}
-
-// Linux XP2 RVA 0x2c08a40
-void Manager::CalculateDestinationYieldsFromAttachingResource(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields, ResourceTypes resourceType) const {
-    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
-}
-
-// Linux XP2 RVA 0x2c095c0
-void Manager::CalculateDestinationYieldsFromPath(Player::CityID originCity, Player::CityID destinationCity, FixedPointBufferVector * paYields) const {
-    paYields->assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint(0));
-}
-
-// Linux XP2 RVA 0x2c084a0
-bool Manager::IsWaterRouteAllowed(PlayerTypes originPlayer) const {
-    const Player::Instance & kOriginPlayer = Context::Globals::GetPlayer(originPlayer);
-    return kOriginPlayer.GetUnits().CanEmbark(GetTraderUnitType());
-}
-
-// Linux XP2 RVA 0x2c08510
-bool Manager::IsLandRouteAllowed(PlayerTypes originPlayer, int iX, int iY) const {
-    const auto* plot = Context::Globals::GetMap()->GetPlot(iX, iY);
-    if (!plot || originPlayer == PlayerTypes::NO_PLAYER) return false;
-    const auto& player = Context::Globals::GetPlayer(originPlayer);
-    if (plot->GetOwner() == originPlayer) return !player.GetTrade().IsForbidLandRouteDomestic();
-    return !player.GetTrade().IsForbidLandRouteInternational();
+// Linux XP2 RVA 0x2c0be40
+int Manager::GetEarliestEndTurnForRoute(int startTurn) const {
+    const auto duration = Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->TRADE_ROUTE_TURN_DURATION_BASE());
+    int end = startTurn + duration;
+    const auto current = Game::Eras::Get().GetCurrentEra();
+    const auto* era = Definitions::GetEraDefinitions().Find(static_cast<unsigned>(current));
+    if (era) {
+        const auto* expansion = Definitions::GetEra_XP2Definitions().Find(era->GetEraTypeHash());
+        if (expansion && expansion->GetTradeRouteMinimumEndTurnChange().IsValid())
+            end += Rules::Economic::Get().AdjustForGameSpeed(expansion->GetTradeRouteMinimumEndTurnChange().Get());
+    }
+    if (end <= startTurn) end = startTurn + 1;
+    return end;
 }
 
 // Linux XP2 RVA 0x2c0bf20
@@ -1543,37 +1810,241 @@ void Manager::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
     Edit().m_kGraph.EdgeVertexesChanged(desyncedVariableBase);
 }
 
-// Linux XP2 RVA 0x2c070d0
-void Manager::CancelRoute(Player::CityID originCity, Player::CityID destinationCity) {
-    if (!HasOutgoingRoute(originCity, destinationCity)) return;
-    CityRouteInfo removed;
-    m_kGraph.RemoveRouteByCityPair(originCity, destinationCity, removed);
-    CleanupRemovedRoute(removed, true, RouteEndedReason::CANCELED);
+// Linux XP2 RVA 0x2c06c60
+void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool relocateTrader,
+                                  RouteEndedReason reason) {
+    const Player::CityID & originCity = removedRoute.m_kOriginCity;
+    const Player::CityID & destinationCity = removedRoute.m_kDestinationCity;
+    if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER ||
+        !destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
+    Player::Instance * pOwner = &Context::Globals::GetPlayer(originCity.GetOwner());
+    const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
+    if (pPath) UpdateCitiesAlongPath(*pPath, originCity.GetOwner(), -1);
+    LogRouteEnded(reason, originCity, destinationCity, removedRoute.m_kRoute);
+
+    Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(
+        removedRoute.m_kRoute.GetResourceTypeAttached(), destinationCity, originCity);
+    const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
+    const Map::Instance & kMap = Map::GetInstance();
+    PlotCoord originalTraderLocation;
+    originalTraderLocation.SetInvalid();
+    auto&& r_ = pOwner->GetUnits();
+    if (r_.Find(traderUnit.GetID())) {
+        originalTraderLocation = r_.Find(traderUnit.GetID())->GetLocation();
+        if (relocateTrader && originalTraderLocation.IsValid() && !r_.Find(traderUnit.GetID())->IsDead() &&
+            !r_.Find(traderUnit.GetID())->IsDelayedDeath()) {
+            PlotCoord preferredLocation;
+            preferredLocation.SetInvalid();
+            City::Instance * pOriginCity = pOwner->GetCities().Find(originCity.GetID());
+            if (pOriginCity && !pOriginCity->IsDelayedDeath())
+                preferredLocation = pOriginCity->GetLocation();
+            RelocateTrader(r_.Find(traderUnit.GetID()), preferredLocation);
+        }
+    }
+
+    Player::Instance * pDestinationPlayer = &Context::Globals::GetPlayer(destinationCity.GetOwner());
+    const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
+    Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
+        pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
+    Reporting::Event::Send(0x20f2116e, static_cast<int>(pOwner->GetID()));
+    // XP2 requires the removed route to retain its path for reporting.
+    for (int iPlot : *pPath) {
+        const Map::Plot::Instance * pPlot = kMap.GetPlot(iPlot);
+        if (pPlot && pPlot->IsRoute()) {
+            Map::Route::Connections nConnectivityMask =
+                Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
+            Reporting::Event::Send(Reporting::Event::Type(0x7b65ff2eu, 0xa5eea1c0u),
+                                   pPlot->GetLocation(), nConnectivityMask.GetHighBits(),
+                                   nConnectivityMask.GetLowBits());
+        }
+    }
+    Reporting::Event::Send(0x67e685cau, originalTraderLocation, static_cast<int>(pOwner->GetID()));
+    Reporting::Event::Send(0x5d706996u, originCity, destinationCity);
 }
 
-// Linux XP2 RVA 0x2c07cb0
-void Manager::DisableDomesticRoutesForPlayer(PlayerTypes disablePlayer) {
-    if (!Context::Globals::GetPlayerManager().IsValid(disablePlayer)) return;
-    CityRouteInfoArray removed;
-    m_kGraph.RemoveRoutesByPlayerPair(disablePlayer, disablePlayer, removed);
-    CleanupRemovedRoutes(removed, true, RouteEndedReason::DISABLED_BY_EFFECT);
+// Linux XP2 RVA 0x2c07b10
+void Manager::CleanupRemovedRoutes(const CityRouteInfoArray & removedRoutes, bool relocateTrader, RouteEndedReason reason) {
+    for (const auto& route : removedRoutes) CleanupRemovedRoute(route, relocateTrader, reason);
 }
 
-// Linux XP2 RVA 0x2c0c690
-void Manager::OnWarDeclared(Player::Instance * declaringPlayer, Player::Instance * receivingPlayer, WarTypes warType, bool) {
-    if (!declaringPlayer || !receivingPlayer) return;
-    CityRouteInfoArray removed;
-    m_kGraph.RemoveRoutesByPlayerPair(declaringPlayer->GetID(), receivingPlayer->GetID(), removed);
-    m_kGraph.RemoveRoutesByPlayerPair(receivingPlayer->GetID(), declaringPlayer->GetID(), removed);
-    CleanupRemovedRoutes(removed, true, RouteEndedReason::WAR_DECLARED);
+// Linux XP2 RVA 0x2c08f00
+void Manager::CountTransportationFeaturesAlongPath(const PlotIndexArray & pathPlots,
+                                                    PlayerTypes tradePlayer,
+                                                    PathTransportationFeatures & transportationFeatures,
+                                                    bool includeOrigin) const {
+    if (pathPlots.empty()) return;
+    const Map::Instance * pMap = Context::Globals::GetMap();
+    if (!pMap) return;
+    for (int i = includeOrigin ? 0 : 1; i < static_cast<int>(pathPlots.size()); ++i) {
+        const int plotIndex = pathPlots[static_cast<unsigned>(i)];
+        const Map::Plot::Instance * pPlot = pMap->GetPlot(plotIndex);
+        if (!pPlot) continue;
+        if (pPlot->IsCity()) {
+            const City::Instance * pCity = City::CManager::GetCityAt(static_cast<unsigned>(plotIndex));
+            if (pCity && pCity->GetTrade().HasActiveTradingPost(tradePlayer)) {
+                if (pCity->GetOwner() != tradePlayer) ++transportationFeatures.foreignTradingPosts;
+                else ++transportationFeatures.ownTradingPosts;
+            }
+        } else {
+            if (pPlot->HasCityAttributes() &&
+                pPlot->GetCityAttributes().IsDomainValid(DomainTypes(2)) &&
+                pPlot->GetCityAttributes().IsDomainValid(DomainTypes(0)))
+                ++transportationFeatures.multipleDomainFeatures;
+        }
+        if (i >= 1) {
+            const Map::Plot::Instance * pPreviousPlot = pMap->GetPlot(pathPlots[static_cast<unsigned>(i - 1)]);
+            if (pPreviousPlot && pMap->GetPlotDistance(pPreviousPlot->GetLocation(), pPlot->GetLocation()) > 1)
+                ++transportationFeatures.portalUses;
+        }
+        if (pPlot->IsRoute() && !pPlot->IsRoutePillaged()) {
+            const RouteTypes bestRoute = pMap->GetRouteBuilder().GetBestRoutePossibleInGame();
+            if (bestRoute != RouteTypes::NO_ROUTE && bestRoute == pPlot->GetRouteType())
+                ++transportationFeatures.bestRouteTiles;
+        }
+        if (pPlot->IsWater()) ++transportationFeatures.waterTiles;
+    }
 }
 
-// Linux XP2 RVA 0x2c0c600
-void Manager::OnPlayerDestroyed(Player::Instance * player) {
-    if (!player || !Context::Globals::GetGame() || Context::Globals::GetGame()->IsUninitializing()) return;
-    CityRouteInfoArray removed;
-    m_kGraph.RemoveRoutesByPlayer(player->GetID(), removed);
-    CleanupRemovedRoutes(removed, true, RouteEndedReason::PLAYER_DESTROYED);
+// Linux XP2 RVA 0x2c0bd40
+int Manager::CheckRoadAlongPath(const PlotIndexArray & pathPlots) const {
+    if (pathPlots.empty()) return 0;
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return 0;
+    int minimum = 0;
+    bool found = false;
+    const auto& routes = Definitions::GetRouteDefinitions();
+    for (int index : pathPlots) {
+        const auto* plot = map->GetPlot(index);
+        if (!plot) return 0;
+        const auto route = plot->GetRouteType();
+        if (route == RouteTypes::NO_ROUTE) return 0;
+        const auto id = static_cast<unsigned>(route);
+        if (!routes.At(id)) continue;
+        if (!found) {
+            minimum = routes.At(id)->GetPlacementValue();
+            found = true;
+        } else {
+            minimum = std::min(minimum, routes.At(id)->GetPlacementValue());
+        }
+    }
+    return minimum;
+}
+
+// Linux XP2 RVA 0x2c066c0
+void Manager::PlaceRoadAlongPath(const PlotIndexArray & pathPlots, PlayerTypes tradePlayer) {
+    if (pathPlots.empty()) return;
+    const Map::Instance * pMap = Context::Globals::GetMap();
+    if (!pMap) return;
+    for (int plotIndex : pathPlots) {
+        const Map::Plot::Instance * pPlot = pMap->GetPlot(plotIndex);
+        if (!pPlot) continue;
+        RouteTypes routeType = pMap->GetRouteBuilder().GetBestRouteToBuild(
+            pPlot, tradePlayer, UnitTypes::NO_UNIT);
+        if (routeType == RouteTypes::NO_ROUTE) continue;
+        if (!pMap->GetRouteBuilder().CanHaveRoute(pPlot, routeType)) continue;
+        if (pPlot->GetRouteType() != routeType || pPlot->IsRoutePillaged()) {
+            Map::Plot::Instance * editPlot = Map::EditInstance().EditPlot(plotIndex);
+            Map::EditInstance().GetRouteBuilder().SetRouteType(editPlot, routeType, tradePlayer);
+        }
+        if (!pPlot->IsRoute()) continue;
+        Map::Route::Connections nConnectivityMask =
+            Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
+        Reporting::Event::Type eventType(0x7b65ff2eu, 0xa5eea1c0u);
+        const int highBits = nConnectivityMask.GetHighBits();
+        const int lowBits = nConnectivityMask.GetLowBits();
+        Reporting::Event::Send(eventType, pPlot->GetLocation(), highBits, lowBits);
+    }
+}
+
+// Linux XP2 RVA 0x2c065d0
+void Manager::UpdateCitiesAlongPath(const PlotIndexArray & pathPlots, PlayerTypes tradePlayer, int routeChange) {
+    if (pathPlots.empty()) return;
+    if (routeChange < -1 || routeChange > 1) routeChange = Utilities::Range(routeChange, -1, 1);
+    const Map::Instance * pMap = Context::Globals::GetMap();
+    if (!pMap) return;
+    for (int plotIndex : pathPlots) {
+        const Map::Plot::Instance * pPlot = pMap->GetPlot(plotIndex);
+        if (!pPlot || !pPlot->IsCity()) continue;
+        City::Instance * pCity = City::CManager::EditCityAt(static_cast<unsigned>(plotIndex));
+        if (!pCity || pCity->GetOwner() == tradePlayer) continue;
+        pCity->EditTrade().ChangeNumForeignRoutesPassingThrough(routeChange);
+    }
+}
+
+} // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2c066b0
+bool GameCore::Trade::Manager::IsInstantRoadPlacement(GameCore::PlayerTypes) const { return false; }
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2c08110
+bool Manager::HasAnyPath(Player::CityID originCity, Player::CityID destinationCity) const {
+    return HasExistingPath(originCity, destinationCity) || HasNewPath(originCity, destinationCity);
+}
+
+// Linux XP2 RVA 0x2c0c150
+bool Manager::HasNewPath(Player::CityID originCity, Player::CityID destinationCity) const {
+    const auto * pMap = Context::Globals::GetMap();
+    if (!pMap) return false;
+    const auto * pOriginCity = City::CManager::GetCity(originCity);
+    const auto * pDestinationCity = City::CManager::GetCity(destinationCity);
+    if (!(pOriginCity && pDestinationCity)) return false;
+    const bool success = Movement::TestPath(originCity.GetOwner(), pOriginCity->GetLocation(), pDestinationCity->GetLocation(), 0, nullptr);
+    return success;
+}
+
+// Linux XP2 RVA 0x2c06210
+bool Manager::FindNewPath(Player::CityID originCity, Player::CityID destinationCity,
+                          PlotIndexArray & pathPlots) const {
+    pathPlots.clear();
+    const Map::Instance * pMap = Context::Globals::GetMap();
+    if (!pMap) return false;
+    const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
+    const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
+    if (!pOriginCity || !pDestinationCity) return false;
+
+    bool success = false;
+    const PlotIndexArray * pReversePath = m_kGraph.GetPathToCity(destinationCity, originCity);
+    if (pReversePath) {
+        success = true;
+        for (auto reverseItr = pReversePath->rbegin(); reverseItr != pReversePath->rend(); ++reverseItr)
+            pathPlots.push_back(*reverseItr);
+    } else {
+        Pathfinder::ResultNodeArray kReversePath;
+        success = Movement::TestPath(originCity.GetOwner(), pOriginCity->GetLocation(),
+                                     pDestinationCity->GetLocation(), 0, &kReversePath);
+        if (success) {
+            for (int i = static_cast<int>(kReversePath.size() - 1); i >= 0; --i) {
+                const Map::Plot::Instance * pPlot = pMap->GetPlot(kReversePath.at(i).GetLocation());
+                if (pPlot) pathPlots.push_back(pPlot->GetIndex());
+            }
+        }
+    }
+    return success;
+}
+
+// Linux XP2 RVA 0x2c05670
+void Manager::SubscribeToSignals() {
+    Game::Instance * pGame = Context::Globals::EditGame();
+    if (!pGame) return;
+    m_onUnitDestroyed = pGame->GetSignals().OnUnitDestroyed.Subscribe(
+        Message::Slot(this, &Manager::OnUnitDestroyed));
+    m_onCityDestroyed = pGame->GetSignals().OnCityDestroyed.Subscribe(
+        Message::Slot(this, &Manager::OnCityDestroyed));
+    m_onPlayerDestroyed = pGame->GetSignals().OnPlayerDestroyed.Subscribe(
+        Message::Slot(this, &Manager::OnPlayerDestroyed));
+    m_onWarDeclared = pGame->GetSignals().OnWarDeclared.Subscribe(
+        Message::Slot(this, &Manager::OnWarDeclared));
+}
+
+// Linux XP2 RVA 0x2c058e0
+void Manager::UnsubscribeFromSignals() {
+    if (!Context::Globals::EditGame()) return;
+    m_onUnitDestroyed.Unsubscribe();
+    m_onCityDestroyed.Unsubscribe();
+    m_onPlayerDestroyed.Unsubscribe();
+    m_onWarDeclared.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2c0c1d0
@@ -1624,301 +2095,124 @@ void Manager::OnCityDestroyed(City::Instance * city) {
     }
 }
 
-// Linux XP2 RVA 0x2c071a0
-void Manager::PlunderTrader(Unit::Instance & plunderingUnit, Unit::Instance & traderUnit,
-                            PlayerTypes plunderPlayer) {
-    Player::Instance & kPlunderPlayer = Context::Globals::GetPlayer(plunderPlayer);
-    FixedPoint plunderGold(0);
-    Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_MESSAGE");
-    Localization::String szSummary =
-        Localization::Lookup("LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_NO_ROUTE");
-    szSummary << kPlunderPlayer.GetCivilizationDescription();
-
-    if (traderUnit.GetTrade().IsOnActiveRoute()) {
-        const PlotCoord traderLocation = traderUnit.GetLocation();
-        const Player::CityID originCity = traderUnit.GetTrade().GetLastOriginTradeCity();
-        const Player::CityID destinationCity = traderUnit.GetTrade().GetLastDestinationTradeCity();
-        if (!HasOutgoingRoute(originCity, destinationCity)) return;
-        CityRouteInfo removedRoute;
-        m_kGraph.RemoveRouteByCityPair(originCity, destinationCity, removedRoute);
-        for (const auto * yieldDefinition : Definitions::GetYieldDefinitions()) {
-            const YieldTypes yield = static_cast<YieldTypes>(yieldDefinition->GetCollectionIndex());
-            const FixedPoint baseValue = removedRoute.m_kRoute.GetOriginYieldAmount(yield) +
-                                         removedRoute.m_kRoute.GetDestinationYieldAmount(yield);
-            const FixedPoint multiplier(yield == YIELD_GOLD ? 1 :
-                Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS());
-            plunderGold += baseValue * multiplier;
-        }
-        plunderGold *= FixedPoint(Rules::Economic::Get().AdjustForGameSpeed(
-            Context::Globals::GetParameters()->TRADE_ROUTE_TURN_DURATION_BASE()) / 2);
-        CleanupRemovedRoute(removedRoute, false, RouteEndedReason::PLUNDERED);
-
-        const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
-        const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
-        if (pOriginCity && pDestinationCity) {
-            szSummary = Localization::Lookup(
-                "LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_ACTIVE_ROUTE");
-            szSummary << kPlunderPlayer.GetCivilizationDescription();
-            szSummary << pOriginCity->GetName();
-            szSummary << pDestinationCity->GetName();
-        }
-        Reporting::Notification::Send(traderUnit.GetOwner(), 0x6aaeb91fu,
-                                      traderUnit.GetComponentID(),
-                                      traderLocation, szMessage, szSummary);
-        Context::Globals::GetGame()->GetSignals().TradeRoutePlundered.Dispatch(
-            &plunderingUnit, &traderUnit, traderLocation);
-    }
-
-    plunderGold = plunderGold.AsInt() > 50 ? plunderGold.AsInt() : 50;
-    FixedPoint plunderYieldModifier(plunderingUnit.GetCombatModifiers().GetPlunderYieldModifier());
-    if (plunderYieldModifier > FixedPoint(0)) {
-        FixedPoint extraPlunderGold = plunderGold * plunderYieldModifier / FixedPoint(100);
-        plunderGold += extraPlunderGold;
-    }
-    kPlunderPlayer.GrantYield(YIELD_GOLD, FixedPoint(plunderGold.AsInt()));
-    if (Context::Globals::ObserverCanSeePlayer(traderUnit.GetOwner()) ||
-        Context::Globals::ObserverCanSeePlayer(plunderPlayer)) {
-        Localization::String szGold = Localization::Lookup("LOC_KILL_GOLD");
-        szGold << plunderGold.AsInt();
-        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<uint>(YIELD_GOLD)),
-                               traderUnit.GetComponentID(), traderUnit.GetLocation(), szGold);
-    }
+// Linux XP2 RVA 0x2c0c600
+void Manager::OnPlayerDestroyed(Player::Instance * player) {
+    if (!player || !Context::Globals::GetGame() || Context::Globals::GetGame()->IsUninitializing()) return;
+    CityRouteInfoArray removed;
+    m_kGraph.RemoveRoutesByPlayer(player->GetID(), removed);
+    CleanupRemovedRoutes(removed, true, RouteEndedReason::PLAYER_DESTROYED);
 }
 
-// Linux XP2 RVA 0x2c07800
-void Manager::RelocateTrader(Unit::Instance * pTraderUnit, PlotCoord preferredLocation) {
-    if (!pTraderUnit || pTraderUnit->GetTrade().IsOnActiveRoute()) return;
-    Player::Instance & kOwner = Context::Globals::EditPlayer(pTraderUnit->GetOwner());
-    const Map::Instance & kMap = Map::GetInstance();
-    const PlotCoord originalTraderLocation = pTraderUnit->GetLocation();
-    PlotCoord newTraderLocation;
-    newTraderLocation.SetInvalid();
-    int closestDistance = 0x7fffffff;
-    for (const City::Instance & kCity : kOwner.GetCities()) {
-        if (kCity.IsDelayedDeath()) continue;
-        if (preferredLocation.IsValid() && preferredLocation != originalTraderLocation &&
-            preferredLocation == kCity.GetLocation()) {
-            newTraderLocation = kCity.GetLocation();
+// Linux XP2 RVA 0x2c0c690
+void Manager::OnWarDeclared(Player::Instance * declaringPlayer, Player::Instance * receivingPlayer, WarTypes warType, bool) {
+    if (!declaringPlayer || !receivingPlayer) return;
+    CityRouteInfoArray removed;
+    m_kGraph.RemoveRoutesByPlayerPair(declaringPlayer->GetID(), receivingPlayer->GetID(), removed);
+    m_kGraph.RemoveRoutesByPlayerPair(receivingPlayer->GetID(), declaringPlayer->GetID(), removed);
+    CleanupRemovedRoutes(removed, true, RouteEndedReason::WAR_DECLARED);
+}
+
+// Linux XP2 RVA 0x2c055e0
+void Manager::InitializeLogging() const {
+    ::String::Basic header("Turn, Event, Origin City, Destination City, Attached Resource, Origin Yields");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x8fb4f0c7u, L"Game_TradeManager.csv", 0, header.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x8fb4f0c7u, true);
+}
+
+// Linux XP2 RVA 0x2c06420
+void Manager::LogRouteStarted(Player::CityID originCity, Player::CityID destinationCity,
+                              const Route & route) const {
+    LogEvent("Route Started", originCity, destinationCity, route.toLogString().c_str());
+}
+
+// Linux XP2 RVA 0x2c0bf90
+void Manager::LogRouteEnded(RouteEndedReason reason, Player::CityID originCity,
+                            Player::CityID destinationCity, const Route & route) const {
+    ::String::Basic sReason = "";
+    switch (reason) {
+    case RouteEndedReason::EXPIRED: sReason = "Expired"; break;
+    case RouteEndedReason::CANCELED: sReason = "Canceled"; break;
+    case RouteEndedReason::PLUNDERED: sReason = "Plundered"; break;
+    case RouteEndedReason::UNIT_DESTROYED: sReason = "Unit Destroyed"; break;
+    case RouteEndedReason::CITY_DESTROYED: sReason = "City Destroyed"; break;
+    case RouteEndedReason::PLAYER_DESTROYED: sReason = "Player Destroyed"; break;
+    case RouteEndedReason::WAR_DECLARED: sReason = "War Declared"; break;
+    case RouteEndedReason::DISABLED_BY_EFFECT: sReason = "Disabled by Effect"; break;
+    default: sReason = "UNKNOWN"; break;
+    }
+    ::String::Basic sEvent("");
+    sEvent.Format("Route Ended (%s)", sReason.c_str());
+    LogEvent(sEvent.c_str(), originCity, destinationCity, route.toLogString().c_str());
+}
+
+// Linux XP2 RVA 0x2c0c740
+void Manager::LogEvent(const char * event, Player::CityID originCity,
+                       Player::CityID destinationCity, const char * otherInfo) const {
+    Interfaces::ILogFile1 * pLogFile = Context::Globals::GetLogging()->GetLogFile(0x8fb4f0c7u);
+    if (!pLogFile || !pLogFile->IsEnabled()) return;
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
+    const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
+    ::String::Basic line("");
+    line.Format("%d, %s, %s, %s", currentTurn, event,
+                pOriginCity ? pOriginCity->GetName() : "Invalid Origin City",
+                pDestinationCity ? pDestinationCity->GetName() : "Invalid Dest City");
+    if (otherInfo) {
+        line.Append(",");
+        line.Append(otherInfo);
+    }
+    pLogFile->Message(line.c_str());
+}
+
+// Linux XP2 RVA 0x2c0ab70
+Route & Manager::CreateTempRoute(Player::CityID originCity, Player::CityID destinationCity, ResourceTypes resourceType) {
+    Route route;
+    route.Initialize(-1, Context::Globals::GetGame()->GetCurrentGameTurn(), Player::UnitID(), originCity, destinationCity);
+    m_tempRoutes.emplace_back(route);
+    return m_tempRoutes.at(m_tempRoutes.size() - 1);
+}
+
+// Linux XP2 RVA 0x2c0c890
+void Manager::IterateTempRoutes(const std::function<void (const Route &)> & fnCallback) const {
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) fnCallback(*route);
+}
+
+// Linux XP2 RVA 0x2c06540
+void Manager::DestroyTempRoute(Route & toDestroy) {
+    uint index = 0;
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
+        if (route->GetID() == toDestroy.GetID()) {
+            m_tempRoutes[index] = m_tempRoutes.back();
+            m_tempRoutes.pop_back();
             break;
         }
-        const int distance = kMap.GetPlotDistance(originalTraderLocation, kCity.GetLocation());
-        if (distance < closestDistance) {
-            closestDistance = distance;
-            newTraderLocation = kCity.GetLocation();
-        }
-    }
-    if (newTraderLocation.IsValid() && originalTraderLocation != newTraderLocation) {
-        Unit::Placement::Set(pTraderUnit, newTraderLocation, 0, 0);
-        Unit::Operations::Manager::Edit().Clear(pTraderUnit);
-        pTraderUnit->FinishMoves();
+        ++index;
     }
 }
 
-// Linux XP2 RVA 0x2c0be40
-int Manager::GetEarliestEndTurnForRoute(int startTurn) const {
-    const auto duration = Rules::Economic::Get().AdjustForGameSpeed(
-        Context::Globals::GetParameters()->TRADE_ROUTE_TURN_DURATION_BASE());
-    int end = startTurn + duration;
-    const auto current = Game::Eras::Get().GetCurrentEra();
-    const auto* era = Definitions::GetEraDefinitions().Find(static_cast<unsigned>(current));
-    if (era) {
-        const auto* expansion = Definitions::GetEra_XP2Definitions().Find(era->GetEraTypeHash());
-        if (expansion && expansion->GetTradeRouteMinimumEndTurnChange().IsValid())
-            end += Rules::Economic::Get().AdjustForGameSpeed(expansion->GetTradeRouteMinimumEndTurnChange().Get());
+// Linux XP2 RVA 0x2c064a0
+Route * Manager::EditTempRoute(Player::CityID fromCity, Player::CityID toCity) {
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
+        if (route->GetOriginCity() == fromCity && route->GetDestinationCity() == toCity) return &*route;
     }
-    if (end <= startTurn) end = startTurn + 1;
-    return end;
+    return nullptr;
 }
 
-// Linux XP2 RVA 0x2c0bd40
-int Manager::CheckRoadAlongPath(const PlotIndexArray & pathPlots) const {
-    if (pathPlots.empty()) return 0;
-    const auto* map = Context::Globals::GetMap();
-    if (!map) return 0;
-    int minimum = 0;
-    bool found = false;
-    const auto& routes = Definitions::GetRouteDefinitions();
-    for (int index : pathPlots) {
-        const auto* plot = map->GetPlot(index);
-        if (!plot) return 0;
-        const auto route = plot->GetRouteType();
-        if (route == RouteTypes::NO_ROUTE) return 0;
-        const auto id = static_cast<unsigned>(route);
-        if (!routes.At(id)) continue;
-        if (!found) {
-            minimum = routes.At(id)->GetPlacementValue();
-            found = true;
-        } else {
-            minimum = std::min(minimum, routes.At(id)->GetPlacementValue());
-        }
+// Linux XP2 RVA 0x2c0c8d0
+const Route * Manager::GetTempRoute(Player::CityID fromCity, Player::CityID toCity) const {
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
+        if (route->GetOriginCity() == fromCity && route->GetDestinationCity() == toCity) return &*route;
     }
-    return minimum;
+    return nullptr;
 }
 
-// Linux XP2 RVA 0x2c0b710
-bool Manager::HasAnyRoute(PlayerTypes firstPlayer, PlayerTypes secondPlayer) const {
-    if (CountOutgoingRoutesTo(firstPlayer, secondPlayer) > 0) return true;
-    return CountOutgoingRoutesTo(secondPlayer, firstPlayer) > 0;
-}
-
-// Linux XP2 RVA 0x2c0b740
-int Manager::CountOutgoingRoutesTo(PlayerTypes originPlayer, PlayerTypes destinationPlayer) const {
-    int count = 0;
-    const auto& origin = Context::Globals::GetGame()->GetPlayer(originPlayer);
-    const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
-    for (auto from = origin.GetCities().Begin(); origin.GetCities().End() != from; ++from)
-        for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
-            if (HasOutgoingRoute(from->GetComponentID(), to->GetComponentID())) ++count;
+// Linux XP2 RVA 0x2c05990
+uint Manager::ClearTempRoutes() {
+    const uint count = static_cast<uint>(m_tempRoutes.size());
+    m_tempRoutes.clear();
     return count;
 }
-
-// Linux XP2 RVA 0x2c0b9a0
-int Manager::CountOutgoingRoutesTo(Player::CityID originCity, PlayerTypes destinationPlayer) const {
-    int count = 0;
-    const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
-    for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
-        if (HasOutgoingRoute(originCity, to->GetComponentID())) ++count;
-    return count;
-}
-
-// Linux XP2 RVA 0x2c08190
-int Manager::CountOutgoingRoutes(PlayerTypes originPlayer) const {
-    int count = 0;
-    const auto& player = Context::Globals::GetGame()->GetPlayer(originPlayer);
-    for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city)
-        if (city.data()->m_pObject) count += CountOutgoingRoutes(city->GetComponentID());
-    return count;
-}
-
-// Linux XP2 RVA 0x2c0bb80
-int Manager::CountOutgoingMajorTradingPartners(PlayerTypes originPlayer) const {
-    if (originPlayer == PlayerTypes::NO_PLAYER) return 0;
-    int count = 0;
-    for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
-        if (originPlayer != other && CountOutgoingRoutesTo(originPlayer, other) > 0) ++count;
-    return count;
-}
-
-// Linux XP2 RVA 0x2c0bac0
-int Manager::CountOutgoingMajorTradingPartners(Player::CityID originCity) const {
-    if (!originCity.IsValid()) return 0;
-    int count = 0;
-    for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
-        if (originCity.GetOwner() != other && CountOutgoingRoutesTo(originCity, other) > 0) ++count;
-    return count;
-}
-
-// Linux XP2 RVA 0x2c06120
-bool Manager::CanStartRouteWithResource(Player::CityID originCity, Player::CityID destinationCity, ResourceTypes resourceType) {
-    if (!CanStartRoute(originCity, destinationCity, false)) return false;
-    const auto* city = City::CManager::GetCity(originCity);
-    Context::Globals::GetGame()->GetPlayer(originCity.GetOwner());
-    if (!city) return false;
-    return resourceType == ResourceTypes::NO_RESOURCE;
-}
-
-// Linux XP2 RVA 0x2c07d30
-void Manager::UpdatePathsForIdleTrader(const Unit::Instance & traderUnit) {
-    if (traderUnit.IsDelayedDeath() || !traderUnit.GetDefinition() ||
-        !traderUnit.GetDefinition()->IsMakeTradeRoute() || traderUnit.GetTrade().IsOnActiveRoute()) return;
-    const PlotCoord location = traderUnit.GetLocation();
-    const auto* city = City::CManager::GetCityAt(location);
-    if (city && city->GetOwner() == traderUnit.GetOwner()) m_kGraph.UpdatePathsFromCity(city->GetComponentID());
-}
-
-// Linux XP2 RVA 0x2c079e0
-void Manager::DisableInternationalMajorsRoutesForPlayer(PlayerTypes disablePlayer) {
-    if (!Context::Globals::GetPlayerManager().IsValid(disablePlayer)) return;
-    CityRouteInfoArray removed;
-    for (const auto* other : Context::Globals::GetPlayerManager().GetWasEverAlive()) {
-        if (!other || disablePlayer == other->GetID() || !other->IsMajor()) continue;
-        m_kGraph.RemoveRoutesByPlayerPair(disablePlayer, other->GetID(), removed);
-        m_kGraph.RemoveRoutesByPlayerPair(other->GetID(), disablePlayer, removed);
-    }
-    CleanupRemovedRoutes(removed, true, RouteEndedReason::DISABLED_BY_EFFECT);
-}
-
-// Linux XP2 RVA 0x2c07b80
-void Manager::DisableInternationalMinorsRoutesForPlayer(PlayerTypes disablePlayer) {
-    if (!Context::Globals::GetPlayerManager().IsValid(disablePlayer)) return;
-    CityRouteInfoArray removed;
-    for (const auto* other : Context::Globals::GetPlayerManager().GetWasEverAlive()) {
-        if (!other || disablePlayer == other->GetID() || other->IsMajor()) continue;
-        m_kGraph.RemoveRoutesByPlayerPair(disablePlayer, other->GetID(), removed);
-        m_kGraph.RemoveRoutesByPlayerPair(other->GetID(), disablePlayer, removed);
-    }
-    CleanupRemovedRoutes(removed, true, RouteEndedReason::DISABLED_BY_EFFECT);
-}
-
-uint Manager::ms_uiComponentIndex = ~0u;
-
-// Linux XP2 RVA 0x3c06800
-uint Manager::ms_uiComponentID;
-
-} // namespace GameCore::Trade
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Trade {
-Manager::~Manager() = default;
-}
-
-namespace GameCore::Trade {
-
-// Linux XP2 RVA 0x2c05140
-int PathTransportationFeatures::CalculateTransportationEfficiencyScore() const {
-    if (!Context::Globals::GetParameters()) return 0;
-    int score = multipleDomainFeatures * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_MULTIPLE_DOMAINS();
-    score += portalUses * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_PORTAL_USE();
-    score += bestRouteTiles * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_BEST_ROUTE_TILE();
-    score += waterTiles * Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_WATER_TILE();
-    return score;
-}
-
-// Linux XP2 RVA 0x2c058e0
-void Manager::UnsubscribeFromSignals() {
-    if (!Context::Globals::EditGame()) return;
-    m_onUnitDestroyed.Unsubscribe();
-    m_onCityDestroyed.Unsubscribe();
-    m_onPlayerDestroyed.Unsubscribe();
-    m_onWarDeclared.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x2c07b10
-void Manager::CleanupRemovedRoutes(const CityRouteInfoArray & removedRoutes, bool relocateTrader, RouteEndedReason reason) {
-    for (const auto& route : removedRoutes) CleanupRemovedRoute(route, relocateTrader, reason);
-}
-
-// Linux XP2 RVA 0x2c084d0
-UnitTypes Manager::GetTraderUnitType() const {
-    UnitTypes eTrader = UnitTypes::NO_UNIT;
-    const auto* trader = Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_TRADER"));
-    if (trader) eTrader = static_cast<UnitTypes>(trader->GetCollectionIndex());
-    return eTrader;
-}
-
-// Linux XP2 RVA 0x2c08580
-int Manager::GetLandTileRange(PlayerTypes originPlayer) const {
-    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetLandRangeRefuel();
-}
-
-// Linux XP2 RVA 0x2c085a0
-int Manager::GetWaterTileRange(PlayerTypes originPlayer) const {
-    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetWaterRangeRefuel();
-}
-
-// Linux XP2 RVA 0x2c0b8f0
-bool Manager::HasRouteTo(PlayerTypes firstPlayer, PlayerTypes secondPlayer) const {
-    return CountOutgoingRoutesTo(firstPlayer, secondPlayer) > 0;
-}
-
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
 
 bool Manager::HasActiveRoute(int plotIndex) const {
     return m_kGraph.HasActiveRoute(plotIndex);
