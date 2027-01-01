@@ -150,8 +150,7 @@ inline int XToPlotX(const PlotCoord& kCoord) {
 
 // Linux XP2 RVA 0x1fe6c70
 inline int XToPlotX(int iHexspaceX, int iHexspaceY) {
-    const int offset = iHexspaceY >= 0 ? (iHexspaceY >> 1) : (iHexspaceY - 1) / 2;
-    return iHexspaceX + offset;
+    return iHexspaceX + (iHexspaceY >= 0 ? (iHexspaceY >> 1) : (iHexspaceY - 1) / 2);
 }
 
 inline const int* Direction::X() {

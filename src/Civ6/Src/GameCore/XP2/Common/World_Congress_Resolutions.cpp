@@ -307,11 +307,10 @@ OStream& operator<<(OStream& stream, const GameCore::Congress::Resolution& value
     stream << CongressResolutionCurrentVersion;
     stream << value.iPlayerVotes;
     stream << value.eResolution;
-    const unsigned hash = value.eResolution == static_cast<GameCore::ResolutionTypes>(-1)
-        ? ~0u
-        : GameCore::Definitions::GetResolutionDefinitions()
-              .At(static_cast<unsigned>(value.eResolution))->GetTargetKindHash();
-    stream << hash;
+    stream << (value.eResolution != static_cast<GameCore::ResolutionTypes>(-1)
+        ? GameCore::Definitions::GetResolutionDefinitions()
+              .At(static_cast<unsigned>(value.eResolution))->GetTargetKindHash()
+        : ~0u);
     stream << value.eWinningPlayer;
     stream << value.iSelectedOption;
     if (value.m_target) stream << *value.m_target;

@@ -397,7 +397,7 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
 
             const bool bIsWater = pkPlot->IsWater();
             const bool bGoingToBeWater = pkTerrain && pkTerrain->IsWater();
-            if (!bIsWater && eOldValue != static_cast<TerrainTypes>(-1) && bGoingToBeWater) {
+            if (eOldValue != static_cast<TerrainTypes>(-1) && !bIsWater && bGoingToBeWater) {
                 auto& kMap = Map::Edit();
                 kMap.ChangeLandPlotCount(-1);
                 if (!WorldBuilder::Manager::GetInstance().IsActive()) {
@@ -562,7 +562,7 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
 
             pkPlot->m_kConstants.m_eTerrainType = static_cast<short>(eNewValue);
             OnTerrainOrFeatureChanged(pkPlot);
-            if (static_cast<int>(pkPlot->GetResourceType()) >= 0 && !WorldBuilder::Manager::GetInstance().IsActive()) {
+            if (pkPlot->GetResourceType() > ResourceTypes::NO_RESOURCE && !WorldBuilder::Manager::GetInstance().IsActive()) {
                 const ResourceTypes eResourceType = pkPlot->GetResourceType();
                 const auto& rMap = Map::GetInstance();
                 const bool bResIsOk = rMap.GetResourceBuilder().CanHaveResource(pkPlot, eResourceType, true);

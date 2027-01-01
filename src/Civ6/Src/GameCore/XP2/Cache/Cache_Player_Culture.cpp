@@ -399,10 +399,19 @@ bool Culture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
 
 // Linux XP2 RVA 0x27ca780
 bool Culture::CanPolicyBeSlotted(GameCore::HashID ePolicyHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.CanPolicyBeSlotted(indexT, culture.GetCurrentGovernment()))) return false;
-    return true;
+    const auto ePolicy = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    if (ePolicy != GameCore::PolicyTypes::NO_POLICY) {
+        const auto& kCulture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+        if (!kCulture.DoesLockExist(ePolicy)) {
+            return true;
+        }
+
+        const auto eGovernment = kCulture.GetCurrentGovernment();
+        if (kCulture.CanPolicyBeSlotted(ePolicy, eGovernment)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27ca7f0

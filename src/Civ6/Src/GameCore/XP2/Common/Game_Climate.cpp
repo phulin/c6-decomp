@@ -2064,8 +2064,8 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         m_kValues.EditValues().m_bHaltFloodFertility = pkEvent->IsHaltsFloodFertility();
         m_kValues.EditValues().m_bHaltStormFertility = pkEvent->IsHaltsStormFertility();
         m_kValues.EditValues().m_iFertilityRemovalChance = pkEvent->GetFertilityRemovalChance();
-        GameCore::Map::Feature::Manager::Edit().MeltIce(
-            static_cast<GameCore::RandomEventTypes>(pkEvent->GetCollectionIndex()));
+        GameCore::Map::Feature::Manager& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+        kFeatureManager.MeltIce(static_cast<GameCore::RandomEventTypes>(pkEvent->GetCollectionIndex()));
         GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
         if (pkGame != nullptr) {
             pkGame->GetSignals().OnRandomEventSeaLevel.Dispatch(kEvent.m_eRandomEvent);
@@ -2190,9 +2190,9 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
 
     const bool bOneOff =
         eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF ||
+        eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE ||
         eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::FIRE ||
         eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::METEOR_SHOWER ||
-        eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE ||
         eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::SOLAR_FLARE;
     if (bOneOff) {
         int iPlotIndex = kEvent.m_iLocationPlotIndex;
@@ -2233,7 +2233,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
         const auto* pkEventDef =
             GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kEvent.m_eRandomEvent));
-        if (pkEventDef && pkEventDef->GetDuration() >= 2) {
+        if (pkEventDef && pkEventDef->GetDuration() > 1) {
             EditValues().m_aActiveOneOffs.push_back(GameCore::OneOffID(uiEventID));
         }
         SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);

@@ -875,9 +875,7 @@ void Manager::OnImprovementConstructed(
             if (CanHaveCorporation(parameters.m_eBuilder, resource, nullptr)) {
                 const GameCore::PlayerTypes current = GetCorporationPlayer(resource);
                 if (current != GameCore::PlayerTypes::NO_PLAYER) {
-                    const int currentControlled = GetNumControlledResources(current, resource);
-                    const int potentialControlled = GetNumControlledResources(parameters.m_eBuilder, resource);
-                    if (currentControlled < potentialControlled) {
+                    if (GetNumControlledResources(current, resource) < GetNumControlledResources(parameters.m_eBuilder, resource)) {
                         const auto* const takeoverResource = Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
                         Localization::String message;
                         message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_TAKEOVER_MESSAGE");

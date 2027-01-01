@@ -906,7 +906,7 @@ IStream& operator>>(IStream& stream, GameCore::Unit::Instance& value) {
     stream >> value.m_bIgnoreTerrainCost;
     stream >> value.m_bIgnoreZOC;
     ReadVersioned(stream, value.m_bExertZOC.edit(), iVersion, 2,
-                  unitDefinition && unitDefinition->IsZoneOfControl());
+                  unitDefinition ? unitDefinition->IsZoneOfControl() : false);
     stream >> value.m_bCanSeeThroughFeatures;
     ReadVersioned(stream, value.m_bCanSeeThroughTerrain.edit(), iVersion, 18, false);
     stream >> value.m_bAttackAfterMoving;
@@ -948,7 +948,7 @@ IStream& operator>>(IStream& stream, GameCore::Unit::Instance& value) {
         abilitiesPossessed.resize(rAbilityDefinitions.GetCount());
         ReadIndexHashArray(stream, &abilitiesPossessed.front(), rAbilityDefinitions);
         for (uint index = 0; index < rAbilityDefinitions.GetCount(); ++index) {
-            value.m_aiAbilitiesPossessed.edit()[index] = abilitiesPossessed[index];
+            value.m_aiAbilitiesPossessed.edit()[index] = abilitiesPossessed[index] ? 1 : 0;
         }
     }
 

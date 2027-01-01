@@ -976,17 +976,27 @@ void Initializer::InitializePlayers(GameCore::Game::Instance* pkInstance,
         log->Message("Initializing player from config:");
         LogParticipants(kConfig);
     }
-    GameCore::Game::Signals& gameSignals = GameCore::Context::Globals::GetGame()->GetSignals();
+#ifdef _MSC_VER
+    // The 2024 version takes the signals and players from the game being initialized.
+    auto& playerInitialized = pkInstance->GetSignals().OnPlayerInitialized;
+#else
+    auto& playerInitialized = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerInitialized;
+#endif
     GameCore::Player::Manager& kPlayerManger = pkInstance->GetPlayerManager();
     for (const GameCore::Configuration::Player::Instance& kPlayerConfig : kConfig.GetPlayers()) {
         if (kPlayerConfig.IsParticipant()) InitializePlayer(kConfig, kPlayerConfig);
     }
     pkInstance->GetGlobalAi().WaitForJobs();
     for (const GameCore::Configuration::Player::Instance& kPlayerConfig : kConfig.GetPlayers()) {
+#ifdef _MSC_VER
+        if (kPlayerConfig.IsParticipant() && kPlayerManger.IsValid(kPlayerConfig.GetID())) {
+            GameCore::Player::Manager& playerManager = kPlayerManger;
+#else
         if (kPlayerConfig.IsParticipant() &&
             GameCore::Player::Manager::GetInstance().IsValid(kPlayerConfig.GetID())) {
             GameCore::Player::Manager& playerManager = GameCore::Player::Manager::GetInstance();
-            gameSignals.OnPlayerInitialized.Dispatch(&playerManager.GetPlayer(kPlayerConfig.GetID()));
+#endif
+            playerInitialized.Dispatch(&playerManager.GetPlayer(kPlayerConfig.GetID()));
         }
     }
     kPlayerManger.InitializeLists();
