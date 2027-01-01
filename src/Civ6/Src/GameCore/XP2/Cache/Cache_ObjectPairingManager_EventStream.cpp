@@ -1,32 +1,53 @@
-namespace GameCore::Cache::ObjectPairing::EventStream { class Entry; }
+namespace GameCore::Cache::ObjectPairing::EventStream {
+
+ class Entry;
+
+} // namespace GameCore::Cache::ObjectPairing::EventStream
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
-namespace GameCore::Cache::ObjectPairing::EventStream { class Entry; }
-
 namespace GameCore::Cache::ObjectPairing::EventStream {
+
+ class Entry;
 
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::ObjectPairing::EventStream::Entry>;
 
 } // namespace GameCore::Cache::ObjectPairing::EventStream
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
 
 namespace GameCore::Cache::ObjectPairing::EventStream {
@@ -40,11 +61,6 @@ void Manager::Initialize() {
     RegisterEvents();
 }
 
-// Linux XP2 RVA 0x27c4c80
-const char * Manager::GetName() const {
-    return "ObjectPairing";
-}
-
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 640> ms_aEventInstances;
 
 // Linux XP2 RVA 0x27c4c60
@@ -52,12 +68,19 @@ void Manager::Uninitialize() {
     ms_aEventInstances.destroy();
 }
 
-// Linux XP2 RVA 0x27c4ed0
-void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    if (kEvent.kStreamID.hType == 0x65f98bc8) {
-        Process(kEvent.kStreamID.uiID);
-        return;
-    }
+// Linux XP2 RVA 0x27c4c80
+const char * Manager::GetName() const {
+    return "ObjectPairing";
+}
+
+// Linux XP2 RVA 0x27c4c90
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x65f98bc8;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
 }
 
 // Linux XP2 RVA 0x27c4d30
@@ -69,14 +92,35 @@ uint Manager::Add(uint eType, const GameCore::Player::ComponentID & kParent, con
     return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::ObjectPairing::EventStream::Entry>(entry)));
 }
 
-// Linux XP2 RVA 0x27c4c90
-void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
-    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
-    kList.back().m_hType = 0x65f98bc8;
-    kList.back().m_uiAllocated = ms_aEventInstances.size();
-    kList.back().m_uiReserved = ms_aEventInstances.capacity();
-    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
-    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+// Linux XP2 RVA 0x27c4da0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& objectPairingManager = GameCore::Cache::Context::EditGame().EditObjectPairingManager();
+        objectPairingManager.Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27c4e00
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::ObjectPairing::EventStream::Entry>, 640> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27c4c10
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x65f98bc8, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::ObjectPairing::EventStream::Manager::OnObjectPairingEvent), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::ObjectPairing::EventStream::Manager::OnCacheUpdate));
+}
+
+// Linux XP2 RVA 0x27c4ef0
+void Manager::Publish(uint hEvent, uint eType, const GameCore::Player::ComponentID & kParent, const GameCore::Player::ComponentID & kChild) {
+    if (kChild.IsValid()) {
+        const auto add = Add(eType, kParent, kChild);
+        if (add != 0xffffffff) {
+            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x65f98bc8, add));
+        }
+    }
 }
 
 // Linux XP2 RVA 0x27c4e20
@@ -108,35 +152,12 @@ void Manager::OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventDat
     Publish(hEvent, pkEventData->hSubType, kFromID, kToID);
 }
 
-// Linux XP2 RVA 0x27c4da0
-void Manager::Process(uint uiID) {
-    if (ms_aEventInstances.is_element_valid(uiID)) {
-        auto& value = ms_aEventInstances[uiID];
-        auto& objectPairingManager = GameCore::Cache::Context::EditGame().EditObjectPairingManager();
-        objectPairingManager.Update(value.data, true);
-        Destroy(uiID);
+// Linux XP2 RVA 0x27c4ed0
+void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x65f98bc8) {
+        Process(kEvent.kStreamID.uiID);
+        return;
     }
-}
-
-// Linux XP2 RVA 0x27c4e00
-void Manager::Destroy(uint uiID) {
-    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::ObjectPairing::EventStream::Entry>, 640> >(ms_aEventInstances, uiID);
-}
-
-// Linux XP2 RVA 0x27c4ef0
-void Manager::Publish(uint hEvent, uint eType, const GameCore::Player::ComponentID & kParent, const GameCore::Player::ComponentID & kChild) {
-    if (kChild.IsValid()) {
-        const auto add = Add(eType, kParent, kChild);
-        if (add != 0xffffffff) {
-            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
-            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x65f98bc8, add));
-        }
-    }
-}
-
-// Linux XP2 RVA 0x27c4c10
-void Manager::RegisterEvents() {
-    GameCore::Cache::Dispatcher::Register(0x65f98bc8, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::ObjectPairing::EventStream::Manager::OnObjectPairingEvent), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::ObjectPairing::EventStream::Manager::OnCacheUpdate));
 }
 
 } // namespace GameCore::Cache::ObjectPairing::EventStream

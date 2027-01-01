@@ -1,18 +1,33 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMapCityPlots.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_CityPlots.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
 namespace GameCore::Cache::Lua {
@@ -25,6 +40,9 @@ void IMapCityPlots::Register(lua_State* L) {
             28, 51, 0) IMapCityPlots());
     }
 }
+
+// Linux XP2 RVA 0x2799840
+void IMapCityPlots::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2799850
 void IMapCityPlots::PushMethods(lua_State* L, int t) {
@@ -42,35 +60,14 @@ void IMapCityPlots::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetVisiblePurchasedPlots");
 }
 
-// Linux XP2 RVA 0x2799b00
-int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
+// Linux XP2 RVA 0x2799970
+int32 IMapCityPlots::lGetWorkingCity(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     GameCore::PlotCoord plotCoord;
     if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
-        auto* purchasedByCity = instance->GetPurchasedByCity(plotCoord);
-        if (purchasedByCity) {
-            lua_pushinteger(L, static_cast<int>(purchasedByCity->GetOwner()));
-            lua_pushinteger(L, purchasedByCity->GetID());
-            return 2;
-        }
-        return 0;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2799b90
-int32 IMapCityPlots::lGetPurchasedPlots(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
-    if (instance2) {
-        eastl::vector<int, eastl::allocator> vector;
-        instance->GetPurchasedPlots(instance2->GetComponentID(), vector);
-        if (vector.size() != 0) {
-            lua_createtable(L, vector.size(), 0);
-            for (int i2 = 0; i2 < vector.size(); ++i2) {
-                lua_pushinteger(L, vector[i2]);
-                lua_rawseti(L, -2, i2 + 1);
-            }
+        auto* workingCity = instance->GetWorkingCity(plotCoord);
+        if (workingCity) {
+            GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>(workingCity));
             return 1;
         }
         return 0;
@@ -109,14 +106,35 @@ int32 IMapCityPlots::lGetPurchasedByCity(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2799970
-int32 IMapCityPlots::lGetWorkingCity(lua_State * L) {
+// Linux XP2 RVA 0x2799b00
+int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     GameCore::PlotCoord plotCoord;
     if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
-        auto* workingCity = instance->GetWorkingCity(plotCoord);
-        if (workingCity) {
-            GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>(workingCity));
+        auto* purchasedByCity = instance->GetPurchasedByCity(plotCoord);
+        if (purchasedByCity) {
+            lua_pushinteger(L, static_cast<int>(purchasedByCity->GetOwner()));
+            lua_pushinteger(L, purchasedByCity->GetID());
+            return 2;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2799b90
+int32 IMapCityPlots::lGetPurchasedPlots(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+    if (instance2) {
+        eastl::vector<int, eastl::allocator> vector;
+        instance->GetPurchasedPlots(instance2->GetComponentID(), vector);
+        if (vector.size() != 0) {
+            lua_createtable(L, vector.size(), 0);
+            for (int i2 = 0; i2 < vector.size(); ++i2) {
+                lua_pushinteger(L, vector[i2]);
+                lua_rawseti(L, -2, i2 + 1);
+            }
             return 1;
         }
         return 0;
@@ -148,8 +166,5 @@ int32 IMapCityPlots::lGetVisiblePurchasedPlots(lua_State * L) {
     }
     return 0;
 }
-
-// Linux XP2 RVA 0x2799840
-void IMapCityPlots::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

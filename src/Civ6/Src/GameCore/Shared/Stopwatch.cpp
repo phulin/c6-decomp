@@ -1,24 +1,39 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Shared/Stopwatch.h"
 
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
 namespace GameCore {
 
 static Platform::SimpleTimer ms_kTimer;
+
 static int ms_nesting = 0;
+
 bool Stopwatch::ms_bGlobalDisable = true;
+
 int Stopwatch::ms_iLoggingDepth = -1;
 
 // Linux XP2 RVA 0x2d520f0
@@ -94,19 +109,8 @@ void Stopwatch::End() {
     Log(m_szMessage, m_dtseconds);
 }
 
-// Linux XP2 RVA 0x2d525c0
-void Stopwatch::SetGlobalEnabled(bool bState) { ms_bGlobalDisable = !bState; }
-
-// Linux XP2 RVA 0x2d525f0
-bool Stopwatch::GetGlobalEnabled() { return !ms_bGlobalDisable; }
-
-// Linux XP2 RVA 0x2d52600
-Stopwatch::TimerValueType Stopwatch::PeekTimer() { return ms_kTimer.Peek(); }
-
-// Linux XP2 RVA 0x2d52610
-Stopwatch::TimerValueType Stopwatch::GetTimerDelta(double dFrom) {
-    return ms_kTimer.Peek() - dFrom;
-}
+// Linux XP2 RVA 0x2d525a0
+double Stopwatch::GetDeltaInSeconds() const { return m_dtseconds; }
 
 // Linux XP2 RVA 0x2d522f0
 void Stopwatch::Log(const char* szMessage, double dtSeconds) {
@@ -140,18 +144,29 @@ void Stopwatch::Log(const char* szMessage, double dtSeconds) {
     }
 }
 
+// Linux XP2 RVA 0x2d525b0
+void Stopwatch::SetGlobalDisabled(bool bState) { ms_bGlobalDisable = bState; }
+
+// Linux XP2 RVA 0x2d525c0
+void Stopwatch::SetGlobalEnabled(bool bState) { ms_bGlobalDisable = !bState; }
+
 // Linux XP2 RVA 0x2d525d0
 void Stopwatch::SetLoggingDepth(int iDepth) {
     ms_iLoggingDepth = iDepth;
 }
 
-// Linux XP2 RVA 0x2d525a0
-double Stopwatch::GetDeltaInSeconds() const { return m_dtseconds; }
-
-// Linux XP2 RVA 0x2d525b0
-void Stopwatch::SetGlobalDisabled(bool bState) { ms_bGlobalDisable = bState; }
-
 // Linux XP2 RVA 0x2d525e0
 bool Stopwatch::GetGlobalDisabled() { return ms_bGlobalDisable; }
+
+// Linux XP2 RVA 0x2d525f0
+bool Stopwatch::GetGlobalEnabled() { return !ms_bGlobalDisable; }
+
+// Linux XP2 RVA 0x2d52600
+Stopwatch::TimerValueType Stopwatch::PeekTimer() { return ms_kTimer.Peek(); }
+
+// Linux XP2 RVA 0x2d52610
+Stopwatch::TimerValueType Stopwatch::GetTimerDelta(double dFrom) {
+    return ms_kTimer.Peek() - dFrom;
+}
 
 } // namespace GameCore

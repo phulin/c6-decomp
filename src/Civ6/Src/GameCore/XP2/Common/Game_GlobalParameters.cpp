@@ -1,5 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 // Linux XP2 RVA 0x29ad530
@@ -518,27 +520,6 @@ void GameCore::Game::GlobalParameters::Initialize(::Database::IDatabaseConnectio
     Get(rows, "YIELD_PRODUCTION_CITY_TERRAIN_REPLACE", &m_YIELD_PRODUCTION_CITY_TERRAIN_REPLACE, 1);
 }
 
-// Linux XP2 RVA 0x29b0c20
-bool GameCore::Game::GlobalParameters::Get(
-    ::Database::IDatabaseQuery1* query, const char* name, int* out, int fallback) const {
-    bool found = false;
-    if (out) {
-        if (query) {
-            query->BindText(1, name, -1);
-            if (query->Step()) {
-                *out = query->GetInt(0);
-                found = true;
-            } else {
-                *out = fallback;
-            }
-            query->Reset();
-        } else {
-            *out = fallback;
-        }
-    }
-    return found;
-}
-
 // Linux XP2 RVA 0x29b0ca0
 bool GameCore::Game::GlobalParameters::Get(
     ::Database::IDatabaseQuery1* query, const char* name, float* out, float fallback) const {
@@ -560,15 +541,15 @@ bool GameCore::Game::GlobalParameters::Get(
     return found;
 }
 
-// Linux XP2 RVA 0x29b0d20
+// Linux XP2 RVA 0x29b0c20
 bool GameCore::Game::GlobalParameters::Get(
-    ::Database::IDatabaseQuery1* query, const char* name, bool* out, bool fallback) const {
+    ::Database::IDatabaseQuery1* query, const char* name, int* out, int fallback) const {
     bool found = false;
     if (out) {
         if (query) {
             query->BindText(1, name, -1);
             if (query->Step()) {
-                *out = query->GetBool(0);
+                *out = query->GetInt(0);
                 found = true;
             } else {
                 *out = fallback;
@@ -590,6 +571,27 @@ bool GameCore::Game::GlobalParameters::Get(
             query->BindText(1, name, -1);
             if (query->Step()) {
                 *out = static_cast<uint>(query->GetInt(0));
+                found = true;
+            } else {
+                *out = fallback;
+            }
+            query->Reset();
+        } else {
+            *out = fallback;
+        }
+    }
+    return found;
+}
+
+// Linux XP2 RVA 0x29b0d20
+bool GameCore::Game::GlobalParameters::Get(
+    ::Database::IDatabaseQuery1* query, const char* name, bool* out, bool fallback) const {
+    bool found = false;
+    if (out) {
+        if (query) {
+            query->BindText(1, name, -1);
+            if (query->Step()) {
+                *out = query->GetBool(0);
                 found = true;
             } else {
                 *out = fallback;

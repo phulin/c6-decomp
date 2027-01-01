@@ -1,106 +1,288 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
+class FAutoVariableBase;
+
+namespace Data {
+
+ class TypedVariantMap;
+
+} // namespace Data
+
+namespace GameCore::Events {
+
+ class EventData1;
+
+} // namespace GameCore::Events
+
+namespace GameCore::Pathfinder {
+
+ class Instance;
+
+ class WorkingNode;
+
+} // namespace GameCore::Pathfinder
+
+namespace GameCore::Formation {
+
+ class Movement;
+
+} // namespace GameCore::Formation
+
+namespace GameCore::Map::Area {
+
+ class Builder;
+
+} // namespace GameCore::Map::Area
+
+namespace GameCore::Map::Region {
+
+ class Builder;
+
+} // namespace GameCore::Map::Region
+
+namespace GameCore::Map::Territory {
+
+ class Builder;
+
+} // namespace GameCore::Map::Territory
+
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
+
+namespace GameCore::Trade {
+
+ class Movement;
+
+} // namespace GameCore::Trade
+
+namespace fastdelegate {
+
+using GameCore::Events::CacheEventData;
+
+using GameCore::Events::EventData1;
+
+using GameCore::Pathfinder::WorkingNode;
+
+using Finder = GameCore::Pathfinder::Instance;
+
+using Player = GameCore::Player::Instance;
+
+using Cost = FixedPointT<8u>;
+
+using EventDelegate = FastDelegate3<unsigned int, const EventData1*, const Data::TypedVariantMap*, void>;
+
+using HeuristicDelegate = FastDelegate4<int, int, const void*, Finder*, int>;
+
+using RangeDelegate = FastDelegate5<int, int, int, int, Cost, int>;
+
+} // namespace fastdelegate
 
 namespace GameCore::Map {
 
@@ -132,76 +314,6 @@ void Area::Builder::Initialize() {
         parameters.NotifyListDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::JoinArea);
         m_pkAreaFinder->Initialize(parameters);
     }
-}
-
-// Linux XP2 RVA 0x2cebf00
-int Area::Builder::PathDest(int iToX, int iToY, const void *, GameCore::Pathfinder::Instance * pkFinder) {
-    if (pkFinder->GetDestX() == iToX) {
-        if (pkFinder->GetDestY() == iToY) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cebf40
-int Area::Builder::AreaValid(GameCore::Pathfinder::WorkingNode * parent,
-                             GameCore::Pathfinder::WorkingNode * node,
-                             int,
-                             const void *,
-                             GameCore::Pathfinder::Instance *) {
-    if (parent == nullptr) {
-        return 1;
-    }
-
-    GameCore::Map::Instance * map = m_pkParent;
-    if (map->GetPlotUnchecked(parent->m_iX, parent->m_iY)->IsImpassable() !=
-        map->GetPlotUnchecked(node->m_iX, node->m_iY)->IsImpassable()) {
-        return 0;
-    }
-    return map->GetPlotUnchecked(parent->m_iX, parent->m_iY)->IsWater() ==
-           map->GetPlotUnchecked(node->m_iX, node->m_iY)->IsWater();
-}
-
-// Linux XP2 RVA 0x2cec000
-int Area::Builder::JoinArea(GameCore::Pathfinder::WorkingNode *,
-                            GameCore::Pathfinder::WorkingNode * node,
-                            int data,
-                            const void *,
-                            GameCore::Pathfinder::Instance *) {
-    if (data == 3) {
-        GameCore::Map::Plot::Instance * plot =
-            m_pkParent->EditPlotUnchecked(node->m_iX, node->m_iY);
-        plot->m_pkArea = m_pkBuildArea;
-        m_pkBuildArea->ChangePlotCount(1);
-
-        if (plot->IsCoastalLand(-1)) {
-            m_pkBuildArea->ChangeCoastalPlotCount(1);
-            if (plot->IsHills() || plot->IsMountain()) {
-                m_pkBuildArea->ChangeCoastalHillMountainCount(1);
-            }
-        }
-
-        if (plot->IsNEOfRiver() || plot->IsWOfRiver() || plot->IsNWOfRiver()) {
-            m_pkBuildArea->ChangeRiverEdgeCount(1);
-        }
-
-        const GameCore::ResourceTypes resource = plot->GetResourceType();
-        if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
-            m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
-        }
-        if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
-            m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
-        }
-
-        if (plot->IsNaturalWonder()) {
-            const GameCore::Map::FeatureLayout * layout = plot->GetFeatureLayout();
-            if (layout == nullptr || plot->GetIndex() == layout->GetLowestPlotIndex()) {
-                m_pkBuildArea->ChangeNaturalWonderCount(1);
-            }
-        }
-    }
-    return 1;
 }
 
 // Linux XP2 RVA 0x2cec150
@@ -266,6 +378,76 @@ void Area::Builder::Calculate() {
     }
 }
 
+// Linux XP2 RVA 0x2cebf40
+int Area::Builder::AreaValid(GameCore::Pathfinder::WorkingNode * parent,
+                             GameCore::Pathfinder::WorkingNode * node,
+                             int,
+                             const void *,
+                             GameCore::Pathfinder::Instance *) {
+    if (parent == nullptr) {
+        return 1;
+    }
+
+    GameCore::Map::Instance * map = m_pkParent;
+    if (map->GetPlotUnchecked(parent->m_iX, parent->m_iY)->IsImpassable() !=
+        map->GetPlotUnchecked(node->m_iX, node->m_iY)->IsImpassable()) {
+        return 0;
+    }
+    return map->GetPlotUnchecked(parent->m_iX, parent->m_iY)->IsWater() ==
+           map->GetPlotUnchecked(node->m_iX, node->m_iY)->IsWater();
+}
+
+// Linux XP2 RVA 0x2cec000
+int Area::Builder::JoinArea(GameCore::Pathfinder::WorkingNode *,
+                            GameCore::Pathfinder::WorkingNode * node,
+                            int data,
+                            const void *,
+                            GameCore::Pathfinder::Instance *) {
+    if (data == 3) {
+        GameCore::Map::Plot::Instance * plot =
+            m_pkParent->EditPlotUnchecked(node->m_iX, node->m_iY);
+        plot->m_pkArea = m_pkBuildArea;
+        m_pkBuildArea->ChangePlotCount(1);
+
+        if (plot->IsCoastalLand(-1)) {
+            m_pkBuildArea->ChangeCoastalPlotCount(1);
+            if (plot->IsHills() || plot->IsMountain()) {
+                m_pkBuildArea->ChangeCoastalHillMountainCount(1);
+            }
+        }
+
+        if (plot->IsNEOfRiver() || plot->IsWOfRiver() || plot->IsNWOfRiver()) {
+            m_pkBuildArea->ChangeRiverEdgeCount(1);
+        }
+
+        const GameCore::ResourceTypes resource = plot->GetResourceType();
+        if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
+            m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
+        }
+        if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+            m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
+        }
+
+        if (plot->IsNaturalWonder()) {
+            const GameCore::Map::FeatureLayout * layout = plot->GetFeatureLayout();
+            if (layout == nullptr || plot->GetIndex() == layout->GetLowestPlotIndex()) {
+                m_pkBuildArea->ChangeNaturalWonderCount(1);
+            }
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cebf00
+int Area::Builder::PathDest(int iToX, int iToY, const void *, GameCore::Pathfinder::Instance * pkFinder) {
+    if (pkFinder->GetDestX() == iToX) {
+        if (pkFinder->GetDestY() == iToY) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Area {
@@ -276,73 +458,82 @@ Builder::~Builder() {
 
 } // namespace GameCore::Map::Area
 
-class FAutoVariableBase;
-namespace Data { class TypedVariantMap; }
-namespace GameCore::Events { class EventData1; }
-namespace GameCore::Pathfinder { class Instance; class WorkingNode; }
-namespace GameCore::Formation { class Movement; }
-namespace GameCore::Map::Area { class Builder; }
-namespace GameCore::Map::Region { class Builder; }
-namespace GameCore::Map::Territory { class Builder; }
-namespace GameCore::Player { class Instance; }
-namespace GameCore::Trade { class Movement; }
-
 namespace fastdelegate {
 
-using GameCore::Events::CacheEventData;
-using GameCore::Events::EventData1;
-using GameCore::Pathfinder::WorkingNode;
-using Finder = GameCore::Pathfinder::Instance;
-using Player = GameCore::Player::Instance;
-using Cost = FixedPointT<8u>;
-
 template void FastDelegate1<const CacheEventData&, void>::operator=(const FastDelegate1&);
+
 template bool FastDelegate1<const CacheEventData&, void>::empty() const;
+
 template FastDelegate1<FAutoVariableBase*, void>::FastDelegate1(const FastDelegate1&);
+
 template void FastDelegate1<FAutoVariableBase*, void>::bind(void (*)(FAutoVariableBase*));
+
 template void FastDelegate1<FAutoVariableBase*, void>::InvokeStaticFunction(FAutoVariableBase*) const;
+
 template int FastDelegate1<const Player*, int>::operator()(const Player*) const;
 
 template void FastDelegate2<const void*, Finder*, void>::operator=(const FastDelegate2&);
+
 template bool FastDelegate2<const void*, Finder*, void>::empty() const;
+
 template void FastDelegate2<WorkingNode*, Finder*, int>::operator=(int (*)(WorkingNode*, Finder*));
+
 template void FastDelegate2<unsigned short, const char*, unsigned short>::bind(unsigned short (*)(unsigned short, const char*));
+
 template unsigned short FastDelegate2<unsigned short, const char*, unsigned short>::InvokeStaticFunction(unsigned short, const char*) const;
 
-using EventDelegate = FastDelegate3<unsigned int, const EventData1*, const Data::TypedVariantMap*, void>;
 template void EventDelegate::operator=(const EventDelegate&);
+
 template void EventDelegate::bind(void (*)(unsigned int, const EventData1*, const Data::TypedVariantMap*));
+
 template void EventDelegate::operator()(unsigned int, const EventData1*, const Data::TypedVariantMap*) const;
+
 template bool EventDelegate::empty() const;
+
 template void EventDelegate::InvokeStaticFunction(unsigned int, const EventData1*, const Data::TypedVariantMap*) const;
 
-using HeuristicDelegate = FastDelegate4<int, int, const void*, Finder*, int>;
 template HeuristicDelegate::FastDelegate4(
     GameCore::Formation::Movement*, int (GameCore::Formation::Movement::*)(int, int, const void*, Finder*));
+
 // Linux XP2 RVA 0x2cec440
 template HeuristicDelegate::FastDelegate4(GameCore::Map::Area::Builder*, int (GameCore::Map::Area::Builder::*)(int, int, const void*, Finder*));
+
 // Linux XP2 RVA 0x2d09420
 template HeuristicDelegate::FastDelegate4(GameCore::Map::Region::Builder*, int (GameCore::Map::Region::Builder::*)(int, int, const void*, Finder*));
+
 // Linux XP2 RVA 0x2d1df10
 template HeuristicDelegate::FastDelegate4(GameCore::Map::Territory::Builder*, int (GameCore::Map::Territory::Builder::*)(int, int, const void*, Finder*));
+
 // Linux XP2 RVA 0x2c11070
 template HeuristicDelegate::FastDelegate4(GameCore::Trade::Movement*, int (GameCore::Trade::Movement::*)(int, int, const void*, Finder*));
+
 template void HeuristicDelegate::operator=(const HeuristicDelegate&);
+
 template void HeuristicDelegate::operator=(int (*)(int, int, const void*, Finder*));
+
 template void HeuristicDelegate::bind(int (*)(int, int, const void*, Finder*));
+
 template int HeuristicDelegate::operator()(int, int, const void*, Finder*) const;
+
 // (conversion instantiation removed)
 template bool HeuristicDelegate::operator!=(int (*)(int, int, const void*, Finder*));
+
 template bool HeuristicDelegate::empty() const;
+
 template int HeuristicDelegate::InvokeStaticFunction(int, int, const void*, Finder*) const;
 
 template void FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Finder*, Cost>::operator=(const FastDelegate5&);
-using RangeDelegate = FastDelegate5<int, int, int, int, Cost, int>;
+
 template void RangeDelegate::operator=(int (*)(int, int, int, int, Cost));
+
 template void RangeDelegate::bind(int (*)(int, int, int, int, Cost));
+
 template int RangeDelegate::operator()(int, int, int, int, Cost) const;
+
 template bool RangeDelegate::operator==(int (*)(int, int, int, int, Cost));
+
 template int RangeDelegate::InvokeStaticFunction(int, int, int, int, Cost) const;
+
 template bool FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Finder*, int>::empty() const;
 
 } // namespace fastdelegate

@@ -1,34 +1,63 @@
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 namespace Platform {
+
 int strcmp(const char*, const char*);
-}
+
+} // namespace Platform
 
 namespace Localization {
+
 String Lookup(const char*);
+
 class Language {
 public:
     const char* GetType() const;
 };
+
 const Language* GetCurrentLanguage();
-}
+
+} // namespace Localization
+
+namespace Platform {
+
+void ClearGUID(::Types::GUID &);
+
+} // namespace Platform
 
 namespace GameCore::WorldBuilder::Mod {
 
@@ -51,24 +80,18 @@ void CommonData::SetString(::String::BasicU8& kDest, const char* pszSource) {
     if (SetStringIfChanged(kDest, pszSource)) SetDirty(true);
 }
 
-} // namespace GameCore::WorldBuilder::Mod
+Manager::Manager() = default;
 
-namespace Platform {
-void ClearGUID(::Types::GUID &);
+Manager::~Manager() = default;
+
+void Manager::Uninitialize() {
+    return;
 }
 
-namespace GameCore::WorldBuilder::Mod {
-
-// Linux XP2 RVA 0x2d67460
-void MetaData::Clear() {
-    m_uiVersion = 1;
-    Platform::ClearGUID(m_id);
-    m_szType = "WorldBuilderMap";
-    m_szTitle.Empty();
-    m_szTeaser.Empty();
-    m_szDescription.Empty();
-    m_szAuthors.Empty();
-    m_szSpecialThanks.Empty();
+// Linux XP2 RVA 0x2d67390
+MetaData::MetaData()
+    : m_uiVersion(1) {
+    Clear();
 }
 
 // Linux XP2 RVA 0x2d674c0
@@ -115,6 +138,18 @@ void MetaData::SetAuthors(const char* pszAuthors) {
 // Linux XP2 RVA 0x2d67580
 void MetaData::SetSpecialThanks(const char* pszSpecialThanks) {
     SetString(m_szSpecialThanks, pszSpecialThanks);
+}
+
+// Linux XP2 RVA 0x2d67460
+void MetaData::Clear() {
+    m_uiVersion = 1;
+    Platform::ClearGUID(m_id);
+    m_szType = "WorldBuilderMap";
+    m_szTitle.Empty();
+    m_szTeaser.Empty();
+    m_szDescription.Empty();
+    m_szAuthors.Empty();
+    m_szSpecialThanks.Empty();
 }
 
 // Linux XP2 RVA 0x2d675f0
@@ -176,6 +211,11 @@ bool LocalizationLanguageTable::SetLocale(const char* szLocale) {
     return SetStringIfChanged(m_szLocale, szLocale);
 }
 
+// Linux XP2 RVA 0x2d67940
+bool LocalizationLanguageTable::Add(const char* pszID, const char* pszString) {
+    return m_kStrings.Add(pszID, pszString);
+}
+
 // Linux XP2 RVA 0x2d679a0
 bool LocalizationStringTable::Add(const char* pszLocale, const char* pszID, const char* pszString) {
     const auto language = FindLocale(pszLocale);
@@ -193,6 +233,11 @@ bool LocalizationStringTable::Add(const char* pszLocale, const char* pszID, cons
     return false;
 }
 
+// Linux XP2 RVA 0x2d67b50
+void LocalizationStringTable::Clear() {
+    m_kList.clear();
+}
+
 // Linux XP2 RVA 0x2d67a80
 LocalizationStringTable::List::iterator LocalizationStringTable::FindLocale(const char* pszLocale) {
     if (pszLocale && *pszLocale) {
@@ -202,14 +247,9 @@ LocalizationStringTable::List::iterator LocalizationStringTable::FindLocale(cons
     return m_kList.end();
 }
 
-// Linux XP2 RVA 0x2d67b50
-void LocalizationStringTable::Clear() {
-    m_kList.clear();
-}
-
-// Linux XP2 RVA 0x2d68180
-LocalizationStringTable& Manager::EditLocalizationStrings() {
-    return m_kLocalizationStrings;
+// Linux XP2 RVA 0x2d67c90
+void WorldBuilderSettings::SetID(const char* pszID) {
+    SetString(m_szID, pszID);
 }
 
 // Linux XP2 RVA 0x2d67d30
@@ -255,40 +295,6 @@ void Manager::Initialize() {
     }
 }
 
-// Linux XP2 RVA 0x2d68190
-Manager& Manager::GetInstance() {
-    return WorldBuilder::Manager::GetInstance().GetModManager();
-}
-
-Manager::Manager() = default;
-}
-
-namespace GameCore::WorldBuilder::Mod {
-Manager::~Manager() = default;
-}
-
-namespace GameCore::WorldBuilder::Mod {
-
-void Manager::Uninitialize() {
-    return;
-}
-
-// Linux XP2 RVA 0x2d67390
-MetaData::MetaData()
-    : m_uiVersion(1) {
-    Clear();
-}
-
-// Linux XP2 RVA 0x2d67940
-bool LocalizationLanguageTable::Add(const char* pszID, const char* pszString) {
-    return m_kStrings.Add(pszID, pszString);
-}
-
-// Linux XP2 RVA 0x2d67c90
-void WorldBuilderSettings::SetID(const char* pszID) {
-    SetString(m_szID, pszID);
-}
-
 // Linux XP2 RVA 0x2d68150
 MetaData& Manager::EditMetaData() {
     return m_kMetaData;
@@ -297,6 +303,16 @@ MetaData& Manager::EditMetaData() {
 // Linux XP2 RVA 0x2d68160
 MapSettings& Manager::EditMapSettings() {
     return m_kMapSettings;
+}
+
+// Linux XP2 RVA 0x2d68180
+LocalizationStringTable& Manager::EditLocalizationStrings() {
+    return m_kLocalizationStrings;
+}
+
+// Linux XP2 RVA 0x2d68190
+Manager& Manager::GetInstance() {
+    return WorldBuilder::Manager::GetInstance().GetModManager();
 }
 
 MapSettings::MapSettings() = default;

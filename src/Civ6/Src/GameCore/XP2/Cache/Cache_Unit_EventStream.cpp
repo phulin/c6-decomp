@@ -1,69 +1,128 @@
-namespace GameCore::Cache::Unit::EventStream { class Entry; }
+namespace GameCore::Cache::Unit::EventStream {
+
+ class Entry;
+
+} // namespace GameCore::Cache::Unit::EventStream
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
-namespace GameCore::Cache::Unit::EventStream { class Entry; }
-
 namespace GameCore::Cache::Unit::EventStream {
+
+ class Entry;
 
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Unit::EventStream::Entry>;
 
 } // namespace GameCore::Cache::Unit::EventStream
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 
 namespace GameCore::Cache::Unit::EventStream {
 
@@ -76,11 +135,6 @@ void Manager::Initialize() {
     RegisterEvents();
 }
 
-// Linux XP2 RVA 0x27ff220
-const char * Manager::GetName() const {
-    return "Unit";
-}
-
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 4992> ms_aEventInstances;
 
 // Linux XP2 RVA 0x27ff200
@@ -88,37 +142,19 @@ void Manager::Uninitialize() {
     ms_aEventInstances.destroy();
 }
 
-// Linux XP2 RVA 0x27ff7c0
-void Manager::OnPlayerDarkAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
+// Linux XP2 RVA 0x27ff220
+const char * Manager::GetName() const {
+    return "Unit";
 }
 
-// Linux XP2 RVA 0x27ff7b0
-void Manager::OnPlayerAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
-}
-
-// Linux XP2 RVA 0x27ff7a0
-void Manager::OnCivicCompleted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
-}
-
-// Linux XP2 RVA 0x27ff790
-void Manager::OnResearchCompleted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
-}
-
-// Linux XP2 RVA 0x27ff440
-void Manager::OnUnitCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    if (kEvent.kStreamID.hType == 0x15d11e18) {
-        Process(kEvent.kStreamID.uiID);
-        return;
-    }
-}
-
-// Linux XP2 RVA 0x27ff460
-void Manager::OnUnitCreateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishCreate(hEvent, pkEventData->kUnit1, pkEventData->iData1);
+// Linux XP2 RVA 0x27ff230
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x15d11e18;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
 }
 
 // Linux XP2 RVA 0x27ff2d0
@@ -133,41 +169,6 @@ uint Manager::Add(GameCore::Cache::Unit::EventStream::Command eCommand, const Ga
     return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Unit::EventStream::Entry>(entry)));
 }
 
-// Linux XP2 RVA 0x27ff230
-void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
-    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
-    kList.back().m_hType = 0x15d11e18;
-    kList.back().m_uiAllocated = ms_aEventInstances.size();
-    kList.back().m_uiReserved = ms_aEventInstances.capacity();
-    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
-    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
-}
-
-// Linux XP2 RVA 0x27ff800
-void Manager::OnBarbarianSpottedCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kUnit1.IsValid()) PublishUpdate(hEvent, pkEventData->kUnit1);
-}
-
-// Linux XP2 RVA 0x27ff7d0
-void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kUnit1.IsValid()) PublishUpdate(hEvent, pkEventData->kUnit1);
-}
-
-// Linux XP2 RVA 0x27ff830
-void Manager::OnUnitAbilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kUnit1.IsValid()) PublishUpdate(hEvent, pkEventData->kUnit1);
-}
-
-// Linux XP2 RVA 0x27ff470
-void Manager::OnUnitDestroyEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishDestroy(hEvent, pkEventData->kUnit1);
-}
-
-// Linux XP2 RVA 0x27ff430
-void Manager::OnUnitUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishUpdate(hEvent, pkEventData->kUnit1);
-}
-
 // Linux XP2 RVA 0x27ff3b0
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
@@ -175,6 +176,11 @@ void Manager::Process(uint uiID) {
         GameCore::Cache::Context::EditPlayer(value.data.m_kVariants.m_eOwner).EditUnits().Update(value.data, true);
         Destroy(uiID);
     }
+}
+
+// Linux XP2 RVA 0x27ff410
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Unit::EventStream::Entry>, 4992> >(ms_aEventInstances, uiID);
 }
 
 // Linux XP2 RVA 0x27fe820
@@ -226,6 +232,17 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x9b294d70, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Unit::EventStream::Manager::OnUnitUpdateEvent), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Unit::EventStream::Manager::OnUnitCacheUpdate));
 }
 
+// Linux XP2 RVA 0x27ff860
+void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
+    if (kID.IsValid()) {
+        const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(2), GameCore::Unit::CManager::GetUnit(kID), 0, ::GameCore::Cache::FullCopy);
+        if (add != 0xffffffff) {
+            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
+        }
+    }
+}
+
 // Linux XP2 RVA 0x27ff8e0
 void Manager::PublishCreate(uint hEvent, const GameCore::Player::ComponentID & kID, uint uiMapLayer) {
     const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(0), GameCore::Unit::CManager::GetUnit(kID), uiMapLayer, ::GameCore::Cache::FullCopy);
@@ -238,11 +255,6 @@ void Manager::PublishCreate(uint hEvent, const GameCore::Player::ComponentID & k
     GameCore::Cache::UnitAbility::EventStream::Manager::PublishUpdate(0xa96df790, kID);
 }
 
-// Linux XP2 RVA 0x27ff410
-void Manager::Destroy(uint uiID) {
-    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Unit::EventStream::Entry>, 4992> >(ms_aEventInstances, uiID);
-}
-
 // Linux XP2 RVA 0x27ff990
 void Manager::PublishDestroy(uint hEvent, const GameCore::Player::ComponentID & kID) {
     const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(1), GameCore::Unit::CManager::GetUnit(kID), 0, ::GameCore::Cache::FullCopy);
@@ -250,15 +262,19 @@ void Manager::PublishDestroy(uint hEvent, const GameCore::Player::ComponentID & 
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
 }
 
-// Linux XP2 RVA 0x27ff860
-void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
-    if (kID.IsValid()) {
-        const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(2), GameCore::Unit::CManager::GetUnit(kID), 0, ::GameCore::Cache::FullCopy);
-        if (add != 0xffffffff) {
-            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
-            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
-        }
-    }
+// Linux XP2 RVA 0x27ff460
+void Manager::OnUnitCreateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishCreate(hEvent, pkEventData->kUnit1, pkEventData->iData1);
+}
+
+// Linux XP2 RVA 0x27ff430
+void Manager::OnUnitUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+// Linux XP2 RVA 0x27ff470
+void Manager::OnUnitDestroyEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishDestroy(hEvent, pkEventData->kUnit1);
 }
 
 // Linux XP2 RVA 0x27ff480
@@ -276,15 +292,6 @@ void Manager::OnFormationUpdateEvent(uint hEvent, const GameCore::Events::EventD
     }
 }
 
-// Linux XP2 RVA 0x27ff650
-void Manager::OnLocalPlayerUnitsUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto player = pkEventData->kUnit1.GetPlayer();
-    const auto& manager = GameCore::Player::Manager::GetInstance();
-    if (manager.IsValid(player) && player == manager.GetLocalObserver() && !manager.IsAI(player)) {
-        for (auto& unit : manager.GetPlayer(player).GetUnits()) PublishUpdate(hEvent, unit.GetComponentID());
-    }
-}
-
 // Linux XP2 RVA 0x27ff590
 void Manager::OnPlayerUnitsUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     const auto player = static_cast<GameCore::PlayerTypes>(pkEventData->iData1);
@@ -294,11 +301,57 @@ void Manager::OnPlayerUnitsUpdateEvent(uint hEvent, const GameCore::Events::Even
     }
 }
 
-} // namespace GameCore::Cache::Unit::EventStream
+// Linux XP2 RVA 0x27ff650
+void Manager::OnLocalPlayerUnitsUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto player = pkEventData->kUnit1.GetPlayer();
+    const auto& manager = GameCore::Player::Manager::GetInstance();
+    if (manager.IsValid(player) && player == manager.GetLocalObserver() && !manager.IsAI(player)) {
+        for (auto& unit : manager.GetPlayer(player).GetUnits()) PublishUpdate(hEvent, unit.GetComponentID());
+    }
+}
 
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+// Linux XP2 RVA 0x27ff7d0
+void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->kUnit1.IsValid()) PublishUpdate(hEvent, pkEventData->kUnit1);
+}
 
-namespace GameCore::Cache::Unit::EventStream {
+// Linux XP2 RVA 0x27ff800
+void Manager::OnBarbarianSpottedCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->kUnit1.IsValid()) PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+// Linux XP2 RVA 0x27ff790
+void Manager::OnResearchCompleted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
+}
+
+// Linux XP2 RVA 0x27ff7a0
+void Manager::OnCivicCompleted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
+}
+
+// Linux XP2 RVA 0x27ff7b0
+void Manager::OnPlayerAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
+}
+
+// Linux XP2 RVA 0x27ff7c0
+void Manager::OnPlayerDarkAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
+}
+
+// Linux XP2 RVA 0x27ff830
+void Manager::OnUnitAbilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->kUnit1.IsValid()) PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+// Linux XP2 RVA 0x27ff440
+void Manager::OnUnitCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x15d11e18) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
 
 void Manager::OnGovernmentPolicyChanged(uint event, const Events::EventData1* data,
                                         const ::Data::TypedVariantMap* values) {

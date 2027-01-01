@@ -1,27 +1,49 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 
 namespace GameCore::Map::Improvement {
@@ -32,9 +54,6 @@ GameCore::ImprovementTypes Instance::GetType() const { return m_pkOwner->GetImpr
 // Linux XP2 RVA 0x2a3e760
 GameCore::PlayerTypes Instance::GetOwner() const { return m_pkOwner->GetImprovementOwner(); }
 
-// Linux XP2 RVA 0x2a3e790
-bool Instance::IsPillaged() const { return m_pkOwner->IsImprovementPillaged(); }
-
 } // namespace GameCore::Map::Improvement
 
 namespace GameCore::Map {
@@ -43,6 +62,17 @@ namespace GameCore::Map {
 GameCore::Map::Improvement::IDType Improvement::Instance::GetID() const {
     return m_pkOwner->GetImprovementID();
 }
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Improvement {
+
+// Linux XP2 RVA 0x2a3e790
+bool Instance::IsPillaged() const { return m_pkOwner->IsImprovementPillaged(); }
+
+} // namespace GameCore::Map::Improvement
+
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a3e7a0
 bool Improvement::Instance::HasDirection(GameCore::DirectionTypes eDirection) const {

@@ -1,84 +1,161 @@
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Pathfinder_TwoLayer.cpp)", "Core/Common/Pathfinder_TwoLayer.cpp");
 
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace GameCore::Pathfinder {
@@ -127,6 +204,24 @@ void TwoLayer::Uninitialize() {
 // Linux XP2 RVA 0x2a54180
 WorkingNode* TwoLayer::GetPartialMoveNode(int iCol, int iRow) {
     return m_ppaaPartialMoveNodes[iCol] + iRow;
+}
+
+// Linux XP2 RVA 0x2a541a0
+const GameCore::Map::Plot::Instance* TwoLayer::GetPathEndTurnPlot() const {
+    const WorkingNode* node = m_pBest;
+    if (!node) return nullptr;
+    if (node->m_pParent && node->m_iData2 != 1) {
+        for (;;) {
+            const WorkingNode* parent = node->m_pParent;
+            if (!parent) return nullptr;
+            if (parent->m_iData2 == 1) {
+                return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(
+                    node->m_pParent->m_iX, node->m_pParent->m_iY);
+            }
+            node = parent;
+        }
+    }
+    return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(node->m_iX, node->m_iY);
 }
 
 // Linux XP2 RVA 0x2a543d0
@@ -182,24 +277,6 @@ bool TwoLayer::GeneratePath(const GameCore::Formation::Instance* pkFormation,
         }
     }
     return false;
-}
-
-// Linux XP2 RVA 0x2a541a0
-const GameCore::Map::Plot::Instance* TwoLayer::GetPathEndTurnPlot() const {
-    const WorkingNode* node = m_pBest;
-    if (!node) return nullptr;
-    if (node->m_pParent && node->m_iData2 != 1) {
-        for (;;) {
-            const WorkingNode* parent = node->m_pParent;
-            if (!parent) return nullptr;
-            if (parent->m_iData2 == 1) {
-                return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(
-                    node->m_pParent->m_iX, node->m_pParent->m_iY);
-            }
-            node = parent;
-        }
-    }
-    return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(node->m_iX, node->m_iY);
 }
 
 } // namespace GameCore::Pathfinder

@@ -1,19 +1,46 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationInstance.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace GameCore::Lua {
 
@@ -77,77 +104,6 @@ void INotificationInstance::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetIconName");
 }
 
-// Linux XP2 RVA 0x2ccfcc0
-int32 INotificationInstance::lGetLocation(lua_State * L) {
-    auto& location = GetInstance(L, 1, true)->GetLocation();
-    lua_pushinteger(L, location.x);
-    lua_pushinteger(L, location.y);
-    return 2;
-}
-
-// Linux XP2 RVA 0x2ccfd90
-int32 INotificationInstance::lGetTarget(lua_State * L) {
-    auto& target = GetInstance(L, 1, true)->GetTarget();
-    if (target.IsValid()) {
-        lua_pushinteger(L, static_cast<int>(target.GetPlayer()));
-        lua_pushinteger(L, target.GetID());
-        lua_pushinteger(L, static_cast<int>(target.GetType()));
-        return 3;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ccfe10
-int32 INotificationInstance::lGetTypeName(lua_State * L) {
-    auto& notificationDefinitions = GameCore::Definitions::GetNotificationDefinitions();
-    auto* value = notificationDefinitions.Find(static_cast<unsigned int>(GetInstance(L, 1, true)->GetType()));
-    if (value) {
-        lua_pushstring(L, value->GetTypeName());
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ccfc70
-int32 INotificationInstance::lGetID(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetID().GetID());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccfe70
-int32 INotificationInstance::lActivate(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        bool value = false;
-        if (lua_gettop(L) >= 2) value = lua_toboolean(L, 2);
-        instance->Activate(value);
-        return 0;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ccfd10
-int32 INotificationInstance::lGetMessage(lua_State * L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetMessageA().toUTF8());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccfd50
-int32 INotificationInstance::lGetSummary(lua_State * L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetSummary().toUTF8());
-    return 1;
-}
-
-} // namespace GameCore::Lua
-
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/String/Common/String_Buffer.h"
-namespace GameCore::Lua {
-
 int32 INotificationInstance::lGetIconName(lua_State* L) {
     auto* notification = GetInstance(L, 1, true);
     if (notification) {
@@ -189,11 +145,68 @@ int32 INotificationInstance::lGetValue(lua_State* L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cd00c0
 void INotificationInstance::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ccfc70
+int32 INotificationInstance::lGetID(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetID().GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccfe10
+int32 INotificationInstance::lGetTypeName(lua_State * L) {
+    auto& notificationDefinitions = GameCore::Definitions::GetNotificationDefinitions();
+    auto* value = notificationDefinitions.Find(static_cast<unsigned int>(GetInstance(L, 1, true)->GetType()));
+    if (value) {
+        lua_pushstring(L, value->GetTypeName());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ccfcc0
+int32 INotificationInstance::lGetLocation(lua_State * L) {
+    auto& location = GetInstance(L, 1, true)->GetLocation();
+    lua_pushinteger(L, location.x);
+    lua_pushinteger(L, location.y);
+    return 2;
+}
+
+// Linux XP2 RVA 0x2ccfd90
+int32 INotificationInstance::lGetTarget(lua_State * L) {
+    auto& target = GetInstance(L, 1, true)->GetTarget();
+    if (target.IsValid()) {
+        lua_pushinteger(L, static_cast<int>(target.GetPlayer()));
+        lua_pushinteger(L, target.GetID());
+        lua_pushinteger(L, static_cast<int>(target.GetType()));
+        return 3;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ccfd10
+int32 INotificationInstance::lGetMessage(lua_State * L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetMessageA().toUTF8());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccfd50
+int32 INotificationInstance::lGetSummary(lua_State * L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetSummary().toUTF8());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccfe70
+int32 INotificationInstance::lActivate(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        bool value = false;
+        if (lua_gettop(L) >= 2) value = lua_toboolean(L, 2);
+        instance->Activate(value);
+        return 0;
+    }
+    return 0;
+}
 
 } // namespace GameCore::Lua

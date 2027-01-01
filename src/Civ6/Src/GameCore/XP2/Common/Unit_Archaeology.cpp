@@ -1,28 +1,206 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 4;
+
+} // namespace Serialization
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "CivTech/Libs/Types/Types_HashTable.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include <climits>
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2c11e30
 OStream& operator<<(OStream& stream, const GameCore::Unit::Archaeology& value) {
@@ -58,85 +236,16 @@ IStream& operator>>(IStream& stream, GameCore::Unit::Archaeology& value) {
 
 } // namespace Serialization
 
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Shared/Optional.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "CivTech/Libs/Types/Types_HashTable.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+namespace GameCore::Unit {
 
-#include <climits>
+// Linux XP2 RVA 0x2c12040
+Archaeology::~Archaeology() {
+    m_homeCityDestroyed.Unsubscribe();
+}
+
+} // namespace GameCore::Unit
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
 
 namespace GameCore::Unit {
 
@@ -144,11 +253,6 @@ namespace GameCore::Unit {
 void Archaeology::Initialize(Instance* pUnit) {
     m_pUnit = pUnit;
     Reset();
-}
-
-// Linux XP2 RVA 0x2c12040
-Archaeology::~Archaeology() {
-    m_homeCityDestroyed.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2c120d0
@@ -162,19 +266,19 @@ void Archaeology::Reset() {
     m_homeCityDestroyed.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x2c11f70
+void Archaeology::SetHomeCityCallback() {
+    m_homeCityDestroyed.Unsubscribe();
+    m_homeCityDestroyed = Context::Globals::GetGame()->GetSignals().OnBuildingDestroyed.Subscribe(
+        Message::Slot(this, &Archaeology::OnHomeCityDestroyed));
+}
+
 // Linux XP2 RVA 0x2c120f0
 void Archaeology::OnHomeCityDestroyed(City::Instance* city, BuildingTypes building, int, bool) {
     if (city && m_pUnit != nullptr && city->GetOwner() == m_pUnit->GetOwner() &&
         city->GetID() == m_kVariants.m_kHomeCityID && building == m_kVariants.m_eHomeBuilding) {
         Manager::Edit().DestroyUnit(m_pUnit.edit(), true);
     }
-}
-
-// Linux XP2 RVA 0x2c11f70
-void Archaeology::SetHomeCityCallback() {
-    m_homeCityDestroyed.Unsubscribe();
-    m_homeCityDestroyed = Context::Globals::GetGame()->GetSignals().OnBuildingDestroyed.Subscribe(
-        Message::Slot(this, &Archaeology::OnHomeCityDestroyed));
 }
 
 // Linux XP2 RVA 0x2c121d0
@@ -214,19 +318,7 @@ bool Archaeology::GetExtractArtifact(const Map::Plot::Instance* pkPlot) const {
     return static_cast<uint>(pkPlot->GetResourceType()) == shipwreck ? m_pUnit->GetArchaeology().IsCanExtractSeaArtifacts() || resource == antiquitySite : isAntiquitySite;
 }
 
-} // namespace GameCore::Unit
-
-// Linux XP2 RVA 0x2c12590
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Archaeology & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace GameCore::Unit {
 Archaeology::Archaeology() = default;
-}
-
-namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c12520
 AutoVariableString Archaeology::toString() const {
@@ -240,3 +332,9 @@ AutoVariableString Archaeology::toString() const {
 }
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x2c12590
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Archaeology & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

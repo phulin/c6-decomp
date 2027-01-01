@@ -1,40 +1,77 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDiplomacy.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 
 namespace GameCore::Lua {
@@ -47,6 +84,9 @@ void IPlayerDiplomacy::Register(lua_State* L) {
             28, 51, 0) IPlayerDiplomacy());
     }
 }
+
+// Linux XP2 RVA 0x2cd88e0
+void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2cd88f0
 void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
@@ -104,6 +144,13 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetHasEmbassyAt");
 }
 
+// Linux XP2 RVA 0x2cd8d80
+int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->CanDeclareWarOn(static_cast<GameCore::PlayerTypes>((lua_isnumber(L, 2) != 0 ? lua_tointeger(L, 2) : -1)), static_cast<GameCore::WarTypes>((lua_isnumber(L, 3) != 0 ? lua_tointeger(L, 3) : 1133958949)), (lua_isboolean(L, 4) != 0 ? lua_toboolean(L, 4) : 0), lua_isnumber(L, 5) == 0 || lua_tointeger(L, 5) != 0, -1, nullptr));
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cd8e80
 int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State* L) {
     auto* instance = GetInstance(L, 1, true);
@@ -127,15 +174,5 @@ int32 IPlayerDiplomacy::lSetHasMet(lua_State* L) {
     return 1;
     // XP2 leaves the existing stack top as the result.
 }
-
-// Linux XP2 RVA 0x2cd8d80
-int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->CanDeclareWarOn(static_cast<GameCore::PlayerTypes>((lua_isnumber(L, 2) != 0 ? lua_tointeger(L, 2) : -1)), static_cast<GameCore::WarTypes>((lua_isnumber(L, 3) != 0 ? lua_tointeger(L, 3) : 1133958949)), (lua_isboolean(L, 4) != 0 ? lua_toboolean(L, 4) : 0), lua_isnumber(L, 5) == 0 || lua_tointeger(L, 5) != 0, -1, nullptr));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd88e0
-void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

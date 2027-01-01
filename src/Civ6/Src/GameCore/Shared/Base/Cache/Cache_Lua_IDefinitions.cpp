@@ -1,8 +1,13 @@
 #include "CivTech/Libs/Lua/Lua_Common.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 namespace GameCore::Cache::Lua {
@@ -22,6 +27,22 @@ int IDefinitions::pRegister(lua_State* L) {
     hks_pushnamedcclosure(L, lGetTypeName, 0, "lGetTypeName", 0);
     lua_setfield(L, -2, "GetTypeName");
     lua_pop(L, 1);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2780610
+uint GetTypeHashFromIndex(GameCore::DefinitionTypes::TypeHash eTypeHash, uint uiTypeIndex) {
+    switch (static_cast<uint>(eTypeHash)) {
+    case 0xd23c514au: return GameCore::Types::GetHashT<GameCore::ImprovementTypes>(GameCore::HashID(uiTypeIndex));
+    case 0xd8a30267u: return GameCore::Types::GetHashT<GameCore::BuildingTypes>(GameCore::HashID(uiTypeIndex));
+    case 0x15d11e18u: return GameCore::Types::GetHashT<GameCore::UnitTypes>(GameCore::HashID(uiTypeIndex));
+    case 0xdf6d7483u: return GameCore::Types::GetHashT<GameCore::FeatureTypes>(GameCore::HashID(uiTypeIndex));
+    case 0x855d97a5u: return GameCore::Types::GetHashT<GameCore::ResourceTypes>(GameCore::HashID(uiTypeIndex));
+    case 0x126f942eu: return GameCore::Types::GetHashT<GameCore::CivilizationTypes>(GameCore::HashID(uiTypeIndex));
+    case 0xfae4d2aeu: return GameCore::Types::GetHashT<GameCore::LeaderTypes>(GameCore::HashID(uiTypeIndex));
+    case 0xb1ee7844u: return GameCore::Types::GetHashT<GameCore::YieldTypes>(GameCore::HashID(uiTypeIndex));
+    case 0xff7a3d6fu: return GameCore::Types::GetHashT<GameCore::PolicyTypes>(GameCore::HashID(uiTypeIndex));
+    }
     return 0;
 }
 
@@ -98,22 +119,6 @@ int32 IDefinitions::lGetTypeName(lua_State * L) {
         }
         lua_pushstring(L, GameCore::Types::GetNameT<GameCore::ImprovementTypes>(hashID));
         return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2780610
-uint GetTypeHashFromIndex(GameCore::DefinitionTypes::TypeHash eTypeHash, uint uiTypeIndex) {
-    switch (static_cast<uint>(eTypeHash)) {
-    case 0xd23c514au: return GameCore::Types::GetHashT<GameCore::ImprovementTypes>(GameCore::HashID(uiTypeIndex));
-    case 0xd8a30267u: return GameCore::Types::GetHashT<GameCore::BuildingTypes>(GameCore::HashID(uiTypeIndex));
-    case 0x15d11e18u: return GameCore::Types::GetHashT<GameCore::UnitTypes>(GameCore::HashID(uiTypeIndex));
-    case 0xdf6d7483u: return GameCore::Types::GetHashT<GameCore::FeatureTypes>(GameCore::HashID(uiTypeIndex));
-    case 0x855d97a5u: return GameCore::Types::GetHashT<GameCore::ResourceTypes>(GameCore::HashID(uiTypeIndex));
-    case 0x126f942eu: return GameCore::Types::GetHashT<GameCore::CivilizationTypes>(GameCore::HashID(uiTypeIndex));
-    case 0xfae4d2aeu: return GameCore::Types::GetHashT<GameCore::LeaderTypes>(GameCore::HashID(uiTypeIndex));
-    case 0xb1ee7844u: return GameCore::Types::GetHashT<GameCore::YieldTypes>(GameCore::HashID(uiTypeIndex));
-    case 0xff7a3d6fu: return GameCore::Types::GetHashT<GameCore::PolicyTypes>(GameCore::HashID(uiTypeIndex));
     }
     return 0;
 }

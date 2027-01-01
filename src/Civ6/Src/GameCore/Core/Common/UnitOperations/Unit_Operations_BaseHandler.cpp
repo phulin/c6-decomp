@@ -1,76 +1,157 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_Args_Handle.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace Serialization {
+
 OStream & operator<<(OStream &, const GameCore::UnitOperationDirective &);
+
 OStream & operator<<(OStream &, const GameCore::UnitActivityTypes &);
+
 OStream & operator<<(OStream &, const GameCore::UnitAutomateTypes &);
+
 IStream & operator>>(IStream &, GameCore::UnitOperationDirective &);
+
 IStream & operator>>(IStream &, GameCore::UnitActivityTypes &);
+
 IStream & operator>>(IStream &, GameCore::UnitAutomateTypes &);
+
 } // namespace Serialization
 
 namespace GameCore::Unit::Operations {
 
 static const int CurrentVersion = 2;
+
 static const int EmptyParameterVersion = 0;
+
+// Linux XP2 RVA 0x2d96490
+void BaseHandler::Register(UnitOperationTypes eRegistration) {
+    m_eOperationType = eRegistration;
+}
+
+// Linux XP2 RVA 0x2d964a0
+bool BaseHandler::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d964b0
+bool BaseHandler::CheckAutoStart(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
+    return true;
+}
 
 // Linux XP2 RVA 0x2d96520
 static bool IsReadyToSelect(Unit::Instance * pkUnit) {
@@ -143,16 +224,6 @@ bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap & kParameters, Reque
     return true;
 }
 
-// Linux XP2 RVA 0x2d96490
-void BaseHandler::Register(UnitOperationTypes eRegistration) {
-    m_eOperationType = eRegistration;
-}
-
-// Linux XP2 RVA 0x2d964b0
-bool BaseHandler::CheckAutoStart(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
-    return true;
-}
-
 // Linux XP2 RVA 0x2d96820
 SharedParameters::InstanceRef BaseHandler::MakeParameters() const {
     return {};
@@ -172,15 +243,6 @@ Localization::String BaseHandler::GetOperationConfirmationText(GameCore::Unit::I
 Localization::String BaseHandler::GetOperationDetailText(
     GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     return Localization::String("");
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d964a0
-bool BaseHandler::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
-    return false;
 }
 
 } // namespace GameCore::Unit::Operations

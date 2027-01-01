@@ -1,138 +1,261 @@
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 
-
-namespace GameCore::Cache::City::EventStream { class Entry; }
-
 namespace GameCore::Cache::City::EventStream {
+
+ class Entry;
 
 using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::City::EventStream::Entry>, 21504>;
 
 } // namespace GameCore::Cache::City::EventStream
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Gold.h"
 
 // Linux XP2 RVA 0x2715d30
@@ -146,44 +269,78 @@ void GameCore::Cache::City::EventStream::Manager::Initialize() {
 
 namespace GameCore::Cache::City::EventStream {
 
+static EventEntryVector ms_aEventInstances;
+
+// Linux XP2 RVA 0x2716990
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
+}
+
 // Linux XP2 RVA 0x27169b0
 const char * Manager::GetName() const {
     return "City";
 }
 
-// Linux XP2 RVA 0x2716df0
-void Manager::OnCityRemovedFromMap(uint event, const GameCore::Events::EventData1 * data, const ::Data::TypedVariantMap *) {
-    PublishDestroy(event, data->kCity1);
+// Linux XP2 RVA 0x27169c0
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    System::EventStream::EntryStatus kStatus;
+    kList.push_back(kStatus);
+    kList.back().m_hType = static_cast<uint>(Type::STREAM_TYPE);
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
 }
 
-// Linux XP2 RVA 0x27175f0
-static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
-    const auto idInStream = Manager::Add(Command::CREATE, GameCore::City::CManager::GetCity(id), true);
-    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
-        0xfa5b1159, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
-    GameCore::Cache::CityBuildQueue::EventStream::Manager::PublishUpdate(0x2842ce14, id);
-    GameCore::Cache::CityCitizens::EventStream::Manager::PublishUpdate(0xe808a01e, id);
-    GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(
-        0xe5999d60, static_cast<PlayerTypes>(id.GetPlayer()));
-    GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(
-        0x20f2116e, static_cast<PlayerTypes>(id.GetPlayer()));
+// Linux XP2 RVA 0x2716a60
+uint Manager::Add(Command eCommand, const GameCore::City::Instance* pkCity, bool bChildObjects) {
+    if (pkCity) {
+        const auto id = ms_aEventInstances.Alloc();
+        auto& entry = ms_aEventInstances[id].data;
+        Instance::Fill(pkCity, entry.m_kCommon.m_kValues);
+        entry.m_kCommon.m_eCommand = eCommand;
+        Growth::Fill(&pkCity->GetGrowth(), entry.m_kGrowth.m_kValues);
+        entry.m_kGrowth.m_eCommand = Command::UPDATE;
+        Culture::Fill(&pkCity->GetCulture(), entry.m_kCulture.m_kValues);
+        entry.m_kCulture.m_eCommand = Command::UPDATE;
+        Gold::Fill(&pkCity->GetGold(), entry.m_kGold.m_kValues);
+        entry.m_kGold.m_eCommand = Command::UPDATE;
+        Religion::Fill(&pkCity->GetReligion(), entry.m_kReligion.m_kValues);
+        entry.m_kReligion.m_eCommand = Command::UPDATE;
+        Districts::Fill(&pkCity->GetDistricts(), entry.m_kDistricts.m_kValues);
+        entry.m_kDistricts.m_eCommand = Command::UPDATE;
+        Trade::Fill(&pkCity->GetTrade(), entry.m_kTrade.m_kValues);
+        entry.m_kTrade.m_eCommand = Command::UPDATE;
+        CulturalIdentity::Fill(&pkCity->GetCulturalIdentity(), entry.m_kCulturalIdentity.m_kValues);
+        entry.m_kCulturalIdentity.m_eCommand = Command::UPDATE;
+        Power::Fill(&pkCity->GetPower(), entry.m_kPower.m_kValues);
+        entry.m_kPower.m_eCommand = Command::UPDATE;
+        if (pkCity->HasCityBuildAI()) {
+            AI::CityBuild::Fill(&pkCity->GetCityBuildAI(), entry.m_kCityAi.m_kValues);
+            entry.m_kCityAi.m_eCommand = Command::UPDATE;
+        }
+        entry.m_kProperties.Copy(pkCity->GetDynamicProperties(), nullptr, false);
+        return id;
+    }
+    return EventEntryVector::INVALID_KEY;
 }
 
-// Linux XP2 RVA 0x2717690
-static void PublishCityCacheUpdate(uint event, GameCore::Player::ComponentID id) {
-    if (!id.IsValid()) return;
-    const auto idInStream = Manager::Add(Command::UPDATE, GameCore::City::CManager::GetCity(id), ::GameCore::Cache::FullCopy);
-    if (idInStream == ~0u) return;
-    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
-        event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
+// Linux XP2 RVA 0x2716c10
+void Manager::Process(uint uiID) {
+    if (!ms_aEventInstances.is_element_valid(uiID)) return;
+    const auto& entry = ms_aEventInstances[uiID].data;
+    Context::EditPlayer(entry.m_kCommon.m_kValues.m_kVariants.m_eOwner).EditCities().Update(entry, true);
+    Destroy(uiID);
 }
 
-// Linux XP2 RVA 0x2717700
-static void PublishPlayerCityCacheUpdate(uint event, PlayerTypes player) {
-    if (!GameCore::Player::Manager::GetInstance().IsValid(player)) return;
-    const auto& owner = GameCore::Player::Manager::GetInstance().GetPlayer(player);
-    for (const auto& city : owner.GetCities())
-        PublishCityCacheUpdate(event, city.GetComponentID());
+// Linux XP2 RVA 0x2716c70
+void Manager::Destroy(uint uiID) {
+    EventStreamPolicy::FreeNode(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x2716c80
+void Manager::Clear() {
+    ms_aEventInstances.clear();
 }
 
 // Linux XP2 RVA 0x2715d80
@@ -243,9 +400,60 @@ void Manager::RegisterEvents() {
     Dispatcher::Register(0xf16721cf, OnPlayerTurnEnd, OnCityCacheUpdate);
 }
 
+} // namespace GameCore::Cache::City::EventStream
+
+// Linux XP2 RVA 0x27169a0
+void GameCore::Cache::City::EventStream::Manager::UnregisterEvents() {
+}
+
+namespace GameCore::Cache::City::EventStream {
+
+// Linux XP2 RVA 0x27175f0
+static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
+    const auto idInStream = Manager::Add(Command::CREATE, GameCore::City::CManager::GetCity(id), true);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        0xfa5b1159, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
+    GameCore::Cache::CityBuildQueue::EventStream::Manager::PublishUpdate(0x2842ce14, id);
+    GameCore::Cache::CityCitizens::EventStream::Manager::PublishUpdate(0xe808a01e, id);
+    GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(
+        0xe5999d60, static_cast<PlayerTypes>(id.GetPlayer()));
+    GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(
+        0x20f2116e, static_cast<PlayerTypes>(id.GetPlayer()));
+}
+
+// Linux XP2 RVA 0x2717690
+static void PublishCityCacheUpdate(uint event, GameCore::Player::ComponentID id) {
+    if (!id.IsValid()) return;
+    const auto idInStream = Manager::Add(Command::UPDATE, GameCore::City::CManager::GetCity(id), ::GameCore::Cache::FullCopy);
+    if (idInStream == ~0u) return;
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
+}
+
+// Linux XP2 RVA 0x2717700
+static void PublishPlayerCityCacheUpdate(uint event, PlayerTypes player) {
+    if (!GameCore::Player::Manager::GetInstance().IsValid(player)) return;
+    const auto& owner = GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    for (const auto& city : owner.GetCities())
+        PublishCityCacheUpdate(event, city.GetComponentID());
+}
+
+// Linux XP2 RVA 0x2717590
+void Manager::PublishDestroy(uint event, const GameCore::Player::ComponentID& id) {
+    const auto* city = GameCore::City::CManager::GetCity(id);
+    const auto idInStream = Manager::Add(Command::DESTROY, city, false);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
+}
+
 // Linux XP2 RVA 0x2716d90
 void Manager::OnCityAddedToMap(unsigned, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
     PublishCityCacheCreate(data->kCity1);
+}
+
+// Linux XP2 RVA 0x2716df0
+void Manager::OnCityRemovedFromMap(uint event, const GameCore::Events::EventData1 * data, const ::Data::TypedVariantMap *) {
+    PublishDestroy(event, data->kCity1);
 }
 
 // Linux XP2 RVA 0x2716dc0
@@ -471,91 +679,6 @@ void Manager::OnGreatWorkChanged(unsigned event, const Events::EventData1* data,
 // Linux XP2 RVA 0x2716ce0
 void Manager::OnCityCacheUpdate(const Events::CacheEventData& event) {
     if (event.kStreamID.hType == static_cast<uint>(Type::STREAM_TYPE)) Process(event.kStreamID.uiID);
-}
-
-static EventEntryVector ms_aEventInstances;
-
-// Linux XP2 RVA 0x2716a60
-uint Manager::Add(Command eCommand, const GameCore::City::Instance* pkCity, bool bChildObjects) {
-    if (pkCity) {
-        const auto id = ms_aEventInstances.Alloc();
-        auto& entry = ms_aEventInstances[id].data;
-        Instance::Fill(pkCity, entry.m_kCommon.m_kValues);
-        entry.m_kCommon.m_eCommand = eCommand;
-        Growth::Fill(&pkCity->GetGrowth(), entry.m_kGrowth.m_kValues);
-        entry.m_kGrowth.m_eCommand = Command::UPDATE;
-        Culture::Fill(&pkCity->GetCulture(), entry.m_kCulture.m_kValues);
-        entry.m_kCulture.m_eCommand = Command::UPDATE;
-        Gold::Fill(&pkCity->GetGold(), entry.m_kGold.m_kValues);
-        entry.m_kGold.m_eCommand = Command::UPDATE;
-        Religion::Fill(&pkCity->GetReligion(), entry.m_kReligion.m_kValues);
-        entry.m_kReligion.m_eCommand = Command::UPDATE;
-        Districts::Fill(&pkCity->GetDistricts(), entry.m_kDistricts.m_kValues);
-        entry.m_kDistricts.m_eCommand = Command::UPDATE;
-        Trade::Fill(&pkCity->GetTrade(), entry.m_kTrade.m_kValues);
-        entry.m_kTrade.m_eCommand = Command::UPDATE;
-        CulturalIdentity::Fill(&pkCity->GetCulturalIdentity(), entry.m_kCulturalIdentity.m_kValues);
-        entry.m_kCulturalIdentity.m_eCommand = Command::UPDATE;
-        Power::Fill(&pkCity->GetPower(), entry.m_kPower.m_kValues);
-        entry.m_kPower.m_eCommand = Command::UPDATE;
-        if (pkCity->HasCityBuildAI()) {
-            AI::CityBuild::Fill(&pkCity->GetCityBuildAI(), entry.m_kCityAi.m_kValues);
-            entry.m_kCityAi.m_eCommand = Command::UPDATE;
-        }
-        entry.m_kProperties.Copy(pkCity->GetDynamicProperties(), nullptr, false);
-        return id;
-    }
-    return EventEntryVector::INVALID_KEY;
-}
-
-// Linux XP2 RVA 0x2716c10
-void Manager::Process(uint uiID) {
-    if (!ms_aEventInstances.is_element_valid(uiID)) return;
-    const auto& entry = ms_aEventInstances[uiID].data;
-    Context::EditPlayer(entry.m_kCommon.m_kValues.m_kVariants.m_eOwner).EditCities().Update(entry, true);
-    Destroy(uiID);
-}
-
-// Linux XP2 RVA 0x2716c70
-void Manager::Destroy(uint uiID) {
-    EventStreamPolicy::FreeNode(ms_aEventInstances, uiID);
-}
-
-// Linux XP2 RVA 0x2716990
-void Manager::Uninitialize() {
-    ms_aEventInstances.destroy();
-}
-
-// Linux XP2 RVA 0x2716c80
-void Manager::Clear() {
-    ms_aEventInstances.clear();
-}
-
-// Linux XP2 RVA 0x27169c0
-void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
-    System::EventStream::EntryStatus kStatus;
-    kList.push_back(kStatus);
-    kList.back().m_hType = static_cast<uint>(Type::STREAM_TYPE);
-    kList.back().m_uiAllocated = ms_aEventInstances.size();
-    kList.back().m_uiReserved = ms_aEventInstances.capacity();
-    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
-    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
-}
-
-} // namespace GameCore::Cache::City::EventStream
-
-// Linux XP2 RVA 0x27169a0
-void GameCore::Cache::City::EventStream::Manager::UnregisterEvents() {
-}
-
-namespace GameCore::Cache::City::EventStream {
-
-// Linux XP2 RVA 0x2717590
-void Manager::PublishDestroy(uint event, const GameCore::Player::ComponentID& id) {
-    const auto* city = GameCore::City::CManager::GetCity(id);
-    const auto idInStream = Manager::Add(Command::DESTROY, city, false);
-    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
-        event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
 }
 
 } // namespace GameCore::Cache::City::EventStream

@@ -1,86 +1,169 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::City {
@@ -95,27 +178,6 @@ Trade::Values::Values() {
 Trade::Trade(GameCore::Cache::City::Instance * pkParent)
     : m_pkParent(pkParent) {}
 
-// Linux XP2 RVA 0x2720e60
-void Trade::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    if (kEventData.m_kTrade.m_eCommand == EventStream::Command::UPDATE)
-        m_kValues = kEventData.m_kTrade.m_kValues;
-}
-
-// Linux XP2 RVA 0x2720fb0
-GameCore::Cache::City::Instance * Trade::GetCity() const {
-    return m_pkParent;
-}
-
-// Linux XP2 RVA 0x2720fc0
-bool Trade::HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.m_kVariants.m_bActiveTradingPosts[static_cast<int>(ePlayer)];
-}
-
-// Linux XP2 RVA 0x2720fe0
-bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.m_kVariants.m_bInactiveTradingPosts[static_cast<int>(ePlayer)];
-}
-
 // Linux XP2 RVA 0x2720c40
 void Trade::Initialize(const GameCore::City::Trade * pkCityTrade, bool bInitailizeChildObjects) {
     m_kValues.m_kVariants.m_bActiveTradingPosts.fill(false);
@@ -128,14 +190,16 @@ void Trade::Update(const GameCore::City::Trade * pkCityTrade, bool bUpdateChildO
     Fill(pkCityTrade, m_kValues);
 }
 
-// Linux XP2 RVA 0x2721000
-void Trade::GetOutgoingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRoutes) const {
-    kRoutes = m_kValues.m_kOutgoingRoutes;
+// Linux XP2 RVA 0x2720e60
+void Trade::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
+    if (kEventData.m_kTrade.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kTrade.m_kValues;
 }
 
-// Linux XP2 RVA 0x2721020
-void Trade::GetIncomingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRoutes) const {
-    kRoutes = m_kValues.m_kIncomingRoutes;
+// Linux XP2 RVA 0x2720e10
+void Trade::Check(const GameCore::City::Trade * pkCityTrade, const GameCore::Cache::City::Trade::Values & kValues) {
+    Values scratch;
+    Fill(pkCityTrade, scratch);
 }
 
 // Linux XP2 RVA 0x2720c80
@@ -178,10 +242,29 @@ void Trade::Fill(const GameCore::Trade::Route * pkRoute, GameCore::CityTrade::Re
     }
 }
 
-// Linux XP2 RVA 0x2720e10
-void Trade::Check(const GameCore::City::Trade * pkCityTrade, const GameCore::Cache::City::Trade::Values & kValues) {
-    Values scratch;
-    Fill(pkCityTrade, scratch);
+// Linux XP2 RVA 0x2720fb0
+GameCore::Cache::City::Instance * Trade::GetCity() const {
+    return m_pkParent;
+}
+
+// Linux XP2 RVA 0x2720fc0
+bool Trade::HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const {
+    return m_kValues.m_kVariants.m_bActiveTradingPosts[static_cast<int>(ePlayer)];
+}
+
+// Linux XP2 RVA 0x2720fe0
+bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
+    return m_kValues.m_kVariants.m_bInactiveTradingPosts[static_cast<int>(ePlayer)];
+}
+
+// Linux XP2 RVA 0x2721000
+void Trade::GetOutgoingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRoutes) const {
+    kRoutes = m_kValues.m_kOutgoingRoutes;
+}
+
+// Linux XP2 RVA 0x2721020
+void Trade::GetIncomingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRoutes) const {
+    kRoutes = m_kValues.m_kIncomingRoutes;
 }
 
 } // namespace GameCore::Cache::City

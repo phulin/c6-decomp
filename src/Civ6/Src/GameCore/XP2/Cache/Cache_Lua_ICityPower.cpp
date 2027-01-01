@@ -1,25 +1,83 @@
 #include <EASTL/fixed_vector.h>
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityPower_Reflection.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
+
 #include "CivTech/Libs/String/Common/String_Encoding.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_ICityPower.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+namespace GameCore::Cache::Lua {
+
+struct MarkRegionalPower {
+    lua_State* L;
+
+    void operator()(const GameCore::Map::Plot::Instance* plot) const {
+        lua_pushboolean(L, true);
+        lua_rawseti(L, -2, plot->GetIndex());
+    }
+};
+
+} // namespace GameCore::Cache::Lua
+
+#include <utility>
 
 namespace GameCore::Cache::Lua {
 
@@ -50,59 +108,6 @@ void ICityPower::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetPlotsCoveredByRegionalPower, 0, "lGetPlotsCoveredByRegionalPower", 0);
     lua_setfield(L, t, "GetPlotsCoveredByRegionalPower");
 }
-
-// Linux XP2 RVA 0x277d930
-int32 ICityPower::lGetRequiredPowerSources(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetRequiredPowerSources().size(), 0);
-    ::Lua::Table table(L, -1);
-    auto& requiredPowerSources = instance->GetRequiredPowerSources();
-    int i2 = 1;
-    for (auto& element : requiredPowerSources) {
-        FixedPointT<8u> fixedPointT(element.m_xAmount);
-        lua_createtable(L, 0, 1);
-        ::Lua::Table table2(L, -1);
-        auto lookup = Localization::Lookup("LOC_POWER_REQUIREMENT_MISC");
-        if (element.m_eBuildingSource != static_cast<GameCore::BuildingTypes>(-1)) {
-            if (element.m_eProjectSource == static_cast<GameCore::ProjectTypes>(-1)) {
-                auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
-                auto* value = buildingDefinitions.Find(static_cast<unsigned int>(element.m_eBuildingSource));
-                if (value) {
-                    if (value->GetName()) lookup = Localization::Lookup(value->GetName());
-                }
-            }
-        } else {
-            if (element.m_eProjectSource != static_cast<GameCore::ProjectTypes>(-1)) {
-                auto& projectDefinitions = GameCore::Definitions::GetProjectDefinitions();
-                auto* value2 = projectDefinitions.Find(static_cast<unsigned int>(element.m_eProjectSource));
-                if (value2) {
-                    if (value2->GetName()) lookup = Localization::Lookup(value2->GetName());
-                }
-            }
-        }
-        String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> basicT(lookup.toUTF8());
-        table2[basicT.c_str()] = fixedPointT.AsFloat();
-        table.SetField<::Lua::Table>(i2, table2);
-        lua_pop(L, 1);
-        ++i2;
-    }
-    return 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-namespace GameCore::Cache::Lua {
 
 static void PushPowerSource(lua_State* L, int index, Localization::String& name, FixedPoint value) {
     lua_createtable(L, 0, 1);
@@ -211,15 +216,6 @@ int32 ICityPower::lGetPlotsProvidingPower(lua_State* L) {
     return 1;
 }
 
-struct MarkRegionalPower {
-    lua_State* L;
-
-    void operator()(const GameCore::Map::Plot::Instance* plot) const {
-        lua_pushboolean(L, true);
-        lua_rawseti(L, -2, plot->GetIndex());
-    }
-};
-
 int32 ICityPower::lGetPlotsCoveredByRegionalPower(lua_State* L) {
     auto* power = GetInstance(L, 1, true);
     lua_createtable(L, 0, 0);
@@ -245,16 +241,48 @@ int32 ICityPower::lGetPlotsCoveredByRegionalPower(lua_State* L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x277e6b0
 void ICityPower::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-} // namespace GameCore::Cache::Lua
+// Linux XP2 RVA 0x277d930
+int32 ICityPower::lGetRequiredPowerSources(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_createtable(L, instance->GetRequiredPowerSources().size(), 0);
+    ::Lua::Table table(L, -1);
+    auto& requiredPowerSources = instance->GetRequiredPowerSources();
+    int i2 = 1;
+    for (auto& element : requiredPowerSources) {
+        FixedPointT<8u> fixedPointT(element.m_xAmount);
+        lua_createtable(L, 0, 1);
+        ::Lua::Table table2(L, -1);
+        auto lookup = Localization::Lookup("LOC_POWER_REQUIREMENT_MISC");
+        if (element.m_eBuildingSource != static_cast<GameCore::BuildingTypes>(-1)) {
+            if (element.m_eProjectSource == static_cast<GameCore::ProjectTypes>(-1)) {
+                auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
+                auto* value = buildingDefinitions.Find(static_cast<unsigned int>(element.m_eBuildingSource));
+                if (value) {
+                    if (value->GetName()) lookup = Localization::Lookup(value->GetName());
+                }
+            }
+        } else {
+            if (element.m_eProjectSource != static_cast<GameCore::ProjectTypes>(-1)) {
+                auto& projectDefinitions = GameCore::Definitions::GetProjectDefinitions();
+                auto* value2 = projectDefinitions.Find(static_cast<unsigned int>(element.m_eProjectSource));
+                if (value2) {
+                    if (value2->GetName()) lookup = Localization::Lookup(value2->GetName());
+                }
+            }
+        }
+        String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> basicT(lookup.toUTF8());
+        table2[basicT.c_str()] = fixedPointT.AsFloat();
+        table.SetField<::Lua::Table>(i2, table2);
+        lua_pop(L, 1);
+        ++i2;
+    }
+    return 1;
+}
 
-#include <utility>
+} // namespace GameCore::Cache::Lua
 
 // Linux XP2 RVA 0x277e9e0
 template Localization::String& operator<<(Localization::String&, char*);

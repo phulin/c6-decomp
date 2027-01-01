@@ -1,57 +1,168 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 5;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include <algorithm>
+
+namespace Serialization {
+
+OStream& operator<<(OStream&, const GameCore::Diplomacy::Deal::Instance&);
+
+IStream& operator>>(IStream&, GameCore::Diplomacy::Deal::Instance&);
 
 // Linux XP2 RVA 0x2c67c20
 OStream& operator<<(OStream& stream, const GameCore::Diplomacy::Deal::Instance& value) {
@@ -104,39 +215,6 @@ IStream& operator>>(IStream& stream, GameCore::Diplomacy::Deal::Instance& value)
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include <algorithm>
-
-namespace Serialization {
-OStream& operator<<(OStream&, const GameCore::Diplomacy::Deal::Instance&);
-IStream& operator>>(IStream&, GameCore::Diplomacy::Deal::Instance&);
-}
-
 namespace GameCore::Diplomacy::Deal {
 
 // Linux XP2 RVA 0x2c67ee0
@@ -161,136 +239,6 @@ Instance& Instance::operator=(const Instance& rhs) {
         }
     }
     return *this;
-}
-
-// Linux XP2 RVA 0x2c682d0
-PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return ePlayer == m_ePlayer1 ? m_ePlayer2 : m_ePlayer1; }
-
-// Linux XP2 RVA 0x2c67ec0
-Item::Instance* Instance::AddItem(ItemRef& rItem) { return rItem ? AddItem(rItem.release()) : nullptr; }
-
-// Linux XP2 RVA 0x2c67ea0
-void Instance::ClearItems() {
-    m_Items.clear();
-    m_bEnacted = false;
-    m_bIsDemand = false;
-    m_bIsGift = false;
-    m_id = 0;
-}
-
-// Linux XP2 RVA 0x2c68ef0
-Item::Instance* Instance::EditItemByID(uint uiID) {
-    for (auto& item : m_Items) {
-        if (item->GetID() == uiID) return item.get();
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c68f50
-const Item::Instance* Instance::GetItemByID(uint uiID) const {
-    for (const auto& item : m_Items) {
-        if (item->GetID() == uiID) return item.get();
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c68fb0
-Item::Instance* Instance::EditItemParent(Item::Instance* pkChildItem) { return pkChildItem && pkChildItem->IsChild() ? EditItemByID(pkChildItem->GetParentID()) : nullptr; }
-
-// Linux XP2 RVA 0x2c696b0
-bool Instance::IsExpired() const {
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        if (!(*it)->IsExpired()) return false;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2c697c0
-void Instance::SetUnacceptableItems(const Instance::IndexArray& indices) {
-    for (int index : indices) {
-        if (index >= 0 && index < static_cast<int>(m_Items.size())) m_Items[index]->SetUnacceptable(true);
-    }
-}
-
-// Linux XP2 RVA 0x2c69840
-bool Instance::HasUnacceptableItems() const {
-    for (const auto& item : m_Items) {
-        if (item && item->IsUnacceptable()) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2c69de0
-void Instance::DoTurn(PlayerTypes ePlayer) {
-    if (!m_bEnacted) return;
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        if ((*it)->GetFromPlayer() == ePlayer) (*it)->DoTurn(GetID());
-    }
-    RemoveExpiredItems();
-}
-
-// Linux XP2 RVA 0x2c698a0
-void Instance::Enact() {
-    if (m_bEnacted) return;
-    m_bEnacted = true;
-    auto* log = Manager::GetLogFile();
-    if (log) {
-        log->Message("Turn %d, Enacting Deal id %d for player %d and %d",
-                     Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
-    }
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        auto* item = it->get();
-        if (!item) continue;
-        if (log) {
-            String::Buffer<512, String::ASCII> description;
-            item->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
-            log->Message(", Enacting Deal Item %s", description.c_str());
-        }
-        item->Enact(GetID());
-    }
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it)
-        (*it)->PostEnact(GetID());
-
-    Game::GetInstance().GetSignals().OnDealEnacted.Dispatch(m_ePlayer1, m_ePlayer2, *this);
-    RemoveExpiredItems();
-    if (m_bIsDemand) {
-        Game::GetInstance().GetSignals().OnDemandReceived.Dispatch(
-            &Player::Manager::GetInstance().GetPlayer(m_ePlayer1),
-            &Player::Manager::GetInstance().GetPlayer(m_ePlayer2));
-    }
-}
-
-// Linux XP2 RVA 0x2c69b30
-void Instance::RemoveExpiredItems() {
-    auto* log = Manager::GetLogFile();
-    bool signaled = false;
-    bool removed = false;
-    for (auto it = m_Items.begin(); it != m_Items.end();) {
-        if ((*it)->IsExpired()) {
-            if (log) {
-                if (!removed) {
-                    log->Message("Turn %d, Removing expired Deal Items from id %d for player %d and %d",
-                                 Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
-                }
-                String::Buffer<512, String::ASCII> description;
-                (*it)->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
-                log->Message(", Removing expired Deal Item %s", description.c_str());
-            }
-            if (Game::DiplomaticRelations::Get().IsAtWar((*it)->GetFromPlayer(), (*it)->GetToPlayer()) && !signaled) {
-                const bool fromStarted = Game::DiplomaticRelations::Get().StartedWarWith(
-                    (*it)->GetFromPlayer(), (*it)->GetToPlayer());
-                if (fromStarted)
-                    Game::GetInstance().GetSignals().OnDealItemReneged.Dispatch((*it)->GetFromPlayer(), (*it)->GetToPlayer(), **it);
-                else
-                    Game::GetInstance().GetSignals().OnDealItemReneged.Dispatch((*it)->GetToPlayer(), (*it)->GetFromPlayer(), **it);
-                signaled = true;
-            }
-            it = RemoveItem(it);
-            removed = true;
-        } else {
-            ++it;
-        }
-    }
 }
 
 // Linux XP2 RVA 0x2c68040
@@ -328,14 +276,34 @@ const Item::Instance* Instance::FindEquivalent(const Item::Instance& item, Const
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c68270
-ItemArray::iterator Instance::RemoveItem(ItemArray::iterator item) {
-    Item::Instance* removed = item->release();
-    auto next = m_Items.erase(item);
-    removed->SetDeal(nullptr);
-    removed->OnRemoveFromDeal(this);
-    delete removed;
-    return next;
+uint Instance::GetID() const { return m_id; }
+
+// Linux XP2 RVA 0x2c681e0
+bool Instance::RemoveMutuallyExclusiveItems(const Item::Instance& item) {
+    bool removed = false;
+    auto it = m_Items.begin();
+    while (it != m_Items.end()) {
+        if (it->get() != &item && (*it)->IsMutuallyExclusiveWith(item)) {
+            it = RemoveItem(it);
+            removed = true;
+        } else {
+            ++it;
+        }
+    }
+    return removed;
+}
+
+// Linux XP2 RVA 0x2c682d0
+PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return ePlayer == m_ePlayer1 ? m_ePlayer2 : m_ePlayer1; }
+
+// Linux XP2 RVA 0x2c682e0
+uint Instance::GetNextItemID() {
+    if (!m_Items.size()) return 1;
+    uint maximum = 1;
+    for (const auto& item : m_Items) {
+        if (item->GetID() > maximum) maximum = item->GetID();
+    }
+    return maximum + 1;
 }
 
 // Linux XP2 RVA 0x2c683d0
@@ -354,20 +322,22 @@ Item::Instance* Instance::AddItem(Item::Instance* item) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c684d0
-bool Instance::RemoveItemByID(uint id) {
-    auto it = m_Items.begin();
-    while (it != m_Items.end()) {
-        if ((*it)->GetID() == id) {
-            ItemPtrArray associated;
-            FindAssociatedItems(**it, associated);
-            RemoveItem(it);
-            for (Item::Instance* linked : associated) RemoveItem(linked);
-            return true;
-        }
-        ++it;
-    }
-    return false;
+// Linux XP2 RVA 0x2c67ec0
+Item::Instance* Instance::AddItem(ItemRef& rItem) { return rItem ? AddItem(rItem.release()) : nullptr; }
+
+// Linux XP2 RVA 0x2c685c0
+void Instance::AddItems(ItemArray& items) {
+    for (auto& item : items) AddItem(item.release());
+    items.clear();
+}
+
+// Linux XP2 RVA 0x2c67ea0
+void Instance::ClearItems() {
+    m_Items.clear();
+    m_bEnacted = false;
+    m_bIsDemand = false;
+    m_bIsGift = false;
+    m_id = 0;
 }
 
 // Linux XP2 RVA 0x2c68620
@@ -404,6 +374,32 @@ bool Instance::RemoveItemIndex(uint index) {
     return false;
 }
 
+// Linux XP2 RVA 0x2c684d0
+bool Instance::RemoveItemByID(uint id) {
+    auto it = m_Items.begin();
+    while (it != m_Items.end()) {
+        if ((*it)->GetID() == id) {
+            ItemPtrArray associated;
+            FindAssociatedItems(**it, associated);
+            RemoveItem(it);
+            for (Item::Instance* linked : associated) RemoveItem(linked);
+            return true;
+        }
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c68270
+ItemArray::iterator Instance::RemoveItem(ItemArray::iterator item) {
+    Item::Instance* removed = item->release();
+    auto next = m_Items.erase(item);
+    removed->SetDeal(nullptr);
+    removed->OnRemoveFromDeal(this);
+    delete removed;
+    return next;
+}
+
 // Linux XP2 RVA 0x2c68880
 uint Instance::GetItemCount(PlayerTypes from, PlayerTypes to, Item::Types type, uint value) const {
     uint count = 0;
@@ -418,6 +414,21 @@ uint Instance::GetItemCount(PlayerTypes from, PlayerTypes to, Item::Types type, 
     return count;
 }
 
+// Linux XP2 RVA 0x2c68970
+const Item::Instance* Instance::FindItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
+                                                 uint subtype, uint value) const {
+    for (const auto& item : GetItems()) {
+        if (item->GetType() != static_cast<uint>(type)) continue;
+        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
+            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
+        }
+        if (subtype && item->GetSubType() != subtype) continue;
+        if (static_cast<uint>(item->GetValueType()) != value) continue;
+        return item.get();
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2c68a70
 const Item::Instance* Instance::FindItemByType(PlayerTypes from, PlayerTypes to, Item::Types type,
                                                 uint subtype) const {
@@ -427,6 +438,22 @@ const Item::Instance* Instance::FindItemByType(PlayerTypes from, PlayerTypes to,
             if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
         }
         if (subtype && subtype != item->GetSubType()) continue;
+        return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68b30
+const Item::Instance* Instance::FindEnactedItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
+                                                        uint subtype, uint value) const {
+    for (const auto& item : GetItems()) {
+        if (item->GetType() != static_cast<uint>(type)) continue;
+        if (!item->IsEnacted() || item->IsExpired()) continue;
+        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
+            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
+        }
+        if (subtype && item->GetSubType() != subtype) continue;
+        if (static_cast<uint>(item->GetValueType()) != value) continue;
         return item.get();
     }
     return nullptr;
@@ -474,6 +501,28 @@ Item::Instance* Instance::EditItemByType(PlayerTypes from, PlayerTypes to, Item:
     }
     return nullptr;
 }
+
+// Linux XP2 RVA 0x2c68ef0
+Item::Instance* Instance::EditItemByID(uint uiID) {
+    for (auto& item : m_Items) {
+        if (item->GetID() == uiID) return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68f50
+const Item::Instance* Instance::GetItemByID(uint uiID) const {
+    for (const auto& item : m_Items) {
+        if (item->GetID() == uiID) return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68fb0
+Item::Instance* Instance::EditItemParent(Item::Instance* pkChildItem) { return pkChildItem && pkChildItem->IsChild() ? EditItemByID(pkChildItem->GetParentID()) : nullptr; }
+
+// Linux XP2 RVA 0x2c68ff0
+const Item::Instance* Instance::GetItemParent(const Item::Instance* pkChildItem) const { return pkChildItem && pkChildItem->IsChild() ? GetItemByID(pkChildItem->GetParentID()) : nullptr; }
 
 // Linux XP2 RVA 0x2c69030
 void Instance::ClearItemsByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
@@ -585,6 +634,137 @@ bool Instance::RemoveInvalidItems(const ItemPtrArray* ignoreItems) {
     return bRemoved;
 }
 
+// Linux XP2 RVA 0x2c69620
+uint Instance::GetItemIDs(ItemIDArray& ids) const {
+    ids.clear();
+    ids.reserve(m_Items.size());
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) ids.push_back((*it)->GetID());
+    return ids.size();
+}
+
+// Linux XP2 RVA 0x2c68700
+bool Instance::FindAssociatedItems(const Item::Instance& item, ItemPtrArray& associated) {
+    associated.clear();
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        Item::Instance* candidate = it->get();
+        if (candidate && candidate != &item && item.IsAssociatedWith(*candidate))
+            associated.push_back(candidate);
+    }
+    return associated.size() != 0;
+}
+
+// Linux XP2 RVA 0x2c696b0
+bool Instance::IsExpired() const {
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        if (!(*it)->IsExpired()) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c69710
+void Instance::SetUnacceptableItem(int index) { if (index >= 0 && index < static_cast<int>(m_Items.size())) m_Items[index]->SetUnacceptable(true); }
+
+// Linux XP2 RVA 0x2c69760
+void Instance::SetUnacceptableItemByID(uint uiID) {
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        if ((*it)->GetID() == uiID) {
+            (*it)->SetUnacceptable(true);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c697c0
+void Instance::SetUnacceptableItems(const Instance::IndexArray& indices) {
+    for (int index : indices) {
+        if (index >= 0 && index < static_cast<int>(m_Items.size())) m_Items[index]->SetUnacceptable(true);
+    }
+}
+
+// Linux XP2 RVA 0x2c69840
+bool Instance::HasUnacceptableItems() const {
+    for (const auto& item : m_Items) {
+        if (item && item->IsUnacceptable()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c698a0
+void Instance::Enact() {
+    if (m_bEnacted) return;
+    m_bEnacted = true;
+    auto* log = Manager::GetLogFile();
+    if (log) {
+        log->Message("Turn %d, Enacting Deal id %d for player %d and %d",
+                     Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
+    }
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        auto* item = it->get();
+        if (!item) continue;
+        if (log) {
+            String::Buffer<512, String::ASCII> description;
+            item->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
+            log->Message(", Enacting Deal Item %s", description.c_str());
+        }
+        item->Enact(GetID());
+    }
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it)
+        (*it)->PostEnact(GetID());
+
+    Game::GetInstance().GetSignals().OnDealEnacted.Dispatch(m_ePlayer1, m_ePlayer2, *this);
+    RemoveExpiredItems();
+    if (m_bIsDemand) {
+        Game::GetInstance().GetSignals().OnDemandReceived.Dispatch(
+            &Player::Manager::GetInstance().GetPlayer(m_ePlayer1),
+            &Player::Manager::GetInstance().GetPlayer(m_ePlayer2));
+    }
+}
+
+// Linux XP2 RVA 0x2c69de0
+void Instance::DoTurn(PlayerTypes ePlayer) {
+    if (!m_bEnacted) return;
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        if ((*it)->GetFromPlayer() == ePlayer) (*it)->DoTurn(GetID());
+    }
+    RemoveExpiredItems();
+}
+
+// Linux XP2 RVA 0x2c69b30
+void Instance::RemoveExpiredItems() {
+    auto* log = Manager::GetLogFile();
+    bool signaled = false;
+    bool removed = false;
+    for (auto it = m_Items.begin(); it != m_Items.end();) {
+        if ((*it)->IsExpired()) {
+            if (log) {
+                if (!removed) {
+                    log->Message("Turn %d, Removing expired Deal Items from id %d for player %d and %d",
+                                 Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
+                }
+                String::Buffer<512, String::ASCII> description;
+                (*it)->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
+                log->Message(", Removing expired Deal Item %s", description.c_str());
+            }
+            if (Game::DiplomaticRelations::Get().IsAtWar((*it)->GetFromPlayer(), (*it)->GetToPlayer()) && !signaled) {
+                const bool fromStarted = Game::DiplomaticRelations::Get().StartedWarWith(
+                    (*it)->GetFromPlayer(), (*it)->GetToPlayer());
+                if (fromStarted)
+                    Game::GetInstance().GetSignals().OnDealItemReneged.Dispatch((*it)->GetFromPlayer(), (*it)->GetToPlayer(), **it);
+                else
+                    Game::GetInstance().GetSignals().OnDealItemReneged.Dispatch((*it)->GetToPlayer(), (*it)->GetFromPlayer(), **it);
+                signaled = true;
+            }
+            it = RemoveItem(it);
+            removed = true;
+        } else {
+            ++it;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c69e80
+void Instance::SetID(uint uiID) { m_id = uiID; }
+
 // Linux XP2 RVA 0x2c69e90
 void Instance::ToVariants(ParameterMap& map) const {
     map.SetVariant(0x197b3dfcu, m_id);
@@ -611,108 +791,6 @@ void Instance::FromVariants(const ParameterMap& map) {
     Serialization::MemoryIStream stream(bytes, count * elementSize);
     stream >> *this;
 }
-
-uint Instance::GetID() const { return m_id; }
-
-// Linux XP2 RVA 0x2c681e0
-bool Instance::RemoveMutuallyExclusiveItems(const Item::Instance& item) {
-    bool removed = false;
-    auto it = m_Items.begin();
-    while (it != m_Items.end()) {
-        if (it->get() != &item && (*it)->IsMutuallyExclusiveWith(item)) {
-            it = RemoveItem(it);
-            removed = true;
-        } else {
-            ++it;
-        }
-    }
-    return removed;
-}
-
-// Linux XP2 RVA 0x2c682e0
-uint Instance::GetNextItemID() {
-    if (!m_Items.size()) return 1;
-    uint maximum = 1;
-    for (const auto& item : m_Items) {
-        if (item->GetID() > maximum) maximum = item->GetID();
-    }
-    return maximum + 1;
-}
-
-// Linux XP2 RVA 0x2c685c0
-void Instance::AddItems(ItemArray& items) {
-    for (auto& item : items) AddItem(item.release());
-    items.clear();
-}
-
-// Linux XP2 RVA 0x2c68700
-bool Instance::FindAssociatedItems(const Item::Instance& item, ItemPtrArray& associated) {
-    associated.clear();
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        Item::Instance* candidate = it->get();
-        if (candidate && candidate != &item && item.IsAssociatedWith(*candidate))
-            associated.push_back(candidate);
-    }
-    return associated.size() != 0;
-}
-
-// Linux XP2 RVA 0x2c68970
-const Item::Instance* Instance::FindItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
-                                                 uint subtype, uint value) const {
-    for (const auto& item : GetItems()) {
-        if (item->GetType() != static_cast<uint>(type)) continue;
-        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
-            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
-        }
-        if (subtype && item->GetSubType() != subtype) continue;
-        if (static_cast<uint>(item->GetValueType()) != value) continue;
-        return item.get();
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c68b30
-const Item::Instance* Instance::FindEnactedItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
-                                                        uint subtype, uint value) const {
-    for (const auto& item : GetItems()) {
-        if (item->GetType() != static_cast<uint>(type)) continue;
-        if (!item->IsEnacted() || item->IsExpired()) continue;
-        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
-            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
-        }
-        if (subtype && item->GetSubType() != subtype) continue;
-        if (static_cast<uint>(item->GetValueType()) != value) continue;
-        return item.get();
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c68ff0
-const Item::Instance* Instance::GetItemParent(const Item::Instance* pkChildItem) const { return pkChildItem && pkChildItem->IsChild() ? GetItemByID(pkChildItem->GetParentID()) : nullptr; }
-
-// Linux XP2 RVA 0x2c69620
-uint Instance::GetItemIDs(ItemIDArray& ids) const {
-    ids.clear();
-    ids.reserve(m_Items.size());
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) ids.push_back((*it)->GetID());
-    return ids.size();
-}
-
-// Linux XP2 RVA 0x2c69710
-void Instance::SetUnacceptableItem(int index) { if (index >= 0 && index < static_cast<int>(m_Items.size())) m_Items[index]->SetUnacceptable(true); }
-
-// Linux XP2 RVA 0x2c69760
-void Instance::SetUnacceptableItemByID(uint uiID) {
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        if ((*it)->GetID() == uiID) {
-            (*it)->SetUnacceptable(true);
-            break;
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2c69e80
-void Instance::SetID(uint uiID) { m_id = uiID; }
 
 Instance::Instance(const Instance& rhs) { *this = rhs; }
 

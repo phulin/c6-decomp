@@ -1,113 +1,174 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
+
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+namespace Data {
+
+Serialization::IStream & operator>>(Serialization::IStream &, TypedVariantMap &);
+
+Serialization::OStream & operator<<(Serialization::OStream &, const TypedVariantMap &);
+
+} // namespace Data
+
 namespace GameCore::Diplomacy::Deal::Item {
-
-// Linux XP2 RVA 0x2c71d80
-// Linux XP2 RVA 0x2c71da0
-Instance::~Instance() = default;
-
-// Linux XP2 RVA 0x2c72520
-const char* Instance::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) *pszBuffer = '\0';
-    return pszBuffer;
-}
-
-// Linux XP2 RVA 0x2c72530
-const char* Instance::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) *pszBuffer = '\0';
-    return pszBuffer;
-}
-
-// Linux XP2 RVA 0x2c71ff0
-void Instance::SetDuration(int iDuration) { m_iDuration = iDuration; }
-
-// Linux XP2 RVA 0x2c71fc0
-int Instance::GetAmount() const { return 0; }
-
-// Linux XP2 RVA 0x2c71fd0
-int Instance::GetMaxAmount() const { return 0; }
-
-// Linux XP2 RVA 0x2c71fe0
-int Instance::GetMinAmount() const { return 0; }
-
-// Linux XP2 RVA 0x2c72540
-const char* Instance::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer) *pszBuffer = '\0';
-    return pszBuffer;
-}
-
-// Linux XP2 RVA 0x2c72550
-const char* Instance::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer) *pszBuffer = '\0';
-    return pszBuffer;
-}
-
-// Linux XP2 RVA 0x2c72510
-Types Instance::GetValueCategory() const { return Types::NONE; }
-
-// Linux XP2 RVA 0x2c72440
-const Instance::ParameterSet& Instance::GetParameters() const { return m_kParameters; }
-
-// Linux XP2 RVA 0x2c72450
-Instance::ParameterSet& Instance::EditParameters() { return m_kParameters; }
 
 // Linux XP2 RVA 0x2c71d10
 Instance::Instance()
@@ -118,17 +179,15 @@ Instance::Instance()
     m_kParameters.SetManager(&Manager::GetParameterManager());
 }
 
-// Linux XP2 RVA 0x2c71f20
-uint Instance::GetParentType() const {
-    const auto* parent = GetParent();
-    return parent ? parent->GetType() : 0;
-}
+// Linux XP2 RVA 0x2c71d80
+// Linux XP2 RVA 0x2c71da0
+Instance::~Instance() = default;
+
+// Linux XP2 RVA 0x2c71db0
+void Instance::SetSubType(uint uiSubType) { m_uiSubType = uiSubType; }
 
 // Linux XP2 RVA 0x2c71dc0
 PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return ePlayer == m_eFromPlayer ? m_eToPlayer : m_eFromPlayer; }
-
-// Linux XP2 RVA 0x2c72010
-void Instance::Enact(uint dealId) { m_iEnactTurn = Game::GetInstance().GetCurrentGameTurn(); }
 
 // Linux XP2 RVA 0x2c71dd0
 bool Instance::IsExpired() const {
@@ -136,22 +195,34 @@ bool Instance::IsExpired() const {
            Game::DiplomaticRelations::Get().IsAtWar(m_eFromPlayer, m_eToPlayer);
 }
 
-// Linux XP2 RVA 0x2c725d0
-void Instance::MakeAssociated(Deal::ItemArray& kList) const { kList.clear(); }
-
-// Linux XP2 RVA 0x2c725e0
-bool Instance::IsAssociatedWith(const Instance& kItem) const {
-    if (kItem.GetParentID() == GetID() || GetParentID() == kItem.GetID())
-        return true;
-    return false;
+// Linux XP2 RVA 0x2c71e20
+GameCore::Diplomacy::Deal::ValidationResult Instance::IsValid(
+    const GameCore::Diplomacy::Deal::Instance *,
+    GameCore::Diplomacy::Deal::ResultsType * pkResults) const {
+    if (Player::Manager::GetInstance().IsAlive(m_eFromPlayer) &&
+        Player::Manager::GetInstance().IsAlive(m_eToPlayer) &&
+        m_eToPlayer != m_eFromPlayer)
+        return GameCore::Diplomacy::Deal::ValidationResult::VALID;
+    if (pkResults) {
+        const auto message = Localization::Lookup("LOC_DEAL_INVALID_PLAYER");
+        Reporting::AddString(*pkResults, 0x87150719u, message);
+    }
+    return GameCore::Diplomacy::Deal::ValidationResult::INVALID;
 }
 
-// Linux XP2 RVA 0x2c72560
-bool Instance::IsEquivalent(const Instance& kItem) const {
-    if (GetType() == kItem.GetType() && m_eType == kItem.m_eType && m_uiSubType == kItem.m_uiSubType &&
-        m_iEnactTurn == kItem.m_iEnactTurn && m_iDuration == kItem.m_iDuration &&
-        m_eFromPlayer == kItem.m_eFromPlayer && m_eToPlayer == kItem.m_eToPlayer) return true;
-    return false;
+// Linux XP2 RVA 0x2c71ec0
+void Instance::SetParent(const Instance* pkParent) { m_uiParentID = pkParent ? pkParent->GetID() : 0; }
+
+// Linux XP2 RVA 0x2c71ee0
+const Instance* Instance::GetParent() const { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->GetItemByID(m_uiParentID) : nullptr; }
+
+// Linux XP2 RVA 0x2c71f00
+Instance* Instance::EditParent() { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->EditItemByID(m_uiParentID) : nullptr; }
+
+// Linux XP2 RVA 0x2c71f20
+uint Instance::GetParentType() const {
+    const auto* parent = GetParent();
+    return parent ? parent->GetType() : 0;
 }
 
 // Linux XP2 RVA 0x2c71f40
@@ -173,57 +244,23 @@ Instance& Instance::operator=(const Instance& rhs) {
     return *this;
 }
 
-} // namespace GameCore::Diplomacy::Deal::Item
+// Linux XP2 RVA 0x2c71fc0
+int Instance::GetAmount() const { return 0; }
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "CivTech/SDKSources/HavokScript/source/lua.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
-#include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+// Linux XP2 RVA 0x2c71fd0
+int Instance::GetMaxAmount() const { return 0; }
 
-namespace Data {
-Serialization::IStream & operator>>(Serialization::IStream &, TypedVariantMap &);
-Serialization::OStream & operator<<(Serialization::OStream &, const TypedVariantMap &);
-}
+// Linux XP2 RVA 0x2c71fe0
+int Instance::GetMinAmount() const { return 0; }
 
-namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion = 5;
-const int CurrentParameterVersion = 1;
-}
+// Linux XP2 RVA 0x2c71ff0
+void Instance::SetDuration(int iDuration) { m_iDuration = iDuration; }
 
-namespace GameCore::Diplomacy::Deal::Item {
+// Linux XP2 RVA 0x2c72000
+void Instance::SetAmount(int iAmount) {}
 
-// Linux XP2 RVA 0x2c71e20
-GameCore::Diplomacy::Deal::ValidationResult Instance::IsValid(
-    const GameCore::Diplomacy::Deal::Instance *,
-    GameCore::Diplomacy::Deal::ResultsType * pkResults) const {
-    if (Player::Manager::GetInstance().IsAlive(m_eFromPlayer) &&
-        Player::Manager::GetInstance().IsAlive(m_eToPlayer) &&
-        m_eToPlayer != m_eFromPlayer)
-        return GameCore::Diplomacy::Deal::ValidationResult::VALID;
-    if (pkResults) {
-        const auto message = Localization::Lookup("LOC_DEAL_INVALID_PLAYER");
-        Reporting::AddString(*pkResults, 0x87150719u, message);
-    }
-    return GameCore::Diplomacy::Deal::ValidationResult::INVALID;
-}
+// Linux XP2 RVA 0x2c72010
+void Instance::Enact(uint dealId) { m_iEnactTurn = Game::GetInstance().GetCurrentGameTurn(); }
 
 // Linux XP2 RVA 0x2c72030
 void Instance::Read(Serialization::IStream & kLoadFrom) {
@@ -243,6 +280,8 @@ void Instance::Read(Serialization::IStream & kLoadFrom) {
     Serialization::ReadVersioned(kLoadFrom, m_bIsUnacceptable, version, 4, false);
     if (version >= 2) ReadParameters(kLoadFrom);
 }
+
+const int CurrentVersion = 5;
 
 // Linux XP2 RVA 0x2c72150
 void Instance::Write(Serialization::OStream & kSaveTo) {
@@ -268,6 +307,8 @@ void Instance::ReadParameters(Serialization::IStream & kLoadFrom) {
     kLoadFrom >> version;
     Data::operator>>(kLoadFrom, m_kParameters);
 }
+
+const int CurrentParameterVersion = 1;
 
 // Linux XP2 RVA 0x2c72250
 void Instance::WriteParameters(Serialization::OStream & kSaveTo) {
@@ -312,6 +353,12 @@ void Instance::SetPossibleTableItems(lua_State * L, GameCore::PlayerTypes aiPlay
     }
 }
 
+// Linux XP2 RVA 0x2c72440
+const Instance::ParameterSet& Instance::GetParameters() const { return m_kParameters; }
+
+// Linux XP2 RVA 0x2c72450
+Instance::ParameterSet& Instance::EditParameters() { return m_kParameters; }
+
 // Linux XP2 RVA 0x2c72460
 const Instance::ValueType & Instance::GetValueType() const {
     if (const auto * value = m_kParameters.FindVariant(0x234988cfu)) return *value;
@@ -324,8 +371,53 @@ void Instance::SetValueType(const ValueType & kValue) {
     m_kParameters.SetVariant(0x234988cfu, kValue);
 }
 
+// Linux XP2 RVA 0x2c72510
+Types Instance::GetValueCategory() const { return Types::NONE; }
+
+// Linux XP2 RVA 0x2c72520
+const char* Instance::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
+    if (pszBuffer) *pszBuffer = '\0';
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c72530
+const char* Instance::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) const {
+    if (pszBuffer) *pszBuffer = '\0';
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c72540
+const char* Instance::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) *pszBuffer = '\0';
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c72550
+const char* Instance::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) *pszBuffer = '\0';
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c72560
+bool Instance::IsEquivalent(const Instance& kItem) const {
+    if (GetType() == kItem.GetType() && m_eType == kItem.m_eType && m_uiSubType == kItem.m_uiSubType &&
+        m_iEnactTurn == kItem.m_iEnactTurn && m_iDuration == kItem.m_iDuration &&
+        m_eFromPlayer == kItem.m_eFromPlayer && m_eToPlayer == kItem.m_eToPlayer) return true;
+    return false;
+}
+
 // Linux XP2 RVA 0x2c725c0
 bool Instance::IsMutuallyExclusiveWith(const GameCore::Diplomacy::Deal::Item::Instance &) const { return false; }
+
+// Linux XP2 RVA 0x2c725d0
+void Instance::MakeAssociated(Deal::ItemArray& kList) const { kList.clear(); }
+
+// Linux XP2 RVA 0x2c725e0
+bool Instance::IsAssociatedWith(const Instance& kItem) const {
+    if (kItem.GetParentID() == GetID() || GetParentID() == kItem.GetID())
+        return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2c72620
 bool Instance::ValidateAssociated(GameCore::Diplomacy::Deal::Item::Instance &) const { return true; }
@@ -358,20 +450,5 @@ void Instance::MakeLoggingDescription(char* pszBuffer, uint uiBufferSize) {
     Platform::strncpy(pszBuffer, szCompose.c_str(), uiBufferSize);
     pszBuffer[uiBufferSize - 1] = '\0';
 }
-
-// Linux XP2 RVA 0x2c71db0
-void Instance::SetSubType(uint uiSubType) { m_uiSubType = uiSubType; }
-
-// Linux XP2 RVA 0x2c71ec0
-void Instance::SetParent(const Instance* pkParent) { m_uiParentID = pkParent ? pkParent->GetID() : 0; }
-
-// Linux XP2 RVA 0x2c71ee0
-const Instance* Instance::GetParent() const { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->GetItemByID(m_uiParentID) : nullptr; }
-
-// Linux XP2 RVA 0x2c71f00
-Instance* Instance::EditParent() { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->EditItemByID(m_uiParentID) : nullptr; }
-
-// Linux XP2 RVA 0x2c72000
-void Instance::SetAmount(int iAmount) {}
 
 } // namespace GameCore::Diplomacy::Deal::Item

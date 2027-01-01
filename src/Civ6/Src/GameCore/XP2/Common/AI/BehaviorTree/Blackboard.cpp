@@ -1,52 +1,177 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
 #include <EASTL/algorithm.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26c36e0
+::Serialization::OStream & operator<<(::Serialization::OStream & stream, const GameCore::AI::BehaviorTree::DataEntry & value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3770
+::Serialization::IStream & operator>>(::Serialization::IStream & stream, GameCore::AI::BehaviorTree::DataEntry & value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3820
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3880
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c38d0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::Blackboard& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c39e0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::Blackboard& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x26c4220
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::Blackboard & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
 namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26c3790
+void DataEntry::Read(::Serialization::IStream& stream) {
+    uint version;
+    int numTypes;
+    stream >> version;
+    stream >> LabelHash;
+    stream >> numTypes;
+    for (int i = 0; i < numTypes; ++i) {
+        if (i <= 11) {
+            stream >> Indices[i];
+        } else {
+            int dummy;
+            stream >> dummy;
+        }
+    }
+}
+
+Blackboard::~Blackboard() = default;
+
+// Linux XP2 RVA 0x26c3700
+void DataEntry::Write(::Serialization::OStream& stream) const {
+    const uint version = 1;
+    stream << version;
+    stream << LabelHash;
+    stream << DataTypes::NUM_TREE_DATA_TYPES;
+    for (int i = 0; i < static_cast<int>(DataTypes::NUM_TREE_DATA_TYPES); ++i)
+        stream << Indices[i];
+}
 
 // Linux XP2 RVA 0x26c42c0
 bool StringTable::GetIndex(uint hash, DataTypes type, uint& index) {
@@ -62,6 +187,9 @@ bool StringTable::GetIndex(uint hash, DataTypes type, uint& index) {
     return true;
 }
 
+// Linux XP2 RVA 0x26c43a0
+void StringTable::Clear() { m_indexTable.clear(); }
+
 // Linux XP2 RVA 0x26c43b0
 void StringTable::SetIndex(uint hash, DataTypes type, uint index) {
     auto* entry = eastl::find_if(m_indexTable.begin(), m_indexTable.end(),
@@ -69,6 +197,13 @@ void StringTable::SetIndex(uint hash, DataTypes type, uint index) {
     if (entry == m_indexTable.end()) return;
     auto& stored = entry->Indices[static_cast<int>(type)];
     if (stored == DataEntry::UNINITIALIZED_INDEX) stored = static_cast<int>(index);
+}
+
+// Linux XP2 RVA 0x26c38a0
+void StringTable::Read(::Serialization::IStream& stream) {
+    uint version;
+    stream >> version;
+    stream >> m_indexTable;
 }
 
 // Linux XP2 RVA 0x26c3840
@@ -169,23 +304,28 @@ void Blackboard::CleanJobs() {
     }
 }
 
-// Linux XP2 RVA 0x26c38f0
-void Blackboard::Write(Serialization::OStream& stream) const {
-    stream << 3u;
-    stream << m_dataStringTable;
-    stream << m_unitsData;
-    stream << m_techsData;
-    stream << m_buildingData;
-    stream << m_intData;
-    stream << m_boolData;
-    stream << m_plotData;
-    stream << m_stringData;
-    stream << m_improvementsData;
-    stream << m_idData;
-    stream << m_fixedPointData;
-    stream << m_districtsData;
-    stream << m_civicsData;
-    stream << m_jobIndex;
+// Linux XP2 RVA 0x26c4920
+int Blackboard::AddJobs(::Platform::Job* jobs) {
+    JobHolder entry;
+    entry.JobNumber = m_jobIndex++;
+    entry.Turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    entry.Jobs = jobs;
+    m_jobs.push_back(entry);
+    return entry.JobNumber;
+}
+
+// Linux XP2 RVA 0x26c4990
+::Platform::Job * Blackboard::GetJobs(int jobNumber) {
+    for (const auto& entry : m_jobs)
+        if (entry.JobNumber == jobNumber) return entry.Jobs;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x26c4270
+AutoVariableString Blackboard::toString() const {
+    AutoVariableString result;
+    result.reserve(0x40);
+    return result;
 }
 
 // Linux XP2 RVA 0x26c3a00
@@ -277,137 +417,26 @@ void Blackboard::Read(Serialization::IStream& stream) {
     stream >> m_jobIndex;
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-// Linux XP2 RVA 0x26c4220
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::Blackboard & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
+// Linux XP2 RVA 0x26c38f0
+void Blackboard::Write(Serialization::OStream& stream) const {
+    stream << 3u;
+    stream << m_dataStringTable;
+    stream << m_unitsData;
+    stream << m_techsData;
+    stream << m_buildingData;
+    stream << m_intData;
+    stream << m_boolData;
+    stream << m_plotData;
+    stream << m_stringData;
+    stream << m_improvementsData;
+    stream << m_idData;
+    stream << m_fixedPointData;
+    stream << m_districtsData;
+    stream << m_civicsData;
+    stream << m_jobIndex;
 }
-
-namespace GameCore::AI::BehaviorTree {
-Blackboard::~Blackboard() = default;
-}
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26c3700
-void DataEntry::Write(::Serialization::OStream& stream) const {
-    const uint version = 1;
-    stream << version;
-    stream << LabelHash;
-    stream << DataTypes::NUM_TREE_DATA_TYPES;
-    for (int i = 0; i < static_cast<int>(DataTypes::NUM_TREE_DATA_TYPES); ++i)
-        stream << Indices[i];
-}
-
-// Linux XP2 RVA 0x26c3790
-void DataEntry::Read(::Serialization::IStream& stream) {
-    uint version;
-    int numTypes;
-    stream >> version;
-    stream >> LabelHash;
-    stream >> numTypes;
-    for (int i = 0; i < numTypes; ++i) {
-        if (i <= 11) {
-            stream >> Indices[i];
-        } else {
-            int dummy;
-            stream >> dummy;
-        }
-    }
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x26c36e0
-::Serialization::OStream & operator<<(::Serialization::OStream & stream, const GameCore::AI::BehaviorTree::DataEntry & value) {
-    value.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x26c3770
-::Serialization::IStream & operator>>(::Serialization::IStream & stream, GameCore::AI::BehaviorTree::DataEntry & value) {
-    value.Read(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x26c3820
-OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::StringTable& value) {
-    value.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x26c3880
-IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::StringTable& value) {
-    value.Read(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x26c38d0
-OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::Blackboard& value) {
-    value.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x26c39e0
-IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::Blackboard& value) {
-    value.Read(stream);
-    return stream;
-}
-
-} // namespace Serialization
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26c38a0
-void StringTable::Read(::Serialization::IStream& stream) {
-    uint version;
-    stream >> version;
-    stream >> m_indexTable;
-}
-
-// Linux XP2 RVA 0x26c4270
-AutoVariableString Blackboard::toString() const {
-    AutoVariableString result;
-    result.reserve(0x40);
-    return result;
-}
-
-// Linux XP2 RVA 0x26c43a0
-void StringTable::Clear() { m_indexTable.clear(); }
-
-// Linux XP2 RVA 0x26c4920
-int Blackboard::AddJobs(::Platform::Job* jobs) {
-    JobHolder entry;
-    entry.JobNumber = m_jobIndex++;
-    entry.Turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    entry.Jobs = jobs;
-    m_jobs.push_back(entry);
-    return entry.JobNumber;
-}
-
-// Linux XP2 RVA 0x26c4990
-::Platform::Job * Blackboard::GetJobs(int jobNumber) {
-    for (const auto& entry : m_jobs)
-        if (entry.JobNumber == jobNumber) return entry.Jobs;
-    return nullptr;
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 Blackboard::JobHolder::~JobHolder() = default;
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 StringTable::StringTable() = default;
 

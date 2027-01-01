@@ -1,23 +1,43 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include <string>
+
 #include <utility>
 
 static const uint32_t GameSummaryRepository_CurrentVersion = 3;
@@ -229,6 +249,60 @@ bool GameSummaryRepository::HasDataSetValues(uint index) const {
     return false;
 }
 
+} // namespace GameCore::Shared
+
+#ifdef _MSC_VER
+#include <map>
+
+namespace GameCore::Shared {
+
+const char* GameSummaryRepository::GetDataSetDisplayName(uint index) const {
+    return index < m_DataSets.size() ? std::get<0>(std::get<1>(m_DataSets[index])).c_str() : nullptr;
+}
+
+const char* GameSummaryRepository::GetDataSetDisplayDescription(uint index) const {
+    return index < m_DataSets.size() ? std::get<1>(std::get<1>(m_DataSets[index])).c_str() : nullptr;
+}
+
+bool GameSummaryRepository::GetDataSetVisible(uint index) const {
+    if (index < m_DataSets.size()) return std::get<2>(std::get<1>(m_DataSets[index]));
+    return false;
+}
+
+// Linux XP2 RVA 0x2d3c0f0
+GameSummaryRepository::DataSet GameSummaryRepository::CoalesceDataSet(
+    uint index, uint initialTurn, uint finalTurn) const {
+    DataSet result;
+    if (index >= m_DataSets.size()) return result;
+    const auto& data = m_DataSets[index];
+    const auto type = std::get<3>(std::get<1>(data));
+    std::map<uint, std::pair<uint, FixedPoint>> previous;
+    for (const auto& sample : std::get<2>(data)) {
+        const auto player = std::get<0>(sample);
+        const auto turn = std::get<1>(sample);
+        auto& last = previous.emplace(player, std::make_pair(initialTurn, FixedPoint(0))).first->second;
+        for (uint t = last.first; t < turn; ++t)
+            result.emplace_back(player, t, last.second);
+        last.first = turn;
+        if (type == CollectionType::DATA_DELTA)
+            last.second += std::get<2>(sample);
+        else
+            last.second = std::get<2>(sample);
+        result.emplace_back(player, turn, last.second);
+    }
+    for (const auto& entry : previous) {
+        const auto& last = entry.second;
+        for (uint t = last.first; t < finalTurn; ++t)
+            result.emplace_back(entry.first, t, last.second);
+    }
+    return result;
+}
+
+} // namespace GameCore::Shared
+#endif
+
+namespace GameCore::Shared {
+
 // Linux XP2 RVA 0x2d3c490
 bool GameSummaryRepository::GetDataSetValue(uint index, uint player, uint turn, GameCore::FixedPoint & value) const {
     if (index < m_DataSets.size()) {
@@ -304,60 +378,6 @@ GameCore::FixedPoint GameSummaryRepository::SumTurnDataForPlayer(uint index, uin
     }
     return sum;
 }
-
-} // namespace GameCore::Shared
-
-#ifdef _MSC_VER
-#include <map>
-
-namespace GameCore::Shared {
-
-const char* GameSummaryRepository::GetDataSetDisplayName(uint index) const {
-    return index < m_DataSets.size() ? std::get<0>(std::get<1>(m_DataSets[index])).c_str() : nullptr;
-}
-
-const char* GameSummaryRepository::GetDataSetDisplayDescription(uint index) const {
-    return index < m_DataSets.size() ? std::get<1>(std::get<1>(m_DataSets[index])).c_str() : nullptr;
-}
-
-bool GameSummaryRepository::GetDataSetVisible(uint index) const {
-    if (index < m_DataSets.size()) return std::get<2>(std::get<1>(m_DataSets[index]));
-    return false;
-}
-
-// Linux XP2 RVA 0x2d3c0f0
-GameSummaryRepository::DataSet GameSummaryRepository::CoalesceDataSet(
-    uint index, uint initialTurn, uint finalTurn) const {
-    DataSet result;
-    if (index >= m_DataSets.size()) return result;
-    const auto& data = m_DataSets[index];
-    const auto type = std::get<3>(std::get<1>(data));
-    std::map<uint, std::pair<uint, FixedPoint>> previous;
-    for (const auto& sample : std::get<2>(data)) {
-        const auto player = std::get<0>(sample);
-        const auto turn = std::get<1>(sample);
-        auto& last = previous.emplace(player, std::make_pair(initialTurn, FixedPoint(0))).first->second;
-        for (uint t = last.first; t < turn; ++t)
-            result.emplace_back(player, t, last.second);
-        last.first = turn;
-        if (type == CollectionType::DATA_DELTA)
-            last.second += std::get<2>(sample);
-        else
-            last.second = std::get<2>(sample);
-        result.emplace_back(player, turn, last.second);
-    }
-    for (const auto& entry : previous) {
-        const auto& last = entry.second;
-        for (uint t = last.first; t < finalTurn; ++t)
-            result.emplace_back(entry.first, t, last.second);
-    }
-    return result;
-}
-
-} // namespace GameCore::Shared
-#endif
-
-namespace GameCore::Shared {
 
 uint GameSummaryRepository::GetMomentCount() const {
     return unsigned(m_Moments.size());

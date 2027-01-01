@@ -1,73 +1,188 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SwapUnits.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_CauseDisaster.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Delete.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -172,6 +287,18 @@ ACTION_STATE MoveUnitNode::Update(NodeData & data, const GameCore::Player::Insta
     return ACTION_STATE::BT_FAILURE;
 }
 
+// Linux XP2 RVA 0x26d8810
+const char* MoveUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.MoveUnit;
+    output = "";
+    if (result != ACTION_STATE::BT_READY && result != ACTION_STATE::BT_FAILURE &&
+        myData.ChosenUnit != IDType(-1) && myData.Location.Get()) {
+        const auto* location = myData.Location.Get();
+        output.Format("Moving unit to %d %d", location->x, location->y);
+    }
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26d8880
 void MoveUnitNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
     MoveUnitData & myData = data.MoveUnit;
@@ -220,13 +347,6 @@ void MoveUnitNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager 
     }
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
-
-namespace GameCore::AI::BehaviorTree {
-
 // Linux XP2 RVA 0x26d8cd0
 ACTION_STATE ProtectUnitNode::Update(NodeData & data, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     ProtectUnitData & myData = data.ProtectUnit;
@@ -255,6 +375,14 @@ ACTION_STATE ProtectUnitNode::Update(NodeData & data, const GameCore::Player::In
     }
     if (myData.NumUnitsToProtect > 0) return ACTION_STATE::BT_RUNNING;
     return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26d8ee0
+const char* ProtectUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output = "";
+    if (result != ACTION_STATE::BT_FAILURE && result != ACTION_STATE::BT_READY)
+        output.Format("Protecting %d units", data.ProtectUnit.NumUnitsToProtect);
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26d8f30
@@ -300,24 +428,7 @@ void ProtectUnitNode::Execute(NodeData & data, BehaviorTree & currentTree, Manag
 
 } // namespace GameCore::AI::BehaviorTree
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
-#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_CauseDisaster.h"
-#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -371,6 +482,14 @@ ACTION_STATE SettleActionNode::Update(NodeData & data, const Player::Instance & 
     return ACTION_STATE::BT_FAILURE;
 }
 
+// Linux XP2 RVA 0x26d95d0
+const char* SettleActionNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output = "";
+    if (result != ACTION_STATE::BT_FAILURE && data.SettleAction.ChosenSettler != IDType(-1))
+        output = "Settling unit to make new city";
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26d9620
 void SettleActionNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     SettleActionData & myData = data.SettleAction;
@@ -406,15 +525,6 @@ void SettleActionNode::Execute(NodeData & data, BehaviorTree & currentTree, Mana
     }
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Delete.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-
-namespace GameCore::AI::BehaviorTree {
-
 // Linux XP2 RVA 0x26d98a0
 ACTION_STATE UpgradeUnitsNode::Update(
     NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
@@ -422,6 +532,11 @@ ACTION_STATE UpgradeUnitsNode::Update(
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), unitIds);
     if (unitIds.size() > 0) return ACTION_STATE::BT_SUCCESS;
     return ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26d9920
+const char* UpgradeUnitsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26d9930
@@ -510,6 +625,12 @@ ACTION_STATE MakeFormationNode::Update(NodeData & data, const Player::Instance &
         ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
 }
 
+// Linux XP2 RVA 0x26d9e00
+const char* MakeFormationNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    output = "";
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26d9e20
 void MakeFormationNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     MakeFormationData & myData = data.MakeFormation;
@@ -566,45 +687,6 @@ void MakeFormationNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
             }
         }
     }
-}
-
-// Linux XP2 RVA 0x26d8810
-const char* MoveUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.MoveUnit;
-    output = "";
-    if (result != ACTION_STATE::BT_READY && result != ACTION_STATE::BT_FAILURE &&
-        myData.ChosenUnit != IDType(-1) && myData.Location.Get()) {
-        const auto* location = myData.Location.Get();
-        output.Format("Moving unit to %d %d", location->x, location->y);
-    }
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d8ee0
-const char* ProtectUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    output = "";
-    if (result != ACTION_STATE::BT_FAILURE && result != ACTION_STATE::BT_READY)
-        output.Format("Protecting %d units", data.ProtectUnit.NumUnitsToProtect);
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d95d0
-const char* SettleActionNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    output = "";
-    if (result != ACTION_STATE::BT_FAILURE && data.SettleAction.ChosenSettler != IDType(-1))
-        output = "Settling unit to make new city";
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d9920
-const char* UpgradeUnitsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d9e00
-const char* MakeFormationNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    output = "";
-    return output.c_str();
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -1,62 +1,77 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameHistoryManager_Reflection.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "EASTL/vector.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.h"
 
 namespace GameCore::Cache::Game::History {
 
 // Linux XP2 RVA 0x275dd70
 void Manager::Initialize(const GameCore::Game::History::Manager* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
-// Linux XP2 RVA 0x275dd80
-void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Values& kValues, bool) {
-    if (!pkGame) return;
-    const auto& vMoments = pkGame->m_vkMomentList.get();
-    const uint uiCount = vMoments.size();
-    kValues.m_vkMoments.resize(uiCount);
-    auto* pkEntry = kValues.m_vkMoments.data();
-    for (uint i = 0; i < uiCount; ++i) {
-        CopyMoment(*pkEntry, vMoments[i]);
-        ++pkEntry;
-    }
-}
+// Linux XP2 RVA 0x275de00
+void Manager::Uninitialize() {}
 
 // Linux XP2 RVA 0x275de10
 void Manager::Update(const GameCore::Game::History::Manager* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
     Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x275de40
-void Manager::Check(const GameCore::Game::History::Manager* pkGame, const Values&) {
-    Values kValues;
-    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x275de90
@@ -65,6 +80,22 @@ void Manager::Update(const Values& kValues) { m_kValues = kValues; }
 // Linux XP2 RVA 0x275dea0
 void Manager::Update(const Moment& kValues) {
     if (kValues.m_iID != -1) m_kValues.m_vkMoments.push_back(kValues);
+}
+
+// Linux XP2 RVA 0x275deb0
+GameCore::MomentTypes Manager::GetMomentType(int iID) const {
+    const auto* moment = GetMoment(iID);
+    if (moment) return moment->m_eTypeHash;
+    return static_cast<GameCore::MomentTypes>(-1);
+}
+
+Manager::Manager() = default;
+
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x275e000
+int Manager::GetMomentCount() const {
+    return m_kValues.m_vkMoments.size();
 }
 
 // Linux XP2 RVA 0x275e010
@@ -98,18 +129,23 @@ void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Moment& kValu
     if (const uint uiCount = vMoments.size()) CopyMoment(kValues, vMoments[uiCount - 1]);
 }
 
-Manager::Manager() = default;
+// Linux XP2 RVA 0x275dd80
+void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Values& kValues, bool) {
+    if (!pkGame) return;
+    const auto& vMoments = pkGame->m_vkMomentList.get();
+    const uint uiCount = vMoments.size();
+    kValues.m_vkMoments.resize(uiCount);
+    auto* pkEntry = kValues.m_vkMoments.data();
+    for (uint i = 0; i < uiCount; ++i) {
+        CopyMoment(*pkEntry, vMoments[i]);
+        ++pkEntry;
+    }
 }
 
-namespace GameCore::Cache::Game::History {
-Manager::~Manager() = default;
-}
-
-namespace GameCore::Cache::Game::History {
-
-// Linux XP2 RVA 0x275e000
-int Manager::GetMomentCount() const {
-    return m_kValues.m_vkMoments.size();
+// Linux XP2 RVA 0x275de40
+void Manager::Check(const GameCore::Game::History::Manager* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x275ded0
@@ -140,19 +176,7 @@ const GameCore::Cache::Game::History::Manager::Moment * Manager::GetMoment(int i
     return nullptr;
 }
 
-// Linux XP2 RVA 0x275deb0
-GameCore::MomentTypes Manager::GetMomentType(int iID) const {
-    const auto* moment = GetMoment(iID);
-    if (moment) return moment->m_eTypeHash;
-    return static_cast<GameCore::MomentTypes>(-1);
-}
-
-// Linux XP2 RVA 0x275de00
-void Manager::Uninitialize() {}
-
 } // namespace GameCore::Cache::Game::History
-
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.h"
 
 namespace GameCore::Cache::Game {
 

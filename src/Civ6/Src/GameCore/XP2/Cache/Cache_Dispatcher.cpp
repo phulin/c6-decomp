@@ -1,13 +1,21 @@
 #include <list>
+
 #include <EASTL/vector.h>
+
 #include <EASTL/map.h>
+
 #include <EASTL/hash_map.h>
+
 #include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
+
 #include <memory>
+
 #include <EASTL/utility.h>
+
 #include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
 namespace GameCore::Cache {
@@ -18,7 +26,11 @@ using NameMap = eastl::map<unsigned int, const char *, eastl::less<unsigned int>
 
 } // namespace GameCore::Cache
 
-namespace GameCore::Cache::System::EventStream { class IComponentManager; }
+namespace GameCore::Cache::System::EventStream {
+
+ class IComponentManager;
+
+} // namespace GameCore::Cache::System::EventStream
 
 namespace GameCore::Cache {
 
@@ -26,83 +38,130 @@ using ComponentManagerList = std::list<std::unique_ptr<GameCore::Cache::System::
 
 } // namespace GameCore::Cache
 
-namespace GameCore::Cache::System::EventStream { class IComponentManager; }
+namespace GameCore::Cache::System::EventStream {
+
+ class IComponentManager;
+
+} // namespace GameCore::Cache::System::EventStream
 
 namespace GameCore::Cache {
 
 using ComponentManagerPtr = std::unique_ptr<GameCore::Cache::System::EventStream::IComponentManager, std::default_delete<GameCore::Cache::System::EventStream::IComponentManager> >;
 
-} // namespace GameCore::Cache
-
-namespace GameCore::Cache { struct Entry; }
-
-namespace GameCore::Cache {
+ struct Entry;
 
 using HandlerMap = eastl::hash_map<unsigned int, eastl::vector<GameCore::Cache::Entry, eastl::allocator>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>;
 
-} // namespace GameCore::Cache
-
-namespace GameCore::Cache { struct Entry; }
-
-namespace GameCore::Cache {
+ struct Entry;
 
 using EntryArray = eastl::vector<GameCore::Cache::Entry, eastl::allocator>;
 
 } // namespace GameCore::Cache
 
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include <cstring>
+
 #include <utility>
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 
 namespace GameCore::Cache {
@@ -118,69 +177,128 @@ struct Entry {
 } // namespace GameCore::Cache
 
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 
 namespace GameCore::Cache {
+
 inline Entry::Entry(Dispatcher::SendEventHandler kSendHandler, Dispatcher::CacheEventHandler kCacheHandler)
     : m_kSendHandler(kSendHandler), m_kCacheHandler(kCacheHandler) {}
-}
+
+} // namespace GameCore::Cache
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "EASTL/list.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 
 #include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
@@ -188,10 +306,15 @@ inline Entry::Entry(Dispatcher::SendEventHandler kSendHandler, Dispatcher::Cache
 namespace GameCore::Cache {
 
 using ComponentManagerPtr = std::unique_ptr<System::EventStream::IComponentManager>;
+
 static std::list<ComponentManagerPtr> ms_kComponentManagers;
+
 eastl::map<unsigned int, const char *> ms_mKeyToName;
+
 String::PaletteAllocator<1024u, Platform::StaticHeapAllocator<5, 0>> ms_kNameBufferAllocator;
+
 static bool ms_bEventStreamCacheUpdatesEnabled = true;
+
 static eastl::hash_map<unsigned int, eastl::vector<Entry>> ms_mHandlers;
 
 // Linux XP2 RVA 0x2723650
@@ -313,6 +436,119 @@ static void GetEventData(const Data::TypedVariantMap & parameters, Events::Event
     }
 }
 
+} // namespace GameCore::Cache
+
+void GameCore::Cache::Dispatcher::CachingEventPlaybackComplete() {
+    for (auto& manager : ms_kComponentManagers) manager->CachingEventPlaybackComplete();
+}
+
+namespace GameCore::Cache {
+
+// Linux XP2 RVA 0x2722f80
+void Dispatcher::Initialize() {
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(0x81646182u, L"CacheDispatcher.csv", 0, nullptr);
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(0x81646182u, GameCore::Context::Globals::GetLogging()->IsEnabled(0x949cdc80u));
+    Uninitialize();
+    AiGrandStrategic::EventStream::Manager::Initialize();
+    CityBuildings::EventStream::Manager::Initialize();
+    CityBuildQueue::EventStream::Manager::Initialize();
+    CityCitizens::EventStream::Manager::Initialize();
+    City::EventStream::Manager::Initialize();
+    District::EventStream::Manager::Initialize();
+    Game::EventStream::Manager::Initialize();
+    GameGreatPeople::EventStream::Manager::Initialize();
+    GameNationalParks::EventStream::Manager::Initialize();
+    Game::Fallout::EventStream::Manager::Initialize();
+    GameReligion::EventStream::Manager::Initialize();
+    GameVictory::EventStream::Manager::Initialize();
+    GameHistoryManager::EventStream::Manager::Initialize();
+    GameEras::EventStream::Manager::Initialize();
+    ObjectPairing::EventStream::Manager::Initialize();
+    Map::EventStream::Manager::Initialize();
+    PlayerCulture::EventStream::Manager::Initialize();
+    Player::EventStream::Manager::Initialize();
+    PlayerGreatPeoplePoints::EventStream::Manager::Initialize();
+    PlayerInfluence::EventStream::Manager::Initialize();
+    PlayerInfluenceMap::EventStream::Manager::Initialize();
+    PlayerReligion::EventStream::Manager::Initialize();
+    PlayerTechs::EventStream::Manager::Initialize();
+    PlayerResources::EventStream::Manager::Initialize();
+    PlayerStats::EventStream::Manager::Initialize();
+    PlayerTrade::EventStream::Manager::Initialize();
+    PlayerTreasury::EventStream::Manager::Initialize();
+    PlayerDiplomacy::EventStream::Manager::Initialize();
+    PlayerAi::EventStream::Manager::Initialize();
+    Unit::EventStream::Manager::Initialize();
+    UnitGreatPerson::EventStream::Manager::Initialize();
+    UnitRockBand::EventStream::Manager::Initialize();
+    UnitExperience::EventStream::Manager::Initialize();
+    UnitTrade::EventStream::Manager::Initialize();
+    UnitArchaeology::EventStream::Manager::Initialize();
+    PlayerWMDs::EventStream::Manager::Initialize();
+    PlayerImprovements::EventStream::Manager::Initialize();
+    PlayerGovernors::EventStream::Manager::Initialize();
+    Emergency::EventStream::Manager::Initialize();
+    Map::Terrain::EventStream::Manager::Initialize();
+    Game::Climate::EventStream::Manager::Initialize();
+    UnitAbility::EventStream::Manager::Initialize();
+    GameHeroesManager::EventStream::Manager::Initialize();
+    Game::Economic::EventStream::Manager::Initialize();
+    ms_bEventStreamCacheUpdatesEnabled = true;
+}
+
+// Linux XP2 RVA 0x27230d0
+void Dispatcher::Uninitialize() {
+    ms_bEventStreamCacheUpdatesEnabled = false;
+    AiGrandStrategic::EventStream::Manager::Uninitialize();
+    CityBuildings::EventStream::Manager::Uninitialize();
+    CityBuildQueue::EventStream::Manager::Uninitialize();
+    CityCitizens::EventStream::Manager::Uninitialize();
+    City::EventStream::Manager::Uninitialize();
+    District::EventStream::Manager::Uninitialize();
+    Game::EventStream::Manager::Uninitialize();
+    GameGreatPeople::EventStream::Manager::Uninitialize();
+    GameNationalParks::EventStream::Manager::Uninitialize();
+    Game::Fallout::EventStream::Manager::Uninitialize();
+    GameReligion::EventStream::Manager::Uninitialize();
+    GameVictory::EventStream::Manager::Uninitialize();
+    GameHistoryManager::EventStream::Manager::Uninitialize();
+    GameEras::EventStream::Manager::Uninitialize();
+    ObjectPairing::EventStream::Manager::Uninitialize();
+    Map::EventStream::Manager::Uninitialize();
+    PlayerCulture::EventStream::Manager::Uninitialize();
+    Player::EventStream::Manager::Uninitialize();
+    PlayerGreatPeoplePoints::EventStream::Manager::Uninitialize();
+    PlayerInfluence::EventStream::Manager::Uninitialize();
+    PlayerInfluenceMap::EventStream::Manager::Uninitialize();
+    PlayerReligion::EventStream::Manager::Uninitialize();
+    PlayerTechs::EventStream::Manager::Uninitialize();
+    PlayerResources::EventStream::Manager::Uninitialize();
+    PlayerStats::EventStream::Manager::Uninitialize();
+    PlayerTrade::EventStream::Manager::Uninitialize();
+    PlayerTreasury::EventStream::Manager::Uninitialize();
+    PlayerDiplomacy::EventStream::Manager::Uninitialize();
+    PlayerAi::EventStream::Manager::Uninitialize();
+    Unit::EventStream::Manager::Uninitialize();
+    UnitGreatPerson::EventStream::Manager::Uninitialize();
+    UnitRockBand::EventStream::Manager::Uninitialize();
+    UnitExperience::EventStream::Manager::Uninitialize();
+    UnitTrade::EventStream::Manager::Uninitialize();
+    UnitArchaeology::EventStream::Manager::Uninitialize();
+    PlayerWMDs::EventStream::Manager::Uninitialize();
+    PlayerImprovements::EventStream::Manager::Uninitialize();
+    PlayerGovernors::EventStream::Manager::Uninitialize();
+    Emergency::EventStream::Manager::Uninitialize();
+    Map::Terrain::EventStream::Manager::Uninitialize();
+    Game::Climate::EventStream::Manager::Uninitialize();
+    UnitAbility::EventStream::Manager::Uninitialize();
+    GameHeroesManager::EventStream::Manager::Uninitialize();
+    Game::Economic::EventStream::Manager::Uninitialize();
+    ms_mHandlers.clear();
+    ms_kComponentManagers.clear();
+    ms_mKeyToName.clear();
+    ms_kNameBufferAllocator.Release();
+}
+
 // Linux XP2 RVA 0x27231f0
 void Dispatcher::RegisterEntryType(unsigned int hType, const char * pszName) {
     if (!pszName || !*pszName) return;
@@ -378,11 +614,6 @@ void Dispatcher::Send(unsigned int hEvent, const ::Data::TypedVariantMap * pkEve
     }
 }
 
-// Linux XP2 RVA 0x2723640
-bool Dispatcher::AreUpdatesEnabled() {
-    return ms_bEventStreamCacheUpdatesEnabled;
-}
-
 // Linux XP2 RVA 0x2723e40
 void Dispatcher::Receive(const GameCore::Events::CacheEventData & kEvent) {
     const auto found = ms_mHandlers.find(kEvent.hType);
@@ -397,6 +628,11 @@ void Dispatcher::Receive(const GameCore::Events::CacheEventData & kEvent) {
 // Linux XP2 RVA 0x2723ef0
 bool Dispatcher::EnableUpdates(bool bState) {
     return std::exchange(ms_bEventStreamCacheUpdatesEnabled, bState);
+}
+
+// Linux XP2 RVA 0x2723640
+bool Dispatcher::AreUpdatesEnabled() {
+    return ms_bEventStreamCacheUpdatesEnabled;
 }
 
 static unsigned ms_uiMaxIdleReserveBytes = 32768;
@@ -417,13 +653,6 @@ unsigned int Dispatcher::GetMaxIdleReserveEntries(unsigned int entrySize) {
     return bytes != 0 ? (entrySize != 0 ? bytes / entrySize : 0) : 0;
 }
 
-} // namespace GameCore::Cache
-
-// Linux XP2 RVA 0x2723fe0
-void GameCore::Cache::Dispatcher::DoProfile() { LogStatus(); }
-
-namespace GameCore::Cache {
-
 // Linux XP2 RVA 0x2723f40
 void Dispatcher::LogStatus() {
     auto* log = GetLogFile();
@@ -437,117 +666,7 @@ Interfaces::ILogFile1* Dispatcher::GetLogFile() {
     return GameCore::Context::Globals::GetLogging()->GetLogFile(0x81646182u);
 }
 
-// Linux XP2 RVA 0x27230d0
-void Dispatcher::Uninitialize() {
-    ms_bEventStreamCacheUpdatesEnabled = false;
-    AiGrandStrategic::EventStream::Manager::Uninitialize();
-    CityBuildings::EventStream::Manager::Uninitialize();
-    CityBuildQueue::EventStream::Manager::Uninitialize();
-    CityCitizens::EventStream::Manager::Uninitialize();
-    City::EventStream::Manager::Uninitialize();
-    District::EventStream::Manager::Uninitialize();
-    Game::EventStream::Manager::Uninitialize();
-    GameGreatPeople::EventStream::Manager::Uninitialize();
-    GameNationalParks::EventStream::Manager::Uninitialize();
-    Game::Fallout::EventStream::Manager::Uninitialize();
-    GameReligion::EventStream::Manager::Uninitialize();
-    GameVictory::EventStream::Manager::Uninitialize();
-    GameHistoryManager::EventStream::Manager::Uninitialize();
-    GameEras::EventStream::Manager::Uninitialize();
-    ObjectPairing::EventStream::Manager::Uninitialize();
-    Map::EventStream::Manager::Uninitialize();
-    PlayerCulture::EventStream::Manager::Uninitialize();
-    Player::EventStream::Manager::Uninitialize();
-    PlayerGreatPeoplePoints::EventStream::Manager::Uninitialize();
-    PlayerInfluence::EventStream::Manager::Uninitialize();
-    PlayerInfluenceMap::EventStream::Manager::Uninitialize();
-    PlayerReligion::EventStream::Manager::Uninitialize();
-    PlayerTechs::EventStream::Manager::Uninitialize();
-    PlayerResources::EventStream::Manager::Uninitialize();
-    PlayerStats::EventStream::Manager::Uninitialize();
-    PlayerTrade::EventStream::Manager::Uninitialize();
-    PlayerTreasury::EventStream::Manager::Uninitialize();
-    PlayerDiplomacy::EventStream::Manager::Uninitialize();
-    PlayerAi::EventStream::Manager::Uninitialize();
-    Unit::EventStream::Manager::Uninitialize();
-    UnitGreatPerson::EventStream::Manager::Uninitialize();
-    UnitRockBand::EventStream::Manager::Uninitialize();
-    UnitExperience::EventStream::Manager::Uninitialize();
-    UnitTrade::EventStream::Manager::Uninitialize();
-    UnitArchaeology::EventStream::Manager::Uninitialize();
-    PlayerWMDs::EventStream::Manager::Uninitialize();
-    PlayerImprovements::EventStream::Manager::Uninitialize();
-    PlayerGovernors::EventStream::Manager::Uninitialize();
-    Emergency::EventStream::Manager::Uninitialize();
-    Map::Terrain::EventStream::Manager::Uninitialize();
-    Game::Climate::EventStream::Manager::Uninitialize();
-    UnitAbility::EventStream::Manager::Uninitialize();
-    GameHeroesManager::EventStream::Manager::Uninitialize();
-    Game::Economic::EventStream::Manager::Uninitialize();
-    ms_mHandlers.clear();
-    ms_kComponentManagers.clear();
-    ms_mKeyToName.clear();
-    ms_kNameBufferAllocator.Release();
-}
-
 } // namespace GameCore::Cache
 
-void GameCore::Cache::Dispatcher::CachingEventPlaybackComplete() {
-    for (auto& manager : ms_kComponentManagers) manager->CachingEventPlaybackComplete();
-}
-
-
-namespace GameCore::Cache {
-// Linux XP2 RVA 0x2722f80
-void Dispatcher::Initialize() {
-    GameCore::Context::Globals::GetLogging()->SetLogFileName(0x81646182u, L"CacheDispatcher.csv", 0, nullptr);
-    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(0x81646182u, GameCore::Context::Globals::GetLogging()->IsEnabled(0x949cdc80u));
-    Uninitialize();
-    AiGrandStrategic::EventStream::Manager::Initialize();
-    CityBuildings::EventStream::Manager::Initialize();
-    CityBuildQueue::EventStream::Manager::Initialize();
-    CityCitizens::EventStream::Manager::Initialize();
-    City::EventStream::Manager::Initialize();
-    District::EventStream::Manager::Initialize();
-    Game::EventStream::Manager::Initialize();
-    GameGreatPeople::EventStream::Manager::Initialize();
-    GameNationalParks::EventStream::Manager::Initialize();
-    Game::Fallout::EventStream::Manager::Initialize();
-    GameReligion::EventStream::Manager::Initialize();
-    GameVictory::EventStream::Manager::Initialize();
-    GameHistoryManager::EventStream::Manager::Initialize();
-    GameEras::EventStream::Manager::Initialize();
-    ObjectPairing::EventStream::Manager::Initialize();
-    Map::EventStream::Manager::Initialize();
-    PlayerCulture::EventStream::Manager::Initialize();
-    Player::EventStream::Manager::Initialize();
-    PlayerGreatPeoplePoints::EventStream::Manager::Initialize();
-    PlayerInfluence::EventStream::Manager::Initialize();
-    PlayerInfluenceMap::EventStream::Manager::Initialize();
-    PlayerReligion::EventStream::Manager::Initialize();
-    PlayerTechs::EventStream::Manager::Initialize();
-    PlayerResources::EventStream::Manager::Initialize();
-    PlayerStats::EventStream::Manager::Initialize();
-    PlayerTrade::EventStream::Manager::Initialize();
-    PlayerTreasury::EventStream::Manager::Initialize();
-    PlayerDiplomacy::EventStream::Manager::Initialize();
-    PlayerAi::EventStream::Manager::Initialize();
-    Unit::EventStream::Manager::Initialize();
-    UnitGreatPerson::EventStream::Manager::Initialize();
-    UnitRockBand::EventStream::Manager::Initialize();
-    UnitExperience::EventStream::Manager::Initialize();
-    UnitTrade::EventStream::Manager::Initialize();
-    UnitArchaeology::EventStream::Manager::Initialize();
-    PlayerWMDs::EventStream::Manager::Initialize();
-    PlayerImprovements::EventStream::Manager::Initialize();
-    PlayerGovernors::EventStream::Manager::Initialize();
-    Emergency::EventStream::Manager::Initialize();
-    Map::Terrain::EventStream::Manager::Initialize();
-    Game::Climate::EventStream::Manager::Initialize();
-    UnitAbility::EventStream::Manager::Initialize();
-    GameHeroesManager::EventStream::Manager::Initialize();
-    Game::Economic::EventStream::Manager::Initialize();
-    ms_bEventStreamCacheUpdatesEnabled = true;
-}
-
-} // namespace GameCore::Cache
+// Linux XP2 RVA 0x2723fe0
+void GameCore::Cache::Dispatcher::DoProfile() { LogStatus(); }

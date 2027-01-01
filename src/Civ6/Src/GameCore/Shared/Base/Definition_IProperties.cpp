@@ -1,5 +1,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 
 #include <cstddef>
@@ -25,29 +27,61 @@ public:
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\Definition_IProperties.cpp)", "Shared/Base/Definition_IProperties.cpp");
 
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
 namespace GameCore::Definition {
+
 inline PropertyManagerAccessor::PropertyManagerAccessor() : m_pkPropertyManager(nullptr) {}
-}
-namespace GameCore::Definition {
+
 PropertyManagerAccessor::~PropertyManagerAccessor() { delete m_pkPropertyManager; }
-}
+
+} // namespace GameCore::Definition
 
 #include <cstring>
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace Platform {
+
 int strcmp(const char*, const char*);
+
 double strtod(const char*, char**);
+
 long strtol(const char*, char**, int);
-}
+
+} // namespace Platform
 
 namespace GameCore::Definition {
 
 static ::Data::TypedVariant ms_kEmptyVariant;
+
 static PropertyManagerAccessor ms_kProperyManagerAccessor;
+
+IProperties::IProperties() : m_pkProperties(nullptr) {}
+
+IProperties::~IProperties() { delete m_pkProperties; }
+
+const GameCore::Definition::Property* IProperties::FindProperty(uint hID) const {
+    return m_pkProperties ? m_pkProperties->FindVariant(hID) : nullptr;
+}
+
+// Linux XP2 RVA 0x2641150
+PropertyManager * PropertyManagerAccessor::Get() {
+    if (!m_pkPropertyManager) {
+        m_pkPropertyManager = new (Platform::GetMemBlockType(),
+            kSourceFile,
+            30, 51, 0) PropertyManager();
+    }
+    return m_pkPropertyManager;
+}
+
+// Linux XP2 RVA 0x2641230
+const GameCore::Definition::Property& IProperties::GetProperty(uint hID) const {
+    return m_pkProperties ? m_pkProperties->GetVariant(hID) : ms_kEmptyVariant;
+}
 
 // Linux XP2 RVA 0x2641480
 static bool IsNumber(const char* text, bool* isFloat) {
@@ -61,11 +95,6 @@ static bool IsNumber(const char* text, bool* isFloat) {
     }
     *isFloat = point;
     return true;
-}
-
-// Linux XP2 RVA 0x2641230
-const GameCore::Definition::Property& IProperties::GetProperty(uint hID) const {
-    return m_pkProperties ? m_pkProperties->GetVariant(hID) : ms_kEmptyVariant;
 }
 
 // Linux XP2 RVA 0x2641270
@@ -105,29 +134,6 @@ void IProperties::_ResolveProperties(::Database::IDatabaseQuery1* pQuery,
     }
 
     pQuery->Reset();
-}
-
-IProperties::IProperties() : m_pkProperties(nullptr) {}
-}
-namespace GameCore::Definition {
-IProperties::~IProperties() { delete m_pkProperties; }
-}
-namespace GameCore::Definition {
-const GameCore::Definition::Property* IProperties::FindProperty(uint hID) const {
-    return m_pkProperties ? m_pkProperties->FindVariant(hID) : nullptr;
-}
-}
-
-namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x2641150
-PropertyManager * PropertyManagerAccessor::Get() {
-    if (!m_pkPropertyManager) {
-        m_pkPropertyManager = new (Platform::GetMemBlockType(),
-            kSourceFile,
-            30, 51, 0) PropertyManager();
-    }
-    return m_pkPropertyManager;
 }
 
 } // namespace GameCore::Definition

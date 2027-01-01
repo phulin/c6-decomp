@@ -1,46 +1,89 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitAbility.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace GameCore::Lua {
@@ -63,11 +106,30 @@ void IUnitAbility::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetAbilityCount");
 }
 
+// Linux XP2 RVA 0x2ce3eb0
+void IUnitAbility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 // Linux XP2 RVA 0x2ce3b50
 int32 IUnitAbility::lCanHaveAbility(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
     if (!unit || lua_gettop(L) < 2) return 0;
     lua_pushboolean(L, unit->CanHaveAbility(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce3bb0
+int32 IUnitAbility::lGetAbilities(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    auto abilities = unit->GetAbilities();
+    lua_createtable(L, int(abilities.size()), 0);
+    for (std::size_t i = 0; i < abilities.size(); ++i) {
+        lua_createtable(L, 0, 2);
+        lua_pushinteger(L, int(abilities[i]));
+        lua_setfield(L, -2, "Ability");
+        lua_pushinteger(L, unit->GetAbilityCount(abilities[i]));
+        lua_setfield(L, -2, "Count");
+        lua_rawseti(L, -2, int(i + 1));
+    }
     return 1;
 }
 
@@ -121,24 +183,5 @@ int32 IUnitAbility::lGetAbilityCount(lua_State* L) {
     }
     return 1;
 }
-
-// Linux XP2 RVA 0x2ce3bb0
-int32 IUnitAbility::lGetAbilities(lua_State* L) {
-    auto* unit = GetInstance(L, 1, true);
-    auto abilities = unit->GetAbilities();
-    lua_createtable(L, int(abilities.size()), 0);
-    for (std::size_t i = 0; i < abilities.size(); ++i) {
-        lua_createtable(L, 0, 2);
-        lua_pushinteger(L, int(abilities[i]));
-        lua_setfield(L, -2, "Ability");
-        lua_pushinteger(L, unit->GetAbilityCount(abilities[i]));
-        lua_setfield(L, -2, "Count");
-        lua_rawseti(L, -2, int(i + 1));
-    }
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ce3eb0
-void IUnitAbility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

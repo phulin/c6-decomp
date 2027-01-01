@@ -1,97 +1,189 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_ValidFeature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 #include <cstring>
@@ -166,54 +258,6 @@ bool Builder::SetResourceType(GameCore::Map::Plot::Instance * pkPlot,
         return true;
     }
     return SetResourceCount(pkPlot, iAmount);
-}
-
-// Linux XP2 RVA 0x2d0c230
-bool Builder::UpdateRevealedAt(const GameCore::Map::Plot::Instance * pkPlot,
-                               GameCore::PlayerTypes eForPlayer) {
-    if (eForPlayer != static_cast<GameCore::PlayerTypes>(-1)) {
-
-        auto & kVisManager = Context::Globals::EditPlayerVisibility();
-        if (!(eForPlayer != GameCore::PlayerTypes::OBSERVER_ID && !GameCore::Player::Manager::GetInstance().IsAlive(eForPlayer))) {
-
-            const GameCore::RevealedState eVisState =
-                Context::Globals::GetPlayerVisibility(eForPlayer).GetRevealedState(pkPlot->GetIndex());
-            if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
-
-                bool bChanged;
-                if (eForPlayer == GameCore::PlayerTypes::OBSERVER_ID) {
-                    bChanged = kVisManager.SetRevealedResourceType(
-                        eForPlayer, pkPlot->GetIndex(), pkPlot->GetResourceType());
-                } else {
-                    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(eForPlayer);
-                    bChanged = kVisManager.SetRevealedResourceType(
-                        eForPlayer, pkPlot->GetIndex(),
-                        kPlayer.GetResources().GetVisibleResource(pkPlot->GetResourceType()));
-                    GameCore::Game::Instance * pGame = Context::Globals::GetGame();
-                    pGame->GetSignals().OnTileResourceVisibilityChanged.Dispatch(
-                        &kPlayer, pkPlot->GetResourceType());
-                }
-
-                if (!(Context::Globals::GetLocalObserver() != eForPlayer || kVisManager.AreVisibilityUpdateMessagesDisabled() || !bChanged)) {
-
-                    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
-                        Reporting::Event::Send(0x195088c7,
-                                               pkPlot->GetLocation());
-                        Reporting::Event::Send(
-                            0x9aea8529, pkPlot->GetLocation(),
-                            static_cast<int>(eVisState));
-                    } else {
-                        Reporting::Event::Send(
-                            0x265857f7,
-                            Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
-                            Reporting::Value(0x74c62f28, -1));
-                    }
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
 }
 
 // Linux XP2 RVA 0x2d0c470
@@ -314,6 +358,54 @@ bool Builder::CanHaveResource(const GameCore::Map::Plot::Instance * pkPlot,
     return pkResource->GetValidTerrains().Contains(pkTerrainDefinition);
 }
 
+// Linux XP2 RVA 0x2d0c230
+bool Builder::UpdateRevealedAt(const GameCore::Map::Plot::Instance * pkPlot,
+                               GameCore::PlayerTypes eForPlayer) {
+    if (eForPlayer != static_cast<GameCore::PlayerTypes>(-1)) {
+
+        auto & kVisManager = Context::Globals::EditPlayerVisibility();
+        if (!(eForPlayer != GameCore::PlayerTypes::OBSERVER_ID && !GameCore::Player::Manager::GetInstance().IsAlive(eForPlayer))) {
+
+            const GameCore::RevealedState eVisState =
+                Context::Globals::GetPlayerVisibility(eForPlayer).GetRevealedState(pkPlot->GetIndex());
+            if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
+
+                bool bChanged;
+                if (eForPlayer == GameCore::PlayerTypes::OBSERVER_ID) {
+                    bChanged = kVisManager.SetRevealedResourceType(
+                        eForPlayer, pkPlot->GetIndex(), pkPlot->GetResourceType());
+                } else {
+                    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(eForPlayer);
+                    bChanged = kVisManager.SetRevealedResourceType(
+                        eForPlayer, pkPlot->GetIndex(),
+                        kPlayer.GetResources().GetVisibleResource(pkPlot->GetResourceType()));
+                    GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+                    pGame->GetSignals().OnTileResourceVisibilityChanged.Dispatch(
+                        &kPlayer, pkPlot->GetResourceType());
+                }
+
+                if (!(Context::Globals::GetLocalObserver() != eForPlayer || kVisManager.AreVisibilityUpdateMessagesDisabled() || !bChanged)) {
+
+                    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
+                        Reporting::Event::Send(0x195088c7,
+                                               pkPlot->GetLocation());
+                        Reporting::Event::Send(
+                            0x9aea8529, pkPlot->GetLocation(),
+                            static_cast<int>(eVisState));
+                    } else {
+                        Reporting::Event::Send(
+                            0x265857f7,
+                            Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
+                            Reporting::Value(0x74c62f28, -1));
+                    }
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2d0c860
 bool Builder::RestoreVisualState() {
     const GameCore::Map::IInstance * pkMap = Context::Globals::GetMap();
@@ -367,10 +459,6 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
     }
     return true;
 }
-
-} // namespace GameCore::Map::Resource
-
-namespace GameCore::Map::Resource {
 
 bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot) {
     auto & kVisManager = Context::Globals::EditPlayerVisibility();

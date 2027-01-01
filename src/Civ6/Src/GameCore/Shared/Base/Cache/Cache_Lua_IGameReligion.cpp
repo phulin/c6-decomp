@@ -1,17 +1,31 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameReligion_Reflection.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameReligion.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace GameCore::Cache::Lua {
@@ -24,6 +38,9 @@ void IGameReligion::Register(lua_State* L) {
             C6_SOURCE_LINE(25, 30), 51, 0) IGameReligion());
     }
 }
+
+// Linux XP2 RVA 0x2796150
+void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2796160
 void IGameReligion::PushMethods(lua_State* L, int t) {
@@ -45,18 +62,6 @@ void IGameReligion::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetMinimumFaithNextPantheon");
     hks_pushnamedcclosure(L, lGetName, 0, "lGetName", 0);
     lua_setfield(L, t, "GetName");
-}
-
-// Linux XP2 RVA 0x27964d0
-int32 IGameReligion::lGetName(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    const auto value = lua_tointeger(L, 2);
-    if (value == -1) {
-        lua_pushstring(L, "");
-        return 1;
-    }
-    lua_pushstring(L, instance->GetName(static_cast<GameCore::ReligionTypes>(value)).toUTF8());
-    return 1;
 }
 
 // Linux XP2 RVA 0x2796300
@@ -87,7 +92,16 @@ int32 IGameReligion::lGetReligions(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2796150
-void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+// Linux XP2 RVA 0x27964d0
+int32 IGameReligion::lGetName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    if (value == -1) {
+        lua_pushstring(L, "");
+        return 1;
+    }
+    lua_pushstring(L, instance->GetName(static_cast<GameCore::ReligionTypes>(value)).toUTF8());
+    return 1;
+}
 
 } // namespace GameCore::Cache::Lua

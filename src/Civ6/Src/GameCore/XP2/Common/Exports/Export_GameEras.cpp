@@ -1,31 +1,65 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameEras.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameEras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameClimateManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameHistoryManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
+
+#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitCommands.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitOperations.h"
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c88280
-int GameEras::GetPlayerCurrentScore(GameCore::PlayerTypes ePlayer) const {
-    return m_Eras.GetPlayerCurrentScore(ePlayer);
-}
+void GameEras::operator delete(void* p) { Context::Free(p); }
 
-// Linux XP2 RVA 0x2c882a0
-bool GameEras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
-    return m_Eras.HasDarkAge(ePlayer);
-}
+// Linux XP2 RVA 0x2c881d0
+void* GameEras::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
-// Linux XP2 RVA 0x2c88290
-bool GameEras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
-    return m_Eras.HasGoldenAge(ePlayer);
-}
-
-// Linux XP2 RVA 0x2c88270
-void GameEras::Destroy() {
-    DecrementReference();
+// Linux XP2 RVA 0x2c881e0
+GameEras::GameEras(const GameCore::Game::Eras & eras) : m_uiRefCount(1), m_Eras(eras) {
+#ifndef _MSC_VER
+    const_cast<GameCore::Game::Eras &>(m_Eras) = eras;
+#endif
 }
 
 // Linux XP2 RVA 0x2c88210
@@ -37,39 +71,24 @@ void * GameEras::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c881e0
-GameEras::GameEras(const GameCore::Game::Eras & eras) : m_uiRefCount(1), m_Eras(eras) {
-#ifndef _MSC_VER
-    const_cast<GameCore::Game::Eras &>(m_Eras) = eras;
-#endif
+// Linux XP2 RVA 0x2c88270
+void GameEras::Destroy() {
+    DecrementReference();
 }
 
-} // namespace GameCore::Exports
+// Linux XP2 RVA 0x2c88280
+int GameEras::GetPlayerCurrentScore(GameCore::PlayerTypes ePlayer) const {
+    return m_Eras.GetPlayerCurrentScore(ePlayer);
+}
 
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameClimateManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameHistoryManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
-#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitCommands.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitOperations.h"
+// Linux XP2 RVA 0x2c88290
+bool GameEras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
+    return m_Eras.HasGoldenAge(ePlayer);
+}
 
-namespace GameCore::Exports {
-
-void GameEras::operator delete(void* p) { Context::Free(p); }
-
-// Linux XP2 RVA 0x2c881d0
-void* GameEras::operator new(size_t bytes) { return Context::Allocate(bytes); }
+// Linux XP2 RVA 0x2c882a0
+bool GameEras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
+    return m_Eras.HasDarkAge(ePlayer);
+}
 
 } // namespace GameCore::Exports

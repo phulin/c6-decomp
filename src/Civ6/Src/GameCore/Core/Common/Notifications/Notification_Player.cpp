@@ -1,32 +1,64 @@
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 1;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2d305c0
 OStream& operator<<(OStream& saveTo,
@@ -67,10 +99,74 @@ IStream& operator>>(IStream& loadFrom,
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-
 namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2d30840
+void PlayerNotifications::Initialize(PlayerTypes ePlayer) {
+    m_ePlayer = ePlayer;
+    m_uiNextID = 0;
+}
+
+// Linux XP2 RVA 0x2d307a0
+void PlayerNotifications::Uninitialize() {
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it)
+        (*it)->Release();
+    m_lstNotifications.clear();
+}
+
+// Linux XP2 RVA 0x2d30850
+bool PlayerNotifications::Dismiss(uint uiID) {
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
+        if ((*it)->GetID().GetID() != uiID) continue;
+        if (!(*it)->IsDismissed()) (*it)->Dismiss();
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d30920
+bool PlayerNotifications::CanUserDismiss(uint uiID) {
+    auto* entry = Find(uiID);
+    return entry && entry->CanUserDismiss();
+}
+
+// Linux XP2 RVA 0x2d309f0
+bool PlayerNotifications::Activate(uint uiID, bool bByUser) {
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
+        if ((*it)->GetID().GetID() != uiID) continue;
+        if (!(*it)->IsDismissed()) (*it)->Activate(bByUser);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d30ad0
+bool PlayerNotifications::IsRedundant(const Instance& kEntry) const {
+    if (kEntry.IsNeeded()) {
+        for (auto* entry : m_lstNotifications)
+            if (!entry->IsDismissed() && kEntry.IsDuplicate(*entry)) return true;
+        return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d30b90
+Player::ComponentID PlayerNotifications::Add(Instance* pkEntry) {
+    if (pkEntry->GetAddedTurn() == -1) pkEntry->SetAddedTurn();
+    pkEntry->SetID(m_ePlayer, m_uiNextID++);
+    m_lstNotifications.push_back(pkEntry);
+    pkEntry->OnAdd();
+    const auto id = pkEntry->GetID();
+    Event::Send(0xf26f3acf, id);
+    ExpireAllSupersededBy(*pkEntry);
+    return id;
+}
+
+// Linux XP2 RVA 0x2d30c40
+void PlayerNotifications::ExpireAllSupersededBy(const Instance& kAddedEntry) {
+    for (auto* entry : m_lstNotifications)
+        if (entry != &kAddedEntry) entry->ExpireIfSupersededBy(kAddedEntry);
+}
 
 // Linux XP2 RVA 0x2d30940
 Instance* PlayerNotifications::Find(uint uiID) {
@@ -124,61 +220,6 @@ EndTurnBlockingTypes PlayerNotifications::GetEndTurnBlocking() const {
     return best ? best->GetEndTurnBlocking() : EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
 }
 
-// Linux XP2 RVA 0x2d30840
-void PlayerNotifications::Initialize(PlayerTypes ePlayer) {
-    m_ePlayer = ePlayer;
-    m_uiNextID = 0;
-}
-
-// Linux XP2 RVA 0x2d307a0
-void PlayerNotifications::Uninitialize() {
-    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it)
-        (*it)->Release();
-    m_lstNotifications.clear();
-}
-
-// Linux XP2 RVA 0x2d30850
-bool PlayerNotifications::Dismiss(uint uiID) {
-    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
-        if ((*it)->GetID().GetID() != uiID) continue;
-        if (!(*it)->IsDismissed()) (*it)->Dismiss();
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2d309f0
-bool PlayerNotifications::Activate(uint uiID, bool bByUser) {
-    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
-        if ((*it)->GetID().GetID() != uiID) continue;
-        if (!(*it)->IsDismissed()) (*it)->Activate(bByUser);
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2d30ad0
-bool PlayerNotifications::IsRedundant(const Instance& kEntry) const {
-    if (kEntry.IsNeeded()) {
-        for (auto* entry : m_lstNotifications)
-            if (!entry->IsDismissed() && kEntry.IsDuplicate(*entry)) return true;
-        return false;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2d30b90
-Player::ComponentID PlayerNotifications::Add(Instance* pkEntry) {
-    if (pkEntry->GetAddedTurn() == -1) pkEntry->SetAddedTurn();
-    pkEntry->SetID(m_ePlayer, m_uiNextID++);
-    m_lstNotifications.push_back(pkEntry);
-    pkEntry->OnAdd();
-    const auto id = pkEntry->GetID();
-    Event::Send(0xf26f3acf, id);
-    ExpireAllSupersededBy(*pkEntry);
-    return id;
-}
-
 // Linux XP2 RVA 0x2d31130
 void PlayerNotifications::DismissExpired() {
     for (auto* entry : m_lstNotifications)
@@ -203,22 +244,6 @@ void PlayerNotifications::RestoreVisualState() {
     for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it)
         if (!(*it)->IsDismissed()) Reporting::Event::Send(0xf26f3acfu, (*it)->GetID());
 }
-
-// Linux XP2 RVA 0x2d30920
-bool PlayerNotifications::CanUserDismiss(uint uiID) {
-    auto* entry = Find(uiID);
-    return entry && entry->CanUserDismiss();
-}
-
-// Linux XP2 RVA 0x2d30c40
-void PlayerNotifications::ExpireAllSupersededBy(const Instance& kAddedEntry) {
-    for (auto* entry : m_lstNotifications)
-        if (entry != &kAddedEntry) entry->ExpireIfSupersededBy(kAddedEntry);
-}
-
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
 
 const Instance* PlayerNotifications::Find(uint uiID) const {
     for (auto* entry : m_lstNotifications)

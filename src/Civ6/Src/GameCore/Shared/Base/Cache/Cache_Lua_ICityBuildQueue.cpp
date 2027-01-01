@@ -1,30 +1,58 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityBuildQueue.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 
-namespace Lua::Details { void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map); }
+namespace Lua::Details {
+
+ void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map);
+
+} // namespace Lua::Details
 
 namespace GameCore::Cache::Lua {
 
@@ -36,6 +64,9 @@ void ICityBuildQueue::Register(lua_State* L) {
             27, 51, 0) ICityBuildQueue());
     }
 }
+
+// Linux XP2 RVA 0x2773f20
+void ICityBuildQueue::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2773f30
 void ICityBuildQueue::PushMethods(lua_State* L, int t) {
@@ -101,18 +132,6 @@ int32 ICityBuildQueue::lGetProductionYield(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27743c0
-int32 ICityBuildQueue::lGetPreviousProductionTypeHash(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetPreviousProductionTypeHash());
-    return 1;
-}
-
-// Linux XP2 RVA 0x27743f0
-int32 ICityBuildQueue::lGetCurrentProductionTypeHash(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetCurrentProductionTypeHash());
-    return 1;
-}
-
 // Linux XP2 RVA 0x27748d0
 int32 ICityBuildQueue::lGetTurnsLeft(lua_State* L) {
     auto* pkInstance = GetInstance(L, 1, true);
@@ -127,6 +146,99 @@ int32 ICityBuildQueue::lGetTurnsLeft(lua_State* L) {
         return 1;
     }
     lua_pushinteger(L, pkInstance->GetTurnsLeft());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27743c0
+int32 ICityBuildQueue::lGetPreviousProductionTypeHash(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetPreviousProductionTypeHash());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27743f0
+int32 ICityBuildQueue::lGetCurrentProductionTypeHash(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetCurrentProductionTypeHash());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774420
+int32 ICityBuildQueue::lCanProduce(lua_State* L) {
+    const auto* queue = GetInstance(L, 1, true);
+    ::Data::TypedVariantMap parameters;
+    bool wantsResults = false;
+    bool exclusionTest = false;
+    bool hasParameters = false;
+    bool hasExclusionTest = false;
+    bool hasHash = false;
+    uint productionHash = ~0u;
+    const int count = lua_gettop(L);
+    if (count < 2) {
+        lua_pushboolean(L, false);
+    } else {
+        if (lua_istable(L, 2)) {
+            ::Lua::Details::TableToTypedVariantMap(L, 2, &parameters);
+            hasParameters = true;
+            if (count >= 3) {
+                if (lua_isboolean(L, 3)) {
+                    exclusionTest = lua_toboolean(L, 3);
+                    hasExclusionTest = true;
+                }
+                if (count >= 4 && lua_isboolean(L, 4)) wantsResults = lua_toboolean(L, 4);
+            }
+        } else {
+            productionHash = Utility::GetTypeHash(L, 2);
+            hasHash = true;
+            if (count >= 3) {
+                int next = 3;
+                if (lua_isboolean(L, 3)) {
+                    exclusionTest = lua_toboolean(L, 3);
+                    hasExclusionTest = true;
+                    next = 4;
+                    if (lua_istable(L, 4)) {
+                        ::Lua::Details::TableToTypedVariantMap(L, 4, &parameters);
+                        hasParameters = true;
+                        next = 5;
+                    }
+                } else if (lua_istable(L, 3)) {
+                    ::Lua::Details::TableToTypedVariantMap(L, 3, &parameters);
+                    hasParameters = true;
+                    next = 4;
+                }
+                if (count >= next && lua_isboolean(L, next)) wantsResults = lua_toboolean(L, next);
+            }
+        }
+        if (wantsResults) {
+            ::Data::TypedVariantMap results;
+            if (hasParameters) {
+                if (hasHash) {
+                    if (hasExclusionTest) lua_pushboolean(L, queue->CanProduce(productionHash, parameters, exclusionTest, &results));
+                    else lua_pushboolean(L, queue->CanProduce(productionHash, parameters, &results));
+                } else if (hasExclusionTest) {
+                    lua_pushboolean(L, queue->CanProduce(parameters, exclusionTest, &results));
+                } else {
+                    lua_pushboolean(L, queue->CanProduce(parameters, &results));
+                }
+            } else {
+                lua_pushboolean(L, queue->CanProduce(productionHash, exclusionTest, GameCore::PlotCoord(), &results));
+            }
+            if (results.GetSize()) GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMap(L, results, false);
+            else lua_pushnil(L);
+            return 2;
+        }
+        if (hasParameters) {
+            if (hasHash) {
+                if (hasExclusionTest) lua_pushboolean(L, queue->CanProduce(productionHash, parameters, exclusionTest, nullptr));
+                else lua_pushboolean(L, queue->CanProduce(productionHash, parameters, nullptr));
+            } else if (hasExclusionTest) {
+                lua_pushboolean(L, queue->CanProduce(parameters, exclusionTest, nullptr));
+            } else {
+                lua_pushboolean(L, queue->CanProduce(parameters, nullptr));
+            }
+        } else {
+            lua_pushboolean(L, queue->CanProduce(productionHash, exclusionTest, GameCore::PlotCoord(), nullptr));
+        }
+
+    }
     return 1;
 }
 
@@ -258,87 +370,6 @@ int32 ICityBuildQueue::lGetSize(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2774420
-int32 ICityBuildQueue::lCanProduce(lua_State* L) {
-    const auto* queue = GetInstance(L, 1, true);
-    ::Data::TypedVariantMap parameters;
-    bool wantsResults = false;
-    bool exclusionTest = false;
-    bool hasParameters = false;
-    bool hasExclusionTest = false;
-    bool hasHash = false;
-    uint productionHash = ~0u;
-    const int count = lua_gettop(L);
-    if (count < 2) {
-        lua_pushboolean(L, false);
-    } else {
-        if (lua_istable(L, 2)) {
-            ::Lua::Details::TableToTypedVariantMap(L, 2, &parameters);
-            hasParameters = true;
-            if (count >= 3) {
-                if (lua_isboolean(L, 3)) {
-                    exclusionTest = lua_toboolean(L, 3);
-                    hasExclusionTest = true;
-                }
-                if (count >= 4 && lua_isboolean(L, 4)) wantsResults = lua_toboolean(L, 4);
-            }
-        } else {
-            productionHash = Utility::GetTypeHash(L, 2);
-            hasHash = true;
-            if (count >= 3) {
-                int next = 3;
-                if (lua_isboolean(L, 3)) {
-                    exclusionTest = lua_toboolean(L, 3);
-                    hasExclusionTest = true;
-                    next = 4;
-                    if (lua_istable(L, 4)) {
-                        ::Lua::Details::TableToTypedVariantMap(L, 4, &parameters);
-                        hasParameters = true;
-                        next = 5;
-                    }
-                } else if (lua_istable(L, 3)) {
-                    ::Lua::Details::TableToTypedVariantMap(L, 3, &parameters);
-                    hasParameters = true;
-                    next = 4;
-                }
-                if (count >= next && lua_isboolean(L, next)) wantsResults = lua_toboolean(L, next);
-            }
-        }
-        if (wantsResults) {
-            ::Data::TypedVariantMap results;
-            if (hasParameters) {
-                if (hasHash) {
-                    if (hasExclusionTest) lua_pushboolean(L, queue->CanProduce(productionHash, parameters, exclusionTest, &results));
-                    else lua_pushboolean(L, queue->CanProduce(productionHash, parameters, &results));
-                } else if (hasExclusionTest) {
-                    lua_pushboolean(L, queue->CanProduce(parameters, exclusionTest, &results));
-                } else {
-                    lua_pushboolean(L, queue->CanProduce(parameters, &results));
-                }
-            } else {
-                lua_pushboolean(L, queue->CanProduce(productionHash, exclusionTest, GameCore::PlotCoord(), &results));
-            }
-            if (results.GetSize()) GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMap(L, results, false);
-            else lua_pushnil(L);
-            return 2;
-        }
-        if (hasParameters) {
-            if (hasHash) {
-                if (hasExclusionTest) lua_pushboolean(L, queue->CanProduce(productionHash, parameters, exclusionTest, nullptr));
-                else lua_pushboolean(L, queue->CanProduce(productionHash, parameters, nullptr));
-            } else if (hasExclusionTest) {
-                lua_pushboolean(L, queue->CanProduce(parameters, exclusionTest, nullptr));
-            } else {
-                lua_pushboolean(L, queue->CanProduce(parameters, nullptr));
-            }
-        } else {
-            lua_pushboolean(L, queue->CanProduce(productionHash, exclusionTest, GameCore::PlotCoord(), nullptr));
-        }
-
-    }
-    return 1;
-}
-
 // Linux XP2 RVA 0x2774f80
 int32 ICityBuildQueue::lGetAt(lua_State* L) {
     auto* queue = GetInstance(L, 1, true);
@@ -371,8 +402,5 @@ int32 ICityBuildQueue::lGetAt(lua_State* L) {
     }
     return 0;
 }
-
-// Linux XP2 RVA 0x2773f20
-void ICityBuildQueue::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

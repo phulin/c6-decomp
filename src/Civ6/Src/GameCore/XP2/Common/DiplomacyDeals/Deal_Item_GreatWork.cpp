@@ -1,8 +1,13 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
@@ -10,8 +15,145 @@ namespace GameCore::Diplomacy::Deal::Item {
 // Linux XP2 RVA 0x3c00530
 uint GreatWork::ms_uiTypeHash = 0x7b595c2d;
 
-// Linux XP2 RVA 0x2c71af0
-Types GreatWork::GetValueCategory() const { return Types::GREATWORK; }
+} // namespace GameCore::Diplomacy::Deal::Item
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "CivTech/Libs/Types/Types_Vector.h"
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
+#include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
+#include "CivTech/Libs/String/Common/String_Base.h"
+
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+
+#include "CivTech/Libs/Types/Types_Array.h"
+
+#include "CivTech/Libs/Types/Types_Pair.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include <memory>
+
+#include <utility>
+
+namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c71060
 GreatWork::GreatWork()
@@ -19,103 +161,8 @@ GreatWork::GreatWork()
     SetGreatWorkIndex(GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM);
 }
 
-// Linux XP2 RVA 0x2c716b0
-Instance& GreatWork::operator=(const Instance& rhs) {
-    if (this != &rhs && GetType() == rhs.GetType()) {
-        Instance::operator=(rhs);
-    }
-    return *this;
-}
-
-// Linux XP2 RVA 0x2c716f0
-bool GreatWork::IsEquivalent(const Instance& kItem) const {
-    if (Instance::IsEquivalent(kItem)) {
-        if (GetGreatWorkIndex() == static_cast<const GreatWork&>(kItem).GetGreatWorkIndex()) return true;
-    }
-    return false;
-}
-
-} // namespace GameCore::Diplomacy::Deal::Item
-
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "CivTech/SDKSources/HavokScript/source/lua.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Civ6/Src/GameCore/Shared/Optional.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "CivTech/Libs/String/Common/String_Base.h"
-#include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "CivTech/Libs/Types/Types_Array.h"
-#include "CivTech/Libs/Types/Types_Pair.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include <memory>
-#include <utility>
-
-namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion = 1;
-}
-
-namespace GameCore::Diplomacy::Deal::Item {
-
-// Linux XP2 RVA 0x2c710b0
-void GreatWork::SetGreatWorkIndex(GameCore::GreatWorkListIndex index) {
-    SetValueType(Data::TypedVariant(static_cast<int>(index)));
-}
+// Linux XP2 RVA 0x2c71140
+void GreatWork::DoTurn(uint dealId) {}
 
 // Linux XP2 RVA 0x2c71150
 void GreatWork::Enact(uint dealId) {
@@ -209,12 +256,35 @@ GameCore::Diplomacy::Deal::ValidationResult GreatWork::IsValid(
     return ValidationResult::VALID;
 }
 
+// Linux XP2 RVA 0x2c716b0
+Instance& GreatWork::operator=(const Instance& rhs) {
+    if (this != &rhs && GetType() == rhs.GetType()) {
+        Instance::operator=(rhs);
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x2c716f0
+bool GreatWork::IsEquivalent(const Instance& kItem) const {
+    if (Instance::IsEquivalent(kItem)) {
+        if (GetGreatWorkIndex() == static_cast<const GreatWork&>(kItem).GetGreatWorkIndex()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c71730
+bool GreatWork::IsMutuallyExclusiveWith(const Instance& other) const {
+    return IsEquivalent(other);
+}
+
 // Linux XP2 RVA 0x2c71740
 void GreatWork::Read(Serialization::IStream& stream) {
     Instance::Read(stream);
     int version;
     stream >> version;
 }
+
+const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2c71760
 void GreatWork::Write(Serialization::OStream& stream) {
@@ -278,16 +348,14 @@ void GreatWork::SetPossibleTableItems(lua_State* state, GameCore::PlayerTypes pl
     lua_setfield(state, -2, "ForTypeDescriptionID");
 }
 
+// Linux XP2 RVA 0x2c71af0
+Types GreatWork::GetValueCategory() const { return Types::GREATWORK; }
+
 // Linux XP2 RVA 0x2c71b00
 void GreatWork::SetValueType(const Instance::ValueType& value) {
     const uint valueType = static_cast<uint>(static_cast<int>(value));
     const auto translated = TranslateValueType(GetSubType(), valueType);
     m_kParameters.SetVariant(0x234988cfu, static_cast<int>(translated));
-}
-
-// Linux XP2 RVA 0x2c71730
-bool GreatWork::IsMutuallyExclusiveWith(const Instance& other) const {
-    return IsEquivalent(other);
 }
 
 // Linux XP2 RVA 0x2c71b40
@@ -316,6 +384,11 @@ const char* GreatWork::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) 
     return pszBuffer;
 }
 
+// Linux XP2 RVA 0x2c710b0
+void GreatWork::SetGreatWorkIndex(GameCore::GreatWorkListIndex index) {
+    SetValueType(Data::TypedVariant(static_cast<int>(index)));
+}
+
 // Linux XP2 RVA 0x2c71c30
 const char* GreatWork::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
     if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
@@ -325,13 +398,6 @@ const char* GreatWork::ItemDescription(char* pszBuffer, size_t uiBufferSize) con
     }
     return pszBuffer;
 }
-
-// Linux XP2 RVA 0x2c71140
-void GreatWork::DoTurn(uint dealId) {}
-
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace GameCore::Diplomacy::Deal::Item {
 
 GreatWork::~GreatWork() {}
 

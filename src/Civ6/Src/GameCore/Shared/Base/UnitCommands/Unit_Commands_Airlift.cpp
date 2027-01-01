@@ -1,103 +1,199 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Airlift.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Airlift.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Airlift.cpp");
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include <cstring>
 
 namespace GameCore::Unit::Commands {
@@ -107,11 +203,21 @@ void Airlift::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d7dea0
-SharedParameters::InstanceRef Airlift::MakeParameters() const {
-    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+// Linux XP2 RVA 0x2d7d310
+Airlift* Airlift::Create() {
+    return new (Platform::GetMemBlockType(),
         kSourceFile,
-        333, 51, 0) ClassParameters());
+        38, 51, 0) Airlift();
+}
+
+// Linux XP2 RVA 0x2d7d350
+GameCore::UnitCommandTypes Airlift::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::AIRLIFT);
+}
+
+// Linux XP2 RVA 0x2d7d370
+Airlift::Airlift() {
+    m_uiCommandTypeHash = Types::AIRLIFT;
 }
 
 // Linux XP2 RVA 0x2d7d390
@@ -228,32 +334,6 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
     return false;
 }
 
-// Linux XP2 RVA 0x2d7dac0
-bool Airlift::IsValidAirliftLocation(const GameCore::Unit::Instance* pkUnit,
-                                     const GameCore::PlotCoord kLocation,
-                                     GameCore::BuildingTypes eRequiredBuilding) {
-    const auto* map = Context::Globals::GetMap();
-    bool found = false;
-    // Linux XP2 RVA 0x2d7e3a0
-    const auto visit = [pkUnit, &found, &eRequiredBuilding](const GameCore::Map::Plot::Instance* plot) {
-        const auto* district = City::CManager::GetDistrictAt(plot->GetLocation());
-        if (district && district->GetOwner() == pkUnit->GetOwner() &&
-            district->GetAirSlots() > 0 &&
-            district->GetCity()->GetBuildings().HasBuilding(eRequiredBuilding) &&
-            !district->GetCity()->GetBuildings().IsPillaged(eRequiredBuilding)) {
-            found = true;
-        }
-
-        if (plot->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) return;
-        if (plot->GetImprovementOwner() != pkUnit->GetOwner()) return;
-        if (plot->GetImprovement().IsPillaged()) return;
-        const auto* airSlots = plot->GetImprovement().GetProperties().FindVariant(0x65eb5c0du);
-        if (airSlots && static_cast<int>(*airSlots) > 0) found = true;
-    };
-    map->IterateNeighbors(kLocation, 1, visit);
-    return found;
-}
-
 // Linux XP2 RVA 0x2d7dbc0
 void Airlift::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (pkUnit) {
@@ -280,21 +360,30 @@ void Airlift::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     }
 }
 
-// Linux XP2 RVA 0x2d7d310
-Airlift* Airlift::Create() {
-    return new (Platform::GetMemBlockType(),
-        kSourceFile,
-        38, 51, 0) Airlift();
-}
+// Linux XP2 RVA 0x2d7dac0
+bool Airlift::IsValidAirliftLocation(const GameCore::Unit::Instance* pkUnit,
+                                     const GameCore::PlotCoord kLocation,
+                                     GameCore::BuildingTypes eRequiredBuilding) {
+    const auto* map = Context::Globals::GetMap();
+    bool found = false;
+    // Linux XP2 RVA 0x2d7e3a0
+    const auto visit = [pkUnit, &found, &eRequiredBuilding](const GameCore::Map::Plot::Instance* plot) {
+        const auto* district = City::CManager::GetDistrictAt(plot->GetLocation());
+        if (district && district->GetOwner() == pkUnit->GetOwner() &&
+            district->GetAirSlots() > 0 &&
+            district->GetCity()->GetBuildings().HasBuilding(eRequiredBuilding) &&
+            !district->GetCity()->GetBuildings().IsPillaged(eRequiredBuilding)) {
+            found = true;
+        }
 
-// Linux XP2 RVA 0x2d7d350
-GameCore::UnitCommandTypes Airlift::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::AIRLIFT);
-}
-
-// Linux XP2 RVA 0x2d7d370
-Airlift::Airlift() {
-    m_uiCommandTypeHash = Types::AIRLIFT;
+        if (plot->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) return;
+        if (plot->GetImprovementOwner() != pkUnit->GetOwner()) return;
+        if (plot->GetImprovement().IsPillaged()) return;
+        const auto* airSlots = plot->GetImprovement().GetProperties().FindVariant(0x65eb5c0du);
+        if (airSlots && static_cast<int>(*airSlots) > 0) found = true;
+    };
+    map->IterateNeighbors(kLocation, 1, visit);
+    return found;
 }
 
 // Linux XP2 RVA 0x2d7de10
@@ -303,6 +392,13 @@ bool Airlift::MakeRequests(const GameCore::PlotCoord& kLocation, Request* reques
     Manager::Get().MakeParameters(request);
     EditParameters(request->pkParameters)->SetAsLocation(kLocation);
     return true;
+}
+
+// Linux XP2 RVA 0x2d7dea0
+SharedParameters::InstanceRef Airlift::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        kSourceFile,
+        333, 51, 0) ClassParameters());
 }
 
 } // namespace GameCore::Unit::Commands

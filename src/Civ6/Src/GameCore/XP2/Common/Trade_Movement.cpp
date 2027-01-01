@@ -1,42 +1,87 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 
 #include <algorithm>
+
 #include <utility>
 
-namespace GameCore::Map::Player::Visibility { class Instance; }
-namespace GameCore::Pathfinder { class WorkingNode; }
-namespace GameCore::Player { class Instance; }
+namespace GameCore::Map::Player::Visibility {
+
+ class Instance;
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Pathfinder {
+
+ class WorkingNode;
+
+} // namespace GameCore::Pathfinder
+
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Trade {
@@ -81,99 +126,176 @@ struct TradePathCacheData {
 } // namespace GameCore::Trade
 
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 
 inline GameCore::PlayerTypes GameCore::Trade::TradePathCacheData::GetOwner() const { return m_ePlayerID; }
+
 inline bool GameCore::Trade::TradePathCacheData::GetOwnerIsMajor() const { return m_bOwnerIsMajor; }
+
 inline bool GameCore::Trade::TradePathCacheData::IsWaterRouteAllowed() const { return m_bWaterRouteAllowed; }
+
 inline bool GameCore::Trade::TradePathCacheData::IsLandRouteAllowed() const { return m_bLandRouteAllowed; }
+
 inline GameCore::RouteTypes GameCore::Trade::TradePathCacheData::GetBestRoute() const { return m_eBestRoute; }
+
 namespace GameCore::Trade {
+
 inline const Map::Player::Visibility::Instance & TradePathCacheData::GetPlayerVisibility() const {
     return *m_pkPlayerVisibility;
 }
-}
+
+} // namespace GameCore::Trade
 
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-
-// Linux XP2 RVA 0x2c10230
-uint GameCore::Trade::Movement::GetMaxPathFinders() const {
-    return m_uiMaxPathFinders;
-}
 
 namespace GameCore::Trade {
 
@@ -235,38 +357,123 @@ void Movement::Initialize() {
         SetMaxPathFinders(uiMaxThreads);
 }
 
-// Linux XP2 RVA 0x2c0ff00
-void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
-    auto * pCacheData = static_cast<TradePathCacheData *>(pkFinder->GetScratchBuffer());
-    pCacheData->m_ePlayerID = static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer;
-    pCacheData->m_pkPlayerVisibility = &m_pkParent->GetPlayerVisibility(pCacheData->m_ePlayerID);
-    auto & kPlayer = Context::Globals::GetPlayer(pCacheData->GetOwner());
-    pCacheData->m_pkPlayer = &kPlayer;
-    pCacheData->m_bIsHuman = kPlayer.IsHuman();
+// Linux XP2 RVA 0x2c101e0
+void Movement::Uninitialize() {
+    m_kPathFinders.clear();
+}
 
-    pCacheData->m_bWaterRouteAllowed = Trade::Manager::Get().IsWaterRouteAllowed(
-        static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer);
-    pCacheData->m_bLandRouteAllowed = Trade::Manager::Get().IsLandRouteAllowed(
-        static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer, pkFinder->GetDestX(), pkFinder->GetDestY());
-    pCacheData->m_bOwnerIsMajor = kPlayer.IsMajor();
-    pCacheData->m_iBaseRange = pCacheData->m_bLandRouteAllowed ? kPlayer.GetTrade().GetRouteRange() : 3;
-    pCacheData->m_iLandRangeRefuel = pCacheData->m_bLandRouteAllowed ? kPlayer.GetTrade().GetLandRangeRefuel() : 3;
-    pCacheData->m_iWaterRangeRefuel = kPlayer.GetTrade().GetWaterRangeRefuel();
-    pCacheData->m_iDestinationDistrictRangeRefuel = 3;
-    pCacheData->m_eBestRoute = Context::Globals::GetMap() ? Context::Globals::GetMap()->GetRouteBuilder().GetBestRoutePossibleInGame() : static_cast<RouteTypes>(-1);
-    pCacheData->m_uiModifiers = static_cast<MovementPathFinder *>(pkFinder)->m_uiModifiers;
-    pCacheData->m_pkLastRangeSource = nullptr;
-    pCacheData->m_pkLastRangeDest = nullptr;
-    pCacheData->m_xLastMovementRange = -1;
-    pCacheData->m_bLastMovementRefueled = false;
+// Linux XP2 RVA 0x2c101d0
+void Movement::SetMaxPathFinders(uint uiMaxPathFinders) {
+    m_uiMaxPathFinders = uiMaxPathFinders > 1 ? uiMaxPathFinders : 1;
+}
 
-    const auto & kPlayerDiplomacy = kPlayer.GetDiplomacy();
-    for (int iPlayer = 0; iPlayer < 64; ++iPlayer) {
-        if (iPlayer != static_cast<int>(kPlayer.GetID()))
-            pCacheData->m_abIsAtWarWith[iPlayer] = kPlayerDiplomacy.IsAtWarWith(static_cast<PlayerTypes>(iPlayer));
-        else
-            pCacheData->m_abIsAtWarWith[iPlayer] = false;
+} // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2c10230
+uint GameCore::Trade::Movement::GetMaxPathFinders() const {
+    return m_uiMaxPathFinders;
+}
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2c10240
+MovementPathFinder * Movement::AcquirePathFinder() {
+    for (;;) {
+        for (auto finder = m_kPathFinders.begin(); finder != m_kPathFinders.end(); ++finder) {
+            auto* pathFinder = finder->get();
+            if (pathFinder->TryLock()) return pathFinder;
+        }
     }
+}
+
+// Linux XP2 RVA 0x2c10290
+void Movement::MoveTo(GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord & kLocation) {
+    auto * pMap = Context::Globals::GetMap();
+    if (!pMap)
+        return;
+    const auto * pLocation = pMap->GetPlot(kLocation);
+    if (!pLocation)
+        return;
+    const GameCore::PlotCoord kOrigin(pkFormation->GetLocation());
+    if (!pkFormation->CanMove())
+        return;
+
+    GameCore::Unit::Placement::Set(pkFormation, kLocation, 2, 0);
+    pkFormation->FinishMoves();
+    if (Context::Globals::GetParameters()->TRADE_ROUTE_PLACES_ROADS()) {
+        const auto eRouteType = pMap->GetRouteBuilder().GetBestRouteToBuild(
+            pLocation, pkFormation->GetOwner(), static_cast<UnitTypes>(-1));
+        if (eRouteType != static_cast<RouteTypes>(-1) &&
+            pMap->GetRouteBuilder().CanHaveRoute(pLocation, eRouteType)) {
+            if (pLocation->GetRouteType() != eRouteType || pLocation->IsRoutePillaged()) {
+                Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(
+                    Context::Globals::EditMap()->EditPlot(pLocation->GetIndex()), eRouteType, pkFormation->GetOwner());
+            }
+        }
+        if (pLocation->IsRoute()) {
+            auto nConnectivityMask = GameCore::Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pLocation, 0x3f);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pLocation->GetLocation(),
+                nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
+        }
+    }
+
+    if (Context::Globals::GetPlayer(pkFormation->GetOwner()).GetTrade().IsGainTilesEnRoute() &&
+        pLocation->GetOwner() == PlayerTypes::NO_PLAYER) {
+        const int iMaxDistance = Context::Globals::GetPlayer(pkFormation->GetOwner()).GetTrade().GetGainTilesEnRouteRadius();
+        auto * pkNearestCity = GetNearestPlayerCity(pkFormation->GetOwner(), kLocation, iMaxDistance);
+        if (pkNearestCity)
+            pkNearestCity->EditCulture().AnnexPlot(kLocation);
+    }
+}
+
+// Linux XP2 RVA 0x2c10620
+bool Movement::TestPath(PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
+    auto* finder = ms_kInstance.AcquirePathFinder();
+    if (finder) {
+        const bool result = TestPath(finder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
+        finder->ReleaseLock();
+        return result;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c10690
+bool Movement::TestPath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
+    if (pkPathFinder) return ms_kInstance.GeneratePath(pkPathFinder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c106c0
+bool Movement::GeneratePath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
+    pkPathFinder->m_ePlayer = ePlayer;
+    bool result = false;
+    if (pkPathFinder) result = pkPathFinder->GeneratePath(kFromLocation.x, kFromLocation.y,
+                                                          kToLocation.x, kToLocation.y, uiModifiers, false);
+    if (pkPath) Pathfinder::Instance::CopyPath(pkPathFinder->GetLastNode(), *pkPath);
+    return result;
+}
+
+// Linux XP2 RVA 0x2c0f8c0
+int Movement::PathDest(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
+#ifdef _MSC_VER
+    return iToX == pkFinder->GetDestX() && iToY == pkFinder->GetDestY();
+#else
+    if (pkFinder->GetDestX() == iToX) {
+        if (pkFinder->GetDestY() == iToY) return 1;
+    }
+    return 0;
+#endif
+}
+
+// Linux XP2 RVA 0x2c0f900
+int Movement::PathDestValid(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
+    return 1;
+}
+
+// Linux XP2 RVA 0x2c10730
+int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, FixedPoint cost) {
+    return 100 * m_pkParent->GetPlotDistance(iFromX, iFromY, iToX, iToY);
 }
 
 // Linux XP2 RVA 0x2c0f910
@@ -383,6 +590,58 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
     return !(pkCacheData->m_xLastMovementRange < GameCore::FixedPoint(0));
 }
 
+// Linux XP2 RVA 0x2c0fe60
+int Movement::PathAdd(Pathfinder::WorkingNode * pkParent, Pathfinder::WorkingNode * pkNode, int data, const void * pointer, Pathfinder::Instance * pkFinder) {
+    if (data == 5) return 1;
+    auto* cache = static_cast<TradePathCacheData*>(pkFinder->GetScratchBuffer());
+    if (pkParent && pkFinder && pkParent->m_iX == pkFinder->GetStartX() && pkParent->m_iY == pkFinder->GetStartY())
+        pkParent->m_xData1 = cache->m_iBaseRange;
+    CalculateMovementPoints(pkParent, pkNode, pointer, pkFinder);
+    pkNode->m_xData1 = cache->m_xLastMovementRange;
+    return 1;
+}
+
+// Linux XP2 RVA 0x2c0ff00
+void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
+    auto * pCacheData = static_cast<TradePathCacheData *>(pkFinder->GetScratchBuffer());
+    pCacheData->m_ePlayerID = static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer;
+    pCacheData->m_pkPlayerVisibility = &m_pkParent->GetPlayerVisibility(pCacheData->m_ePlayerID);
+    auto & kPlayer = Context::Globals::GetPlayer(pCacheData->GetOwner());
+    pCacheData->m_pkPlayer = &kPlayer;
+    pCacheData->m_bIsHuman = kPlayer.IsHuman();
+
+    pCacheData->m_bWaterRouteAllowed = Trade::Manager::Get().IsWaterRouteAllowed(
+        static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer);
+    pCacheData->m_bLandRouteAllowed = Trade::Manager::Get().IsLandRouteAllowed(
+        static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer, pkFinder->GetDestX(), pkFinder->GetDestY());
+    pCacheData->m_bOwnerIsMajor = kPlayer.IsMajor();
+    pCacheData->m_iBaseRange = pCacheData->m_bLandRouteAllowed ? kPlayer.GetTrade().GetRouteRange() : 3;
+    pCacheData->m_iLandRangeRefuel = pCacheData->m_bLandRouteAllowed ? kPlayer.GetTrade().GetLandRangeRefuel() : 3;
+    pCacheData->m_iWaterRangeRefuel = kPlayer.GetTrade().GetWaterRangeRefuel();
+    pCacheData->m_iDestinationDistrictRangeRefuel = 3;
+    pCacheData->m_eBestRoute = Context::Globals::GetMap() ? Context::Globals::GetMap()->GetRouteBuilder().GetBestRoutePossibleInGame() : static_cast<RouteTypes>(-1);
+    pCacheData->m_uiModifiers = static_cast<MovementPathFinder *>(pkFinder)->m_uiModifiers;
+    pCacheData->m_pkLastRangeSource = nullptr;
+    pCacheData->m_pkLastRangeDest = nullptr;
+    pCacheData->m_xLastMovementRange = -1;
+    pCacheData->m_bLastMovementRefueled = false;
+
+    const auto & kPlayerDiplomacy = kPlayer.GetDiplomacy();
+    for (int iPlayer = 0; iPlayer < 64; ++iPlayer) {
+        if (iPlayer != static_cast<int>(kPlayer.GetID()))
+            pCacheData->m_abIsAtWarWith[iPlayer] = kPlayerDiplomacy.IsAtWarWith(static_cast<PlayerTypes>(iPlayer));
+        else
+            pCacheData->m_abIsAtWarWith[iPlayer] = false;
+    }
+}
+
+} // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2c100d0
+void GameCore::Trade::Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
+
+namespace GameCore::Trade {
+
 // Linux XP2 RVA 0x2c10740
 void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * pkParent,
                                        GameCore::Pathfinder::WorkingNode * pkNode, const void * pointer,
@@ -452,6 +711,22 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * pkPar
     pkCacheData->m_bLastMovementRefueled = bLastMovementRefueled;
 }
 
+// Linux XP2 RVA 0x2c100e0
+int Movement::PathNodeExtraChildrenCount(Pathfinder::WorkingNode * pkNode, Pathfinder::Instance * pkFinder) {
+    const auto* portal = Map::Route::Manager::Get().GetPortalAtPlot(pkNode->m_iX, pkNode->m_iY);
+    return portal ? portal->GetExitCount() : 0;
+}
+
+// Linux XP2 RVA 0x2c10110
+int Movement::PathNodeGetExtraChildren(Pathfinder::WorkingNode * pkNode, int iIndex, int & x, int & y, Pathfinder::Instance * pkFinder) {
+    const auto* portal = Map::Route::Manager::Get().GetPortalAtPlot(pkNode->m_iX, pkNode->m_iY);
+    if (!portal || iIndex >= static_cast<int>(portal->GetExitCount())) return 0;
+    const auto location = portal->GetExitPlotLocation(iIndex);
+    x = location.x;
+    y = location.y;
+    return 1;
+}
+
 // Linux XP2 RVA 0x2c10500
 GameCore::City::Instance * Movement::GetNearestPlayerCity(GameCore::PlayerTypes ePlayer,
                                                           GameCore::PlotCoord kLocation, int iMaxDistance) {
@@ -476,89 +751,12 @@ GameCore::City::Instance * Movement::GetNearestPlayerCity(GameCore::PlayerTypes 
     return pkNearestCity;
 }
 
-// Linux XP2 RVA 0x2c10290
-void Movement::MoveTo(GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord & kLocation) {
-    auto * pMap = Context::Globals::GetMap();
-    if (!pMap)
-        return;
-    const auto * pLocation = pMap->GetPlot(kLocation);
-    if (!pLocation)
-        return;
-    const GameCore::PlotCoord kOrigin(pkFormation->GetLocation());
-    if (!pkFormation->CanMove())
-        return;
-
-    GameCore::Unit::Placement::Set(pkFormation, kLocation, 2, 0);
-    pkFormation->FinishMoves();
-    if (Context::Globals::GetParameters()->TRADE_ROUTE_PLACES_ROADS()) {
-        const auto eRouteType = pMap->GetRouteBuilder().GetBestRouteToBuild(
-            pLocation, pkFormation->GetOwner(), static_cast<UnitTypes>(-1));
-        if (eRouteType != static_cast<RouteTypes>(-1) &&
-            pMap->GetRouteBuilder().CanHaveRoute(pLocation, eRouteType)) {
-            if (pLocation->GetRouteType() != eRouteType || pLocation->IsRoutePillaged()) {
-                Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(
-                    Context::Globals::EditMap()->EditPlot(pLocation->GetIndex()), eRouteType, pkFormation->GetOwner());
-            }
-        }
-        if (pLocation->IsRoute()) {
-            auto nConnectivityMask = GameCore::Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pLocation, 0x3f);
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pLocation->GetLocation(),
-                nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
-        }
-    }
-
-    if (Context::Globals::GetPlayer(pkFormation->GetOwner()).GetTrade().IsGainTilesEnRoute() &&
-        pLocation->GetOwner() == PlayerTypes::NO_PLAYER) {
-        const int iMaxDistance = Context::Globals::GetPlayer(pkFormation->GetOwner()).GetTrade().GetGainTilesEnRouteRadius();
-        auto * pkNearestCity = GetNearestPlayerCity(pkFormation->GetOwner(), kLocation, iMaxDistance);
-        if (pkNearestCity)
-            pkNearestCity->EditCulture().AnnexPlot(kLocation);
-    }
-}
-
-// Linux XP2 RVA 0x2c101e0
-void Movement::Uninitialize() {
-    m_kPathFinders.clear();
-}
-
-// Linux XP2 RVA 0x2c10240
-MovementPathFinder * Movement::AcquirePathFinder() {
-    for (;;) {
-        for (auto finder = m_kPathFinders.begin(); finder != m_kPathFinders.end(); ++finder) {
-            auto* pathFinder = finder->get();
-            if (pathFinder->TryLock()) return pathFinder;
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2c10620
-bool Movement::TestPath(PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
-    auto* finder = ms_kInstance.AcquirePathFinder();
-    if (finder) {
-        const bool result = TestPath(finder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
-        finder->ReleaseLock();
-        return result;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2c10690
-bool Movement::TestPath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
-    if (pkPathFinder) return ms_kInstance.GeneratePath(pkPathFinder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
-    return false;
-}
-
-// Linux XP2 RVA 0x2c0f8c0
-int Movement::PathDest(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
-#ifdef _MSC_VER
-    return iToX == pkFinder->GetDestX() && iToY == pkFinder->GetDestY();
-#else
-    if (pkFinder->GetDestX() == iToX) {
-        if (pkFinder->GetDestY() == iToY) return 1;
-    }
-    return 0;
-#endif
+// Linux XP2 RVA 0x2c10b60
+bool Movement::IsOnlyLandPlot(const Map::Plot::Instance * pkPlot) {
+    if (!pkPlot) return false;
+    if (pkPlot->HasCityAttributes()) return pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_LAND) &&
+           !pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_SEA);
+    return !pkPlot->IsWater();
 }
 
 // Linux XP2 RVA 0x2c10b00
@@ -569,79 +767,12 @@ bool Movement::IsOnlyWaterPlot(const Map::Plot::Instance * pkPlot) {
     return pkPlot->IsWater();
 }
 
-// Linux XP2 RVA 0x2c10b60
-bool Movement::IsOnlyLandPlot(const Map::Plot::Instance * pkPlot) {
-    if (!pkPlot) return false;
-    if (pkPlot->HasCityAttributes()) return pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_LAND) &&
-           !pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_SEA);
-    return !pkPlot->IsWater();
-}
-
 // Linux XP2 RVA 0x2c10aa0
 bool Movement::IsHardDomainTransition(const Map::Plot::Instance * pkFromPlot, const Map::Plot::Instance * pkToPlot) {
     if (!pkFromPlot || !pkToPlot) return false;
     if (IsOnlyLandPlot(pkFromPlot) && IsOnlyWaterPlot(pkToPlot)) return true;
     if (IsOnlyWaterPlot(pkFromPlot) && IsOnlyLandPlot(pkToPlot)) return true;
     return false;
-}
-
-// Linux XP2 RVA 0x2c100e0
-int Movement::PathNodeExtraChildrenCount(Pathfinder::WorkingNode * pkNode, Pathfinder::Instance * pkFinder) {
-    const auto* portal = Map::Route::Manager::Get().GetPortalAtPlot(pkNode->m_iX, pkNode->m_iY);
-    return portal ? portal->GetExitCount() : 0;
-}
-
-// Linux XP2 RVA 0x2c10110
-int Movement::PathNodeGetExtraChildren(Pathfinder::WorkingNode * pkNode, int iIndex, int & x, int & y, Pathfinder::Instance * pkFinder) {
-    const auto* portal = Map::Route::Manager::Get().GetPortalAtPlot(pkNode->m_iX, pkNode->m_iY);
-    if (!portal || iIndex >= static_cast<int>(portal->GetExitCount())) return 0;
-    const auto location = portal->GetExitPlotLocation(iIndex);
-    x = location.x;
-    y = location.y;
-    return 1;
-}
-
-// Linux XP2 RVA 0x2c0fe60
-int Movement::PathAdd(Pathfinder::WorkingNode * pkParent, Pathfinder::WorkingNode * pkNode, int data, const void * pointer, Pathfinder::Instance * pkFinder) {
-    if (data == 5) return 1;
-    auto* cache = static_cast<TradePathCacheData*>(pkFinder->GetScratchBuffer());
-    if (pkParent && pkFinder && pkParent->m_iX == pkFinder->GetStartX() && pkParent->m_iY == pkFinder->GetStartY())
-        pkParent->m_xData1 = cache->m_iBaseRange;
-    CalculateMovementPoints(pkParent, pkNode, pointer, pkFinder);
-    pkNode->m_xData1 = cache->m_xLastMovementRange;
-    return 1;
-}
-
-// Linux XP2 RVA 0x2c0f900
-int Movement::PathDestValid(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
-    return 1;
-}
-
-} // namespace GameCore::Trade
-
-// Linux XP2 RVA 0x2c100d0
-void GameCore::Trade::Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
-
-namespace GameCore::Trade {
-
-// Linux XP2 RVA 0x2c101d0
-void Movement::SetMaxPathFinders(uint uiMaxPathFinders) {
-    m_uiMaxPathFinders = uiMaxPathFinders > 1 ? uiMaxPathFinders : 1;
-}
-
-// Linux XP2 RVA 0x2c106c0
-bool Movement::GeneratePath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
-    pkPathFinder->m_ePlayer = ePlayer;
-    bool result = false;
-    if (pkPathFinder) result = pkPathFinder->GeneratePath(kFromLocation.x, kFromLocation.y,
-                                                          kToLocation.x, kToLocation.y, uiModifiers, false);
-    if (pkPath) Pathfinder::Instance::CopyPath(pkPathFinder->GetLastNode(), *pkPath);
-    return result;
-}
-
-// Linux XP2 RVA 0x2c10730
-int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, FixedPoint cost) {
-    return 100 * m_pkParent->GetPlotDistance(iFromX, iFromY, iToX, iToY);
 }
 
 Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1) {}

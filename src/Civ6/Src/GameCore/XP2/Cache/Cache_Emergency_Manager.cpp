@@ -1,82 +1,152 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyBuff.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyGoalText.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyScoreSource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyText.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::Emergency {
-
-// Linux XP2 RVA 0x272e7c0
-void Manager::Update(const EventStream::ManagerEntry & kEventData, bool) { m_kValues = kEventData.m_kVariants; }
 
 // Linux XP2 RVA 0x272ccb0
 Manager::Manager() {}
@@ -88,6 +158,22 @@ Manager::~Manager() {}
 void Manager::Initialize(const GameCore::Emergency::Manager* pkEmergencyManager, bool) {
     Fill(pkEmergencyManager, m_kValues, ::GameCore::Cache::FullCopy);
 }
+
+// Linux XP2 RVA 0x272e710
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x272e720
+void Manager::Update(const GameCore::Emergency::Manager* pkEmergencyManager, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkEmergencyManager, m_kValues);
+    Fill(pkEmergencyManager, m_kValues, ::GameCore::Cache::FullCopy);
+    GameCore::Reporting::Event::Send(0x281d81d2);
+}
+
+// Linux XP2 RVA 0x272e7c0
+void Manager::Update(const EventStream::ManagerEntry & kEventData, bool) { m_kValues = kEventData.m_kVariants; }
+
+// Linux XP2 RVA 0x272e7d0
+const Manager::Values & Manager::GetCacheValues() const { return m_kValues; }
 
 // Linux XP2 RVA 0x272cce0
 void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Values& kValues, bool) {
@@ -373,23 +459,10 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
     }
 }
 
-// Linux XP2 RVA 0x272e720
-void Manager::Update(const GameCore::Emergency::Manager* pkEmergencyManager, bool, bool bSyncCheck) {
-    if (bSyncCheck) Check(pkEmergencyManager, m_kValues);
-    Fill(pkEmergencyManager, m_kValues, ::GameCore::Cache::FullCopy);
-    GameCore::Reporting::Event::Send(0x281d81d2);
-}
-
 // Linux XP2 RVA 0x272e770
 void Manager::Check(const GameCore::Emergency::Manager* pkEmergencyManager, const Values&) {
     Values kValues;
     Fill(pkEmergencyManager, kValues, ::GameCore::Cache::FullCopy);
 }
-
-// Linux XP2 RVA 0x272e710
-void Manager::Uninitialize() {}
-
-// Linux XP2 RVA 0x272e7d0
-const Manager::Values & Manager::GetCacheValues() const { return m_kValues; }
 
 } // namespace GameCore::Cache::Emergency

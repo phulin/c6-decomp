@@ -1,24 +1,74 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTechs.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerTechs_Reflection.h"
 
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Technology.h"
+
 namespace GameCore::Cache::Lua {
+
+int32 IPlayerTechs::lGetResearchPath(lua_State* L) {
+    auto* player = GetInstance(L, 1, true);
+    if (lua_gettop(L) < 2) return 0;
+    const auto target = static_cast<TechTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+    eastl::vector<TechTypes, eastl::allocator> path;
+    GameCore::Context::Globals::GetGame()->GetAnalysisManager().GetTechnology().FindFullResearchPath(target, path);
+    for (auto it = path.begin(); it != path.end();) {
+        if (player->HasTech(*it)) it = path.erase(it);
+        else ++it;
+    }
+    if (path.empty()) return 0;
+    lua_createtable(L, path.size(), 0);
+    int next = 1;
+    for (auto entry : path) {
+        lua_pushinteger(L, static_cast<int>(entry));
+        lua_rawseti(L, -2, next++);
+    }
+    return 1;
+}
 
 // Linux XP2 RVA 0x27a81e0
 void IPlayerTechs::Register(lua_State* L) {
@@ -28,6 +78,9 @@ void IPlayerTechs::Register(lua_State* L) {
             31, 51, 0) IPlayerTechs());
     }
 }
+
+// Linux XP2 RVA 0x27a8250
+void IPlayerTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x27a8260
 void IPlayerTechs::PushMethods(lua_State* L, int t) {
@@ -67,18 +120,38 @@ void IPlayerTechs::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsTechRevealed");
 }
 
-// Linux XP2 RVA 0x27a86b0
-int32 IPlayerTechs::lGetTurnsLeft(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft());
-    return 1;
-}
-
 // Linux XP2 RVA 0x27a8560
 int32 IPlayerTechs::lResearchQueue(lua_State * L) {
     lua_createtable(L, 1, 0);
     hks_pushnamedcclosure(L, GameCore::Cache::Lua::IPlayerTechs::lResearchQueueAux, 1, "IPlayerTechs::lResearchQueueAux", 0);
     lua_pushvalue(L, 1);
     return 2;
+}
+
+// Linux XP2 RVA 0x27a85b0
+int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
+    auto& queue = GetInstance(L, 1, true)->GetResearchQueue();
+    lua_pushvalue(L, LUA_GLOBALSINDEX - 1);
+    const int state = lua_gettop(L);
+    lua_rawgeti(L, state, 1);
+    int index = 0;
+    if (lua_type(L, -1) > LUA_TNIL) index = lua_tointeger(L, -1) + 1;
+    const bool valid = index < queue.size();
+    const GameCore::TechTypes tech = valid ? queue.at(index) : static_cast<GameCore::TechTypes>(-1);
+    lua_pop(L, 1);
+    lua_pushinteger(L, index);
+    lua_rawseti(L, state, 1);
+    if (valid) {
+        lua_pushinteger(L, static_cast<int>(tech));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27a86b0
+int32 IPlayerTechs::lGetTurnsLeft(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft());
+    return 1;
 }
 
 // Linux XP2 RVA 0x27a86e0
@@ -106,62 +179,5 @@ int32 IPlayerTechs::lGetResearchQueue(lua_State * L) {
     }
     return 1;
 }
-
-// Linux XP2 RVA 0x27a85b0
-int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
-    auto& queue = GetInstance(L, 1, true)->GetResearchQueue();
-    lua_pushvalue(L, LUA_GLOBALSINDEX - 1);
-    const int state = lua_gettop(L);
-    lua_rawgeti(L, state, 1);
-    int index = 0;
-    if (lua_type(L, -1) > LUA_TNIL) index = lua_tointeger(L, -1) + 1;
-    const bool valid = index < queue.size();
-    const GameCore::TechTypes tech = valid ? queue.at(index) : static_cast<GameCore::TechTypes>(-1);
-    lua_pop(L, 1);
-    lua_pushinteger(L, index);
-    lua_rawseti(L, state, 1);
-    if (valid) {
-        lua_pushinteger(L, static_cast<int>(tech));
-        return 1;
-    }
-    return 0;
-}
-
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Technology.h"
-namespace GameCore::Cache::Lua {
-
-int32 IPlayerTechs::lGetResearchPath(lua_State* L) {
-    auto* player = GetInstance(L, 1, true);
-    if (lua_gettop(L) < 2) return 0;
-    const auto target = static_cast<TechTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
-    eastl::vector<TechTypes, eastl::allocator> path;
-    GameCore::Context::Globals::GetGame()->GetAnalysisManager().GetTechnology().FindFullResearchPath(target, path);
-    for (auto it = path.begin(); it != path.end();) {
-        if (player->HasTech(*it)) it = path.erase(it);
-        else ++it;
-    }
-    if (path.empty()) return 0;
-    lua_createtable(L, path.size(), 0);
-    int next = 1;
-    for (auto entry : path) {
-        lua_pushinteger(L, static_cast<int>(entry));
-        lua_rawseti(L, -2, next++);
-    }
-    return 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x27a8250
-void IPlayerTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

@@ -1,19 +1,40 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityCulturalIdentity_Reflection.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_ICityCulturalIdentity.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 
 namespace GameCore::Cache::Lua {
+
+int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
+    return IdentitySources(L, *GetInstance(L, 1, true), false, false);
+}
+
+int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) {
+    return IdentitySources(L, *GetInstance(L, 1, true), true, false);
+}
 
 // Linux XP2 RVA 0x2776a90
 void ICityCulturalIdentity::Register(lua_State* L) {
@@ -23,6 +44,9 @@ void ICityCulturalIdentity::Register(lua_State* L) {
             31, 51, 0) ICityCulturalIdentity());
     }
 }
+
+// Linux XP2 RVA 0x2776b00
+void ICityCulturalIdentity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2776b10
 void ICityCulturalIdentity::PushMethods(lua_State* L, int t) {
@@ -56,6 +80,46 @@ void ICityCulturalIdentity::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsAlwaysFullyLoyal");
     hks_pushnamedcclosure(L, lGetLoyaltyLevel, 0, "lGetLoyaltyLevel", 0);
     lua_setfield(L, t, "GetLoyaltyLevel");
+}
+
+// Linux XP2 RVA 0x2776dc0
+int32 ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(lua_State * L) {
+    switch (GetInstance(L, 1, true)->GetConversionOutcome()) {
+    case GameCore::IdentityConversionOutcome::GAINING_LOYALTY:
+        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_GAINING");
+        break;
+    case GameCore::IdentityConversionOutcome::LOSING_LOYALTY:
+        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_LOSING");
+        break;
+    default:
+        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_STABLE");
+        break;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2776e10
+int32 ICityCulturalIdentity::lGetPlayerIdentitiesInCity(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_createtable(L, instance->GetPlayerIdentitiesInCity().size(), 0);
+    auto& playerIdentitiesInCity = instance->GetPlayerIdentitiesInCity();
+    auto* begin2 = playerIdentitiesInCity.begin();
+    auto* end2 = playerIdentitiesInCity.end();
+    int i2 = 1;
+    GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence * it2 = const_cast<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence *>(begin2);
+    while (it2 != end2) {
+        lua_createtable(L, 0, 3);
+        lua_pushinteger(L, static_cast<int>(it2->ePlayer));
+        lua_setfield(L, -2, "Player");
+        lua_pushnumber(L, static_cast<double>(it2->xIdentityTotal.AsFloat()));
+        lua_setfield(L, -2, "IdentityTotal");
+        lua_pushnumber(L, static_cast<double>(it2->xIdentityPerTurn.AsFloat()));
+        lua_setfield(L, -2, "IdentityPerTurn");
+        lua_rawseti(L, -2, i2);
+        ++i2;
+        ++it2;
+    }
+    return 1;
 }
 
 // Linux XP2 RVA 0x2776f50
@@ -115,64 +179,5 @@ int32 ICityCulturalIdentity::lGetGovernorIdentityPressures(lua_State * L) {
     }
     return 1;
 }
-
-// Linux XP2 RVA 0x2776e10
-int32 ICityCulturalIdentity::lGetPlayerIdentitiesInCity(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetPlayerIdentitiesInCity().size(), 0);
-    auto& playerIdentitiesInCity = instance->GetPlayerIdentitiesInCity();
-    auto* begin2 = playerIdentitiesInCity.begin();
-    auto* end2 = playerIdentitiesInCity.end();
-    int i2 = 1;
-    GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence * it2 = const_cast<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence *>(begin2);
-    while (it2 != end2) {
-        lua_createtable(L, 0, 3);
-        lua_pushinteger(L, static_cast<int>(it2->ePlayer));
-        lua_setfield(L, -2, "Player");
-        lua_pushnumber(L, static_cast<double>(it2->xIdentityTotal.AsFloat()));
-        lua_setfield(L, -2, "IdentityTotal");
-        lua_pushnumber(L, static_cast<double>(it2->xIdentityPerTurn.AsFloat()));
-        lua_setfield(L, -2, "IdentityPerTurn");
-        lua_rawseti(L, -2, i2);
-        ++i2;
-        ++it2;
-    }
-    return 1;
-}
-
-// Linux XP2 RVA 0x2776dc0
-int32 ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(lua_State * L) {
-    switch (GetInstance(L, 1, true)->GetConversionOutcome()) {
-    case GameCore::IdentityConversionOutcome::GAINING_LOYALTY:
-        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_GAINING");
-        break;
-    case GameCore::IdentityConversionOutcome::LOSING_LOYALTY:
-        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_LOSING");
-        break;
-    default:
-        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_STABLE");
-        break;
-    }
-    return 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
-    return IdentitySources(L, *GetInstance(L, 1, true), false, false);
-}
-
-int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) {
-    return IdentitySources(L, *GetInstance(L, 1, true), true, false);
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x2776b00
-void ICityCulturalIdentity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

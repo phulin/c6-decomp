@@ -1,146 +1,289 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 
 namespace Serialization {
@@ -150,6 +293,28 @@ using TradeYields = GameCore::IndexList<FixedPointT<8>,
     &GameCore::Definitions::GetYieldDefinitions, void>;
 
 static const int CurrentVersion = 35;
+
+} // namespace Serialization
+
+namespace GameCore {
+
+ extern YieldTypes YIELD_GOLD;
+
+ extern YieldTypes YIELD_CULTURE, YIELD_SCIENCE;
+
+} // namespace GameCore
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2b92910
 OStream& operator<<(OStream& stream, const GameCore::Player::Trade& value) {
@@ -250,6 +415,12 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Trade& value) {
     stream << value.m_iDomesticTradeDisabledCount;
     return stream;
 }
+
+// Linux XP2 RVA 0x2b980f0
+template IStream& ReadVersioned(IStream&, eastl::vector<bool>&, int, int&&, const eastl::vector<bool>&);
+
+// Linux XP2 RVA 0x2b98240
+template IStream& ReadVersioned(IStream&, TradeYields&, int, int&&, TradeYields&&);
 
 // Linux XP2 RVA 0x2b92f00
 IStream& operator>>(IStream& stream, GameCore::Player::Trade& value) {
@@ -380,12 +551,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::Trade& value) {
     return stream;
 }
 
-// Linux XP2 RVA 0x2b980f0
-template IStream& ReadVersioned(IStream&, eastl::vector<bool>&, int, int&&, const eastl::vector<bool>&);
-
-// Linux XP2 RVA 0x2b98240
-template IStream& ReadVersioned(IStream&, TradeYields&, int, int&&, TradeYields&&);
-
 } // namespace Serialization
 
 namespace GameCore::Player {
@@ -446,6 +611,21 @@ Trade::Trade()
       m_iDomesticTradeDisabledCount("m_iDomesticTradeDisabledCount", m_syncArchive),
       m_pPlayer(nullptr) {
     Reset();
+}
+
+// Linux XP2 RVA 0x2b93e00
+void Trade::Initialize(Instance * pPlayer) {
+    m_pPlayer = ParentPtr<Instance>(pPlayer);
+    Reset();
+    if (pPlayer->IsParticipant())
+        m_syncArchive.SetID(ComponentID(GetPlayer().GetID(), 0, ComponentID::PLAYER_TRADE).GetBits());
+    else
+        m_syncArchive.SetID(0xffffffffu);
+}
+
+// Linux XP2 RVA 0x2b95c40
+void Trade::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
 }
 
 // Linux XP2 RVA 0x2b95270
@@ -524,38 +704,23 @@ void Trade::Reset() {
     m_iDomesticTradeDisabledCount = 0;
 }
 
-// Linux XP2 RVA 0x2b97ae0
-void Trade::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::EraTypes era) {
-    if (!player) return;
-    if (player->GetID() != GetPlayer().GetID()) return;
-
-    for (GameCore::Definition::Route * const pkRouteInfo : Definitions::GetRouteDefinitions()) {
-        if (!pkRouteInfo) continue;
-        const GameCore::Definition::Era * const pkPrereqEraInfo = pkRouteInfo->GetPrereqEraReference();
-        if (!pkPrereqEraInfo) continue;
-        if (static_cast<uint32>(era) != pkPrereqEraInfo->GetCollectionIndex()) continue;
-
-        GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
-        if (!pkMap) continue;
-
-        pkMap->GetRouteBuilder().UpgradePlayerRoutes(GetPlayer().GetID());
-        const GameCore::Game::Capabilities::Manager * pCapabilities =
-            Context::Globals::GetContext()->GetCapabilities();
-        if (pCapabilities->HasCapability(0x1ea085e4u)) {
-            Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_MESSAGE");
-            Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_SUMMARY");
-            szSummary << pkRouteInfo->GetName() << pkRouteInfo->GetMovementCost();
-            Reporting::Notification::Send(
-                GetPlayer().GetID(), 0x5c608b27u,
-                ComponentID(player->GetID(), 0, ComponentID::PLAYER), szMessage, szSummary);
-        }
-        return;
+// Linux XP2 RVA 0x2b95c50
+void Trade::DoTurnActivate() {
+    for (const auto& unit : GetPlayer().GetUnits()) {
+        if (!unit.IsDelayedDeath() && unit.GetDefinition() && unit.GetDefinition()->IsMakeTradeRoute() &&
+            !unit.GetTrade().IsOnActiveRoute())
+            GameCore::Trade::Manager::Edit().UpdatePathsForIdleTrader(unit);
     }
 }
 
-// Linux XP2 RVA 0x2b95c40
-void Trade::Uninitialize() {
-    m_syncArchive.SetID(0xffffffffu);
+// Linux XP2 RVA 0x2b95d30
+void Trade::CheckCapacityNotification() {
+    const int capacity = GetOutgoingRouteCapacity();
+    const int previous = m_iNotifiedOutgoingRouteCapacity.get();
+    if (capacity == previous) return;
+    if (capacity > previous && capacity > 0 && capacity > CountOutgoingRoutes())
+        Reporting::Notification::Send(GetPlayer().GetID(), 0xcce487d2u);
+    m_iNotifiedOutgoingRouteCapacity = GetOutgoingRouteCapacity();
 }
 
 // Linux XP2 RVA 0x2b95dc0
@@ -563,34 +728,80 @@ int Trade::GetOutgoingRouteCapacity() const {
     return m_iOutgoingRouteCapacity.get();
 }
 
-// Linux XP2 RVA 0x2b95f00
-int Trade::GetImprovedRouteLevel() const {
-    return m_iImprovedRouteLevel.get();
+// Linux XP2 RVA 0x2b95e20
+void Trade::ChangeOutgoingRouteCapacity(int iChange) {
+    if (!iChange) return;
+    m_iOutgoingRouteCapacity += iChange;
+    Reporting::Event::Send(0xa5423bfeu, static_cast<int>(GetPlayer().GetID()));
 }
 
-// Linux XP2 RVA 0x2b96040
-bool Trade::IsInternationalMajorsTradeDisabled() const {
-    return m_iInternationalMajorsTradeDisabledCount.get() > 0;
-}
-
-// Linux XP2 RVA 0x2b960c0
-bool Trade::IsInternationalMinorsTradeDisabled() const {
-    return m_iInternationalMinorsTradeDisabledCount.get() > 0;
-}
-
-// Linux XP2 RVA 0x2b96140
-bool Trade::IsDomesticTradeDisabled() const {
-    return m_iDomesticTradeDisabledCount.get() > 0;
-}
-
-// Linux XP2 RVA 0x2b96cb0
-void Trade::ChangeYieldBonusForProgressDifference(int iTechsCivicsPerYield) {
-    m_iTechsCivicsPerYield = iTechsCivicsPerYield;
+// Linux XP2 RVA 0x2b95dd0
+int Trade::CountOutgoingRoutes() const {
+    if (!Context::Globals::GetGame()) return 0;
+    return GameCore::Trade::Manager::Get().CountOutgoingRoutes(GetPlayer().GetID());
 }
 
 // Linux XP2 RVA 0x2b95e80
 int Trade::GetRouteRange() const {
     return Context::Globals::GetParameters()->TRADE_ROUTE_BASE_RANGE() + m_iExtraRouteRange.get();
+}
+
+FixedPoint Trade::GetFlatYieldBonusForCulturalDominance(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCulturalDominance.get().size()) return m_axFlatYieldBonusForCulturalDominance.get()[index];
+    return FixedPoint(0);
+}
+
+FixedPoint Trade::GetFlatYieldBonusForCityState(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCityState.get().size()) return m_axFlatYieldBonusForCityState.get()[index];
+    return FixedPoint(0);
+}
+
+FixedPoint Trade::GetOriginYieldForSuzerainRoute(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axOriginYieldForSuzerainRoute.get().size()) return m_axOriginYieldForSuzerainRoute.get()[index];
+    return FixedPoint(0);
+}
+
+FixedPoint Trade::GetDestinationYieldForSuzerainRoute(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axDestinationYieldForSuzerainRoute.get().size()) return m_axDestinationYieldForSuzerainRoute.get()[index];
+    return FixedPoint(0);
+}
+
+FixedPoint Trade::GetInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement) const {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eImprovement);
+    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatInternationalYieldPerImprovementAtOrigin.get()[row][index];
+    return FixedPoint(0);
+}
+
+FixedPoint Trade::GetYieldPerFollower(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axYieldBonusPerFollower.get().size()) return m_axYieldBonusPerFollower.get()[index];
+    return FixedPoint(0);
+}
+
+ReligionTypes Trade::GetYieldPerFollowerReligion() const {
+    const auto& religion = GetPlayer().GetReligion();
+    if (religion.GetReligionTypeCreated() != ReligionTypes::NO_RELIGION)
+        return religion.GetReligionTypeCreated();
+    if (religion.GetReligionInMajorityOfCities() != ReligionTypes::NO_RELIGION)
+        return religion.GetReligionInMajorityOfCities();
+    return ReligionTypes::NO_RELIGION;
+}
+
+// Linux XP2 RVA 0x2b95ea0
+void Trade::ChangeExtraRouteRange(int iChange) {
+    if (!iChange) return;
+    m_iExtraRouteRange += iChange;
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b95f00
+int Trade::GetImprovedRouteLevel() const {
+    return m_iImprovedRouteLevel.get();
 }
 
 // Linux XP2 RVA 0x2b95f10
@@ -603,22 +814,82 @@ int Trade::GetLandRangeRefuel() const {
     return Context::Globals::GetParameters()->TRADE_ROUTE_LAND_RANGE_REFUEL() + m_iExtraLandRangeRefuel.get();
 }
 
+// Linux XP2 RVA 0x2b95f60
+void Trade::ChangeExtraLandRangeRefuel(int iChange) {
+    if (!iChange) return;
+    m_iExtraLandRangeRefuel += iChange;
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
+}
+
 // Linux XP2 RVA 0x2b95fc0
 int Trade::GetWaterRangeRefuel() const {
     return Context::Globals::GetParameters()->TRADE_ROUTE_WATER_RANGE_REFUEL() + m_iExtraWaterRangeRefuel.get();
 }
 
-} // namespace GameCore::Player
+// Linux XP2 RVA 0x2b96040
+bool Trade::IsInternationalMajorsTradeDisabled() const {
+    return m_iInternationalMajorsTradeDisabledCount.get() > 0;
+}
 
-namespace GameCore { extern YieldTypes YIELD_GOLD; }
+// Linux XP2 RVA 0x2b96050
+void Trade::ChangeInternationalMajorsTradeDisabledCount(int iDelta) {
+    const bool wasDisabled = IsInternationalMajorsTradeDisabled();
+    m_iInternationalMajorsTradeDisabledCount += iDelta;
+#ifdef _MSC_VER
+    if (!wasDisabled && IsInternationalMajorsTradeDisabled()) {
+        auto& manager = GameCore::Trade::Manager::Edit();
+        manager.DisableInternationalMajorsRoutesForPlayer(GetPlayer().GetID());
+    }
+#else
+    if (IsInternationalMajorsTradeDisabled() && !wasDisabled)
+        GameCore::Trade::Manager::Edit().DisableInternationalMajorsRoutesForPlayer(GetPlayer().GetID());
+#endif
+}
 
-namespace GameCore::Player {
+// Linux XP2 RVA 0x2b960c0
+bool Trade::IsInternationalMinorsTradeDisabled() const {
+    return m_iInternationalMinorsTradeDisabledCount.get() > 0;
+}
 
-// Linux XP2 RVA 0x2b96260
-void Trade::ChangeFlatYieldBonus(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonus.get().size())
-        m_axFlatYieldBonus.edit()[index] = m_axFlatYieldBonus.get()[index] + xChange;
+// Linux XP2 RVA 0x2b960d0
+void Trade::ChangeInternationalMinorsTradeDisabledCount(int iDelta) {
+    const bool wasDisabled = IsInternationalMinorsTradeDisabled();
+    m_iInternationalMinorsTradeDisabledCount += iDelta;
+#ifdef _MSC_VER
+    if (!wasDisabled && IsInternationalMinorsTradeDisabled()) {
+        auto& manager = GameCore::Trade::Manager::Edit();
+        manager.DisableInternationalMinorsRoutesForPlayer(GetPlayer().GetID());
+    }
+#else
+    if (IsInternationalMinorsTradeDisabled() && !wasDisabled)
+        GameCore::Trade::Manager::Edit().DisableInternationalMinorsRoutesForPlayer(GetPlayer().GetID());
+#endif
+}
+
+// Linux XP2 RVA 0x2b96140
+bool Trade::IsDomesticTradeDisabled() const {
+    return m_iDomesticTradeDisabledCount.get() > 0;
+}
+
+// Linux XP2 RVA 0x2b96150
+void Trade::ChangeDomesticTradeDisabledCount(int iDelta) {
+    const bool wasDisabled = IsDomesticTradeDisabled();
+    m_iDomesticTradeDisabledCount += iDelta;
+#ifdef _MSC_VER
+    if (!wasDisabled && IsDomesticTradeDisabled()) {
+        auto& manager = GameCore::Trade::Manager::Edit();
+        manager.DisableDomesticRoutesForPlayer(GetPlayer().GetID());
+    }
+#else
+    if (IsDomesticTradeDisabled() && !wasDisabled)
+        GameCore::Trade::Manager::Edit().DisableDomesticRoutesForPlayer(GetPlayer().GetID());
+#endif
+}
+
+// Linux XP2 RVA 0x2b961c0
+int Trade::CalcFavorPerTurnFromTradePartners() const {
+    const int count = GameCore::Trade::Manager::Get().CountOutgoingMajorTradingPartners(GetPlayer().GetID());
+    return count * Context::Globals::GetParameters()->WORLD_CONGRESS_TRADE_PARTNER_FAVOR_PER_TURN();
 }
 
 // Linux XP2 RVA 0x2b96210
@@ -626,6 +897,13 @@ FixedPoint Trade::GetFlatYieldBonus(YieldTypes eYield) const {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axFlatYieldBonus.get().size()) return m_axFlatYieldBonus.get()[index];
     return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2b96260
+void Trade::ChangeFlatYieldBonus(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonus.get().size())
+        m_axFlatYieldBonus.edit()[index] = m_axFlatYieldBonus.get()[index] + xChange;
 }
 
 // Linux XP2 RVA 0x2b962d0
@@ -677,6 +955,13 @@ void Trade::ChangePerSpecialtyDistrictYieldBonusForInternational(YieldTypes eYie
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axPerSpecialtyDistrictYieldBonusForInternational.get().size())
         m_axPerSpecialtyDistrictYieldBonusForInternational.edit()[index] = m_axPerSpecialtyDistrictYieldBonusForInternational.get()[index] + xChange;
+}
+
+// Linux XP2 RVA 0x2b965b0
+void Trade::ChangeFlatYieldBonusForCulturalDominance(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCulturalDominance.get().size())
+        m_axFlatYieldBonusForCulturalDominance.edit()[index] = m_axFlatYieldBonusForCulturalDominance.get()[index] + xChange;
 }
 
 // Linux XP2 RVA 0x2b96620
@@ -751,6 +1036,42 @@ FixedPoint Trade::GetFlatYieldBonusToOthers(YieldTypes eYield) const {
     return FixedPoint(0);
 }
 
+// Linux XP2 RVA 0x2b96b40
+void Trade::ChangeFlatYieldBonusToOthers(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusToOthers.get().size())
+        m_axFlatYieldBonusToOthers.edit()[index] = m_axFlatYieldBonusToOthers.get()[index] + xChange;
+}
+
+// Linux XP2 RVA 0x2b96bb0
+FixedPoint Trade::GetYieldBonusForProgressDifference(YieldTypes eYield, PlayerTypes eTradingPartner) const {
+    int result = 0;
+    if (Context::Globals::GetPlayer(eTradingPartner).IsMajor()) {
+        int difference;
+        if (eYield == YIELD_CULTURE) {
+            difference = Context::Globals::GetPlayer(eTradingPartner).GetCulture().GetNumCivicsCompleted(false) -
+                m_pPlayer->GetCulture().GetNumCivicsCompleted(false);
+            if (difference > 0) {
+                const int divisor = m_iTechsCivicsPerYield.get();
+                if (divisor) result = (difference + divisor - 1) / divisor;
+            }
+        } else if (eYield == YIELD_SCIENCE) {
+            difference = Context::Globals::GetPlayer(eTradingPartner).GetTechs().GetNumTechsResearched(false) -
+                m_pPlayer->GetTechs().GetNumTechsResearched(false);
+            if (difference > 0) {
+                const int divisor = m_iTechsCivicsPerYield.get();
+                if (divisor) result = (difference + divisor - 1) / divisor;
+            }
+        }
+    }
+    return FixedPoint(result);
+}
+
+// Linux XP2 RVA 0x2b96cb0
+void Trade::ChangeYieldBonusForProgressDifference(int iTechsCivicsPerYield) {
+    m_iTechsCivicsPerYield = iTechsCivicsPerYield;
+}
+
 // Linux XP2 RVA 0x2b96cd0
 FixedPoint Trade::GetYieldPerTradingPostInForeignCity(YieldTypes eYield) const {
     const auto index = static_cast<unsigned>(eYield);
@@ -787,20 +1108,6 @@ void Trade::ChangeYieldPerTradingPostInOwnCity(YieldTypes eYield, FixedPoint xCh
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axYieldBonusPerTradingPostInOwnCity.get().size())
         m_axYieldBonusPerTradingPostInOwnCity.edit()[index] += xChange;
-}
-
-// Linux XP2 RVA 0x2b97590
-FixedPoint Trade::GetYieldPerPathTile(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axYieldBonusPerPathTile.get().size()) return m_axYieldBonusPerPathTile.get()[index];
-    return FixedPoint(0);
-}
-
-// Linux XP2 RVA 0x2b975e0
-void Trade::ChangeYieldPerPathTile(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axYieldBonusPerPathTile.get().size())
-        m_axYieldBonusPerPathTile.edit()[index] += xChange;
 }
 
 // Linux XP2 RVA 0x2b96e70
@@ -845,6 +1152,32 @@ void Trade::ChangeDestinationYieldModifier(YieldTypes eYield, FixedPoint xChange
         m_axDestinationYieldModifier.edit()[index] = m_axDestinationYieldModifier.get()[index] + xChange;
 }
 
+// Linux XP2 RVA 0x2b970b0
+bool Trade::HasTradingPostInOpponentCity(PlayerTypes eOpponent, bool bMustBeActive) const {
+    const auto& cities = Context::Globals::GetPlayer(eOpponent).GetCities();
+    for (auto city = cities.begin(); city != cities.end(); city++) {
+        if (city->GetTrade().HasActiveTradingPost(m_pPlayer->GetID())) return true;
+        if (!bMustBeActive && city->GetTrade().HasInactiveTradingPost(m_pPlayer->GetID())) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2b971d0
+FixedPoint Trade::GetYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner) const {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eTradingPartner);
+    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatYieldBonusPerPlayer.get()[row][index];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2b97250
+void Trade::ChangeYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eTradingPartner);
+    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
+        m_axFlatYieldBonusPerPlayer.edit()[row][index] += xChange;
+}
+
 // Linux XP2 RVA 0x2b972c0
 FixedPoint Trade::GetOriginYieldPerImprovementAtDestination(YieldTypes eYield, ImprovementTypes eImprovement) const {
     const auto index = static_cast<unsigned>(eYield);
@@ -875,6 +1208,28 @@ void Trade::ChangeDestinationYieldPerImprovementAtDestination(YieldTypes eYield,
     const auto row = static_cast<unsigned>(eImprovement);
     if (row < m_axFlatDestinationYieldPerImprovementAtDestination.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
         m_axFlatDestinationYieldPerImprovementAtDestination.edit()[row][index] += xChange;
+}
+
+// Linux XP2 RVA 0x2b97520
+void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eImprovement);
+    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
+        m_axFlatInternationalYieldPerImprovementAtOrigin.edit()[row][index] += xChange;
+}
+
+// Linux XP2 RVA 0x2b97590
+FixedPoint Trade::GetYieldPerPathTile(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axYieldBonusPerPathTile.get().size()) return m_axYieldBonusPerPathTile.get()[index];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2b975e0
+void Trade::ChangeYieldPerPathTile(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axYieldBonusPerPathTile.get().size())
+        m_axYieldBonusPerPathTile.edit()[index] += xChange;
 }
 
 // Linux XP2 RVA 0x2b97720
@@ -941,145 +1296,33 @@ void Trade::ChangeDestinationYieldPerTerrainForInternational(YieldTypes eYield, 
         m_axFlatDestinationYieldPerTerrainForInternational.edit()[row][index] += xChange;
 }
 
-// Linux XP2 RVA 0x2b95e20
-void Trade::ChangeOutgoingRouteCapacity(int iChange) {
-    if (!iChange) return;
-    m_iOutgoingRouteCapacity += iChange;
-    Reporting::Event::Send(0xa5423bfeu, static_cast<int>(GetPlayer().GetID()));
-}
+// Linux XP2 RVA 0x2b97ae0
+void Trade::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::EraTypes era) {
+    if (!player) return;
+    if (player->GetID() != GetPlayer().GetID()) return;
 
-// Linux XP2 RVA 0x2b96050
-void Trade::ChangeInternationalMajorsTradeDisabledCount(int iDelta) {
-    const bool wasDisabled = IsInternationalMajorsTradeDisabled();
-    m_iInternationalMajorsTradeDisabledCount += iDelta;
-#ifdef _MSC_VER
-    if (!wasDisabled && IsInternationalMajorsTradeDisabled()) {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        manager.DisableInternationalMajorsRoutesForPlayer(GetPlayer().GetID());
-    }
-#else
-    if (IsInternationalMajorsTradeDisabled() && !wasDisabled)
-        GameCore::Trade::Manager::Edit().DisableInternationalMajorsRoutesForPlayer(GetPlayer().GetID());
-#endif
-}
+    for (GameCore::Definition::Route * const pkRouteInfo : Definitions::GetRouteDefinitions()) {
+        if (!pkRouteInfo) continue;
+        const GameCore::Definition::Era * const pkPrereqEraInfo = pkRouteInfo->GetPrereqEraReference();
+        if (!pkPrereqEraInfo) continue;
+        if (static_cast<uint32>(era) != pkPrereqEraInfo->GetCollectionIndex()) continue;
 
-// Linux XP2 RVA 0x2b960d0
-void Trade::ChangeInternationalMinorsTradeDisabledCount(int iDelta) {
-    const bool wasDisabled = IsInternationalMinorsTradeDisabled();
-    m_iInternationalMinorsTradeDisabledCount += iDelta;
-#ifdef _MSC_VER
-    if (!wasDisabled && IsInternationalMinorsTradeDisabled()) {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        manager.DisableInternationalMinorsRoutesForPlayer(GetPlayer().GetID());
-    }
-#else
-    if (IsInternationalMinorsTradeDisabled() && !wasDisabled)
-        GameCore::Trade::Manager::Edit().DisableInternationalMinorsRoutesForPlayer(GetPlayer().GetID());
-#endif
-}
+        GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
+        if (!pkMap) continue;
 
-// Linux XP2 RVA 0x2b96150
-void Trade::ChangeDomesticTradeDisabledCount(int iDelta) {
-    const bool wasDisabled = IsDomesticTradeDisabled();
-    m_iDomesticTradeDisabledCount += iDelta;
-#ifdef _MSC_VER
-    if (!wasDisabled && IsDomesticTradeDisabled()) {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        manager.DisableDomesticRoutesForPlayer(GetPlayer().GetID());
-    }
-#else
-    if (IsDomesticTradeDisabled() && !wasDisabled)
-        GameCore::Trade::Manager::Edit().DisableDomesticRoutesForPlayer(GetPlayer().GetID());
-#endif
-}
-
-// Linux XP2 RVA 0x2b95dd0
-int Trade::CountOutgoingRoutes() const {
-    if (!Context::Globals::GetGame()) return 0;
-    return GameCore::Trade::Manager::Get().CountOutgoingRoutes(GetPlayer().GetID());
-}
-
-// Linux XP2 RVA 0x2b961c0
-int Trade::CalcFavorPerTurnFromTradePartners() const {
-    const int count = GameCore::Trade::Manager::Get().CountOutgoingMajorTradingPartners(GetPlayer().GetID());
-    return count * Context::Globals::GetParameters()->WORLD_CONGRESS_TRADE_PARTNER_FAVOR_PER_TURN();
-}
-
-// Linux XP2 RVA 0x2b97e00
-void Trade::OnPlayersMet(Instance * firstPlayer, Instance * secondPlayer) {
-    if (!firstPlayer || !secondPlayer || !firstPlayer->IsMajor() || !secondPlayer->IsMajor()) return;
-    if (firstPlayer->GetID() != GetPlayer().GetID() && secondPlayer->GetID() != GetPlayer().GetID()) return;
-    if (GetTradeRouteCapacityIncreaseOnMeeting() > 0)
-        ChangeOutgoingRouteCapacity(GetTradeRouteCapacityIncreaseOnMeeting());
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_SCIENCE; }
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b93e00
-void Trade::Initialize(Instance * pPlayer) {
-    m_pPlayer = ParentPtr<Instance>(pPlayer);
-    Reset();
-    if (pPlayer->IsParticipant())
-        m_syncArchive.SetID(ComponentID(GetPlayer().GetID(), 0, ComponentID::PLAYER_TRADE).GetBits());
-    else
-        m_syncArchive.SetID(0xffffffffu);
-}
-
-// Linux XP2 RVA 0x2b95c50
-void Trade::DoTurnActivate() {
-    for (const auto& unit : GetPlayer().GetUnits()) {
-        if (!unit.IsDelayedDeath() && unit.GetDefinition() && unit.GetDefinition()->IsMakeTradeRoute() &&
-            !unit.GetTrade().IsOnActiveRoute())
-            GameCore::Trade::Manager::Edit().UpdatePathsForIdleTrader(unit);
-    }
-}
-
-// Linux XP2 RVA 0x2b95d30
-void Trade::CheckCapacityNotification() {
-    const int capacity = GetOutgoingRouteCapacity();
-    const int previous = m_iNotifiedOutgoingRouteCapacity.get();
-    if (capacity == previous) return;
-    if (capacity > previous && capacity > 0 && capacity > CountOutgoingRoutes())
-        Reporting::Notification::Send(GetPlayer().GetID(), 0xcce487d2u);
-    m_iNotifiedOutgoingRouteCapacity = GetOutgoingRouteCapacity();
-}
-
-// Linux XP2 RVA 0x2b96bb0
-FixedPoint Trade::GetYieldBonusForProgressDifference(YieldTypes eYield, PlayerTypes eTradingPartner) const {
-    int result = 0;
-    if (Context::Globals::GetPlayer(eTradingPartner).IsMajor()) {
-        int difference;
-        if (eYield == YIELD_CULTURE) {
-            difference = Context::Globals::GetPlayer(eTradingPartner).GetCulture().GetNumCivicsCompleted(false) -
-                m_pPlayer->GetCulture().GetNumCivicsCompleted(false);
-            if (difference > 0) {
-                const int divisor = m_iTechsCivicsPerYield.get();
-                if (divisor) result = (difference + divisor - 1) / divisor;
-            }
-        } else if (eYield == YIELD_SCIENCE) {
-            difference = Context::Globals::GetPlayer(eTradingPartner).GetTechs().GetNumTechsResearched(false) -
-                m_pPlayer->GetTechs().GetNumTechsResearched(false);
-            if (difference > 0) {
-                const int divisor = m_iTechsCivicsPerYield.get();
-                if (divisor) result = (difference + divisor - 1) / divisor;
-            }
+        pkMap->GetRouteBuilder().UpgradePlayerRoutes(GetPlayer().GetID());
+        const GameCore::Game::Capabilities::Manager * pCapabilities =
+            Context::Globals::GetContext()->GetCapabilities();
+        if (pCapabilities->HasCapability(0x1ea085e4u)) {
+            Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_MESSAGE");
+            Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_SUMMARY");
+            szSummary << pkRouteInfo->GetName() << pkRouteInfo->GetMovementCost();
+            Reporting::Notification::Send(
+                GetPlayer().GetID(), 0x5c608b27u,
+                ComponentID(player->GetID(), 0, ComponentID::PLAYER), szMessage, szSummary);
         }
+        return;
     }
-    return FixedPoint(result);
-}
-
-// Linux XP2 RVA 0x2b970b0
-bool Trade::HasTradingPostInOpponentCity(PlayerTypes eOpponent, bool bMustBeActive) const {
-    const auto& cities = Context::Globals::GetPlayer(eOpponent).GetCities();
-    for (auto city = cities.begin(); city != cities.end(); city++) {
-        if (city->GetTrade().HasActiveTradingPost(m_pPlayer->GetID())) return true;
-        if (!bMustBeActive && city->GetTrade().HasInactiveTradingPost(m_pPlayer->GetID())) return true;
-    }
-    return false;
 }
 
 // Linux XP2 RVA 0x2b97cc0
@@ -1098,117 +1341,13 @@ void Trade::OnTradePostToBeCreated(City::Instance * city, Instance & player) {
     }
 }
 
-} // namespace GameCore::Player
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Player {
-
-FixedPoint Trade::GetFlatYieldBonusForCulturalDominance(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCulturalDominance.get().size()) return m_axFlatYieldBonusForCulturalDominance.get()[index];
-    return FixedPoint(0);
+// Linux XP2 RVA 0x2b97e00
+void Trade::OnPlayersMet(Instance * firstPlayer, Instance * secondPlayer) {
+    if (!firstPlayer || !secondPlayer || !firstPlayer->IsMajor() || !secondPlayer->IsMajor()) return;
+    if (firstPlayer->GetID() != GetPlayer().GetID() && secondPlayer->GetID() != GetPlayer().GetID()) return;
+    if (GetTradeRouteCapacityIncreaseOnMeeting() > 0)
+        ChangeOutgoingRouteCapacity(GetTradeRouteCapacityIncreaseOnMeeting());
 }
-
-FixedPoint Trade::GetFlatYieldBonusForCityState(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCityState.get().size()) return m_axFlatYieldBonusForCityState.get()[index];
-    return FixedPoint(0);
-}
-
-FixedPoint Trade::GetOriginYieldForSuzerainRoute(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axOriginYieldForSuzerainRoute.get().size()) return m_axOriginYieldForSuzerainRoute.get()[index];
-    return FixedPoint(0);
-}
-
-FixedPoint Trade::GetDestinationYieldForSuzerainRoute(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axDestinationYieldForSuzerainRoute.get().size()) return m_axDestinationYieldForSuzerainRoute.get()[index];
-    return FixedPoint(0);
-}
-
-FixedPoint Trade::GetInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement) const {
-    const auto index = static_cast<unsigned>(eYield);
-    const auto row = static_cast<unsigned>(eImprovement);
-    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatInternationalYieldPerImprovementAtOrigin.get()[row][index];
-    return FixedPoint(0);
-}
-
-FixedPoint Trade::GetYieldPerFollower(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axYieldBonusPerFollower.get().size()) return m_axYieldBonusPerFollower.get()[index];
-    return FixedPoint(0);
-}
-
-ReligionTypes Trade::GetYieldPerFollowerReligion() const {
-    const auto& religion = GetPlayer().GetReligion();
-    if (religion.GetReligionTypeCreated() != ReligionTypes::NO_RELIGION)
-        return religion.GetReligionTypeCreated();
-    if (religion.GetReligionInMajorityOfCities() != ReligionTypes::NO_RELIGION)
-        return religion.GetReligionInMajorityOfCities();
-    return ReligionTypes::NO_RELIGION;
-}
-
-// Linux XP2 RVA 0x2b95ea0
-void Trade::ChangeExtraRouteRange(int iChange) {
-    if (!iChange) return;
-    m_iExtraRouteRange += iChange;
-    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
-}
-
-// Linux XP2 RVA 0x2b95f60
-void Trade::ChangeExtraLandRangeRefuel(int iChange) {
-    if (!iChange) return;
-    m_iExtraLandRangeRefuel += iChange;
-    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
-}
-
-// Linux XP2 RVA 0x2b965b0
-void Trade::ChangeFlatYieldBonusForCulturalDominance(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCulturalDominance.get().size())
-        m_axFlatYieldBonusForCulturalDominance.edit()[index] = m_axFlatYieldBonusForCulturalDominance.get()[index] + xChange;
-}
-
-// Linux XP2 RVA 0x2b96b40
-void Trade::ChangeFlatYieldBonusToOthers(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusToOthers.get().size())
-        m_axFlatYieldBonusToOthers.edit()[index] = m_axFlatYieldBonusToOthers.get()[index] + xChange;
-}
-
-// Linux XP2 RVA 0x2b971d0
-FixedPoint Trade::GetYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner) const {
-    const auto index = static_cast<unsigned>(eYield);
-    const auto row = static_cast<unsigned>(eTradingPartner);
-    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatYieldBonusPerPlayer.get()[row][index];
-    return FixedPoint(0);
-}
-
-// Linux XP2 RVA 0x2b97250
-void Trade::ChangeYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    const auto row = static_cast<unsigned>(eTradingPartner);
-    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
-        m_axFlatYieldBonusPerPlayer.edit()[row][index] += xChange;
-}
-
-// Linux XP2 RVA 0x2b97520
-void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    const auto row = static_cast<unsigned>(eImprovement);
-    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
-        m_axFlatInternationalYieldPerImprovementAtOrigin.edit()[row][index] += xChange;
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Trade::ChangeFlatYieldBonusForCityState(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);

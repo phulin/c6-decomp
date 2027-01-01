@@ -1,36 +1,68 @@
 #include <algorithm>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 
 #include <cstdint>
 
-namespace Platform { class CriticalSection; }
+namespace Platform {
+
+ class CriticalSection;
+
+} // namespace Platform
 
 namespace GameCore::AI {
 
@@ -40,7 +72,11 @@ using InfluenceVector = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 
 
 } // namespace GameCore::AI
 
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 namespace GameCore::AI {
 
@@ -49,7 +85,9 @@ using UnitVector = ::Types::Vector<const GameCore::Unit::Instance *, ::Types::Li
 } // namespace GameCore::AI
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI {
@@ -75,23 +113,327 @@ public:
 } // namespace GameCore::AI
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_CriticalSection.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "CivTech/Libs/Types/Types_HashTable.h"
+
+#include "CivTech/Libs/Types/Types_BitField.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 namespace GameCore::AI {
+
+inline UnitInfluenceJob::UnitInfluenceJob() {
+    m_pkInfluenceLock = nullptr;
+    m_paUnits = nullptr;
+    m_paAvailableUnits = nullptr;
+    m_paInfluence = nullptr;
+}
+
+} // namespace GameCore::AI
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2140e00
+OStream& operator<<(OStream& stream, const GameCore::AI::InfluenceMap& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.m_influence;
+    stream << value.m_religiousInfluence;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2140e50
+IStream& operator>>(IStream& stream, GameCore::AI::InfluenceMap& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_influence;
+    ReadVersioned(stream, value.m_religiousInfluence, version, 2, value.m_religiousInfluence);
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2140eb0
+InfluenceMap::InfluenceMap()
+    : m_syncArchive(*this, AutoVariableString("AI::InfluenceMap"), AutoVariable::GetSyncManager()),
+      m_player(nullptr),
+      m_influence("m_influence", m_syncArchive),
+      m_religiousInfluence("m_religiousInfluence", m_syncArchive) {}
+
+// Linux XP2 RVA 0x2140fe0
+InfluenceMap::~InfluenceMap() {
+    Uninitialize();
+}
+
+// Linux XP2 RVA 0x21410c0
+void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
+    Uninitialize();
+    m_syncArchive.SetID(Player::ComponentID(player->GetID(), 0, Player::ComponentID::AI_INFLUENCEMAP).GetBits());
+    m_player = player;
+    m_unitDiedHandle = Context::Globals::GetGame()->GetSignals().OnUnitDestroyed.Subscribe(
+        // Linux XP2 RVA 0x21425b0
+        [this](Unit::Instance *) {
+            if (m_player->IsHuman() && m_player->IsTurnActive())
+                UpdateInfluenceMap();
+        });
+}
+
+// Linux XP2 RVA 0x21411b0
+void InfluenceMap::Allocate() {
+    if (Context::Globals::GetMap()) {
+        const int numPlots = Context::Globals::GetMap()->GetPlotCount();
+        if (numPlots > 0) {
+            m_influence.edit().assign(static_cast<unsigned>(numPlots), 0);
+            m_religiousInfluence.edit().assign(static_cast<unsigned>(numPlots), 0);
+        }
+    }
+}
 
 // Linux XP2 RVA 0x2142b20
 inline void UnitInfluenceJob::Intialize(GameCore::PlayerTypes eForPlayer, UnitVector * paUnits,
@@ -104,6 +446,15 @@ inline void UnitInfluenceJob::Intialize(GameCore::PlayerTypes eForPlayer, UnitVe
     m_paInfluence = paInfluence;
     m_paReligiousInfluence = paReligiousInfluence;
     m_pkInfluenceLock = pkInfluenceLock;
+}
+
+// Linux XP2 RVA 0x21434c0
+inline void UnitInfluenceJob::Execute(const uint32) {
+    const uint uiCount = m_paAvailableUnits->size();
+    for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
+        if (_InterlockedCompareExchange(reinterpret_cast<volatile LONG *>(&m_paAvailableUnits->at(uiIndex)), 1, 0) == 0)
+            ExecuteIndex(uiIndex);
+    }
 }
 
 // Linux XP2 RVA 0x2142b40
@@ -197,204 +548,6 @@ inline void UnitInfluenceJob::ExecuteIndex(uint uiIndex) {
         if (m_pkInfluenceLock)
             m_pkInfluenceLock->Leave();
     }
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "CivTech/Libs/Types/Types_HashTable.h"
-#include "CivTech/Libs/Types/Types_BitField.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
-
-namespace GameCore::AI {
-inline UnitInfluenceJob::UnitInfluenceJob() {
-    m_pkInfluenceLock = nullptr;
-    m_paUnits = nullptr;
-    m_paAvailableUnits = nullptr;
-    m_paInfluence = nullptr;
-}
-}
-
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2140e00
-OStream& operator<<(OStream& stream, const GameCore::AI::InfluenceMap& value) {
-    const unsigned int version = 2;
-    stream << version;
-    stream << value.m_influence;
-    stream << value.m_religiousInfluence;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2140e50
-IStream& operator>>(IStream& stream, GameCore::AI::InfluenceMap& value) {
-    unsigned int version;
-    stream >> version;
-    stream >> value.m_influence;
-    ReadVersioned(stream, value.m_religiousInfluence, version, 2, value.m_religiousInfluence);
-    return stream;
-}
-
-} // namespace Serialization
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x2140eb0
-InfluenceMap::InfluenceMap()
-    : m_syncArchive(*this, AutoVariableString("AI::InfluenceMap"), AutoVariable::GetSyncManager()),
-      m_player(nullptr),
-      m_influence("m_influence", m_syncArchive),
-      m_religiousInfluence("m_religiousInfluence", m_syncArchive) {}
-
-// Linux XP2 RVA 0x2140fe0
-InfluenceMap::~InfluenceMap() {
-    Uninitialize();
-}
-
-// Linux XP2 RVA 0x21411b0
-void InfluenceMap::Allocate() {
-    if (Context::Globals::GetMap()) {
-        const int numPlots = Context::Globals::GetMap()->GetPlotCount();
-        if (numPlots > 0) {
-            m_influence.edit().assign(static_cast<unsigned>(numPlots), 0);
-            m_religiousInfluence.edit().assign(static_cast<unsigned>(numPlots), 0);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2141060
-void InfluenceMap::Uninitialize() {
-    m_syncArchive.SetID(0xffffffffu);
-    m_influence.edit().clear();
-    if (m_player)
-        Context::Globals::GetGame()->GetSignals().OnUnitDestroyed.Unsubscribe(m_unitDiedHandle);
-    m_player = nullptr;
-}
-
-// Linux XP2 RVA 0x21410c0
-void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
-    Uninitialize();
-    m_syncArchive.SetID(Player::ComponentID(player->GetID(), 0, Player::ComponentID::AI_INFLUENCEMAP).GetBits());
-    m_player = player;
-    m_unitDiedHandle = Context::Globals::GetGame()->GetSignals().OnUnitDestroyed.Subscribe(
-        // Linux XP2 RVA 0x21425b0
-        [this](Unit::Instance *) {
-            if (m_player->IsHuman() && m_player->IsTurnActive())
-                UpdateInfluenceMap();
-        });
-}
-
-// Linux XP2 RVA 0x2141d50
-uint InfluenceMap::NumCells() const {
-    return m_influence.get().size();
-}
-
-// Linux XP2 RVA 0x2142490
-bool InfluenceMap::ShouldIgnoreCity(const GameCore::City::Instance & city) const {
-    const auto& visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
-    return !visibility.IsVisible(city.GetPlot()->GetIndex());
 }
 
 // Linux XP2 RVA 0x2141230
@@ -515,25 +668,9 @@ void InfluenceMap::UpdateInfluenceMap() {
     }
 }
 
-// Linux XP2 RVA 0x2141bf0
-bool InfluenceMap::ShouldIgnorePlayer(const GameCore::Player::Instance & player) const {
-    return !player.IsAtWarWith(m_player->GetID());
-}
-
-// Linux XP2 RVA 0x2141c10
-bool InfluenceMap::ShouldIgnoreUnit(const GameCore::Unit::Instance & unit) const {
-    const auto& visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
-    if (!unit.IsDelayedDeath() && unit.IsCombat() && unit.GetLocation().IsValid() &&
-        visibility.IsVisible(&unit)) {
-        return false;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2141c80
-bool InfluenceMap::ShouldIgnoreDistrict(const GameCore::District::Instance & district) const {
-    const auto& visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
-    return !visibility.IsVisible(district.GetPlot()->GetIndex());
+// Linux XP2 RVA 0x2141d50
+uint InfluenceMap::NumCells() const {
+    return m_influence.get().size();
 }
 
 // Linux XP2 RVA 0x2141d60
@@ -547,6 +684,14 @@ int InfluenceMap::GetInfluence(int index) const {
 // Linux XP2 RVA 0x2141db0
 int InfluenceMap::GetInfluence(const GameCore::PlotCoord & plot) const {
     return GetInfluence(Context::Globals::GetMap()->GetPlotIndex(plot));
+}
+
+// Linux XP2 RVA 0x2141de0
+int InfluenceMap::GetReligiousInfluence(int index) const {
+    const unsigned size = m_religiousInfluence.get().size();
+    if (index >= 0 && size > 0 && index < m_religiousInfluence.get().size())
+        return m_religiousInfluence.get()[index];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2141e30
@@ -635,31 +780,40 @@ const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* un
     return bestPlot;
 }
 
-} // namespace GameCore::AI
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x21434c0
-inline void UnitInfluenceJob::Execute(const uint32) {
-    const uint uiCount = m_paAvailableUnits->size();
-    for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
-        if (_InterlockedCompareExchange(reinterpret_cast<volatile LONG *>(&m_paAvailableUnits->at(uiIndex)), 1, 0) == 0)
-            ExecuteIndex(uiIndex);
-    }
+// Linux XP2 RVA 0x2141060
+void InfluenceMap::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+    m_influence.edit().clear();
+    if (m_player)
+        Context::Globals::GetGame()->GetSignals().OnUnitDestroyed.Unsubscribe(m_unitDiedHandle);
+    m_player = nullptr;
 }
 
-// Linux XP2 RVA 0x2141de0
-int InfluenceMap::GetReligiousInfluence(int index) const {
-    const unsigned size = m_religiousInfluence.get().size();
-    if (index >= 0 && size > 0 && index < m_religiousInfluence.get().size())
-        return m_religiousInfluence.get()[index];
-    return 0;
+// Linux XP2 RVA 0x2141bf0
+bool InfluenceMap::ShouldIgnorePlayer(const GameCore::Player::Instance & player) const {
+    return !player.IsAtWarWith(m_player->GetID());
+}
+
+// Linux XP2 RVA 0x2141c10
+bool InfluenceMap::ShouldIgnoreUnit(const GameCore::Unit::Instance & unit) const {
+    const auto& visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
+    if (!unit.IsDelayedDeath() && unit.IsCombat() && unit.GetLocation().IsValid() &&
+        visibility.IsVisible(&unit)) {
+        return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2142490
+bool InfluenceMap::ShouldIgnoreCity(const GameCore::City::Instance & city) const {
+    const auto& visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
+    return !visibility.IsVisible(city.GetPlot()->GetIndex());
+}
+
+// Linux XP2 RVA 0x2141c80
+bool InfluenceMap::ShouldIgnoreDistrict(const GameCore::District::Instance & district) const {
+    const auto& visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
+    return !visibility.IsVisible(district.GetPlot()->GetIndex());
 }
 
 } // namespace GameCore::AI

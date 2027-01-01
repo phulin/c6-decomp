@@ -1,30 +1,42 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMap.h"
 
 namespace GameCore::Cache::Lua::XP1 {
-
-// Linux XP2 RVA 0x280e9e0
-void IMap::RegisterMembers(lua_State * L) {
-    GameCore::Cache::Lua::IMap::RegisterMembers(L);
-    RegisterMethod(L, lGetContinentPlotsLoyalty, "GetContinentPlotsLoyalty");
-}
 
 // Linux XP2 RVA 0x280e970
 void IMap::Register(lua_State* L) {
@@ -34,6 +46,12 @@ void IMap::Register(lua_State* L) {
             24, 51, 0) IMap());
     }
     RegisterMethods(L);
+}
+
+// Linux XP2 RVA 0x280e9e0
+void IMap::RegisterMembers(lua_State * L) {
+    GameCore::Cache::Lua::IMap::RegisterMembers(L);
+    RegisterMethod(L, lGetContinentPlotsLoyalty, "GetContinentPlotsLoyalty");
 }
 
 // Linux XP2 RVA 0x280ea00

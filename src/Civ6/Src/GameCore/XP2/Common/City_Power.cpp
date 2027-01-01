@@ -1,112 +1,260 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 10;
+
+OStream& operator<<(OStream&, const GameCore::AI::Operation::TeamDefinition&);
+
+IStream& operator>>(IStream&, GameCore::AI::Operation::TeamDefinition&);
+
+OStream& operator<<(OStream&, const GameCore::AI::Trade::CityTradeConnection&);
+
+IStream& operator>>(IStream&, GameCore::AI::Trade::CityTradeConnection&);
+
+OStream& operator<<(OStream&, const GameCore::City::GreatWorkSlot&);
+
+IStream& operator>>(IStream&, GameCore::City::GreatWorkSlot&);
+
+OStream& operator<<(OStream&, const GameCore::City::YieldChangeFromFeatures&);
+
+IStream& operator>>(IStream&, GameCore::City::YieldChangeFromFeatures&);
+
+OStream& operator<<(OStream&, const GameCore::City::TourismModifier&);
+
+IStream& operator>>(IStream&, GameCore::City::TourismModifier&);
+
+OStream& operator<<(OStream&, const GameCore::City::GreatWorkYieldModifier&);
+
+IStream& operator>>(IStream&, GameCore::City::GreatWorkYieldModifier&);
+
+OStream& operator<<(OStream&, const GameCore::City::FreePowerSource&);
+
+IStream& operator>>(IStream&, GameCore::City::FreePowerSource&);
+
+OStream& operator<<(OStream&, const GameCore::City::TemporaryPowerSource&);
+
+IStream& operator>>(IStream&, GameCore::City::TemporaryPowerSource&);
+
+OStream& operator<<(OStream&, const GameCore::City::RequiredPowerSource&);
+
+IStream& operator>>(IStream&, GameCore::City::RequiredPowerSource&);
+
+OStream& operator<<(OStream&, const GameCore::City::GeneratedPowerSource&);
+
+IStream& operator>>(IStream&, GameCore::City::GeneratedPowerSource&);
+
+OStream& operator<<(OStream&, const GameCore::City::ReligionInCity&);
+
+IStream& operator>>(IStream&, GameCore::City::ReligionInCity&);
 
 // Linux XP2 RVA 0x28bdf70
 OStream& operator<<(OStream& stream, const GameCore::City::FreePowerSource& value) {
@@ -118,12 +266,123 @@ OStream& operator<<(OStream& stream, const GameCore::City::FreePowerSource& valu
     return stream;
 }
 
+// Linux XP2 RVA 0x28bdfd0
+IStream& operator>>(IStream& stream, GameCore::City::FreePowerSource& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_xAmount;
+    stream >> value.m_eSource;
+    ReadVersioned(stream, value.m_iNumUniqueSources, version, 7, 0);
+    ReadVersioned(stream, value.m_kLocation, version, 9, GameCore::PlotCoord());
+    return stream;
+}
+
 // Linux XP2 RVA 0x28be070
 OStream& operator<<(OStream& stream, const GameCore::City::TemporaryPowerSource& value) {
     stream << CurrentVersion;
     stream << value.m_xAmount;
     stream << value.m_eSource;
     stream << value.m_kFromCity;
+    return stream;
+}
+
+} // namespace Serialization
+
+// Streams of whole containers. The element operators live beside their types.
+
+// Linux XP2 RVA 0x2165970
+template Serialization::OStream& Serialization::operator<< <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> > const&);
+
+// Linux XP2 RVA 0x21b6c10
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> > const&);
+
+// Linux XP2 RVA 0x2165880
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> > const&);
+
+// Linux XP2 RVA 0x2868970
+template Serialization::OStream& Serialization::operator<< <GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> > const&);
+
+// Linux XP2 RVA 0x28c5190
+template Serialization::OStream& Serialization::operator<< <GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> > const&);
+
+// Linux XP2 RVA 0x28bfd20
+template Serialization::OStream& Serialization::operator<< <GameCore::City::FreePowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::FreePowerSource, eastl::allocator> const&);
+
+// Linux XP2 RVA 0x2882af0
+template Serialization::OStream& Serialization::operator<< <GameCore::City::TourismModifier>(Serialization::OStream&, eastl::vector<GameCore::City::TourismModifier, eastl::allocator> const&);
+
+// Linux XP2 RVA 0x28bfde0
+template Serialization::OStream& Serialization::operator<< <GameCore::City::RequiredPowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator> const&);
+
+// Linux XP2 RVA 0x28bfe40
+template Serialization::OStream& Serialization::operator<< <GameCore::City::GeneratedPowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator> const&);
+
+// Linux XP2 RVA 0x28bfd80
+template Serialization::OStream& Serialization::operator<< <GameCore::City::TemporaryPowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator> const&);
+
+// Linux XP2 RVA 0x2882b50
+template Serialization::OStream& Serialization::operator<< <GameCore::City::GreatWorkYieldModifier>(Serialization::OStream&, eastl::vector<GameCore::City::GreatWorkYieldModifier, eastl::allocator> const&);
+
+// Linux XP2 RVA 0x2868a00
+template Serialization::OStream& Serialization::operator<< <GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> > const&);
+
+// Linux XP2 RVA 0x28c8910
+template Serialization::OStream& Serialization::operator<< <bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >(Serialization::OStream&, Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> > const&);
+
+// Linux XP2 RVA 0x28a2450
+template Serialization::OStream& Serialization::operator<< <int, 64ul>(Serialization::OStream&, Types::StaticArray<int, 64ul> const&);
+
+// Linux XP2 RVA 0x2165a90
+template Serialization::IStream& Serialization::operator>><Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >&);
+
+// Linux XP2 RVA 0x21b6c70
+template Serialization::IStream& Serialization::operator>><GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >&);
+
+// Linux XP2 RVA 0x2165900
+template Serialization::IStream& Serialization::operator>><GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >&);
+
+// Linux XP2 RVA 0x2868bd0
+template Serialization::IStream& Serialization::operator>><GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >&);
+
+// Linux XP2 RVA 0x28c51f0
+template Serialization::IStream& Serialization::operator>><GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >&);
+
+// Linux XP2 RVA 0x28c0960
+template Serialization::IStream& Serialization::operator>><GameCore::City::FreePowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>&);
+
+// Linux XP2 RVA 0x28834d0
+template Serialization::IStream& Serialization::operator>><GameCore::City::TourismModifier>(Serialization::IStream&, eastl::vector<GameCore::City::TourismModifier, eastl::allocator>&);
+
+// Linux XP2 RVA 0x28c1300
+template Serialization::IStream& Serialization::operator>><GameCore::City::RequiredPowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator>&);
+
+// Linux XP2 RVA 0x28c1810
+template Serialization::IStream& Serialization::operator>><GameCore::City::GeneratedPowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator>&);
+
+// Linux XP2 RVA 0x28c0de0
+template Serialization::IStream& Serialization::operator>><GameCore::City::TemporaryPowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator>&);
+
+// Linux XP2 RVA 0x2883c90
+template Serialization::IStream& Serialization::operator>><GameCore::City::GreatWorkYieldModifier>(Serialization::IStream&, eastl::vector<GameCore::City::GreatWorkYieldModifier, eastl::allocator>&);
+
+// Linux XP2 RVA 0x286ae20
+template Serialization::IStream& Serialization::operator>><GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >&);
+
+// Linux XP2 RVA 0x28c8970
+template Serialization::IStream& Serialization::operator>><bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >(Serialization::IStream&, Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >&);
+
+// Linux XP2 RVA 0x289d2c0
+template Serialization::IStream& Serialization::operator>><int, 64ul>(Serialization::IStream&, Types::StaticArray<int, 64ul>&);
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x28be0c0
+IStream& operator>>(IStream& stream, GameCore::City::TemporaryPowerSource& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_xAmount;
+    stream >> value.m_eSource;
+    ReadVersioned(stream, value.m_kFromCity, version, 7, value.m_kFromCity);
     return stream;
 }
 
@@ -154,17 +413,6 @@ OStream& operator<<(OStream& stream, const GameCore::City::GeneratedPowerSource&
     stream << value.m_xSourceConsumed;
     stream << value.m_kToCity;
     stream << value.m_kLocation;
-    return stream;
-}
-
-// Linux XP2 RVA 0x28bdfd0
-IStream& operator>>(IStream& stream, GameCore::City::FreePowerSource& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_xAmount;
-    stream >> value.m_eSource;
-    ReadVersioned(stream, value.m_iNumUniqueSources, version, 7, 0);
-    ReadVersioned(stream, value.m_kLocation, version, 9, GameCore::PlotCoord());
     return stream;
 }
 
@@ -231,16 +479,81 @@ Power::Power()
       m_iTurnLastNotifiedNeedPower(0),
       m_iModifiedFreePower(0) {}
 
+// Linux XP2 RVA 0x28be6a0
+void Power::Initialize(GameCore::City::Instance * pCity) {
+    m_pCity = pCity;
+    InitializeLists();
+}
+
+// Linux XP2 RVA 0x28be540
+void Power::InitializeLists() {
+    m_vFreePowerSources.clear();
+    m_vFreePowerSources.reserve(5);
+    m_vTemporaryPowerSources.clear();
+    m_vRequiredPowerSources.clear();
+    m_vGeneratedPowerSources.clear();
+}
+
 // Linux XP2 RVA 0x28be6e0
 void Power::DoTurnActivate() {
     RecalculatePower();
 }
 
-// Linux XP2 RVA 0x28bec20
-bool Power::IsFullyPowered() const {
-    if (GetMissingPower() <= GameCore::FixedPoint(0)) return true;
-    if (IsFullyPoweredByActiveProject()) return true;
-    return false;
+// Linux XP2 RVA 0x28bea80
+void Power::CheckNotifications() {
+    if (IsFullyPowered()) {
+        return;
+    }
+
+    GameCore::Game::Instance * pkGame = GameCore::Context::Globals::GetGame();
+    if (pkGame == nullptr) {
+        return;
+    }
+
+    const int iCurrentTurn = pkGame->GetCurrentGameTurn();
+    if (iCurrentTurn < m_iTurnLastNotifiedNeedPower + 10) {
+        return;
+    }
+    m_iTurnLastNotifiedNeedPower = iCurrentTurn;
+
+    Localization::String szMessage = Localization::Lookup(
+        "LOC_NOTIFICATION_CITY_UNPOWERED_MESSAGE");
+    Localization::String szSummary = Localization::Lookup(
+        "LOC_NOTIFICATION_CITY_UNPOWERED_SUMMARY");
+    szSummary << GetCity().GetName();
+    szSummary << GetRequiredPower().AsInt();
+    szSummary << (GetFreePower() + GetTemporaryPower()).AsInt();
+
+    GameCore::Reporting::Notification::Send(GetCity().GetOwner(),
+        0xeb589825,
+        GetCity().GetComponentID(), szMessage, szSummary);
+}
+
+// Linux XP2 RVA 0x28bec90
+GameCore::FixedPoint Power::GetFreePower() const {
+    const int iModifier = GetModifiedFreePower();
+    const GameCore::FixedPoint & xFreePower = m_xFreePower;
+    if (iModifier > 0) {
+        GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
+        return xFreePower.ScaleByPercentage(xPercentage, nullptr);
+    }
+    return xFreePower;
+}
+
+// Linux XP2 RVA 0x28bed00
+GameCore::FixedPoint Power::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
+    if (GetModifiedFreePower() <= 0) return GameCore::FixedPoint(0);
+    const GameCore::City::FreePowerSource * pkFound = eastl::find_if(
+    m_vFreePowerSources.begin(), m_vFreePowerSources.end(),
+    [kLocation](GameCore::City::FreePowerSource kSource) {
+        return kSource.m_kLocation == kLocation;
+    });
+    if (pkFound != nullptr && pkFound != m_vFreePowerSources.end()) {
+        const GameCore::FixedPoint xFreePower = pkFound->m_xAmount;
+        GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
+        return xFreePower.ScaleByPercentage(xPercentage, nullptr);
+    }
+    return GameCore::FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x28bee50
@@ -353,6 +666,11 @@ void Power::ResetTemporaryPower() {
     }
 }
 
+// Linux XP2 RVA 0x28bec70
+GameCore::FixedPoint Power::GetRequiredPower() const {
+    return m_xRequiredPowerTotal;
+}
+
 // Linux XP2 RVA 0x28bf620
 void Power::ChangeRequiredPowerFromModifiers(GameCore::FixedPoint xRequiredPower) {
     if (!(xRequiredPower != GameCore::FixedPoint(0))) {
@@ -364,6 +682,13 @@ void Power::ChangeRequiredPowerFromModifiers(GameCore::FixedPoint xRequiredPower
         m_xRequiredPowerFromModifiers = 0;
     }
     RecalculatePower();
+}
+
+// Linux XP2 RVA 0x28bec20
+bool Power::IsFullyPowered() const {
+    if (GetMissingPower() <= GameCore::FixedPoint(0)) return true;
+    if (IsFullyPoweredByActiveProject()) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28bf6a0
@@ -392,15 +717,23 @@ bool Power::IsFullyPoweredByActiveProject() const {
     return false;
 }
 
-// Linux XP2 RVA 0x28be6a0
-void Power::Initialize(GameCore::City::Instance * pCity) {
-    m_pCity = pCity;
-    InitializeLists();
-}
-
-// Linux XP2 RVA 0x28bec70
-GameCore::FixedPoint Power::GetRequiredPower() const {
-    return m_xRequiredPowerTotal;
+// Linux XP2 RVA 0x28bf750
+AutoVariableString Power::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_xFreePower = %d, m_xTemporaryPower = %d, m_xRequiredPowerTotal = %d, m_xRequiredPowerFromModifiers = %d, m_bEverGeneratedPower = %d, m_iTurnLastNotifiedNeedPower = %d, ",
+        m_xFreePower.AsFloat(), m_xTemporaryPower.AsFloat(), m_xRequiredPowerTotal.AsFloat(),
+        m_xRequiredPowerFromModifiers.AsFloat(), m_bEverGeneratedPower != false,
+        m_iTurnLastNotifiedNeedPower);
+    text.append("m_vFreePowerSources = ");
+    text << m_vFreePowerSources;
+    text.append("m_vTemporaryPowerSources = ");
+    text << m_vTemporaryPowerSources;
+    text.append("m_vRequiredPowerSources = ");
+    text << m_vRequiredPowerSources;
+    text.append("m_vGeneratedPowerSources = ");
+    text << m_vGeneratedPowerSources;
+    return text;
 }
 
 // Linux XP2 RVA 0x28be6f0
@@ -475,34 +808,10 @@ void Power::RecalculatePower() {
     }
 }
 
-// Linux XP2 RVA 0x28bea80
-void Power::CheckNotifications() {
-    if (IsFullyPowered()) {
-        return;
-    }
-
-    GameCore::Game::Instance * pkGame = GameCore::Context::Globals::GetGame();
-    if (pkGame == nullptr) {
-        return;
-    }
-
-    const int iCurrentTurn = pkGame->GetCurrentGameTurn();
-    if (iCurrentTurn < m_iTurnLastNotifiedNeedPower + 10) {
-        return;
-    }
-    m_iTurnLastNotifiedNeedPower = iCurrentTurn;
-
-    Localization::String szMessage = Localization::Lookup(
-        "LOC_NOTIFICATION_CITY_UNPOWERED_MESSAGE");
-    Localization::String szSummary = Localization::Lookup(
-        "LOC_NOTIFICATION_CITY_UNPOWERED_SUMMARY");
-    szSummary << GetCity().GetName();
-    szSummary << GetRequiredPower().AsInt();
-    szSummary << (GetFreePower() + GetTemporaryPower()).AsInt();
-
-    GameCore::Reporting::Notification::Send(GetCity().GetOwner(),
-        0xeb589825,
-        GetCity().GetComponentID(), szMessage, szSummary);
+// Linux XP2 RVA 0x28bf870
+void Power::ResetRequiredPower() {
+    m_xRequiredPowerTotal = 0;
+    m_vRequiredPowerSources.clear();
 }
 
 // Linux XP2 RVA 0x28bf890
@@ -580,25 +889,6 @@ void Power::ChangeGeneratedPower(GameCore::FixedPoint xGeneratedPower,
     }
 }
 
-// Linux XP2 RVA 0x28bf750
-AutoVariableString Power::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_xFreePower = %d, m_xTemporaryPower = %d, m_xRequiredPowerTotal = %d, m_xRequiredPowerFromModifiers = %d, m_bEverGeneratedPower = %d, m_iTurnLastNotifiedNeedPower = %d, ",
-        m_xFreePower.AsFloat(), m_xTemporaryPower.AsFloat(), m_xRequiredPowerTotal.AsFloat(),
-        m_xRequiredPowerFromModifiers.AsFloat(), m_bEverGeneratedPower != false,
-        m_iTurnLastNotifiedNeedPower);
-    text.append("m_vFreePowerSources = ");
-    text << m_vFreePowerSources;
-    text.append("m_vTemporaryPowerSources = ");
-    text << m_vTemporaryPowerSources;
-    text.append("m_vRequiredPowerSources = ");
-    text << m_vRequiredPowerSources;
-    text.append("m_vGeneratedPowerSources = ");
-    text << m_vGeneratedPowerSources;
-    return text;
-}
-
 } // namespace GameCore::City
 
 // Linux XP2 RVA 0x28bfaa0
@@ -608,8 +898,10 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
 }
 
 namespace GameCore::City {
+
 Power::~Power() = default;
-}
+
+} // namespace GameCore::City
 
 // Linux XP2 RVA 0x28bfaf0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::FreePowerSource & readFrom) {
@@ -634,149 +926,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
     saveTo += readFrom.toString();
     return saveTo;
 }
-
-// Streams of whole containers. The element operators live beside their types.
-namespace Serialization {
-OStream& operator<<(OStream&, const GameCore::AI::Operation::TeamDefinition&);
-IStream& operator>>(IStream&, GameCore::AI::Operation::TeamDefinition&);
-OStream& operator<<(OStream&, const GameCore::AI::Trade::CityTradeConnection&);
-IStream& operator>>(IStream&, GameCore::AI::Trade::CityTradeConnection&);
-OStream& operator<<(OStream&, const GameCore::City::GreatWorkSlot&);
-IStream& operator>>(IStream&, GameCore::City::GreatWorkSlot&);
-OStream& operator<<(OStream&, const GameCore::City::YieldChangeFromFeatures&);
-IStream& operator>>(IStream&, GameCore::City::YieldChangeFromFeatures&);
-OStream& operator<<(OStream&, const GameCore::City::TourismModifier&);
-IStream& operator>>(IStream&, GameCore::City::TourismModifier&);
-OStream& operator<<(OStream&, const GameCore::City::GreatWorkYieldModifier&);
-IStream& operator>>(IStream&, GameCore::City::GreatWorkYieldModifier&);
-OStream& operator<<(OStream&, const GameCore::City::FreePowerSource&);
-IStream& operator>>(IStream&, GameCore::City::FreePowerSource&);
-OStream& operator<<(OStream&, const GameCore::City::TemporaryPowerSource&);
-IStream& operator>>(IStream&, GameCore::City::TemporaryPowerSource&);
-OStream& operator<<(OStream&, const GameCore::City::RequiredPowerSource&);
-IStream& operator>>(IStream&, GameCore::City::RequiredPowerSource&);
-OStream& operator<<(OStream&, const GameCore::City::GeneratedPowerSource&);
-IStream& operator>>(IStream&, GameCore::City::GeneratedPowerSource&);
-OStream& operator<<(OStream&, const GameCore::City::ReligionInCity&);
-IStream& operator>>(IStream&, GameCore::City::ReligionInCity&);
-} // namespace Serialization
-
-// Linux XP2 RVA 0x2165970
-template Serialization::OStream& Serialization::operator<< <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> > const&);
-// Linux XP2 RVA 0x21b6c10
-template Serialization::OStream& Serialization::operator<< <GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> > const&);
-// Linux XP2 RVA 0x2165880
-template Serialization::OStream& Serialization::operator<< <GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> > const&);
-// Linux XP2 RVA 0x2868970
-template Serialization::OStream& Serialization::operator<< <GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> > const&);
-// Linux XP2 RVA 0x28c5190
-template Serialization::OStream& Serialization::operator<< <GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> > const&);
-// Linux XP2 RVA 0x28bfd20
-template Serialization::OStream& Serialization::operator<< <GameCore::City::FreePowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::FreePowerSource, eastl::allocator> const&);
-// Linux XP2 RVA 0x2882af0
-template Serialization::OStream& Serialization::operator<< <GameCore::City::TourismModifier>(Serialization::OStream&, eastl::vector<GameCore::City::TourismModifier, eastl::allocator> const&);
-// Linux XP2 RVA 0x28bfde0
-template Serialization::OStream& Serialization::operator<< <GameCore::City::RequiredPowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator> const&);
-// Linux XP2 RVA 0x28bfe40
-template Serialization::OStream& Serialization::operator<< <GameCore::City::GeneratedPowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator> const&);
-// Linux XP2 RVA 0x28bfd80
-template Serialization::OStream& Serialization::operator<< <GameCore::City::TemporaryPowerSource>(Serialization::OStream&, eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator> const&);
-// Linux XP2 RVA 0x2882b50
-template Serialization::OStream& Serialization::operator<< <GameCore::City::GreatWorkYieldModifier>(Serialization::OStream&, eastl::vector<GameCore::City::GreatWorkYieldModifier, eastl::allocator> const&);
-// Linux XP2 RVA 0x2868a00
-template Serialization::OStream& Serialization::operator<< <GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> > const&);
-// Linux XP2 RVA 0x28c8910
-template Serialization::OStream& Serialization::operator<< <bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >(Serialization::OStream&, Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> > const&);
-// Linux XP2 RVA 0x28a2450
-template Serialization::OStream& Serialization::operator<< <int, 64ul>(Serialization::OStream&, Types::StaticArray<int, 64ul> const&);
-// Linux XP2 RVA 0x2165a90
-template Serialization::IStream& Serialization::operator>><Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >&);
-// Linux XP2 RVA 0x21b6c70
-template Serialization::IStream& Serialization::operator>><GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >&);
-// Linux XP2 RVA 0x2165900
-template Serialization::IStream& Serialization::operator>><GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >&);
-// Linux XP2 RVA 0x2868bd0
-template Serialization::IStream& Serialization::operator>><GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >&);
-// Linux XP2 RVA 0x28c51f0
-template Serialization::IStream& Serialization::operator>><GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >&);
-// Linux XP2 RVA 0x28c0960
-template Serialization::IStream& Serialization::operator>><GameCore::City::FreePowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>&);
-// Linux XP2 RVA 0x28834d0
-template Serialization::IStream& Serialization::operator>><GameCore::City::TourismModifier>(Serialization::IStream&, eastl::vector<GameCore::City::TourismModifier, eastl::allocator>&);
-// Linux XP2 RVA 0x28c1300
-template Serialization::IStream& Serialization::operator>><GameCore::City::RequiredPowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator>&);
-// Linux XP2 RVA 0x28c1810
-template Serialization::IStream& Serialization::operator>><GameCore::City::GeneratedPowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator>&);
-// Linux XP2 RVA 0x28c0de0
-template Serialization::IStream& Serialization::operator>><GameCore::City::TemporaryPowerSource>(Serialization::IStream&, eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator>&);
-// Linux XP2 RVA 0x2883c90
-template Serialization::IStream& Serialization::operator>><GameCore::City::GreatWorkYieldModifier>(Serialization::IStream&, eastl::vector<GameCore::City::GreatWorkYieldModifier, eastl::allocator>&);
-// Linux XP2 RVA 0x286ae20
-template Serialization::IStream& Serialization::operator>><GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >&);
-// Linux XP2 RVA 0x28c8970
-template Serialization::IStream& Serialization::operator>><bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >(Serialization::IStream&, Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >&);
-// Linux XP2 RVA 0x289d2c0
-template Serialization::IStream& Serialization::operator>><int, 64ul>(Serialization::IStream&, Types::StaticArray<int, 64ul>&);
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x28be0c0
-IStream& operator>>(IStream& stream, GameCore::City::TemporaryPowerSource& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_xAmount;
-    stream >> value.m_eSource;
-    ReadVersioned(stream, value.m_kFromCity, version, 7, value.m_kFromCity);
-    return stream;
-}
-
-} // namespace Serialization
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x28be540
-void Power::InitializeLists() {
-    m_vFreePowerSources.clear();
-    m_vFreePowerSources.reserve(5);
-    m_vTemporaryPowerSources.clear();
-    m_vRequiredPowerSources.clear();
-    m_vGeneratedPowerSources.clear();
-}
-
-// Linux XP2 RVA 0x28bec90
-GameCore::FixedPoint Power::GetFreePower() const {
-    const int iModifier = GetModifiedFreePower();
-    const GameCore::FixedPoint & xFreePower = m_xFreePower;
-    if (iModifier > 0) {
-        GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
-        return xFreePower.ScaleByPercentage(xPercentage, nullptr);
-    }
-    return xFreePower;
-}
-
-// Linux XP2 RVA 0x28bed00
-GameCore::FixedPoint Power::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
-    if (GetModifiedFreePower() <= 0) return GameCore::FixedPoint(0);
-    const GameCore::City::FreePowerSource * pkFound = eastl::find_if(
-    m_vFreePowerSources.begin(), m_vFreePowerSources.end(),
-    [kLocation](GameCore::City::FreePowerSource kSource) {
-        return kSource.m_kLocation == kLocation;
-    });
-    if (pkFound != nullptr && pkFound != m_vFreePowerSources.end()) {
-        const GameCore::FixedPoint xFreePower = pkFound->m_xAmount;
-        GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
-        return xFreePower.ScaleByPercentage(xPercentage, nullptr);
-    }
-    return GameCore::FixedPoint(0);
-}
-
-// Linux XP2 RVA 0x28bf870
-void Power::ResetRequiredPower() {
-    m_xRequiredPowerTotal = 0;
-    m_vRequiredPowerSources.clear();
-}
-
-} // namespace GameCore::City
 
 namespace GameCore::City {
 

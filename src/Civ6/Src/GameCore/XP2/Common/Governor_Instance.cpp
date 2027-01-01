@@ -1,80 +1,157 @@
 #include <EASTL/allocator.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace Serialization {
@@ -193,29 +270,6 @@ IStream& operator>>(IStream& stream, GameCore::Governor::GrievenceScoreModifier&
 
 namespace GameCore::Governor {
 
-// Linux XP2 RVA 0x2a375f0
-void Instance::AddModifiedGrievancePoints(int iDelta, int iTurns) {
-    const GrievenceScoreModifier entry{iDelta, iTurns};
-    m_aGrievanceScore.push_back(entry);
-}
-
-// Linux XP2 RVA 0x2a37610
-void Instance::RemoveModifiedGrievancePoints(int iDelta, int iTurns) {
-    auto original = m_aGrievanceScore;
-    m_aGrievanceScore.clear();
-    for (const auto& entry : original) {
-        if (entry.m_iScore != iDelta || entry.m_iTurns != iTurns)
-            m_aGrievanceScore.push_back(entry);
-    }
-}
-
-// Linux XP2 RVA 0x2a375b0
-void Instance::ChangeIdentityPerTitle(int iDelta) {
-    m_iIdentityPerTitle += iDelta;
-    Reporting::Event::Send(0xcb6c9e05u, static_cast<int>(GetOwner()),
-                           static_cast<int>(GetType()));
-}
-
 // Linux XP2 RVA 0x2a36b30
 Instance::Instance()
     : m_iGovernorID(-1),
@@ -259,6 +313,23 @@ void Instance::Initialize() {
     m_aGrievanceScore.clear();
 }
 
+Instance::~Instance() = default;
+
+const int Instance::GetNeutralizedTurns() const {
+    auto& player = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);
+    const auto& governors = GameCore::Player::Governors::Edit(player);
+    if (m_iNeutralizedTurns > 0)
+        return m_iNeutralizedTurns;
+    return governors.GetNeutralizedIndefinitely() ? 99 : 0;
+}
+
+// Linux XP2 RVA 0x2a36cc0
+void Instance::Uninitialize() {
+    m_EstablishedCities.clear();
+    m_abPromotionsEarned.clear();
+    m_aGrievanceScore.clear();
+}
+
 // Linux XP2 RVA 0x2a36cf0
 const GameCore::City::Instance* Instance::GetAssignedCity() const {
     const GameCore::City::Instance* pkCity = nullptr;
@@ -281,15 +352,6 @@ GameCore::City::Instance* Instance::EditAssignedCity() {
 // Linux XP2 RVA 0x2a36db0
 const int Instance::GetIdentityPressure() const {
     return m_iCulturalPressure + GetIdentityPerTitle() * GetNumTitles();
-}
-
-// Linux XP2 RVA 0x2a36de0
-const int Instance::GetNumTitles() const {
-    int iNumPromotions = 0;
-    for (uint i = 0; i < m_abPromotionsEarned.size(); ++i) {
-        if (m_abPromotionsEarned[i]) ++iNumPromotions;
-    }
-    return iNumPromotions;
 }
 
 // Linux XP2 RVA 0x2a36e30
@@ -376,16 +438,29 @@ void Instance::EditTurnsOnSite(const GameCore::Player::CityID cityID, int delta)
         m_EstablishedCities[cityID] += delta;
 }
 
-// Linux XP2 RVA 0x2a37320
-GameCore::Definition::GovernorReference Instance::GetDefinition() const {
-    const auto governorType = GetType();
-    const auto& definitions = GameCore::Definitions::GetGovernorDefinitions();
-    return definitions.At(static_cast<uint32_t>(governorType));
+// Linux XP2 RVA 0x2a37340
+void Instance::ResetTurnsOnSite(const GameCore::Player::CityID cityID) {
+    if (!cityID.IsValid())
+        return;
+    auto it = m_EstablishedCities.find(cityID);
+    const auto end = m_EstablishedCities.end();
+    if (it == end)
+        m_EstablishedCities[cityID] = 0;
+    it->second = 0;
 }
 
 // Linux XP2 RVA 0x2a373d0
 const bool Instance::HasPromotion(GameCore::GovernorPromotionTypes promotion) const {
     return m_abPromotionsEarned[static_cast<size_t>(promotion)];
+}
+
+// Linux XP2 RVA 0x2a36de0
+const int Instance::GetNumTitles() const {
+    int iNumPromotions = 0;
+    for (uint i = 0; i < m_abPromotionsEarned.size(); ++i) {
+        if (m_abPromotionsEarned[i]) ++iNumPromotions;
+    }
+    return iNumPromotions;
 }
 
 // Linux XP2 RVA 0x2a373f0
@@ -420,6 +495,29 @@ void Instance::EditIdentityPressureForeign(int delta) {
                                      static_cast<int>(GetType()));
 }
 
+// Linux XP2 RVA 0x2a375b0
+void Instance::ChangeIdentityPerTitle(int iDelta) {
+    m_iIdentityPerTitle += iDelta;
+    Reporting::Event::Send(0xcb6c9e05u, static_cast<int>(GetOwner()),
+                           static_cast<int>(GetType()));
+}
+
+// Linux XP2 RVA 0x2a375f0
+void Instance::AddModifiedGrievancePoints(int iDelta, int iTurns) {
+    const GrievenceScoreModifier entry{iDelta, iTurns};
+    m_aGrievanceScore.push_back(entry);
+}
+
+// Linux XP2 RVA 0x2a37610
+void Instance::RemoveModifiedGrievancePoints(int iDelta, int iTurns) {
+    auto original = m_aGrievanceScore;
+    m_aGrievanceScore.clear();
+    for (const auto& entry : original) {
+        if (entry.m_iScore != iDelta || entry.m_iTurns != iTurns)
+            m_aGrievanceScore.push_back(entry);
+    }
+}
+
 // Linux XP2 RVA 0x2a376b0
 int Instance::GetModifiedGrievancePointsCalculated() const {
     int total = 0;
@@ -432,40 +530,12 @@ int Instance::GetModifiedGrievancePointsCalculated() const {
     return total;
 }
 
-Instance::~Instance() = default;
+// Linux XP2 RVA 0x2a37320
+GameCore::Definition::GovernorReference Instance::GetDefinition() const {
+    const auto governorType = GetType();
+    const auto& definitions = GameCore::Definitions::GetGovernorDefinitions();
+    return definitions.At(static_cast<uint32_t>(governorType));
 }
-
-namespace GameCore::Governor {
-
-const int Instance::GetNeutralizedTurns() const {
-    auto& player = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);
-    const auto& governors = GameCore::Player::Governors::Edit(player);
-    if (m_iNeutralizedTurns > 0)
-        return m_iNeutralizedTurns;
-    return governors.GetNeutralizedIndefinitely() ? 99 : 0;
-}
-
-// Linux XP2 RVA 0x2a36cc0
-void Instance::Uninitialize() {
-    m_EstablishedCities.clear();
-    m_abPromotionsEarned.clear();
-    m_aGrievanceScore.clear();
-}
-
-// Linux XP2 RVA 0x2a37340
-void Instance::ResetTurnsOnSite(const GameCore::Player::CityID cityID) {
-    if (!cityID.IsValid())
-        return;
-    auto it = m_EstablishedCities.find(cityID);
-    const auto end = m_EstablishedCities.end();
-    if (it == end)
-        m_EstablishedCities[cityID] = 0;
-    it->second = 0;
-}
-
-} // namespace GameCore::Governor
-
-namespace GameCore::Governor {
 
 void Instance::EditIdentityPressureDomesticOncePerCity(int delta) {
     m_iDomesticIdentityPressureOncePerCity += delta;

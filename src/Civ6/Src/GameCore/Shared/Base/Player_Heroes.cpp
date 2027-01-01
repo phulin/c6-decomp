@@ -1,150 +1,252 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include <climits>
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include <EASTL/sort.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 6;
 
-// Linux XP2 RVA 0x269b4c0
-OStream& operator<<(OStream& stream, const GameCore::Player::HeroDiscoveryWeightData& value) {
-    stream << CurrentVersion;
-    stream << value.m_eHeroClass;
-    stream << value.m_iWeight;
-    return stream;
-}
+} // namespace Serialization
 
-// Linux XP2 RVA 0x269b500
-IStream& operator>>(IStream& stream, GameCore::Player::HeroDiscoveryWeightData& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_eHeroClass;
-    stream >> value.m_iWeight;
-    return stream;
-}
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 
-// Linux XP2 RVA 0x269b540
-OStream& operator<<(OStream& stream, const GameCore::Player::HeroClaimData& value) {
-    stream << CurrentVersion;
-    stream << value.m_eHeroClass;
-    stream << value.m_eClaimEra;
-    stream << value.m_iClaimTurn;
-    stream << value.m_eLastAppearanceEra;
-    return stream;
-}
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x269b310
 OStream& operator<<(OStream& stream, const GameCore::Player::Heroes& value) {
@@ -173,6 +275,44 @@ IStream& operator>>(IStream& stream, GameCore::Player::Heroes& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x269b4c0
+OStream& operator<<(OStream& stream, const GameCore::Player::HeroDiscoveryWeightData& value) {
+    stream << CurrentVersion;
+    stream << value.m_eHeroClass;
+    stream << value.m_iWeight;
+    return stream;
+}
+
+// Linux XP2 RVA 0x269b500
+IStream& operator>>(IStream& stream, GameCore::Player::HeroDiscoveryWeightData& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eHeroClass;
+    stream >> value.m_iWeight;
+    return stream;
+}
+
+// Linux XP2 RVA 0x269b540
+OStream& operator<<(OStream& stream, const GameCore::Player::HeroClaimData& value) {
+    stream << CurrentVersion;
+    stream << value.m_eHeroClass;
+    stream << value.m_eClaimEra;
+    stream << value.m_iClaimTurn;
+    stream << value.m_eLastAppearanceEra;
+    return stream;
+}
+
+// Linux XP2 RVA 0x269b5a0
+IStream& operator>>(IStream& stream, GameCore::Player::HeroClaimData& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eHeroClass;
+    stream >> value.m_eClaimEra;
+    stream >> value.m_iClaimTurn;
+    ReadVersioned(stream, value.m_eLastAppearanceEra, version, 6, value.m_eLastAppearanceEra);
+    return stream;
+}
+
 } // namespace Serialization
 
 namespace GameCore::Player {
@@ -189,19 +329,18 @@ Heroes::Heroes(GameCore::Player::Instance* pkParent)
       m_aeHeroClaims("m_aeHeroClaims", m_syncArchive),
       m_eDiscoverHeroProject(ProjectTypes::NO_PROJECT) {}
 
-// Linux XP2 RVA 0x269bb90
-void Heroes::SubscribeToSignals() {
-    if (!m_pkParent || !IsAllowedToUse()) return;
+} // namespace GameCore::Player
 
-    auto& signals = Context::Globals::EditGame()->GetSignals();
-    m_kOnPlayerInitialized = signals.OnPlayerInitialized.Subscribe(
-        Message::Slot(this, &Heroes::OnPlayerInitialized));
-    m_kOnPlayerPropertyChanged = signals.OnPlayerPropertyChanged.Subscribe(
-        Message::Slot(this, &Heroes::OnPlayerPropertyChanged));
-    m_kOnCityPropertyChanged = signals.OnCityPropertyChanged.Subscribe(
-        Message::Slot(this, &Heroes::OnCityPropertyChanged));
-    m_kOnBuildingConstructed = signals.OnBuildingConstructed.Subscribe(
-        Message::Slot(this, &Heroes::OnBuildingConstructed));
+// Linux XP2 RVA 0x269be70
+void GameCore::Player::Heroes::DoTurn() {}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x269be80
+bool Heroes::IsHeroDiscovered(GameCore::HeroClassTypes eHeroClass) const {
+    const GameCore::HeroClassTypes index = Types::GetIndex(eHeroClass);
+    if (index == static_cast<GameCore::HeroClassTypes>(-1)) return false;
+    return m_abHeroesDiscovered.get()[static_cast<unsigned int>(index)];
 }
 
 // Linux XP2 RVA 0x269beb0
@@ -259,6 +398,127 @@ void Heroes::SetHeroDiscovered(GameCore::HeroClassTypes eHeroClass, bool bDiscov
                                   message, summary, variables);
 }
 
+// Linux XP2 RVA 0x269c320
+bool Heroes::CanDiscoverHeroes() const {
+    if (!IsAllowedToUse()) return false;
+    return m_aeHeroDiscoveryOrder.get().size() != 0;
+}
+
+// Linux XP2 RVA 0x269c350
+GameCore::HeroClassTypes Heroes::GetNextHeroClassDiscovery() const {
+    if (!IsAllowedToUse()) return static_cast<GameCore::HeroClassTypes>(-1);
+    if (m_aeHeroDiscoveryOrder.get().size() == 0) return static_cast<GameCore::HeroClassTypes>(-1);
+    auto eNextHero = static_cast<GameCore::HeroClassTypes>(-1);
+    for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
+        if (entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)) {
+            eNextHero = entry.m_eHeroClass;
+            break;
+        }
+    }
+    return eNextHero;
+}
+
+void Heroes::OnPlayerPropertyChanged(const GameCore::Player::Instance* pkPlayer,
+                                     uint uiKey, int iDelta) {
+    if (pkPlayer->GetID() != m_pkParent->GetID() || uiKey != 0x625f6199u)
+        return;
+
+    for (const auto& kUnit : m_pkParent->GetUnits()) {
+        if (!kUnit.IsHero()) continue;
+
+        const int iBaseLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(kUnit.GetType());
+        const FixedPoint xLifespanDelta = FixedPoint(iBaseLifespan).ScaleByPercentage(
+            FixedPoint(iDelta), nullptr);
+        GameCore::Unit::Instance* pkEditUnit = GameCore::Unit::CManager::EditUnit(kUnit.GetComponentID());
+        const int iCurLifespan = static_cast<int>(pkEditUnit->GetDynamicProperties().GetVariant(0xb16c65f9u));
+        if (iCurLifespan == 0) continue;
+
+        const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
+        pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
+        Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
+        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
+                              static_cast<int>(uiKey));
+    }
+}
+
+void Heroes::OnCityPropertyChanged(const GameCore::City::Instance* pkCity,
+                                   uint uiKey, int iDelta) {
+    if (pkCity->GetOwner() != m_pkParent->GetID() || uiKey != 0xabe36d13u)
+        return;
+
+    const GameCore::Game::HeroesManager& kHeroesManager = Game::HeroesManager::Get();
+    for (const auto& kUnit : m_pkParent->GetUnits()) {
+        if (!kUnit.IsHero()) continue;
+
+        const GameCore::HeroClassTypes eHeroClass =
+            Game::HeroesManager::GetUnitHeroClassType(kUnit.GetType());
+        if (eHeroClass == static_cast<GameCore::HeroClassTypes>(-1)) continue;
+        if (kHeroesManager.GetHeroOriginCityID(eHeroClass) != pkCity->GetComponentID()) continue;
+
+        const int iBaseLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(kUnit.GetType());
+        const FixedPoint xLifespanDelta = FixedPoint(iBaseLifespan).ScaleByPercentage(
+            FixedPoint(iDelta), nullptr);
+        GameCore::Unit::Instance* pkEditUnit = GameCore::Unit::CManager::EditUnit(kUnit.GetComponentID());
+        const int iCurLifespan = static_cast<int>(pkEditUnit->GetDynamicProperties().GetVariant(0xb16c65f9u));
+        if (iCurLifespan == 0) continue;
+
+        const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
+        pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
+        Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
+        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
+                              static_cast<int>(uiKey));
+    }
+}
+
+bool Heroes::IsAllowedToUse() const {
+    return Game::HeroesManager::Get().IsAllowedToUse(m_pkParent->GetID());
+}
+
+void Heroes::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+    m_abHeroesDiscovered.edit().clear();
+    m_aiPlayerInfluenceChances.edit().clear();
+    m_aiPlayerSuzerainCount.edit().clear();
+    m_aeHeroDiscoveryOrder.edit().clear();
+    m_aeHeroClaims.edit().clear();
+    UnsubscribeFromSignals();
+}
+
+Heroes::~Heroes() = default;
+
+// Linux XP2 RVA 0x269c3c0
+String::Basic Heroes::DiscoveryOrderToString() const {
+    String::Basic strLogString("Rebuilding Discovery Order");
+    const auto& kHeroInfos = Definitions::GetHeroClassDefinitions();
+    for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
+        const auto* const pkHeroInfo = kHeroInfos.At(static_cast<uint>(entry.m_eHeroClass));
+        const char* strName = pkHeroInfo ? pkHeroInfo->GetName() : "Unknown";
+        String::Basic strTemp("");
+        strTemp.Format(",%s,%i", Localization::Lookup(strName).toUTF8(), entry.m_iWeight);
+        strLogString += strTemp;
+    }
+
+    for (auto* const pkHeroInfo : kHeroInfos) {
+        if (pkHeroInfo) {
+            const auto eHeroClass = static_cast<HeroClassTypes>(pkHeroInfo->GetCollectionIndex());
+            bool bFound = false;
+            for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
+                if (entry.m_eHeroClass == eHeroClass) {
+                    bFound = true;
+                    break;
+                }
+            }
+            if (!bFound) {
+                const int iWeight = IsHeroDiscovered(eHeroClass) ? -1 : 0;
+                String::Basic strTemp("");
+                strTemp.Format(",%s,%i", Localization::Lookup(pkHeroInfo->GetName()).toUTF8(), iWeight);
+                strLogString += strTemp;
+            }
+        }
+    }
+    return strLogString;
+}
+
 // Linux XP2 RVA 0x269c6f0
 void Heroes::RebuildHeroDiscoveryOrder() {
     auto& order = m_aeHeroDiscoveryOrder.edit();
@@ -306,16 +566,6 @@ void Heroes::RebuildHeroDiscoveryOrder() {
         }
     }
 }
-
-} // namespace GameCore::Player
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Player {
 
 void Heroes::Initialize(GameCore::Player::Instance* pkPlayer) {
     m_pkParent = pkPlayer;
@@ -705,137 +955,20 @@ GameCore::HeroClassTypes Heroes::NaturalWonderAttemptDiscoverHero(
     return eDiscoveredHero;
 }
 
-void Heroes::OnPlayerPropertyChanged(const GameCore::Player::Instance* pkPlayer,
-                                     uint uiKey, int iDelta) {
-    if (pkPlayer->GetID() != m_pkParent->GetID() || uiKey != 0x625f6199u)
-        return;
+// Linux XP2 RVA 0x269bb90
+void Heroes::SubscribeToSignals() {
+    if (!m_pkParent || !IsAllowedToUse()) return;
 
-    for (const auto& kUnit : m_pkParent->GetUnits()) {
-        if (!kUnit.IsHero()) continue;
-
-        const int iBaseLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(kUnit.GetType());
-        const FixedPoint xLifespanDelta = FixedPoint(iBaseLifespan).ScaleByPercentage(
-            FixedPoint(iDelta), nullptr);
-        GameCore::Unit::Instance* pkEditUnit = GameCore::Unit::CManager::EditUnit(kUnit.GetComponentID());
-        const int iCurLifespan = static_cast<int>(pkEditUnit->GetDynamicProperties().GetVariant(0xb16c65f9u));
-        if (iCurLifespan == 0) continue;
-
-        const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
-        pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
-        Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
-        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
-                              static_cast<int>(uiKey));
-    }
+    auto& signals = Context::Globals::EditGame()->GetSignals();
+    m_kOnPlayerInitialized = signals.OnPlayerInitialized.Subscribe(
+        Message::Slot(this, &Heroes::OnPlayerInitialized));
+    m_kOnPlayerPropertyChanged = signals.OnPlayerPropertyChanged.Subscribe(
+        Message::Slot(this, &Heroes::OnPlayerPropertyChanged));
+    m_kOnCityPropertyChanged = signals.OnCityPropertyChanged.Subscribe(
+        Message::Slot(this, &Heroes::OnCityPropertyChanged));
+    m_kOnBuildingConstructed = signals.OnBuildingConstructed.Subscribe(
+        Message::Slot(this, &Heroes::OnBuildingConstructed));
 }
-
-void Heroes::OnCityPropertyChanged(const GameCore::City::Instance* pkCity,
-                                   uint uiKey, int iDelta) {
-    if (pkCity->GetOwner() != m_pkParent->GetID() || uiKey != 0xabe36d13u)
-        return;
-
-    const GameCore::Game::HeroesManager& kHeroesManager = Game::HeroesManager::Get();
-    for (const auto& kUnit : m_pkParent->GetUnits()) {
-        if (!kUnit.IsHero()) continue;
-
-        const GameCore::HeroClassTypes eHeroClass =
-            Game::HeroesManager::GetUnitHeroClassType(kUnit.GetType());
-        if (eHeroClass == static_cast<GameCore::HeroClassTypes>(-1)) continue;
-        if (kHeroesManager.GetHeroOriginCityID(eHeroClass) != pkCity->GetComponentID()) continue;
-
-        const int iBaseLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(kUnit.GetType());
-        const FixedPoint xLifespanDelta = FixedPoint(iBaseLifespan).ScaleByPercentage(
-            FixedPoint(iDelta), nullptr);
-        GameCore::Unit::Instance* pkEditUnit = GameCore::Unit::CManager::EditUnit(kUnit.GetComponentID());
-        const int iCurLifespan = static_cast<int>(pkEditUnit->GetDynamicProperties().GetVariant(0xb16c65f9u));
-        if (iCurLifespan == 0) continue;
-
-        const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
-        pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
-        Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
-        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
-                              static_cast<int>(uiKey));
-    }
-}
-
-bool Heroes::IsAllowedToUse() const {
-    return Game::HeroesManager::Get().IsAllowedToUse(m_pkParent->GetID());
-}
-
-void Heroes::Uninitialize() {
-    m_syncArchive.SetID(UINT32_MAX);
-    m_abHeroesDiscovered.edit().clear();
-    m_aiPlayerInfluenceChances.edit().clear();
-    m_aiPlayerSuzerainCount.edit().clear();
-    m_aeHeroDiscoveryOrder.edit().clear();
-    m_aeHeroClaims.edit().clear();
-    UnsubscribeFromSignals();
-}
-
-Heroes::~Heroes() = default;
-
-// Linux XP2 RVA 0x269c3c0
-String::Basic Heroes::DiscoveryOrderToString() const {
-    String::Basic strLogString("Rebuilding Discovery Order");
-    const auto& kHeroInfos = Definitions::GetHeroClassDefinitions();
-    for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
-        const auto* const pkHeroInfo = kHeroInfos.At(static_cast<uint>(entry.m_eHeroClass));
-        const char* strName = pkHeroInfo ? pkHeroInfo->GetName() : "Unknown";
-        String::Basic strTemp("");
-        strTemp.Format(",%s,%i", Localization::Lookup(strName).toUTF8(), entry.m_iWeight);
-        strLogString += strTemp;
-    }
-
-    for (auto* const pkHeroInfo : kHeroInfos) {
-        if (pkHeroInfo) {
-            const auto eHeroClass = static_cast<HeroClassTypes>(pkHeroInfo->GetCollectionIndex());
-            bool bFound = false;
-            for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
-                if (entry.m_eHeroClass == eHeroClass) {
-                    bFound = true;
-                    break;
-                }
-            }
-            if (!bFound) {
-                const int iWeight = IsHeroDiscovered(eHeroClass) ? -1 : 0;
-                String::Basic strTemp("");
-                strTemp.Format(",%s,%i", Localization::Lookup(pkHeroInfo->GetName()).toUTF8(), iWeight);
-                strLogString += strTemp;
-            }
-        }
-    }
-    return strLogString;
-}
-
-} // namespace GameCore::Player
-
-// Linux XP2 RVA 0x269e010
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::HeroClaimData & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x269b5a0
-IStream& operator>>(IStream& stream, GameCore::Player::HeroClaimData& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_eHeroClass;
-    stream >> value.m_eClaimEra;
-    stream >> value.m_iClaimTurn;
-    ReadVersioned(stream, value.m_eLastAppearanceEra, version, 6, value.m_eLastAppearanceEra);
-    return stream;
-}
-
-} // namespace Serialization
-
-// Linux XP2 RVA 0x269dfc0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::HeroDiscoveryWeightData & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x269be30
 void Heroes::UnsubscribeFromSignals() {
@@ -843,40 +976,6 @@ void Heroes::UnsubscribeFromSignals() {
     m_kOnPlayerPropertyChanged.Unsubscribe();
     m_kOnCityPropertyChanged.Unsubscribe();
     m_kOnBuildingConstructed.Unsubscribe();
-}
-
-} // namespace GameCore::Player
-
-// Linux XP2 RVA 0x269be70
-void GameCore::Player::Heroes::DoTurn() {}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269be80
-bool Heroes::IsHeroDiscovered(GameCore::HeroClassTypes eHeroClass) const {
-    const GameCore::HeroClassTypes index = Types::GetIndex(eHeroClass);
-    if (index == static_cast<GameCore::HeroClassTypes>(-1)) return false;
-    return m_abHeroesDiscovered.get()[static_cast<unsigned int>(index)];
-}
-
-// Linux XP2 RVA 0x269c320
-bool Heroes::CanDiscoverHeroes() const {
-    if (!IsAllowedToUse()) return false;
-    return m_aeHeroDiscoveryOrder.get().size() != 0;
-}
-
-// Linux XP2 RVA 0x269c350
-GameCore::HeroClassTypes Heroes::GetNextHeroClassDiscovery() const {
-    if (!IsAllowedToUse()) return static_cast<GameCore::HeroClassTypes>(-1);
-    if (m_aeHeroDiscoveryOrder.get().size() == 0) return static_cast<GameCore::HeroClassTypes>(-1);
-    auto eNextHero = static_cast<GameCore::HeroClassTypes>(-1);
-    for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
-        if (entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)) {
-            eNextHero = entry.m_eHeroClass;
-            break;
-        }
-    }
-    return eNextHero;
 }
 
 // Linux XP2 RVA 0x269da30
@@ -904,3 +1003,15 @@ AutoVariableString HeroClaimData::toString() const {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x269dfc0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::HeroDiscoveryWeightData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x269e010
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::HeroClaimData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

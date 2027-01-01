@@ -1,70 +1,161 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityReligion_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x271f670
+Religion::Religion(GameCore::Cache::City::Instance * pkParent)
+    : m_pkParent(pkParent) {}
+
+// Linux XP2 RVA 0x271f680
+void Religion::Initialize(const GameCore::City::Religion * pkCityReligion, bool bInitailizeChildObjects) {
+    Fill(pkCityReligion, m_kValues);
+}
+
+// Linux XP2 RVA 0x271f860
+void Religion::Update(const GameCore::City::Religion * pkCityReligion, bool bUpdateChildObjects, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCityReligion, m_kValues);
+    Fill(pkCityReligion, m_kValues);
+}
+
+// Linux XP2 RVA 0x271f8e0
+void Religion::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
+    if (kEventData.m_kReligion.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kReligion.m_kValues;
+}
+
+// Linux XP2 RVA 0x271f890
+void Religion::Check(const GameCore::City::Religion * pkCityReligion, const GameCore::Cache::City::Religion::Values & kValues) {
+    Values scratch;
+    Fill(pkCityReligion, scratch);
+}
 
 // Linux XP2 RVA 0x271f690
 void Religion::Fill(const GameCore::City::Religion * pkCityReligion, Values & kValues) {
@@ -97,40 +188,9 @@ void Religion::Fill(const GameCore::City::Religion * pkCityReligion, Values & kV
     }
 }
 
-// Linux XP2 RVA 0x271f670
-Religion::Religion(GameCore::Cache::City::Instance * pkParent)
-    : m_pkParent(pkParent) {}
-
-// Linux XP2 RVA 0x271f8e0
-void Religion::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    if (kEventData.m_kReligion.m_eCommand == EventStream::Command::UPDATE)
-        m_kValues = kEventData.m_kReligion.m_kValues;
-}
-
 // Linux XP2 RVA 0x271f900
 GameCore::Cache::City::Instance * Religion::GetCity() const {
     return m_pkParent;
-}
-
-// Linux XP2 RVA 0x271fa50
-GameCore::ReligionTypes Religion::GetNextReligion() const {
-    return m_kValues.m_kVariants.m_eNextReligion;
-}
-
-// Linux XP2 RVA 0x271fa60
-int Religion::GetTurnsToNextReligion() const {
-    return m_kValues.m_kVariants.m_iTurnsToNextReligion;
-}
-
-// Linux XP2 RVA 0x271f680
-void Religion::Initialize(const GameCore::City::Religion * pkCityReligion, bool bInitailizeChildObjects) {
-    Fill(pkCityReligion, m_kValues);
-}
-
-// Linux XP2 RVA 0x271f860
-void Religion::Update(const GameCore::City::Religion * pkCityReligion, bool bUpdateChildObjects, bool bSyncCheck) {
-    if (bSyncCheck) Check(pkCityReligion, m_kValues);
-    Fill(pkCityReligion, m_kValues);
 }
 
 // Linux XP2 RVA 0x271f930
@@ -141,17 +201,6 @@ void Religion::GetReligionsInCity(GameCore::Cache::City::Religion::ReligionInCit
 // Linux XP2 RVA 0x271f940
 GameCore::FixedPoint Religion::GetPressureFromCity() const {
     return m_kValues.m_kVariants.m_xPressureFromCity;
-}
-
-// Linux XP2 RVA 0x271fa70
-const GameCore::Cache::City::Religion::CityReligiousPressureVector & Religion::GetReligiousPressureSources() const {
-    return m_kValues.m_vkReligiousPressureSources;
-}
-
-// Linux XP2 RVA 0x271f890
-void Religion::Check(const GameCore::City::Religion * pkCityReligion, const GameCore::Cache::City::Religion::Values & kValues) {
-    Values scratch;
-    Fill(pkCityReligion, scratch);
 }
 
 // Linux XP2 RVA 0x271f960
@@ -168,6 +217,21 @@ GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(GameCore::Religi
     for (const auto& row : m_kValues.m_vkReligiousPressureSources)
         if (row.kCityID == kSourceCityID && row.eReligionType == eReligion) total += row.xReligiousPressureTotal;
     return total;
+}
+
+// Linux XP2 RVA 0x271fa50
+GameCore::ReligionTypes Religion::GetNextReligion() const {
+    return m_kValues.m_kVariants.m_eNextReligion;
+}
+
+// Linux XP2 RVA 0x271fa60
+int Religion::GetTurnsToNextReligion() const {
+    return m_kValues.m_kVariants.m_iTurnsToNextReligion;
+}
+
+// Linux XP2 RVA 0x271fa70
+const GameCore::Cache::City::Religion::CityReligiousPressureVector & Religion::GetReligiousPressureSources() const {
+    return m_kValues.m_vkReligiousPressureSources;
 }
 
 GameCore::BeliefTypes Religion::GetActivePantheon() const {

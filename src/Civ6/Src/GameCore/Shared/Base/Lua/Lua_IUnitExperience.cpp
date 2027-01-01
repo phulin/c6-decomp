@@ -1,18 +1,33 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
+
 #include "CivTech/Libs/String/Common/String_Encoding.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitExperience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Lua {
@@ -41,6 +56,9 @@ void IUnitExperience::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetVeteranName");
 }
 
+// Linux XP2 RVA 0x2ce4280
+void IUnitExperience::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 // Linux XP2 RVA 0x2ce4190
 int32 IUnitExperience::lGetVeteranName(lua_State * L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetVeteranName().c_str());
@@ -57,8 +75,5 @@ int32 IUnitExperience::lSetVeteranName(lua_State * L) {
     }
     return 0;
 }
-
-// Linux XP2 RVA 0x2ce4280
-void IUnitExperience::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

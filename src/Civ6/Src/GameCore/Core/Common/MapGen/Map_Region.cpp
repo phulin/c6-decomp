@@ -1,58 +1,120 @@
 #include <algorithm>
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
+
 #include "CivTech/Libs/Math/SSE/Math_Scalar_SSE.h"
+
 #include "CivTech/Libs/Math/Common/Math_Scalar.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 1;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include <cstdlib>
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2d027d0
 OStream& operator<<(OStream& stream, const GameCore::Map::Region::Instance& value) {
@@ -103,6 +165,34 @@ IStream& operator>>(IStream& stream, GameCore::Map::Region::Chokepoint& value) {
 
 } // namespace Serialization
 
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d02980
+Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eContinentType(static_cast<ContinentTypes>(-1)) {
+    m_joinedRegions.reserve(4);
+}
+
+} // namespace GameCore::Map::Region
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d029f0
+void Region::Instance::Initialize(GameCore::IDType id) {
+    m_id = id;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Region {
+
+Chokepoint::~Chokepoint() = default;
+
+} // namespace GameCore::Map::Region
+
+// Linux XP2 RVA 0x2d02890
+void GameCore::Map::Region::Instance::Reset() {
+}
+
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2d02a10
@@ -139,25 +229,24 @@ void Region::Instance::BreakLinkTo(GameCore::IDType region) {
     m_joinedRegions.resize(newSize);
 }
 
+// Linux XP2 RVA 0x2d02b60
+GameCore::IDType Region::Instance::GetLink(uint link) const {
+    return m_joinedRegions[link];
+}
+
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Region {
 
-// Linux XP2 RVA 0x2d02980
-Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eContinentType(static_cast<ContinentTypes>(-1)) {
-    m_joinedRegions.reserve(4);
-}
+// Linux XP2 RVA 0x2d02b70
+Chokepoint::Chokepoint() : m_initialized(false), m_id(~0u) {}
 
 Instance::~Instance() = default;
-}
+
+} // namespace GameCore::Map::Region
 
 void GameCore::Map::Region::Instance::Uninitialize() {
 }
-
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-
-#include <cstdlib>
 
 namespace GameCore::Map::Region {
 
@@ -198,17 +287,17 @@ void Chokepoint::Initialize(GameCore::IDType iID, const GameCore::PlotCoord & en
     }
 }
 
-// Linux XP2 RVA 0x2d02ed0
-bool Chokepoint::JoinRegion(GameCore::IDType region) {
-    if (m_joinedAreas.size() == 2) return false;
-
-    const auto it = std::find(m_joinedAreas.begin(), m_joinedAreas.end(), region);
-    if (it == m_joinedAreas.end()) m_joinedAreas.push_back(region);
-    return true;
+// Linux XP2 RVA 0x2d02e90
+void Chokepoint::Uninitialize() {
+    m_initialized = false;
+    m_id = ~0u;
+    m_endPoints.clear();
+    m_joinedAreas.clear();
+    m_chokepoints.clear();
 }
 
-// Linux XP2 RVA 0x2d02b70
-Chokepoint::Chokepoint() : m_initialized(false), m_id(~0u) {}
+// Linux XP2 RVA 0x2d02970
+void Chokepoint::Reset() { Uninitialize(); }
 
 } // namespace GameCore::Map::Region
 
@@ -223,46 +312,21 @@ void Region::Chokepoint::SetID(GameCore::IDType iID) {
 
 namespace GameCore::Map::Region {
 
-// Linux XP2 RVA 0x2d02e90
-void Chokepoint::Uninitialize() {
-    m_initialized = false;
-    m_id = ~0u;
-    m_endPoints.clear();
-    m_joinedAreas.clear();
-    m_chokepoints.clear();
+// Linux XP2 RVA 0x2d02ed0
+bool Chokepoint::JoinRegion(GameCore::IDType region) {
+    if (m_joinedAreas.size() == 2) return false;
+
+    const auto it = std::find(m_joinedAreas.begin(), m_joinedAreas.end(), region);
+    if (it == m_joinedAreas.end()) m_joinedAreas.push_back(region);
+    return true;
 }
-
-Chokepoint::~Chokepoint() = default;
-}
-
-// Linux XP2 RVA 0x2d02890
-void GameCore::Map::Region::Instance::Reset() {
-}
-
-namespace GameCore::Map::Region {
-
-// Linux XP2 RVA 0x2d02970
-void Chokepoint::Reset() { Uninitialize(); }
 
 } // namespace GameCore::Map::Region
 
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d029f0
-void Region::Instance::Initialize(GameCore::IDType id) {
-    m_id = id;
-}
-
-// Linux XP2 RVA 0x2d02b60
-GameCore::IDType Region::Instance::GetLink(uint link) const {
-    return m_joinedRegions[link];
-}
-
-} // namespace GameCore::Map
-
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-
 // Linux XP2 RVA 0x2d03240
+
 namespace GameCore {
+
 template TPlotCoord2<int> TPlotCoord2<int>::operator-(TPlotCoord2<int>) const;
-}
+
+} // namespace GameCore

@@ -1,131 +1,250 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include <algorithm>
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace GameCore::Map::Player::Visibility {
+
 ::Serialization::OStream& operator<<(::Serialization::OStream& stream, const Instance::Layer& value) {
     value.Write(stream);
     return stream;
 }
-}
-namespace GameCore::Map::Player::Visibility {
+
 ::Serialization::IStream& operator>>(::Serialization::IStream& stream, Instance::Layer& value) {
     value.Read(stream);
     return stream;
 }
-}
+
+} // namespace GameCore::Map::Player::Visibility
 
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 6;
+
+} // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2bba130
 OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::Instance& value) {
@@ -202,82 +321,43 @@ IStream& operator>>(IStream& stream, GameCore::Map::Player::Visibility::Instance
     return stream;
 }
 
+// Linux XP2 RVA 0x2bba610
+OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::PlayerTypeCount& value) {
+    stream << CurrentVersion;
+    EnumToStream(stream, value.ePlayer);
+    stream << value.uCount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2bba650
+IStream& operator>>(IStream& stream, GameCore::Map::Player::Visibility::PlayerTypeCount& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.ePlayer);
+    ReadVersioned(stream, value.uCount, version, 5, 0);
+    return stream;
+}
+
 } // namespace Serialization
+
+// Linux XP2 RVA 0x2bba6b0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Player::Visibility::PlayerTypeCount & readFrom) {
+    saveTo << readFrom.ePlayer;
+    saveTo.append(",");
+    saveTo << readFrom.uCount;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2bba7e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Player::Visibility::Instance::Layer & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 namespace GameCore::Map::Player::Visibility {
 
 // Linux XP2 RVA 0x2bbaa40
 Instance::Layer::~Layer() { Destroy(); }
-
-// Linux XP2 RVA 0x2bbb120
-void Instance::OnLayerDesync(FAutoVariableBase *) {
-    InitializeVisibilityLayer();
-}
-
-} // namespace GameCore::Map::Player::Visibility
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2bba5e0
-GameCore::Map::Player::Visibility::Instance::Layer & Player::Visibility::Instance::AddLayer(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiLayerID) {
-    return EditLayer(eGroup, uiLayerID);
-}
-
-// Linux XP2 RVA 0x2bbb760
-const GameCore::Map::Player::Visibility::Instance::LayerArray & Player::Visibility::Instance::GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
-    return static_cast<uint>(eGroup) == 0 ? m_aExplicitLayers.get() : m_aCombinedLayers.get();
-}
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map::Player::Visibility {
-
-// Linux XP2 RVA 0x2bba5a0
-void Instance::InitializeVisibilityLayer() {
-    m_aPlotVisibilityLayers[EXPLICIT] = &EditLayer(EXPLICIT, 0x11351026);
-    m_aPlotVisibilityLayers[COMBINED] = &EditLayer(COMBINED, 0x11351026);
-}
-
-// Linux XP2 RVA 0x2bba4c0
-void Instance::Validate() {
-    if (auto* pkLayer = FindLayer(EXPLICIT, 0xd180288f)) {
-        uint uiSize = pkLayer->GetSize();
-        while (uiSize > 0) {
-            --uiSize;
-            const auto eResourceType = static_cast<GameCore::ResourceTypes>(pkLayer->GetCount(uiSize));
-            if (eResourceType != static_cast<GameCore::ResourceTypes>(-1)) {
-                if (GameCore::Types::GetIndex(eResourceType) == static_cast<GameCore::ResourceTypes>(-1)) {
-                    pkLayer->SetCount(uiSize, -1);
-                }
-            }
-        }
-    }
-
-    if (auto* pkLayer = FindLayer(EXPLICIT, 0xf7a356cf)) {
-        uint uiSize = pkLayer->GetSize();
-        while (uiSize > 0) {
-            --uiSize;
-            const auto eImprovementType = static_cast<GameCore::ImprovementTypes>(pkLayer->GetCount(uiSize));
-            if (eImprovementType != static_cast<GameCore::ImprovementTypes>(-1)) {
-                if (GameCore::Types::GetIndex(eImprovementType) == static_cast<GameCore::ImprovementTypes>(-1)) {
-                    pkLayer->SetCount(uiSize, -1);
-                }
-            }
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2bba5f0
-bool Instance::Layer::ReadCountData(::Serialization::IStream & loadFrom) {
-    Serialization::ReadArray(loadFrom, m_pCount, m_uiCount);
-    return true;
-}
-
-// Linux XP2 RVA 0x2bbab20
-bool Instance::Layer::WriteCountData(::Serialization::OStream & writeTo) const {
-    Serialization::WriteArray(writeTo, m_pCount, m_uiCount);
-    return true;
-}
 
 // Linux XP2 RVA 0x2bbaa50
 void Instance::Layer::Destroy() {
@@ -309,6 +389,39 @@ void Instance::Layer::Clear(Instance::Layer::EntryType iValue) {
     }
 }
 
+// Linux XP2 RVA 0x2bba9e0
+bool Instance::Layer::Read(::Serialization::IStream & loadFrom) {
+    loadFrom.operator>>(m_id);
+    loadFrom.operator>>(m_uiIndex);
+    loadFrom.operator>>(m_uiCount);
+    loadFrom.operator>>(m_uiGridWidth);
+    Initialize(m_uiCount, m_uiGridWidth);
+    ReadCountData(loadFrom);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bba5f0
+bool Instance::Layer::ReadCountData(::Serialization::IStream & loadFrom) {
+    Serialization::ReadArray(loadFrom, m_pCount, m_uiCount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bbab20
+bool Instance::Layer::WriteCountData(::Serialization::OStream & writeTo) const {
+    Serialization::WriteArray(writeTo, m_pCount, m_uiCount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bba970
+bool Instance::Layer::Write(::Serialization::OStream & writeTo) const {
+    writeTo.operator<<(m_id);
+    writeTo.operator<<(m_uiIndex);
+    writeTo.operator<<(m_uiCount);
+    writeTo.operator<<(m_uiGridWidth);
+    WriteCountData(writeTo);
+    return true;
+}
+
 // Linux XP2 RVA 0x2bbab40
 void Instance::Layer::MoveCopy(Instance::Layer && rhs) {
     m_id = rhs.m_id;
@@ -320,18 +433,24 @@ void Instance::Layer::MoveCopy(Instance::Layer && rhs) {
     rhs.m_uiCount = 0;
 }
 
-// Linux XP2 RVA 0x2bbb130
-Instance::~Instance() {
-    Destroy();
-}
-
-// Linux XP2 RVA 0x2bbb280
-void Instance::Destroy() {
-    m_syncArchive.SetID(~0u);
-    m_aExplicitLayers.edit().clear();
-    m_aCombinedLayers.edit().clear();
-    m_pbPlayerRevealed.edit().deallocate();
-    m_uiPlotCount = 0u;
+// Linux XP2 RVA 0x2bba830
+AutoVariableString Instance::Layer::toString() const {
+    AutoVariableString text;
+    text += "ID=";
+    text << m_id;
+    text += ", Index=";
+    text << m_uiIndex;
+    text += ", Count=";
+    text << m_uiCount;
+    text += ", GridWidth=";
+    text << m_uiGridWidth;
+    text += ", VisibilityCount={";
+    for (uint i = 0; i < m_uiCount; ++i) {
+        if (i != 0) text += ", ";
+        text << m_pCount[i];
+    }
+    text += "}";
+    return text;
 }
 
 // Linux XP2 RVA 0x2bbab70
@@ -362,6 +481,11 @@ Instance::Instance()
         fastdelegate::FastDelegate1<FAutoVariableBase*, void>(this, &Instance::OnLayerDesync));
     m_aCombinedLayers.SetDeltaDesyncCallback(
         fastdelegate::FastDelegate1<FAutoVariableBase*, void>(this, &Instance::OnLayerDesync));
+}
+
+// Linux XP2 RVA 0x2bbb130
+Instance::~Instance() {
+    Destroy();
 }
 
 // Linux XP2 RVA 0x2bbb2f0
@@ -402,6 +526,68 @@ bool Instance::Initialize(GameCore::Map::Player::Visibility::Manager * pkParent,
     return true;
 }
 
+// Linux XP2 RVA 0x2bba5a0
+void Instance::InitializeVisibilityLayer() {
+    m_aPlotVisibilityLayers[EXPLICIT] = &EditLayer(EXPLICIT, 0x11351026);
+    m_aPlotVisibilityLayers[COMBINED] = &EditLayer(COMBINED, 0x11351026);
+}
+
+// Linux XP2 RVA 0x2bba4c0
+void Instance::Validate() {
+    if (auto* pkLayer = FindLayer(EXPLICIT, 0xd180288f)) {
+        uint uiSize = pkLayer->GetSize();
+        while (uiSize > 0) {
+            --uiSize;
+            const auto eResourceType = static_cast<GameCore::ResourceTypes>(pkLayer->GetCount(uiSize));
+            if (eResourceType != static_cast<GameCore::ResourceTypes>(-1)) {
+                if (GameCore::Types::GetIndex(eResourceType) == static_cast<GameCore::ResourceTypes>(-1)) {
+                    pkLayer->SetCount(uiSize, -1);
+                }
+            }
+        }
+    }
+
+    if (auto* pkLayer = FindLayer(EXPLICIT, 0xf7a356cf)) {
+        uint uiSize = pkLayer->GetSize();
+        while (uiSize > 0) {
+            --uiSize;
+            const auto eImprovementType = static_cast<GameCore::ImprovementTypes>(pkLayer->GetCount(uiSize));
+            if (eImprovementType != static_cast<GameCore::ImprovementTypes>(-1)) {
+                if (GameCore::Types::GetIndex(eImprovementType) == static_cast<GameCore::ImprovementTypes>(-1)) {
+                    pkLayer->SetCount(uiSize, -1);
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2bbb280
+void Instance::Destroy() {
+    m_syncArchive.SetID(~0u);
+    m_aExplicitLayers.edit().clear();
+    m_aCombinedLayers.edit().clear();
+    m_pbPlayerRevealed.edit().deallocate();
+    m_uiPlotCount = 0u;
+}
+
+// Linux XP2 RVA 0x2bbb740
+Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
+    return eGroup == EXPLICIT ? m_aExplicitLayers.edit() : m_aCombinedLayers.edit();
+}
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bbb760
+const GameCore::Map::Player::Visibility::Instance::LayerArray & Player::Visibility::Instance::GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
+    return static_cast<uint>(eGroup) == 0 ? m_aExplicitLayers.get() : m_aCombinedLayers.get();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Player::Visibility {
+
 // Linux XP2 RVA 0x2bbb510
 Instance::Layer & Instance::EditLayer(VisibilityGroup eGroup, uint uiLayerID) {
     auto& layers = EditGroupLayerArray(eGroup);
@@ -419,6 +605,32 @@ Instance::Layer & Instance::EditLayer(VisibilityGroup eGroup, uint uiLayerID) {
     }
     InitializeVisibilityLayer();
     return layers.back();
+}
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bba5e0
+GameCore::Map::Player::Visibility::Instance::Layer & Player::Visibility::Instance::AddLayer(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiLayerID) {
+    return EditLayer(eGroup, uiLayerID);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x2bbb780
+Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta) {
+    return m_aPlotVisibilityLayers[eGroup]->ChangeCount(uiPlotIndex, iDelta);
+}
+
+// Linux XP2 RVA 0x2bbb7d0
+bool Instance::IsGroupLayerVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerID) const {
+    const auto* pkLayer = FindLayer(eGroup, uiLayerID);
+    if (pkLayer)
+        return pkLayer->GetCount(uiPlotIndex) > 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bbb630
@@ -449,12 +661,24 @@ const Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayer
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2bbb7d0
-bool Instance::IsGroupLayerVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerID) const {
-    const auto* pkLayer = FindLayer(eGroup, uiLayerID);
-    if (pkLayer)
+// Linux XP2 RVA 0x2bbb890
+bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
+    const auto* pkLayer = GetLayerIndex(eGroup, uiLayerIndex);
+    if (pkLayer) {
         return pkLayer->GetCount(uiPlotIndex) > 0;
+    }
     return false;
+}
+
+// Linux XP2 RVA 0x2bbb8c0
+uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
+    uint count = 0;
+    for (int i = 0; i < 6; ++i) {
+        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
+                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
+        if (coord.IsValid() && IsRevealed(coord)) ++count;
+    }
+    return count;
 }
 
 // Linux XP2 RVA 0x2bbb950
@@ -522,6 +746,11 @@ uint Instance::GetNumRevealedHexes() const {
     return count;
 }
 #endif
+
+// Linux XP2 RVA 0x2bbb120
+void Instance::OnLayerDesync(FAutoVariableBase *) {
+    InitializeVisibilityLayer();
+}
 
 // Linux XP2 RVA 0x2bbbbd0
 bool Instance::AddOutgoingVisibility(PlayerTypes ePlayer) {
@@ -602,128 +831,6 @@ bool Instance::HasOutgoingVisibilityBlocker(PlayerTypes ePlayer) const {
         if (entry.ePlayer == ePlayer) return true;
     return false;
 }
-
-// Linux XP2 RVA 0x2bba970
-bool Instance::Layer::Write(::Serialization::OStream & writeTo) const {
-    writeTo.operator<<(m_id);
-    writeTo.operator<<(m_uiIndex);
-    writeTo.operator<<(m_uiCount);
-    writeTo.operator<<(m_uiGridWidth);
-    WriteCountData(writeTo);
-    return true;
-}
-
-// Linux XP2 RVA 0x2bba9e0
-bool Instance::Layer::Read(::Serialization::IStream & loadFrom) {
-    loadFrom.operator>>(m_id);
-    loadFrom.operator>>(m_uiIndex);
-    loadFrom.operator>>(m_uiCount);
-    loadFrom.operator>>(m_uiGridWidth);
-    Initialize(m_uiCount, m_uiGridWidth);
-    ReadCountData(loadFrom);
-    return true;
-}
-
-// Linux XP2 RVA 0x2bbb780
-Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta) {
-    return m_aPlotVisibilityLayers[eGroup]->ChangeCount(uiPlotIndex, iDelta);
-}
-
-} // namespace GameCore::Map::Player::Visibility
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2bba610
-OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::PlayerTypeCount& value) {
-    stream << CurrentVersion;
-    EnumToStream(stream, value.ePlayer);
-    stream << value.uCount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2bba650
-IStream& operator>>(IStream& stream, GameCore::Map::Player::Visibility::PlayerTypeCount& value) {
-    int version;
-    stream >> version;
-    EnumFromStream(stream, value.ePlayer);
-    ReadVersioned(stream, value.uCount, version, 5, 0);
-    return stream;
-}
-
-} // namespace Serialization
-
-namespace GameCore::Map::Player::Visibility {
-
-// Linux XP2 RVA 0x2bba830
-AutoVariableString Instance::Layer::toString() const {
-    AutoVariableString text;
-    text += "ID=";
-    text << m_id;
-    text += ", Index=";
-    text << m_uiIndex;
-    text += ", Count=";
-    text << m_uiCount;
-    text += ", GridWidth=";
-    text << m_uiGridWidth;
-    text += ", VisibilityCount={";
-    for (uint i = 0; i < m_uiCount; ++i) {
-        if (i != 0) text += ", ";
-        text << m_pCount[i];
-    }
-    text += "}";
-    return text;
-}
-
-} // namespace GameCore::Map::Player::Visibility
-
-// Linux XP2 RVA 0x2bba7e0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Player::Visibility::Instance::Layer & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2bba6b0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Player::Visibility::PlayerTypeCount & readFrom) {
-    saveTo << readFrom.ePlayer;
-    saveTo.append(",");
-    saveTo << readFrom.uCount;
-    return saveTo;
-}
-
-namespace GameCore::Map::Player::Visibility {
-
-// Linux XP2 RVA 0x2bbb740
-Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
-    return eGroup == EXPLICIT ? m_aExplicitLayers.edit() : m_aCombinedLayers.edit();
-}
-
-// Linux XP2 RVA 0x2bbb890
-bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
-    const auto* pkLayer = GetLayerIndex(eGroup, uiLayerIndex);
-    if (pkLayer) {
-        return pkLayer->GetCount(uiPlotIndex) > 0;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2bbb8c0
-uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
-    uint count = 0;
-    for (int i = 0; i < 6; ++i) {
-        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
-                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
-        if (coord.IsValid() && IsRevealed(coord)) ++count;
-    }
-    return count;
-}
-
-} // namespace GameCore::Map::Player::Visibility
-
-namespace GameCore::Map::Player::Visibility {
 
 void Instance::Uninitialize() {
     m_syncArchive.SetID(~0u);

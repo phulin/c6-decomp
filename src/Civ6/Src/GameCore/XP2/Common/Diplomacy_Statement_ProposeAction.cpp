@@ -1,52 +1,80 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_ProposeAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_ProposeAction.cpp)", "XP2/Common/Diplomacy_Statement_ProposeAction.cpp");
 
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace GameCore::Diplomacy::Statement {
-
-// Linux XP2 RVA 0x291b980
-// Linux XP2 RVA 0x291b9c0
-ProposeAction::~ProposeAction() {
-    delete m_pkProposedAction;
-    delete m_pkCounterAction;
-}
 
 // Linux XP2 RVA 0x291b900
 ProposeAction::ProposeAction(Types::Type eType)
@@ -60,14 +88,12 @@ ProposeAction::ProposeAction(Types::Type eType, PlayerTypes eFromPlayer, PlayerT
     SetInitiator(eFromPlayer);
 }
 
-// Linux XP2 RVA 0x291bc20
-Action::Types::Type ProposeAction::GetActionType() const { return m_pkProposedAction ? m_pkProposedAction->GetType() : Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
-
-// Linux XP2 RVA 0x291bc40
-bool ProposeAction::ActionRequiresResponse() const { return GetResponseType() == ResponseTypes::Type::INITIAL; }
-
-// Linux XP2 RVA 0x291bc50
-bool ProposeAction::IsValid() const { { if (m_pkProposedAction) return m_pkProposedAction->IsValid(); return true; } }
+// Linux XP2 RVA 0x291b980
+// Linux XP2 RVA 0x291b9c0
+ProposeAction::~ProposeAction() {
+    delete m_pkProposedAction;
+    delete m_pkCounterAction;
+}
 
 // Linux XP2 RVA 0x291b9d0
 void ProposeAction::Process(Session::Instance* pkSession) {
@@ -128,6 +154,15 @@ void ProposeAction::Process(Session::Instance* pkSession) {
         Instance::Process(pkSession);
     }
 }
+
+// Linux XP2 RVA 0x291bc20
+Action::Types::Type ProposeAction::GetActionType() const { return m_pkProposedAction ? m_pkProposedAction->GetType() : Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+
+// Linux XP2 RVA 0x291bc40
+bool ProposeAction::ActionRequiresResponse() const { return GetResponseType() == ResponseTypes::Type::INITIAL; }
+
+// Linux XP2 RVA 0x291bc50
+bool ProposeAction::IsValid() const { { if (m_pkProposedAction) return m_pkProposedAction->IsValid(); return true; } }
 
 // Linux XP2 RVA 0x291bc70
 void ProposeAction::ToVariants(ParameterMap& kMap, const Session::Instance* pkSession) const {

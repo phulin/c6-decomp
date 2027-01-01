@@ -1,116 +1,239 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 namespace Serialization {
+
 IStream& operator>>(IStream&, GameCore::Player::NotificationID&);
+
 OStream& operator<<(OStream&, const GameCore::Player::NotificationID&);
+
 IStream& operator>>(IStream&, GameCore::Notifications::Types&);
+
 OStream& operator<<(OStream&, const GameCore::Notifications::Types&);
+
 IStream& operator>>(IStream&, GameCore::Notifications::Severity::Types&);
+
 OStream& operator<<(OStream&, const GameCore::Notifications::Severity::Types&);
+
 IStream& operator>>(IStream&, GameCore::PlotCoord&);
+
 OStream& operator<<(OStream&, const GameCore::PlotCoord&);
+
 IStream& operator>>(IStream&, GameCore::Player::ComponentID&);
+
 OStream& operator<<(OStream&, const GameCore::Player::ComponentID&);
+
 IStream& operator>>(IStream&, Localization::String&);
+
 OStream& operator<<(OStream&, const Localization::String&);
-}
+
+} // namespace Serialization
 
 namespace Data {
-Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantVectorMap&);
-}
 
-// Linux XP2 RVA 0x2d2e2c0
-bool GameCore::Reporting::Notification::Instance::CanUserDismiss() const { return m_bCanUserDismiss; }
+Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantVectorMap&);
+
+} // namespace Data
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
 
 namespace GameCore::Reporting::Notification {
 
-static PoolType ms_InstancePool;
-static const int CurrentVersion = 5;
+// Linux XP2 RVA 0x2d2d640
+Notifications::Severity::Types GetSeverityTypeFromHash(uint hash) {
+    using Severity = Notifications::Severity::Types;
+    switch (hash) {
+    case 0xfbd0c5d4: return Severity::LOW;
+    case 0x28f649bb: return Severity::MEDIUM;
+    case 0x386ff61e: return Severity::HIGH;
+    case 0xba9f3062: return Severity::VERY_HIGH;
+    case 0x6e897878: return Severity::CRITICAL;
+    default: return hash < 5 ? Severity(hash) : Severity::NO_SEVERITY;
+    }
+}
 
 // Linux XP2 RVA 0x2d2d6a0
 Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Notifications::Severity::Types::LOW),
@@ -118,173 +241,6 @@ Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Not
       m_iAddedOnTurn(-1), m_iExpireOnTurnDelta(0), m_iCount(-1), m_iLockCount(0),
       m_bDismissed(false), m_bCanUserDismiss(true), m_bBlocksTurnAdvancement(false),
       m_bIsExpired(false), m_bIsAutoActivate(false), m_bHasBeenActivated(false) {}
-
-// Linux XP2 RVA 0x2d2e1e0
-const Player::Instance& Instance::GetPlayer() const {
-    return Context::Globals::GetPlayer(GetPlayerID());
-}
-
-// Linux XP2 RVA 0x2d2e1f0
-bool Instance::IsAutoActivate() const {
-    if (m_bHasBeenActivated) return true;
-    if (!Context::Globals::GetConfiguration()->IsNetworkMultiplayer()) {
-        const auto* row = Definitions::GetNotificationDefinitions().Find(uint(m_eType));
-        if (row && !row->IsShowIconSinglePlayer()) return true;
-    }
-    return m_bIsAutoActivate;
-}
-
-// Linux XP2 RVA 0x2d2e4d0
-int Instance::GetLock() const {
-    ++const_cast<Instance*>(this)->m_iLockCount;
-    return m_iLockCount;
-}
-
-// Linux XP2 RVA 0x2d2e4e0
-int Instance::ReleaseLock() const {
-    auto& count = const_cast<Instance*>(this)->m_iLockCount;
-    --count;
-    count = count > 0 ? count : 0;
-    return count;
-}
-
-// Linux XP2 RVA 0x2d2de80
-Instance& Instance::operator=(const Instance& rhs) {
-    m_ID = rhs.m_ID;
-    m_eType = rhs.m_eType;
-    m_eSeverity = rhs.m_eSeverity;
-    m_szMessage = rhs.m_szMessage;
-    m_szSummary = rhs.m_szSummary;
-    m_kLocation = rhs.m_kLocation;
-    m_kTarget = rhs.m_kTarget;
-    m_iAddedOnTurn = rhs.m_iAddedOnTurn;
-    m_iExpireOnTurnDelta = rhs.m_iExpireOnTurnDelta;
-    m_bDismissed = rhs.m_bDismissed;
-    m_bCanUserDismiss = rhs.m_bCanUserDismiss;
-    m_bBlocksTurnAdvancement = rhs.m_bBlocksTurnAdvancement;
-    m_bIsExpired = rhs.m_bIsExpired;
-    m_bIsAutoActivate = rhs.m_bIsAutoActivate;
-    m_bHasBeenActivated = rhs.m_bHasBeenActivated;
-    return *this;
-}
-
-// Linux XP2 RVA 0x2d2de30
-void Instance::Release() {
-    if (m_pkParent) {
-        m_pkParent->push_back(this);
-        m_pkParent = nullptr;
-    } else {
-        delete this;
-    }
-}
-
-// Linux XP2 RVA 0x2d2e250
-bool Instance::IsExpired() const {
-    if (AutoExpires())
-        return Context::Globals::GetGame()->GetCurrentGameTurn() >= m_iAddedOnTurn + m_iExpireOnTurnDelta;
-    return false;
-}
-
-// Linux XP2 RVA 0x2d2e290
-bool Instance::IsNeeded() const {
-    if (m_bBlocksTurnAdvancement) {
-        if (IsExpired()) return false;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2d2e2b0
-bool Instance::AutoExpires() const {
-    return m_iExpireOnTurnDelta > 0;
-}
-
-// Linux XP2 RVA 0x2d2e3b0
-EndTurnBlockingTypes Instance::GetEndTurnBlocking() const {
-    return m_bDismissed || IsExpired() ? EndTurnBlockingTypes::NO_ENDTURN_BLOCKING
-                                      : m_eDefaultEndTurnBlockingType;
-}
-
-// Linux XP2 RVA 0x2d2e2d0
-bool Instance::IsDuplicate(const Instance& kCompareTo) const {
-    if (GetType() != kCompareTo.GetType() || !(GetLocation() == kCompareTo.GetLocation()) ||
-        !(GetTarget() == kCompareTo.GetTarget())) return false;
-    const auto* unique = m_kParameters.FindVariant(0x42fc7f19);
-    if (unique && bool(*unique)) return false;
-    const auto* subtype = m_kParameters.FindVariant(0x55c7a3f8);
-    const auto* other = kCompareTo.m_kParameters.FindVariant(0x55c7a3f8);
-    if (subtype != nullptr && other != nullptr) {
-        return int(*subtype) == int(*other);
-    }
-    if (subtype == nullptr && other == nullptr) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2d2dd10
-void Instance::InitializeText() {
-    const auto* row = Definitions::GetNotificationDefinitions().Find(uint(m_eType));
-    if (!row) return;
-    if (row->GetMessageA()) m_szMessage = row->GetMessageA();
-    if (row->GetSummary()) m_szSummary = row->GetSummary();
-}
-
-// Linux XP2 RVA 0x2d2dd80
-void Instance::Activate(bool bByUser) {
-    m_bHasBeenActivated = true;
-    Event::Send(0x25f6cfd, Value(0xeab69e5a, GetID()), Value(0x78a2f946, bByUser));
-}
-
-// Linux XP2 RVA 0x2d2e660
-void Instance::UnregisterDefault() {
-    ms_InstancePool.Clear();
-}
-
-// Linux XP2 RVA 0x2d2e630
-Instance* Instance::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
-    const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Create([](Notifications::Types eNewType) -> Instance* {
-        return new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Core\Common\Notifications\Notification_Instance.cpp)", "Core/Common/Notifications/Notification_Instance.cpp"),
-            744, 51, 0) Instance(eNewType);
-    },
-        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
-}
-
-// Linux XP2 RVA 0x2d2e5b0
-Instance* Instance::Create(Instance *(* fnCreator)(Notifications::Types), PoolType* pkPool, Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
-    const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    Instance* entry;
-    if (pkPool->size()) {
-        entry = pkPool->back();
-        pkPool->pop_back();
-    } else {
-        entry = fnCreator(eType);
-    }
-    entry->Initialize(eType, ePlayer, bIsAuto, pkParameters);
-    entry->SetPool(pkPool);
-    return entry;
-}
-
-// Linux XP2 RVA 0x2d2e450
-void Instance::Dismiss() {
-    m_bDismissed = true;
-    Event::Send(0x9ad1c020, GetID());
-}
-
-// Linux XP2 RVA 0x2d2dd00
-void Instance::SetPlayerID(PlayerTypes ePlayer) {
-    m_ID.SetPlayer(ePlayer);
-}
-
-// Linux XP2 RVA 0x2d2e3e0
-void Instance::SetID(PlayerTypes ePlayer, uint uiID) {
-    m_ID.SetPlayer(ePlayer);
-    m_ID.SetID(uiID);
-}
-
-// Linux XP2 RVA 0x2d2e410
-void Instance::SetAddedTurn() {
-    m_iAddedOnTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-}
 
 // Linux XP2 RVA 0x2d2d7e0
 void Instance::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAutoNotify,
@@ -402,6 +358,50 @@ void Instance::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool 
     }
 }
 
+// Linux XP2 RVA 0x2d2dd10
+void Instance::InitializeText() {
+    const auto* row = Definitions::GetNotificationDefinitions().Find(uint(m_eType));
+    if (!row) return;
+    if (row->GetMessageA()) m_szMessage = row->GetMessageA();
+    if (row->GetSummary()) m_szSummary = row->GetSummary();
+}
+
+// Linux XP2 RVA 0x2d2dd80
+void Instance::Activate(bool bByUser) {
+    m_bHasBeenActivated = true;
+    Event::Send(0x25f6cfd, Value(0xeab69e5a, GetID()), Value(0x78a2f946, bByUser));
+}
+
+// Linux XP2 RVA 0x2d2de30
+void Instance::Release() {
+    if (m_pkParent) {
+        m_pkParent->push_back(this);
+        m_pkParent = nullptr;
+    } else {
+        delete this;
+    }
+}
+
+// Linux XP2 RVA 0x2d2de80
+Instance& Instance::operator=(const Instance& rhs) {
+    m_ID = rhs.m_ID;
+    m_eType = rhs.m_eType;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szMessage = rhs.m_szMessage;
+    m_szSummary = rhs.m_szSummary;
+    m_kLocation = rhs.m_kLocation;
+    m_kTarget = rhs.m_kTarget;
+    m_iAddedOnTurn = rhs.m_iAddedOnTurn;
+    m_iExpireOnTurnDelta = rhs.m_iExpireOnTurnDelta;
+    m_bDismissed = rhs.m_bDismissed;
+    m_bCanUserDismiss = rhs.m_bCanUserDismiss;
+    m_bBlocksTurnAdvancement = rhs.m_bBlocksTurnAdvancement;
+    m_bIsExpired = rhs.m_bIsExpired;
+    m_bIsAutoActivate = rhs.m_bIsAutoActivate;
+    m_bHasBeenActivated = rhs.m_bHasBeenActivated;
+    return *this;
+}
+
 // Linux XP2 RVA 0x2d2df60
 bool Instance::Read(Serialization::IStream& loadFrom) {
     int version;
@@ -431,6 +431,8 @@ bool Instance::Read(Serialization::IStream& loadFrom) {
     return true;
 }
 
+static const int CurrentVersion = 5;
+
 // Linux XP2 RVA 0x2d2e0b0
 bool Instance::Write(Serialization::OStream& writeTo) const {
     writeTo << CurrentVersion;
@@ -455,10 +457,125 @@ bool Instance::Write(Serialization::OStream& writeTo) const {
     return true;
 }
 
-Instance::~Instance() = default;
+// Linux XP2 RVA 0x2d2e1e0
+const Player::Instance& Instance::GetPlayer() const {
+    return Context::Globals::GetPlayer(GetPlayerID());
 }
 
+// Linux XP2 RVA 0x2d2e1f0
+bool Instance::IsAutoActivate() const {
+    if (m_bHasBeenActivated) return true;
+    if (!Context::Globals::GetConfiguration()->IsNetworkMultiplayer()) {
+        const auto* row = Definitions::GetNotificationDefinitions().Find(uint(m_eType));
+        if (row && !row->IsShowIconSinglePlayer()) return true;
+    }
+    return m_bIsAutoActivate;
+}
+
+// Linux XP2 RVA 0x2d2e250
+bool Instance::IsExpired() const {
+    if (AutoExpires())
+        return Context::Globals::GetGame()->GetCurrentGameTurn() >= m_iAddedOnTurn + m_iExpireOnTurnDelta;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d2e290
+bool Instance::IsNeeded() const {
+    if (m_bBlocksTurnAdvancement) {
+        if (IsExpired()) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2e2b0
+bool Instance::AutoExpires() const {
+    return m_iExpireOnTurnDelta > 0;
+}
+
+} // namespace GameCore::Reporting::Notification
+
+// Linux XP2 RVA 0x2d2e2c0
+bool GameCore::Reporting::Notification::Instance::CanUserDismiss() const { return m_bCanUserDismiss; }
+
 namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2d2e2d0
+bool Instance::IsDuplicate(const Instance& kCompareTo) const {
+    if (GetType() != kCompareTo.GetType() || !(GetLocation() == kCompareTo.GetLocation()) ||
+        !(GetTarget() == kCompareTo.GetTarget())) return false;
+    const auto* unique = m_kParameters.FindVariant(0x42fc7f19);
+    if (unique && bool(*unique)) return false;
+    const auto* subtype = m_kParameters.FindVariant(0x55c7a3f8);
+    const auto* other = kCompareTo.m_kParameters.FindVariant(0x55c7a3f8);
+    if (subtype != nullptr && other != nullptr) {
+        return int(*subtype) == int(*other);
+    }
+    if (subtype == nullptr && other == nullptr) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d2e3b0
+EndTurnBlockingTypes Instance::GetEndTurnBlocking() const {
+    return m_bDismissed || IsExpired() ? EndTurnBlockingTypes::NO_ENDTURN_BLOCKING
+                                      : m_eDefaultEndTurnBlockingType;
+}
+
+// Linux XP2 RVA 0x2d2dd00
+void Instance::SetPlayerID(PlayerTypes ePlayer) {
+    m_ID.SetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2d2e3e0
+void Instance::SetID(PlayerTypes ePlayer, uint uiID) {
+    m_ID.SetPlayer(ePlayer);
+    m_ID.SetID(uiID);
+}
+
+// Linux XP2 RVA 0x2d2e410
+void Instance::SetAddedTurn() {
+    m_iAddedOnTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+
+// Linux XP2 RVA 0x2d2e450
+void Instance::Dismiss() {
+    m_bDismissed = true;
+    Event::Send(0x9ad1c020, GetID());
+}
+
+} // namespace GameCore::Reporting::Notification
+
+// Linux XP2 RVA 0x2d2e4b0
+void GameCore::Reporting::Notification::Instance::OnAdd() {}
+
+// Linux XP2 RVA 0x2d2e4c0
+void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const GameCore::Reporting::Notification::Instance &) {}
+
+namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2d2e4d0
+int Instance::GetLock() const {
+    ++const_cast<Instance*>(this)->m_iLockCount;
+    return m_iLockCount;
+}
+
+// Linux XP2 RVA 0x2d2e4e0
+int Instance::ReleaseLock() const {
+    auto& count = const_cast<Instance*>(this)->m_iLockCount;
+    --count;
+    count = count > 0 ? count : 0;
+    return count;
+}
+
+// Linux XP2 RVA 0x2d2e500
+bool Instance::IsVisibleInUI() const {
+    auto* variant = m_kParameters.FindVariant(0x7c60c60f);
+    if (variant) return static_cast<bool>(*variant);
+    auto* value = GameCore::Definitions::GetNotificationDefinitions().Find(static_cast<unsigned int>(m_eType));
+    if (value) return value->IsVisibleInUI();
+    return true;
+}
+
+Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2d2e550
 bool Instance::IsIconDisplayable() const {
@@ -472,13 +589,45 @@ bool Instance::IsIconDisplayable() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2d2e500
-bool Instance::IsVisibleInUI() const {
-    auto* variant = m_kParameters.FindVariant(0x7c60c60f);
-    if (variant) return static_cast<bool>(*variant);
-    auto* value = GameCore::Definitions::GetNotificationDefinitions().Find(static_cast<unsigned int>(m_eType));
-    if (value) return value->IsVisibleInUI();
-    return true;
+// Linux XP2 RVA 0x2d2e5b0
+Instance* Instance::Create(Instance *(* fnCreator)(Notifications::Types), PoolType* pkPool, Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance* entry;
+    if (pkPool->size()) {
+        entry = pkPool->back();
+        pkPool->pop_back();
+    } else {
+        entry = fnCreator(eType);
+    }
+    entry->Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    entry->SetPool(pkPool);
+    return entry;
+}
+
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d2e630
+Instance* Instance::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    return Create([](Notifications::Types eNewType) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Core\Common\Notifications\Notification_Instance.cpp)", "Core/Common/Notifications/Notification_Instance.cpp"),
+            744, 51, 0) Instance(eNewType);
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
+}
+
+} // namespace GameCore::Reporting::Notification
+
+// Linux XP2 RVA 0x2d2e650
+void GameCore::Reporting::Notification::Instance::RegisterDefault() {
+}
+
+namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2d2e660
+void Instance::UnregisterDefault() {
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2e670
@@ -487,39 +636,7 @@ void PoolType::Clear() {
     clear();
 }
 
-// Linux XP2 RVA 0x2d2d640
-Notifications::Severity::Types GetSeverityTypeFromHash(uint hash) {
-    using Severity = Notifications::Severity::Types;
-    switch (hash) {
-    case 0xfbd0c5d4: return Severity::LOW;
-    case 0x28f649bb: return Severity::MEDIUM;
-    case 0x386ff61e: return Severity::HIGH;
-    case 0xba9f3062: return Severity::VERY_HIGH;
-    case 0x6e897878: return Severity::CRITICAL;
-    default: return hash < 5 ? Severity(hash) : Severity::NO_SEVERITY;
-    }
-}
-
 } // namespace GameCore::Reporting::Notification
-
-// Linux XP2 RVA 0x2d2e4b0
-void GameCore::Reporting::Notification::Instance::OnAdd() {}
-
-// Linux XP2 RVA 0x2d2e4c0
-void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const GameCore::Reporting::Notification::Instance &) {}
-
-// Linux XP2 RVA 0x2d2e650
-void GameCore::Reporting::Notification::Instance::RegisterDefault() {
-}
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
 
 namespace Serialization {
 

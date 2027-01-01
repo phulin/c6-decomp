@@ -1,88 +1,167 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormCorps.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_FormCorps.cpp)", "Shared/Base/UnitCommands/Unit_Commands_FormCorps.cpp");
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 
 #include <EASTL/fixed_vector.h>
+
 #include <algorithm>
 
 namespace GameCore::Unit::Commands {
@@ -92,19 +171,21 @@ void FormCorps::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d827e0
-SharedParameters::InstanceRef FormCorps::MakeParameters() const {
-    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+// Linux XP2 RVA 0x2d81e10
+FormCorps* FormCorps::Create() {
+    return new (Platform::GetMemBlockType(),
         kSourceFile,
-        231, 51, 0) ClassParameters());
+        33, 51, 0) FormCorps();
 }
 
-// Linux XP2 RVA 0x2d82740
-bool FormCorps::MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDType unitId, Request* request) {
-    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);
-    Manager::Get().MakeParameters(request);
-    EditParameters(request->pkParameters)->SetAsUnitID(playerId, unitId);
-    return true;
+// Linux XP2 RVA 0x2d81e50
+GameCore::UnitCommandTypes FormCorps::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);
+}
+
+// Linux XP2 RVA 0x2d81e70
+FormCorps::FormCorps() {
+    m_uiCommandTypeHash = Types::FORM_CORPS;
 }
 
 // Linux XP2 RVA 0x2d81e90
@@ -247,26 +328,20 @@ void FormCorps::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand)
     BaseHandler::Start(pkUnit, kCommand);
 }
 
-// Linux XP2 RVA 0x2d81e10
-FormCorps* FormCorps::Create() {
-    return new (Platform::GetMemBlockType(),
+// Linux XP2 RVA 0x2d82740
+bool FormCorps::MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDType unitId, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsUnitID(playerId, unitId);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d827e0
+SharedParameters::InstanceRef FormCorps::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         kSourceFile,
-        33, 51, 0) FormCorps();
+        231, 51, 0) ClassParameters());
 }
-
-// Linux XP2 RVA 0x2d81e50
-GameCore::UnitCommandTypes FormCorps::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);
-}
-
-// Linux XP2 RVA 0x2d81e70
-FormCorps::FormCorps() {
-    m_uiCommandTypeHash = Types::FORM_CORPS;
-}
-
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
 
 bool FormCorps::MakeRequests(const GameCore::Player::UnitID& unitId, Request* request) {
     request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);

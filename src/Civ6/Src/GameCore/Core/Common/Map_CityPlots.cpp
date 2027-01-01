@@ -1,10 +1,16 @@
 #include "CivTech/Libs/Types/Types_SparseVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 
+namespace GameCore::Map::Plot {
 
-namespace GameCore::Map::Plot { class CityAttributes; }
+ class CityAttributes;
+
+} // namespace GameCore::Map::Plot
 
 #include "CivTech/Libs/Types/Types_Vector.h"
 
@@ -15,71 +21,137 @@ using CityAttributeCache = ::Types::SparseVector<::Types::SparseVectorNodePolicy
 } // namespace GameCore::Map
 
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
 
 namespace GameCore::Map {
@@ -153,6 +225,44 @@ void CityPlots::SetValidDomains(Plot::Instance* plot) {
         attributes.SetDomainValid(DomainMask::DOMAIN_MASK_AIR, true);
 }
 
+// Linux XP2 RVA 0x2a41b40
+bool CityPlots::IsValidForDomain(const Plot::Instance* plot, DomainTypes domain) const {
+    switch (domain) {
+    case DomainTypes::DOMAIN_SEA:
+        if (!plot->IsWater() && (!plot->IsCity() || !plot->IsCoastalLand(1)))
+            return false;
+        return true;
+    case DomainTypes::DOMAIN_LAND:
+        return !plot->IsWater();
+    case DomainTypes::DOMAIN_AIR:
+    case DomainTypes::DOMAIN_HOVER:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Linux XP2 RVA 0x2a41bb0
+bool CityPlots::Initialize() {
+    if (!m_Initialized) {
+        ms_kCityAttributeCache.clear();
+        ms_kCityAttributeCache.Alloc();
+        for (int i = 0; i < m_pkParent->GetPlotCount(); ++i)
+            m_pkParent->EditPlotUnchecked(i)->InitializeCityAttributes();
+        m_Initialized = true;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a41c30
+void CityPlots::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    for (int i = 0; i < m_pkParent->GetPlotCount(); ++i)
+        m_pkParent->EditPlotUnchecked(i)->ClearCityAttributes();
+    ms_kCityAttributeCache.clear();
+}
+
 // Linux XP2 RVA 0x2a41ca0
 void CityPlots::SetWorkingCity(PlotCoord location, PlayerTypes player, int cityID) {
     if (auto* plot = m_pkParent->EditPlot(location.x, location.y))
@@ -170,6 +280,15 @@ const City::Instance* CityPlots::GetWorkingCity(PlotCoord location) const {
         }
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2a41da0
+City::Instance* CityPlots::EditWorkingCity(PlotCoord location) {
+    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
+    if (!plot) return nullptr;
+    const auto id = plot->GetCityAttributes().GetWorkingCity();
+    if (!id.IsValid()) return nullptr;
+    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
 }
 
 // Linux XP2 RVA 0x2a41e20
@@ -211,6 +330,15 @@ const City::Instance* CityPlots::GetPurchasedByCity(PlotCoord location) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2a42040
+City::Instance* CityPlots::EditPurchasedByCity(PlotCoord location) {
+    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
+    if (!plot) return nullptr;
+    const auto id = plot->GetCityAttributes().GetOwningCity();
+    if (!id.IsValid()) return nullptr;
+    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+}
+
 // Linux XP2 RVA 0x2a420c0
 GameCore::Player::CityID CityPlots::GetPurchasedByCityID(PlotCoord location) const {
     const auto* plot = m_pkParent->GetPlot(location.x, location.y);
@@ -250,6 +378,13 @@ void CityPlots::SetPurchasedPlots(const GameCore::Player::CityID& id, const City
     }
 }
 
+// Linux XP2 RVA 0x2a423a0
+void CityPlots::Clear(const CityPlotArray& plots) {
+    for (auto it = plots.begin(); it != plots.end(); ++it)
+        if (auto* plot = m_pkParent->EditPlot(*it))
+            plot->SetOwner(PlayerTypes::NO_PLAYER, ~0u);
+}
+
 // Linux XP2 RVA 0x2a42400
 void CityPlots::Clear(const GameCore::Player::CityID& id) {
     const int count = m_pkParent->GetPlotCount();
@@ -261,6 +396,19 @@ void CityPlots::Clear(const GameCore::Player::CityID& id) {
             plot->SetOwner(PlayerTypes::NO_PLAYER, ~0u);
         }
     } while (i--);
+}
+
+// Linux XP2 RVA 0x2a424a0
+bool CityPlots::RemovePlotYields(Plot::Instance* plot) {
+    auto& attributes = plot->EditCityAttributes();
+    const auto effect = attributes.GetPlotYieldEffect();
+    if (!effect) return false;
+    auto* game = Context::Globals::GetGame();
+    auto* effects = game->GetGameEffects();
+    if (!effects) return false;
+    effects->GetPlotYields().RemovePlotYields(effect);
+    attributes.SetPlotYieldEffect(0);
+    return true;
 }
 
 // Linux XP2 RVA 0x2a42500
@@ -299,82 +447,6 @@ void CityPlots::DeallocateAttributes(uint index) {
         }
         ms_kCityAttributeCache.Free(index);
     }
-}
-
-// Linux XP2 RVA 0x2a41bb0
-bool CityPlots::Initialize() {
-    if (!m_Initialized) {
-        ms_kCityAttributeCache.clear();
-        ms_kCityAttributeCache.Alloc();
-        for (int i = 0; i < m_pkParent->GetPlotCount(); ++i)
-            m_pkParent->EditPlotUnchecked(i)->InitializeCityAttributes();
-        m_Initialized = true;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2a41c30
-void CityPlots::Uninitialize() {
-    if (!m_Initialized) return;
-    m_Initialized = false;
-    for (int i = 0; i < m_pkParent->GetPlotCount(); ++i)
-        m_pkParent->EditPlotUnchecked(i)->ClearCityAttributes();
-    ms_kCityAttributeCache.clear();
-}
-
-// Linux XP2 RVA 0x2a423a0
-void CityPlots::Clear(const CityPlotArray& plots) {
-    for (auto it = plots.begin(); it != plots.end(); ++it)
-        if (auto* plot = m_pkParent->EditPlot(*it))
-            plot->SetOwner(PlayerTypes::NO_PLAYER, ~0u);
-}
-
-// Linux XP2 RVA 0x2a41b40
-bool CityPlots::IsValidForDomain(const Plot::Instance* plot, DomainTypes domain) const {
-    switch (domain) {
-    case DomainTypes::DOMAIN_SEA:
-        if (!plot->IsWater() && (!plot->IsCity() || !plot->IsCoastalLand(1)))
-            return false;
-        return true;
-    case DomainTypes::DOMAIN_LAND:
-        return !plot->IsWater();
-    case DomainTypes::DOMAIN_AIR:
-    case DomainTypes::DOMAIN_HOVER:
-        return true;
-    default:
-        return false;
-    }
-}
-
-// Linux XP2 RVA 0x2a41da0
-City::Instance* CityPlots::EditWorkingCity(PlotCoord location) {
-    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return nullptr;
-    const auto id = plot->GetCityAttributes().GetWorkingCity();
-    if (!id.IsValid()) return nullptr;
-    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
-}
-
-// Linux XP2 RVA 0x2a42040
-City::Instance* CityPlots::EditPurchasedByCity(PlotCoord location) {
-    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return nullptr;
-    const auto id = plot->GetCityAttributes().GetOwningCity();
-    if (!id.IsValid()) return nullptr;
-    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
-}
-
-// Linux XP2 RVA 0x2a424a0
-bool CityPlots::RemovePlotYields(Plot::Instance* plot) {
-    auto& attributes = plot->EditCityAttributes();
-    const auto effect = attributes.GetPlotYieldEffect();
-    if (!effect) return false;
-    auto* game = Context::Globals::GetGame();
-    auto* effects = game->GetGameEffects();
-    if (!effects) return false;
-    effects->GetPlotYields().RemovePlotYields(effect);
-    attributes.SetPlotYieldEffect(0);
-    return true;
 }
 
 void CityPlots::SetWorkingCity(PlotCoord location, const GameCore::Player::CityID& id) {

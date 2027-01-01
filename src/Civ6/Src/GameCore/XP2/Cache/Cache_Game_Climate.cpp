@@ -1,73 +1,166 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "EASTL/list.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
 
 namespace GameCore::Cache::Game::Climate {
 
 uint Manager::ms_uiComponentIndex = ~0u;
+
 uint Manager::ms_uiComponentID = 0;
+
+} // namespace GameCore::Cache::Game::Climate
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+// XP2 emits the cache records' implicit constructors and assignments
+// through these container operations.
+using StormList = eastl::vector<GameCore::StormID>;
+
+using DroughtList = eastl::vector<GameCore::DroughtID>;
+
+using GovernorList = eastl::vector<GameCore::Cache::Governor::Instance>;
+
+using PlayerAiEntry = GameCore::Cache::PlayerAi::EventStream::Entry;
+
+using EmergencyInfo = GameCore::Cache::Emergency::Manager::EmergencyInfoCache;
+
+namespace GameCore::Cache::Game::Climate {
 
 // Linux XP2 RVA 0x272f130
 void ClimateDataHandler::Update(const GameCore::Game::Climate::ClimateData& kSource) {
@@ -135,16 +228,6 @@ void ClimateDataHandler::Update(const StormUpdateData& kSource) {
     }
 }
 
-// Linux XP2 RVA 0x272f730
-void ClimateDataHandler::RemoveActiveStorm(GameCore::StormID kID) {
-    for (auto it = m_aActiveStorms.begin(); it != m_aActiveStorms.end(); ++it) {
-        if (*it == kID) {
-            m_aActiveStorms.erase(it);
-            return;
-        }
-    }
-}
-
 // Linux XP2 RVA 0x272f7c0
 void ClimateDataHandler::Update(StormUpdateData& kSource) {
     if (kSource.m_uiID < m_aStorms.get().size()) {
@@ -170,16 +253,6 @@ void ClimateDataHandler::Update(const DroughtUpdateData& kSource) {
     if (kSource.m_uiID < m_aDroughts.get().size()) {
         m_aDroughts.edit()[kSource.m_uiID] = kSource.m_kDrought;
         if (!m_aDroughts.edit()[kSource.m_uiID].m_bActive) RemoveActiveDrought(GameCore::DroughtID(kSource.m_uiID));
-    }
-}
-
-// Linux XP2 RVA 0x272fa40
-void ClimateDataHandler::RemoveActiveDrought(GameCore::DroughtID kID) {
-    for (auto it = m_aActiveDroughts.begin(); it != m_aActiveDroughts.end(); ++it) {
-        if (*it == kID) {
-            m_aActiveDroughts.erase(it);
-            return;
-        }
     }
 }
 
@@ -284,6 +357,26 @@ void ClimateDataHandler::Fill(OneOffUpdateData* pkBuffer) const {
     }
 }
 
+// Linux XP2 RVA 0x272f730
+void ClimateDataHandler::RemoveActiveStorm(GameCore::StormID kID) {
+    for (auto it = m_aActiveStorms.begin(); it != m_aActiveStorms.end(); ++it) {
+        if (*it == kID) {
+            m_aActiveStorms.erase(it);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x272fa40
+void ClimateDataHandler::RemoveActiveDrought(GameCore::DroughtID kID) {
+    for (auto it = m_aActiveDroughts.begin(); it != m_aActiveDroughts.end(); ++it) {
+        if (*it == kID) {
+            m_aActiveDroughts.erase(it);
+            return;
+        }
+    }
+}
+
 // Linux XP2 RVA 0x272ff10
 const Manager& Manager::Get() {
     return *static_cast<const Manager*>(GameCore::Cache::Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
@@ -309,38 +402,9 @@ Manager* Manager::CreateComponent() {
 // Linux XP2 RVA 0x27300d0
 void Manager::Initialize(GameCore::Game::IInstance* pkParent) { m_pkParent = pkParent; }
 
-// Linux XP2 RVA 0x2730100
-void Manager::InitializeCache(bool) { Manager::UpdateCache(false, false); }
-
-// Linux XP2 RVA 0x2730110
-void Manager::UpdateCache(bool, bool bSyncCheck) {
-    if (bSyncCheck) {
-        ClimateDataHandler scratch;
-        scratch.Update(GameCore::Game::Climate::Manager::Get().GetValues());
-    }
-    m_kValues.Update(GameCore::Game::Climate::Manager::Get().GetValues());
-}
+Manager::Manager() {}
 
 } // namespace GameCore::Cache::Game::Climate
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Cache::Game::Climate {
-Manager::Manager() {}
-}
-
-// XP2 emits the cache records' implicit constructors and assignments
-// through these container operations.
-using StormList = eastl::vector<GameCore::StormID>;
-using DroughtList = eastl::vector<GameCore::DroughtID>;
-using GovernorList = eastl::vector<GameCore::Cache::Governor::Instance>;
-using PlayerAiEntry = GameCore::Cache::PlayerAi::EventStream::Entry;
-using EmergencyInfo = GameCore::Cache::Emergency::Manager::EmergencyInfoCache;
 
 // Linux XP2 RVA 0x2730190
 template StormList& StormList::operator=(const StormList&);
@@ -473,9 +537,17 @@ void Manager::Uninitialize() {}
 // Linux XP2 RVA 0x27300f0
 void Manager::Reset() {}
 
-} // namespace GameCore::Cache::Game::Climate
+// Linux XP2 RVA 0x2730100
+void Manager::InitializeCache(bool) { Manager::UpdateCache(false, false); }
 
-namespace GameCore::Cache::Game::Climate {
+// Linux XP2 RVA 0x2730110
+void Manager::UpdateCache(bool, bool bSyncCheck) {
+    if (bSyncCheck) {
+        ClimateDataHandler scratch;
+        scratch.Update(GameCore::Game::Climate::Manager::Get().GetValues());
+    }
+    m_kValues.Update(GameCore::Game::Climate::Manager::Get().GetValues());
+}
 
 Manager::~Manager() {}
 

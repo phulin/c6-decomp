@@ -1,43 +1,64 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
-
-
-namespace GameCore::Cache::Game::Climate::EventStream { class ClimateEventEntry; }
-
-namespace GameCore::Cache::Game::Climate::EventStream { class ResourceConsumedEntry; }
-
-namespace GameCore::Cache::Game::Climate::EventStream { class StormEntry; }
-
-namespace GameCore::Cache::Game::Climate::EventStream { class DroughtEntry; }
-
-namespace GameCore::Cache::Game::Climate::EventStream { class CarbonSequesteredEntry; }
-
-namespace GameCore::Cache::Game::Climate::EventStream { class OneOffEntry; }
 
 namespace GameCore::Cache::Game::Climate::EventStream {
 
+ class ClimateEventEntry;
+
+ class ResourceConsumedEntry;
+
+ class StormEntry;
+
+ class DroughtEntry;
+
+ class CarbonSequesteredEntry;
+
+ class OneOffEntry;
 
 // Linux XP2 RVA 0x273cbc0
 void Manager::Initialize() {
@@ -52,16 +73,16 @@ void Manager::Initialize() {
     RegisterEvents();
 }
 
-// Linux XP2 RVA 0x273ce80
-const char * Manager::GetName() const {
-    return "GameClimate";
-}
-
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<ClimateEventEntry>, 1152> ms_aClimateEventInstances;
+
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<ResourceConsumedEntry>, 768> ms_aResourceConsumedInstances;
+
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<StormEntry>, 2176> ms_aStormInstances;
+
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<DroughtEntry>, 1664> ms_aDroughtInstances;
+
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<CarbonSequesteredEntry>, 512> ms_aCarbonSequesteredInstances;
+
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<OneOffEntry>, 1408> ms_aOneOffInstances;
 
 // Linux XP2 RVA 0x273ce20
@@ -74,36 +95,9 @@ void Manager::Uninitialize() {
     ms_aOneOffInstances.destroy();
 }
 
-// Linux XP2 RVA 0x273d900
-void Manager::OnClimateCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    Process(static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
-}
-
-// Linux XP2 RVA 0x273d910
-void Manager::OnClimateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(-1129745441), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), 0xffffffff, ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x273d8e0
-void Manager::OnResourceConsumedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(30713988), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), 0xffffffff, ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x273d830
-void Manager::Destroy(GameCore::Cache::Game::Climate::EventStream::Type eType, uint uiID) {
-    if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbca973dfu)) {
-        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ClimateEventEntry>, 1152> >(ms_aClimateEventInstances, uiID);
-    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x1d4a884u)) {
-        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ResourceConsumedEntry>, 768> >(ms_aResourceConsumedInstances, uiID);
-    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x768ba93du)) {
-        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::StormEntry>, 2176> >(ms_aStormInstances, uiID);
-    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x752489abu)) {
-        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::DroughtEntry>, 1664> >(ms_aDroughtInstances, uiID);
-    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbf3e8b4u)) {
-        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::CarbonSequesteredEntry>, 512> >(ms_aCarbonSequesteredInstances, uiID);
-    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x4513ea0au)) {
-        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::OneOffEntry>, 1408> >(ms_aOneOffInstances, uiID);
-    }
+// Linux XP2 RVA 0x273ce80
+const char * Manager::GetName() const {
+    return "GameClimate";
 }
 
 // Linux XP2 RVA 0x273ce90
@@ -144,36 +138,6 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
     kList.back().m_uiReserved = ms_aOneOffInstances.capacity();
     kList.back().m_uiNodeSize = ms_aOneOffInstances.entry_size();
     kList.back().m_uiMaxAllocated = ms_aOneOffInstances.max_allocated();
-}
-
-// Linux XP2 RVA 0x273d990
-void Manager::OnCarbonSequestered(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(200534196), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x273d9c0
-void Manager::OnDroughtAdded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x273d9f0
-void Manager::OnDroughtRemoved(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(2), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x273da20
-void Manager::OnOneOff(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933002), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x273d930
-void Manager::OnStormAdded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
-}
-
-// Linux XP2 RVA 0x273d960
-void Manager::OnStormChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d580
@@ -236,6 +200,23 @@ void Manager::Process(GameCore::Cache::Game::Climate::EventStream::Type eType, u
     }
 }
 
+// Linux XP2 RVA 0x273d830
+void Manager::Destroy(GameCore::Cache::Game::Climate::EventStream::Type eType, uint uiID) {
+    if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbca973dfu)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ClimateEventEntry>, 1152> >(ms_aClimateEventInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x1d4a884u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ResourceConsumedEntry>, 768> >(ms_aResourceConsumedInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x768ba93du)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::StormEntry>, 2176> >(ms_aStormInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x752489abu)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::DroughtEntry>, 1664> >(ms_aDroughtInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbf3e8b4u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::CarbonSequesteredEntry>, 512> >(ms_aCarbonSequesteredInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x4513ea0au)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::OneOffEntry>, 1408> >(ms_aOneOffInstances, uiID);
+    }
+}
+
 // Linux XP2 RVA 0x273cc40
 void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0xd7c38a3, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnResourceConsumedToMap), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnClimateCacheUpdate));
@@ -246,6 +227,51 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x7f2abd3, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnDroughtAdded), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnClimateCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xa5168c8e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnDroughtRemoved), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnClimateCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xd548fc58, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnOneOff), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Climate::EventStream::Manager::OnClimateCacheUpdate));
+}
+
+// Linux XP2 RVA 0x273d900
+void Manager::OnClimateCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    Process(static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+}
+
+// Linux XP2 RVA 0x273d8e0
+void Manager::OnResourceConsumedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(30713988), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), 0xffffffff, ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x273d910
+void Manager::OnClimateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(-1129745441), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), 0xffffffff, ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x273d930
+void Manager::OnStormAdded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x273d960
+void Manager::OnStormChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x273d9c0
+void Manager::OnDroughtAdded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x273d9f0
+void Manager::OnDroughtRemoved(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(2), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x273d990
+void Manager::OnCarbonSequestered(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(200534196), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x273da20
+void Manager::OnOneOff(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933002), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 } // namespace GameCore::Cache::Game::Climate::EventStream

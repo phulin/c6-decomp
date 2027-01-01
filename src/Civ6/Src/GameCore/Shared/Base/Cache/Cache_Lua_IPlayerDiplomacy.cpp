@@ -1,35 +1,102 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
 
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 namespace GameCore::Cache::Lua {
+
+int32 IPlayerDiplomacy::lGetRecentMissions(lua_State* L) {
+    auto* diplomacy = GetInstance(L, 1, true);
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    int count = lua_tointeger(L, 3);
+    const int skip = lua_tointeger(L, 4);
+    int remaining = diplomacy->GetCountSpyMissions() - skip;
+    if (remaining <= 0) return 0;
+    if (count > remaining) count = remaining;
+    lua_createtable(L, count, 0);
+    for (int i = 1; i <= count; ++i) {
+        PushMissionToLua(L, player, diplomacy->GetNthSpyMission(--remaining));
+        lua_rawseti(L, -2, i);
+    }
+    return 1;
+}
+
+int32 IPlayerDiplomacy::lIsDiplomaticActionValid(lua_State* L) {
+    auto* diplomacy = GetInstance(L, 1, true);
+    const int args = lua_gettop(L);
+    const auto action = static_cast<GameCore::AI::DiplomaticActions>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 3));
+    bool details = false;
+    if (args >= 4) {
+        if (lua_isboolean(L, 4)) details = lua_toboolean(L, 4) != 0;
+    }
+    ::Data::TypedVariantMap results(&GameCore::Diplomacy::Action::Instance::GetVariantManager());
+    const bool valid = diplomacy->IsDiplomaticActionValid(action, player, details ? &results : nullptr);
+    lua_pushboolean(L, valid);
+    if (details) GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, true);
+    return details ? 2 : 1;
+}
 
 // Linux XP2 RVA 0x27a1c30
 void IPlayerDiplomacy::Register(lua_State* L) {
@@ -39,6 +106,9 @@ void IPlayerDiplomacy::Register(lua_State* L) {
             38, 51, 0) IPlayerDiplomacy());
     }
 }
+
+// Linux XP2 RVA 0x27a1ca0
+void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x27a1cb0
 void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
@@ -122,67 +192,45 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsPromiseMade");
 }
 
-// Linux XP2 RVA 0x27a26c0
-int32 IPlayerDiplomacy::lComputeDOWWarmongerPoints(lua_State * L) {
+// Linux XP2 RVA 0x27a2380
+int32 IPlayerDiplomacy::lGetPlayersMet(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, instance->ComputeDOWWarmongerPoints(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::WarTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3))));
+    lua_createtable(L, instance->GetNumPlayersMet(), 0);
+    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
+    auto* begin2 = wasEverAliveIDs.begin();
+    auto* end2 = wasEverAliveIDs.end();
+    int i2 = 1;
+    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
+    while (end2 != it2) {
+        const auto met = instance->HasMet(*it2);
+        if (met) {
+            GameCore::Cache::Lua::IPlayer::PushPlayer(L, *it2);
+            lua_rawseti(L, -2, i2);
+        }
+        i2 = (met ? i2 + 1 : i2);
+        ++it2;
+    }
     return 1;
 }
 
-// Linux XP2 RVA 0x27a2b80
-int32 IPlayerDiplomacy::lGetMission(lua_State * L) {
+// Linux XP2 RVA 0x27a2440
+int32 IPlayerDiplomacy::lGetPlayersMetIDs(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    const auto value = lua_tointeger(L, 2);
-    auto* nthSpyMission = instance->GetNthSpyMission(lua_tointeger(L, 3));
-    if (nthSpyMission) {
-        PushMissionToLua(L, static_cast<GameCore::PlayerTypes>(value), nthSpyMission);
-        return 1;
+    lua_createtable(L, instance->GetNumPlayersMet(), 0);
+    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
+    auto* begin2 = wasEverAliveIDs.begin();
+    auto* end2 = wasEverAliveIDs.end();
+    int i2 = 1;
+    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
+    while (end2 != it2) {
+        const auto met = instance->HasMet(*it2);
+        if (met) {
+            lua_pushinteger(L, static_cast<int>(*it2));
+            lua_rawseti(L, -2, i2);
+        }
+        i2 = (met ? i2 + 1 : i2);
+        ++it2;
     }
-    return 0;
-}
-
-// Linux XP2 RVA 0x27a2c50
-void IPlayerDiplomacy::PushMissionToLua(lua_State * L, GameCore::PlayerTypes ePlayer, const GameCore::Player::MissionHistoryRecord * pkRecord) {
-    lua_createtable(L, 0, 8);
-    lua_pushstring(L, GameCore::Context::Globals::GetPlayer(ePlayer).GetNameManager().GetCitizenNameFromIndex(pkRecord->m_iNameIndex));
-    lua_setfield(L, -2, "Name");
-    lua_pushinteger(L, static_cast<int>(pkRecord->m_eOperation));
-    lua_setfield(L, -2, "Operation");
-    const GameCore::Player::ComponentID kCityID(pkRecord->m_eTargetPlayer, pkRecord->m_uiTargetCityID, static_cast<GameCore::Player::ComponentID::Type>(2));
-    auto* city = GameCore::City::CManager::EditCity(kCityID);
-    if (!city) {
-        lua_pushstring(L, "LOC_GOSSIP_LOST_CITY");
-    } else {
-        lua_pushstring(L, city->GetName());
-    }
-    lua_setfield(L, -2, "CityName");
-    lua_pushinteger(L, pkRecord->m_iCompletionTurn);
-    lua_setfield(L, -2, "CompletionTurn");
-    lua_pushinteger(L, pkRecord->m_iTargetPlotIndex);
-    lua_setfield(L, -2, "PlotIndex");
-    lua_pushinteger(L, static_cast<int>(pkRecord->m_eInitialResult));
-    lua_setfield(L, -2, "InitialResult");
-    lua_pushinteger(L, static_cast<int>(pkRecord->m_eEscapeResult));
-    lua_setfield(L, -2, "EscapeResult");
-    lua_pushinteger(L, pkRecord->m_iLevelAfterMission);
-    lua_setfield(L, -2, "LevelAfter");
-    lua_pushinteger(L, pkRecord->m_iLootInfo);
-    lua_setfield(L, -2, "LootInfo");
-}
-
-// Linux XP2 RVA 0x27a2610
-int32 IPlayerDiplomacy::lComputeCityWarmongerPoints(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
-    lua_pushinteger(L, instance->ComputeCityWarmongerPoints(instance2->GetComponentID(), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3)), lua_toboolean(L, 4)));
-    return 1;
-}
-
-// Linux XP2 RVA 0x27a2a60
-int32 IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State * L) {
-    GetInstance(L, 1, true);
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    lua_pushinteger(L, GameCore::Rules::Economic::Get().GetDiplomaticActionCost(numberOrHash));
     return 1;
 }
 
@@ -229,6 +277,21 @@ int32 IPlayerDiplomacy::lGetNthOffMapSpy(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27a2610
+int32 IPlayerDiplomacy::lComputeCityWarmongerPoints(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+    lua_pushinteger(L, instance->ComputeCityWarmongerPoints(instance2->GetComponentID(), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3)), lua_toboolean(L, 4)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a26c0
+int32 IPlayerDiplomacy::lComputeDOWWarmongerPoints(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->ComputeDOWWarmongerPoints(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::WarTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3))));
+    return 1;
+}
+
 // Linux XP2 RVA 0x27a2970
 int32 IPlayerDiplomacy::lGetSourceTurnsRemaining(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -248,6 +311,55 @@ int32 IPlayerDiplomacy::lGetWarmongerLevel(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27a2a60
+int32 IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State * L) {
+    GetInstance(L, 1, true);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    lua_pushinteger(L, GameCore::Rules::Economic::Get().GetDiplomaticActionCost(numberOrHash));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2b80
+int32 IPlayerDiplomacy::lGetMission(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    auto* nthSpyMission = instance->GetNthSpyMission(lua_tointeger(L, 3));
+    if (nthSpyMission) {
+        PushMissionToLua(L, static_cast<GameCore::PlayerTypes>(value), nthSpyMission);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27a2c50
+void IPlayerDiplomacy::PushMissionToLua(lua_State * L, GameCore::PlayerTypes ePlayer, const GameCore::Player::MissionHistoryRecord * pkRecord) {
+    lua_createtable(L, 0, 8);
+    lua_pushstring(L, GameCore::Context::Globals::GetPlayer(ePlayer).GetNameManager().GetCitizenNameFromIndex(pkRecord->m_iNameIndex));
+    lua_setfield(L, -2, "Name");
+    lua_pushinteger(L, static_cast<int>(pkRecord->m_eOperation));
+    lua_setfield(L, -2, "Operation");
+    const GameCore::Player::ComponentID kCityID(pkRecord->m_eTargetPlayer, pkRecord->m_uiTargetCityID, static_cast<GameCore::Player::ComponentID::Type>(2));
+    auto* city = GameCore::City::CManager::EditCity(kCityID);
+    if (!city) {
+        lua_pushstring(L, "LOC_GOSSIP_LOST_CITY");
+    } else {
+        lua_pushstring(L, city->GetName());
+    }
+    lua_setfield(L, -2, "CityName");
+    lua_pushinteger(L, pkRecord->m_iCompletionTurn);
+    lua_setfield(L, -2, "CompletionTurn");
+    lua_pushinteger(L, pkRecord->m_iTargetPlotIndex);
+    lua_setfield(L, -2, "PlotIndex");
+    lua_pushinteger(L, static_cast<int>(pkRecord->m_eInitialResult));
+    lua_setfield(L, -2, "InitialResult");
+    lua_pushinteger(L, static_cast<int>(pkRecord->m_eEscapeResult));
+    lua_setfield(L, -2, "EscapeResult");
+    lua_pushinteger(L, pkRecord->m_iLevelAfterMission);
+    lua_setfield(L, -2, "LevelAfter");
+    lua_pushinteger(L, pkRecord->m_iLootInfo);
+    lua_setfield(L, -2, "LootInfo");
+}
+
 // Linux XP2 RVA 0x27a2bf0
 int32 IPlayerDiplomacy::lIsPromiseMade(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -257,93 +369,5 @@ int32 IPlayerDiplomacy::lIsPromiseMade(lua_State * L) {
     lua_pushboolean(L, result);
     return 1;
 }
-
-// Linux XP2 RVA 0x27a2380
-int32 IPlayerDiplomacy::lGetPlayersMet(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetNumPlayersMet(), 0);
-    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
-    auto* begin2 = wasEverAliveIDs.begin();
-    auto* end2 = wasEverAliveIDs.end();
-    int i2 = 1;
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
-    while (end2 != it2) {
-        const auto met = instance->HasMet(*it2);
-        if (met) {
-            GameCore::Cache::Lua::IPlayer::PushPlayer(L, *it2);
-            lua_rawseti(L, -2, i2);
-        }
-        i2 = (met ? i2 + 1 : i2);
-        ++it2;
-    }
-    return 1;
-}
-
-// Linux XP2 RVA 0x27a2440
-int32 IPlayerDiplomacy::lGetPlayersMetIDs(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetNumPlayersMet(), 0);
-    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
-    auto* begin2 = wasEverAliveIDs.begin();
-    auto* end2 = wasEverAliveIDs.end();
-    int i2 = 1;
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
-    while (end2 != it2) {
-        const auto met = instance->HasMet(*it2);
-        if (met) {
-            lua_pushinteger(L, static_cast<int>(*it2));
-            lua_rawseti(L, -2, i2);
-        }
-        i2 = (met ? i2 + 1 : i2);
-        ++it2;
-    }
-    return 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-namespace GameCore::Cache::Lua {
-
-int32 IPlayerDiplomacy::lGetRecentMissions(lua_State* L) {
-    auto* diplomacy = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    int count = lua_tointeger(L, 3);
-    const int skip = lua_tointeger(L, 4);
-    int remaining = diplomacy->GetCountSpyMissions() - skip;
-    if (remaining <= 0) return 0;
-    if (count > remaining) count = remaining;
-    lua_createtable(L, count, 0);
-    for (int i = 1; i <= count; ++i) {
-        PushMissionToLua(L, player, diplomacy->GetNthSpyMission(--remaining));
-        lua_rawseti(L, -2, i);
-    }
-    return 1;
-}
-
-int32 IPlayerDiplomacy::lIsDiplomaticActionValid(lua_State* L) {
-    auto* diplomacy = GetInstance(L, 1, true);
-    const int args = lua_gettop(L);
-    const auto action = static_cast<GameCore::AI::DiplomaticActions>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 3));
-    bool details = false;
-    if (args >= 4) {
-        if (lua_isboolean(L, 4)) details = lua_toboolean(L, 4) != 0;
-    }
-    ::Data::TypedVariantMap results(&GameCore::Diplomacy::Action::Instance::GetVariantManager());
-    const bool valid = diplomacy->IsDiplomaticActionValid(action, player, details ? &results : nullptr);
-    lua_pushboolean(L, valid);
-    if (details) GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, true);
-    return details ? 2 : 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x27a1ca0
-void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

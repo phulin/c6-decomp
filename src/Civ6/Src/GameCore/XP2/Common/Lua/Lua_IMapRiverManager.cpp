@@ -1,57 +1,115 @@
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IMapRiverManager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_River_Manager.h"
+
 #ifdef _MSC_VER
 #endif
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Reflection.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
+#include "CivTech/Libs/Lua/Lua_Types.h"
 
 namespace GameCore::Lua {
 
@@ -59,10 +117,6 @@ namespace GameCore::Lua {
 #ifdef _MSC_VER
 __forceinline
 #endif
-static const Map::River::IRiverDataModel & GetRiverModel(lua_State * L) {
-    if (Scripting::Manager::GetInstance().IsGameCoreState(L)) return Map::River::Manager::Get().GetRiverModel();
-    return Cache::Map::River::Manager::Get().GetRiverModel();
-}
 
 // Linux XP2 RVA 0x2ccaeb0
 void IMapRiverManager::RegisterMembers(lua_State * L) {
@@ -86,40 +140,9 @@ void IMapRiverManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetRiverByID, "GetRiverByID");
 }
 
-// Linux XP2 RVA 0x2ccb6e0
-int32 IMapRiverManager::lCanBeFlooded(lua_State * L) {
-    int intValue;
-    bool result = false;
-    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        result = GetRiverModel(L).CanBeFlooded(intValue);
-    }
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccb4d0
-int32 IMapRiverManager::lGetFloodplainLocation(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    auto& riverModel = GetRiverModel(L);
-    auto floodplainLocation = riverModel.GetFloodplainLocation(static_cast<GameCore::NamedRiverTypes>(value));
-    if (floodplainLocation.IsValid()) {
-        lua_pushinteger(L, floodplainLocation.x);
-        lua_pushinteger(L, floodplainLocation.y);
-        return 2;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ccb620
-int32 IMapRiverManager::lGetNumFloodableRivers(lua_State * L) {
-    lua_pushinteger(L, GetRiverModel(L).GetNumFloodableRivers());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccb650
-int32 IMapRiverManager::lGetNumFloods(lua_State * L) {
-    lua_pushinteger(L, GetRiverModel(L).GetNumFloods());
-    return 1;
+static const Map::River::IRiverDataModel & GetRiverModel(lua_State * L) {
+    if (Scripting::Manager::GetInstance().IsGameCoreState(L)) return Map::River::Manager::Get().GetRiverModel();
+    return Cache::Map::River::Manager::Get().GetRiverModel();
 }
 
 // Linux XP2 RVA 0x2ccb040
@@ -128,15 +151,12 @@ int32 IMapRiverManager::lGetNumRivers(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2ccb680
-int32 IMapRiverManager::lGetRiverForFloodplain(lua_State * L) {
-    int intValue;
-    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        auto& riverModel = GetRiverModel(L);
-        lua_pushinteger(L, static_cast<int>(riverModel.GetRiverForFloodplain(intValue)));
-        return 1;
-    }
-    return 0;
+// Linux XP2 RVA 0x2ccb070
+int32 IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto& riverModel = GetRiverModel(L);
+    lua_pushinteger(L, static_cast<int>(riverModel.GetRiverTypeAtIndex(value)));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ccb0b0
@@ -180,22 +200,52 @@ int32 IMapRiverManager::lGetRiverNameByType(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2ccb070
-int32 IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
+// Linux XP2 RVA 0x2ccb4d0
+int32 IMapRiverManager::lGetFloodplainLocation(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
     auto& riverModel = GetRiverModel(L);
-    lua_pushinteger(L, static_cast<int>(riverModel.GetRiverTypeAtIndex(value)));
+    auto floodplainLocation = riverModel.GetFloodplainLocation(static_cast<GameCore::NamedRiverTypes>(value));
+    if (floodplainLocation.IsValid()) {
+        lua_pushinteger(L, floodplainLocation.x);
+        lua_pushinteger(L, floodplainLocation.y);
+        return 2;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ccb620
+int32 IMapRiverManager::lGetNumFloodableRivers(lua_State * L) {
+    lua_pushinteger(L, GetRiverModel(L).GetNumFloodableRivers());
     return 1;
 }
 
-} // namespace GameCore::Lua
+// Linux XP2 RVA 0x2ccb650
+int32 IMapRiverManager::lGetNumFloods(lua_State * L) {
+    lua_pushinteger(L, GetRiverModel(L).GetNumFloods());
+    return 1;
+}
 
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Reflection.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
-#include "CivTech/Libs/Lua/Lua_Types.h"
+// Linux XP2 RVA 0x2ccb680
+int32 IMapRiverManager::lGetRiverForFloodplain(lua_State * L) {
+    int intValue;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        auto& riverModel = GetRiverModel(L);
+        lua_pushinteger(L, static_cast<int>(riverModel.GetRiverForFloodplain(intValue)));
+        return 1;
+    }
+    return 0;
+}
 
-namespace GameCore::Lua {
+// Linux XP2 RVA 0x2ccb6e0
+int32 IMapRiverManager::lCanBeFlooded(lua_State * L) {
+    int intValue;
+    bool result = false;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        result = GetRiverModel(L).CanBeFlooded(intValue);
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
 
 static ::Lua::Table RiverPlots(lua_State* L, Map::River::PlotIndexVectorPtr plots) {
     auto table = ::Lua::Table::Create(L, plots->size(), 0);

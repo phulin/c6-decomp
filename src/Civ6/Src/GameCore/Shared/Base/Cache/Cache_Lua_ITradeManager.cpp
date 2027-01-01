@@ -1,32 +1,128 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ITradeManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27ac480
 static void GetOriginAndDestination(lua_State* L, int iFromIndex,
                                     GameCore::Player::CityID& kOrigin,
-                                    GameCore::Player::CityID& kDestination) {
-    const auto eOriginPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iFromIndex));
-    const int iOriginCityID = lua_tointeger(L, iFromIndex + 1);
-    kOrigin.ComponentID::Set(eOriginPlayer, iOriginCityID);
-    const auto eDestinationPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iFromIndex + 2));
-    const int iDestinationCityID = lua_tointeger(L, iFromIndex + 3);
-    kDestination.ComponentID::Set(eDestinationPlayer, iDestinationCityID);
+                                    GameCore::Player::CityID& kDestination);
+
+namespace {
+
+template<class Calculate>
+int32 PushRouteYields(lua_State* L, Calculate calculate) {
+    GameCore::Player::CityID origin, destination;
+    GetOriginAndDestination(L, 2, origin, destination);
+    const uint count = Definitions::GetYieldDefinitions().GetCount();
+    auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
+    FixedPointBufferVector yields(storage, count);
+    calculate(origin.GetPlayer(), origin.GetID(), destination.GetPlayer(), destination.GetID(), &yields);
+    lua_createtable(L, yields.size(), 0);
+    int i = 1;
+    for (const auto& value : yields) {
+        lua_pushnumber(L, value.AsFloat());
+        lua_rawseti(L, -2, i++);
+    }
+    return 1;
+}
+
+} // namespace
+
+int32 ITradeManager::lCalculateOriginYieldsFromPotentialRoute(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateOriginYieldsFromPotentialRoute(from, origin, to, destination, yields);
+    });
+}
+
+int32 ITradeManager::lCalculateOriginYieldsFromPath(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateOriginYieldsFromPath(from, origin, to, destination, yields);
+    });
+}
+
+int32 ITradeManager::lCalculateOriginYieldsFromAttachingResource(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateOriginYieldsFromAttachingResource(from, origin, to, destination, yields, resource);
+    });
+}
+
+int32 ITradeManager::lCalculateOriginYieldsFromModifiers(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateOriginYieldsFromModifiers(from, origin, to, destination, yields, resource, true, YieldTypes(-1));
+    });
+}
+
+int32 ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateDestinationYieldsFromPotentialRoute(from, origin, to, destination, yields);
+    });
+}
+
+int32 ITradeManager::lCalculateDestinationYieldsFromPath(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateDestinationYieldsFromPath(from, origin, to, destination, yields);
+    });
+}
+
+int32 ITradeManager::lCalculateDestinationYieldsFromAttachingResource(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateDestinationYieldsFromAttachingResource(from, origin, to, destination, yields, resource);
+    });
+}
+
+int32 ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
+    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
+        manager->CalculateDestinationYieldsFromModifiers(from, origin, to, destination, yields, resource, true, YieldTypes(-1));
+    });
 }
 
 // Linux XP2 RVA 0x27ab340
@@ -37,6 +133,9 @@ void ITradeManager::Register(lua_State* L) {
             27, 51, 0) ITradeManager());
     }
 }
+
+// Linux XP2 RVA 0x27ab3b0
+void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x27ab3c0
 void ITradeManager::PushMethods(lua_State* L, int t) {
@@ -124,6 +223,18 @@ int32 ITradeManager::lIsRouteAllowed(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27ac480
+static void GetOriginAndDestination(lua_State* L, int iFromIndex,
+                                    GameCore::Player::CityID& kOrigin,
+                                    GameCore::Player::CityID& kDestination) {
+    const auto eOriginPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iFromIndex));
+    const int iOriginCityID = lua_tointeger(L, iFromIndex + 1);
+    kOrigin.ComponentID::Set(eOriginPlayer, iOriginCityID);
+    const auto eDestinationPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iFromIndex + 2));
+    const int iDestinationCityID = lua_tointeger(L, iFromIndex + 3);
+    kDestination.ComponentID::Set(eDestinationPlayer, iDestinationCityID);
+}
+
 // Linux XP2 RVA 0x27ac250
 int32 ITradeManager::lGetTradeRoutePath(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -165,100 +276,5 @@ int32 ITradeManager::lGetTradeRoutePath(lua_State * L) {
     create2.Push();
     return 3;
 }
-
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-
-namespace GameCore::Cache::Lua {
-
-namespace {
-template<class Calculate>
-int32 PushRouteYields(lua_State* L, Calculate calculate) {
-    GameCore::Player::CityID origin, destination;
-    GetOriginAndDestination(L, 2, origin, destination);
-    const uint count = Definitions::GetYieldDefinitions().GetCount();
-    auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
-    FixedPointBufferVector yields(storage, count);
-    calculate(origin.GetPlayer(), origin.GetID(), destination.GetPlayer(), destination.GetID(), &yields);
-    lua_createtable(L, yields.size(), 0);
-    int i = 1;
-    for (const auto& value : yields) {
-        lua_pushnumber(L, value.AsFloat());
-        lua_rawseti(L, -2, i++);
-    }
-    return 1;
-}
-} // namespace
-
-int32 ITradeManager::lCalculateOriginYieldsFromPotentialRoute(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateOriginYieldsFromPotentialRoute(from, origin, to, destination, yields);
-    });
-}
-
-int32 ITradeManager::lCalculateOriginYieldsFromPath(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateOriginYieldsFromPath(from, origin, to, destination, yields);
-    });
-}
-
-int32 ITradeManager::lCalculateOriginYieldsFromAttachingResource(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateOriginYieldsFromAttachingResource(from, origin, to, destination, yields, resource);
-    });
-}
-
-int32 ITradeManager::lCalculateOriginYieldsFromModifiers(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateOriginYieldsFromModifiers(from, origin, to, destination, yields, resource, true, YieldTypes(-1));
-    });
-}
-
-int32 ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateDestinationYieldsFromPotentialRoute(from, origin, to, destination, yields);
-    });
-}
-
-int32 ITradeManager::lCalculateDestinationYieldsFromPath(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateDestinationYieldsFromPath(from, origin, to, destination, yields);
-    });
-}
-
-int32 ITradeManager::lCalculateDestinationYieldsFromAttachingResource(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateDestinationYieldsFromAttachingResource(from, origin, to, destination, yields, resource);
-    });
-}
-
-int32 ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_gettop(L) >= 6 ? lua_tointeger(L, 6) : -1);
-    return PushRouteYields(L, [=](PlayerTypes from, int origin, PlayerTypes to, int destination, FixedPointBufferVector* yields) {
-        manager->CalculateDestinationYieldsFromModifiers(from, origin, to, destination, yields, resource, true, YieldTypes(-1));
-    });
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x27ab3b0
-void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

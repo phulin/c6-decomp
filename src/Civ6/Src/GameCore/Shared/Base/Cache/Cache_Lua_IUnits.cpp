@@ -1,4 +1,8 @@
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "CivTech/Libs/Types/Types_Vector.h"
 
@@ -9,21 +13,65 @@ using TempUnitArray = ::Types::Vector<GameCore::Unit::Instance *, ::Types::Linea
 } // namespace GameCore::Cache::Lua
 
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_UnitContainer.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 namespace GameCore::Cache::Lua {
+
+namespace {
+
+enum class UnitPlotLayer { Base, ByID, ByIndex };
+
+} // namespace
+
+// Linux XP2 RVA 0x27b4b70
+void IUnits::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IUnits.cpp)", "Shared/Base/Cache/Cache_Lua_IUnits.cpp"),
+            43, 51, 0) IUnits());
+    }
+    RegisterMethods(L);
+}
+
+// Linux XP2 RVA 0x27b4be0
+GameCore::Cache::Map::UnitContainer * IUnits::GetInstance(lua_State * arg1, int arg2) {
+    return const_cast<GameCore::Cache::Map::UnitContainer *>(&GameCore::Cache::Context::GetMap().GetUnits());
+}
 
 // Linux XP2 RVA 0x27b4c00
 void IUnits::RegisterMembers(lua_State * L) {
@@ -41,16 +89,6 @@ void IUnits::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetLayerCount, "GetLayerCount");
 }
 
-// Linux XP2 RVA 0x27b4b70
-void IUnits::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IUnits.cpp)", "Shared/Base/Cache/Cache_Lua_IUnits.cpp"),
-            43, 51, 0) IUnits());
-    }
-    RegisterMethods(L);
-}
-
 // Linux XP2 RVA 0x27b4d10
 int32 IUnits::lAreUnitsInPlot(lua_State * L) {
     GameCore::PlotCoord kLocation;
@@ -60,27 +98,6 @@ int32 IUnits::lAreUnitsInPlot(lua_State * L) {
         lua_pushboolean(L, false);
     }
     return 1;
-}
-
-// Linux XP2 RVA 0x27b5b10
-int32 IUnits::lGetLayerCount(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1)->GetLayerCount());
-    return 1;
-}
-
-// Linux XP2 RVA 0x27b4e70
-int32 IUnits::lGetUnitCountInPlot(lua_State * L) {
-    GameCore::PlotCoord plotCoord;
-    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr))
-        lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(plotCoord));
-    else
-        lua_pushinteger(L, 0);
-    return 1;
-}
-
-// Linux XP2 RVA 0x27b4be0
-GameCore::Cache::Map::UnitContainer * IUnits::GetInstance(lua_State * arg1, int arg2) {
-    return const_cast<GameCore::Cache::Map::UnitContainer *>(&GameCore::Cache::Context::GetMap().GetUnits());
 }
 
 // Linux XP2 RVA 0x27b4d80
@@ -99,6 +116,16 @@ int32 IUnits::lAreUnitsInPlotLayerID(lua_State * L) {
         return 1;
     }
     lua_pushboolean(L, false);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b4e70
+int32 IUnits::lGetUnitCountInPlot(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr))
+        lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(plotCoord));
+    else
+        lua_pushinteger(L, 0);
     return 1;
 }
 
@@ -136,18 +163,13 @@ int32 IUnits::lGetUnitCountInPlotLayerIndex(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-
-namespace GameCore::Cache::Lua {
+// Linux XP2 RVA 0x27b5b10
+int32 IUnits::lGetLayerCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetLayerCount());
+    return 1;
+}
 
 namespace {
-enum class UnitPlotLayer { Base, ByID, ByIndex };
 
 int32 PushUnitsAtPlot(lua_State* L, UnitPlotLayer mode, bool filterPlayer) {
     ::Types::Vector<Unit::Instance*, ::Types::LinearAlloc::DefaultInline<Unit::Instance*, 8, 1, 51>> result;
@@ -183,6 +205,7 @@ int32 PushUnitsAtPlot(lua_State* L, UnitPlotLayer mode, bool filterPlayer) {
     }
     return 1;
 }
+
 } // namespace
 
 int32 IUnits::lGetUnitsInPlot(lua_State* L) {

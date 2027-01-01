@@ -1,60 +1,88 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityBuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityBuildQueue_Reflection.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
 namespace GameCore::Exports {
-
-// Linux XP2 RVA 0x2c7a570
-CityBuildQueue::CityBuildQueue(GameCore::City::BuildQueue * pkBuildQueue)
-    : m_pkBuildQueue(pkBuildQueue), m_pkCacheBuildQueue(nullptr), m_uiRefCount(1) {}
-
-// Linux XP2 RVA 0x2c7a5b0
-CityBuildQueue::CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuildQueue)
-    : m_pkBuildQueue(nullptr), m_pkCacheBuildQueue(pkBuildQueue), m_uiRefCount(1) {}
-
-// Linux XP2 RVA 0x2c7a660
-void CityBuildQueue::Destroy() {
-    DecrementReference();
-}
 
 // Linux XP2 RVA 0x2c7a550
 void CityBuildQueue::operator delete(void * p) {
@@ -66,6 +94,14 @@ void * CityBuildQueue::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
+// Linux XP2 RVA 0x2c7a570
+CityBuildQueue::CityBuildQueue(GameCore::City::BuildQueue * pkBuildQueue)
+    : m_pkBuildQueue(pkBuildQueue), m_pkCacheBuildQueue(nullptr), m_uiRefCount(1) {}
+
+// Linux XP2 RVA 0x2c7a5b0
+CityBuildQueue::CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuildQueue)
+    : m_pkBuildQueue(nullptr), m_pkCacheBuildQueue(pkBuildQueue), m_uiRefCount(1) {}
+
 // Linux XP2 RVA 0x2c7a600
 void * CityBuildQueue::QueryInterface(::Types::GUID guidInterface) {
     if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
@@ -76,14 +112,9 @@ void * CityBuildQueue::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c7a8e0
-int CityBuildQueue::GetProgress(GameCore::BuildingTypes eBuilding) const {
-    return m_pkBuildQueue ? m_pkBuildQueue->GetProgress(eBuilding) : m_pkCacheBuildQueue->GetBuildingProgress(eBuilding);
-}
-
-// Linux XP2 RVA 0x2c7aa00
-bool CityBuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
-    return m_pkBuildQueue ? m_pkBuildQueue->HasBeenPlaced(eBuilding) : m_pkCacheBuildQueue->HasBeenPlaced(eBuilding);
+// Linux XP2 RVA 0x2c7a660
+void CityBuildQueue::Destroy() {
+    DecrementReference();
 }
 
 // Linux XP2 RVA 0x2c7a670
@@ -112,36 +143,6 @@ int CityBuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash) const {
 bool CityBuildQueue::HasProductionProgress(GameCore::HashID eProductionHash) const {
     return m_pkBuildQueue ? m_pkBuildQueue->HasProductionProgress(eProductionHash)
         : m_pkCacheBuildQueue->HasProductionProgress(eProductionHash);
-}
-
-// Linux XP2 RVA 0x2c7a9e0
-bool CityBuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
-    return m_pkBuildQueue ? m_pkBuildQueue->HasBeenPlaced(eProductionHash)
-        : m_pkCacheBuildQueue->HasBeenPlaced(eProductionHash);
-}
-
-// Linux XP2 RVA 0x2c7aa20
-bool CityBuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
-    return m_pkBuildQueue ? m_pkBuildQueue->HasBeenPlaced(eDistrict)
-        : m_pkCacheBuildQueue->HasBeenPlaced(eDistrict);
-}
-
-// Linux XP2 RVA 0x2c7aa40
-int CityBuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
-    return m_pkBuildQueue ? m_pkBuildQueue->GetConstructionPlot(eProductionHash)
-        : m_pkCacheBuildQueue->GetConstructionPlot(eProductionHash);
-}
-
-// Linux XP2 RVA 0x2c7aa60
-int CityBuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
-    return m_pkBuildQueue ? m_pkBuildQueue->GetConstructionPlot(eBuilding)
-        : m_pkCacheBuildQueue->GetConstructionPlot(eBuilding);
-}
-
-// Linux XP2 RVA 0x2c7aa80
-int CityBuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
-    return m_pkBuildQueue ? m_pkBuildQueue->GetConstructionPlot(eDistrict)
-        : m_pkCacheBuildQueue->GetConstructionPlot(eDistrict);
 }
 
 // Linux XP2 RVA 0x2c7a780
@@ -209,6 +210,11 @@ int CityBuildQueue::GetProgress(GameCore::UnitTypes eUnit) const {
     return m_pkBuildQueue ? m_pkBuildQueue->GetProgress(eUnit) : m_pkCacheBuildQueue->GetUnitProgress(eUnit);
 }
 
+// Linux XP2 RVA 0x2c7a8e0
+int CityBuildQueue::GetProgress(GameCore::BuildingTypes eBuilding) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->GetProgress(eBuilding) : m_pkCacheBuildQueue->GetBuildingProgress(eBuilding);
+}
+
 // Linux XP2 RVA 0x2c7a900
 int CityBuildQueue::GetProgress(GameCore::DistrictTypes eDistrict) const {
     return m_pkBuildQueue ? m_pkBuildQueue->GetProgress(eDistrict)
@@ -249,6 +255,41 @@ GameCore::UnitTypes CityBuildQueue::GetCurrentProductionUnit() const {
 GameCore::ProjectTypes CityBuildQueue::GetCurrentProductionProject() const {
     return m_pkBuildQueue ? m_pkBuildQueue->GetCurrentProductionProject()
         : m_pkCacheBuildQueue->GetCurrentProductionProject();
+}
+
+// Linux XP2 RVA 0x2c7a9e0
+bool CityBuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->HasBeenPlaced(eProductionHash)
+        : m_pkCacheBuildQueue->HasBeenPlaced(eProductionHash);
+}
+
+// Linux XP2 RVA 0x2c7aa00
+bool CityBuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->HasBeenPlaced(eBuilding) : m_pkCacheBuildQueue->HasBeenPlaced(eBuilding);
+}
+
+// Linux XP2 RVA 0x2c7aa20
+bool CityBuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->HasBeenPlaced(eDistrict)
+        : m_pkCacheBuildQueue->HasBeenPlaced(eDistrict);
+}
+
+// Linux XP2 RVA 0x2c7aa40
+int CityBuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->GetConstructionPlot(eProductionHash)
+        : m_pkCacheBuildQueue->GetConstructionPlot(eProductionHash);
+}
+
+// Linux XP2 RVA 0x2c7aa60
+int CityBuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->GetConstructionPlot(eBuilding)
+        : m_pkCacheBuildQueue->GetConstructionPlot(eBuilding);
+}
+
+// Linux XP2 RVA 0x2c7aa80
+int CityBuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->GetConstructionPlot(eDistrict)
+        : m_pkCacheBuildQueue->GetConstructionPlot(eDistrict);
 }
 
 // Linux XP2 RVA 0x2c7aac0
@@ -332,10 +373,6 @@ void CityBuildQueue::GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) 
     return m_pkBuildQueue ? m_pkBuildQueue->GetProjectsCost(pkBuffer, uiBufferSize)
         : m_pkCacheBuildQueue->GetProjectsCost(pkBuffer, uiBufferSize);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Constants1 *) {}
 

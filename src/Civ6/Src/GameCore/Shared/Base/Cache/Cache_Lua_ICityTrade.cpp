@@ -1,16 +1,29 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityTrade.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include <algorithm>
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityTrade_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
 
 namespace GameCore::Cache::Lua {
@@ -23,6 +36,9 @@ void ICityTrade::Register(lua_State* L) {
             27, 51, 0) ICityTrade());
     }
 }
+
+// Linux XP2 RVA 0x277f8a0
+void ICityTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x277f8b0
 void ICityTrade::PushMethods(lua_State* L, int t) {
@@ -123,8 +139,5 @@ int32 ICityTrade::lRouteYieldsHelper(lua_State* L, const eastl::vector<FixedPoin
 
     return 1;
 }
-
-// Linux XP2 RVA 0x277f8a0
-void ICityTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

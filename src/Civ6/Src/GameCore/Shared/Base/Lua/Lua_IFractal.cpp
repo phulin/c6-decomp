@@ -1,44 +1,103 @@
 #include "CivTech/Libs/Lua/Lua_Common.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IFractal.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Fractal_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include <new>
 
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cb2310
+static bool HasFlag(lua_State* L, int idx, const char* flag) {
+    lua_getfield(L, idx, flag);
+    return !lua_isnil(L, -1);
+}
+
+// Linux XP2 RVA 0x2cb2040
+static int GetFractalFlags(lua_State* L, int idx) {
+    luaL_checktype(L, idx, LUA_TTABLE);
+    const int top = lua_gettop(L);
+    int flags = 0;
+    if (HasFlag(L, idx, "FRAC_WRAP_X")) flags |= 1;
+    if (HasFlag(L, idx, "FRAC_WRAP_Y")) flags |= 2;
+    if (HasFlag(L, idx, "FRAC_PERCENT")) flags |= 4;
+    if (HasFlag(L, idx, "FRAC_POLAR")) flags |= 8;
+    if (HasFlag(L, idx, "FRAC_CENTER_RIFT")) flags |= 16;
+    if (HasFlag(L, idx, "FRAC_INVERT_HEIGHTS")) flags |= 32;
+    lua_settop(L, top);
+    return flags;
+}
 
 // Linux XP2 RVA 0x2cb1cd0
 void IFractal::Register(lua_State* L) {
@@ -61,25 +120,36 @@ int IFractal::pRegister(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cb2310
-static bool HasFlag(lua_State* L, int idx, const char* flag) {
-    lua_getfield(L, idx, flag);
-    return !lua_isnil(L, -1);
+// Linux XP2 RVA 0x2cb1f90
+int32 IFractal::lBuildRidges(lua_State* L) {
+    luaL_checktype(L, 1, 7);
+    auto* fractal = static_cast<Fractal::Instance*>(lua_touserdata(L, 1));
+    auto& random = Context::Globals::EditMap()->GetTerrainBuilder().GetRandom();
+    const int count = lua_tointeger(L, 2);
+    const int flags = GetFractalFlags(L, 3);
+    const int ridgeWeight = lua_tointeger(L, 4);
+    const int fractalWeight = lua_tointeger(L, 5);
+    fractal->RidgeBuilder(random, count, flags, ridgeWeight, fractalWeight);
+    return 0;
 }
 
-// Linux XP2 RVA 0x2cb2040
-static int GetFractalFlags(lua_State* L, int idx) {
-    luaL_checktype(L, idx, LUA_TTABLE);
-    const int top = lua_gettop(L);
-    int flags = 0;
-    if (HasFlag(L, idx, "FRAC_WRAP_X")) flags |= 1;
-    if (HasFlag(L, idx, "FRAC_WRAP_Y")) flags |= 2;
-    if (HasFlag(L, idx, "FRAC_PERCENT")) flags |= 4;
-    if (HasFlag(L, idx, "FRAC_POLAR")) flags |= 8;
-    if (HasFlag(L, idx, "FRAC_CENTER_RIFT")) flags |= 16;
-    if (HasFlag(L, idx, "FRAC_INVERT_HEIGHTS")) flags |= 32;
-    lua_settop(L, top);
-    return flags;
+// Linux XP2 RVA 0x2cb2130
+GameCore::Fractal::Instance* IFractal::CreateFractal(lua_State* L) {
+    using Fractal = GameCore::Fractal::Instance;
+    auto* value = new (lua_newuserdata(L, sizeof(Fractal))) Fractal();
+    lua_createtable(L, 0, 0);
+    lua_createtable(L, 0, 0);
+    lua_pushvalue(L, -3);
+    hks_pushnamedcclosure(L, lGetHeight, 1, "lGetHeight", 0);
+    lua_setfield(L, -2, "GetHeight");
+    lua_pushvalue(L, -3);
+    hks_pushnamedcclosure(L, lBuildRidges, 1, "lBuildRidges", 0);
+    lua_setfield(L, -2, "BuildRidges");
+    lua_setfield(L, -2, "__index");
+    hks_pushnamedcclosure(L, lDestroy, 0, "lDestroy", 0);
+    lua_setfield(L, -2, "__gc");
+    lua_setmetatable(L, -2);
+    return value;
 }
 
 // Linux XP2 RVA 0x2cb1da0
@@ -111,19 +181,6 @@ int32 IFractal::lCreateRifts(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cb1f90
-int32 IFractal::lBuildRidges(lua_State* L) {
-    luaL_checktype(L, 1, 7);
-    auto* fractal = static_cast<Fractal::Instance*>(lua_touserdata(L, 1));
-    auto& random = Context::Globals::EditMap()->GetTerrainBuilder().GetRandom();
-    const int count = lua_tointeger(L, 2);
-    const int flags = GetFractalFlags(L, 3);
-    const int ridgeWeight = lua_tointeger(L, 4);
-    const int fractalWeight = lua_tointeger(L, 5);
-    fractal->RidgeBuilder(random, count, flags, ridgeWeight, fractalWeight);
-    return 0;
-}
-
 // Linux XP2 RVA 0x2cb22e0
 int32 IFractal::lDestroy(lua_State* L) {
     luaL_checktype(L, 1, 7);
@@ -146,25 +203,6 @@ int32 IFractal::lGetHeight(lua_State* L) {
         lua_pushinteger(L, fractal->GetHeight(x, y));
     }
     return 1;
-}
-
-// Linux XP2 RVA 0x2cb2130
-GameCore::Fractal::Instance* IFractal::CreateFractal(lua_State* L) {
-    using Fractal = GameCore::Fractal::Instance;
-    auto* value = new (lua_newuserdata(L, sizeof(Fractal))) Fractal();
-    lua_createtable(L, 0, 0);
-    lua_createtable(L, 0, 0);
-    lua_pushvalue(L, -3);
-    hks_pushnamedcclosure(L, lGetHeight, 1, "lGetHeight", 0);
-    lua_setfield(L, -2, "GetHeight");
-    lua_pushvalue(L, -3);
-    hks_pushnamedcclosure(L, lBuildRidges, 1, "lBuildRidges", 0);
-    lua_setfield(L, -2, "BuildRidges");
-    lua_setfield(L, -2, "__index");
-    hks_pushnamedcclosure(L, lDestroy, 0, "lDestroy", 0);
-    lua_setfield(L, -2, "__gc");
-    lua_setmetatable(L, -2);
-    return value;
 }
 
 } // namespace GameCore::Lua

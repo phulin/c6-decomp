@@ -1,64 +1,124 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Yield_Monitor.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 
 #include <algorithm>
+
 #include <functional>
 
-namespace GameCore { extern int NUM_YIELD_TYPES; }
+namespace GameCore {
+
+ extern int NUM_YIELD_TYPES;
+
+} // namespace GameCore
 
 namespace GameCore::YieldMonitor {
 
@@ -67,32 +127,6 @@ void Instance::Initialize() {
     InitializePlotYields();
     InitializeTradeYields();
     RegisterEvents();
-}
-
-// Linux XP2 RVA 0x2c660f0
-void Instance::InitializePlotYields() {
-    const auto& rMap = GameCore::Map::GetInstance();
-    const int iPlotCount = rMap.GetPlotCount();
-    const auto eObserver = GameCore::Context::Globals::GetLocalObserver();
-
-    m_PlotYields.resize(iPlotCount);
-
-    for (int iPlot = 0; iPlot < iPlotCount; ++iPlot) {
-        auto& pYields = m_PlotYields[iPlot];
-        const auto* pPlot = rMap.GetPlot(iPlot);
-        pYields.Reset(0);
-
-        for (int iYieldType = 0; iYieldType < NUM_YIELD_TYPES; ++iYieldType) {
-            pYields[iYieldType] = pPlot->GetYield(static_cast<GameCore::YieldTypes>(iYieldType), eObserver, false);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2c661f0
-void Instance::InitializeTradeYields() {
-    m_TradeYields.clear();
-    GameCore::Trade::Manager::Get().IterateRoutes(
-        std::bind(&Instance::OnTradeRouteAdded, this, std::placeholders::_1));
 }
 
 // Linux XP2 RVA 0x2c662b0
@@ -117,42 +151,23 @@ void Instance::RegisterEvents() {
         GameCore::Cache::Dispatcher::CacheEventHandler(ignoreCacheEvent));
 }
 
-// Linux XP2 RVA 0x2c66430
-void Instance::OnMessagesProcessed(
-    uint, const GameCore::Events::EventData1 *, const ::Data::TypedVariantMap *) {
-    if (GameCore::Player::Processor::GetActiveHumanPlayerCount() == 0) return;
-    CheckForPlotYieldChanges();
-    CheckForTradeYieldChanges();
-}
+// Linux XP2 RVA 0x2c660f0
+void Instance::InitializePlotYields() {
+    const auto& rMap = GameCore::Map::GetInstance();
+    const int iPlotCount = rMap.GetPlotCount();
+    const auto eObserver = GameCore::Context::Globals::GetLocalObserver();
 
-// Linux XP2 RVA 0x2c66450
-void Instance::OnTradeRouteActivityChanged(
-    uint, const GameCore::Events::EventData1 * pEventData, const ::Data::TypedVariantMap *) {
-    TradeYieldsKey key(pEventData->kCity1, pEventData->kCity2);
-    auto position = ASL::StdLib::Lower_bound::lower_bound(
-        m_TradeYields.begin(), m_TradeYields.end(), key);
-    if (position == m_TradeYields.end() || *position != key) {
-        const auto* route = GameCore::Trade::Manager::Get().GetRoute(
-            pEventData->kCity1, pEventData->kCity2);
-        if (route != nullptr) OnTradeRouteAdded(*route);
-    } else {
-        m_TradeYields.erase(position);
+    m_PlotYields.resize(iPlotCount);
+
+    for (int iPlot = 0; iPlot < iPlotCount; ++iPlot) {
+        auto& pYields = m_PlotYields[iPlot];
+        const auto* pPlot = rMap.GetPlot(iPlot);
+        pYields.Reset(0);
+
+        for (int iYieldType = 0; iYieldType < NUM_YIELD_TYPES; ++iYieldType) {
+            pYields[iYieldType] = pPlot->GetYield(static_cast<GameCore::YieldTypes>(iYieldType), eObserver, false);
+        }
     }
-}
-
-// Linux XP2 RVA 0x2c665a0
-void Instance::OnTunerRequestUpdate(
-    uint, const GameCore::Events::EventData1 * pEventData, const ::Data::TypedVariantMap *) {
-    if (pEventData->hSubType != 0 && pEventData->hSubType != 0xd9a34c75) return;
-    CheckForPlotYieldChanges();
-    CheckForTradeYieldChanges();
-}
-
-// Linux XP2 RVA 0x2c665d0
-void Instance::OnRandomEventOccurred(
-    uint, const GameCore::Events::EventData1 *, const ::Data::TypedVariantMap *) {
-    CheckForPlotYieldChanges();
-    CheckForTradeYieldChanges();
 }
 
 // Linux XP2 RVA 0x2c665f0
@@ -183,6 +198,13 @@ void Instance::CheckForPlotYieldChanges() {
         GameCore::Reporting::Event::Send(
             0x8fef0d8e);
     }
+}
+
+// Linux XP2 RVA 0x2c661f0
+void Instance::InitializeTradeYields() {
+    m_TradeYields.clear();
+    GameCore::Trade::Manager::Get().IterateRoutes(
+        std::bind(&Instance::OnTradeRouteAdded, this, std::placeholders::_1));
 }
 
 // Linux XP2 RVA 0x2c66740
@@ -238,15 +260,48 @@ void Instance::CheckForTradeYieldChanges() {
     GameCore::Trade::Manager::Get().IterateRoutes(visitRoute);
 }
 
+// Linux XP2 RVA 0x2c66430
+void Instance::OnMessagesProcessed(
+    uint, const GameCore::Events::EventData1 *, const ::Data::TypedVariantMap *) {
+    if (GameCore::Player::Processor::GetActiveHumanPlayerCount() == 0) return;
+    CheckForPlotYieldChanges();
+    CheckForTradeYieldChanges();
+}
+
+// Linux XP2 RVA 0x2c66450
+void Instance::OnTradeRouteActivityChanged(
+    uint, const GameCore::Events::EventData1 * pEventData, const ::Data::TypedVariantMap *) {
+    TradeYieldsKey key(pEventData->kCity1, pEventData->kCity2);
+    auto position = ASL::StdLib::Lower_bound::lower_bound(
+        m_TradeYields.begin(), m_TradeYields.end(), key);
+    if (position == m_TradeYields.end() || *position != key) {
+        const auto* route = GameCore::Trade::Manager::Get().GetRoute(
+            pEventData->kCity1, pEventData->kCity2);
+        if (route != nullptr) OnTradeRouteAdded(*route);
+    } else {
+        m_TradeYields.erase(position);
+    }
+}
+
+// Linux XP2 RVA 0x2c665a0
+void Instance::OnTunerRequestUpdate(
+    uint, const GameCore::Events::EventData1 * pEventData, const ::Data::TypedVariantMap *) {
+    if (pEventData->hSubType != 0 && pEventData->hSubType != 0xd9a34c75) return;
+    CheckForPlotYieldChanges();
+    CheckForTradeYieldChanges();
+}
+
+// Linux XP2 RVA 0x2c665d0
+void Instance::OnRandomEventOccurred(
+    uint, const GameCore::Events::EventData1 *, const ::Data::TypedVariantMap *) {
+    CheckForPlotYieldChanges();
+    CheckForTradeYieldChanges();
+}
+
 void Instance::Uninitialize() {
     m_PlotYields.clear();
     m_PlotYields.shrink_to_fit();
 }
-
-} // namespace GameCore::YieldMonitor
-
-
-namespace GameCore::YieldMonitor {
 
 Instance g_GlobalInstance;
 

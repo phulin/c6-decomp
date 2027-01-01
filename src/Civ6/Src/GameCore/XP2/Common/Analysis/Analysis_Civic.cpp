@@ -1,26 +1,45 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Civic.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 #include <EASTL/algorithm.h>
+
 #include <EASTL/sort.h>
 
 #include <climits>
@@ -51,6 +70,16 @@ void Civic::FindFullCulturePath(GameCore::CivicTypes target, CivicPath& civicPat
         civicPath.push_back(current);
     }
     eastl::reverse(civicPath.begin(), civicPath.end());
+}
+
+Civic::Civic() = default;
+
+// Linux XP2 RVA 0x21df6e0
+int Civic::ComputeCultureCost(const CivicPath& civicPath) const {
+    const auto& culture = GameCore::Game::Culture::Get();
+    int total = 0;
+    for (auto id : civicPath) total += culture.GetCivicCost(id, true);
+    return total;
 }
 
 // Linux XP2 RVA 0x21df740
@@ -104,19 +133,6 @@ void Civic::BuildCivicGraph() {
             }
         }
     }
-}
-
-Civic::Civic() = default;
-}
-
-namespace GameCore::Analysis {
-
-// Linux XP2 RVA 0x21df6e0
-int Civic::ComputeCultureCost(const CivicPath& civicPath) const {
-    const auto& culture = GameCore::Game::Culture::Get();
-    int total = 0;
-    for (auto id : civicPath) total += culture.GetCivicCost(id, true);
-    return total;
 }
 
 } // namespace GameCore::Analysis

@@ -1,24 +1,67 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Moment.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameHistoryManager_Reflection.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGameHistoryManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace GameCore::Cache::Lua {
+
+::Lua::Table IGameHistoryManager::ExposeMomentData(lua_State* L, const Game::History::Manager::Moment* moment) {
+    auto data = ::Lua::Table::Create(L, 0, 6);
+    if (!moment) return data;
+    data["ID"] = moment->m_iID;
+    data["EraScore"] = moment->m_iEraScore;
+    data["Type"] = static_cast<int>(moment->m_eTypeHash);
+    data["Turn"] = moment->m_iTurn;
+    data["GameEra"] = static_cast<int>(moment->m_eGameEra);
+    data["ActingPlayer"] = static_cast<int>(moment->m_eActingPlayerID);
+    data["ActionPlotX"] = moment->m_kActionPlot.x;
+    data["ActionPlotY"] = moment->m_kActionPlot.y;
+    data["HasEverBeenCommemorated"] = moment->m_bHasEverBeenCommemorated;
+    data["InstanceDescription"] = moment->m_kInstanceDescription.c_str();
+    auto extra = ::Lua::Table::Create(L, moment->m_vExtraData.size(), 0);
+    data["ExtraData"] = extra;
+    int index = 1;
+    for (const auto& e : moment->m_vExtraData) {
+        auto item = ::Lua::Table::Create(L, 0, 2);
+        item["DataType"] = static_cast<int>(e.first);
+        item["DataValue"] = e.second;
+        extra[index++] = item;
+    }
+    return data;
+}
 
 // Linux XP2 RVA 0x2790050
 void IGameHistoryManager::Register(lua_State* L) {
@@ -28,6 +71,9 @@ void IGameHistoryManager::Register(lua_State* L) {
             C6_SOURCE_LINE(41, 45), 51, 0) IGameHistoryManager());
     }
 }
+
+// Linux XP2 RVA 0x27900c0
+void IGameHistoryManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x27900d0
 void IGameHistoryManager::PushMethods(lua_State* L, int t) {
@@ -96,42 +142,5 @@ int32 IGameHistoryManager::lHasPrideMoments(lua_State * L) {
     lua_pushboolean(L, 0);
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-
-namespace GameCore::Cache::Lua {
-
-::Lua::Table IGameHistoryManager::ExposeMomentData(lua_State* L, const Game::History::Manager::Moment* moment) {
-    auto data = ::Lua::Table::Create(L, 0, 6);
-    if (!moment) return data;
-    data["ID"] = moment->m_iID;
-    data["EraScore"] = moment->m_iEraScore;
-    data["Type"] = static_cast<int>(moment->m_eTypeHash);
-    data["Turn"] = moment->m_iTurn;
-    data["GameEra"] = static_cast<int>(moment->m_eGameEra);
-    data["ActingPlayer"] = static_cast<int>(moment->m_eActingPlayerID);
-    data["ActionPlotX"] = moment->m_kActionPlot.x;
-    data["ActionPlotY"] = moment->m_kActionPlot.y;
-    data["HasEverBeenCommemorated"] = moment->m_bHasEverBeenCommemorated;
-    data["InstanceDescription"] = moment->m_kInstanceDescription.c_str();
-    auto extra = ::Lua::Table::Create(L, moment->m_vExtraData.size(), 0);
-    data["ExtraData"] = extra;
-    int index = 1;
-    for (const auto& e : moment->m_vExtraData) {
-        auto item = ::Lua::Table::Create(L, 0, 2);
-        item["DataType"] = static_cast<int>(e.first);
-        item["DataValue"] = e.second;
-        extra[index++] = item;
-    }
-    return data;
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x27900c0
-void IGameHistoryManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

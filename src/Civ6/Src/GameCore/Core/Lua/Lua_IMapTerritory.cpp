@@ -1,19 +1,35 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritory.h"
+
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Lua {
@@ -52,20 +68,26 @@ void IMapTerritory::PushMethods(lua_State* L, int t) {
     }
 }
 
+// Linux XP2 RVA 0x2ccf5f0
+void IMapTerritory::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ccf220
+int32 IMapTerritory::lIsNone(lua_State * L) {
+    const bool hasTerritory = GetInstance(L, 0, true) != nullptr;
+    lua_pushboolean(L, hasTerritory);
+    return 1;
+}
+
 // Linux XP2 RVA 0x2ccf250
 int32 IMapTerritory::lGetID(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetID());
     return 1;
 }
 
-// Linux XP2 RVA 0x2ccf4e0
-int32 IMapTerritory::lGetName(lua_State * L) {
-    Localization::String string(GetInstance(L, 1, true)->GetName());
-    if (!string.IsEmpty()) {
-        lua_pushstring(L, string.toUTF8());
-        return 1;
-    }
-    return 0;
+// Linux XP2 RVA 0x2ccf280
+int32 IMapTerritory::lGetTerrainClass(lua_State * L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1, true)->GetPrimaryTerrainClass()));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ccf2b0
@@ -77,12 +99,6 @@ int32 IMapTerritory::lGetPlotCount(lua_State * L) {
 // Linux XP2 RVA 0x2ccf360
 int32 IMapTerritory::lGetRiverEdgeCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetRiverEdgeCount());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccf330
-int32 IMapTerritory::lGetTotalFeatures(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetTotalFeatures());
     return 1;
 }
 
@@ -111,9 +127,9 @@ int32 IMapTerritory::lGetFeatureCount(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2ccf280
-int32 IMapTerritory::lGetTerrainClass(lua_State * L) {
-    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1, true)->GetPrimaryTerrainClass()));
+// Linux XP2 RVA 0x2ccf330
+int32 IMapTerritory::lGetTotalFeatures(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTotalFeatures());
     return 1;
 }
 
@@ -135,6 +151,16 @@ int32 IMapTerritory::lGetCentroid(lua_State * L) {
     return 2;
 }
 
+// Linux XP2 RVA 0x2ccf4e0
+int32 IMapTerritory::lGetName(lua_State * L) {
+    Localization::String string(GetInstance(L, 1, true)->GetName());
+    if (!string.IsEmpty()) {
+        lua_pushstring(L, string.toUTF8());
+        return 1;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2ccf570
 int32 IMapTerritory::lSetName(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -146,15 +172,5 @@ int32 IMapTerritory::lSetName(lua_State * L) {
     }
     return 0;
 }
-
-// Linux XP2 RVA 0x2ccf220
-int32 IMapTerritory::lIsNone(lua_State * L) {
-    const bool hasTerritory = GetInstance(L, 0, true) != nullptr;
-    lua_pushboolean(L, hasTerritory);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccf5f0
-void IMapTerritory::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

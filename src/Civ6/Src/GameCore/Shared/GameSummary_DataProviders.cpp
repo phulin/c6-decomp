@@ -1,21 +1,34 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_DataProviders.h"
 
 namespace GameCore::GameSummary {
 
-// Linux XP2 RVA 0x2d34640
-int TurnDataProvider::GetCurrentGameTurn() const {
-    auto* game = GameCore::Context::Globals::GetGame();
-    if (game) return game->GetCurrentGameTurn();
-    return -1;
+// Linux XP2 RVA 0x2d34580
+bool TurnDataProvider::IsValidPlayer(const GameCore::Player::Instance & player) const {
+    const auto includeMajors = IncludeMajors();
+    IncludeMinors();
+    const auto includeTrivial = IncludeTrivial();
+    const auto major = player.IsMajor();
+    const auto minor = player.IsMinor();
+    if ((includeMajors & major) == 0 && (includeMajors & major) == 0) return !(((major | (!includeTrivial)) | minor));
+    return true;
 }
 
 // Linux XP2 RVA 0x2d345f0
@@ -32,15 +45,11 @@ bool TurnDataProvider::IsValidPlayer(GameCore::PlayerTypes ePlayer) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2d34580
-bool TurnDataProvider::IsValidPlayer(const GameCore::Player::Instance & player) const {
-    const auto includeMajors = IncludeMajors();
-    IncludeMinors();
-    const auto includeTrivial = IncludeTrivial();
-    const auto major = player.IsMajor();
-    const auto minor = player.IsMinor();
-    if ((includeMajors & major) == 0 && (includeMajors & major) == 0) return !(((major | (!includeTrivial)) | minor));
-    return true;
+// Linux XP2 RVA 0x2d34640
+int TurnDataProvider::GetCurrentGameTurn() const {
+    auto* game = GameCore::Context::Globals::GetGame();
+    if (game) return game->GetCurrentGameTurn();
+    return -1;
 }
 
 // Linux XP2 RVA 0x2d34660

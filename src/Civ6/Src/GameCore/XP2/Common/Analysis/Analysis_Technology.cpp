@@ -1,22 +1,37 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Technology.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 #include <EASTL/algorithm.h>
+
 #include <EASTL/sort.h>
 
 #include <climits>
@@ -47,6 +62,16 @@ void Technology::FindFullResearchPath(GameCore::TechTypes target, TechPath& tech
         techPath.push_back(current);
     }
     eastl::reverse(techPath.begin(), techPath.end());
+}
+
+Technology::Technology() = default;
+
+// Linux XP2 RVA 0x21e56b0
+int Technology::ComputeScienceCost(const TechPath& techPath) const {
+    const auto& techs = GameCore::Game::Techs::Get();
+    int total = 0;
+    for (auto id : techPath) total += techs.GetTechCost(id, true);
+    return total;
 }
 
 // Linux XP2 RVA 0x21e5710
@@ -100,19 +125,6 @@ void Technology::BuildTechGraph() {
             }
         }
     }
-}
-
-Technology::Technology() = default;
-}
-
-namespace GameCore::Analysis {
-
-// Linux XP2 RVA 0x21e56b0
-int Technology::ComputeScienceCost(const TechPath& techPath) const {
-    const auto& techs = GameCore::Game::Techs::Get();
-    int total = 0;
-    for (auto id : techPath) total += techs.GetTechCost(id, true);
-    return total;
 }
 
 } // namespace GameCore::Analysis

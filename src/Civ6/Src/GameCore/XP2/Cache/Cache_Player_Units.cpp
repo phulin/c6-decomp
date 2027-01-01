@@ -1,62 +1,121 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace GameCore::Cache::Player {
@@ -65,31 +124,43 @@ namespace GameCore::Cache::Player {
 Units::Units(GameCore::Cache::Player::Instance * pkParent)
     : m_pkParent(pkParent) {}
 
+// Linux XP2 RVA 0x27f3200
+void Units::Initialize(const GameCore::Player::Units* pkSource, bool bInitializeChildObjects) {
+    const auto itEnd = pkSource->End();
+    for (auto it = pkSource->Begin(); it != itEnd; ++it) {
+        const auto& kUnit = *it;
+        auto* pkUnit = m_kUnits.AddAt(kUnit.GetID());
+        pkUnit->Initialize(&kUnit, bInitializeChildObjects);
+    }
+}
+
 // Linux XP2 RVA 0x27f32a0
 void Units::Uninitialize() {
     m_kUnits.Clear();
 }
 
-// Linux XP2 RVA 0x27f3960
-GameCore::Cache::Unit::Instance * Units::Find(GameCore::IDType id) const {
-    return m_kUnits.Find(id);
-}
+// Linux XP2 RVA 0x27f32b0
+void Units::Update(const GameCore::Player::Units* pkPlayerUnits, bool bUpdateChildObjects, bool bSyncCheck) {
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>> kPresent;
+    const auto itEnd = pkPlayerUnits->End();
+    auto it = pkPlayerUnits->Begin();
+    for (; it != itEnd; ++it) {
+        const auto& kUnit = *it;
+        if (kUnit.IsDelayedDeath()) continue;
+        kPresent.push_back(kUnit.GetID());
+        auto* pkCached = m_kUnits.AddAt(kUnit.GetID());
+        pkCached->Update(&kUnit, bUpdateChildObjects, bSyncCheck);
+    }
 
-// Linux XP2 RVA 0x27f3a30
-GameCore::Cache::Unit::Instance * Units::GetFirstReadyUnit() const {
-    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
-        if ((*it).IsReadyToSelect()) return &*it;
-    return nullptr;
-}
-
-Units::~Units() = default;
-}
-
-namespace GameCore::Cache::Player {
-
-// Linux XP2 RVA 0x27f3ad0
-GameCore::Cache::Unit::Instance * Units::GetNextExtractingArchaeologist() const {
-    return Find(GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetUnits().GetNextExtractingArchaeologistID());
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>> kGone;
+    for (auto itCached = m_kUnits.Begin(); itCached != m_kUnits.End(); ++itCached) {
+        const unsigned int uiID = (*itCached).GetID();
+        auto itFound = kPresent.begin();
+        for (; itFound != kPresent.end(); ++itFound)
+            if (*itFound == uiID) break;
+        if (itFound == kPresent.end()) kGone.push_back(uiID);
+    }
+    for (auto itGone = kGone.begin(); itGone != kGone.end(); ++itGone) m_kUnits.Remove(*itGone);
 }
 
 // Linux XP2 RVA 0x27f3500
@@ -125,18 +196,6 @@ void Units::Update(const GameCore::Cache::Unit::EventStream::Entry & kEventEntry
     }
 }
 
-// Linux XP2 RVA 0x27f3800
-void Units::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    auto* value = m_kUnits.Find(kEventEntry.m_id);
-    if (value) value->Update(kEventEntry, bUpdateChildObjects);
-}
-
-// Linux XP2 RVA 0x27f3840
-void Units::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    auto* value = m_kUnits.Find(kEventEntry.m_id);
-    if (value) value->Update(kEventEntry, bUpdateChildObjects);
-}
-
 // Linux XP2 RVA 0x27f3740
 void Units::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     auto* value = m_kUnits.Find(kEventEntry.m_id);
@@ -155,59 +214,33 @@ void Units::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & 
     if (value) value->Update(kEventEntry, bUpdateChildObjects);
 }
 
+// Linux XP2 RVA 0x27f3800
+void Units::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+}
+
+// Linux XP2 RVA 0x27f3840
+void Units::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+}
+
 // Linux XP2 RVA 0x27f3880
 void Units::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     auto* value = m_kUnits.Find(kEventEntry.m_id);
     if (value) value->Update(kEventEntry, bUpdateChildObjects);
 }
 
-// Linux XP2 RVA 0x27f3200
-void Units::Initialize(const GameCore::Player::Units* pkSource, bool bInitializeChildObjects) {
-    const auto itEnd = pkSource->End();
-    for (auto it = pkSource->Begin(); it != itEnd; ++it) {
-        const auto& kUnit = *it;
-        auto* pkUnit = m_kUnits.AddAt(kUnit.GetID());
-        pkUnit->Initialize(&kUnit, bInitializeChildObjects);
-    }
-}
-
-} // namespace GameCore::Cache::Player
-
-
-namespace GameCore::Cache::Player {
-
-// Linux XP2 RVA 0x27f32b0
-void Units::Update(const GameCore::Player::Units* pkPlayerUnits, bool bUpdateChildObjects, bool bSyncCheck) {
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>> kPresent;
-    const auto itEnd = pkPlayerUnits->End();
-    auto it = pkPlayerUnits->Begin();
-    for (; it != itEnd; ++it) {
-        const auto& kUnit = *it;
-        if (kUnit.IsDelayedDeath()) continue;
-        kPresent.push_back(kUnit.GetID());
-        auto* pkCached = m_kUnits.AddAt(kUnit.GetID());
-        pkCached->Update(&kUnit, bUpdateChildObjects, bSyncCheck);
-    }
-
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>> kGone;
-    for (auto itCached = m_kUnits.Begin(); itCached != m_kUnits.End(); ++itCached) {
-        const unsigned int uiID = (*itCached).GetID();
-        auto itFound = kPresent.begin();
-        for (; itFound != kPresent.end(); ++itFound)
-            if (*itFound == uiID) break;
-        if (itFound == kPresent.end()) kGone.push_back(uiID);
-    }
-    for (auto itGone = kGone.begin(); itGone != kGone.end(); ++itGone) m_kUnits.Remove(*itGone);
+// Linux XP2 RVA 0x27f3960
+GameCore::Cache::Unit::Instance * Units::Find(GameCore::IDType id) const {
+    return m_kUnits.Find(id);
 }
 
 void Units::Update(const Game::EventStream::GamePauseEntry& entry, bool updateChildren) {
     for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
         (*it).Update(entry, updateChildren);
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27f3970
 uint Units::GetUnitIDs(GameCore::Cache::Player::Units::UnitIDArray & kIDs) const {
@@ -217,6 +250,20 @@ uint Units::GetUnitIDs(GameCore::Cache::Player::Units::UnitIDArray & kIDs) const
             kIDs.push_back((*it).GetID());
     }
     return kIDs.size();
+}
+
+// Linux XP2 RVA 0x27f3a30
+GameCore::Cache::Unit::Instance * Units::GetFirstReadyUnit() const {
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
+        if ((*it).IsReadyToSelect()) return &*it;
+    return nullptr;
+}
+
+Units::~Units() = default;
+
+// Linux XP2 RVA 0x27f3ad0
+GameCore::Cache::Unit::Instance * Units::GetNextExtractingArchaeologist() const {
+    return Find(GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetUnits().GetNextExtractingArchaeologistID());
 }
 
 // Linux XP2 RVA 0x27f3b00

@@ -1,65 +1,139 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cdaaf0
+void IPlayerManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_IPlayerManager.cpp)", "Shared/Base/Lua/Lua_IPlayerManager.cpp"),
+            34, 51, 0) IPlayerManager());
+    }
+    RegisterMethods(L);
+}
+
+// Linux XP2 RVA 0x2cdab60
+Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
+    return &Player::Manager::GetInstance();
+}
 
 // Linux XP2 RVA 0x2cdab70
 void IPlayerManager::RegisterMembers(lua_State * L) {
@@ -91,16 +165,6 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetDefaultProperty, "GetDefaultProperty");
     RegisterMethod(L, lSetProperty, "SetProperty");
     RegisterMethod(L, lSetDefaultProperty, "SetDefaultProperty");
-}
-
-// Linux XP2 RVA 0x2cdaaf0
-void IPlayerManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_IPlayerManager.cpp)", "Shared/Base/Lua/Lua_IPlayerManager.cpp"),
-            34, 51, 0) IPlayerManager());
-    }
-    RegisterMethods(L);
 }
 
 // Linux XP2 RVA 0x2cdade0
@@ -310,6 +374,22 @@ int32 IPlayerManager::lGetAliveBarbarianIDs(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cdb7b0
+int32 IPlayerManager::lSetLocalObserverTo(lua_State * L) {
+    auto& manager = GameCore::Player::Manager::GetInstance();
+    manager.SetLocalObserverTo(GameCore::Lua::IPlayer::GetPlayerID(L, 1));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cdb7e0
+int32 IPlayerManager::lSetLocalPlayerAndObserver(lua_State * L) {
+    auto& instance = GameCore::Player::Manager::GetInstance();
+    const auto player = GameCore::Lua::IPlayer::GetPlayerID(L, 1);
+    const auto observer = GameCore::Lua::IPlayer::GetPlayerID(L, 2);
+    instance.SetLocalPlayerAndObserver(player, observer, true);
+    return 0;
+}
+
 // Linux XP2 RVA 0x2cdb830
 int32 IPlayerManager::lGetProperty(lua_State* L) {
     auto& manager = Player::Manager::GetInstance();
@@ -383,27 +463,6 @@ int32 IPlayerManager::lSetDefaultProperty(lua_State* L) {
         Utility::SetProperty(L, 2, properties, &uiKey);
     }
     return 0;
-}
-
-// Linux XP2 RVA 0x2cdb7b0
-int32 IPlayerManager::lSetLocalObserverTo(lua_State * L) {
-    auto& manager = GameCore::Player::Manager::GetInstance();
-    manager.SetLocalObserverTo(GameCore::Lua::IPlayer::GetPlayerID(L, 1));
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cdb7e0
-int32 IPlayerManager::lSetLocalPlayerAndObserver(lua_State * L) {
-    auto& instance = GameCore::Player::Manager::GetInstance();
-    const auto player = GameCore::Lua::IPlayer::GetPlayerID(L, 1);
-    const auto observer = GameCore::Lua::IPlayer::GetPlayerID(L, 2);
-    instance.SetLocalPlayerAndObserver(player, observer, true);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cdab60
-Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
-    return &Player::Manager::GetInstance();
 }
 
 } // namespace GameCore::Lua

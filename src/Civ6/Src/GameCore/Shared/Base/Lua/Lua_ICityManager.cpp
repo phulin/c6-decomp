@@ -1,134 +1,272 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "CivTech/Libs/Telemetry/src/Telemetry.h"
+
 #include "Civ6/Src/GameCore/Shared/ScopedRandom.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDistrict.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca57e0
+void ICityManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_ICityManager.cpp)", "Shared/Base/Lua/Lua_ICityManager.cpp"),
+            32, 51, 0) ICityManager());
+    }
+    RegisterMethods(L);
+}
 
 // Linux XP2 RVA 0x2ca5860
 void ICityManager::RegisterMembers(lua_State * L) {
@@ -142,16 +280,6 @@ void ICityManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetDistrict, "GetDistrict");
     RegisterMethod(L, lGetDistrictAt, "GetDistrictAt");
     RegisterMethod(L, lDestroyDistrict, "DestroyDistrict");
-}
-
-// Linux XP2 RVA 0x2ca57e0
-void ICityManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_ICityManager.cpp)", "Shared/Base/Lua/Lua_ICityManager.cpp"),
-            32, 51, 0) ICityManager());
-    }
-    RegisterMethods(L);
 }
 
 // Linux XP2 RVA 0x2ca5950
@@ -184,6 +312,58 @@ int32 ICityManager::lGetCityAt(lua_State* L) {
         if (!instance) return 0;
         ICity::Push(L, instance);
         return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca5a60
+int32 ICityManager::lDestroyCity(lua_State * L) {
+    const int count = lua_gettop(L);
+    if (count > 0) {
+        auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
+        if (!instance) {
+            GameCore::Player::ComponentID componentID;
+            if (!::Lua::Details::Get(L, &componentID, 1)) {
+                if (count == 2) {
+                    componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
+                    componentID.SetID(lua_tointeger(L, 2));
+                }
+            }
+            if (componentID.IsValid()) instance = GameCore::City::CManager::EditCity(componentID);
+        }
+        if (instance) GameCore::City::Manager::Destroy(instance, true);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca5b30
+int32 ICityManager::lTransferCity(lua_State * L) {
+    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
+    if (instance) {
+        const auto value = lua_tointeger(L, 2);
+        if (value != -1) {
+            GameCore::City::Manager::Transfer(instance, static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CityTransferTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1821839791)));
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca5ba0
+int32 ICityManager::lTransferCityToFreeCities(lua_State * L) {
+    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
+    if (instance) {
+        auto& aliveFreeCityIDs = GameCore::Player::Manager::GetInstance().GetAliveFreeCityIDs();
+        auto* begin2 = aliveFreeCityIDs.begin();
+        if (begin2 != aliveFreeCityIDs.end()) {
+            if (*begin2 != static_cast<GameCore::PlayerTypes>(-1)) {
+                GameCore::City::Manager::Transfer(instance, *begin2, static_cast<GameCore::CityTransferTypes>(-738490196));
+                return 0;
+            }
+            return 0;
+        }
+        return 0;
     }
     return 0;
 }
@@ -230,58 +410,6 @@ int32 ICityManager::lGetDistrictAt(lua_State* L) {
         if (!instance) return 0;
         IDistrict::Push(L, instance);
         return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ca5ba0
-int32 ICityManager::lTransferCityToFreeCities(lua_State * L) {
-    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
-    if (instance) {
-        auto& aliveFreeCityIDs = GameCore::Player::Manager::GetInstance().GetAliveFreeCityIDs();
-        auto* begin2 = aliveFreeCityIDs.begin();
-        if (begin2 != aliveFreeCityIDs.end()) {
-            if (*begin2 != static_cast<GameCore::PlayerTypes>(-1)) {
-                GameCore::City::Manager::Transfer(instance, *begin2, static_cast<GameCore::CityTransferTypes>(-738490196));
-                return 0;
-            }
-            return 0;
-        }
-        return 0;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ca5b30
-int32 ICityManager::lTransferCity(lua_State * L) {
-    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
-    if (instance) {
-        const auto value = lua_tointeger(L, 2);
-        if (value != -1) {
-            GameCore::City::Manager::Transfer(instance, static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CityTransferTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1821839791)));
-            return 0;
-        }
-        return 0;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ca5a60
-int32 ICityManager::lDestroyCity(lua_State * L) {
-    const int count = lua_gettop(L);
-    if (count > 0) {
-        auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
-        if (!instance) {
-            GameCore::Player::ComponentID componentID;
-            if (!::Lua::Details::Get(L, &componentID, 1)) {
-                if (count == 2) {
-                    componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
-                    componentID.SetID(lua_tointeger(L, 2));
-                }
-            }
-            if (componentID.IsValid()) instance = GameCore::City::CManager::EditCity(componentID);
-        }
-        if (instance) GameCore::City::Manager::Destroy(instance, true);
     }
     return 0;
 }

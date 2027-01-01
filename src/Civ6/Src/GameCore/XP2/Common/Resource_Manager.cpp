@@ -1,107 +1,209 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Harvest.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 #include <algorithm>
+
 #include <vector>
 
 // Linux XP2 RVA 0x2bcba20
@@ -120,6 +222,17 @@ bool GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(
     if (!bIgnorePlotOwner && pkPlot->GetCityAttributes().GetOwningCity() != kCity.GetComponentID()) return false;
     const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(kCity.GetOwner());
     return CanPlayerHarvestResource(pkPlot, kPlayer, false, true, nullptr);
+}
+
+// Linux XP2 RVA 0x2bcbe60
+bool GameCore::Map::Resource::Manager::CanUnitHarvestResource(
+    const GameCore::Map::Plot::Instance* pkPlot, const GameCore::Unit::Instance* pkUnit,
+    bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType* pkResults) {
+    if (!pkPlot) return false;
+    if (!pkUnit) return false;
+    if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    return CanPlayerHarvestResource(pkPlot, player, bIsExclusionTest, false, pkResults);
 }
 
 // Linux XP2 RVA 0x2bcbb00
@@ -184,17 +297,6 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
     return bTechOkay;
 }
 
-// Linux XP2 RVA 0x2bcbe60
-bool GameCore::Map::Resource::Manager::CanUnitHarvestResource(
-    const GameCore::Map::Plot::Instance* pkPlot, const GameCore::Unit::Instance* pkUnit,
-    bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType* pkResults) {
-    if (!pkPlot) return false;
-    if (!pkUnit) return false;
-    if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
-    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    return CanPlayerHarvestResource(pkPlot, player, bIsExclusionTest, false, pkResults);
-}
-
 // Linux XP2 RVA 0x2bcbed0
 bool GameCore::Map::Resource::Manager::MoveHiddenResource(GameCore::Map::Plot::Instance* pkPlot) {
     struct PotentialLocation {
@@ -232,6 +334,23 @@ bool GameCore::Map::Resource::Manager::MoveHiddenResource(GameCore::Map::Plot::I
     return true;
 }
 
+// Linux XP2 RVA 0x2bcc040
+int GameCore::Map::Resource::Manager::ScorePlotForResourceMove(
+    GameCore::Map::Plot::Instance* pkOriginPlot, const GameCore::Map::Plot::Instance* pkTargetPlot, uint uiIndex) {
+    GameCore::Map::Resource::Builder& kBuilder = GameCore::Context::Globals::EditMap()->GetResourceBuilder();
+    const GameCore::ResourceTypes eResourceToMove = pkOriginPlot->GetResourceType();
+    int iScore = 0;
+    if (!kBuilder.CanHaveResource(pkTargetPlot, eResourceToMove, false)) return iScore;
+
+    const int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
+        pkOriginPlot->GetLocation(), pkTargetPlot->GetLocation());
+    iScore = (3 - iDistance) * 400;
+    if (pkOriginPlot->GetTerrainType() == pkTargetPlot->GetTerrainType()) iScore += 200;
+    if (pkOriginPlot->GetFeatureType() == pkTargetPlot->GetFeatureType()) iScore += 100;
+    if (pkOriginPlot->GetOwner() == pkTargetPlot->GetOwner()) iScore += 50;
+    return iScore + uiIndex;
+}
+
 // Linux XP2 RVA 0x2bcc170
 bool GameCore::Map::Resource::Manager::CanAccessResourceForProjectProduction(
     const GameCore::City::Instance& kProductionCity, GameCore::ResourceTypes eResource) {
@@ -241,6 +360,50 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForProjectProduction(
             GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)) return true;
     return kPlayer.GetResources().HasResource(eResource,
         GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED) ? true : false;
+}
+
+// Linux XP2 RVA 0x2bcc1d0
+bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitProduction(
+    const GameCore::City::Instance& kProductionCity, GameCore::DomainTypes eProductionDomain,
+    GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType* pkResults) {
+    const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(kProductionCity.GetOwner());
+    GameCore::CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
+    const GameCore::Definition::CivilizationLevel* const pCivLevelInfo =
+        GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(eCivLevel));
+    if (pCivLevelInfo && pCivLevelInfo->IsIgnoresUnitStrategicResourceRequirements()) return true;
+
+    int iResourceAmount = kPlayer.GetResources().GetResourceAmount(
+        eResource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+    iResourceAmount += kPlayer.GetResources().GetResourceAmount(
+        eResource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, true);
+    if (iResourceAmount >= GameCore::Context::Globals::GetParameters()
+        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE()) return true;
+    if (iResourceAmount > 0 && kPlayer.GetResources().IsFullAccessOneStrategic()) return true;
+    if (iResourceAmount >= GameCore::Context::Globals::GetParameters()
+        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_WITH_DISTRICT() &&
+        kProductionCity.GetDistricts().HasDistrictOfMilitaryDomain(eProductionDomain)) return true;
+    if (!pkResults) return false;
+
+    const GameCore::Definition::Resource* const pResourceInfo =
+        GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
+    GameCore::DistrictTypes eRelevantDistrict = kPlayer.GetDistricts().GetMilitaryDomainDistrict(eProductionDomain);
+    const GameCore::Definition::District* const pRelevantDistrictInfo =
+        GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(eRelevantDistrict));
+    if (!pResourceInfo || !pRelevantDistrictInfo) return false;
+
+    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS");
+    szString << pResourceInfo->GetName();
+    szString << GameCore::Context::Globals::GetParameters()
+        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE();
+    szString << GameCore::Context::Globals::GetParameters()
+        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_WITH_DISTRICT();
+    szString << pRelevantDistrictInfo->GetName();
+    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> resourceIcon("[ICON_");
+    resourceIcon.Append(pResourceInfo->GetTypeName());
+    resourceIcon.AppendLiteral("]");
+    szString << resourceIcon.c_str();
+    GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
+    return false;
 }
 
 // Linux XP2 RVA 0x2bcc450
@@ -327,67 +490,6 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForAmenities(
             GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED)) {
         if (kPlayer.GetResources().IsBannedResource(eResource) == 0) return true;
     }
-    return false;
-}
-
-// Linux XP2 RVA 0x2bcc040
-int GameCore::Map::Resource::Manager::ScorePlotForResourceMove(
-    GameCore::Map::Plot::Instance* pkOriginPlot, const GameCore::Map::Plot::Instance* pkTargetPlot, uint uiIndex) {
-    GameCore::Map::Resource::Builder& kBuilder = GameCore::Context::Globals::EditMap()->GetResourceBuilder();
-    const GameCore::ResourceTypes eResourceToMove = pkOriginPlot->GetResourceType();
-    int iScore = 0;
-    if (!kBuilder.CanHaveResource(pkTargetPlot, eResourceToMove, false)) return iScore;
-
-    const int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
-        pkOriginPlot->GetLocation(), pkTargetPlot->GetLocation());
-    iScore = (3 - iDistance) * 400;
-    if (pkOriginPlot->GetTerrainType() == pkTargetPlot->GetTerrainType()) iScore += 200;
-    if (pkOriginPlot->GetFeatureType() == pkTargetPlot->GetFeatureType()) iScore += 100;
-    if (pkOriginPlot->GetOwner() == pkTargetPlot->GetOwner()) iScore += 50;
-    return iScore + uiIndex;
-}
-
-// Linux XP2 RVA 0x2bcc1d0
-bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitProduction(
-    const GameCore::City::Instance& kProductionCity, GameCore::DomainTypes eProductionDomain,
-    GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType* pkResults) {
-    const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(kProductionCity.GetOwner());
-    GameCore::CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
-    const GameCore::Definition::CivilizationLevel* const pCivLevelInfo =
-        GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(eCivLevel));
-    if (pCivLevelInfo && pCivLevelInfo->IsIgnoresUnitStrategicResourceRequirements()) return true;
-
-    int iResourceAmount = kPlayer.GetResources().GetResourceAmount(
-        eResource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    iResourceAmount += kPlayer.GetResources().GetResourceAmount(
-        eResource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, true);
-    if (iResourceAmount >= GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE()) return true;
-    if (iResourceAmount > 0 && kPlayer.GetResources().IsFullAccessOneStrategic()) return true;
-    if (iResourceAmount >= GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_WITH_DISTRICT() &&
-        kProductionCity.GetDistricts().HasDistrictOfMilitaryDomain(eProductionDomain)) return true;
-    if (!pkResults) return false;
-
-    const GameCore::Definition::Resource* const pResourceInfo =
-        GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-    GameCore::DistrictTypes eRelevantDistrict = kPlayer.GetDistricts().GetMilitaryDomainDistrict(eProductionDomain);
-    const GameCore::Definition::District* const pRelevantDistrictInfo =
-        GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(eRelevantDistrict));
-    if (!pResourceInfo || !pRelevantDistrictInfo) return false;
-
-    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS");
-    szString << pResourceInfo->GetName();
-    szString << GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE();
-    szString << GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_WITH_DISTRICT();
-    szString << pRelevantDistrictInfo->GetName();
-    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> resourceIcon("[ICON_");
-    resourceIcon.Append(pResourceInfo->GetTypeName());
-    resourceIcon.AppendLiteral("]");
-    szString << resourceIcon.c_str();
-    GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
     return false;
 }
 

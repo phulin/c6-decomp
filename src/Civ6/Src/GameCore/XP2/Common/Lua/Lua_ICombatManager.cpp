@@ -1,22 +1,42 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_ICombatManager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 
 namespace GameCore::Lua {
 
@@ -40,142 +60,6 @@ int32 ICombatManager::lSimulateAttackInto(lua_State * L) {
 // Linux XP2 RVA 0x2ca65e0
 int32 ICombatManager::lSimulatePriorityAttackInto(lua_State * L) {
     return SimulateAttackInto_Internal(L, 1, 2, 3, true);
-}
-
-// Linux XP2 RVA 0x2ca7a20
-int32 ICombatManager::lCanAttackTarget(lua_State * L) {
-    bool result;
-    int result3;
-    int result2;
-    int result4;
-    int result5;
-    int result6;
-    auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);
-    auto* districtInstance = GameCore::Lua::Utility::GetDistrictInstance(L, 1);
-    auto* unitInstance2 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
-    auto* districtInstance2 = GameCore::Lua::Utility::GetDistrictInstance(L, 2);
-    const auto value = luaL_optinteger(L, 3, -1);
-    if (unitInstance) {
-        if (unitInstance2) {
-            auto& value2 = GameCore::Rules::Combat::Get();
-            const auto attackTarget = value2.CanAttackTarget(unitInstance, unitInstance2, static_cast<GameCore::CombatTypes>(value));
-            if (districtInstance2) {
-                auto& value3 = GameCore::Rules::Combat::Get();
-                result = value3.CanAttackTarget(unitInstance, districtInstance2, static_cast<GameCore::CombatTypes>(value)) || attackTarget;
-            } else {
-                result = attackTarget;
-            }
-            result2 = result;
-        } else {
-            if (!districtInstance2) {
-                result3 = 0;
-            } else {
-                auto& value4 = GameCore::Rules::Combat::Get();
-                result3 = (!value4.CanAttackTarget(unitInstance, districtInstance2, static_cast<GameCore::CombatTypes>(value)) ? 0 : 1);
-            }
-            result2 = result3;
-        }
-        result4 = result2;
-    } else {
-        result4 = 0;
-    }
-    if (districtInstance) {
-        if (unitInstance2) {
-            auto& value5 = GameCore::Rules::Combat::Get();
-            result5 = (!value5.CanAttackTarget(districtInstance, unitInstance2, static_cast<GameCore::CombatTypes>(value)) ? result4 : 1);
-        } else {
-            result5 = result4;
-        }
-        result6 = result5;
-    } else {
-        result6 = result4;
-    }
-    lua_pushboolean(L, result6);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ca6f30
-int32 ICombatManager::lGetBestInterceptor(lua_State * L) {
-    auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);
-    if (unitInstance) {
-        const auto owner = unitInstance->GetOwner();
-        GameCore::PlotCoord plotCoord;
-        if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
-            auto* bestInterceptor = GameCore::Combat::Manager::GetBestInterceptor(plotCoord, nullptr, static_cast<GameCore::PlayerTypes>(-1), owner, unitInstance, 0);
-            if (bestInterceptor) {
-                lua_pushinteger(L, static_cast<int>(bestInterceptor->GetOwner()));
-                lua_pushinteger(L, bestInterceptor->GetID());
-                return 2;
-            }
-        }
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ca6ae0
-int32 ICombatManager::lGenerateCombatResults(lua_State * L) {
-    GameCore::Combat::Results results;
-    GameCore::PlotCoord plotCoord;
-    if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) results.SetLocation(plotCoord);
-    auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);
-    if (unitInstance) {
-        auto& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(unitInstance->GetOwner());
-        auto* unitInstance2 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
-        if (unitInstance2) {
-            if (playerVisibility.IsVisible(unitInstance2)) {
-                results.SetType(GameCore::Combat::Manager::GetCombatType(unitInstance, unitInstance2));
-                results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(0), unitInstance);
-                results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(1), unitInstance2);
-                if (!plotCoord.IsValid()) results.SetLocation(unitInstance2->GetLocation());
-                if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
-                    Data::TypedVariantMap typedVariantMap;
-                    results.Write(typedVariantMap);
-                    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-                    scriptSystem->PushDataVariantMap(L, typedVariantMap, false);
-                    return 1;
-                }
-                return 0;
-            }
-            return 0;
-        }
-        auto* districtInstance = GameCore::Lua::Utility::GetDistrictInstance(L, 2);
-        if (districtInstance && playerVisibility.IsVisible(districtInstance->GetLocation())) {
-            results.SetType(GameCore::Combat::Manager::GetCombatType(unitInstance, districtInstance));
-            results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(0), unitInstance);
-            results.SetDistrict(static_cast<GameCore::Combat::CombatMemberTypes>(1), districtInstance);
-            if (!plotCoord.IsValid()) results.SetLocation(districtInstance->GetLocation());
-            if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
-                Data::TypedVariantMap typedVariantMap2;
-                results.Write(typedVariantMap2);
-                auto* scriptSystem2 = GameCore::Context::Globals::GetScriptSystem();
-                scriptSystem2->PushDataVariantMap(L, typedVariantMap2, false);
-                return 1;
-            }
-            return 0;
-        }
-        return 0;
-    }
-    auto* districtInstance2 = GameCore::Lua::Utility::GetDistrictInstance(L, 1);
-    if (districtInstance2) {
-        auto& playerVisibility2 = GameCore::Context::Globals::GetPlayerVisibility(districtInstance2->GetOwner());
-        auto* unitInstance3 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
-        if (unitInstance3 && playerVisibility2.IsVisible(unitInstance3)) {
-            results.SetType(GameCore::Combat::Manager::GetCombatType(districtInstance2, unitInstance3));
-            results.SetDistrict(static_cast<GameCore::Combat::CombatMemberTypes>(0), districtInstance2);
-            results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(1), unitInstance3);
-            if (!plotCoord.IsValid()) results.SetLocation(unitInstance3->GetLocation());
-            if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
-                Data::TypedVariantMap typedVariantMap3;
-                results.Write(typedVariantMap3);
-                auto* scriptSystem3 = GameCore::Context::Globals::GetScriptSystem();
-                scriptSystem3->PushDataVariantMap(L, typedVariantMap3, false);
-                return 1;
-            }
-            return 0;
-        }
-        return 0;
-    }
-    return 0;
 }
 
 // Linux XP2 RVA 0x2ca6600
@@ -353,10 +237,141 @@ int32 ICombatManager::lSimulateAttackVersus(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
+// Linux XP2 RVA 0x2ca6ae0
+int32 ICombatManager::lGenerateCombatResults(lua_State * L) {
+    GameCore::Combat::Results results;
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) results.SetLocation(plotCoord);
+    auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);
+    if (unitInstance) {
+        auto& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(unitInstance->GetOwner());
+        auto* unitInstance2 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
+        if (unitInstance2) {
+            if (playerVisibility.IsVisible(unitInstance2)) {
+                results.SetType(GameCore::Combat::Manager::GetCombatType(unitInstance, unitInstance2));
+                results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(0), unitInstance);
+                results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(1), unitInstance2);
+                if (!plotCoord.IsValid()) results.SetLocation(unitInstance2->GetLocation());
+                if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
+                    Data::TypedVariantMap typedVariantMap;
+                    results.Write(typedVariantMap);
+                    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+                    scriptSystem->PushDataVariantMap(L, typedVariantMap, false);
+                    return 1;
+                }
+                return 0;
+            }
+            return 0;
+        }
+        auto* districtInstance = GameCore::Lua::Utility::GetDistrictInstance(L, 2);
+        if (districtInstance && playerVisibility.IsVisible(districtInstance->GetLocation())) {
+            results.SetType(GameCore::Combat::Manager::GetCombatType(unitInstance, districtInstance));
+            results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(0), unitInstance);
+            results.SetDistrict(static_cast<GameCore::Combat::CombatMemberTypes>(1), districtInstance);
+            if (!plotCoord.IsValid()) results.SetLocation(districtInstance->GetLocation());
+            if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
+                Data::TypedVariantMap typedVariantMap2;
+                results.Write(typedVariantMap2);
+                auto* scriptSystem2 = GameCore::Context::Globals::GetScriptSystem();
+                scriptSystem2->PushDataVariantMap(L, typedVariantMap2, false);
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    auto* districtInstance2 = GameCore::Lua::Utility::GetDistrictInstance(L, 1);
+    if (districtInstance2) {
+        auto& playerVisibility2 = GameCore::Context::Globals::GetPlayerVisibility(districtInstance2->GetOwner());
+        auto* unitInstance3 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
+        if (unitInstance3 && playerVisibility2.IsVisible(unitInstance3)) {
+            results.SetType(GameCore::Combat::Manager::GetCombatType(districtInstance2, unitInstance3));
+            results.SetDistrict(static_cast<GameCore::Combat::CombatMemberTypes>(0), districtInstance2);
+            results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(1), unitInstance3);
+            if (!plotCoord.IsValid()) results.SetLocation(unitInstance3->GetLocation());
+            if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
+                Data::TypedVariantMap typedVariantMap3;
+                results.Write(typedVariantMap3);
+                auto* scriptSystem3 = GameCore::Context::Globals::GetScriptSystem();
+                scriptSystem3->PushDataVariantMap(L, typedVariantMap3, false);
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
 
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-namespace GameCore::Lua {
+// Linux XP2 RVA 0x2ca6f30
+int32 ICombatManager::lGetBestInterceptor(lua_State * L) {
+    auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);
+    if (unitInstance) {
+        const auto owner = unitInstance->GetOwner();
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+            auto* bestInterceptor = GameCore::Combat::Manager::GetBestInterceptor(plotCoord, nullptr, static_cast<GameCore::PlayerTypes>(-1), owner, unitInstance, 0);
+            if (bestInterceptor) {
+                lua_pushinteger(L, static_cast<int>(bestInterceptor->GetOwner()));
+                lua_pushinteger(L, bestInterceptor->GetID());
+                return 2;
+            }
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca7a20
+int32 ICombatManager::lCanAttackTarget(lua_State * L) {
+    bool result;
+    int result3;
+    int result2;
+    int result4;
+    int result5;
+    int result6;
+    auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);
+    auto* districtInstance = GameCore::Lua::Utility::GetDistrictInstance(L, 1);
+    auto* unitInstance2 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
+    auto* districtInstance2 = GameCore::Lua::Utility::GetDistrictInstance(L, 2);
+    const auto value = luaL_optinteger(L, 3, -1);
+    if (unitInstance) {
+        if (unitInstance2) {
+            auto& value2 = GameCore::Rules::Combat::Get();
+            const auto attackTarget = value2.CanAttackTarget(unitInstance, unitInstance2, static_cast<GameCore::CombatTypes>(value));
+            if (districtInstance2) {
+                auto& value3 = GameCore::Rules::Combat::Get();
+                result = value3.CanAttackTarget(unitInstance, districtInstance2, static_cast<GameCore::CombatTypes>(value)) || attackTarget;
+            } else {
+                result = attackTarget;
+            }
+            result2 = result;
+        } else {
+            if (!districtInstance2) {
+                result3 = 0;
+            } else {
+                auto& value4 = GameCore::Rules::Combat::Get();
+                result3 = (!value4.CanAttackTarget(unitInstance, districtInstance2, static_cast<GameCore::CombatTypes>(value)) ? 0 : 1);
+            }
+            result2 = result3;
+        }
+        result4 = result2;
+    } else {
+        result4 = 0;
+    }
+    if (districtInstance) {
+        if (unitInstance2) {
+            auto& value5 = GameCore::Rules::Combat::Get();
+            result5 = (!value5.CanAttackTarget(districtInstance, unitInstance2, static_cast<GameCore::CombatTypes>(value)) ? result4 : 1);
+        } else {
+            result5 = result4;
+        }
+        result6 = result5;
+    } else {
+        result6 = result4;
+    }
+    lua_pushboolean(L, result6);
+    return 1;
+}
 
 int32 ICombatManager::lGetBestDefender(lua_State* L) {
     auto* unit = Utility::GetUnitInstance(L, 1);

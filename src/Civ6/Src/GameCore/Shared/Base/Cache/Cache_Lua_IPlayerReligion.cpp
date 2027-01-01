@@ -1,18 +1,33 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerReligion.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
 namespace GameCore::Cache::Lua {
@@ -25,6 +40,9 @@ void IPlayerReligion::Register(lua_State* L) {
             27, 51, 0) IPlayerReligion());
     }
 }
+
+// Linux XP2 RVA 0x27a6730
+void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x27a6740
 void IPlayerReligion::PushMethods(lua_State* L, int t) {
@@ -54,13 +72,6 @@ void IPlayerReligion::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "CanAfford");
 }
 
-// Linux XP2 RVA 0x27a69a0
-int32 IPlayerReligion::lCanAfford(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->CanAfford(lua_tointeger(L, 2), GameCore::Cache::Lua::Utility::GetTypeHash(L, 3), static_cast<GameCore::MilitaryFormationTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : 0))));
-    return 1;
-}
-
 // Linux XP2 RVA 0x27a6960
 int32 IPlayerReligion::lGetHolyCityID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -68,7 +79,11 @@ int32 IPlayerReligion::lGetHolyCityID(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27a6730
-void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+// Linux XP2 RVA 0x27a69a0
+int32 IPlayerReligion::lCanAfford(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->CanAfford(lua_tointeger(L, 2), GameCore::Cache::Lua::Utility::GetTypeHash(L, 3), static_cast<GameCore::MilitaryFormationTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : 0))));
+    return 1;
+}
 
 } // namespace GameCore::Cache::Lua

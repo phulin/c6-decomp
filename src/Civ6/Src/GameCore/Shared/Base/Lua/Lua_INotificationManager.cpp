@@ -1,24 +1,45 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 
 namespace GameCore::Lua {
@@ -122,6 +143,13 @@ int32 INotificationManager::lGetFirstEndTurnBlocking(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cd0c90
+int32 INotificationManager::lRestoreVisualState(lua_State* L) {
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 1));
+    Reporting::Notification::Manager::Edit().RestoreVisualState(player);
+    return 0;
+}
+
 // Linux XP2 RVA 0x2cd0b60
 int32 INotificationManager::lGetList(lua_State* L) {
     using Reporting::Notification::Manager;
@@ -136,13 +164,6 @@ int32 INotificationManager::lGetList(lua_State* L) {
         ++index;
     }
     return 1;
-}
-
-// Linux XP2 RVA 0x2cd0c90
-int32 INotificationManager::lRestoreVisualState(lua_State* L) {
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 1));
-    Reporting::Notification::Manager::Edit().RestoreVisualState(player);
-    return 0;
 }
 
 // Linux XP2 RVA 0x2cd0cc0

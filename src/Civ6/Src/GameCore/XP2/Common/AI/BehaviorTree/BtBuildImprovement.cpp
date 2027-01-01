@@ -1,73 +1,184 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtBuildImprovement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Repair.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildRoute.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidBuildUnit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include <algorithm>
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DistrictProduction.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_WonderProduction.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -149,6 +260,24 @@ ACTION_STATE BuildImprovementNode::Update(NodeData & data, const Player::Instanc
     return ACTION_STATE::BT_SUCCESS;
 }
 
+// Linux XP2 RVA 0x26d3750
+const char* BuildImprovementNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BuildImprovement;
+    output = "";
+    if (result != ACTION_STATE::BT_FAILURE) {
+        if (myData.ChosenImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+            if (myData.Repairing)
+                output = "Repairing Improvement: ";
+            else
+                output = "Building Improvement: ";
+            output += Definitions::GetImprovementDefinitions().At(uint(myData.ChosenImprovement))->GetImprovementType();
+        } else {
+            output = "Not building improvements, might be railroad";
+        }
+    }
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26d37e0
 void BuildImprovementNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     const GameModifierAnalysis & trigger = currentTree.GetTrigger();
@@ -185,23 +314,6 @@ void BuildImprovementNode::Execute(NodeData & data, BehaviorTree & currentTree, 
     }
     Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
 }
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidBuildUnit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-
-#include <algorithm>
-
-namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26d3980
 ACTION_STATE BuildMilitaryImprovementNode::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
@@ -266,6 +378,19 @@ ACTION_STATE BuildMilitaryImprovementNode::Update(NodeData & data, const Player:
     return ACTION_STATE::BT_SUCCESS;
 }
 
+// Linux XP2 RVA 0x26d3ea0
+const char* BuildMilitaryImprovementNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BuildMilitaryImprovement;
+    output = "";
+    if (result == ACTION_STATE::BT_SUCCESS && myData.SpecificImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+        output = "Building Military Improvement: ";
+        output += Definitions::GetImprovementDefinitions().At(uint(myData.SpecificImprovement))->GetImprovementType();
+    } else {
+        output = "Not building military improvements";
+    }
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26d3f20
 void BuildMilitaryImprovementNode::Execute(NodeData & data, BehaviorTree &, Manager &, Player::Instance & player) {
     BuildMilitaryImprovementData & myData = data.BuildMilitaryImprovement;
@@ -275,48 +400,6 @@ void BuildMilitaryImprovementNode::Execute(NodeData & data, BehaviorTree &, Mana
         Unit::Operations::Request request;
         Unit::Operations::BuildImprovement::MakeRequest(myData.SpecificImprovement, &request);
         Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
-    }
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DistrictProduction.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_WonderProduction.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26d42a0
-void BuildProductionNode::Execute(
-    NodeData & data,
-    BehaviorTree &,
-    Manager &,
-    GameCore::Player::Instance & player) {
-    if (player.IsHuman()) return;
-
-    BuildProductionData & myData = data.BuildProduction;
-    GameCore::Unit::Instance * unit = player.GetUnits().Find(myData.ChosenBuilder);
-    const GameCore::PlotCoord & location = *myData.Location.Get();
-    if (!unit) return;
-    if (unit->IsDelayedDeath()) return;
-    if (!(unit->GetLocation() == location)) return;
-
-    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
-    const GameCore::Map::Plot::Instance * const plot = map->GetPlot(location);
-    if (plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)) {
-        GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::WonderProduction::MakeRequest();
-        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
-            GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
-        }
-    }
-    if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
-        GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::DistrictProduction::MakeRequest();
-        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
-            GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
-        }
     }
 }
 
@@ -375,46 +458,6 @@ ACTION_STATE BuildProductionNode::Update(
     return ACTION_STATE::BT_SUCCESS;
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26d3750
-const char* BuildImprovementNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.BuildImprovement;
-    output = "";
-    if (result != ACTION_STATE::BT_FAILURE) {
-        if (myData.ChosenImprovement != ImprovementTypes::NO_IMPROVEMENT) {
-            if (myData.Repairing)
-                output = "Repairing Improvement: ";
-            else
-                output = "Building Improvement: ";
-            output += Definitions::GetImprovementDefinitions().At(uint(myData.ChosenImprovement))->GetImprovementType();
-        } else {
-            output = "Not building improvements, might be railroad";
-        }
-    }
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d3ea0
-const char* BuildMilitaryImprovementNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.BuildMilitaryImprovement;
-    output = "";
-    if (result == ACTION_STATE::BT_SUCCESS && myData.SpecificImprovement != ImprovementTypes::NO_IMPROVEMENT) {
-        output = "Building Military Improvement: ";
-        output += Definitions::GetImprovementDefinitions().At(uint(myData.SpecificImprovement))->GetImprovementType();
-    } else {
-        output = "Not building military improvements";
-    }
-    return output.c_str();
-}
-
 // Linux XP2 RVA 0x26d4230
 const char* BuildProductionNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
     const auto& myData = data.BuildProduction;
@@ -422,6 +465,37 @@ const char* BuildProductionNode::Log(const NodeData& data, ACTION_STATE result, 
     if (result != ACTION_STATE::BT_FAILURE && result != ACTION_STATE::BT_ERROR && myData.Location.Get())
         output.Format("Using builder charge at %d %d", myData.Location.Get()->x, myData.Location.Get()->y);
     return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d42a0
+void BuildProductionNode::Execute(
+    NodeData & data,
+    BehaviorTree &,
+    Manager &,
+    GameCore::Player::Instance & player) {
+    if (player.IsHuman()) return;
+
+    BuildProductionData & myData = data.BuildProduction;
+    GameCore::Unit::Instance * unit = player.GetUnits().Find(myData.ChosenBuilder);
+    const GameCore::PlotCoord & location = *myData.Location.Get();
+    if (!unit) return;
+    if (unit->IsDelayedDeath()) return;
+    if (!(unit->GetLocation() == location)) return;
+
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * const plot = map->GetPlot(location);
+    if (plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)) {
+        GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::WonderProduction::MakeRequest();
+        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
+            GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
+        }
+    }
+    if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+        GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::DistrictProduction::MakeRequest();
+        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
+            GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
+        }
+    }
 }
 
 } // namespace GameCore::AI::BehaviorTree

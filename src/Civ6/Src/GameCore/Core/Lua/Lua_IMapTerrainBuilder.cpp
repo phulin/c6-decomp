@@ -1,80 +1,157 @@
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerrainBuilder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
 namespace GameCore::Lua {
@@ -102,98 +179,6 @@ void IMapTerrainBuilder::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lAddCoastalLowland, "AddCoastalLowland");
     RegisterMethod(L, lAddIce, "AddIce");
     RegisterMethod(L, lGenerateFloodplains, "GenerateFloodplains");
-}
-
-// Linux XP2 RVA 0x2cce190
-int32 IMapTerrainBuilder::lSetNEOfCliff(lua_State* L) {
-    auto* plot = IMapPlot::GetInstance(L, 1, true);
-    const bool cliff = lua_toboolean(L, 2);
-    Context::Globals::EditMap()->GetTerrainBuilder().SetNEOfCliff(plot, cliff);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cce1e0
-int32 IMapTerrainBuilder::lSetWOfCliff(lua_State* L) {
-    auto* plot = IMapPlot::GetInstance(L, 1, true);
-    const bool cliff = lua_toboolean(L, 2);
-    Context::Globals::EditMap()->GetTerrainBuilder().SetWOfCliff(plot, cliff);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cce230
-int32 IMapTerrainBuilder::lSetNWOfCliff(lua_State* L) {
-    auto* plot = IMapPlot::GetInstance(L, 1, true);
-    const bool cliff = lua_toboolean(L, 2);
-    Context::Globals::EditMap()->GetTerrainBuilder().SetNWOfCliff(plot, cliff);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cce3b0
-int32 IMapTerrainBuilder::lAnalyzeChokepoints(lua_State* L) {
-    Context::Globals::EditMap()->GetTerrainBuilder().AnalyzeChokepoints();
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cce3d0
-int32 IMapTerrainBuilder::lStampContinents(lua_State* L) {
-    Context::Globals::EditMap()->GetTerrainBuilder().StampContinents();
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ccde10
-int32 IMapTerrainBuilder::lGetInlandCorner(lua_State* L) {
-    const auto* plot = IMapPlot::GetInstance(L, 1, true);
-    const auto* corner = Context::Globals::EditMap()->GetTerrainBuilder().GetInlandCorner(plot);
-    IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(corner));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cce280
-int32 IMapTerrainBuilder::lSetContinentType(lua_State* L) {
-    auto* plot = IMapPlot::GetInstance(L, 1, true);
-    const auto type = ContinentTypes(luaL_checkinteger(L, 2));
-    Context::Globals::EditMap()->GetTerrainBuilder().SetContinentType(plot, type);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cce320
-int32 IMapTerrainBuilder::lGetFractalFlags(lua_State* L) {
-    const int flags = Context::Globals::GetMap()->GetTerrainBuilder().GetFractalFlags();
-    lua_createtable(L, 0, 2);
-    if (flags & 1) {
-        lua_pushboolean(L, true);
-        lua_setfield(L, -2, "FRAC_WRAP_X");
-    }
-    if (flags & 2) {
-        lua_pushboolean(L, true);
-        lua_setfield(L, -2, "FRAC_WRAP_Y");
-    }
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cce3f0
-int32 IMapTerrainBuilder::lAddCoastalLowland(lua_State* L) {
-    const int plot = luaL_checkinteger(L, 1);
-    const auto type = CoastalLowlandTypes(luaL_checkinteger(L, 2));
-    Map::Terrain::Manager::Edit().EditCoastalLowlands().AddCoastalLowland(plot, type);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cce440
-int32 IMapTerrainBuilder::lAddIce(lua_State* L) {
-    const int plot = luaL_checkinteger(L, 1);
-    const auto event = RandomEventTypes(luaL_checkinteger(L, 2));
-    Map::Feature::Manager::Edit().AddIce(plot, event);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cce480
-int32 IMapTerrainBuilder::lGenerateFloodplains(lua_State* L) {
-    const bool riversStartInland = lua_toboolean(L, 1);
-    const int minimum = luaL_checkinteger(L, 2);
-    const int maximum = luaL_checkinteger(L, 3);
-    Map::River::Manager::Edit().GenerateFloodplains(riversStartInland, minimum, maximum, nullptr);
-    return 0;
 }
 
 // Linux XP2 RVA 0x2ccd900
@@ -235,6 +220,33 @@ int32 IMapTerrainBuilder::lSetMultiPlotFeatureType(lua_State* L) {
             plots, Map::Terrain::Builder::FeatureParam(feature)));
     }
     return 1;
+}
+
+// Linux XP2 RVA 0x2cce4e0
+bool IMapTerrainBuilder::GetFeatureParameters(
+    lua_State* L, int nextParam, Map::Terrain::Builder::FeatureParam& feature,
+    Map::Terrain::Builder::FeatureCheckOptions& options) {
+    if (lua_gettop(L) < nextParam || !lua_istable(L, nextParam)) {
+        return false;
+    }
+    bool flag;
+    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "IgnoreExisting", flag)) {
+        options.eIgnoreExistingFeature = flag;
+    }
+    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "CheckMultiTiled", flag)) {
+        options.eCheckMultiTiled = flag;
+    }
+    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "DontCheckMultiTiled", flag)) {
+        options.eCheckMultiTiled = !flag;
+    }
+    int value;
+    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "Direction", value)) {
+        feature.eDirection = DirectionTypes(value);
+    }
+    if (GameCore::Lua::Utility::GetTableNumberOrHashValue(L, nextParam, "Feature", value)) {
+        feature.eFeature = FeatureTypes(value);
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2ccdb40
@@ -293,6 +305,14 @@ int32 IMapTerrainBuilder::lGetAdjacentFeatureCount(lua_State* L) {
         }
     }
     lua_pushinteger(state, count);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccde10
+int32 IMapTerrainBuilder::lGetInlandCorner(lua_State* L) {
+    const auto* plot = IMapPlot::GetInstance(L, 1, true);
+    const auto* corner = Context::Globals::EditMap()->GetTerrainBuilder().GetInlandCorner(plot);
+    IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(corner));
     return 1;
 }
 
@@ -371,6 +391,38 @@ int32 IMapTerrainBuilder::lSetNWOfRiver(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cce190
+int32 IMapTerrainBuilder::lSetNEOfCliff(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1, true);
+    const bool cliff = lua_toboolean(L, 2);
+    Context::Globals::EditMap()->GetTerrainBuilder().SetNEOfCliff(plot, cliff);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cce1e0
+int32 IMapTerrainBuilder::lSetWOfCliff(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1, true);
+    const bool cliff = lua_toboolean(L, 2);
+    Context::Globals::EditMap()->GetTerrainBuilder().SetWOfCliff(plot, cliff);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cce230
+int32 IMapTerrainBuilder::lSetNWOfCliff(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1, true);
+    const bool cliff = lua_toboolean(L, 2);
+    Context::Globals::EditMap()->GetTerrainBuilder().SetNWOfCliff(plot, cliff);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cce280
+int32 IMapTerrainBuilder::lSetContinentType(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1, true);
+    const auto type = ContinentTypes(luaL_checkinteger(L, 2));
+    Context::Globals::EditMap()->GetTerrainBuilder().SetContinentType(plot, type);
+    return 0;
+}
+
 // Linux XP2 RVA 0x2cce2d0
 int32 IMapTerrainBuilder::lGetRandomNumber(lua_State* L) {
     const int maximum = luaL_checkinteger(L, 1);
@@ -380,31 +432,56 @@ int32 IMapTerrainBuilder::lGetRandomNumber(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cce4e0
-bool IMapTerrainBuilder::GetFeatureParameters(
-    lua_State* L, int nextParam, Map::Terrain::Builder::FeatureParam& feature,
-    Map::Terrain::Builder::FeatureCheckOptions& options) {
-    if (lua_gettop(L) < nextParam || !lua_istable(L, nextParam)) {
-        return false;
+// Linux XP2 RVA 0x2cce320
+int32 IMapTerrainBuilder::lGetFractalFlags(lua_State* L) {
+    const int flags = Context::Globals::GetMap()->GetTerrainBuilder().GetFractalFlags();
+    lua_createtable(L, 0, 2);
+    if (flags & 1) {
+        lua_pushboolean(L, true);
+        lua_setfield(L, -2, "FRAC_WRAP_X");
     }
-    bool flag;
-    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "IgnoreExisting", flag)) {
-        options.eIgnoreExistingFeature = flag;
+    if (flags & 2) {
+        lua_pushboolean(L, true);
+        lua_setfield(L, -2, "FRAC_WRAP_Y");
     }
-    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "CheckMultiTiled", flag)) {
-        options.eCheckMultiTiled = flag;
-    }
-    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "DontCheckMultiTiled", flag)) {
-        options.eCheckMultiTiled = !flag;
-    }
-    int value;
-    if (GameCore::Lua::Utility::GetTableValue(L, nextParam, "Direction", value)) {
-        feature.eDirection = DirectionTypes(value);
-    }
-    if (GameCore::Lua::Utility::GetTableNumberOrHashValue(L, nextParam, "Feature", value)) {
-        feature.eFeature = FeatureTypes(value);
-    }
-    return true;
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cce3b0
+int32 IMapTerrainBuilder::lAnalyzeChokepoints(lua_State* L) {
+    Context::Globals::EditMap()->GetTerrainBuilder().AnalyzeChokepoints();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cce3d0
+int32 IMapTerrainBuilder::lStampContinents(lua_State* L) {
+    Context::Globals::EditMap()->GetTerrainBuilder().StampContinents();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cce3f0
+int32 IMapTerrainBuilder::lAddCoastalLowland(lua_State* L) {
+    const int plot = luaL_checkinteger(L, 1);
+    const auto type = CoastalLowlandTypes(luaL_checkinteger(L, 2));
+    Map::Terrain::Manager::Edit().EditCoastalLowlands().AddCoastalLowland(plot, type);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cce440
+int32 IMapTerrainBuilder::lAddIce(lua_State* L) {
+    const int plot = luaL_checkinteger(L, 1);
+    const auto event = RandomEventTypes(luaL_checkinteger(L, 2));
+    Map::Feature::Manager::Edit().AddIce(plot, event);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cce480
+int32 IMapTerrainBuilder::lGenerateFloodplains(lua_State* L) {
+    const bool riversStartInland = lua_toboolean(L, 1);
+    const int minimum = luaL_checkinteger(L, 2);
+    const int maximum = luaL_checkinteger(L, 3);
+    Map::River::Manager::Edit().GenerateFloodplains(riversStartInland, minimum, maximum, nullptr);
+    return 0;
 }
 
 } // namespace GameCore::Lua

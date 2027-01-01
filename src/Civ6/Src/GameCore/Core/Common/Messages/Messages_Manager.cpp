@@ -1,24 +1,26 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 
 #include <cstddef>
+
 #include <cstdint>
+
 #include <cstring>
+
 #include <EASTL/functional.h>
+
 #include <EASTL/list.h>
+
 #include <EASTL/map.h>
+
 #include <EASTL/vector.h>
 
-namespace GameCore::Messages { class BaseMessage; }
-
 namespace GameCore::Messages {
+
+ class BaseMessage;
 
 using MessageMap = eastl::map<unsigned int, GameCore::Messages::BaseMessage *, eastl::less<unsigned int>, eastl::allocator>;
 
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages { struct MessageEntry; }
-
-namespace GameCore::Messages {
+ struct MessageEntry;
 
 using MessageQueue = eastl::list<GameCore::Messages::MessageEntry, eastl::allocator>;
 
@@ -37,113 +39,221 @@ struct MessageEntry {
 } // namespace GameCore::Messages
 
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerRetire.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_GameTurnComplete.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnUnready.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommand.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CivicsCommand.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyStatement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacySession.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyAction.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerConnect.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSwap.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSnapshotStatus.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_GamePaused.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Messages\Messages_Manager.cpp)", "Core/Common/Messages/Messages_Manager.cpp");
 
-namespace Platform { void* memcpy(void*, const void*, size_t); }
+namespace Platform {
+
+ void* memcpy(void*, const void*, size_t);
+
+} // namespace Platform
 
 namespace GameCore::Messages {
+
+static void WriteRecordQueueEntry(
+    Serialization::OStream& out,
+    const GameCore::Messages::MessageEntry& entry);
+
 static void WriteRecordQueueEntry(Serialization::OStream&, const GameCore::Messages::MessageEntry&);
+
 static MessageMap ms_MessageMap;
+
 static MessageQueue ms_kMessageQueue;
+
 static MessageQueue ms_kMessageRecordQueue;
+
 static bool ms_bIsExecutingMessage = false;
+
 static bool ms_bRecording = false;
+
 static bool ms_bPlayback = false;
+
 #ifdef _MSC_VER
 static bool ms_bAllowRecording = true;
 #endif
+
 static bool ms_bHasDoneInitialRecordingWrite = false;
+
 static bool ms_bRecordQueueCanPlayback = false;
+
 static const uint RECORD_STREAM_VERSION = 1;
+
 static Platform::HeapAllocator<51, 0> ms_outMsgAlloc;
 
 // Linux XP2 RVA 0x2d23910
@@ -215,25 +325,6 @@ void Manager::BroadcastMessage(GameCore::Messages::BaseMessage& msg) {
     GameCore::Context::Globals::GetEngineUtility()->SendMessage(outStream);
 }
 
-// Linux XP2 RVA 0x2d24090
-bool Manager::HandleSendTurnUnready(
-    GameCore::Messages::BaseMessage& msg,
-    GameCore::Messages::messageSendFunction sendFunction) {
-    if (!msg.GetUnreadiesTurn()) return false;
-    GameCore::PlayerTypes localPlayerID = GameCore::Context::Globals::GetLocalPlayer();
-    if (localPlayerID != GameCore::PlayerTypes::NO_PLAYER) {
-        auto* localPlayer = GameCore::Context::Globals::FindPlayer(localPlayerID);
-        if (localPlayer && localPlayer->CanUnreadyTurn()
-            && GameCore::Player::Processor::RequestTurnUnready(
-                *localPlayer, GameCore::Events::TurnRequest::RequestSubTypes::APP_UI)) {
-            GameCore::Messages::PlayerTurnUnready unreadyMsg(localPlayerID);
-            sendFunction(unreadyMsg);
-            return true;
-        }
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x2d24120
 void Manager::SendMessageToLocal(GameCore::Messages::BaseMessage& msg) {
     HandleSendTurnUnready(msg, messageSendFunction(&Manager::SendMessageToLocal));
@@ -300,20 +391,6 @@ void Manager::QueueMessage(int sender, Serialization::MemoryIStream& inStream) {
     GameCore::Reporting::Event::Send(0xef48b524, kEventData);
 }
 
-// Linux XP2 RVA 0x2d24840
-bool Manager::WriteRecordQueueHeader(Serialization::OStream& out) {
-    out << RECORD_STREAM_VERSION;
-    uint uiQueueSize = static_cast<uint>(-1);
-    out << uiQueueSize;
-    return true;
-}
-
-// Linux XP2 RVA 0x2d24880
-bool Manager::WriteLastRecordQueueEntry(Serialization::OStream& out) {
-    WriteRecordQueueEntry(out, ms_kMessageRecordQueue.back());
-    return true;
-}
-
 // Linux XP2 RVA 0x2d248a0
 void Manager::ProcessMessages() {
     while (ms_kMessageQueue.size()) {
@@ -334,6 +411,25 @@ bool Manager::HasPendingMessages() {
 // Linux XP2 RVA 0x2d249c0
 bool Manager::IsExecutingMessage() {
     return ms_bIsExecutingMessage;
+}
+
+// Linux XP2 RVA 0x2d24090
+bool Manager::HandleSendTurnUnready(
+    GameCore::Messages::BaseMessage& msg,
+    GameCore::Messages::messageSendFunction sendFunction) {
+    if (!msg.GetUnreadiesTurn()) return false;
+    GameCore::PlayerTypes localPlayerID = GameCore::Context::Globals::GetLocalPlayer();
+    if (localPlayerID != GameCore::PlayerTypes::NO_PLAYER) {
+        auto* localPlayer = GameCore::Context::Globals::FindPlayer(localPlayerID);
+        if (localPlayer && localPlayer->CanUnreadyTurn()
+            && GameCore::Player::Processor::RequestTurnUnready(
+                *localPlayer, GameCore::Events::TurnRequest::RequestSubTypes::APP_UI)) {
+            GameCore::Messages::PlayerTurnUnready unreadyMsg(localPlayerID);
+            sendFunction(unreadyMsg);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d249d0
@@ -384,6 +480,17 @@ bool Manager::HasPlayback() {
     return false;
 }
 
+// Static in the original message manager translation unit.
+static void WriteRecordQueueEntry(
+    Serialization::OStream& out,
+    const GameCore::Messages::MessageEntry& entry) {
+    out << entry.m_iSender;
+    out << entry.m_uiTimestamp;
+    uint uiSize = entry.m_kData.size();
+    out << uiSize;
+    out.Write(entry.m_kData.data(), entry.m_kData.size());
+}
+
 // Linux XP2 RVA 0x2d24b10
 bool Manager::WriteRecordQueue(Serialization::OStream& out) {
     bool bResult = true;
@@ -395,6 +502,20 @@ bool Manager::WriteRecordQueue(Serialization::OStream& out) {
         ++itr;
     }
     return bResult;
+}
+
+// Linux XP2 RVA 0x2d24840
+bool Manager::WriteRecordQueueHeader(Serialization::OStream& out) {
+    out << RECORD_STREAM_VERSION;
+    uint uiQueueSize = static_cast<uint>(-1);
+    out << uiQueueSize;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d24880
+bool Manager::WriteLastRecordQueueEntry(Serialization::OStream& out) {
+    WriteRecordQueueEntry(out, ms_kMessageRecordQueue.back());
+    return true;
 }
 
 // Linux XP2 RVA 0x2d24c60
@@ -451,17 +572,6 @@ void Manager::OnSaveComplete(
         ms_bHasDoneInitialRecordingWrite = false;
         ClearRecordingQueue();
     }
-}
-
-// Static in the original message manager translation unit.
-static void WriteRecordQueueEntry(
-    Serialization::OStream& out,
-    const GameCore::Messages::MessageEntry& entry) {
-    out << entry.m_iSender;
-    out << entry.m_uiTimestamp;
-    uint uiSize = entry.m_kData.size();
-    out << uiSize;
-    out.Write(entry.m_kData.data(), entry.m_kData.size());
 }
 
 } // namespace GameCore::Messages

@@ -1,116 +1,229 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
 #include "CivTech/Libs/Lua/Lua_Common.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiDiplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiMilitary.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiReligious.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerWMDs.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCulture.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDiplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDistricts.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerEras.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerGreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerInfluence.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerReligion.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerResources.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerStats.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerTechs.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerTrade.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerTreasury.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerUnits.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_PlayerReference.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include <string>
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace GameCore::Lua {
@@ -118,9 +231,6 @@ namespace GameCore::Lua {
 inline PlayerReference::PlayerReference(PlayerTypes id) : m_id(id) {}
 
 static PlayerReference ms_kObserverReference(PlayerTypes::OBSERVER_ID);
-
-// Linux XP2 RVA 0x2cd1cf0
-void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2cd1aa0
 void IPlayer::Register(lua_State* L) {
@@ -132,68 +242,8 @@ void IPlayer::Register(lua_State* L) {
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
 }
 
-// Linux XP2 RVA 0x2cd1b20
-int IPlayer::pRegister(lua_State* L) {
-    lua_getglobal(L, "Players");
-    if (lua_isnil(L, -1)) {
-        lua_pop(L, 1);
-        lua_createtable(L, 0, 0);
-        lua_pushvalue(L, -1);
-        lua_setglobal(L, "Players");
-    }
-    for (int id = 0; id < 64; ++id) {
-        PushPlayer(L, static_cast<GameCore::PlayerTypes>(id));
-        lua_rawseti(L, -2, id);
-    }
-
-    lua_getglobal(L, "Teams");
-    lua_pop(L, 1);
-    if (!lua_isnil(L, -1)) return 0;
-
-    lua_createtable(L, 0, 0);
-    lua_pushvalue(L, -1);
-    lua_setglobal(L, "Teams");
-    const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
-    auto player = players.begin();
-    const auto end = players.end();
-    for (; player != end; ++player) {
-        const int team = static_cast<int>((*player)->GetTeam());
-        lua_rawgeti(L, -1, team);
-        if (lua_isnil(L, -1)) {
-            lua_pop(L, 1);
-            lua_createtable(L, 0, 0);
-            lua_pushvalue(L, -1);
-            lua_rawseti(L, -3, team);
-        }
-        lua_pushinteger(L, static_cast<int>((*player)->GetID()));
-        lua_rawseti(L, -2, static_cast<int>(lua_objlen(L, -2)) + 1);
-        lua_pop(L, 1);
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd2900
-int32 IPlayer::lGetStartingPlot(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    if (player) {
-        const auto* map = GameCore::Context::Globals::GetMap();
-        const auto* plot = map->GetPlot(player->GetStartingValues().GetLocation());
-        ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::Push(
-            L, const_cast<GameCore::Map::Plot::Instance*>(plot));
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd2960
-int32 IPlayer::lSetStartingPlot(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    auto* plot = ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(L, 2, true);
-    if (player) {
-        player->EditStartingValues().SetLocation(*player, plot->GetLocation());
-    }
-    return 0;
-}
+// Linux XP2 RVA 0x2cd1cf0
+void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2cd1d00
 void IPlayer::PushMethods(lua_State* L, int t) {
@@ -293,29 +343,69 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "AttachModifierByID");
 }
 
-// Linux XP2 RVA 0x2cd2fd0
-int32 IPlayer::lAttachModifierByID(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    if (player) {
-        std::string modifierId(lua_tostring(L, 2));
-        auto* gameEffects = GameCore::Context::Globals::GetGame()->GetGameEffects();
-        if (gameEffects) {
-            const auto object = GameEffects::MakeObject(player);
-            const GameEffects::AttachModifierResult result =
-                gameEffects->GetModifierSystem().AttachModifier(object, modifierId, true);
-            if (result.Code == GameEffects::AttachModifierResultCode::Success) {
-                lua_pushinteger(L, result.Modifier->GetInstanceId());
-                return 1;
-            }
-        }
+// Linux XP2 RVA 0x2cd1b20
+int IPlayer::pRegister(lua_State* L) {
+    lua_getglobal(L, "Players");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "Players");
     }
-    lua_pushinteger(L, -1);
-    return 1;
+    for (int id = 0; id < 64; ++id) {
+        PushPlayer(L, static_cast<GameCore::PlayerTypes>(id));
+        lua_rawseti(L, -2, id);
+    }
+
+    lua_getglobal(L, "Teams");
+    lua_pop(L, 1);
+    if (!lua_isnil(L, -1)) return 0;
+
+    lua_createtable(L, 0, 0);
+    lua_pushvalue(L, -1);
+    lua_setglobal(L, "Teams");
+    const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
+    auto player = players.begin();
+    const auto end = players.end();
+    for (; player != end; ++player) {
+        const int team = static_cast<int>((*player)->GetTeam());
+        lua_rawgeti(L, -1, team);
+        if (lua_isnil(L, -1)) {
+            lua_pop(L, 1);
+            lua_createtable(L, 0, 0);
+            lua_pushvalue(L, -1);
+            lua_rawseti(L, -3, team);
+        }
+        lua_pushinteger(L, static_cast<int>((*player)->GetID()));
+        lua_rawseti(L, -2, static_cast<int>(lua_objlen(L, -2)) + 1);
+        lua_pop(L, 1);
+    }
+    return 0;
 }
 
-// Linux XP2 RVA 0x2cd3110
-void IPlayer::PushPlayer(lua_State* L, GameCore::PlayerTypes ePlayer) {
-    Push(L, &GetPlayerReference(ePlayer));
+// Linux XP2 RVA 0x2cd3130
+Player::Instance* IPlayer::GetPlayerInstance(lua_State* L) {
+    if (!Player::Manager::GetInstance().IsInitialized()) return nullptr;
+    const auto* ref = GetInstance(L, 1, true);
+    if (!ref) return nullptr;
+    const auto id = ref->m_id;
+    if (!Player::Manager::GetInstance().IsValid(id)) return nullptr;
+    return &Player::Manager::GetInstance().GetPlayer(id);
+}
+
+// Linux XP2 RVA 0x2cd3190
+const Player::Instance* IPlayer::GetPlayerInstance(lua_State* L, int index) {
+    if (Player::Manager::GetInstance().IsInitialized()) {
+        PlayerTypes id = PlayerTypes(-1);
+        if (CheckScopedInstanceType(L, index, GetTypeName()))
+            id = GetInstance(L, index, true)->m_id;
+        else if (lua_isnumber(L, index))
+            id = PlayerTypes(lua_tointeger(L, index));
+        if (Player::Manager::GetInstance().IsValid(id)) {
+            return &Player::Manager::GetInstance().GetPlayer(id);
+        }
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2cd3220
@@ -337,10 +427,57 @@ PlayerReference& IPlayer::GetPlayerReference(PlayerTypes ePlayer) {
     return reinterpret_cast<PlayerReference&>(id);
 }
 
+// Linux XP2 RVA 0x2cd3110
+void IPlayer::PushPlayer(lua_State* L, GameCore::PlayerTypes ePlayer) {
+    Push(L, &GetPlayerReference(ePlayer));
+}
+
+// Linux XP2 RVA 0x2cd2560
+int32 IPlayer::lGetComponentID(lua_State* L) {
+    const auto* player = GetPlayerInstance(L);
+    ::Lua::Details::Push(L, player->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a00
+int32 IPlayer::lIsHuman(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player ? player->IsHuman() : false);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a30
+int32 IPlayer::lIsBarbarian(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player ? player->IsBarbarian() : false);
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cd29d0
 int32 IPlayer::lIsInitialized(lua_State* L) {
     const auto* player = GetPlayerInstance(L);
     lua_pushboolean(L, player ? player->IsInitialized() : false);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a60
+int32 IPlayer::lIsTurnActive(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player ? player->IsTurnActive() : false);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a90
+int32 IPlayer::lIsTurnActiveComplete(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player ? player->IsTurnActiveComplete() : false);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2ac0
+int32 IPlayer::lIsAlive(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player ? player->IsAlive() : false);
     return 1;
 }
 
@@ -351,11 +488,74 @@ int32 IPlayer::lWasEverAlive(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cd2560
-int32 IPlayer::lGetComponentID(lua_State* L) {
-    const auto* player = GetPlayerInstance(L);
-    ::Lua::Details::Push(L, player->GetComponentID());
+// Linux XP2 RVA 0x2cd2b20
+int32 IPlayer::lIsMajor(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player ? player->IsMajor() : false);
     return 1;
+}
+
+// Linux XP2 RVA 0x2cd2b50
+int32 IPlayer::lGetScore(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetScore()) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2b80
+int32 IPlayer::lGetEra(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    int value = (player) ? int(player->GetEra()) : -1;
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2bb0
+int32 IPlayer::lGrantYield(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    const auto yield = YieldTypes(lua_tointeger(L, 2));
+    const int amount = lua_tointeger(L, 3);
+    if (int(yield) != -1) player->GrantYield(yield, FixedPointT<8>(amount));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd2c10
+int32 IPlayer::lGrantWMDs(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    const auto value = lua_tointeger(L, 2);
+    const auto value2 = lua_tointeger(L, 3);
+    if (value != -1) {
+        auto& wMDs = playerInstance->EditWMDs();
+        wMDs.ChangeWeaponCount(static_cast<GameCore::WMDTypes>(value), value2);
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd2530
+int32 IPlayer::lGetID(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    int value = (player) ? int(player->GetID()) : -1;
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd25a0
+int32 IPlayer::lGetTeam(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    int value = (player) ? int(player->GetTeam()) : -1;
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd25d0
+int32 IPlayer::lGetCities(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (player) {
+        IPlayerCities::Push(L, &player->EditCities());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2600
@@ -363,6 +563,16 @@ int32 IPlayer::lGetDistricts(lua_State* L) {
     auto* player = GetPlayerInstance(L);
     if (player) {
         IPlayerDistricts::Push(L, &player->EditDistricts());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd2630
+int32 IPlayer::lGetUnits(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (player) {
+        IPlayerUnits::Push(L, &player->EditUnits());
         return 1;
     }
     return 0;
@@ -388,21 +598,21 @@ int32 IPlayer::lGetTrade(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cd26f0
-int32 IPlayer::lGetTreasury(lua_State* L) {
+// Linux XP2 RVA 0x2cd26c0
+int32 IPlayer::lGetStats(lua_State* L) {
     auto* player = GetPlayerInstance(L);
     if (player) {
-        IPlayerTreasury::Push(L, &player->EditTreasury());
+        IPlayerStats::Push(L, &player->EditStats());
         return 1;
     }
     return 0;
 }
 
-// Linux XP2 RVA 0x2cd2750
-int32 IPlayer::lGetDiplomacy(lua_State* L) {
+// Linux XP2 RVA 0x2cd26f0
+int32 IPlayer::lGetTreasury(lua_State* L) {
     auto* player = GetPlayerInstance(L);
     if (player) {
-        IPlayerDiplomacy::Push(L, &player->EditDiplomacy());
+        IPlayerTreasury::Push(L, &player->EditTreasury());
         return 1;
     }
     return 0;
@@ -418,6 +628,16 @@ int32 IPlayer::lGetCulture(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cd2750
+int32 IPlayer::lGetDiplomacy(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (player) {
+        IPlayerDiplomacy::Push(L, &player->EditDiplomacy());
+        return 1;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2cd2780
 int32 IPlayer::lGetReligion(lua_State* L) {
     auto* player = GetPlayerInstance(L);
@@ -428,21 +648,21 @@ int32 IPlayer::lGetReligion(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cd27b0
-int32 IPlayer::lGetResources(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    if (player) {
-        IPlayerResources::Push(L, &player->EditResources());
+// Linux XP2 RVA 0x2cd2c60
+int32 IPlayer::lGetWMDs(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IPlayerWMDs::Push(L, &playerInstance->EditWMDs());
         return 1;
     }
     return 0;
 }
 
-// Linux XP2 RVA 0x2cd26c0
-int32 IPlayer::lGetStats(lua_State* L) {
+// Linux XP2 RVA 0x2cd27b0
+int32 IPlayer::lGetResources(lua_State* L) {
     auto* player = GetPlayerInstance(L);
     if (player) {
-        IPlayerStats::Push(L, &player->EditStats());
+        IPlayerResources::Push(L, &player->EditResources());
         return 1;
     }
     return 0;
@@ -478,77 +698,57 @@ int32 IPlayer::lGetEras(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cd2530
-int32 IPlayer::lGetID(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    int value = (player) ? int(player->GetID()) : -1;
-    lua_pushinteger(L, value);
-    return 1;
+// Linux XP2 RVA 0x2cd2870
+int32 IPlayer::lGetAi_Diplomacy(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IAiDiplomacy::Push(L, &playerInstance->GetDiplomaticAI());
+        return 1;
+    }
+    return 0;
 }
 
-// Linux XP2 RVA 0x2cd25a0
-int32 IPlayer::lGetTeam(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    int value = (player) ? int(player->GetTeam()) : -1;
-    lua_pushinteger(L, value);
-    return 1;
+// Linux XP2 RVA 0x2cd28a0
+int32 IPlayer::lGetAi_Military(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IAiMilitary::Push(L, &playerInstance->GetMilitaryAI());
+        return 1;
+    }
+    return 0;
 }
 
-// Linux XP2 RVA 0x2cd2a00
-int32 IPlayer::lIsHuman(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player ? player->IsHuman() : false);
-    return 1;
+// Linux XP2 RVA 0x2cd28d0
+int32 IPlayer::lGetAi_Religion(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IAiReligious::Push(L, &playerInstance->GetReligiousAI());
+        return 1;
+    }
+    return 0;
 }
 
-// Linux XP2 RVA 0x2cd2a30
-int32 IPlayer::lIsBarbarian(lua_State* L) {
+// Linux XP2 RVA 0x2cd2960
+int32 IPlayer::lSetStartingPlot(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player ? player->IsBarbarian() : false);
-    return 1;
+    auto* plot = ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(L, 2, true);
+    if (player) {
+        player->EditStartingValues().SetLocation(*player, plot->GetLocation());
+    }
+    return 0;
 }
 
-// Linux XP2 RVA 0x2cd2a60
-int32 IPlayer::lIsTurnActive(lua_State* L) {
+// Linux XP2 RVA 0x2cd2900
+int32 IPlayer::lGetStartingPlot(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player ? player->IsTurnActive() : false);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd2a90
-int32 IPlayer::lIsTurnActiveComplete(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player ? player->IsTurnActiveComplete() : false);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd2ac0
-int32 IPlayer::lIsAlive(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player ? player->IsAlive() : false);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd2b20
-int32 IPlayer::lIsMajor(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player ? player->IsMajor() : false);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd2b50
-int32 IPlayer::lGetScore(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    lua_pushinteger(L, player ? int(player->GetScore()) : 0);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd2b80
-int32 IPlayer::lGetEra(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    int value = (player) ? int(player->GetEra()) : -1;
-    lua_pushinteger(L, value);
-    return 1;
+    if (player) {
+        const auto* map = GameCore::Context::Globals::GetMap();
+        const auto* plot = map->GetPlot(player->GetStartingValues().GetLocation());
+        ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::Push(
+            L, const_cast<GameCore::Map::Plot::Instance*>(plot));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2c90
@@ -623,63 +823,9 @@ int32 IPlayer::lSetScoringScenario3(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cd3130
-Player::Instance* IPlayer::GetPlayerInstance(lua_State* L) {
-    if (!Player::Manager::GetInstance().IsInitialized()) return nullptr;
-    const auto* ref = GetInstance(L, 1, true);
-    if (!ref) return nullptr;
-    const auto id = ref->m_id;
-    if (!Player::Manager::GetInstance().IsValid(id)) return nullptr;
-    return &Player::Manager::GetInstance().GetPlayer(id);
-}
-
-// Linux XP2 RVA 0x2cd3190
-const Player::Instance* IPlayer::GetPlayerInstance(lua_State* L, int index) {
-    if (Player::Manager::GetInstance().IsInitialized()) {
-        PlayerTypes id = PlayerTypes(-1);
-        if (CheckScopedInstanceType(L, index, GetTypeName()))
-            id = GetInstance(L, index, true)->m_id;
-        else if (lua_isnumber(L, index))
-            id = PlayerTypes(lua_tointeger(L, index));
-        if (Player::Manager::GetInstance().IsValid(id)) {
-            return &Player::Manager::GetInstance().GetPlayer(id);
-        }
-    }
-    return nullptr;
-}
-
 // Linux XP2 RVA 0x2cd2ed0
 int32 IPlayer::lGetProperty(lua_State* L) {
     return Utility::GetProperty(L, 2, GetPlayerInstance(L)->GetDynamicProperties());
-}
-
-// Linux XP2 RVA 0x2cd25d0
-int32 IPlayer::lGetCities(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    if (player) {
-        IPlayerCities::Push(L, &player->EditCities());
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd2630
-int32 IPlayer::lGetUnits(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    if (player) {
-        IPlayerUnits::Push(L, &player->EditUnits());
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd2bb0
-int32 IPlayer::lGrantYield(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    const auto yield = YieldTypes(lua_tointeger(L, 2));
-    const int amount = lua_tointeger(L, 3);
-    if (int(yield) != -1) player->GrantYield(yield, FixedPointT<8>(amount));
-    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2f00
@@ -695,57 +841,24 @@ int32 IPlayer::lSetProperty(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cd2870
-int32 IPlayer::lGetAi_Diplomacy(lua_State * L) {
-    auto* playerInstance = GetPlayerInstance(L);
-    if (playerInstance) {
-        GameCore::Lua::IAiDiplomacy::Push(L, &playerInstance->GetDiplomaticAI());
-        return 1;
+// Linux XP2 RVA 0x2cd2fd0
+int32 IPlayer::lAttachModifierByID(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (player) {
+        std::string modifierId(lua_tostring(L, 2));
+        auto* gameEffects = GameCore::Context::Globals::GetGame()->GetGameEffects();
+        if (gameEffects) {
+            const auto object = GameEffects::MakeObject(player);
+            const GameEffects::AttachModifierResult result =
+                gameEffects->GetModifierSystem().AttachModifier(object, modifierId, true);
+            if (result.Code == GameEffects::AttachModifierResultCode::Success) {
+                lua_pushinteger(L, result.Modifier->GetInstanceId());
+                return 1;
+            }
+        }
     }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd28a0
-int32 IPlayer::lGetAi_Military(lua_State * L) {
-    auto* playerInstance = GetPlayerInstance(L);
-    if (playerInstance) {
-        GameCore::Lua::IAiMilitary::Push(L, &playerInstance->GetMilitaryAI());
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd28d0
-int32 IPlayer::lGetAi_Religion(lua_State * L) {
-    auto* playerInstance = GetPlayerInstance(L);
-    if (playerInstance) {
-        GameCore::Lua::IAiReligious::Push(L, &playerInstance->GetReligiousAI());
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd2c60
-int32 IPlayer::lGetWMDs(lua_State * L) {
-    auto* playerInstance = GetPlayerInstance(L);
-    if (playerInstance) {
-        GameCore::Lua::IPlayerWMDs::Push(L, &playerInstance->EditWMDs());
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cd2c10
-int32 IPlayer::lGrantWMDs(lua_State * L) {
-    auto* playerInstance = GetPlayerInstance(L);
-    const auto value = lua_tointeger(L, 2);
-    const auto value2 = lua_tointeger(L, 3);
-    if (value != -1) {
-        auto& wMDs = playerInstance->EditWMDs();
-        wMDs.ChangeWeaponCount(static_cast<GameCore::WMDTypes>(value), value2);
-        return 0;
-    }
-    return 0;
+    lua_pushinteger(L, -1);
+    return 1;
 }
 
 } // namespace GameCore::Lua

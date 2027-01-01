@@ -1,73 +1,144 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x2919c20
+FirstMeeting::FirstMeeting(Types::Type eType)
+    : Instance(eType) {}
 
 // Linux XP2 RVA 0x2919c60
 void FirstMeeting::Process(Session::Instance* pkSession) {
@@ -152,18 +223,37 @@ void FirstMeeting::FromVariants(const ParameterMap& kMap) {
     }
 }
 
-// Linux XP2 RVA 0x291a240
-Instance* FirstMeeting::Create(Types::Type eStatementTypeID) {
-    return new (Platform::GetMemBlockType(),
-        C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_FirstMeeting.cpp)", "XP2/Common/Diplomacy_Statement_FirstMeeting.cpp"),
-        203, 51, 0) FirstMeeting(eStatementTypeID);
+// Linux XP2 RVA 0x291a130
+Instance* FirstMeeting::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Type eSubType, Instance* pkDestination) const {
+    auto* response = static_cast<FirstMeeting*>(Instance::MakeResponse(eResponseType, eSubType, pkDestination));
+    response->m_HospitalityCityCoord = m_HospitalityCityCoord;
+    return response;
 }
+
+// Linux XP2 RVA 0x291a150
+Action::Types::Type FirstMeeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
 
 // Linux XP2 RVA 0x291a160
 bool FirstMeeting::ActionRequiresResponse() const { return false; }
 
 // Linux XP2 RVA 0x291a170
 bool FirstMeeting::IsValid() const { return true; }
+
+// Linux XP2 RVA 0x291a180
+bool FirstMeeting::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    kMessage = Localization::Lookup("LOC_DIPLOMACY_FIRST_MEET_NOTIFICATION_MESSAGE_INITIAL");
+    kSummary = Localization::Lookup("LOC_DIPLOMACY_FIRST_MEET_NOTIFICATION_SUMMARY_INITIAL");
+    kSummary << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+        static_cast<uint>(GetFromPlayer())).GetCivilizationDescription();
+    return true;
+}
+
+// Linux XP2 RVA 0x291a240
+Instance* FirstMeeting::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_FirstMeeting.cpp)", "XP2/Common/Diplomacy_Statement_FirstMeeting.cpp"),
+        203, 51, 0) FirstMeeting(eStatementTypeID);
+}
 
 // Linux XP2 RVA 0x2919e10
 FirstMeeting* FirstMeeting::Create(Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
@@ -181,33 +271,6 @@ void FirstMeeting::Register() {
     Manager::Register(Types::Type::FIRST_MEET_NEAR_RECIPIENT, &FirstMeeting::Create);
     Manager::Register(Types::Type::FIRST_MEET_VISIT_RECIPIENT, &FirstMeeting::Create);
 }
-
-// Linux XP2 RVA 0x291a130
-Instance* FirstMeeting::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Type eSubType, Instance* pkDestination) const {
-    auto* response = static_cast<FirstMeeting*>(Instance::MakeResponse(eResponseType, eSubType, pkDestination));
-    response->m_HospitalityCityCoord = m_HospitalityCityCoord;
-    return response;
-}
-
-// Linux XP2 RVA 0x291a180
-bool FirstMeeting::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
-    kMessage = Localization::Lookup("LOC_DIPLOMACY_FIRST_MEET_NOTIFICATION_MESSAGE_INITIAL");
-    kSummary = Localization::Lookup("LOC_DIPLOMACY_FIRST_MEET_NOTIFICATION_SUMMARY_INITIAL");
-    kSummary << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
-        static_cast<uint>(GetFromPlayer())).GetCivilizationDescription();
-    return true;
-}
-
-// Linux XP2 RVA 0x2919c20
-FirstMeeting::FirstMeeting(Types::Type eType)
-    : Instance(eType) {}
-
-// Linux XP2 RVA 0x291a150
-Action::Types::Type FirstMeeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
-
-} // namespace GameCore::Diplomacy::Statement
-
-namespace GameCore::Diplomacy::Statement {
 
 FirstMeeting* FirstMeeting::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     auto* statement = static_cast<FirstMeeting*>(Create(Types::Type::GREETING));

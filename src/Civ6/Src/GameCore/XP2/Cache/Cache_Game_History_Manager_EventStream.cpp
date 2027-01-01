@@ -1,61 +1,97 @@
-namespace GameCore::Cache::GameHistoryManager::EventStream { class RebuildEntry; }
-
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
-
-namespace GameCore::Cache::GameHistoryManager::EventStream { class MomentEntry; }
-
-namespace GameCore::Cache::GameHistoryManager::EventStream { class MomentEntry; }
-
 namespace GameCore::Cache::GameHistoryManager::EventStream {
 
-using MomentEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::MomentEntry>;
+ class RebuildEntry;
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream
 
-namespace GameCore::Cache::GameHistoryManager::EventStream { class RebuildEntry; }
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 
 namespace GameCore::Cache::GameHistoryManager::EventStream {
+
+ class MomentEntry;
+
+ class MomentEntry;
+
+using MomentEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::MomentEntry>;
+
+ class RebuildEntry;
 
 using RebuildEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::RebuildEntry>;
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::GameHistoryManager::EventStream {
@@ -70,12 +106,8 @@ void Manager::Initialize() {
     RegisterEvents();
 }
 
-// Linux XP2 RVA 0x275fa90
-const char * Manager::GetName() const {
-    return "GameHistoryManager";
-}
-
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<RebuildEntry>, 768> ms_aRebuildEventInstances;
+
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<MomentEntry>, 1536> ms_aMomentEventInstances;
 
 // Linux XP2 RVA 0x275fa60
@@ -84,20 +116,9 @@ void Manager::Uninitialize() {
     ms_aMomentEventInstances.destroy();
 }
 
-// Linux XP2 RVA 0x275fbc0
-uint Manager::Add(GameCore::Cache::GameHistoryManager::EventStream::Type eType, const GameCore::Game::Instance * pkGame, bool bChildObjects) {
-    if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xb40e1b81)) {
-        const uint uiID = ms_aRebuildEventInstances.Alloc();
-        auto & kEntry = ms_aRebuildEventInstances[uiID];
-        GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), kEntry.data.m_kValues, true);
-        return uiID;
-    } else if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xa5fda3e0)) {
-        const uint uiID = ms_aMomentEventInstances.Alloc();
-        auto & kEntry = ms_aMomentEventInstances[uiID];
-        GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), kEntry.data.m_kValues, true);
-        return uiID;
-    }
-    return 0xffffffff;
+// Linux XP2 RVA 0x275fa90
+const char * Manager::GetName() const {
+    return "GameHistoryManager";
 }
 
 // Linux XP2 RVA 0x275faa0
@@ -116,18 +137,20 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
     kList.back().m_uiMaxAllocated = ms_aMomentEventInstances.max_allocated();
 }
 
-// Linux XP2 RVA 0x275fdb0
-void Manager::OnGameHistoryCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    if (kEvent.kStreamID.hType == 0xb40e1b81 || kEvent.kStreamID.hType == 0xa5fda3e0) Process(static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
-}
-
-// Linux XP2 RVA 0x275fd50
-void Manager::OnGameHistoryMomentRecorded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096), GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
-    if (add != 0xffffffff) {
-        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
-        engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xa5fda3e0, add));
+// Linux XP2 RVA 0x275fbc0
+uint Manager::Add(GameCore::Cache::GameHistoryManager::EventStream::Type eType, const GameCore::Game::Instance * pkGame, bool bChildObjects) {
+    if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xb40e1b81)) {
+        const uint uiID = ms_aRebuildEventInstances.Alloc();
+        auto & kEntry = ms_aRebuildEventInstances[uiID];
+        GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), kEntry.data.m_kValues, true);
+        return uiID;
+    } else if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xa5fda3e0)) {
+        const uint uiID = ms_aMomentEventInstances.Alloc();
+        auto & kEntry = ms_aMomentEventInstances[uiID];
+        GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), kEntry.data.m_kValues, true);
+        return uiID;
     }
+    return 0xffffffff;
 }
 
 // Linux XP2 RVA 0x275fc50
@@ -160,6 +183,20 @@ void Manager::Destroy(GameCore::Cache::GameHistoryManager::EventStream::Type eTy
 // Linux XP2 RVA 0x275fa10
 void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x4710f1a4, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameHistoryManager::EventStream::Manager::OnGameHistoryMomentRecorded), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameHistoryManager::EventStream::Manager::OnGameHistoryCacheUpdate));
+}
+
+// Linux XP2 RVA 0x275fd50
+void Manager::OnGameHistoryMomentRecorded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto add = Add(static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096), GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
+    if (add != 0xffffffff) {
+        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+        engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xa5fda3e0, add));
+    }
+}
+
+// Linux XP2 RVA 0x275fdb0
+void Manager::OnGameHistoryCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xb40e1b81 || kEvent.kStreamID.hType == 0xa5fda3e0) Process(static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
 }
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream

@@ -1,44 +1,82 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include <memory>
+
 #include "EASTL/list.h"
+
 #include "EASTL/vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::Game::Gossip {
 
-// Linux XP2 RVA 0x2755ff0
-void OccurrenceStringList::SetViewedPlayer(GameCore::PlayerTypes ePlayer) {
-    if (m_eViewedPlayer == ePlayer) return;
-    m_eViewedPlayer = ePlayer;
-    clear();
-}
+constexpr auto SOURCE_FILE = C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Gossip_Manager.cpp)", "XP2/Cache/Cache_Game_Gossip_Manager.cpp");
+
+} // namespace GameCore::Cache::Game::Gossip
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Cache::Game::Gossip {
+
+// Linux XP2 RVA 0x2755fc0
+OccurrenceStringList::OccurrenceStringList()
+    : m_eViewingPlayer(static_cast<PlayerTypes>(-1)), m_eViewedPlayer(static_cast<PlayerTypes>(-1)) {}
 
 // Linux XP2 RVA 0x2755fe0
 void OccurrenceStringList::SetViewingPlayer(GameCore::PlayerTypes ePlayer) {
@@ -47,7 +85,12 @@ void OccurrenceStringList::SetViewingPlayer(GameCore::PlayerTypes ePlayer) {
     clear();
 }
 
-constexpr auto SOURCE_FILE = C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Gossip_Manager.cpp)", "XP2/Cache/Cache_Game_Gossip_Manager.cpp");
+// Linux XP2 RVA 0x2755ff0
+void OccurrenceStringList::SetViewedPlayer(GameCore::PlayerTypes ePlayer) {
+    if (m_eViewedPlayer == ePlayer) return;
+    m_eViewedPlayer = ePlayer;
+    clear();
+}
 
 // Linux XP2 RVA 0x2756000
 Manager::Manager() {
@@ -59,6 +102,13 @@ Manager::Manager() {
 void Manager::Initialize(const GameCore::Game::Gossip::Manager* pkParent) {
     m_pkParent = pkParent;
     Update(pkParent, ::GameCore::Cache::FullCopy, false);
+}
+
+// Linux XP2 RVA 0x27562e0
+void Manager::Uninitialize() {
+    m_gossipItems.clear();
+    m_turnVisibilities.clear();
+    m_kCachedStrings.clear();
 }
 
 // Linux XP2 RVA 0x2756140
@@ -81,32 +131,6 @@ void Manager::Update(const GameCore::Game::Gossip::Manager* pkParent, bool, bool
         m_turnVisibilities.push_back(pkVisibility);
     }
 }
-
-// Linux XP2 RVA 0x27562e0
-void Manager::Uninitialize() {
-    m_gossipItems.clear();
-    m_turnVisibilities.clear();
-    m_kCachedStrings.clear();
-}
-
-Manager::~Manager() = default;
-}
-
-namespace GameCore::Cache::Game::Gossip {
-
-// Linux XP2 RVA 0x2756690
-GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipStrings(GameCore::PlayerTypes eViewingPlayer, GameCore::PlayerTypes eViewedPlayer) {
-    m_kCachedStrings.SetViewingPlayer(eViewingPlayer);
-    m_kCachedStrings.SetViewedPlayer(eViewedPlayer);
-    PopulateVisibileGossipStringList(m_kCachedStrings);
-    return m_kCachedStrings;
-}
-
-} // namespace GameCore::Cache::Game::Gossip
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-namespace GameCore::Cache::Game::Gossip {
 
 // Linux XP2 RVA 0x2756310
 void Manager::GetVisibleGossip(PlayerTypes eViewingPlayer, PlayerTypes eViewedPlayer, VisibleOccurrencList& kList) {
@@ -146,6 +170,16 @@ TurnVisibilityRef Manager::GetVisibilityForTurn(int iTurn, PlayerTypes eViewingP
     return pkResult;
 }
 
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2756690
+GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipStrings(GameCore::PlayerTypes eViewingPlayer, GameCore::PlayerTypes eViewedPlayer) {
+    m_kCachedStrings.SetViewingPlayer(eViewingPlayer);
+    m_kCachedStrings.SetViewedPlayer(eViewedPlayer);
+    PopulateVisibileGossipStringList(m_kCachedStrings);
+    return m_kCachedStrings;
+}
+
 // Linux XP2 RVA 0x27566d0
 void Manager::PopulateVisibileGossipStringList(OccurrenceStringList& kList) {
     if (kList.GetViewingPlayer() != PlayerTypes::NO_PLAYER) {
@@ -175,10 +209,5 @@ void Manager::PopulateVisibileGossipStringList(OccurrenceStringList& kList) {
         }
     }
 }
-
-
-// Linux XP2 RVA 0x2755fc0
-OccurrenceStringList::OccurrenceStringList()
-    : m_eViewingPlayer(static_cast<PlayerTypes>(-1)), m_eViewedPlayer(static_cast<PlayerTypes>(-1)) {}
 
 } // namespace GameCore::Cache::Game::Gossip

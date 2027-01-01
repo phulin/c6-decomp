@@ -1,23 +1,60 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "EASTL/vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
 
 namespace GameCore::Cache::Game {
 
+// Linux XP2 RVA 0x2769ef0
+bool Techs::Values::operator==(const Values& rhs) const { return m_vActiveTechNodes == rhs.m_vActiveTechNodes; }
+
 // Linux XP2 RVA 0x2769f00
 void Techs::Initialize(const GameCore::Game::Techs* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
+
+// Linux XP2 RVA 0x2769fe0
+void Techs::Uninitialize() {}
+
+// Linux XP2 RVA 0x2769ff0
+void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkGame, m_kValues);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
+}
+
+// Linux XP2 RVA 0x276a070
+bool Techs::HasTech(GameCore::TechTypes eTech) const {
+    return GetTechNode(eTech);
+}
 
 // Linux XP2 RVA 0x2769f10
 void Techs::Fill(const GameCore::Game::Techs* pkGame, Values& kValues, bool) {
@@ -34,37 +71,10 @@ void Techs::Fill(const GameCore::Game::Techs* pkGame, Values& kValues, bool) {
     }
 }
 
-// Linux XP2 RVA 0x2769ef0
-bool Techs::Values::operator==(const Values& rhs) const { return m_vActiveTechNodes == rhs.m_vActiveTechNodes; }
-
-// Linux XP2 RVA 0x2769ff0
-void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
-    if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
-}
-
-Techs::Techs() = default;
-}
-
-namespace GameCore::Cache::Game {
-Techs::~Techs() = default;
-}
-
-namespace GameCore::Cache::Game {
-
-// Linux XP2 RVA 0x276a0e0
-int Techs::GetTechCost(GameCore::TechTypes eTech) const {
-    return GameCore::Game::Techs::Get().GetTechCost(eTech, true);
-}
-
-// Linux XP2 RVA 0x276a070
-bool Techs::HasTech(GameCore::TechTypes eTech) const {
-    return GetTechNode(eTech);
-}
-
-// Linux XP2 RVA 0x276a0d0
-uint Techs::GetNumTechs() const {
-    return GameCore::Game::Techs::Get().GetNumTechs();
+// Linux XP2 RVA 0x276a020
+void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x276a080
@@ -81,22 +91,19 @@ const GameCore::Cache::Game::Techs::TechNode * Techs::GetTechNode(GameCore::Tech
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2769fe0
-void Techs::Uninitialize() {}
-
-// Linux XP2 RVA 0x276a020
-void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
-    Values kValues;
-    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
+// Linux XP2 RVA 0x276a0d0
+uint Techs::GetNumTechs() const {
+    return GameCore::Game::Techs::Get().GetNumTechs();
 }
 
-} // namespace GameCore::Cache::Game
+Techs::Techs() = default;
 
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+Techs::~Techs() = default;
 
-namespace GameCore::Cache::Game {
+// Linux XP2 RVA 0x276a0e0
+int Techs::GetTechCost(GameCore::TechTypes eTech) const {
+    return GameCore::Game::Techs::Get().GetTechCost(eTech, true);
+}
 
 const Techs::TechNodeList& Techs::GetActiveTechNodes() const { return m_kValues.m_vActiveTechNodes; }
 

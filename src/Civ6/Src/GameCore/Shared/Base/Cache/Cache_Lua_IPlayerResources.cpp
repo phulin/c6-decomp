@@ -1,19 +1,35 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerResources.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
 
 namespace GameCore::Cache::Lua {
@@ -26,6 +42,9 @@ void IPlayerResources::Register(lua_State* L) {
             28, 51, 0) IPlayerResources());
     }
 }
+
+// Linux XP2 RVA 0x27a6e60
+void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x27a6e70
 void IPlayerResources::PushMethods(lua_State* L, int t) {
@@ -49,17 +68,25 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetResourcesExtractedByCity");
 }
 
-// Linux XP2 RVA 0x27a70d0
-int32 IPlayerResources::lGetExportedResourceAmount(lua_State * L) {
-    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetExportedResourceAmount(index));
-    return 1;
-}
-
 // Linux XP2 RVA 0x27a7010
 int32 IPlayerResources::lGetResourceAmount(lua_State * L) {
     const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
     lua_pushinteger(L, GetInstance(L, 1, true)->GetResourceAmount(index));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a7070
+int32 IPlayerResources::lHasResource(lua_State * L) {
+    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    const bool result = GetInstance(L, 1, true)->HasResource(index);
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a70d0
+int32 IPlayerResources::lGetExportedResourceAmount(lua_State * L) {
+    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetExportedResourceAmount(index));
     return 1;
 }
 
@@ -71,11 +98,23 @@ int32 IPlayerResources::lHasExportedResource(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27a7070
-int32 IPlayerResources::lHasResource(lua_State * L) {
-    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
-    const bool result = GetInstance(L, 1, true)->HasResource(index);
-    lua_pushboolean(L, result);
+// Linux XP2 RVA 0x27a7190
+int32 IPlayerResources::lGetResourceAllocationCities(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1u, 0u> > vector;
+    auto* instance = GetInstance(L, 1, true);
+    instance->GetResourceAllocationCities(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), vector);
+    lua_createtable(L, vector.size(), 0);
+    int i2 = 1;
+    for (auto& value : vector) {
+        lua_createtable(L, 0, 2);
+        lua_pushinteger(L, value);
+        lua_setfield(L, -2, "CityID");
+        lua_pushinteger(L, 1);
+        lua_setfield(L, -2, "AllocationAmount");
+        lua_rawseti(L, -2, i2);
+        ++i2;
+    }
     return 1;
 }
 
@@ -99,23 +138,11 @@ int32 IPlayerResources::lGetCityResourceAllocations(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27a7190
-int32 IPlayerResources::lGetResourceAllocationCities(lua_State * L) {
-    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1u, 0u> > vector;
-    auto* instance = GetInstance(L, 1, true);
-    instance->GetResourceAllocationCities(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), vector);
-    lua_createtable(L, vector.size(), 0);
-    int i2 = 1;
-    for (auto& value : vector) {
-        lua_createtable(L, 0, 2);
-        lua_pushinteger(L, value);
-        lua_setfield(L, -2, "CityID");
-        lua_pushinteger(L, 1);
-        lua_setfield(L, -2, "AllocationAmount");
-        lua_rawseti(L, -2, i2);
-        ++i2;
-    }
+// Linux XP2 RVA 0x27a7400
+int32 IPlayerResources::lIsResourceExtractableAt(lua_State * L) {
+    auto* instance = GameCore::Lua::IMapPlot::GetInstance(L, 2, true);
+    const bool extractable = GetInstance(L, 1, true)->IsResourceExtractableAt((const GameCore::Cache::Map::Plot::Instance *)(instance));
+    lua_pushboolean(L, extractable);
     return 1;
 }
 
@@ -167,16 +194,5 @@ int32 IPlayerResources::lGetResourcesExtractedByCity(lua_State * L) {
     }
     return 0;
 }
-
-// Linux XP2 RVA 0x27a7400
-int32 IPlayerResources::lIsResourceExtractableAt(lua_State * L) {
-    auto* instance = GameCore::Lua::IMapPlot::GetInstance(L, 2, true);
-    const bool extractable = GetInstance(L, 1, true)->IsResourceExtractableAt((const GameCore::Cache::Map::Plot::Instance *)(instance));
-    lua_pushboolean(L, extractable);
-    return 1;
-}
-
-// Linux XP2 RVA 0x27a6e60
-void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

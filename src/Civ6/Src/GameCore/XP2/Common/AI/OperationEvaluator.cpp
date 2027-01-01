@@ -1,114 +1,237 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_Args_Handle.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 #include <algorithm>
+
 #include <cmath>
 
 namespace GameCore::AI {
+
 extern AiTargetType TARGET_MY_CITY;
+
 extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+
 extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
+
 extern AiTargetType TARGET_BARBARIAN_CAMP;
+
 extern AiTargetType TARGET_SETTLE_LOCATION;
+
 extern AiTargetType TARGET_ALLY_SUPPORT;
+
 extern AiTargetType TARGET_NAVAL_SUPERIORITY;
+
 extern AiTargetType TARGET_SCRIPT_SUPPLIED;
+
 extern AiTargetType TARGET_DISASTER_CAPABLE;
-}
+
+} // namespace GameCore::AI
 
 namespace GameCore::AI::Operation {
 
 static Data::TypedVariantManager ms_kVariantManager;
+
+} // namespace GameCore::AI::Operation
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
+namespace GameCore::AI::Operation {
+
+OperationEvaluator::~OperationEvaluator() = default;
+
+} // namespace GameCore::AI::Operation
+
+// Linux XP2 RVA 0x216fde0
+void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
+}
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x216fdf0
+void OperationEvaluator::ShutdownGame() {
+    ms_kVariantManager.Clear();
+}
 
 // Linux XP2 RVA 0x216fe00
 OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player)
@@ -125,9 +248,26 @@ OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player
       m_rally(),
       m_target() {}
 
-// Linux XP2 RVA 0x216fdf0
-void OperationEvaluator::ShutdownGame() {
-    ms_kVariantManager.Clear();
+// Linux XP2 RVA 0x216fec0
+void OperationEvaluator::Reset() {
+    m_operation = nullptr;
+    m_enemy = nullptr;
+    m_operationBackupId = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x216fee0
+void OperationEvaluator::Initialize(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy) {
+    m_operation = &op;
+    m_enemy = Player::Manager::GetInstance().GetValidPlayer(enemy);
+    m_isValid = false;
+    m_operationBackupId = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x216ff20
+void OperationEvaluator::SetBackupTargetSearch(const GameCore::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op) {
+    m_searchPoint = searchFrom;
+    m_combatStrength = searchStrength;
+    m_operationBackupId = op->GetControlId();
 }
 
 // Linux XP2 RVA 0x216ff40
@@ -241,6 +381,11 @@ void OperationEvaluator::Execute(uint32 threadId) {
             m_isValid = m_target.IsValid();
         }
     }
+}
+
+// Linux XP2 RVA 0x2171420
+GameCore::PlayerTypes OperationEvaluator::GetEnemy() const {
+    return m_enemy ? m_enemy->GetID() : PlayerTypes::NO_PLAYER;
 }
 
 // Linux XP2 RVA 0x2170530
@@ -443,47 +588,6 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
         hasTarget = true;
     }
     return location.IsValid() || m_operation->TargetType == GameCore::AI::TARGET_SCRIPT_SUPPLIED;
-}
-
-// Linux XP2 RVA 0x216fee0
-void OperationEvaluator::Initialize(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy) {
-    m_operation = &op;
-    m_enemy = Player::Manager::GetInstance().GetValidPlayer(enemy);
-    m_isValid = false;
-    m_operationBackupId = UINT32_MAX;
-}
-
-// Linux XP2 RVA 0x216ff20
-void OperationEvaluator::SetBackupTargetSearch(const GameCore::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op) {
-    m_searchPoint = searchFrom;
-    m_combatStrength = searchStrength;
-    m_operationBackupId = op->GetControlId();
-}
-
-// Linux XP2 RVA 0x2171420
-GameCore::PlayerTypes OperationEvaluator::GetEnemy() const {
-    return m_enemy ? m_enemy->GetID() : PlayerTypes::NO_PLAYER;
-}
-
-} // namespace GameCore::AI::Operation
-
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-
-namespace GameCore::AI::Operation {
-OperationEvaluator::~OperationEvaluator() = default;
-}
-
-// Linux XP2 RVA 0x216fde0
-void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
-}
-
-namespace GameCore::AI::Operation {
-
-// Linux XP2 RVA 0x216fec0
-void OperationEvaluator::Reset() {
-    m_operation = nullptr;
-    m_enemy = nullptr;
-    m_operationBackupId = UINT32_MAX;
 }
 
 } // namespace GameCore::AI::Operation

@@ -1,52 +1,104 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Encoding.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Calendar.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 
 #include <algorithm>
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Month.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Season.h"
+
+#include <utility>
 
 namespace GameCore::Game {
 
@@ -62,6 +114,49 @@ int Calendar::GetStartYear(GameCore::CalendarTypes eCalendar, GameCore::EraTypes
         if (GameCore::Utilities::MakeHash(kEra->GetEraType()) == eStartEraHash) return kEra->GetYear();
     }
     return -4000;
+}
+
+// Linux XP2 RVA 0x2964350
+void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+    const auto turnYearForGame = GetTurnYearForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
+    if (turnYearForGame >= 0) {
+        if (turnYearForGame != 0) {
+            if (bSave) {
+                String::Buffer<16u, (String::Encoding)0> buffer;
+                String::Buffer<16u, (String::Encoding)0> buffer2;
+                buffer.Format("%04d", turnYearForGame);
+                buffer2.Format("%04d", iGameTurn);
+                strString = Localization::Lookup("LOC_TIME_AD_SAVE");
+                (strString << buffer.c_str()) << buffer2.c_str();
+                return;
+            }
+            strString = Localization::Lookup("LOC_TIME_AD");
+            strString << turnYearForGame;
+            return;
+        }
+        if (bSave) {
+            String::Buffer<16u, (String::Encoding)0> buffer3;
+            buffer3.Format("%04d", iGameTurn);
+            strString = Localization::Lookup("LOC_TIME_AD_SAVE");
+            (strString << "0001") << buffer3.c_str();
+            return;
+        }
+        strString = Localization::Lookup("LOC_TIME_AD");
+        const int version = 1;
+        strString << version;
+        return;
+    }
+    if (bSave) {
+        String::Buffer<16u, (String::Encoding)0> buffer4;
+        String::Buffer<16u, (String::Encoding)0> buffer5;
+        buffer4.Format("%04d", -turnYearForGame);
+        buffer5.Format("%04d", iGameTurn);
+        strString = Localization::Lookup("LOC_TIME_BC_SAVE");
+        (strString << buffer4.c_str()) << buffer5.c_str();
+        return;
+    }
+    strString = Localization::Lookup("LOC_TIME_BC");
+    strString << -turnYearForGame;
 }
 
 // Linux XP2 RVA 0x2964670
@@ -212,55 +307,6 @@ int Calendar::GetTurnFromDate(GameCore::CalendarTypes eCalendar, int iYear, int 
     return iTurnCount + 1;
 }
 
-// Linux XP2 RVA 0x2964350
-void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
-    const auto turnYearForGame = GetTurnYearForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
-    if (turnYearForGame >= 0) {
-        if (turnYearForGame != 0) {
-            if (bSave) {
-                String::Buffer<16u, (String::Encoding)0> buffer;
-                String::Buffer<16u, (String::Encoding)0> buffer2;
-                buffer.Format("%04d", turnYearForGame);
-                buffer2.Format("%04d", iGameTurn);
-                strString = Localization::Lookup("LOC_TIME_AD_SAVE");
-                (strString << buffer.c_str()) << buffer2.c_str();
-                return;
-            }
-            strString = Localization::Lookup("LOC_TIME_AD");
-            strString << turnYearForGame;
-            return;
-        }
-        if (bSave) {
-            String::Buffer<16u, (String::Encoding)0> buffer3;
-            buffer3.Format("%04d", iGameTurn);
-            strString = Localization::Lookup("LOC_TIME_AD_SAVE");
-            (strString << "0001") << buffer3.c_str();
-            return;
-        }
-        strString = Localization::Lookup("LOC_TIME_AD");
-        const int version = 1;
-        strString << version;
-        return;
-    }
-    if (bSave) {
-        String::Buffer<16u, (String::Encoding)0> buffer4;
-        String::Buffer<16u, (String::Encoding)0> buffer5;
-        buffer4.Format("%04d", -turnYearForGame);
-        buffer5.Format("%04d", iGameTurn);
-        strString = Localization::Lookup("LOC_TIME_BC_SAVE");
-        (strString << buffer4.c_str()) << buffer5.c_str();
-        return;
-    }
-    strString = Localization::Lookup("LOC_TIME_BC");
-    strString << -turnYearForGame;
-}
-
-} // namespace GameCore::Game
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Month.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Season.h"
-namespace GameCore::Game {
-
 void Calendar::MakeDateStr(Localization::String& out, int turn, CalendarTypes calendar,
                            GameSpeedTypes speed, EraTypes era, bool save) {
     Localization::String year;
@@ -319,9 +365,8 @@ void Calendar::MakeDateStr(Localization::String& out, int turn, CalendarTypes ca
 
 } // namespace GameCore::Game
 
-#include <utility>
-
 // Linux XP2 RVA 0x29651b0
 template Localization::String& operator<<(Localization::String&, const char (&)[3]);
+
 // Linux XP2 RVA 0x2965140
 template Localization::String& operator<<(Localization::String&, const char (&)[5]);

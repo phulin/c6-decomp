@@ -1,20 +1,37 @@
 #include "CivTech/Libs/FileSystem/Common/Path_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include <cstddef>
 
 #ifdef C6_NATIVE_SCRIPTS
@@ -107,6 +124,9 @@ void Manager::Uninitialize() {
     m_aLuaStates.clear();
 }
 
+// Linux XP2 RVA 0x2d4d190
+void Manager::ShutdownGame() { Uninitialize(); }
+
 // Linux XP2 RVA 0x2d4d1a0
 bool Manager::IsGameCoreState(lua_State* state) const {
     lua_getglobal(state, "GameCoreState");
@@ -134,16 +154,9 @@ bool Manager::LoadGameplayScripts() {
     return success;
 }
 
-// Linux XP2 RVA 0x2d4d190
-void Manager::ShutdownGame() { Uninitialize(); }
-
-// Linux XP2 RVA 0x2d4d630
-GameCore::Scripting::Manager & Manager::GetInstance() {
-    return Context::Globals::GetContext()->GetScripting();
-}
-
 Manager::Manager() = default;
-}
+
+} // namespace GameCore::Scripting
 
 void GameCore::Scripting::Manager::StartupGame() {
 }
@@ -151,10 +164,6 @@ void GameCore::Scripting::Manager::StartupGame() {
 namespace GameCore::Scripting {
 
 Manager::~Manager() { Uninitialize(); }
-
-} // namespace GameCore::Scripting
-
-namespace GameCore::Scripting {
 
 // Linux XP2 RVA 0x2d4d260
 bool Manager::LoadState(const ::Types::IOPath* path, bool allowRedirection,
@@ -203,6 +212,11 @@ void Manager::UnloadState(const ::Types::IOPath* path) {
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x2d4d630
+GameCore::Scripting::Manager & Manager::GetInstance() {
+    return Context::Globals::GetContext()->GetScripting();
 }
 
 } // namespace GameCore::Scripting

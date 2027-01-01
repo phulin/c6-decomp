@@ -1,20 +1,32 @@
 #include "CivTech/Libs/Lua/Lua_Common.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IEnums.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 namespace GameCore {
+
 extern YieldTypes YIELD_FOOD;
+
 extern YieldTypes YIELD_PRODUCTION;
+
 extern YieldTypes YIELD_GOLD;
+
 extern YieldTypes YIELD_SCIENCE;
+
 extern YieldTypes YIELD_CULTURE;
+
 extern YieldTypes YIELD_FAITH;
-}
+
+} // namespace GameCore
 
 namespace GameCore::Lua {
 
@@ -1185,6 +1197,12 @@ int IEnums::pRegister(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cb1560
+void IEnums::pRegisterEnum(lua_State* L, const char* enumName, const int enumVal) {
+    lua_pushinteger(L, enumVal);
+    lua_setfield(L, -2, enumName);
+}
+
 // Linux XP2 RVA 0x2cb1500
 void IEnums::EnumStart(lua_State* L, const char* enumType) {
     lua_getglobal(L, enumType);
@@ -1194,12 +1212,6 @@ void IEnums::EnumStart(lua_State* L, const char* enumType) {
         lua_pushvalue(L, -1);
         lua_setglobal(L, enumType);
     }
-}
-
-// Linux XP2 RVA 0x2cb1560
-void IEnums::pRegisterEnum(lua_State* L, const char* enumName, const int enumVal) {
-    lua_pushinteger(L, enumVal);
-    lua_setfield(L, -2, enumName);
 }
 
 // Linux XP2 RVA 0x2cb1590

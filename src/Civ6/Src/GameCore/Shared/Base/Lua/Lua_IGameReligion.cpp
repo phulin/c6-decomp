@@ -1,42 +1,81 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameReligion.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 
 namespace GameCore::Lua {
@@ -49,6 +88,9 @@ void IGameReligion::Register(lua_State* L) {
             30, 51, 0) IGameReligion());
     }
 }
+
+// Linux XP2 RVA 0x2cbecf0
+void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2cbed00
 void IGameReligion::PushMethods(lua_State* L, int t) {
@@ -106,16 +148,6 @@ int32 IGameReligion::lGetReligions(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cbf150
-int32 IGameReligion::lAddBeliefHash(lua_State* L) {
-    auto* game = GetInstance(L, 1, true);
-    const auto player = PlayerTypes(lua_tointeger(L, 2));
-    const auto key = unsigned(lua_tointeger(L, 3));
-    const auto belief = Definitions::GetBeliefDefinitions().Find(key)->GetCollectionIndex();
-    if (belief != UINT32_MAX) game->AddBelief(player, BeliefTypes(belief));
-    return 0;
-}
-
 // Linux XP2 RVA 0x2cbf0e0
 int32 IGameReligion::lFoundPantheonHash(lua_State* L) {
     auto* game = GetInstance(L, 1, true);
@@ -126,7 +158,14 @@ int32 IGameReligion::lFoundPantheonHash(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cbecf0
-void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+// Linux XP2 RVA 0x2cbf150
+int32 IGameReligion::lAddBeliefHash(lua_State* L) {
+    auto* game = GetInstance(L, 1, true);
+    const auto player = PlayerTypes(lua_tointeger(L, 2));
+    const auto key = unsigned(lua_tointeger(L, 3));
+    const auto belief = Definitions::GetBeliefDefinitions().Find(key)->GetCollectionIndex();
+    if (belief != UINT32_MAX) game->AddBelief(player, BeliefTypes(belief));
+    return 0;
+}
 
 } // namespace GameCore::Lua

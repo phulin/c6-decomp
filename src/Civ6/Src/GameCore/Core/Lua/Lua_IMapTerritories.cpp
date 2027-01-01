@@ -1,21 +1,41 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritory.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritories.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cceac0
+GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State * arg1, int arg2) {
+    return &GameCore::Map::Territory::Container::Edit();
+}
 
 // Linux XP2 RVA 0x2ccead0
 void IMapTerritories::RegisterMembers(lua_State * L) {
@@ -24,12 +44,6 @@ void IMapTerritories::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetTerritory, "GetTerritory");
     RegisterMethod(L, lGetTerritoryAt, "GetTerritoryAt");
     RegisterMethod(L, lGetCount, "GetCount");
-}
-
-// Linux XP2 RVA 0x2cceca0
-int32 IMapTerritories::lGetCount(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1)->GetCount());
-    return 1;
 }
 
 // Linux XP2 RVA 0x2cceb40
@@ -65,15 +79,11 @@ int32 IMapTerritories::lGetTerritoryAt(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cceac0
-GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State * arg1, int arg2) {
-    return &GameCore::Map::Territory::Container::Edit();
+// Linux XP2 RVA 0x2cceca0
+int32 IMapTerritories::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetCount());
+    return 1;
 }
-
-} // namespace GameCore::Lua
-
-
-namespace GameCore::Lua {
 
 int32 IMapTerritories::lMembersAux(lua_State* L) {
     const bool next = lua_type(L, 2) > 0;
