@@ -703,6 +703,10 @@ bool Instance::CanAttackTarget(PlayerTypes eAttackingPlayer,
 bool Instance::CanAttackTarget(const Unit::Instance* pkAttacker,
                                const Unit::Instance* pkDefender,
                                CombatTypes eCombatType) {
+#ifdef _MSC_VER
+    if (!pkAttacker) return false;
+    if (!pkDefender) return false;
+#endif
     bool bCanAttack = false;
     if (!pkAttacker->GetCanAttackAfterMoving() && pkAttacker->HasMoved()) return false;
     if (pkAttacker->GetReligion().GetReligiousStrength() > 0) {
@@ -712,21 +716,18 @@ bool Instance::CanAttackTarget(const Unit::Instance* pkAttacker,
     if (pkAttacker->IsCombat()) {
         if (!pkAttacker->GetDefinition()->IsCanTargetAir() &&
             pkDefender->GetDomain() == DomainTypes::DOMAIN_AIR) return false;
-        switch (eCombatType) {
-        case CombatTypes::COMBAT_MELEE:
+        if (eCombatType == CombatTypes::COMBAT_MELEE) {
             if (pkAttacker->GetRangedCombat() < pkAttacker->GetCombat(false) &&
                 pkAttacker->GetBombardCombat() < pkAttacker->GetCombat(false)) {
                 if (pkAttacker->GetDomain() == DomainTypes::DOMAIN_LAND && pkDefender->IsEmbarked())
                     return false;
-                if (pkDefender->GetDomain() == pkAttacker->GetDomain()) {
+                if (pkAttacker->GetDomain() == pkDefender->GetDomain()) {
                     bCanAttack = true;
                 } else {
-                    bCanAttack = pkDefender->IsEmbarked();
+                    if (pkDefender->IsEmbarked()) bCanAttack = true;
                 }
             }
-            break;
-        case CombatTypes::COMBAT_RANGED:
-        case CombatTypes::COMBAT_BOMBARD:
+        } else if (eCombatType == CombatTypes::COMBAT_RANGED || eCombatType == CombatTypes::COMBAT_BOMBARD) {
             if (pkAttacker->GetRangedCombat() > 0 || pkAttacker->GetBombardCombat() > 0) {
                 if (pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN &&
                     pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_SUPPORT) {
@@ -741,17 +742,13 @@ bool Instance::CanAttackTarget(const Unit::Instance* pkAttacker,
                     bCanAttack = true;
                 }
             }
-            break;
-        case CombatTypes::COMBAT_AIR:
+        } else if (eCombatType == CombatTypes::COMBAT_AIR) {
             if (pkDefender->GetDomain() == DomainTypes::DOMAIN_AIR) {
                 bCanAttack = true;
             } else if (pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
                 if (pkAttacker->GetBombardCombat() > 0 || pkAttacker->GetRangedCombat() > 0)
                     bCanAttack = true;
             }
-            break;
-        default:
-            break;
         }
     }
     if (bCanAttack) return CanAttackPlayer(pkAttacker->GetOwner(), pkDefender->GetOwner(), eCombatType);

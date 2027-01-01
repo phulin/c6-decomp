@@ -3650,8 +3650,7 @@ void Diplomacy::ChangeWarWearinessFrom(PlayerTypes player, int delta, const char
 
 // Linux XP2 RVA 0x2aa7410
 bool Diplomacy::IsOccupyingOriginalCity(GameCore::PlayerTypes ePlayer) const {
-    const auto index = static_cast<unsigned>(ePlayer);
-    if (index >= static_cast<unsigned>(PlayerTypes::MAX_PLAYERS)) return 0;
+    if (static_cast<uint>(ePlayer) >= static_cast<uint>(PlayerTypes::MAX_PLAYERS)) return false;
     return m_bOccupiesOriginalCity.get()[static_cast<std::int64_t>(ePlayer)];
 }
 

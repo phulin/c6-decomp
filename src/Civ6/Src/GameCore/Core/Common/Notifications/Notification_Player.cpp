@@ -191,15 +191,23 @@ bool PlayerNotifications::HasEndTurnBlocking(EndTurnBlockingTypes eBlockingType)
 
 // Linux XP2 RVA 0x2d30ec0
 Instance* PlayerNotifications::FindAutoActivate(Notifications::Severity::Types eAtOrAbove) {
-    Instance* first = nullptr;
-    for (auto* entry : m_lstNotifications) {
-        if (!entry || !entry->IsAutoActivate()) continue;
-        const bool force = Utilities::FindVariant(entry->GetParameters(), 0xc362976f) && bool(*Utilities::FindVariant(entry->GetParameters(), 0xc362976f));
-        if (int(entry->GetSeverity()) < int(eAtOrAbove) && !force) continue;
-        if (entry->IsLocked()) return entry;
-        if (!first && !entry->HasBeenActivated()) first = entry;
+    Instance* pBest = nullptr;
+    for (auto* pNotification : m_lstNotifications) {
+        if (pNotification && pNotification->IsAutoActivate()) {
+            bool bIsAlwaysAutoActivate = false;
+            const auto* pkVariant = Utilities::FindVariant(pNotification->GetParameters(), 0xc362976f);
+            if (pkVariant) {
+                bIsAlwaysAutoActivate = bool(*pkVariant);
+            }
+            if (int(pNotification->GetSeverity()) >= int(eAtOrAbove) || bIsAlwaysAutoActivate) {
+                if (pNotification->IsLocked()) return pNotification;
+                if (!pBest) {
+                    if (!pNotification->HasBeenActivated()) pBest = pNotification;
+                }
+            }
+        }
     }
-    return first;
+    return pBest;
 }
 
 // Linux XP2 RVA 0x2d30fd0

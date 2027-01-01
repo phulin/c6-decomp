@@ -3681,8 +3681,7 @@ bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
 void Culture::AddTourismAtPlot(int plot, int tourism) {
     const unsigned percent = 100u + GetPlayer().GetCulture().GetTourismModifier();
     const int amount = static_cast<int>(percent * tourism) / 100;
-    auto last = m_aTourismLocations.edit().end();
-    auto found = eastl::find_if(m_aTourismLocations.edit().begin(), last, [&plot](TourismLocation entry) {
+    auto found = eastl::find_if(m_aTourismLocations.edit().begin(), m_aTourismLocations.edit().end(), [&plot](TourismLocation entry) {
         return entry.m_iPlotIndex == plot;
     });
     if (found != m_aTourismLocations.edit().end()) {

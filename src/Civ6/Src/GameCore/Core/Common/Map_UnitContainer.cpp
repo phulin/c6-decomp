@@ -190,14 +190,15 @@ bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, uint i
 
 // Linux XP2 RVA 0x2a4e0c0
 GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Add(int x, int y) {
-    const unsigned index = y * m_uiWidth + x;
-    if (index < m_uiMaxIndex) {
+    const uint uiIndex = y * m_uiWidth + x;
+    if (uiIndex < m_uiMaxIndex) {
         // The raw-m_paEntries[index] overload leaves m_uiNumAllocated unchanged.
-        if (!m_paEntries[index]) {
-            m_paEntries[index] = m_pkAllocator->Alloc();
-            m_paEntries[index] = m_paEntries[index];
+        GameCore::Map::ComponentIDFixedVector * pkEntry = m_paEntries[uiIndex];
+        if (!pkEntry) {
+            pkEntry = m_pkAllocator->Alloc();
+            m_paEntries[uiIndex] = pkEntry;
         }
-        return m_paEntries[index];
+        return pkEntry;
     }
     return nullptr;
 }

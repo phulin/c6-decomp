@@ -275,11 +275,7 @@ MapAnalysis::~MapAnalysis() = default;
 
 // Linux XP2 RVA 0x2cf0bc0
 bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
-    if (b.x == a.x) {
-        if (a.y % 2 == b.y % 2) return b.y > a.y;
-        return !(a.y % 2);
-    }
-    return a.x < b.x;
+    return (a.x == b.x) ? ((a.y % 2 == b.y % 2) ? a.y < b.y : !(a.y % 2)) : a.x < b.x;
 }
 
 // Linux XP2 RVA 0x2cf0c00

@@ -256,10 +256,15 @@ const AliasArray& GetAliasArray(uint uiParamType) {
 
 // Linux XP2 RVA 0x2d57dc0
 uint GetNumberOrHash(const Data::TypedVariant * pkVariant) {
-    if (!pkVariant) return 0;
-    if (!static_cast<const char *>(*pkVariant)) return static_cast<uint>(*pkVariant);
-    if (*static_cast<const char *>(*pkVariant) == '\0') return 0;
-    return MakeHash(static_cast<const char *>(*pkVariant));
+    if (pkVariant) {
+        const char * szValue = static_cast<const char *>(*pkVariant);
+        if (szValue) {
+            if (*szValue != '\0') return MakeHash(szValue);
+        } else {
+            return static_cast<uint>(*pkVariant);
+        }
+    }
+    return 0;
 }
 
 } // namespace GameCore::Utilities

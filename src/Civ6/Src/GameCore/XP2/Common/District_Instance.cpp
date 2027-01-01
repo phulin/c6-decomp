@@ -1432,9 +1432,11 @@ bool Instance::IsBesieged() const {
 
 // Linux XP2 RVA 0x2920480
 void Instance::SetSiegeStatus(bool bIsUnderSiege) {
-    if (bIsUnderSiege == m_bUnderSiege.get()) return;
-    m_bUnderSiege = bIsUnderSiege;
-    Reporting::Event::Send(0xfbada2c8, GetCity()->GetComponentID(), int(m_bUnderSiege.get()));
+    const bool bOldStatus = m_bUnderSiege.get();
+    if (bIsUnderSiege != bOldStatus) {
+        m_bUnderSiege = bIsUnderSiege;
+        Reporting::Event::Send(0xfbada2c8, GetCity()->GetComponentID(), int(m_bUnderSiege.get()));
+    }
 }
 
 // Linux XP2 RVA 0x29204f0
