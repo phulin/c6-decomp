@@ -204,42 +204,30 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x27a2380
 int32 IPlayerDiplomacy::lGetPlayersMet(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetNumPlayersMet(), 0);
-    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
-    auto* begin2 = wasEverAliveIDs.begin();
-    auto* end2 = wasEverAliveIDs.end();
-    int i2 = 1;
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
-    while (end2 != it2) {
-        const auto met = instance->HasMet(*it2);
-        if (met) {
-            GameCore::Cache::Lua::IPlayer::PushPlayer(L, *it2);
-            lua_rawseti(L, -2, i2);
+    auto* pkInstance = GetInstance(L, 1, true);
+    lua_createtable(L, pkInstance->GetNumPlayersMet(), 0);
+    int i = 1;
+    auto& kManager = GameCore::Cache::Player::Manager::GetInstance();
+    for (auto playerID : kManager.GetWasEverAliveIDs()) {
+        if (pkInstance->HasMet(playerID)) {
+            GameCore::Cache::Lua::IPlayer::PushPlayer(L, playerID);
+            lua_rawseti(L, -2, i++);
         }
-        i2 = (met ? i2 + 1 : i2);
-        ++it2;
     }
     return 1;
 }
 
 // Linux XP2 RVA 0x27a2440
 int32 IPlayerDiplomacy::lGetPlayersMetIDs(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetNumPlayersMet(), 0);
-    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
-    auto* begin2 = wasEverAliveIDs.begin();
-    auto* end2 = wasEverAliveIDs.end();
-    int i2 = 1;
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
-    while (end2 != it2) {
-        const auto met = instance->HasMet(*it2);
-        if (met) {
-            lua_pushinteger(L, static_cast<int>(*it2));
-            lua_rawseti(L, -2, i2);
+    auto* pkInstance = GetInstance(L, 1, true);
+    lua_createtable(L, pkInstance->GetNumPlayersMet(), 0);
+    int i = 1;
+    auto& kManager = GameCore::Cache::Player::Manager::GetInstance();
+    for (auto playerID : kManager.GetWasEverAliveIDs()) {
+        if (pkInstance->HasMet(playerID)) {
+            lua_pushinteger(L, static_cast<int>(playerID));
+            lua_rawseti(L, -2, i++);
         }
-        i2 = (met ? i2 + 1 : i2);
-        ++it2;
     }
     return 1;
 }
@@ -289,9 +277,11 @@ int32 IPlayerDiplomacy::lGetNthOffMapSpy(lua_State * L) {
 
 // Linux XP2 RVA 0x27a2610
 int32 IPlayerDiplomacy::lComputeCityWarmongerPoints(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
-    lua_pushinteger(L, instance->ComputeCityWarmongerPoints(instance2->GetComponentID(), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3)), lua_toboolean(L, 4)));
+    auto* pkInstance = GetInstance(L, 1, true);
+    const auto* pkCity = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+    const auto ePreviousOwner = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3));
+    const bool eRazeCity = lua_toboolean(L, 4);
+    lua_pushinteger(L, pkInstance->ComputeCityWarmongerPoints(pkCity->GetComponentID(), ePreviousOwner, eRazeCity));
     return 1;
 }
 

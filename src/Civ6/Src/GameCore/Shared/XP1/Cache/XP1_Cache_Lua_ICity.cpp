@@ -47,23 +47,17 @@ int32 ICity::lGetAssignedGovernor(lua_State * L) {
 
 // Linux XP2 RVA 0x280da60
 int32 ICity::lGetAllAssignedGovernors(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (pkInstance) {
+        int i = 1;
         lua_createtable(L, 0, 0);
-        auto& aliveMajors = GameCore::Cache::Player::Manager::GetInstance().GetAliveMajors();
-        auto* begin2 = aliveMajors.begin();
-        auto* end2 = aliveMajors.end();
-        int i2 = 1;
-        GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
-        while (end2 != it2) {
-            auto& governors = (*it2)->GetGovernors();
-            auto* assignedGovernor = governors.GetAssignedGovernor(instance);
-            if (assignedGovernor) {
-                GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance *>(assignedGovernor));
-                lua_rawseti(L, -2, i2);
+        for (const auto& kPlayer : GameCore::Cache::Player::Manager::GetInstance().GetAliveMajors()) {
+            const auto& kPlayerGovernors = kPlayer->GetGovernors();
+            const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(pkInstance);
+            if (pkGovernor) {
+                GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance*>(pkGovernor));
+                lua_rawseti(L, -2, i++);
             }
-            i2 = (assignedGovernor ? i2 + 1 : i2);
-            ++it2;
         }
         return 1;
     }

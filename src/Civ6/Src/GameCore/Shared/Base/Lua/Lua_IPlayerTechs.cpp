@@ -89,17 +89,30 @@ int32 IPlayerTechs::lResearchQueue(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdcfb0
 int32 IPlayerTechs::lResearchQueueAux(lua_State* L) {
-    auto* techs = GetInstance(L, 1, true);
+    auto* pkInstance = GetInstance(L, 1, true);
+    uint it;
+
     lua_pushvalue(L, -10003); // lua_upvalueindex(1)
-    const int cursor = lua_gettop(L);
-    lua_rawgeti(L, cursor, 1);
-    const unsigned index = lua_type(L, -1) > 0 ? unsigned(lua_tointeger(L, -1)) + 1 : 0;
-    const auto* tech = techs->GetResearchQueue().GetAt(index);
+    const int t = lua_gettop(L);
+
+    lua_rawgeti(L, t, 1);
+
+    const GameCore::TechTypes* peType;
+    if (lua_type(L, -1) > 0) {
+        it = lua_tointeger(L, -1);
+        ++it;
+        peType = pkInstance->GetResearchQueue().GetAt(it);
+    } else {
+        it = 0;
+        peType = pkInstance->GetResearchQueue().GetAt(it);
+    }
     lua_pop(L, 1);
-    lua_pushinteger(L, int(index));
-    lua_rawseti(L, cursor, 1);
-    if (tech) {
-        lua_pushinteger(L, int(*tech));
+
+    lua_pushinteger(L, it);
+    lua_rawseti(L, t, 1);
+
+    if (peType) {
+        lua_pushinteger(L, static_cast<int>(*peType));
         return 1;
     }
     return 0;

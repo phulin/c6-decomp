@@ -98,9 +98,13 @@ void IGameNationalParks::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x2795640
 int32 IGameNationalParks::lIsNationalPark(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    GameCore::PlotCoord plotCoord;
-    lua_pushboolean(L, GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr) && instance->IsNationalPark(plotCoord));
+    bool bResult = false;
+    auto* pkInstance = GetInstance(L, 1, true);
+    GameCore::PlotCoord kLocation;
+    if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &kLocation, 2, 0, nullptr)) {
+        bResult = pkInstance->IsNationalPark(kLocation);
+    }
+    lua_pushboolean(L, bResult);
     return 1;
 }
 

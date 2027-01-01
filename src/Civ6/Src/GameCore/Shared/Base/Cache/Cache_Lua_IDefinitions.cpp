@@ -48,22 +48,22 @@ uint GetTypeHashFromIndex(GameCore::DefinitionTypes::TypeHash eTypeHash, uint ui
 
 // Linux XP2 RVA 0x2780460
 int32 IDefinitions::lGetTypeHash(lua_State * L) {
-    if (lua_gettop(L) >= 2) {
-        const auto value = lua_tointeger(L, 1);
-        GameCore::HashID hashID(lua_tointeger(L, 2));
-        if (hashID.IsHash()) {
-            lua_pushinteger(L, hashID.ID);
+    const int iParamCount = lua_gettop(L);
+    if (iParamCount >= 2) {
+        const int iTypeID = lua_tointeger(L, 1);
+        const GameCore::HashID iTypeValue(lua_tointeger(L, 2));
+        if (iTypeValue.IsHash()) {
+            lua_pushinteger(L, iTypeValue.ID);
             return 1;
         }
-        if (hashID.IsIndex()) {
-            const auto typeHashFromIndex = GameCore::Cache::Lua::GetTypeHashFromIndex(static_cast<GameCore::DefinitionTypes::TypeHash>(value), hashID.ID);
-            if (typeHashFromIndex != 0) {
-                lua_pushinteger(L, typeHashFromIndex);
+        if (iTypeValue.IsIndex()) {
+            const uint id = GameCore::Cache::Lua::GetTypeHashFromIndex(
+                static_cast<GameCore::DefinitionTypes::TypeHash>(iTypeID), iTypeValue.ID);
+            if (id != 0) {
+                lua_pushinteger(L, id);
                 return 1;
             }
-            return 0;
         }
-        return 0;
     }
     return 0;
 }

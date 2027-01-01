@@ -41,14 +41,16 @@ void IGameCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIn
 
 // Linux XP2 RVA 0x278b3b0
 int32 IGameCulture::lGetActiveCivicNodes(lua_State * L) {
-    auto create = ::Lua::Table::Create(L, 0, 0);
-    auto& activeCivicNodes = GetInstance(L, 1, true)->GetActiveCivicNodes();
-    int i2 = 1;
-    for (auto& value : activeCivicNodes) {
-        create[i2] = ExposeCivicNode(L, value);
-        ++i2;
+    auto tActiveCivicNodesTable = ::Lua::Table::Create(L, 0, 0);
+    auto* pkInstance = GetInstance(L, 1, true);
+
+    int index = 1;
+    for (const auto& kActiveCivicNode : pkInstance->GetActiveCivicNodes()) {
+        auto tNodeTable = ExposeCivicNode(L, kActiveCivicNode);
+        tActiveCivicNodesTable[index++] = tNodeTable;
     }
-    create.Push();
+
+    tActiveCivicNodesTable.Push();
     return 1;
 }
 

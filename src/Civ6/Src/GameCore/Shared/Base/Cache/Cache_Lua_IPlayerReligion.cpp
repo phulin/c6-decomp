@@ -81,8 +81,15 @@ int32 IPlayerReligion::lGetHolyCityID(lua_State * L) {
 
 // Linux XP2 RVA 0x27a69a0
 int32 IPlayerReligion::lCanAfford(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->CanAfford(lua_tointeger(L, 2), GameCore::Cache::Lua::Utility::GetTypeHash(L, 3), static_cast<GameCore::MilitaryFormationTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : 0))));
+    auto* pkInstance = GetInstance(L, 1, true);
+    const uint uiCityID = lua_tointeger(L, 2);
+    const uint eProductionHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 3);
+    int eMilitaryFormation = 0;
+    if (lua_isnumber(L, 4)) {
+        eMilitaryFormation = lua_tointeger(L, 4);
+    }
+    lua_pushboolean(L, pkInstance->CanAfford(uiCityID, eProductionHash,
+        static_cast<GameCore::MilitaryFormationTypes>(eMilitaryFormation)));
     return 1;
 }
 

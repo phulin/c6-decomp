@@ -65,8 +65,10 @@ int32 IPlayerWMDs::lCanDeployWMD(lua_State * L) {
 
 // Linux XP2 RVA 0x2cdf4b0
 int32 IPlayerWMDs::lChangeWeaponCount(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    instance->ChangeWeaponCount(static_cast<GameCore::WMDTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)), lua_tointeger(L, 3));
+    auto* pkInstance = GetInstance(L, 1, true);
+    const auto eWeaponType = static_cast<GameCore::WMDTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+    const int iDelta = lua_tointeger(L, 3);
+    pkInstance->ChangeWeaponCount(eWeaponType, iDelta);
     return 0;
 }
 

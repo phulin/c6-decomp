@@ -902,14 +902,16 @@ int32 IMapPlot::lGetAdjacencyYield(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc8db0
 int32 IMapPlot::lIsNationalPark(lua_State * L) {
-    int result;
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        result = (instance->IsFinalKindOf(0x49ec56a8) ? GameCore::Cache::Game::GetInstance().GetNationalParks().IsNationalPark(instance->GetLocation()) : GameCore::Game::NationalParks::Get().IsNationalPark(instance->GetLocation()));
-    } else {
-        result = 0;
+    bool bReturnValue = false;
+    auto* pkPlot = GetInstance(L, 1, true);
+    if (pkPlot) {
+        if (pkPlot->IsFinalKindOf(0x49ec56a8)) {
+            bReturnValue = GameCore::Cache::Game::GetInstance().GetNationalParks().IsNationalPark(pkPlot->GetLocation());
+        } else {
+            bReturnValue = GameCore::Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation());
+        }
     }
-    lua_pushboolean(L, result);
+    lua_pushboolean(L, bReturnValue);
     return 1;
 }
 

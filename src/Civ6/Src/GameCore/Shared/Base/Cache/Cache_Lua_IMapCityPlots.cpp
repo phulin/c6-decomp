@@ -124,20 +124,19 @@ int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
 
 // Linux XP2 RVA 0x2799b90
 int32 IMapCityPlots::lGetPurchasedPlots(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
-    if (instance2) {
-        eastl::vector<int, eastl::allocator> vector;
-        instance->GetPurchasedPlots(instance2->GetComponentID(), vector);
-        if (vector.size() != 0) {
-            lua_createtable(L, vector.size(), 0);
-            for (int i2 = 0; i2 < vector.size(); ++i2) {
-                lua_pushinteger(L, vector[i2]);
-                lua_rawseti(L, -2, i2 + 1);
+    auto* pkInstance = GetInstance(L, 1, true);
+    const auto* pkCity = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+    if (pkCity) {
+        eastl::vector<int, eastl::allocator> kPlots;
+        pkInstance->GetPurchasedPlots(pkCity->GetComponentID(), kPlots);
+        if (kPlots.size() > 0) {
+            lua_createtable(L, kPlots.size(), 0);
+            for (uint i = 0; i < kPlots.size(); ++i) {
+                lua_pushinteger(L, kPlots[i]);
+                lua_rawseti(L, -2, i + 1);
             }
             return 1;
         }
-        return 0;
     }
     return 0;
 }

@@ -889,51 +889,43 @@ int32 IGame::lGetProperties(lua_State* L) {
 
 // Linux XP2 RVA 0x2788180
 int32 IGame::lGetUnitNamePrefix(lua_State * L) {
-    int result;
-    int result2;
-    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
-    if (instance) {
-        const auto owner = instance->GetOwner();
-        const auto iD = instance->GetID();
-        if (owner != static_cast<GameCore::PlayerTypes>(-1)) {
+    uint uiPrefix = 0;
+    auto* pCacheUnit = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
+    if (pCacheUnit) {
+        const GameCore::PlayerTypes eOwner = pCacheUnit->GetOwner();
+        const unsigned int eId = pCacheUnit->GetID();
+        if (eOwner != GameCore::PlayerTypes::NO_PLAYER) {
             GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-            auto& units = GameCore::Context::Globals::GetPlayer(owner).GetUnits();
-            auto* value = units.Find(iD);
+            const auto& player = GameCore::Context::Globals::GetPlayer(eOwner);
+            auto* const pUnit = player.GetUnits().Find(eId);
+            if (pUnit) {
+                uiPrefix = GameCore::Game::NameManager::Edit().GetUnitNamePrefix(*pUnit);
+            }
             GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-            result = (value ? GameCore::Game::NameManager::Edit().GetUnitNamePrefix(*value) : 0);
-        } else {
-            result = 0;
         }
-        result2 = result;
-    } else {
-        result2 = 0;
     }
-    lua_pushinteger(L, result2);
+    lua_pushinteger(L, uiPrefix);
     return 1;
 }
 
 // Linux XP2 RVA 0x2788230
 int32 IGame::lGetUnitNameSuffix(lua_State * L) {
-    int result;
-    int result2;
-    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
-    if (instance) {
-        const auto owner = instance->GetOwner();
-        const auto iD = instance->GetID();
-        if (owner != static_cast<GameCore::PlayerTypes>(-1)) {
+    uint uiSuffix = 0;
+    auto* pCacheUnit = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
+    if (pCacheUnit) {
+        const GameCore::PlayerTypes eOwner = pCacheUnit->GetOwner();
+        const unsigned int eId = pCacheUnit->GetID();
+        if (eOwner != GameCore::PlayerTypes::NO_PLAYER) {
             GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-            auto& units = GameCore::Context::Globals::GetPlayer(owner).GetUnits();
-            auto* value = units.Find(iD);
+            const auto& player = GameCore::Context::Globals::GetPlayer(eOwner);
+            auto* const pUnit = player.GetUnits().Find(eId);
+            if (pUnit) {
+                uiSuffix = GameCore::Game::NameManager::Edit().GetUnitNameSuffix(*pUnit);
+            }
             GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-            result = (value ? GameCore::Game::NameManager::Edit().GetUnitNameSuffix(*value) : 0);
-        } else {
-            result = 0;
         }
-        result2 = result;
-    } else {
-        result2 = 0;
     }
-    lua_pushinteger(L, result2);
+    lua_pushinteger(L, uiSuffix);
     return 1;
 }
 

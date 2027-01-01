@@ -41,14 +41,16 @@ void IGameTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInst
 
 // Linux XP2 RVA 0x27969a0
 int32 IGameTechs::lGetActiveTechNodes(lua_State * L) {
-    auto create = ::Lua::Table::Create(L, 0, 0);
-    auto& activeTechNodes = GetInstance(L, 1, true)->GetActiveTechNodes();
-    int i2 = 1;
-    for (auto& value : activeTechNodes) {
-        create[i2] = ExposeTechNode(L, value);
-        ++i2;
+    auto tActiveTechNodesTable = ::Lua::Table::Create(L, 0, 0);
+    auto* pkInstance = GetInstance(L, 1, true);
+
+    int index = 1;
+    for (const auto& kActiveTechNode : pkInstance->GetActiveTechNodes()) {
+        auto tNodeTable = ExposeTechNode(L, kActiveTechNode);
+        tActiveTechNodesTable[index++] = tNodeTable;
     }
-    create.Push();
+
+    tActiveTechNodesTable.Push();
     return 1;
 }
 

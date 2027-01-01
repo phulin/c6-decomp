@@ -102,24 +102,18 @@ int32 ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(lua_State * L) {
 
 // Linux XP2 RVA 0x2776e10
 int32 ICityCulturalIdentity::lGetPlayerIdentitiesInCity(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetPlayerIdentitiesInCity().size(), 0);
-    auto& playerIdentitiesInCity = instance->GetPlayerIdentitiesInCity();
-    auto* begin2 = playerIdentitiesInCity.begin();
-    auto* end2 = playerIdentitiesInCity.end();
-    int i2 = 1;
-    GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence * it2 = const_cast<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence *>(begin2);
-    while (it2 != end2) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    lua_createtable(L, pkInstance->GetPlayerIdentitiesInCity().size(), 0);
+    int index = 1;
+    for (const auto& kIdentityInCity : pkInstance->GetPlayerIdentitiesInCity()) {
         lua_createtable(L, 0, 3);
-        lua_pushinteger(L, static_cast<int>(it2->ePlayer));
+        lua_pushinteger(L, static_cast<int>(kIdentityInCity.ePlayer));
         lua_setfield(L, -2, "Player");
-        lua_pushnumber(L, static_cast<double>(it2->xIdentityTotal.AsFloat()));
+        lua_pushnumber(L, kIdentityInCity.xIdentityTotal.AsFloat());
         lua_setfield(L, -2, "IdentityTotal");
-        lua_pushnumber(L, static_cast<double>(it2->xIdentityPerTurn.AsFloat()));
+        lua_pushnumber(L, kIdentityInCity.xIdentityPerTurn.AsFloat());
         lua_setfield(L, -2, "IdentityPerTurn");
-        lua_rawseti(L, -2, i2);
-        ++i2;
-        ++it2;
+        lua_rawseti(L, -2, index++);
     }
     return 1;
 }

@@ -231,43 +231,39 @@ int32 IMapFeatureManager::lIsActiveVolcano(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc6850
 int32 IMapFeatureManager::lIsVolcanoErupting(lua_State * L) {
-    int intValue;
-    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        auto& featureManager = GetSharedInterface(L);
-        GameCore::RandomEventSeverityTypes randomEventSeverityTypes;
-        int intValue2;
-        const auto erupting = featureManager.IsErupting(intValue, &randomEventSeverityTypes, &intValue2);
-        if (erupting) {
-            lua_pushboolean(L, erupting);
-            lua_pushinteger(L, static_cast<int>(randomEventSeverityTypes));
-            lua_pushinteger(L, intValue2);
+    bool bResult = false;
+    int iPlotIndex;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &iPlotIndex, 1, 0, nullptr)) {
+        GameCore::RandomEventSeverityTypes eSeverity;
+        int iRemainingTurns;
+        bResult = GetSharedInterface(L).IsErupting(iPlotIndex, &eSeverity, &iRemainingTurns);
+        if (bResult) {
+            lua_pushboolean(L, bResult);
+            lua_pushinteger(L, static_cast<int>(eSeverity));
+            lua_pushinteger(L, iRemainingTurns);
             return 3;
         }
-        lua_pushboolean(L, 0);
-        return 1;
     }
-    lua_pushboolean(L, 0);
+    lua_pushboolean(L, bResult);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc68e0
 int32 IMapFeatureManager::lIsAffectedByEruption(lua_State * L) {
-    int intValue;
-    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        auto& featureManager = GetSharedInterface(L);
-        GameCore::RandomEventSeverityTypes randomEventSeverityTypes;
-        int intValue2;
-        const auto affectedByEruption = featureManager.IsAffectedByEruption(intValue, &randomEventSeverityTypes, &intValue2);
-        if (affectedByEruption) {
-            lua_pushboolean(L, affectedByEruption);
-            lua_pushinteger(L, static_cast<int>(randomEventSeverityTypes));
-            lua_pushinteger(L, intValue2);
+    bool bResult = false;
+    int iPlotIndex;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &iPlotIndex, 1, 0, nullptr)) {
+        GameCore::RandomEventSeverityTypes eSeverity;
+        int iRemainingTurns;
+        bResult = GetSharedInterface(L).IsAffectedByEruption(iPlotIndex, &eSeverity, &iRemainingTurns);
+        if (bResult) {
+            lua_pushboolean(L, bResult);
+            lua_pushinteger(L, static_cast<int>(eSeverity));
+            lua_pushinteger(L, iRemainingTurns);
             return 3;
         }
-        lua_pushboolean(L, 0);
-        return 1;
     }
-    lua_pushboolean(L, 0);
+    lua_pushboolean(L, bResult);
     return 1;
 }
 

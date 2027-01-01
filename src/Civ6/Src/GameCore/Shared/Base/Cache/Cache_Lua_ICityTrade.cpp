@@ -127,16 +127,15 @@ int32 ICityTrade::lRoutesHelper(lua_State* L, const eastl::vector<CityTrade::Ref
 // Linux XP2 RVA 0x277fd90
 int32 ICityTrade::lRouteYieldsHelper(lua_State* L, const eastl::vector<FixedPointT<8>, eastl::allocator>& yields) {
     lua_createtable(L, yields.size(), 0);
-    for (int i = 0; i < static_cast<int>(yields.size()); ++i) {
-        const int row = i + 1;
+    int index = 1;
+    for (int yieldIndex = 0; yieldIndex < static_cast<int>(yields.size()); ++yieldIndex) {
         lua_createtable(L, 0, 2);
-        lua_pushnumber(L, yields[i].AsFloat());
+        lua_pushnumber(L, yields[yieldIndex].AsFloat());
         lua_setfield(L, -2, "Amount");
-        lua_pushinteger(L, i);
+        lua_pushinteger(L, yieldIndex);
         lua_setfield(L, -2, "YieldIndex");
-        lua_rawseti(L, -2, row);
+        lua_rawseti(L, -2, index++);
     }
-
     return 1;
 }
 

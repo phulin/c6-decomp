@@ -120,20 +120,18 @@ int32 IPlayerResources::lGetResourceAllocationCities(lua_State * L) {
 
 // Linux XP2 RVA 0x27a72d0
 int32 IPlayerResources::lGetCityResourceAllocations(lua_State * L) {
-    const auto value = lua_tointeger(L, 2);
-    ::Types::Vector<GameCore::ResourceTypes, ::Types::LinearAlloc::Default<1u, 0u> > vector;
-    auto* instance = GetInstance(L, 1, true);
-    instance->GetCityResourceAllocations(value, vector);
-    lua_createtable(L, vector.size(), 0);
-    int i2 = 1;
-    for (auto value : vector) {
+    const int cityID = lua_tointeger(L, 2);
+    ::Types::Vector<GameCore::ResourceTypes, ::Types::LinearAlloc::Default<1u, 0u> > resources;
+    GetInstance(L, 1, true)->GetCityResourceAllocations(cityID, resources);
+    lua_createtable(L, resources.size(), 0);
+    int index = 1;
+    for (auto resource : resources) {
         lua_createtable(L, 0, 2);
-        lua_pushinteger(L, static_cast<int>(value));
+        lua_pushinteger(L, static_cast<int>(resource));
         lua_setfield(L, -2, "Resource");
         lua_pushinteger(L, 1);
         lua_setfield(L, -2, "AllocationAmount");
-        lua_rawseti(L, -2, i2);
-        ++i2;
+        lua_rawseti(L, -2, index++);
     }
     return 1;
 }

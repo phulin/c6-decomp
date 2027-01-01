@@ -92,49 +92,62 @@ int32 IDiplomacyManager::lFindReasonAgendaTextKey(lua_State * L) {
 
 // Linux XP2 RVA 0x2780db0
 int32 IDiplomacyManager::lRequestSession(lua_State * L) {
-    HksInteger result;
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    if (lua_isnumber(L, 3) != 0) {
-        result = lua_tointeger(L, 3);
-    } else {
-        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0xffffffff);
+    const auto eFromPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1));
+    const auto eToPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    GameCore::Diplomacy::Statement::Types::Type eType = static_cast<GameCore::Diplomacy::Statement::Types::Type>(-1);
+    if (lua_isnumber(L, 3)) {
+        eType = static_cast<GameCore::Diplomacy::Statement::Types::Type>(lua_tointeger(L, 3));
+    } else if (lua_isstring(L, 3)) {
+        const char* pszString = lua_tostring(L, 3);
+        eType = static_cast<GameCore::Diplomacy::Statement::Types::Type>(GameCore::Utilities::MakeHash(pszString));
     }
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::RequestSession(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::Statement::Types::Type>(result), nullptr));
+    const bool bResult = GameCore::Cache::Diplomacy::Manager::RequestSession(eFromPlayer, eToPlayer, eType, nullptr);
+    lua_pushboolean(L, bResult);
     return 1;
 }
 
 // Linux XP2 RVA 0x2780eb0
 int32 IDiplomacyManager::lAddResponse(lua_State * L) {
-    HksInteger result;
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    if (lua_isnumber(L, 3) != 0) {
-        result = lua_tointeger(L, 3);
-    } else {
-        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0);
+    const auto sessionID = static_cast<uint>(lua_tointeger(L, 1));
+    const auto ePlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    uint uiResponseKey = static_cast<uint>(0);
+    if (lua_isnumber(L, 3)) {
+        uiResponseKey = static_cast<uint>(lua_tointeger(L, 3));
+    } else if (lua_isstring(L, 3)) {
+        const char* pszString = lua_tostring(L, 3);
+        uiResponseKey = static_cast<uint>(GameCore::Utilities::MakeHash(pszString));
     }
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddResponse(value, static_cast<GameCore::PlayerTypes>(value2), result, nullptr));
+    const bool bResult = GameCore::Cache::Diplomacy::Manager::AddResponse(sessionID, ePlayer, uiResponseKey, nullptr);
+    lua_pushboolean(L, bResult);
     return 1;
 }
 
 // Linux XP2 RVA 0x2780f40
 int32 IDiplomacyManager::lAddStatement(lua_State * L) {
-    HksInteger result;
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    if (lua_isnumber(L, 3) != 0) {
-        result = lua_tointeger(L, 3);
-    } else {
-        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0xffffffff);
+    const auto sessionID = static_cast<uint>(lua_tointeger(L, 1));
+    const auto ePlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    GameCore::Diplomacy::Statement::Types::Type eStatementType = static_cast<GameCore::Diplomacy::Statement::Types::Type>(-1);
+    if (lua_isnumber(L, 3)) {
+        eStatementType = static_cast<GameCore::Diplomacy::Statement::Types::Type>(lua_tointeger(L, 3));
+    } else if (lua_isstring(L, 3)) {
+        const char* pszString = lua_tostring(L, 3);
+        eStatementType = static_cast<GameCore::Diplomacy::Statement::Types::Type>(GameCore::Utilities::MakeHash(pszString));
     }
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddStatement(value, static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::Statement::Types::Type>(result), nullptr));
+    const bool bResult = GameCore::Cache::Diplomacy::Manager::AddStatement(sessionID, ePlayer, eStatementType, nullptr);
+    lua_pushboolean(L, bResult);
     return 1;
 }
 
 // Linux XP2 RVA 0x2780e40
 int32 IDiplomacyManager::lAddCommand(lua_State * L) {
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddCommand(lua_tointeger(L, 1), static_cast<GameCore::Diplomacy::Session::CommandTypes::Type>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 3 ? lua_tointeger(L, 3) : -1)), nullptr));
+    const uint sessionID = lua_tointeger(L, 1);
+    const auto eCommand = static_cast<GameCore::Diplomacy::Session::CommandTypes::Type>(lua_tointeger(L, 2));
+    GameCore::PlayerTypes eFromPlayer = GameCore::PlayerTypes::NO_PLAYER;
+    if (lua_gettop(L) >= 3) {
+        eFromPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3));
+    }
+    const bool bResult = GameCore::Cache::Diplomacy::Manager::AddCommand(sessionID, eCommand, eFromPlayer, nullptr);
+    lua_pushboolean(L, bResult);
     return 1;
 }
 
@@ -148,12 +161,13 @@ int32 IDiplomacyManager::lCloseSession(lua_State * L) {
 // Linux XP2 RVA 0x2781220
 int32 IDiplomacyManager::lFindOpenSessionID(lua_State * L) {
     if (lua_gettop(L) >= 2) {
-        const auto openSessionID = GameCore::Cache::Diplomacy::Manager::FindOpenSessionID(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
-        if (openSessionID != static_cast<GameCore::Diplomacy::SessionID>(-1)) {
-            lua_pushinteger(L, static_cast<int>(openSessionID));
+        const auto eFromPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1));
+        const auto eToPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+        const auto id = GameCore::Cache::Diplomacy::Manager::FindOpenSessionID(eFromPlayer, eToPlayer);
+        if (id != static_cast<GameCore::Diplomacy::SessionID>(-1)) {
+            lua_pushinteger(L, static_cast<int>(id));
             return 1;
         }
-        return 0;
     }
     return 0;
 }

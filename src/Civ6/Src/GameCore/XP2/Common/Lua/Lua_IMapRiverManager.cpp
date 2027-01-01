@@ -172,13 +172,13 @@ int32 IMapRiverManager::lGetRiverIndexByID(lua_State * L) {
 
 // Linux XP2 RVA 0x2ccb390
 int32 IMapRiverManager::lGetRiverName(lua_State * L) {
-    int intValue;
-    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        auto& riverModel = GetSharedData(L);
-        auto riverNameString = riverModel.GetRiverNameString(intValue);
-        if (riverNameString.IsEmpty()) return 0;
-        lua_pushstring(L, riverNameString.toUTF8());
-        return 1;
+    int iPlotIndex;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &iPlotIndex, 1, 0, nullptr)) {
+        Localization::String szTemp = GetSharedData(L).GetRiverNameString(iPlotIndex);
+        if (!szTemp.IsEmpty()) {
+            lua_pushstring(L, szTemp.toUTF8());
+            return 1;
+        }
     }
     return 0;
 }

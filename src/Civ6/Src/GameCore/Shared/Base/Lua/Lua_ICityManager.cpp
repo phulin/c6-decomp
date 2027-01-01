@@ -338,15 +338,17 @@ int32 ICityManager::lDestroyCity(lua_State * L) {
 
 // Linux XP2 RVA 0x2ca5b30
 int32 ICityManager::lTransferCity(lua_State * L) {
-    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
-    if (instance) {
-        const auto value = lua_tointeger(L, 2);
-        if (value != -1) {
-            GameCore::City::Manager::Transfer(instance, static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CityTransferTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1821839791)));
-            return 0;
-        }
-        return 0;
+    auto* pkCity = GameCore::Lua::ICity::GetInstance(L, 1, false);
+    if (!pkCity) return 0;
+
+    const auto eToPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    if (eToPlayer == GameCore::PlayerTypes::NO_PLAYER) return 0;
+
+    auto eTransferType = static_cast<GameCore::CityTransferTypes>(-1821839791);
+    if (!lua_isnil(L, 3)) {
+        eTransferType = static_cast<GameCore::CityTransferTypes>(lua_tointeger(L, 3));
     }
+    GameCore::City::Manager::Transfer(pkCity, eToPlayer, eTransferType);
     return 0;
 }
 

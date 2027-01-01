@@ -368,15 +368,18 @@ int32 IUnitManager::lGetTypeName(lua_State * L) {
 
 // Linux XP2 RVA 0x2ce5000
 int32 IUnitManager::lGetOperationTypeName(lua_State * L) {
-    HksInteger result;
-    auto* instance = GameCore::Lua::IUnit::GetInstance(L, 1, false);
-    if (instance) {
-        auto& operationQueue = instance->GetOperationQueue();
-        result = static_cast<HksInteger>((operationQueue.GetSize() != 0 ? operationQueue.Front()->eOperation : static_cast<GameCore::UnitOperationTypes>(-1)));
+    const auto* pkUnit = GameCore::Lua::IUnit::GetInstance(L, 1, false);
+    if (pkUnit) {
+        const auto& kOperations = pkUnit->GetOperationQueue();
+        if (kOperations.GetSize() > 0) {
+            lua_pushstring(L, GameCore::Types::GetName(kOperations.Front()->eOperation));
+        } else {
+            lua_pushstring(L, GameCore::Types::GetName(static_cast<GameCore::UnitOperationTypes>(-1)));
+        }
     } else {
-        result = lua_tointeger(L, 1);
+        const auto eType = static_cast<GameCore::UnitOperationTypes>(lua_tointeger(L, 1));
+        lua_pushstring(L, GameCore::Types::GetName(eType));
     }
-    lua_pushstring(L, GameCore::Types::GetName(static_cast<GameCore::UnitOperationTypes>(result)));
     return 1;
 }
 
