@@ -123,10 +123,7 @@ void CollectionRequirement::UpdateRequirements() {
     GameEffects::ModifierObjectReferenceList pending;
     if (!m_Collection->Items(pending)) return;
 
-    auto it = m_CollectionItemRequirements.begin();
-    const auto itemEnd = m_CollectionItemRequirements.end();
-    for (; it != itemEnd; ++it) {
-        auto& item = *it;
+    for (auto& item : m_CollectionItemRequirements) {
         const auto found = std::find(pending.begin(), pending.end(), std::get<0>(item));
         if (found != pending.end()) {
             pending.erase(found);
@@ -157,8 +154,8 @@ void CollectionRequirement::UpdateRequirements() {
         // Linux XP2 RVA 0x23f9cf0
         [weak](const GameEffects::IRequirementSet*, GameEffects::RequirementState,
                GameEffects::RequirementState) {
-            if (auto self = weak.lock()) self->OnRequirementStateChanged();
-        };
+        if (auto self = weak.lock()) self->OnRequirementStateChanged();
+    };
 
     for (auto object : pending) {
         if (m_RequirementSetId.empty()) {

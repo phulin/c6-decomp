@@ -1671,7 +1671,7 @@ void Influence::RemoveNonSuzerainTokens() {
     for (; it != end; ++it) {
         const PlayerTypes playerID = *it;
         const PlayerTypes owner = GetPlayer().GetID();
-        if (playerID != suzerain && playerID != owner) SetTokensReceived(playerID, 0);
+        if (playerID != owner && playerID != suzerain) SetTokensReceived(playerID, 0);
     }
 }
 

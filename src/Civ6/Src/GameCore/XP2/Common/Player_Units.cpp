@@ -1327,6 +1327,9 @@ bool Units::AddRandomBasePromotion(UnitTypes eUnit) {
     if (eUnit == UnitTypes(-1)) return false;
     const Definition::Unit* unitDefinition = Definitions::GetUnitDefinitions().At(
         static_cast<uint>(eUnit));
+#ifdef _MSC_VER
+    if (!unitDefinition) return false;
+#endif
     const uint promotionClass = unitDefinition->GetPromotionClassHash();
     eastl::vector<UnitPromotionTypes, eastl::allocator> candidates;
     for (const auto* promotion : Definitions::GetUnitPromotionDefinitions()) {
@@ -1350,7 +1353,7 @@ bool Units::AddRandomBasePromotion(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba6f70
 bool Units::HasBasePromotion(UnitTypes eUnit, UnitPromotionTypes ePromotion) {
-    for (const auto& row : m_BasePromotions.get()) {
+    for (auto row : m_BasePromotions.get()) {
         if (row.m_eUnit == eUnit && row.m_ePromotion == ePromotion) return true;
     }
     return false;

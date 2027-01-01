@@ -140,10 +140,7 @@ namespace String::Details {
 struct BasicStringHeader {
     uint32 uiAllocSize;
     uint32 uiLength;
-    BasicStringHeader();
 };
-
-inline BasicStringHeader::BasicStringHeader() : uiAllocSize(0), uiLength(0) {}
 
 // Linux Civ6 VA 0x3c78930
 const char* GetUniversalEmptyBasicString();
@@ -193,28 +190,11 @@ BasicT<A, E>::BasicT(const CharType* text, size_t length) : Base(GetEmptyString(
     Assign(text, length);
 }
 
-// Linux Civ6 VA 0x3c78de4
-template<class A, Encoding E>
-__declspec(noinline) BasicT<A, E>::~BasicT() { Free(this->m_sz); }
-
 // Linux Civ6 VA 0x3c78e10
 template<class A, Encoding E>
-void BasicT<A, E>::Free(const CharType* text) {
+__forceinline void BasicT<A, E>::Free(const CharType* text) {
     if (text != GetEmptyString())
         A::StaticFree(reinterpret_cast<Details::BasicStringHeader*>(const_cast<CharType*>(text)) - 1);
-}
-
-// Linux Civ6 VA 0x3c78efe
-template<class A, Encoding E>
-__declspec(noinline) typename BasicT<A, E>::CharType* BasicT<A, E>::Alloc(size_t bytes) {
-    using Header = Details::BasicStringHeader;
-    void* storage = A::StaticAlloc(sizeof(Header) + bytes, STRING_DATA_ALIGNMENT);
-    if (storage) {
-        auto* header = new (storage) Header;
-        header->uiAllocSize = static_cast<uint32>(bytes);
-        return reinterpret_cast<CharType*>(header + 1);
-    }
-    return nullptr;
 }
 
 // Linux Civ6 VA 0x3c79a44
@@ -260,9 +240,10 @@ void BasicT<A, E>::Empty() {
 template<class A, Encoding E>
 __declspec(noinline) const bool BasicT<A, E>::Assign(const CharType* text, size_t length) {
     if (text && *text && length) {
-        if (length + 1 > GetAllocSize()) {
+        const size_t bytes = length + 1;
+        if (bytes > GetAllocSize()) {
             Free(this->m_sz);
-            auto* data = Alloc(length + 1);
+            CharType* data = Alloc(static_cast<uint32>(bytes));
             if (!data) {
                 this->m_sz = GetEmptyString();
                 return false;
@@ -272,17 +253,13 @@ __declspec(noinline) const bool BasicT<A, E>::Assign(const CharType* text, size_
         Platform::memcpy(str(), text, length);
         str()[length] = 0;
         UpdateLength(length);
-    } else if (this->c_str() != GetEmptyString()) {
+        return true;
+    }
+    if (this->c_str() != GetEmptyString()) {
         str()[0] = 0;
         UpdateLength(0);
     }
     return true;
-}
-
-// Linux Civ6 VA 0x3c78b3c
-template<class A, Encoding E>
-__declspec(noinline) const bool BasicT<A, E>::Assign(const CharType* text) {
-    return Assign(text, text ? std::strlen(text) : 0);
 }
 
 // Linux XP2 RVA 0x26e2d40
@@ -291,10 +268,6 @@ template<class OtherAlloc>
 const bool BasicT<A, E>::Assign(const BasicT<OtherAlloc, E>& other) {
     return Assign(other.c_str(), other.GetLength());
 }
-
-// Linux Civ6 VA 0x3c78ecc
-template<class A, Encoding E>
-__declspec(noinline) void BasicT<A, E>::Swap(BasicT& other) { std::swap(this->m_sz, other.m_sz); }
 
 // Linux Civ6 VA 0x3c78eda
 template<class A, Encoding E>
@@ -376,27 +349,6 @@ Temp Format(const char*, ...);
 #include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 
 namespace String {
-
-template<class A, Encoding E>
-inline void BasicT<A, E>::Append(const CharType* text, size_t count) {
-    if (count) {
-        const size_t capacity = GetAllocSize();
-        const size_t length = GetLength();
-        const size_t total = length + count;
-        if (length + count + 1 > capacity) {
-            CharType* data = Alloc(length + count + 1 > capacity * 2 ? length + count + 1 : capacity * 2);
-            Platform::memcpy(data, this->m_sz, length);
-            // The appended range may come from this string.
-            Platform::memcpy(data + length, text, count);
-            Free(this->m_sz);
-            this->m_sz = data;
-        } else {
-            std::memmove(str() + length, text, count);
-        }
-        str()[total] = 0;
-        UpdateLength(total);
-    }
-}
 
 template<class A, Encoding E>
 inline void BasicT<A, E>::Append(const CharType* text) {

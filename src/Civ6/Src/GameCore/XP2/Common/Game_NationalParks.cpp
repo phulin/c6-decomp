@@ -537,7 +537,7 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
                     bOverlap = true;
                 }
             }
-            if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) < 2) {
+            if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) <= 1) {
                 bOverlap = true;
             }
         }

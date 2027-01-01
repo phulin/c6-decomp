@@ -1025,13 +1025,13 @@ void Manager::OnImprovementDestroyedByUnit(GameCore::ImprovementTypes improvemen
     RecalculateValues();
     const GameCore::Definition::Improvement * improvement =
         Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    if (!unit || !improvement) return;
+    if (!improvement || !unit) return;
     const GameCore::PlayerTypes player = unit->GetOwner();
     const GameCore::Map::Instance * map = Context::Globals::GetMap();
     const GameCore::Map::Plot::Instance * plot = map->GetPlot(unit->GetLocation());
     const GameCore::ResourceTypes resource = plot->GetResourceType();
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
+    const auto & modes = Definitions::GetImprovement_MODEDefinitions();
+    const GameCore::Definition::Improvement_MODE * mode = modes.Find(improvement->GetTypeHash());
     if (!mode) return;
     if (mode->IsIndustry()) {
         if (!CanHaveIndustry(player, resource, nullptr))
@@ -1060,11 +1060,13 @@ void Manager::OnCityTransferred(const GameCore::City::Instance * city,
             Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
         const GameCore::Definition::Improvement_MODE * mode =
             Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-        if (mode && mode->IsIndustry() && HasIndustryOf(player, plot->GetResourceType()))
-            Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+        if (mode && mode->IsIndustry() && HasIndustryOf(player, plot->GetResourceType())) {
+            auto & builder = Context::Globals::EditMap()->GetImprovementBuilder();
+            builder.SetImprovementType(
                 plot->GetLocation().x, plot->GetLocation().y,
                 GameCore::ImprovementTypes::NO_IMPROVEMENT, player,
                 GameCore::DirectionTypes::NO_DIRECTION, false);
+        }
     }
 }
 

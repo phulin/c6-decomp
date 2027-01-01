@@ -326,12 +326,13 @@ IStream& operator>>(IStream& loadFrom,
     int subValue = 0;
     loadFrom >> owner;
     loadFrom >> id;
-    if (version >= 2) {
+    if (version > 1) {
         loadFrom >> subType;
         loadFrom >> subValue;
     }
 
-    const auto* player = GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(owner);
+    GameCore::Player::Manager& playerManager = GameCore::Context::Globals::GetPlayerManager();
+    const auto* player = playerManager.GetValidPlayer(owner);
     if (player) {
         const auto* district = player->GetDistricts().Find(id);
         if (district) {

@@ -1,6 +1,9 @@
 #include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+#ifdef _MSC_VER
+#include "CivTech/Libs/Platform/Windows/Platform_System.h"
+#endif
 
 namespace String {
 
@@ -28,12 +31,10 @@ template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::BasicT();
 template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::BasicT(const BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>&);
 template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::BasicT(BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>&&);
 template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::BasicT(const char*);
-template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::~BasicT();
 template BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>::BasicT();
 template BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>::BasicT(const BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>&);
 template BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>::BasicT(BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>&&);
 template BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>::BasicT(const char*);
-template BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>::~BasicT();
 
 // Linux XP2 RVA 0x20b42f0
 template void AsciiString::Append(const AsciiString&);
@@ -45,11 +46,18 @@ template void AsciiString::Append(const Buffer<128, ASCII>&);
 namespace String::Details {
 
 const char* GetUniversalEmptyBasicString() {
+#ifdef _MSC_VER
+    using GetEmptyBasicString = const char* (*)();
+    static const char* s_szEmpty =
+        reinterpret_cast<GetEmptyBasicString>(Platform::GetProcAddress("EXP_GetEmptyBasicString"))();
+    return s_szEmpty;
+#else
     static const struct {
         BasicStringHeader header;
         char text[8];
     } empty{};
     return empty.text;
+#endif
 }
 
 } // namespace String::Details
@@ -95,25 +103,100 @@ inline const bool BasicT<A, E>::operator!=(const CharType* text) const {
     return text ? Platform::strcmp(this->m_sz, text) != 0 : true;
 }
 
+// Linux Civ6 VA 0x3c78de4
 template<class A, Encoding E>
-inline void BasicT<A, E>::Reserve(size_t size) {
-    if (size + 1 > GetAllocSize()) {
-        CharType* data = Alloc(size + 1);
-        const uint32 length = static_cast<uint32>(GetLength());
-        Platform::memcpy(data, this->m_sz, size_t(length) + 1);
-        Free(this->m_sz);
-        this->m_sz = data;
+BasicT<A, E>::~BasicT() { Free(this->m_sz); }
+
+// Linux Civ6 VA 0x3c78efe
+template<class A, Encoding E>
+typename BasicT<A, E>::CharType* BasicT<A, E>::Alloc(const size_t uiBytes) {
+    auto* pHeader = static_cast<Details::BasicStringHeader*>(
+        A::StaticAlloc(sizeof(Details::BasicStringHeader) + uiBytes, STRING_DATA_ALIGNMENT));
+    if (pHeader) pHeader->uiAllocSize = static_cast<uint32>(uiBytes);
+    return reinterpret_cast<CharType*>(pHeader + 1);
+}
+
+// Linux Civ6 VA 0x3c78b3c
+template<class A, Encoding E>
+const bool BasicT<A, E>::Assign(const CharType* text) {
+    if (text && *text) {
+        const size_t length = std::strlen(text);
+        const size_t bytes = length + 1;
+        if (bytes > GetAllocSize()) {
+            Free(this->m_sz);
+            CharType* data = Alloc(static_cast<uint32>(bytes));
+            if (!data) {
+                this->m_sz = GetEmptyString();
+                return false;
+            }
+            this->m_sz = data;
+        }
+        Platform::memcpy(str(), text, bytes);
         UpdateLength(length);
+        return true;
+    }
+    if (this->c_str() != GetEmptyString()) {
+        str()[0] = 0;
+        UpdateLength(0);
+    }
+    return true;
+}
+
+// Linux Civ6 VA 0x3c78ecc
+template<class A, Encoding E>
+void BasicT<A, E>::Swap(BasicT& other) {
+    const CharType* sz = this->m_sz;
+    this->m_sz = other.m_sz;
+    other.m_sz = sz;
+}
+
+template<class A, Encoding E>
+void BasicT<A, E>::Append(const CharType* text, size_t count) {
+    if (count) {
+        const size_t length = GetLength();
+        size_t capacity = GetAllocSize();
+        const size_t total = length + count;
+        if (total + 1 > capacity) {
+            capacity *= 2;
+            if (total + 1 > capacity) capacity = total + 1;
+            CharType* data = Alloc(capacity);
+            if (!data) return;
+            Platform::memcpy(data, this->m_sz, length);
+            Free(this->m_sz);
+            this->m_sz = data;
+        }
+        Platform::memcpy(str() + length, text, count);
+        str()[total] = 0;
+        UpdateLength(total);
     }
 }
 
 template<class A, Encoding E>
-inline void BasicT<A, E>::FormatV(const CharType* format, va_list arguments) {
+void BasicT<A, E>::Reserve(size_t size) {
+    if (size + 1 > GetAllocSize()) {
+        CharType* data = Alloc(size + 1);
+        if (data) {
+            const size_t length = GetLength();
+            Platform::memcpy(data, this->m_sz, length + 1);
+            Free(this->m_sz);
+            this->m_sz = data;
+            UpdateLength(length);
+        }
+    }
+}
+
+template<class A, Encoding E>
+void BasicT<A, E>::FormatV(const CharType* format, va_list arguments) {
     va_list copy;
     va_copy(copy, arguments);
     const size_t length = GetFormatedLength(format, copy);
     va_end(copy);
-    if (length) {
+    if (length == 0) {
+        if (this->c_str() != GetEmptyString()) {
+            str()[0] = 0;
+            UpdateLength(0);
+        }
+    } else {
         const uint32 bytes = static_cast<uint32>(length + 1);
         if (bytes > GetAllocSize()) {
             Free(this->m_sz);
@@ -124,16 +207,13 @@ inline void BasicT<A, E>::FormatV(const CharType* format, va_list arguments) {
             }
             this->m_sz = data;
         }
-        FormatBufferV(const_cast<CharType*>(static_cast<const CharType*>(this->m_sz)), length + 1, format, arguments);
+        FormatBufferV(str(), length + 1, format, arguments);
         UpdateLength(length);
-    } else if (this->m_sz != GetEmptyString()) {
-        const_cast<CharType*>(static_cast<const CharType*>(this->m_sz))[0] = 0;
-        UpdateLength(0);
     }
 }
 
 template<class A, Encoding E>
-inline void BasicT<A, E>::Format(const CharType* format, ...) {
+void BasicT<A, E>::Format(const CharType* format, ...) {
     va_list arguments;
     va_start(arguments, format);
     FormatV(format, arguments);
@@ -142,7 +222,7 @@ inline void BasicT<A, E>::Format(const CharType* format, ...) {
 
 // Linux Civ6 VA 0x3c796fe
 template<class A, Encoding E>
-inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
+void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
     if (!from || !*from) return;
     int index = FindIndex(this->m_sz, from);
     if (index == -1) return;
@@ -150,15 +230,15 @@ inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
     const size_t toLength = SafeLength(to);
     if (toLength == 0) {
         CharType* at = str();
-        int change = 0;
+        int count = 0;
         do {
             at += index;
-            CharType* rest = at + fromLength;
+            const CharType* rest = at + fromLength;
             std::memmove(at, rest, std::strlen(rest) + 1);
+            ++count;
             index = FindIndex(at, from);
-            change -= static_cast<int>(fromLength);
         } while (index != -1);
-        GetHeader()->uiLength += change;
+        GetHeader()->uiLength -= static_cast<uint32>(fromLength * count);
     } else if (fromLength == toLength) {
         CharType* at = str();
         do {
@@ -168,26 +248,23 @@ inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
         } while (index != -1);
     } else if (fromLength > toLength) {
         CharType* at = str();
-        int change = 0;
-        const int shorter = static_cast<int>(fromLength - toLength);
+        int count = 0;
         do {
             at += index;
             Platform::memcpy(at, to, toLength);
-            CharType* rest = at + fromLength;
-            const size_t restLength = std::strlen(rest);
+            const CharType* rest = at + fromLength;
             at += toLength;
-            std::memmove(at, rest, restLength + 1);
+            std::memmove(at, rest, std::strlen(rest) + 1);
+            ++count;
             index = FindIndex(at, from);
-            change -= shorter;
         } while (index != -1);
-        GetHeader()->uiLength += change;
+        GetHeader()->uiLength -= static_cast<uint32>((fromLength - toLength) * count);
     } else {
         const size_t count = *from ? FindCount(this->m_sz, from) : 0;
-        const size_t capacity = GetAllocSize();
-        const size_t length = GetLength();
-        const size_t growth = (toLength - fromLength) * count;
-        if (length + growth + 1 > capacity) {
-            CharType* data = Alloc(length + growth + 1);
+        const size_t bytes = GetLength() + 1 + (toLength - fromLength) * count;
+        if (bytes > GetAllocSize()) {
+            CharType* data = Alloc(bytes);
+            if (!data) return;
             CharType* target = data;
             const CharType* source = this->m_sz;
             do {
@@ -199,23 +276,22 @@ inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
                 index = FindIndex(source, from);
             } while (index != -1);
             Platform::memcpy(target, source, std::strlen(source) + 1);
-            const size_t total = GetLength() + growth;
+            const size_t length = GetLength();
             Free(this->m_sz);
             this->m_sz = data;
-            UpdateLength(total);
+            UpdateLength(length + (toLength - fromLength) * count);
         } else {
             CharType* at = str();
             do {
                 at += index;
-                CharType* rest = at + fromLength;
-                const size_t restLength = std::strlen(rest);
+                const CharType* rest = at + fromLength;
                 CharType* next = at + toLength;
-                std::memmove(next, rest, restLength + 1);
+                std::memmove(next, rest, std::strlen(rest) + 1);
                 Platform::memcpy(at, to, toLength);
                 at = next;
                 index = FindIndex(at, from);
             } while (index != -1);
-            GetHeader()->uiLength += static_cast<uint32>(growth);
+            GetHeader()->uiLength += static_cast<uint32>((toLength - fromLength) * count);
         }
     }
 }
@@ -223,6 +299,18 @@ inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
 using Heap = Platform::StaticHeapAllocator<5, 0>;
 using ByteString = BasicT<Heap, ASCII>;
 using Utf8String = BasicT<Heap, UTF8>;
+template ByteString::~BasicT();
+template char* ByteString::Alloc(size_t);
+template const bool ByteString::Assign(const char*);
+template const bool ByteString::Assign(const char*, size_t);
+template void ByteString::Swap(ByteString&);
+template Utf8String::~BasicT();
+template char* Utf8String::Alloc(size_t);
+template const bool Utf8String::Assign(const char*);
+template const bool Utf8String::Assign(const char*, size_t);
+template void Utf8String::Swap(Utf8String&);
+template void Utf8String::Append(const char*, size_t);
+template void Utf8String::Reserve(size_t);
 template void ByteString::Append(const char*);
 template void ByteString::Append(const char*, size_t);
 template void ByteString::Append(char);

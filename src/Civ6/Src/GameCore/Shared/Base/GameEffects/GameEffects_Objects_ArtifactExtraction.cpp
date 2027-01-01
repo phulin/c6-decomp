@@ -89,8 +89,10 @@ namespace GameEffects::Objects {
 ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
     m_PlotID = plotId;
     m_Turn = turn;
-    m_RandNumbers[0] = GameCore::Context::Globals::GetGame()->GetRandNum(
-        100, "Random value for UnitDeath Object");
+    for (auto & i : m_RandNumbers) {
+        i = GameCore::Context::Globals::GetGame()->GetRandNum(
+            100, "Random value for UnitDeath Object");
+    }
 }
 
 // Linux XP2 RVA 0x23724a0
@@ -130,9 +132,8 @@ bool ArtifactExtraction::operator<(const IModifierObject& rhs) const {
     if (!(rhs.GetTypeId() == ArtifactExtraction::GetTypeId()))
         return rhs.GetTypeId() < ArtifactExtraction::GetTypeId();
     const auto& other = static_cast<const ArtifactExtraction&>(rhs);
-    if (m_Turn != other.m_Turn) return m_Turn < other.m_Turn;
     // XP2 orders the converted coordinate pointers, not the coordinate values.
-    return std::less<const int*>{}(m_PlotID, other.m_PlotID);
+    return m_Turn == other.m_Turn ? std::less<const int*>{}(m_PlotID, other.m_PlotID) : m_Turn < other.m_Turn;
 }
 
 // Linux XP2 RVA 0x2372860

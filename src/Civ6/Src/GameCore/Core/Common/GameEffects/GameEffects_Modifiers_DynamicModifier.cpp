@@ -488,10 +488,9 @@ void DynamicModifier::ApplyEffect(GameEffects::ModifierObjectReference& subject)
     subject->MarkAsAffected(DynamicModifier::GetDefinition()->GetId(), DynamicModifier::GetInstanceId());
     if (m_IsDisabled.get()) return;
     if (m_Definition.get() && m_Definition.get()->GetSubjectStackLimit()) {
-        if (m_GameEffects.GetModifierSystem().GetModifierAffectedByCount(
-                m_Definition.get()->GetId(), subject) >
-            m_Definition.get()->GetSubjectStackLimit())
-            return;
+        const int count = m_GameEffects.GetModifierSystem().GetModifierAffectedByCount(
+            m_Definition.get()->GetId(), subject);
+        if (count > m_Definition.get()->GetSubjectStackLimit()) return;
         GameEffects::Logging::ApplyingEffect(DynamicModifier::ToString(), subject->ToString());
         if (!m_Effect->Apply(subject, DynamicModifier::GetInstanceId()))
             GameEffects::Logging::FailedToApplyEffect(DynamicModifier::ToString(), subject->ToString());
@@ -506,9 +505,9 @@ void DynamicModifier::ApplyEffect(GameEffects::ModifierObjectReference& subject)
 void DynamicModifier::RemoveEffect(GameEffects::ModifierObjectReference& subject) {
     subject->ClearAffected(DynamicModifier::GetInstanceId());
     if (m_Definition.get() && m_Definition.get()->GetSubjectStackLimit()) {
-        if (m_GameEffects.GetModifierSystem().GetModifierAffectedByCount(
-                m_Definition.get()->GetId(), subject) >= m_Definition.get()->GetSubjectStackLimit())
-            return;
+        const int count = m_GameEffects.GetModifierSystem().GetModifierAffectedByCount(
+            m_Definition.get()->GetId(), subject);
+        if (count >= m_Definition.get()->GetSubjectStackLimit()) return;
         GameEffects::Logging::RemovingEffect(DynamicModifier::ToString(), subject->ToString());
         if (!m_Effect->Remove(subject, DynamicModifier::GetInstanceId()))
             GameEffects::Logging::FailedToRemoveEffect(DynamicModifier::ToString(), subject->ToString());

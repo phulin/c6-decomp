@@ -515,7 +515,11 @@ Localization::String Manager::GetCommandHelpText(GameCore::Unit::Commands::Types
     Localization::String text("");
     auto* handler = GameCore::Unit::Commands::Manager::Get().GetHandlerFromHash(command);
     if (handler) {
-        auto* live = unit ? GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetUnits().Find(unit->GetID()) : nullptr;
+        const GameCore::Unit::Instance* live = nullptr;
+        if (unit) {
+            const auto& units = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetUnits();
+            live = units.Find(unit->GetID());
+        }
         text = handler->GetCommandHelpText(player, live);
     }
     return text;

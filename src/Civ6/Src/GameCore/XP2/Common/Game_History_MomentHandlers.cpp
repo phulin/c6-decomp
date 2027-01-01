@@ -3535,20 +3535,20 @@ bool ReligionFoundedMomentDispatcher::Initialize() {
 void ReligionFoundedMomentDispatcher::OnSignal(PlayerTypes ePlayer,
                                                 ReligionTypes eReligion) {
     auto* game = Context::Globals::EditGame();
-    if (ePlayer == PlayerTypes::NO_PLAYER || !game) return;
+    if (!game || ePlayer == PlayerTypes::NO_PLAYER) return;
+
+    const auto& player = Context::Globals::GetPlayer(ePlayer);
 
     const MomentTypes eFirstInWorld =
         MomentTypes::MOMENT_RELIGION_FOUNDED_FIRST_IN_WORLD;
-    const MomentTypes eMoment =
-        HasMoment(eFirstInWorld, PlayerTypes::NO_PLAYER)
-            ? MomentTypes::MOMENT_RELIGION_FOUNDED
-            : eFirstInWorld;
+    MomentTypes eMoment = eFirstInWorld;
+    if (HasMoment(eFirstInWorld, PlayerTypes::NO_PLAYER)) eMoment = MomentTypes::MOMENT_RELIGION_FOUNDED;
     Moment moment(eMoment, ePlayer, PlotCoord());
     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_RELIGION,
                         static_cast<int>(eReligion));
     moment.SetExtraData(
         MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
-        static_cast<int>(Context::Globals::GetPlayer(ePlayer).GetReligion().GetGreatPersonFounder()));
+        static_cast<int>(player.GetReligion().GetGreatPersonFounder()));
     HandleMoment(moment);
 }
 

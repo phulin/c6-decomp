@@ -1031,13 +1031,13 @@ FixedPoint Instance::GetAntiAirSupportBonus(
     FixedPoint xReturnValue(0);
     if (pkDefender && pkTargetPlot) {
         int iSupportCount = 0;
+        const Map::Instance* pkMap = Context::Globals::GetMap();
         for (int iDirection = 0; iDirection < 6; ++iDirection) {
-            const Map::Plot::Instance* pkAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
+            const Map::Plot::Instance* pkAdjacentPlot = pkMap->GetAdjacentPlot(
                 pkTargetPlot->GetLocation(), static_cast<DirectionTypes>(iDirection));
             if (!pkAdjacentPlot) continue;
 
-            const Map::UnitContainer& kUnitContainer =
-                Context::Globals::GetMap()->GetUnits();
+            const Map::UnitContainer& kUnitContainer = Context::Globals::GetMap()->GetUnits();
             for (int iLayerIndex = 0; iLayerIndex < kUnitContainer.GetLayerCount();
                  ++iLayerIndex) {
                 const auto& kUnitIDs = kUnitContainer.GetUnitsByIndex(
@@ -1063,7 +1063,7 @@ FixedPoint Instance::GetAntiAirSupportBonus(
             }
         }
 
-        if (pkResults && iSupportCount > 0) {
+        if (iSupportCount > 0 && pkResults) {
             Localization::String szString = Localization::Lookup(
                 "LOC_COMBAT_PREVIEW_ANTI_AIR_SUPPORT_BONUS_DESC");
             szString << xReturnValue.AsInt();

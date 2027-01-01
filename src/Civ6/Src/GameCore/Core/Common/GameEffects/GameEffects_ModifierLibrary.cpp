@@ -40,16 +40,18 @@ void ModifierLibrary::Initialize() {
             [&modifier](const std::unique_ptr<IModifierEffectFactory>& factory) {
                 return factory->GetTypeId() == modifier.EffectTypeId;
             });
-        if (effectIt == effectFactories.end()) {
-            Logging::FailedToBuildFactoryMissingEffect(modifier.EffectTypeId);
-        } else if (!bCollectionError) {
-            Memory::Allocator<Factories::DynamicModifierFactory> alloc;
-            std::shared_ptr<IModifierFactory> factory =
-                std::static_pointer_cast<IModifierFactory>(std::allocate_shared<Factories::DynamicModifierFactory>(
-                    alloc, m_GameEffects, collectionFactory, effectIt->get()));
-            if (factory) {
-                m_ModifierFactories.Register(modifier.ModifierTypeId, factory);
+        if (effectIt != effectFactories.end()) {
+            if (!bCollectionError) {
+                Memory::Allocator<Factories::DynamicModifierFactory> alloc;
+                std::shared_ptr<IModifierFactory> factory =
+                    std::static_pointer_cast<IModifierFactory>(std::allocate_shared<Factories::DynamicModifierFactory>(
+                        alloc, m_GameEffects, collectionFactory, effectIt->get()));
+                if (factory) {
+                    m_ModifierFactories.Register(modifier.ModifierTypeId, factory);
+                }
             }
+        } else {
+            Logging::FailedToBuildFactoryMissingEffect(modifier.EffectTypeId);
         }
     }
 }

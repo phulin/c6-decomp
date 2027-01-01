@@ -187,7 +187,7 @@ void PlayerTurnComplete::Init(GameCore::PlayerTypes ePlayer, Reason eReason) {
 // Linux XP2 RVA 0x2d27b50
 void PlayerTurnComplete::Execute() const {
     if (static_cast<unsigned int>(m_ePlayer) < 64) {
-        auto* pkPlayer = &GameCore::Context::Globals::GetPlayer(m_ePlayer);
+        auto* pkPlayer = GameCore::Context::Globals::FindPlayer(m_ePlayer);
         if (!pkPlayer) return;
         GameCore::Player::Instance& player = *pkPlayer;
         GameCore::Game::Instance& game = GameCore::Game::GetInstance();

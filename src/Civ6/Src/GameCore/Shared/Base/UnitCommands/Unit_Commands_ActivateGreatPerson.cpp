@@ -186,20 +186,15 @@ bool ActivateGreatPerson::CanStart(const GameCore::Unit::Instance* pkUnit,
                                    const Command&,
                                    bool bIsExclusionTest,
                                    ResultsType* pkResults) {
-    if (!pkUnit) return false;
-    if (!pkUnit->GetFormation()) return false;
-    if (!pkUnit->GetPlot()) return false;
-    if (!pkUnit->IsGreatPerson()) return false;
-    if (!pkUnit->CanMove()) return false;
-    if (!pkUnit->GetDefinition()) return false;
-    if (pkUnit->GetDefinition()->IsFoundReligion()) return false;
+    if (!pkUnit || !pkUnit->GetFormation() || !pkUnit->GetPlot()) return false;
+    if (!pkUnit->IsGreatPerson() || !pkUnit->CanMove()) return false;
+    if (!pkUnit->GetDefinition() || pkUnit->GetDefinition()->IsFoundReligion()) return false;
 
-    const auto& kMap = GameCore::Context::Globals::GetMap()->GetUnits();
-    const auto& kPlotUnits = kMap.GetUnits(pkUnit->GetLayeredLocation());
-    const auto iFriendlyUnits = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
-        pkUnit->GetFormation(), kPlotUnits, false);
-    const auto iPlotUnitLimit = GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-    if (iFriendlyUnits > iPlotUnitLimit) return false;
+    const auto& kPlotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLayeredLocation());
+    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), kPlotUnits, false) >
+        GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT())
+        return false;
 
     if (pkResults) {
         GameCore::Game::Instance* pkGame = GameCore::Context::Globals::GetGame();
@@ -222,12 +217,9 @@ bool ActivateGreatPerson::CanStart(const GameCore::Unit::Instance* pkUnit,
     }
 
     GameCore::Requirements::Results kResults;
-    const auto* pkGreatPerson = &pkUnit->GetGreatPerson();
-    const auto* pkPlot = pkUnit->GetPlot();
-    bool bCanStart = true;
-    if (pkGreatPerson->CanActivate(pkPlot->GetLocation(), kResults)) return bCanStart;
-    bCanStart = !kResults.FullFailure && bIsExclusionTest;
-    if (bCanStart) return bCanStart;
+    if (pkUnit->GetGreatPerson().CanActivate(pkUnit->GetPlot()->GetLocation(), kResults) ||
+        (!kResults.FullFailure && bIsExclusionTest))
+        return true;
     if (!pkResults) return false;
 
     if (kResults.NeedsOwnTile) {
@@ -313,21 +305,14 @@ bool ActivateGreatPerson::CanStart(const GameCore::Unit::Instance* pkUnit,
         auto szString = Localization::Lookup(
             "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_MILITARY_UNIT");
         if (kResults.NeededDomainType != static_cast<GameCore::DomainTypes>(-1)) {
-            {
-                const auto replacement = Localization::Lookup(
-                    "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_DOMAIN_TYPE");
-                szString = replacement;
-            }
-            if (kResults.NeededDomainType != static_cast<GameCore::DomainTypes>(0)) {
-                if (kResults.NeededDomainType == static_cast<GameCore::DomainTypes>(2)) {
-                    const auto replacement = Localization::Lookup(
-                        "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_DOMAIN_TYPE_LAND");
-                    szString = replacement;
-                }
-            } else {
-                const auto replacement = Localization::Lookup(
+            szString = Localization::Lookup(
+                "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_DOMAIN_TYPE");
+            if (kResults.NeededDomainType == static_cast<GameCore::DomainTypes>(2)) {
+                szString = Localization::Lookup(
+                    "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_DOMAIN_TYPE_LAND");
+            } else if (kResults.NeededDomainType == static_cast<GameCore::DomainTypes>(0)) {
+                szString = Localization::Lookup(
                     "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_DOMAIN_TYPE_SEA");
-                szString = replacement;
             }
         }
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
@@ -370,34 +355,34 @@ bool ActivateGreatPerson::CanStart(const GameCore::Unit::Instance* pkUnit,
             "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_ON_OR_ADJACENT_NATURAL_WONDER");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
     }
-    switch (static_cast<int>(kResults.NeededMilitaryFormationType)) {
-    case -1:
-        break;
-    case 0: {
-        const auto szString = Localization::Lookup(
-            "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_STANDARD_MILITARY_FORMATION");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
-        break;
-    }
-    case 1: {
-        const auto szString = Localization::Lookup(
-            "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_CORPS_MILITARY_FORMATION");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
-        break;
-    }
-    case 2: {
-        const auto szString = Localization::Lookup(
-            "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_ARMY_MILITARY_FORMATION");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
-        break;
-    }
-    default:
-        {
+    if (static_cast<int>(kResults.NeededMilitaryFormationType) != -1) {
+        switch (static_cast<int>(kResults.NeededMilitaryFormationType)) {
+        case 0: {
             const auto szString = Localization::Lookup(
-                "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_UNIT_WITH_MILITARY_FORMATION");
+                "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_STANDARD_MILITARY_FORMATION");
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+            break;
         }
-        break;
+        case 1: {
+            const auto szString = Localization::Lookup(
+                "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_CORPS_MILITARY_FORMATION");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+            break;
+        }
+        case 2: {
+            const auto szString = Localization::Lookup(
+                "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_ARMY_MILITARY_FORMATION");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+            break;
+        }
+        default:
+            {
+                const auto szString = Localization::Lookup(
+                    "LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_UNIT_WITH_MILITARY_FORMATION");
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            break;
+        }
     }
     if (kResults.NeedsVisibleLuxury) {
         const auto szString = Localization::Lookup(

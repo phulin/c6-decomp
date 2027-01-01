@@ -119,12 +119,13 @@ IStream& operator>>(IStream&, std::vector<T, Allocator>&);
 } // namespace Serialization
 
 static unsigned char Instance_CurrentVersion = 4;
+static const char* s_szGuard = "GAME_EFFECTS";
 
 namespace Serialization {
 
 // Linux XP2 RVA 0x23f4b20
 OStream& operator<<(OStream& saveTo, const GameEffects::Instance& readFrom) {
-    const std::string guard = "GAME_EFFECTS";
+    const std::string guard = s_szGuard;
     saveTo << guard;
     saveTo << Instance_CurrentVersion;
 
@@ -156,7 +157,7 @@ OStream& operator<<(OStream& saveTo, const GameEffects::Instance& readFrom) {
 // Linux XP2 RVA 0x23f5e70
 IStream& operator>>(IStream& loadFrom, GameEffects::Instance& instance) {
     GameCore::Stopwatch kStopwatch("Game Effects Deserialization", 0, nullptr, 0, false, true);
-    const std::string guard = "GAME_EFFECTS";
+    const std::string guard = s_szGuard;
     std::string startGuardValue;
     loadFrom >> startGuardValue;
 
@@ -187,7 +188,7 @@ IStream& operator>>(IStream& loadFrom, GameEffects::Instance& instance) {
     if (version < 3) {
         GameEffects::ModifierSystem& modifierSystem = instance.GetModifierSystem();
         loadFrom >> modifierSystem;
-        if (version >= 2) {
+        if (version > 1) {
             GameEffects::RequirementSystem& requirementSystem = instance.GetRequirementSystem();
             loadFrom >> requirementSystem;
         }
@@ -454,16 +455,11 @@ OStream& operator<<(OStream& saveTo, const GameEffects::RequirementSystem& requi
 IStream& operator>>(IStream& loadFrom, GameEffects::RequirementSystem& requirementSystem) {
     unsigned char version = 0;
     loadFrom >> version;
-    if (version < 2) return loadFrom;
-
-    uint32_t count = 0;
-    loadFrom >> count;
-    requirementSystem.ReserveTemporaryRequirements(count);
-    if (count == 0) return loadFrom;
-
-    uint32_t i = 0;
-    do {
-        {
+    if (version > 1) {
+        uint32_t count = 0;
+        loadFrom >> count;
+        requirementSystem.ReserveTemporaryRequirements(count);
+        for (uint32_t i = 0; i < count; ++i) {
             std::string requirementId;
             GameEffects::ModifierObjectReference context;
             GameEffects::ModifierObjectReference subject;
@@ -492,8 +488,7 @@ IStream& operator>>(IStream& loadFrom, GameEffects::RequirementSystem& requireme
                 }
             }
         }
-        ++i;
-    } while (i < count);
+    }
     return loadFrom;
 }
 
@@ -560,9 +555,9 @@ IStream& operator>>(IStream& loadFrom, GameEffects::ModifierDefinitionReference&
         loadFrom >> newOnly;
         loadFrom >> ownerStackLimit;
         loadFrom >> subjectStackLimit;
-        if (version >= 3) {
-            loadFrom >> repeatable;
-        }
+    }
+    if (version >= 3) {
+        loadFrom >> repeatable;
     }
 
     GameEffects::ModifierFlags flags;

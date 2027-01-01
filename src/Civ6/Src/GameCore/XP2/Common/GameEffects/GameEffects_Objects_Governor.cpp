@@ -256,8 +256,8 @@ bool Load(::Serialization::IStream& loadFrom, GameEffects::ModifierObjectReferen
     loadFrom >> subType;
     loadFrom >> subValue;
 
-    GameCore::Player::Manager& playerManager = GameCore::Context::Globals::GetPlayerManager();
-    const GameCore::Player::Instance* player = playerManager.GetValidPlayer(eOwner);
+    const GameCore::Player::Instance* player =
+        GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(eOwner);
     if (player) {
         const GameCore::Governor::Instance* governor =
             GameCore::Player::Governors::Get(player).GetGovernor(guvnaId);

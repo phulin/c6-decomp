@@ -420,17 +420,21 @@ void Archaeology::GenerateNavalSites() {
 bool Archaeology::CreateCustomAntiquitySite(GameCore::Game::ArtifactType eArtifactType,
                                             GameCore::PlayerTypes eActingPlayer,
                                             const GameCore::PlotCoord & kLocation) {
-    if (eArtifactType == GameCore::Game::ArtifactType::NO_TYPE ||
-        eActingPlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
+    if (eArtifactType == GameCore::Game::ArtifactType::NO_TYPE) return false;
+    if (eActingPlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
     GameCore::Map::Instance * map = Context::Globals::EditMap();
     GameCore::Map::Plot::Instance * plot = map->EditPlot(kLocation);
     if (!plot) return false;
-    const GameCore::ResourceTypes resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(
-        GameCore::Utilities::MakeHash(plot->IsWater() ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE")));
+    GameCore::ResourceTypes resource;
+    if (plot->IsWater())
+        resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK")));
+    else
+        resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE")));
     if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
     const GameCore::EraTypes era = Context::Globals::GetPlayer(eActingPlayer).GetEras().GetEra();
     WriteRecord(eArtifactType, kLocation, eActingPlayer, era);
-    map->GetResourceBuilder().SetResourceType(plot, resource, 1);
+    auto & builder = map->GetResourceBuilder();
+    builder.SetResourceType(plot, resource, 1);
     return true;
 }
 

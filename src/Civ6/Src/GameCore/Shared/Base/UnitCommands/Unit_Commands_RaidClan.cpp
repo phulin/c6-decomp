@@ -285,7 +285,11 @@ Localization::String RaidClan::GetCommandHelpText(
     if (!kLocation.IsValid()) {
         return text;
     }
+#ifdef _MSC_VER
+    const auto & barbarians = Barbarian::Manager::Get();
+#else
     auto & barbarians = Barbarian::Manager::Edit();
+#endif
     if (const Barbarian::Instance * pkTribe = barbarians.GetTribeByCampLocation(kLocation)) {
         const auto * pkDefinition = Definitions::GetBarbarianTribeDefinitions().At(
             static_cast<uint>(pkTribe->GetTribeType()));

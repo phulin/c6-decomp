@@ -238,12 +238,13 @@ IStream& operator>>(IStream& loadFrom,
     int subType = 0;
     int subValue = 0;
     loadFrom >> playerId;
-    if (version >= 2) {
+    if (version > 1) {
         loadFrom >> subType;
         loadFrom >> subValue;
     }
 
-    if (GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(playerId)) {
+    GameCore::Player::Manager& playerManager = GameCore::Context::Globals::GetPlayerManager();
+    if (playerManager.GetValidPlayer(playerId)) {
         writeTo = std::static_pointer_cast<GameEffects::Objects::Player>(
             GameEffects::MakeObject(&GameCore::Context::Globals::GetPlayer(playerId),
                 static_cast<GameEffects::PlayerSubType>(subType), subValue));

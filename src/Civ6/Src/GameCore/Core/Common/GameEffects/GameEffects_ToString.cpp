@@ -47,15 +47,15 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const std::shared_p
 // Linux XP2 RVA 0x233cb40
 AutoVariableString & operator<<(AutoVariableString & saveTo, const std::shared_ptr<GameEffects::IModifierObject> & readFrom) {
     saveTo.reserve(saveTo.size() + 256);
-    if (readFrom) {
-        if (readFrom->IsTemporary()) saveTo += "IsTemporary, ";
-        saveTo += "typeId=";
-        saveTo << readFrom->GetTypeId();
-        saveTo += ", ";
-        saveTo += readFrom->ToString().c_str();
-    } else {
+    if (!readFrom) {
         saveTo.append("NULL ModifierObjectReference");
+        return saveTo;
     }
+    if (readFrom->IsTemporary()) saveTo += "IsTemporary, ";
+    saveTo += "typeId=";
+    saveTo << readFrom->GetTypeId();
+    saveTo += ", ";
+    saveTo += readFrom->ToString().c_str();
     return saveTo;
 }
 

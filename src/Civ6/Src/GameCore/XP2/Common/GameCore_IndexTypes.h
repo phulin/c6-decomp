@@ -362,8 +362,7 @@ std::enable_if_t<!std::is_arithmetic<U>::value && !std::is_same<U, FixedPoint>::
                  std::is_class<U>::value, void>
 IndexList<T, C, F, E>::DoReset() {
     s_Purgatory = T();
-    const auto count = F().GetCount();
-    m_data.assign(count, T());
+    m_data.assign(F().GetCount(), T());
 }
 
 // Linux XP2 template IndexList.get

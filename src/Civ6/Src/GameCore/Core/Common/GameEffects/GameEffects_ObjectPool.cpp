@@ -120,7 +120,7 @@ ModifierObjectReference ObjectPool::FindObject(int id) {
         return std::get<1>(*range.first).lock();
     }
     if (id < 0) {
-        const auto range = std::equal_range(m_TemporaryReferencesById.begin(), m_TemporaryReferencesById.end(), -id, ObjectPoolComparer());
+        const auto range = std::equal_range(m_TemporaryReferencesById.begin(), m_TemporaryReferencesById.end(), std::abs(id), ObjectPoolComparer());
         if (range.first == range.second) return ModifierObjectReference();
         return std::get<1>(*range.first).lock();
     }

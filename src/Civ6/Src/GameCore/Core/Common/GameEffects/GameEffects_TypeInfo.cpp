@@ -136,11 +136,11 @@ bool TypeInfo::HasGameCapabilities() const { return !m_GameCapabilities.empty();
 
 // Linux XP2 RVA 0x233d130
 TypeInfo& TypeInfo::ContextInterface(const ModifierObjectTypeId& id) {
-    const auto& b = id.data4;
     char text[64] = {};
     Platform::sprintf(text,
         "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
-        static_cast<std::uint64_t>(id.data1), id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+        static_cast<std::uint64_t>(id.data1), id.data2, id.data3,
+        id.data4[0], id.data4[1], id.data4[2], id.data4[3], id.data4[4], id.data4[5], id.data4[6], id.data4[7]);
     return ContextInterface(text);
 }
 
@@ -158,11 +158,11 @@ bool TypeInfo::HasContextInterfaces() const { return !m_ContextInterfaces.empty(
 
 // Linux XP2 RVA 0x233d240
 TypeInfo& TypeInfo::SubjectInterface(const ModifierObjectTypeId& id) {
-    const auto& b = id.data4;
     char text[64] = {};
     Platform::sprintf(text,
         "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
-        static_cast<std::uint64_t>(id.data1), id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+        static_cast<std::uint64_t>(id.data1), id.data2, id.data3,
+        id.data4[0], id.data4[1], id.data4[2], id.data4[3], id.data4[4], id.data4[5], id.data4[6], id.data4[7]);
     return SubjectInterface(text);
 }
 

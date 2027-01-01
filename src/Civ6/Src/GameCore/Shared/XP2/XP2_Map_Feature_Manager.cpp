@@ -1681,16 +1681,15 @@ Localization::String Manager::GetVolcanoName(int iPlotIndex) const {
 // Linux XP2 RVA 0x2dd61b0
 Localization::String Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
     Localization::String name;
-    if (eVolcano != static_cast<NamedVolcanoTypes>(-1)) {
-        const auto& volcanoes = m_aVolcanoes.get();
-        for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
-            if (it->m_eVolcano != eVolcano) continue;
-            if (it->m_szCustomName.GetLength() > 0) {
-                name = it->m_szCustomName.c_str();
-            } else {
-                const auto& definitions = Definitions::GetNamedVolcanoDefinitions();
-                name = Localization::Lookup(definitions.Find(static_cast<uint>(it->m_eVolcano))->GetName());
-            }
+    if (eVolcano == static_cast<NamedVolcanoTypes>(-1)) return name;
+    const auto& volcanoes = m_aVolcanoes.get();
+    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
+        if (it->m_eVolcano != eVolcano) continue;
+        if (it->m_szCustomName.GetLength() > 0) {
+            name = it->m_szCustomName.c_str();
+        } else {
+            const auto& definitions = Definitions::GetNamedVolcanoDefinitions();
+            name = Localization::Lookup(definitions.Find(static_cast<uint>(it->m_eVolcano))->GetName());
         }
     }
     return name;

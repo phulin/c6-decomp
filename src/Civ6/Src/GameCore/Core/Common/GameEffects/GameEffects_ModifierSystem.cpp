@@ -258,8 +258,8 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifierWit
 FAutoArchive* GameEffects::ModifierSystem::CreateDynamicModifier(
     FAutoArchiveHeader&, ::Serialization::IStream& archiveData) {
     auto& gameEffects = *GameCore::Context::Globals::GetGame()->GetGameEffects();
-    GameEffects::Modifiers::DynamicModifier tempModifier(
-        gameEffects, GameEffects::Modifiers::DynamicModifierDummy_t{});
+    GameEffects::Modifiers::DynamicModifierDummy_t dummy;
+    GameEffects::Modifiers::DynamicModifier tempModifier(gameEffects, dummy);
     tempModifier.GetAutoArchive().load(archiveData);
     tempModifier.GetAutoArchive().SetID(0xffffffffu);
     GameEffects::AttachModifierResult result =

@@ -653,7 +653,7 @@ void GameEventHandler::OnGameStarted_AttachGameEffects() {
 // Linux XP2 RVA 0x23e13b0
 void GameEventHandler::OnImprovementConstructed_AttachGameEffects(const GameEffects::ImprovementReference& improvement) {
     const auto type = improvement.eImprovement;
-    if (type == GameCore::ImprovementTypes(-1) || improvement.PlotIndex == -1) return;
+    if (improvement.PlotIndex == -1 || type == GameCore::ImprovementTypes(-1)) return;
     const auto* definition = GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(type));
     if (!definition) return;
 
@@ -731,8 +731,9 @@ void GameEventHandler::OnPlayerInitialized_AttachGameEffects(const PlayerReferen
         static_cast<unsigned>(player->GetID()));
     const auto civilizationType = config.GetCivilizationTypeID();
     const auto leaderType = GameCore::AI::GlobalAi::GetLeaderType(player);
-    const auto* leader = leaderType == GameCore::LeaderTypes(-1) ? nullptr
-        : GameCore::Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leaderType));
+    const GameCore::Definition::Leader* leader = nullptr;
+    if (leaderType != GameCore::LeaderTypes(-1))
+        leader = GameCore::Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leaderType));
     const auto* civilization = GameCore::Definitions::GetCivilizationDefinitions().Find(
         static_cast<unsigned>(civilizationType));
     const char* leaderName = leader ? leader->GetLeaderType() : "";
@@ -998,7 +999,9 @@ void GameEventHandler::OnPlotGoodyHutTriggered_AttachGameEffects(const GameEffec
     if (!definition) return;
 
     if (goodyHut.Plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return;
+#ifndef _MSC_VER
     GameCore::Context::Globals::GetPlayer(goodyHut.Plot->GetOwner());
+#endif
     auto* city = GameCore::City::CManager::EditCity(goodyHut.Plot->GetCityAttributes().GetOwningCity());
 
     auto& database = m_GameEffects.GetDatabaseUtility();

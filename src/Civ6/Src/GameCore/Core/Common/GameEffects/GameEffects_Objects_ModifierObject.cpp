@@ -144,16 +144,16 @@ void ModifierObject::CacheRequirementSet(GameEffects::RequirementSetReference re
 GameEffects::RequirementReference ModifierObject::GetRequirement(const GameEffects::RequirementId& id, int contextId) const {
     const auto hash = GameCore::Utilities::MakeHash(id.c_str());
     const auto it = m_Requirements.find({contextId, hash, id});
-    if (it == m_Requirements.end()) return nullptr;
-    return it->second.lock();
+    if (it != m_Requirements.end()) return it->second.lock();
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2336060
 GameEffects::RequirementSetReference ModifierObject::GetRequirementSet(const GameEffects::RequirementSetId& id, int contextId) const {
     const auto hash = GameCore::Utilities::MakeHash(id.c_str());
     const auto it = m_RequirementSets.find({contextId, hash, id});
-    if (it == m_RequirementSets.end()) return nullptr;
-    return it->second.lock();
+    if (it != m_RequirementSets.end()) return it->second.lock();
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2336110

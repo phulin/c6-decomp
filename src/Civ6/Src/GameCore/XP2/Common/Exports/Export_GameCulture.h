@@ -21,7 +21,6 @@ public:
     GameCulture(const GameCore::Game::Culture & kGameCulture);
     // XP2 declaration 0x2c87ef0
     GameCulture(const GameCore::Cache::Game::Culture & kCacheGameCulture);
-    ~GameCulture();
     // XP2 declaration 0x2c87f30
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c87fa0
@@ -61,10 +60,6 @@ inline unsigned int GameCulture::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline GameCulture::~GameCulture() = default;
-}
-
 namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c88190

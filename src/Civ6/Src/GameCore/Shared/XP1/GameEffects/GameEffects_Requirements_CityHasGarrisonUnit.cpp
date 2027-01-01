@@ -94,7 +94,7 @@ void CityHasGarrisonUnit::OnUnitMoved(
     (void)city->GetCityComponentId().GetPlayer();
     if (!city) return;
     if (city->GetCityComponentId().GetPlayer() != pUnit->GetComponentID().GetPlayer()) return;
-    if (!pUnit->CanAttack()) return;
+    if (pUnit->CanAttack() != true) return;
 
     if (city->GetCity()->GetLocation() == to) {
         pMovedUnit = pUnit;

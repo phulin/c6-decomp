@@ -345,24 +345,6 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
 
     const auto result = Rules::Espionage::Get().GetEspionageResult(operation, pkUnit, counterSpy);
     switch (result) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
-        Rules::Espionage::Get().KillSpy(operation, pkUnit, counterSpy);
-        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(operation, pkUnit, counterSpy);
-        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        Rules::Espionage::Get().ResetFailedSpy(operation, pkUnit);
-        break;
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         PillageAllBuildingsInTile(pkUnit);
         Context::Globals::GetGame()->GetSignals().OnSpySabotageProduction.Dispatch(
@@ -373,33 +355,21 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
 
         Localization::String summary;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_SUMMARY");
         summary << pkUnit->GetName();
         summary << city->GetName();
         Localization::String message;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(),
             0x85bb9ff0u, pkUnit->GetComponentID(), message, summary);
 
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_SUMMARY");
         summary << city->GetName();
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_MESSAGE");
         Reporting::Notification::Send(city->GetOwner(),
             0xb59013a5u, pkUnit->GetLocation(), message, summary);
         break;
@@ -411,33 +381,21 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
         Rules::Espionage::Get().LevelUpSpy(pkUnit);
 
         Localization::String summary;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_SUMMARY");
         summary << pkUnit->GetName();
         summary << city->GetName();
         Localization::String message;
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(),
             0x85bb9ff0u, pkUnit->GetComponentID(), message, summary);
 
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_SUMMARY");
         summary << city->GetName();
-        {
-            const Localization::String text = Localization::Lookup(
-                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup(
+            "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_MESSAGE");
         Reporting::Notification::Send(city->GetOwner(),
             0xb59013a5u, pkUnit->GetLocation(), message, summary);
 
@@ -446,6 +404,24 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
         Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(operation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(operation, pkUnit, counterSpy);
+        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
+        Rules::Espionage::Get().KillSpy(operation, pkUnit, counterSpy);
+        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
+        break;
     default:
         break;
     }
@@ -455,13 +431,12 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
     }
     pkUnit->EditEspionage().SetOperationEndTurn(0);
 
-    const auto owner = pkUnit->GetOwner();
-    auto &nameManager = Context::Globals::GetPlayer(owner).GetNameManager();
-    const auto nameIndex = nameManager.GetIndexFromCitizenName(pkUnit->GetName());
-    const auto level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
-    auto &playerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
-    playerEspionage.AddSpyMission(nameIndex, operation, city->GetOwner(), plotIndex, city->GetID(),
-        result, level, -1);
+    const int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName());
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) ++iLevel;
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        iNameIndex, operation, city->GetOwner(), plotIndex, city->GetID(), result, iLevel, -1);
 }
 
 // Linux XP2 RVA 0x2db3420
