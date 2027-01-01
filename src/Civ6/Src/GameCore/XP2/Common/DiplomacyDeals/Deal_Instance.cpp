@@ -732,9 +732,11 @@ void Instance::DoTurn(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2c69b30
 void Instance::RemoveExpiredItems() {
     auto* log = Manager::GetLogFile();
-    bool signaled = false;
+
+    auto it = m_Items.begin();
     bool removed = false;
-    for (auto it = m_Items.begin(); it != m_Items.end();) {
+    bool signaled = false;
+    while (it != m_Items.end()) {
         if ((*it)->IsExpired()) {
             if (log) {
                 if (!removed) {
@@ -745,6 +747,7 @@ void Instance::RemoveExpiredItems() {
                 (*it)->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
                 log->Message(", Removing expired Deal Item %s", description.c_str());
             }
+            removed = true;
             if (Game::DiplomaticRelations::Get().IsAtWar((*it)->GetFromPlayer(), (*it)->GetToPlayer()) && !signaled) {
                 const bool fromStarted = Game::DiplomaticRelations::Get().StartedWarWith(
                     (*it)->GetFromPlayer(), (*it)->GetToPlayer());
@@ -755,7 +758,6 @@ void Instance::RemoveExpiredItems() {
                 signaled = true;
             }
             it = RemoveItem(it);
-            removed = true;
         } else {
             ++it;
         }

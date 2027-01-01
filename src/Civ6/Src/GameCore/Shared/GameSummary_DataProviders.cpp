@@ -22,13 +22,19 @@ namespace GameCore::GameSummary {
 
 // Linux XP2 RVA 0x2d34580
 bool TurnDataProvider::IsValidPlayer(const GameCore::Player::Instance & player) const {
-    const auto includeMajors = IncludeMajors();
-    IncludeMinors();
-    const auto includeTrivial = IncludeTrivial();
-    const auto major = player.IsMajor();
-    const auto minor = player.IsMinor();
-    if ((includeMajors & major) == 0 && (includeMajors & major) == 0) return !(((major | (!includeTrivial)) | minor));
-    return true;
+    const bool includeMajors = IncludeMajors();
+    const bool includeMinors = IncludeMinors();
+    const bool includeTrivial = IncludeTrivial();
+
+    const bool isMajor = player.IsMajor();
+    const bool isMinor = player.IsMinor();
+
+    if ((includeMajors && isMajor) ||
+        (includeMinors && isMinor) ||
+        (includeTrivial && !isMajor && !isMinor)) {
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d345f0

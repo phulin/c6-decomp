@@ -148,9 +148,14 @@ void Map::Destroy() {
 // Linux XP2 RVA 0x2c89a20
 GameCore::Interfaces::ICvUnknown * Map::EditComponent(::Types::GUID guidInterface) {
     if (m_pkMap != nullptr) {
-        if (guidInterface == GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()) return new GameCore::Exports::MapTerrainManager(&GameCore::Map::Terrain::Manager::Edit());
-        if (guidInterface == GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()) return new GameCore::Exports::MapRiverManager(&GameCore::Map::River::Manager::Edit());
-        return nullptr;
+        if (guidInterface == GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()) {
+            GameCore::Map::Terrain::Manager& kManager = GameCore::Map::Terrain::Manager::Edit();
+            return new GameCore::Exports::MapTerrainManager(&kManager);
+        }
+        if (guidInterface == GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()) {
+            GameCore::Map::River::Manager& kManager = GameCore::Map::River::Manager::Edit();
+            return new GameCore::Exports::MapRiverManager(&kManager);
+        }
     }
     return nullptr;
 }
@@ -159,9 +164,15 @@ GameCore::Interfaces::ICvUnknown * Map::EditComponent(::Types::GUID guidInterfac
 const GameCore::Interfaces::ICvUnknown * Map::GetComponent(::Types::GUID guidInterface) const {
     if (m_pkMap != nullptr) {
         if (guidInterface == GameCore::Interfaces::IMapCityPlots1::GetInterfaceId()) return new GameCore::Exports::MapCityPlots(&m_pkMap->GetCityPlots());
-        if (guidInterface == GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()) return new GameCore::Exports::MapTerrainManager(&GameCore::Map::Terrain::Manager::Edit());
+        if (guidInterface == GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()) {
+            GameCore::Map::Terrain::Manager& kManager = GameCore::Map::Terrain::Manager::Edit();
+            return new GameCore::Exports::MapTerrainManager(&kManager);
+        }
         if (guidInterface == GameCore::Interfaces::IMapFeatureManager1::GetInterfaceId()) return new GameCore::Exports::MapFeatureManager(&GameCore::Map::Feature::Manager::Edit());
-        if (guidInterface == GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()) return new GameCore::Exports::MapRiverManager(&GameCore::Map::River::Manager::Edit());
+        if (guidInterface == GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()) {
+            GameCore::Map::River::Manager& kManager = GameCore::Map::River::Manager::Edit();
+            return new GameCore::Exports::MapRiverManager(&kManager);
+        }
         return nullptr;
     }
     if (m_pkCacheMap != nullptr) {

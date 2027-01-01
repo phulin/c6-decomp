@@ -1524,8 +1524,8 @@ GameCore::TechTypes Techs::FindBestTechtoStealFromPlayer(GameCore::PlayerTypes t
     GameCore::TechTypes eReturnValue = GameCore::TechTypes::NO_TECH;
     if (targetPlayer == GameCore::PlayerTypes::NO_PLAYER) return eReturnValue;
 
-    const GameCore::Player::Instance& kTargetedPlayer = Context::Globals::GetPlayer(targetPlayer);
     const GameCore::Player::Instance& kSpyingPlayer = GetPlayer();
+    const GameCore::Player::Instance& kTargetedPlayer = Context::Globals::GetPlayer(targetPlayer);
     eastl::vector<GameCore::TechTypes> aCriticalBoostsToSteal;
     eastl::vector<GameCore::TechTypes> aNormalBoostsToSteal;
     const auto& kGameTechs = Game::Techs::Get();

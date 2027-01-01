@@ -2460,12 +2460,12 @@ void CivicCompletedMomentDispatcher::OnSignal(Player::Instance* player, CivicTyp
         }
     }
 
-    firstInWorld = completedOnce && firstInWorld;
+    firstInWorld = !completedOnce ? false : firstInWorld;
 
     MomentTypes momentType = MomentTypes::NO_MOMENT;
     if (firstInWorld) {
         momentType = MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST_IN_WORLD;
-    } else if (completedOnce == true) {
+    } else if (completedOnce) {
         momentType = MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST;
     }
 
@@ -3424,7 +3424,7 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
                 firstInWorld = false;
         }
 
-        const bool worldFirst = firstForOwner && firstInWorld;
+        const bool worldFirst = !firstForOwner ? false : firstInWorld;
         if (worldFirst) {
             MomentTypes worldType = MomentTypes::NO_MOMENT;
             if (project == satellite)
@@ -3694,12 +3694,12 @@ void TechCompletedMomentDispatcher::OnSignal(Player::Instance* player, TechTypes
         }
     }
 
-    firstInWorld = firstTechnologyForPlayer && firstInWorld;
+    firstInWorld = !firstTechnologyForPlayer ? false : firstInWorld;
 
     MomentTypes momentType = MomentTypes::NO_MOMENT;
     if (firstInWorld) {
         momentType = MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST_IN_WORLD;
-    } else if (firstTechnologyForPlayer == true) {
+    } else if (firstTechnologyForPlayer) {
         momentType = MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST;
     }
 
