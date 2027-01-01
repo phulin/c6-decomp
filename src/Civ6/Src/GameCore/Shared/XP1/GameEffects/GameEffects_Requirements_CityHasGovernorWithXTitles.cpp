@@ -1,37 +1,50 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CityHasGovernorWithXTitles.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23b1650
-void CityHasGovernorWithXTitles::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23b18e0
-// Linux XP2 RVA 0x23b1990
-CityHasGovernorWithXTitles::~CityHasGovernorWithXTitles() {
-    m_OnGovernorEstablished.Unsubscribe();
-    m_OnGovernorRemoved.Unsubscribe();
-    m_OnGovernorPromoted.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23b1640
 const char* CityHasGovernorWithXTitles::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_GOVERNOR_WITH_X_TITLES";
 }
+
+// Linux XP2 RVA 0x23b1650
+void CityHasGovernorWithXTitles::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b1660
 bool CityHasGovernorWithXTitles::OnInitialize(
@@ -58,9 +71,29 @@ bool CityHasGovernorWithXTitles::OnInitialize(
     return true;
 }
 
-// Linux XP2 RVA 0x23b1b50
-void CityHasGovernorWithXTitles::OnGovernorPromoted(const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes) {
-    Invalidate();
+// Linux XP2 RVA 0x23b18e0
+// Linux XP2 RVA 0x23b1990
+CityHasGovernorWithXTitles::~CityHasGovernorWithXTitles() {
+    m_OnGovernorEstablished.Unsubscribe();
+    m_OnGovernorRemoved.Unsubscribe();
+    m_OnGovernorPromoted.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b19b0
+RequirementState CityHasGovernorWithXTitles::Test() {
+    auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    auto* city = view ? view->EditCity() : nullptr;
+    if (!city) goto not_met;
+    {
+        const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+        const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
+        if (!governor) goto not_met;
+        if (!governor->IsEstablished() && m_Established) goto not_met;
+        if (governor->GetNumTitles() >= m_Amount) return RequirementState::Met;
+    }
+not_met:
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b1a50
@@ -81,28 +114,15 @@ void CityHasGovernorWithXTitles::OnGovernorRemoved(
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
 
-// Linux XP2 RVA 0x23b19b0
-RequirementState CityHasGovernorWithXTitles::Test() {
-    auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    auto* city = view ? view->EditCity() : nullptr;
-    if (!city) goto not_met;
-    {
-        const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-        const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
-        if (!governor) goto not_met;
-        if (!governor->IsEstablished() && m_Established) goto not_met;
-        if (governor->GetNumTitles() >= m_Amount) return RequirementState::Met;
-    }
-not_met:
-    return RequirementState::NotMet;
+// Linux XP2 RVA 0x23b1b50
+void CityHasGovernorWithXTitles::OnGovernorPromoted(const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes) {
+    Invalidate();
 }
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasGovernorWithXTitles>> autoregCityHasGovernorWithXTitles;
-}
+
+} // namespace

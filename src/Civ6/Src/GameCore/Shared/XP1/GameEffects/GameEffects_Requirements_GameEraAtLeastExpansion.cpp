@@ -1,42 +1,64 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_GameEraAtLeastExpansion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_AllianceSharesSecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerEraAtLeast.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23b4de0
-void GameEraAtLeastExpansion::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23b4f30
-// Linux XP2 RVA 0x23b4f90
-GameEraAtLeastExpansion::~GameEraAtLeastExpansion() {
-    m_OnGameEraChangedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23b4dd0
 const char* GameEraAtLeastExpansion::GetTypeName() {
     return "REQUIREMENT_GAME_ERA_ATLEAST_EXPANSION";
 }
+
+// Linux XP2 RVA 0x23b4de0
+void GameEraAtLeastExpansion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b4df0
 bool GameEraAtLeastExpansion::OnInitialize(const GameEffects::RequirementParameters & parameters) {
@@ -56,6 +78,12 @@ bool GameEraAtLeastExpansion::OnInitialize(const GameEffects::RequirementParamet
         return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x23b4f30
+// Linux XP2 RVA 0x23b4f90
+GameEraAtLeastExpansion::~GameEraAtLeastExpansion() {
+    m_OnGameEraChangedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23b4fb0
@@ -78,9 +106,8 @@ void GameEraAtLeastExpansion::OnGameEraChanged(GameCore::EraTypes, GameCore::Era
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameEraAtLeastExpansion>> autoregGameEraAtLeastExpansion;
-}
+
+} // namespace

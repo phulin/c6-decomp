@@ -1,18 +1,28 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_GrantInfluenceTokenLevyMilitary.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23dcee0
-bool GameEffects::Effects::GrantInfluenceTokenLevyMilitary::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -33,20 +43,24 @@ bool GrantInfluenceTokenLevyMilitary::Initialize(const GameEffects::EffectParame
     return true;
 }
 
-// Linux XP2 RVA 0x23dced0
-bool GrantInfluenceTokenLevyMilitary::Remove(GameEffects::PlayerReference object) { return false; }
-
 // Linux XP2 RVA 0x23dceb0
 bool GrantInfluenceTokenLevyMilitary::Apply(GameEffects::PlayerReference object) {
     object->ChangeModifiedLevyTokens(m_Amount);
     return false;
 }
 
+// Linux XP2 RVA 0x23dced0
+bool GrantInfluenceTokenLevyMilitary::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantInfluenceTokenLevyMilitary>> autoregGrantInfluenceTokenLevyMilitary;
+// Linux XP2 RVA 0x23dcee0
+bool GameEffects::Effects::GrantInfluenceTokenLevyMilitary::SupportsRemove() const {
+    return false;
 }
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantInfluenceTokenLevyMilitary>> autoregGrantInfluenceTokenLevyMilitary;
+
+} // namespace

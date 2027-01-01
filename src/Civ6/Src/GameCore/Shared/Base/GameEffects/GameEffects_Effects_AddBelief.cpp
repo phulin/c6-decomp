@@ -1,18 +1,28 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AddBelief.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23439d0
-bool GameEffects::Effects::AddBelief::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -34,20 +44,24 @@ bool AddBelief::Initialize(const GameEffects::EffectParameters & parameters) {
     return true;
 }
 
-// Linux XP2 RVA 0x23439c0
-bool AddBelief::Remove(GameEffects::PlayerReference object) { return false; }
-
 // Linux XP2 RVA 0x23439a0
 bool AddBelief::Apply(GameEffects::PlayerReference object) {
     object->EditReligion().ChangeNumBeliefsEarned(m_iAmount);
     return true;
 }
 
+// Linux XP2 RVA 0x23439c0
+bool AddBelief::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddBelief>> autoregAddBelief;
+// Linux XP2 RVA 0x23439d0
+bool GameEffects::Effects::AddBelief::SupportsRemove() const {
+    return false;
 }
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddBelief>> autoregAddBelief;
+
+} // namespace

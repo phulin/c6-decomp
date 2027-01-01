@@ -1,28 +1,80 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantStrengthPerAdjacentUnitType.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236d290
+const char * GrantStrengthPerAdjacentUnitType::GetTypeName() {
+    return "EFFECT_GRANT_STRENGTH_PER_ADJACENT_UNIT_TYPE";
+}
+
+// Linux XP2 RVA 0x236d2a0
+void GrantStrengthPerAdjacentUnitType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236d2b0
+bool GrantStrengthPerAdjacentUnitType::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    GameEffects::ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = parameters.Definition->GetId();
+    m_iAmountPerType = args.GetNumericValue("Amount", 0).AsInt();
+    m_eUnitType = GameCore::UnitTypes(args.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    return true;
+}
+
+} // namespace GameEffects::Effects
 
 // Linux XP2 RVA 0x236d3e0
 void GameEffects::Effects::GrantStrengthPerAdjacentUnitType::AttachModifier(int modifierId) {
@@ -87,27 +139,13 @@ bool GameEffects::Effects::GrantStrengthPerAdjacentUnitType::Apply(
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x236d290
-const char * GrantStrengthPerAdjacentUnitType::GetTypeName() {
-    return "EFFECT_GRANT_STRENGTH_PER_ADJACENT_UNIT_TYPE";
-}
-
-// Linux XP2 RVA 0x236d2a0
-void GrantStrengthPerAdjacentUnitType::GetTypeInfo(GameEffects::TypeInfo &) {}
-
 // Linux XP2 RVA 0x236d6a0
 bool GrantStrengthPerAdjacentUnitType::Remove(const GameEffects::ModifierObjectReference &, int) { return true; }
 
-// Linux XP2 RVA 0x236d2b0
-bool GrantStrengthPerAdjacentUnitType::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_Owner = parameters.Owner;
-    GameEffects::ArgumentProcessor args(parameters);
-    m_pGameEffects = &parameters.GameEffects;
-    m_ModifierId = parameters.Definition->GetId();
-    m_iAmountPerType = args.GetNumericValue("Amount", 0).AsInt();
-    m_eUnitType = GameCore::UnitTypes(args.GetDefinitionIndex(
-        "UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
-    return true;
+// Linux XP2 RVA 0x236d6b0
+void GrantStrengthPerAdjacentUnitType::PushTextArguments(LocalizedString& str, int, ModifierObjectReference) const {
+    str << m_iCalculatedAmount;
+    str.NameArgument(str.GetArgumentCount(), "CalculatedAmount");
 }
 
 // Linux XP2 RVA 0x236d6e0
@@ -116,16 +154,10 @@ bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fiel
 // Linux XP2 RVA 0x236d6f0
 bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
-// Linux XP2 RVA 0x236d6b0
-void GrantStrengthPerAdjacentUnitType::PushTextArguments(LocalizedString& str, int, ModifierObjectReference) const {
-    str << m_iCalculatedAmount;
-    str.NameArgument(str.GetArgumentCount(), "CalculatedAmount");
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantStrengthPerAdjacentUnitType>> autoregGrantStrengthPerAdjacentUnitType;
-}
+
+} // namespace

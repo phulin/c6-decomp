@@ -1,49 +1,78 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlotUnitTypeMatches.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2390460
-void PlotUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2390600
-// Linux XP2 RVA 0x2390660
-PlotUnitTypeMatches::~PlotUnitTypeMatches() {
-    m_OnUnitMovedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x2390450
 const char* PlotUnitTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_UNIT_TYPE_MATCHES";
 }
+
+// Linux XP2 RVA 0x2390460
+void PlotUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2390470
 bool PlotUnitTypeMatches::OnInitialize(const RequirementParameters& parameters) {
@@ -64,6 +93,12 @@ bool PlotUnitTypeMatches::OnInitialize(const RequirementParameters& parameters) 
             });
     }
     return true;
+}
+
+// Linux XP2 RVA 0x2390600
+// Linux XP2 RVA 0x2390660
+PlotUnitTypeMatches::~PlotUnitTypeMatches() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2390680
@@ -103,9 +138,8 @@ void PlotUnitTypeMatches::OnUnitMoved(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotUnitTypeMatches>> autoregPlotUnitTypeMatches;
-}
+
+} // namespace

@@ -1,24 +1,50 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerExplorationLead.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include <cstdlib>
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -49,12 +75,6 @@ PlayerExplorationLead::~PlayerExplorationLead() {
     m_OnPlayerTurnStartHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x237ea50
-void PlayerExplorationLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (context->GetID() == player->GetID()) Invalidate();
-}
-
 // Linux XP2 RVA 0x237e980
 RequirementState PlayerExplorationLead::Test() {
     auto* context = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
@@ -76,11 +96,16 @@ RequirementState PlayerExplorationLead::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x237ea50
+void PlayerExplorationLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerExplorationLead>> autoregPlayerExplorationLead;
-}
+
+} // namespace

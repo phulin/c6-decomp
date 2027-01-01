@@ -1,16 +1,24 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_TrieuDefender.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23650e0
-bool GameEffects::Effects::DiplomacyAgendaTrieuDefender::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -19,6 +27,16 @@ const char * DiplomacyAgendaTrieuDefender::GetTypeName() { return "EFFECT_DIPLOM
 
 // Linux XP2 RVA 0x2364e50
 void DiplomacyAgendaTrieuDefender::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2364e60
+bool DiplomacyAgendaTrieuDefender::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_maxBonus = args.GetNumericValue("MaxBonus", 8).AsInt();
+    m_maxPenalty = args.GetNumericValue("MaxPenalty", 12).AsInt();
+    m_incrementPeace = args.GetNumericValue("IncrementPeace", 10).AsInt();
+    m_incrementWar = args.GetNumericValue("IncrementWar", 5).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x2364fd0
 const char * DiplomacyAgendaTrieuDefender::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
@@ -29,22 +47,6 @@ const char * DiplomacyAgendaTrieuDefender::GetEffectNameTextKey(GameCore::Player
         return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRIEU_DEFENDER_NEGATIVE";
     }
     return "";
-}
-
-// Linux XP2 RVA 0x23650d0
-bool DiplomacyAgendaTrieuDefender::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    DiplomacySimpleEffect::Remove(object, modifierId);
-    return true;
-}
-
-// Linux XP2 RVA 0x2364e60
-bool DiplomacyAgendaTrieuDefender::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_maxBonus = args.GetNumericValue("MaxBonus", 8).AsInt();
-    m_maxPenalty = args.GetNumericValue("MaxPenalty", 12).AsInt();
-    m_incrementPeace = args.GetNumericValue("IncrementPeace", 10).AsInt();
-    m_incrementWar = args.GetNumericValue("IncrementWar", 5).AsInt();
-    return true;
 }
 
 // Linux XP2 RVA 0x2365010
@@ -65,6 +67,21 @@ bool DiplomacyAgendaTrieuDefender::Apply(const GameEffects::PlayerReference & ob
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
+// Linux XP2 RVA 0x23650d0
+bool DiplomacyAgendaTrieuDefender::Remove(const GameEffects::PlayerReference & object, int modifierId) {
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
+}
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23650e0
+bool GameEffects::Effects::DiplomacyAgendaTrieuDefender::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23650f0
 void DiplomacyAgendaTrieuDefender::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
@@ -72,9 +89,8 @@ void DiplomacyAgendaTrieuDefender::PushTextArguments(LocalizedString& str, int m
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaTrieuDefender>> autoregDiplomacyAgendaTrieuDefender;
-}
+
+} // namespace

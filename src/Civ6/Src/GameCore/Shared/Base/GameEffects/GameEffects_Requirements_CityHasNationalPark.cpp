@@ -1,28 +1,58 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityHasNationalPark.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityHasAnyWonder.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityHasResourceTypeImproved.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -31,12 +61,6 @@ const char * CityHasNationalPark::GetTypeName() { return "REQUIREMENT_CITY_HAS_N
 
 // Linux XP2 RVA 0x23765a0
 void CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2376660
-// Linux XP2 RVA 0x23766c0
-CityHasNationalPark::~CityHasNationalPark() {
-    m_OnNationalParkBuiltHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23765b0
 bool CityHasNationalPark::OnInitialize(const RequirementParameters& parameters) {
@@ -47,6 +71,12 @@ bool CityHasNationalPark::OnInitialize(const RequirementParameters& parameters) 
             OnNationalParkBuilt(ePlayer, kLocation);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2376660
+// Linux XP2 RVA 0x23766c0
+CityHasNationalPark::~CityHasNationalPark() {
+    m_OnNationalParkBuiltHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23766e0
@@ -73,9 +103,8 @@ void CityHasNationalPark::OnNationalParkBuilt(GameCore::PlayerTypes, GameCore::P
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasNationalPark>> autoregCityHasNationalPark;
-}
+
+} // namespace

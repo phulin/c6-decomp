@@ -1,19 +1,28 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_GrantCityLoyalty.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23ae1e0
-bool GameEffects::Effects::GrantCityLoyalty::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -22,9 +31,6 @@ const char * GrantCityLoyalty::GetTypeName() { return "EFFECT_GRANT_CITY_LOYALTY
 
 // Linux XP2 RVA 0x23ae0f0
 void GrantCityLoyalty::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23ae1d0
-bool GrantCityLoyalty::Remove(GameEffects::CityReference object) { return false; }
 
 // Linux XP2 RVA 0x23ae100
 bool GrantCityLoyalty::Initialize(const EffectParameters& parameters) {
@@ -35,12 +41,11 @@ bool GrantCityLoyalty::Initialize(const EffectParameters& parameters) {
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantCityLoyalty>> autoregGrantCityLoyalty;
-}
+
+} // namespace
 
 namespace GameEffects::Effects {
 
@@ -50,4 +55,12 @@ bool GrantCityLoyalty::Apply(GameEffects::CityReference object) {
     return false;
 }
 
+// Linux XP2 RVA 0x23ae1d0
+bool GrantCityLoyalty::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23ae1e0
+bool GameEffects::Effects::GrantCityLoyalty::SupportsRemove() const {
+    return false;
+}

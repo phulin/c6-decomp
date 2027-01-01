@@ -1,36 +1,68 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_SettledCities.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_ConvertCity.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_DiplomacyCulturalId.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Tension.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include <cstdlib>
 
-// Linux XP2 RVA 0x2367c10
-bool GameEffects::Effects::DiplomacySettledCities::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2367920
+const char * DiplomacySettledCities::GetTypeName() { return "EFFECT_DIPLOMACY_SETTLED_CITIES"; }
+
+// Linux XP2 RVA 0x2367930
+void DiplomacySettledCities::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2367940
 bool DiplomacySettledCities::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -76,14 +108,17 @@ bool DiplomacySettledCities::Apply(const GameEffects::PlayerReference & object, 
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
-// Linux XP2 RVA 0x2367920
-const char * DiplomacySettledCities::GetTypeName() { return "EFFECT_DIPLOMACY_SETTLED_CITIES"; }
-
-// Linux XP2 RVA 0x2367930
-void DiplomacySettledCities::GetTypeInfo(GameEffects::TypeInfo &) {}
-
 // Linux XP2 RVA 0x2367c00
 bool DiplomacySettledCities::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2367c10
+bool GameEffects::Effects::DiplomacySettledCities::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2367c20
 void DiplomacySettledCities::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -95,9 +130,8 @@ void DiplomacySettledCities::PushTextArguments(LocalizedString& str, int modifie
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacySettledCities>> autoregDiplomacySettledCities;
-}
+
+} // namespace

@@ -1,26 +1,54 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_TeamHasHighestScore.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include <algorithm>
+
 #include <iterator>
+
 #include <map>
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -29,19 +57,6 @@ const char * TeamHasHighestScore::GetTypeName() { return "REQUIREMENT_TEAM_HAS_H
 
 // Linux XP2 RVA 0x23932c0
 void TeamHasHighestScore::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2393ad0
-void TeamHasHighestScore::OnGameTurnIncremented() {
-    Invalidate();
-}
-
-// Linux XP2 RVA 0x2393470
-// Linux XP2 RVA 0x2393520
-TeamHasHighestScore::~TeamHasHighestScore() {
-    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
-    m_OnGameTurnStartedEventHandle.Unsubscribe();
-    m_OnGameTurnEndedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23932d0
 bool TeamHasHighestScore::OnInitialize(const RequirementParameters& parameters) {
@@ -60,24 +75,12 @@ bool TeamHasHighestScore::OnInitialize(const RequirementParameters& parameters) 
     return true;
 }
 
-// Linux XP2 RVA 0x23939e0
-void TeamHasHighestScore::FilterByHighestScore(std::vector<TeamScore>& scores) {
-    const auto best = std::max_element(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x23f9040
-        [](const TeamScore& a, const TeamScore& b) { return std::get<1>(a) < std::get<1>(b); });
-    if (best == scores.end()) return;
-    const auto high = std::get<1>(*best);
-    const auto last = std::remove_if(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x2408d60
-        [&high](TeamScore& row) { return std::get<1>(row) != high; });
-    scores.erase(last, scores.end());
-}
-
-// Linux XP2 RVA 0x2393a70
-bool TeamHasHighestScore::ContainsTeam(std::vector<TeamScore>& scores, GameCore::TeamTypes team) const {
-    return std::any_of(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x2408d70
-        [team](const TeamScore& row) { return std::get<0>(row) == team; });
+// Linux XP2 RVA 0x2393470
+// Linux XP2 RVA 0x2393520
+TeamHasHighestScore::~TeamHasHighestScore() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+    m_OnGameTurnStartedEventHandle.Unsubscribe();
+    m_OnGameTurnEndedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2393540
@@ -158,11 +161,35 @@ RequirementState TeamHasHighestScore::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2393ad0
+void TeamHasHighestScore::OnGameTurnIncremented() {
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x23939e0
+void TeamHasHighestScore::FilterByHighestScore(std::vector<TeamScore>& scores) {
+    const auto best = std::max_element(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x23f9040
+        [](const TeamScore& a, const TeamScore& b) { return std::get<1>(a) < std::get<1>(b); });
+    if (best == scores.end()) return;
+    const auto high = std::get<1>(*best);
+    const auto last = std::remove_if(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x2408d60
+        [&high](TeamScore& row) { return std::get<1>(row) != high; });
+    scores.erase(last, scores.end());
+}
+
+// Linux XP2 RVA 0x2393a70
+bool TeamHasHighestScore::ContainsTeam(std::vector<TeamScore>& scores, GameCore::TeamTypes team) const {
+    return std::any_of(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x2408d70
+        [team](const TeamScore& row) { return std::get<0>(row) == team; });
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::TeamHasHighestScore>> autoregTeamHasHighestScore;
-}
+
+} // namespace

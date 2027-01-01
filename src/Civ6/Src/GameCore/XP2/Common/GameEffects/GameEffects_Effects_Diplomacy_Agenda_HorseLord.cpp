@@ -1,13 +1,28 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Agenda_HorseLord.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -16,11 +31,6 @@ const char * DiplomacyAgendaHorseLord::GetTypeName() { return "EFFECT_DIPLOMACY_
 
 // Linux XP2 RVA 0x23da8d0
 void DiplomacyAgendaHorseLord::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23dac90
-bool DiplomacyAgendaHorseLord::Remove(const GameEffects::PlayerReference &, int) {
-    return true;
-}
 
 // Linux XP2 RVA 0x23da8e0
 bool DiplomacyAgendaHorseLord::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -76,11 +86,15 @@ bool DiplomacyAgendaHorseLord::Apply(const GameEffects::PlayerReference & object
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
+// Linux XP2 RVA 0x23dac90
+bool DiplomacyAgendaHorseLord::Remove(const GameEffects::PlayerReference &, int) {
+    return true;
+}
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaHorseLord>> autoregDiplomacyAgendaHorseLord;
-}
+
+} // namespace

@@ -1,40 +1,52 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CityOccupied.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23b3850
-void CityOccupied::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23b3b60
-// Linux XP2 RVA 0x23b3c50
-CityOccupied::~CityOccupied() {
-    m_OnCityOccupiedHandle.Unsubscribe();
-    m_OnLastCityOccupiedHandle.Unsubscribe();
-    m_OnCityBuiltHandle.Unsubscribe();
-    m_OnCityDestroyedHandle.Unsubscribe();
-    m_OnCityLoyaltyChangedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23b3840
 const char* CityOccupied::GetTypeName() {
     return "REQUIREMENT_CITY_OCCUPIED";
 }
+
+// Linux XP2 RVA 0x23b3850
+void CityOccupied::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b3860
 bool CityOccupied::OnInitialize(const RequirementParameters& parameters) {
@@ -61,6 +73,16 @@ bool CityOccupied::OnInitialize(const RequirementParameters& parameters) {
             OnCityLoyaltyChanged(previousOwner, city);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23b3b60
+// Linux XP2 RVA 0x23b3c50
+CityOccupied::~CityOccupied() {
+    m_OnCityOccupiedHandle.Unsubscribe();
+    m_OnLastCityOccupiedHandle.Unsubscribe();
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+    m_OnCityLoyaltyChangedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23b3c70
@@ -133,9 +155,8 @@ void CityOccupied::OnCityDestroyed(GameCore::City::Instance* city) {
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityOccupied>> autoregCityOccupied;
-}
+
+} // namespace

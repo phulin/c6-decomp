@@ -1,34 +1,90 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_ConvertCity.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_DiplomacyCulturalId.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Tension.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x2366e50
-bool GameEffects::Effects::DiplomacyEspionage::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2366bf0
+const char * DiplomacyEspionage::GetTypeName() { return "EFFECT_DIPLOMACY_ESPIONAGE"; }
+
+// Linux XP2 RVA 0x2366c00
+void DiplomacyEspionage::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2366c10
+bool DiplomacyEspionage::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_ModifierPerTransgression = args.GetNumericValue("ModifierPerTransgression", -5).AsInt();
+    return true;
+}
+
+} // namespace GameEffects::Effects
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyEspionage>> autoregDiplomacyEspionage;
+
+} // namespace
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2366ca0
+bool DiplomacyEspionage::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
+    const GameCore::PlayerTypes owner = GetOwner()->GetID();
+    const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
+        otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SPY_ON_ME, sinceTurn, nullptr);
+    if (count > 0) return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2366cf0
 bool DiplomacyEspionage::CanSendStatement(GameCore::PlayerTypes otherPlayer, int modifierId) {
@@ -57,45 +113,21 @@ bool DiplomacyEspionage::Apply(const GameEffects::PlayerReference & object, int 
     return true;
 }
 
-// Linux XP2 RVA 0x2366bf0
-const char * DiplomacyEspionage::GetTypeName() { return "EFFECT_DIPLOMACY_ESPIONAGE"; }
-
-// Linux XP2 RVA 0x2366c00
-void DiplomacyEspionage::GetTypeInfo(GameEffects::TypeInfo &) {}
-
 // Linux XP2 RVA 0x2366e40
 bool DiplomacyEspionage::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 
-// Linux XP2 RVA 0x2366c10
-bool DiplomacyEspionage::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_ModifierPerTransgression = args.GetNumericValue("ModifierPerTransgression", -5).AsInt();
-    return true;
-}
-
-// Linux XP2 RVA 0x2366e60
-void DiplomacyEspionage::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
-    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyEspionage>> autoregDiplomacyEspionage;
+// Linux XP2 RVA 0x2366e50
+bool GameEffects::Effects::DiplomacyEspionage::SupportsRemove() const {
+    return false;
 }
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2366ca0
-bool DiplomacyEspionage::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
-    const GameCore::PlayerTypes owner = GetOwner()->GetID();
-    const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
-        otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SPY_ON_ME, sinceTurn, nullptr);
-    if (count > 0) return true;
-    return false;
+// Linux XP2 RVA 0x2366e60
+void DiplomacyEspionage::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
 }
 
 } // namespace GameEffects::Effects

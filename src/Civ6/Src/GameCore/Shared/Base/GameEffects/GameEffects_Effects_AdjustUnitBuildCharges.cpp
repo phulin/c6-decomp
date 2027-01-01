@@ -1,26 +1,64 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitBuildCharges.h"
 
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
+
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2355690
+bool AdjustUnitBuildCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_UnitTypeIndex = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    if (m_UnitTypeIndex == GameCore::UnitTypes(-1)) {
+        if (const auto* builder = GameCore::Definitions::GetUnitDefinitions().Find(0x11d57532))
+            m_UnitTypeIndex = GameCore::UnitTypes(builder->GetCollectionIndex());
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x23557d0
 void AdjustUnitBuildCharges::AttachModifier(int) {
@@ -43,28 +81,13 @@ const char * AdjustUnitBuildCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 // Linux XP2 RVA 0x23558a0
 void AdjustUnitBuildCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2355690
-bool AdjustUnitBuildCharges::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_Owner = parameters.Owner;
-    ArgumentProcessor args(parameters);
-    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
-    m_UnitTypeIndex = GameCore::UnitTypes(
-        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
-    if (m_UnitTypeIndex == GameCore::UnitTypes(-1)) {
-        if (const auto* builder = GameCore::Definitions::GetUnitDefinitions().Find(0x11d57532))
-            m_UnitTypeIndex = GameCore::UnitTypes(builder->GetCollectionIndex());
-    }
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitBuildCharges>> autoregAdjustUnitBuildCharges;
-}
+
+} // namespace
 
 namespace GameEffects::Effects {
 

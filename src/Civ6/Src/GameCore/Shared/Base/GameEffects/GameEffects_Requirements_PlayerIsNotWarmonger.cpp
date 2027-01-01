@@ -1,35 +1,50 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerIsNotWarmonger.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2386830
-void PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2386a10
-// Linux XP2 RVA 0x2386a70
-PlayerIsNotWarmonger::~PlayerIsNotWarmonger() {
-    m_OnPlayerTurnStartHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x2386820
 const char* PlayerIsNotWarmonger::GetTypeName() {
     return "REQUIREMENT_PLAYER_IS_NOT_WARMONGER";
 }
+
+// Linux XP2 RVA 0x2386830
+void PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2386840
 bool PlayerIsNotWarmonger::OnInitialize(const GameEffects::RequirementParameters& parameters) {
@@ -41,6 +56,12 @@ bool PlayerIsNotWarmonger::OnInitialize(const GameEffects::RequirementParameters
     };
     m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(onPlayerTurnStarted);
     return true;
+}
+
+// Linux XP2 RVA 0x2386a10
+// Linux XP2 RVA 0x2386a70
+PlayerIsNotWarmonger::~PlayerIsNotWarmonger() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2386a90
@@ -68,9 +89,8 @@ void PlayerIsNotWarmonger::OnPlayerTurnStart(const GameEffects::PlayerReference&
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsNotWarmonger>> autoregPlayerIsNotWarmonger;
-}
+
+} // namespace

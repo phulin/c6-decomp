@@ -1,20 +1,42 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityFollowsReligion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -23,22 +45,6 @@ const char * CityFollowsReligion::GetTypeName() { return "REQUIREMENT_CITY_FOLLO
 
 // Linux XP2 RVA 0x2374d80
 void CityFollowsReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2374e40
-// Linux XP2 RVA 0x2374ea0
-CityFollowsReligion::~CityFollowsReligion() {
-    m_OnCityChangesReligionEventHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x2374fd0
-void CityFollowsReligion::OnCityChangedReligion(
-    const GameEffects::CityReference & city,
-    const GameCore::ReligionTypes &,
-    const GameCore::ReligionTypes &) {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* subject = view ? view->GetCity() : nullptr;
-    if (subject && subject->GetID() == city->GetID()) Invalidate();
-}
 
 // Linux XP2 RVA 0x2374d90
 bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) {
@@ -49,6 +55,12 @@ bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) 
             OnCityChangedReligion(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2374e40
+// Linux XP2 RVA 0x2374ea0
+CityFollowsReligion::~CityFollowsReligion() {
+    m_OnCityChangesReligionEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2374ec0
@@ -80,11 +92,20 @@ RequirementState CityFollowsReligion::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2374fd0
+void CityFollowsReligion::OnCityChangedReligion(
+    const GameEffects::CityReference & city,
+    const GameCore::ReligionTypes &,
+    const GameCore::ReligionTypes &) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetID() == city->GetID()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityFollowsReligion>> autoregCityFollowsReligion;
-}
+
+} // namespace

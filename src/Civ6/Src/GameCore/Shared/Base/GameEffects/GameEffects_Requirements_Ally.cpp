@@ -1,22 +1,38 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Ally.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 
-namespace GameEffects::Requirements {
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
-// Linux XP2 RVA 0x2373fa0
-void Ally::GetTypeInfo(GameEffects::TypeInfo &) {}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2373f10
 // Linux XP2 RVA 0x2373f70
@@ -29,10 +45,18 @@ const char* Ally::GetTypeName() {
     return "REQUIREMENT_ALLY";
 }
 
-// Linux XP2 RVA 0x23740f0
-void Ally::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (subject && subject->GetID() == player->GetID()) Invalidate();
+// Linux XP2 RVA 0x2373fa0
+void Ally::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2373fb0
+bool Ally::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23fd300
+        [this](GameCore::Player::Instance* const& player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x2374060
@@ -49,22 +73,16 @@ RequirementState Ally::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x2373fb0
-bool Ally::OnInitialize(const RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
-        // Linux XP2 RVA 0x23fd300
-        [this](GameCore::Player::Instance* const& player) {
-            OnPlayerTurnStart(player);
-        });
-    return true;
+// Linux XP2 RVA 0x23740f0
+void Ally::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject && subject->GetID() == player->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::Ally>> autoregAlly;
-}
+
+} // namespace

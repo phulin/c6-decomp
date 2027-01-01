@@ -1,12 +1,26 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_AllianceSharesSecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -15,22 +29,6 @@ const char * AllianceSharesSecretSociety::GetTypeName() { return "REQUIREMENT_AL
 
 // Linux XP2 RVA 0x23afdb0
 void AllianceSharesSecretSociety::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23aff20
-void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes player, GameCore::SecretSocietyTypes) {
-    auto* context = const_cast<IModifierObject*>(GetContext().get());
-    auto* alliance = context->QueryInterface<IAllianceInterface>();
-    if (!alliance) return;
-    const auto  c6b36 = alliance->GetAlliance(); auto& first = std::get<0>(c6b36); (void)first; auto& second = std::get<1>(c6b36); (void)second; auto& type = std::get<2>(c6b36); (void)type;
-    if (first == player || second == player) Invalidate();
-}
-
-// Linux XP2 RVA 0x23aff70
-// Linux XP2 RVA 0x23afff0
-AllianceSharesSecretSociety::~AllianceSharesSecretSociety() {
-    m_OnSecretSocietyLeftHandle.Unsubscribe();
-    m_OnSecretSocietyJoinedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23afdc0
 bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& parameters) {
@@ -58,11 +56,26 @@ RequirementState AllianceSharesSecretSociety::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23aff20
+void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes player, GameCore::SecretSocietyTypes) {
+    auto* context = const_cast<IModifierObject*>(GetContext().get());
+    auto* alliance = context->QueryInterface<IAllianceInterface>();
+    if (!alliance) return;
+    const auto  c6b36 = alliance->GetAlliance(); auto& first = std::get<0>(c6b36); (void)first; auto& second = std::get<1>(c6b36); (void)second; auto& type = std::get<2>(c6b36); (void)type;
+    if (first == player || second == player) Invalidate();
+}
+
+// Linux XP2 RVA 0x23aff70
+// Linux XP2 RVA 0x23afff0
+AllianceSharesSecretSociety::~AllianceSharesSecretSociety() {
+    m_OnSecretSocietyLeftHandle.Unsubscribe();
+    m_OnSecretSocietyJoinedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::AllianceSharesSecretSociety>> autoregAllianceSharesSecretSociety;
-}
+
+} // namespace

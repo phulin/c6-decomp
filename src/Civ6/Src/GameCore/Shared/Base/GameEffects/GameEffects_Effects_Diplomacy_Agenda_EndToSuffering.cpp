@@ -1,23 +1,42 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_EndToSuffering.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x2361aa0
-bool GameEffects::Effects::DiplomacyAgendaEndToSuffering::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23615e0
+const char * DiplomacyAgendaEndToSuffering::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_END_TO_SUFFERING"; }
+
+// Linux XP2 RVA 0x23615f0
+void DiplomacyAgendaEndToSuffering::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2361600
 bool DiplomacyAgendaEndToSuffering::DiplomacySimpleEffect_Initialize(
@@ -78,16 +97,19 @@ bool DiplomacyAgendaEndToSuffering::Apply(const GameEffects::PlayerReference & o
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
-// Linux XP2 RVA 0x23615e0
-const char * DiplomacyAgendaEndToSuffering::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_END_TO_SUFFERING"; }
-
-// Linux XP2 RVA 0x23615f0
-void DiplomacyAgendaEndToSuffering::GetTypeInfo(GameEffects::TypeInfo &) {}
-
 // Linux XP2 RVA 0x2361a90
 bool DiplomacyAgendaEndToSuffering::Remove(const GameEffects::PlayerReference &, int) {
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2361aa0
+bool GameEffects::Effects::DiplomacyAgendaEndToSuffering::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2361ab0
 void DiplomacyAgendaEndToSuffering::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -96,9 +118,8 @@ void DiplomacyAgendaEndToSuffering::PushTextArguments(LocalizedString& str, int 
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaEndToSuffering>> autoregDiplomacyAgendaEndToSuffering;
-}
+
+} // namespace

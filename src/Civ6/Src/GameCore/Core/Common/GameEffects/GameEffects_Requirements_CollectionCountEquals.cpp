@@ -1,11 +1,24 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_CollectionCountEquals.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -15,8 +28,11 @@ const char * CollectionCountEquals::GetTypeName() { return "REQUIREMENT_COLLECTI
 // Linux XP2 RVA 0x2339280
 void CollectionCountEquals::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x23393d0
-bool CollectionCountEquals::GetProgress(int &, int &) const { return false; }
+// Linux XP2 RVA 0x2339290
+bool CollectionCountEquals::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
+    m_Count = ArgumentProcessor(params).GetNumericValue("Count", 0).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x2339320
 RequirementState CollectionCountEquals::Test() {
@@ -28,17 +44,13 @@ RequirementState CollectionCountEquals::Test() {
     return count == m_Count ? RequirementState::Met : RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x2339290
-bool CollectionCountEquals::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
-    m_Count = ArgumentProcessor(params).GetNumericValue("Count", 0).AsInt();
-    return true;
-}
+// Linux XP2 RVA 0x23393d0
+bool CollectionCountEquals::GetProgress(int &, int &) const { return false; }
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CollectionCountEquals>> autoregCollectionCountEquals;
-}
+
+} // namespace

@@ -1,22 +1,49 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerWithShieldOrOnIt.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23895c0
+const char* PlayerWithShieldOrOnIt::GetTypeName() {
+    return "REQUIREMENT_PLAYER_WITH_SHIELD_OR_ON_IT";
+}
 
 // Linux XP2 RVA 0x23895d0
 void PlayerWithShieldOrOnIt::GetTypeInfo(GameEffects::TypeInfo &) {}
@@ -40,9 +67,6 @@ bool PlayerWithShieldOrOnIt::OnInitialize(const GameEffects::RequirementParamete
     return true;
 }
 
-// Linux XP2 RVA 0x2389840
-GameEffects::RequirementState PlayerWithShieldOrOnIt::Test() { return GameEffects::RequirementState::Met; }
-
 // Linux XP2 RVA 0x23897a0
 // Linux XP2 RVA 0x2389820
 PlayerWithShieldOrOnIt::~PlayerWithShieldOrOnIt() {
@@ -50,10 +74,8 @@ PlayerWithShieldOrOnIt::~PlayerWithShieldOrOnIt() {
     m_OnPlayerTurnStartHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x23895c0
-const char* PlayerWithShieldOrOnIt::GetTypeName() {
-    return "REQUIREMENT_PLAYER_WITH_SHIELD_OR_ON_IT";
-}
+// Linux XP2 RVA 0x2389840
+GameEffects::RequirementState PlayerWithShieldOrOnIt::Test() { return GameEffects::RequirementState::Met; }
 
 // Linux XP2 RVA 0x2389850
 void PlayerWithShieldOrOnIt::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
@@ -91,9 +113,8 @@ void PlayerWithShieldOrOnIt::OnDealEnacted(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerWithShieldOrOnIt>> autoregPlayerWithShieldOrOnIt;
-}
+
+} // namespace

@@ -1,20 +1,32 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_Diplomacy_Agenda_ShortLifeGlory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include <algorithm>
 
-// Linux XP2 RVA 0x23ac630
-bool GameEffects::Effects::DiplomacyAgendaShortLifeGlory::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -29,6 +41,17 @@ const char * DiplomacyAgendaShortLifeGlory::GetEffectNameTextKey(GameCore::Playe
     const int value = other != GameCore::PlayerTypes::NO_PLAYER ? GetCurrentValue(other) : 0;
     if (value > 0) return "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_AT_WAR";
     return "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_NOT_AT_WAR";
+}
+
+// Linux XP2 RVA 0x23ac390
+bool DiplomacyAgendaShortLifeGlory::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_iMajorWarBonus = args.GetNumericValue("MajorWarBonus", 5).AsInt();
+    m_iEachWarDeclaredBonus = args.GetNumericValue("EachWarDeclaredBonus", 1).AsInt();
+    m_iMaxWarDeclaredBonus = args.GetNumericValue("MaxWarDeclaredBonus", 5).AsInt();
+    m_iNotAtWarPenalty = args.GetNumericValue("NotAtWarPenalty", -3).AsInt();
+    m_iSinceWarPenaltyTurns = args.GetNumericValue("SinceWarPenaltyTurns", 20).AsInt();
+    return true;
 }
 
 // Linux XP2 RVA 0x23ac550
@@ -60,16 +83,14 @@ bool DiplomacyAgendaShortLifeGlory::Remove(const GameEffects::PlayerReference &,
     return true;
 }
 
-// Linux XP2 RVA 0x23ac390
-bool DiplomacyAgendaShortLifeGlory::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_iMajorWarBonus = args.GetNumericValue("MajorWarBonus", 5).AsInt();
-    m_iEachWarDeclaredBonus = args.GetNumericValue("EachWarDeclaredBonus", 1).AsInt();
-    m_iMaxWarDeclaredBonus = args.GetNumericValue("MaxWarDeclaredBonus", 5).AsInt();
-    m_iNotAtWarPenalty = args.GetNumericValue("NotAtWarPenalty", -3).AsInt();
-    m_iSinceWarPenaltyTurns = args.GetNumericValue("SinceWarPenaltyTurns", 20).AsInt();
-    return true;
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23ac630
+bool GameEffects::Effects::DiplomacyAgendaShortLifeGlory::SupportsRemove() const {
+    return false;
 }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ac640
 void DiplomacyAgendaShortLifeGlory::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -84,9 +105,8 @@ void DiplomacyAgendaShortLifeGlory::PushTextArguments(LocalizedString& str, int 
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaShortLifeGlory>> autoregDiplomacyAgendaShortLifeGlory;
-}
+
+} // namespace

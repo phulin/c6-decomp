@@ -1,27 +1,42 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlotNearCapital.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_Math.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-namespace GameEffects::Requirements {
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
-// Linux XP2 RVA 0x238e930
-// Linux XP2 RVA 0x238e990
-PlotNearCapital::~PlotNearCapital() {
-    m_PlayerCapitalChanged.Unsubscribe();
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238e880
 const char* PlotNearCapital::GetTypeName() {
@@ -41,6 +56,12 @@ void PlotNearCapital::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("int")
         .DefaultValue("999")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x238e930
+// Linux XP2 RVA 0x238e990
+PlotNearCapital::~PlotNearCapital() {
+    m_PlayerCapitalChanged.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238e9b0
@@ -92,9 +113,8 @@ void PlotNearCapital::OnCapitalCityChanged(const GameCore::City::Instance* city)
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotNearCapital>> autoregPlotNearCapital;
-}
+
+} // namespace

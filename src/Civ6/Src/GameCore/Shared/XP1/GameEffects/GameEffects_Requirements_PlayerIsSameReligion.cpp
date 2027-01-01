@@ -1,36 +1,52 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerIsSameReligion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23bf740
-void PlayerIsSameReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23bf800
-// Linux XP2 RVA 0x23bf860
-PlayerIsSameReligion::~PlayerIsSameReligion() {
-    m_OnCityConvertedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23bf730
 const char* PlayerIsSameReligion::GetTypeName() {
     return "REQUIREMENT_PLAYER_IS_SAME_RELIGION";
 }
+
+// Linux XP2 RVA 0x23bf740
+void PlayerIsSameReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23bf750
 bool PlayerIsSameReligion::OnInitialize(const RequirementParameters& parameters) {
@@ -44,6 +60,12 @@ bool PlayerIsSameReligion::OnInitialize(const RequirementParameters& parameters)
             OnCityConverted(pkConvertingPlayer, pkConvertedPlayer);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bf800
+// Linux XP2 RVA 0x23bf860
+PlayerIsSameReligion::~PlayerIsSameReligion() {
+    m_OnCityConvertedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23bf880
@@ -93,9 +115,8 @@ bool PlayerIsSameReligion::ArePlayersFollowingSameReligion(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsSameReligion>> autoregPlayerIsSameReligion;
-}
+
+} // namespace

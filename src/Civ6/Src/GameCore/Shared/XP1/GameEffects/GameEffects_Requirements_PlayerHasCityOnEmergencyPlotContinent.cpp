@@ -1,25 +1,52 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasCityOnEmergencyPlotContinent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -28,18 +55,6 @@ const char * PlayerHasCityOnEmergencyPlotContinent::GetTypeName() { return "REQU
 
 // Linux XP2 RVA 0x23bc800
 void PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23bc8c0
-// Linux XP2 RVA 0x23bc920
-PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent() {
-    m_OnPlayerTurnStartHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23bcaa0
-void PlayerHasCityOnEmergencyPlotContinent::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (subject && subject->GetID() == player->GetID()) Invalidate();
-}
 
 // Linux XP2 RVA 0x23bc810
 bool PlayerHasCityOnEmergencyPlotContinent::OnInitialize(const RequirementParameters& parameters) {
@@ -50,6 +65,12 @@ bool PlayerHasCityOnEmergencyPlotContinent::OnInitialize(const RequirementParame
             OnPlayerTurnStart(player);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bc8c0
+// Linux XP2 RVA 0x23bc920
+PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23bc940
@@ -74,11 +95,16 @@ RequirementState PlayerHasCityOnEmergencyPlotContinent::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23bcaa0
+void PlayerHasCityOnEmergencyPlotContinent::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent>> autoregPlayerHasCityOnEmergencyPlotContinent;
-}
+
+} // namespace

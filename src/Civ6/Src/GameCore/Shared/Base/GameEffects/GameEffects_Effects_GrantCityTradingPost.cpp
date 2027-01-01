@@ -1,26 +1,42 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantCityTradingPost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x2369dd0
-bool GameEffects::Effects::GrantCityTradingPost::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -30,17 +46,13 @@ const char * GrantCityTradingPost::GetTypeName() { return "EFFECT_GRANT_CITY_TRA
 // Linux XP2 RVA 0x2369d70
 void GrantCityTradingPost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2369dc0
-bool GrantCityTradingPost::Remove(GameEffects::CityReference object) { return false; }
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantCityTradingPost>> autoregGrantCityTradingPost;
-}
+
+} // namespace
 
 namespace GameEffects::Effects {
 
@@ -50,4 +62,12 @@ bool GrantCityTradingPost::Apply(GameEffects::CityReference object) {
     return false;
 }
 
+// Linux XP2 RVA 0x2369dc0
+bool GrantCityTradingPost::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2369dd0
+bool GameEffects::Effects::GrantCityTradingPost::SupportsRemove() const {
+    return false;
+}

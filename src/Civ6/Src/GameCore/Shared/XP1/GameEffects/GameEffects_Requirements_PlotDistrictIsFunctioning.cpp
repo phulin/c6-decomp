@@ -1,30 +1,42 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotDistrictIsFunctioning.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
-namespace GameEffects::Requirements {
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
-// Linux XP2 RVA 0x23c5ed0
-// Linux XP2 RVA 0x23c5fa0
-PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning() {
-    m_DistrictBuiltEventHandle.Unsubscribe();
-    m_DistrictDestroyedEventHandle.Unsubscribe();
-    m_DistrictPillagedEventHandle.Unsubscribe();
-    m_DistrictRepairedEventHandle.Unsubscribe();
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c5c90
 const char* PlotDistrictIsFunctioning::GetTypeName() {
@@ -35,12 +47,6 @@ const char* PlotDistrictIsFunctioning::GetTypeName() {
 void PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("Test if a plot contains a functioning district.");
     info.SubjectInterface<GameEffects::IPlotInterface>();
-}
-
-// Linux XP2 RVA 0x23c6030
-void PlotDistrictIsFunctioning::OnDistrictUpdated(const GameEffects::DistrictReference & district) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
-    if (view && view->GetPlotLocation() == district->GetLocation()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c5cc0
@@ -61,6 +67,15 @@ bool PlotDistrictIsFunctioning::PlotRequirement_OnInitialize(const RequirementPa
     return true;
 }
 
+// Linux XP2 RVA 0x23c5ed0
+// Linux XP2 RVA 0x23c5fa0
+PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning() {
+    m_DistrictBuiltEventHandle.Unsubscribe();
+    m_DistrictDestroyedEventHandle.Unsubscribe();
+    m_DistrictPillagedEventHandle.Unsubscribe();
+    m_DistrictRepairedEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23c5fc0
 RequirementState PlotDistrictIsFunctioning::TestPlot(const GameCore::Map::Plot::Instance* plot) {
     RequirementState state = RequirementState::NotMet;
@@ -76,11 +91,16 @@ RequirementState PlotDistrictIsFunctioning::TestPlot(const GameCore::Map::Plot::
     return state;
 }
 
+// Linux XP2 RVA 0x23c6030
+void PlotDistrictIsFunctioning::OnDistrictUpdated(const GameEffects::DistrictReference & district) {
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
+    if (view && view->GetPlotLocation() == district->GetLocation()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotDistrictIsFunctioning>> autoregPlotDistrictIsFunctioning;
-}
+
+} // namespace

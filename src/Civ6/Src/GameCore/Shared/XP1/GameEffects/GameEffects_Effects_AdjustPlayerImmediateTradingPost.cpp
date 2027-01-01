@@ -1,10 +1,22 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerImmediateTradingPost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -13,6 +25,13 @@ const char * AdjustPlayerImmediateTradingPost::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23a78e0
 void AdjustPlayerImmediateTradingPost::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a78f0
+bool AdjustPlayerImmediateTradingPost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iImmediateTradingPost = args.GetNumericValue("ImmediateTradingPost", 0).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x23a7970
 bool AdjustPlayerImmediateTradingPost::Apply(GameEffects::PlayerReference object) {
@@ -26,18 +45,10 @@ bool AdjustPlayerImmediateTradingPost::Remove(GameEffects::PlayerReference objec
     return true;
 }
 
-// Linux XP2 RVA 0x23a78f0
-bool AdjustPlayerImmediateTradingPost::Initialize(const EffectParameters& parameters) {
-    ArgumentProcessor args(parameters);
-    m_iImmediateTradingPost = args.GetNumericValue("ImmediateTradingPost", 0).AsInt();
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerImmediateTradingPost>> autoregAdjustPlayerImmediateTradingPost;
-}
+
+} // namespace

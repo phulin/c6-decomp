@@ -1,19 +1,30 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_KublaiPax.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 
-// Linux XP2 RVA 0x2362d70
-bool GameEffects::Effects::DiplomacyAgendaKublaiPax::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -22,6 +33,17 @@ const char * DiplomacyAgendaKublaiPax::GetTypeName() { return "EFFECT_DIPLOMACY_
 
 // Linux XP2 RVA 0x2362880
 void DiplomacyAgendaKublaiPax::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2362890
+bool DiplomacyAgendaKublaiPax::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_topMilitaryBonus = args.GetNumericValue("MaxBonus", 10).AsInt();
+    m_topThirdMilitaryBonus = args.GetNumericValue("MaxPenalty", 5).AsInt();
+    m_bottomHalfMilitaryPenalty = args.GetNumericValue("MaxPenalty", -5).AsInt();
+    m_gptBonus = args.GetNumericValue("IncrementPeace", 5).AsInt();
+    m_gptPenalty = args.GetNumericValue("IncrementWar", -5).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x2362a50
 const char * DiplomacyAgendaKublaiPax::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
@@ -79,16 +101,14 @@ bool DiplomacyAgendaKublaiPax::Remove(const GameEffects::PlayerReference & objec
     return true;
 }
 
-// Linux XP2 RVA 0x2362890
-bool DiplomacyAgendaKublaiPax::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_topMilitaryBonus = args.GetNumericValue("MaxBonus", 10).AsInt();
-    m_topThirdMilitaryBonus = args.GetNumericValue("MaxPenalty", 5).AsInt();
-    m_bottomHalfMilitaryPenalty = args.GetNumericValue("MaxPenalty", -5).AsInt();
-    m_gptBonus = args.GetNumericValue("IncrementPeace", 5).AsInt();
-    m_gptPenalty = args.GetNumericValue("IncrementWar", -5).AsInt();
-    return true;
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2362d70
+bool GameEffects::Effects::DiplomacyAgendaKublaiPax::SupportsRemove() const {
+    return false;
 }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2362d80
 void DiplomacyAgendaKublaiPax::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -97,9 +117,8 @@ void DiplomacyAgendaKublaiPax::PushTextArguments(LocalizedString& str, int modif
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaKublaiPax>> autoregDiplomacyAgendaKublaiPax;
-}
+
+} // namespace

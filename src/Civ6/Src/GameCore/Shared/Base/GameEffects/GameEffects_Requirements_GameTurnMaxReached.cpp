@@ -1,20 +1,42 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_GameTurnMaxReached.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -23,48 +45,6 @@ const char * GameTurnMaxReached::GetTypeName() { return "REQUIREMENT_GAME_TURN_M
 
 // Linux XP2 RVA 0x237a730
 void GameTurnMaxReached::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x237a9d0
-GameEffects::RequirementState GameTurnMaxReached::Test() {
-    return IsTurnLimitReached();
-}
-
-// Linux XP2 RVA 0x237a9e0
-void GameTurnMaxReached::OnGameTurnIncremented() {
-    Invalidate();
-}
-
-// Linux XP2 RVA 0x237a950
-// Linux XP2 RVA 0x237a9b0
-GameTurnMaxReached::~GameTurnMaxReached() {
-    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x237a8a0
-bool GameTurnMaxReached::OnInitialize(const RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnGameTurnIncrementedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
-        // Linux XP2 RVA 0x23ffc90
-        [this](GameCore::Player::Instance* const&) {
-            OnGameTurnIncremented();
-        });
-    return true;
-}
-
-// Linux XP2 RVA 0x237a840
-RequirementState GameTurnMaxReached::IsTurnLimitReached() const {
-    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
-    if (view) {
-        const auto* game = view->GetGame();
-        const int turn = game->GetCurrentGameTurn();
-        const int end = game->GetGameEndTurn();
-        if (end <= 0)
-            return RequirementState::NeverMet;
-        if (turn >= end)
-            return RequirementState::AlwaysMet;
-    }
-    return RequirementState::NotMet;
-}
 
 // Linux XP2 RVA 0x237a740
 void GameTurnMaxReached::PushTextArguments(LocalizedString& str) const {
@@ -94,11 +74,52 @@ void GameTurnMaxReached::PushTextArguments(LocalizedString& str) const {
     }
 }
 
+// Linux XP2 RVA 0x237a8a0
+bool GameTurnMaxReached::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23ffc90
+        [this](GameCore::Player::Instance* const&) {
+            OnGameTurnIncremented();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x237a950
+// Linux XP2 RVA 0x237a9b0
+GameTurnMaxReached::~GameTurnMaxReached() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237a9d0
+GameEffects::RequirementState GameTurnMaxReached::Test() {
+    return IsTurnLimitReached();
+}
+
+// Linux XP2 RVA 0x237a9e0
+void GameTurnMaxReached::OnGameTurnIncremented() {
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x237a840
+RequirementState GameTurnMaxReached::IsTurnLimitReached() const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    if (view) {
+        const auto* game = view->GetGame();
+        const int turn = game->GetCurrentGameTurn();
+        const int end = game->GetGameEndTurn();
+        if (end <= 0)
+            return RequirementState::NeverMet;
+        if (turn >= end)
+            return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameTurnMaxReached>> autoregGameTurnMaxReached;
-}
+
+} // namespace

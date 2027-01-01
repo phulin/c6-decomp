@@ -1,18 +1,38 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasResourceOwned.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -21,12 +41,6 @@ const char * PlayerHasResourceOwned::GetTypeName() { return "REQUIREMENT_PLAYER_
 
 // Linux XP2 RVA 0x23be410
 void PlayerHasResourceOwned::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23be530
-// Linux XP2 RVA 0x23be590
-PlayerHasResourceOwned::~PlayerHasResourceOwned() {
-    m_OnPlayerResourcesChanged.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23be420
 bool PlayerHasResourceOwned::OnInitialize(const GameEffects::RequirementParameters & parameters) {
@@ -43,12 +57,10 @@ bool PlayerHasResourceOwned::OnInitialize(const GameEffects::RequirementParamete
     return true;
 }
 
-// Linux XP2 RVA 0x23be600
-void PlayerHasResourceOwned::OnPlayerResourcesChanged(
-    const GameEffects::PlayerReference & a,
-    GameCore::ResourceTypes b) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (context == a && m_ResourceType == b) Invalidate();
+// Linux XP2 RVA 0x23be530
+// Linux XP2 RVA 0x23be590
+PlayerHasResourceOwned::~PlayerHasResourceOwned() {
+    m_OnPlayerResourcesChanged.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23be5b0
@@ -61,11 +73,18 @@ RequirementState PlayerHasResourceOwned::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23be600
+void PlayerHasResourceOwned::OnPlayerResourcesChanged(
+    const GameEffects::PlayerReference & a,
+    GameCore::ResourceTypes b) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context == a && m_ResourceType == b) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasResourceOwned>> autoregPlayerHasResourceOwned;
-}
+
+} // namespace

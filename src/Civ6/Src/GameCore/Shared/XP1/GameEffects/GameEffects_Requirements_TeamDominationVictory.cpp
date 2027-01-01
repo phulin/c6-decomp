@@ -1,19 +1,40 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_TeamDominationVictory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include <algorithm>
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -23,18 +44,32 @@ const char * TeamDominationVictory::GetTypeName() { return "REQUIREMENT_TEAM_DOM
 // Linux XP2 RVA 0x23c9050
 void TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x23c9500
-// Linux XP2 RVA 0x23c95d0
-TeamDominationVictory::~TeamDominationVictory() {
-    m_OnCityBuiltEventHandle.Unsubscribe();
-    m_OnCityDestroyedEventHandle.Unsubscribe();
-    m_OnCityRazedEventHandle.Unsubscribe();
-    m_OnPlayerRemovedEventHandle.Unsubscribe();
-}
+// Linux XP2 RVA 0x23c9060
+bool TeamDominationVictory::GetProgress(int& current, int& total) const {
+    if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
 
-// Linux XP2 RVA 0x23c9820
-void TeamDominationVictory::OnCityBuiltOrDestroyed(GameCore::City::Instance *) {
-    Invalidate();
+    const auto& manager = GameCore::Context::Globals::GetPlayerManager();
+    const auto& majors = manager.GetWasEverAliveMajorIDs();
+    const auto& alive = manager.GetAlive();
+    if (alive.size() == 0) return false;
+
+    current = 0;
+    total = 0;
+    for (const auto& player : alive) {
+        const auto& cities = player->GetCities();
+        if (player->IsMajor() && !cities.HasEverBuiltACity()) ++total;
+        for (const auto& instance : cities) {
+            if (instance.IsDelayedDeath() && !instance.IsTransferring()) continue;
+            if (!instance.IsOriginalCapital()) continue;
+            const auto owner = instance.GetOriginalOwner();
+            if (!std::any_of(majors.begin(), majors.end(),
+                // Linux XP2 RVA 0x2419020
+                [owner](GameCore::PlayerTypes major) { return major == owner; })) continue;
+            if (player->GetTeam() == m_Team) ++current;
+            ++total;
+        }
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x23c9260
@@ -69,32 +104,13 @@ bool TeamDominationVictory::OnInitialize(const RequirementParameters& parameters
     return true;
 }
 
-// Linux XP2 RVA 0x23c9060
-bool TeamDominationVictory::GetProgress(int& current, int& total) const {
-    if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
-
-    const auto& manager = GameCore::Context::Globals::GetPlayerManager();
-    const auto& majors = manager.GetWasEverAliveMajorIDs();
-    const auto& alive = manager.GetAlive();
-    if (alive.size() == 0) return false;
-
-    current = 0;
-    total = 0;
-    for (const auto& player : alive) {
-        const auto& cities = player->GetCities();
-        if (player->IsMajor() && !cities.HasEverBuiltACity()) ++total;
-        for (const auto& instance : cities) {
-            if (instance.IsDelayedDeath() && !instance.IsTransferring()) continue;
-            if (!instance.IsOriginalCapital()) continue;
-            const auto owner = instance.GetOriginalOwner();
-            if (!std::any_of(majors.begin(), majors.end(),
-                // Linux XP2 RVA 0x2419020
-                [owner](GameCore::PlayerTypes major) { return major == owner; })) continue;
-            if (player->GetTeam() == m_Team) ++current;
-            ++total;
-        }
-    }
-    return true;
+// Linux XP2 RVA 0x23c9500
+// Linux XP2 RVA 0x23c95d0
+TeamDominationVictory::~TeamDominationVictory() {
+    m_OnCityBuiltEventHandle.Unsubscribe();
+    m_OnCityDestroyedEventHandle.Unsubscribe();
+    m_OnCityRazedEventHandle.Unsubscribe();
+    m_OnPlayerRemovedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23c95f0
@@ -128,6 +144,11 @@ GameEffects::RequirementState TeamDominationVictory::Test() {
     return GameEffects::RequirementState::AlwaysMet;
 }
 
+// Linux XP2 RVA 0x23c9820
+void TeamDominationVictory::OnCityBuiltOrDestroyed(GameCore::City::Instance *) {
+    Invalidate();
+}
+
 // Linux XP2 RVA 0x23c9830
 void TeamDominationVictory::OnCityRazed(GameCore::PlayerTypes, GameCore::City::Instance* city) {
     if (city && city->IsOriginalCapital()) Invalidate();
@@ -140,9 +161,8 @@ void TeamDominationVictory::OnPlayerRemoved(GameCore::Player::Instance* player) 
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::TeamDominationVictory>> autoregTeamDominationVictory;
-}
+
+} // namespace

@@ -1,14 +1,30 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitCombatStrengthForEra.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -55,6 +71,22 @@ bool AdjustUnitCombatStrengthForEra::Apply(GameEffects::UnitReference object) {
     return true;
 }
 
+// Linux XP2 RVA 0x2356810
+bool AdjustUnitCombatStrengthForEra::Remove(GameEffects::UnitReference object) {
+    const auto amount = GetEraAmount(object);
+    if (!amount) return true;
+    if (m_eType == StrengthTypes::MELEE) {
+        object->EditCombatModifiers().ChangeCombatStrengthModifier(-amount);
+    } else if (m_eType == StrengthTypes::RANGED) {
+        object->EditCombatModifiers().ChangeRangedStrengthModifier(-amount);
+    } else if (m_eType == StrengthTypes::BOMBARD) {
+        object->EditCombatModifiers().ChangeBombardStrengthModifier(-amount);
+    } else if (m_eType == StrengthTypes::ANTIAIR) {
+        object->EditCombatModifiers().ChangeAntiAirStrengthModifier(-amount);
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2356720
 int AdjustUnitCombatStrengthForEra::GetEraAmount(GameEffects::UnitReference object) const {
     GameCore::Context::Globals::GetPlayer(object->GetOwner());
@@ -90,27 +122,10 @@ int AdjustUnitCombatStrengthForEra::GetEraAmount(GameEffects::UnitReference obje
     }
 }
 
-// Linux XP2 RVA 0x2356810
-bool AdjustUnitCombatStrengthForEra::Remove(GameEffects::UnitReference object) {
-    const auto amount = GetEraAmount(object);
-    if (!amount) return true;
-    if (m_eType == StrengthTypes::MELEE) {
-        object->EditCombatModifiers().ChangeCombatStrengthModifier(-amount);
-    } else if (m_eType == StrengthTypes::RANGED) {
-        object->EditCombatModifiers().ChangeRangedStrengthModifier(-amount);
-    } else if (m_eType == StrengthTypes::BOMBARD) {
-        object->EditCombatModifiers().ChangeBombardStrengthModifier(-amount);
-    } else if (m_eType == StrengthTypes::ANTIAIR) {
-        object->EditCombatModifiers().ChangeAntiAirStrengthModifier(-amount);
-    }
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitCombatStrengthForEra>> autoregAdjustUnitCombatStrengthForEra;
-}
+
+} // namespace

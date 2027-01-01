@@ -1,44 +1,64 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasFeature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2381a40
-void PlayerHasFeature::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2381cd0
-// Linux XP2 RVA 0x2381d80
-PlayerHasFeature::~PlayerHasFeature() {
-    m_OnFeaturePlacedHandle.Unsubscribe();
-    m_OnFeatureRemovedHandle.Unsubscribe();
-    m_OnPlotAnnexedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x2381a30
 const char* PlayerHasFeature::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_FEATURE";
 }
+
+// Linux XP2 RVA 0x2381a40
+void PlayerHasFeature::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2381a50
 bool PlayerHasFeature::OnInitialize(const GameEffects::RequirementParameters& parameters) {
@@ -80,9 +100,12 @@ bool PlayerHasFeature::OnInitialize(const GameEffects::RequirementParameters& pa
     return true;
 }
 
-// Linux XP2 RVA 0x2381f40
-void PlayerHasFeature::OnFeatureChanged(GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
-    if (m_Feature == feature && m_PlayerId == plot->GetOwner()) Invalidate();
+// Linux XP2 RVA 0x2381cd0
+// Linux XP2 RVA 0x2381d80
+PlayerHasFeature::~PlayerHasFeature() {
+    m_OnFeaturePlacedHandle.Unsubscribe();
+    m_OnFeatureRemovedHandle.Unsubscribe();
+    m_OnPlotAnnexedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2381da0
@@ -104,11 +127,15 @@ RequirementState PlayerHasFeature::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2381f40
+void PlayerHasFeature::OnFeatureChanged(GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+    if (m_Feature == feature && m_PlayerId == plot->GetOwner()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasFeature>> autoregPlayerHasFeature;
-}
+
+} // namespace

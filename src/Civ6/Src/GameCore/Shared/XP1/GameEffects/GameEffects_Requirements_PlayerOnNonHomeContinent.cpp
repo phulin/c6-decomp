@@ -1,21 +1,44 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerOnNonHomeContinent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -24,42 +47,6 @@ const char * PlayerOnNonHomeContinent::GetTypeName() { return "REQUIREMENT_PLAYE
 
 // Linux XP2 RVA 0x23c1e80
 void PlayerOnNonHomeContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23c20d0
-// Linux XP2 RVA 0x23c21a0
-PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent() {
-    m_OnCityBuiltHandle.Unsubscribe();
-    m_OnCityConqueredHandle.Unsubscribe();
-    m_OnLastCityConqueredHandle.Unsubscribe();
-    m_OnCityDestroyedHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23c2300
-void PlayerOnNonHomeContinent::OnCityBuilt(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
-
-// Linux XP2 RVA 0x23c2440
-void PlayerOnNonHomeContinent::OnCityDestroyed(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
-
-// Linux XP2 RVA 0x23c23a0
-void PlayerOnNonHomeContinent::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
 
 // Linux XP2 RVA 0x23c1e90
 bool PlayerOnNonHomeContinent::OnInitialize(const RequirementParameters& parameters) {
@@ -83,6 +70,15 @@ bool PlayerOnNonHomeContinent::OnInitialize(const RequirementParameters& paramet
     return true;
 }
 
+// Linux XP2 RVA 0x23c20d0
+// Linux XP2 RVA 0x23c21a0
+PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent() {
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityConqueredHandle.Unsubscribe();
+    m_OnLastCityConqueredHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23c21c0
 RequirementState PlayerOnNonHomeContinent::Test() {
     const auto contextId = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
@@ -98,11 +94,37 @@ RequirementState PlayerOnNonHomeContinent::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23c2300
+void PlayerOnNonHomeContinent::OnCityBuilt(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23c23a0
+void PlayerOnNonHomeContinent::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23c2440
+void PlayerOnNonHomeContinent::OnCityDestroyed(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerOnNonHomeContinent>> autoregPlayerOnNonHomeContinent;
-}
+
+} // namespace

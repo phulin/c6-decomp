@@ -1,39 +1,56 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CityHasSpecificGovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23b1fb0
-void CityHasSpecificGovernorPromotion::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23b2190
-// Linux XP2 RVA 0x23b2210
-CityHasSpecificGovernorPromotion::~CityHasSpecificGovernorPromotion() {
-    m_OnGovernorEstablished.Unsubscribe();
-    m_OnGovernorRemoved.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23b1fa0
 const char* CityHasSpecificGovernorPromotion::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_SPECIFIC_GOVERNOR_PROMOTION_TYPE";
 }
+
+// Linux XP2 RVA 0x23b1fb0
+void CityHasSpecificGovernorPromotion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b1fc0
 bool CityHasSpecificGovernorPromotion::OnInitialize(
@@ -56,22 +73,11 @@ bool CityHasSpecificGovernorPromotion::OnInitialize(
     return true;
 }
 
-// Linux XP2 RVA 0x23b22e0
-void CityHasSpecificGovernorPromotion::OnGovernorEstablished(
-    const GameCore::Governor::Instance *,
-    const GameCore::City::Instance * city) {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* subject = view ? view->GetCity() : nullptr;
-    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
-}
-
-// Linux XP2 RVA 0x23b2360
-void CityHasSpecificGovernorPromotion::OnGovernorRemoved(
-    const GameCore::Governor::Instance *,
-    const GameCore::City::Instance * city) {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* subject = view ? view->GetCity() : nullptr;
-    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+// Linux XP2 RVA 0x23b2190
+// Linux XP2 RVA 0x23b2210
+CityHasSpecificGovernorPromotion::~CityHasSpecificGovernorPromotion() {
+    m_OnGovernorEstablished.Unsubscribe();
+    m_OnGovernorRemoved.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23b2230
@@ -94,11 +100,28 @@ RequirementState CityHasSpecificGovernorPromotion::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23b22e0
+void CityHasSpecificGovernorPromotion::OnGovernorEstablished(
+    const GameCore::Governor::Instance *,
+    const GameCore::City::Instance * city) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b2360
+void CityHasSpecificGovernorPromotion::OnGovernorRemoved(
+    const GameCore::Governor::Instance *,
+    const GameCore::City::Instance * city) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasSpecificGovernorPromotion>> autoregCityHasSpecificGovernorPromotion;
-}
+
+} // namespace

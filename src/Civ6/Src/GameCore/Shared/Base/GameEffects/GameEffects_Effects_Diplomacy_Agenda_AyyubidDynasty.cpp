@@ -1,24 +1,40 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_AyyubidDynasty.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
-// Linux XP2 RVA 0x2360ac0
-bool GameEffects::Effects::DiplomacyAgendaAyyubidDynasty::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -27,9 +43,6 @@ const char * DiplomacyAgendaAyyubidDynasty::GetTypeName() { return "EFFECT_DIPLO
 
 // Linux XP2 RVA 0x2360760
 void DiplomacyAgendaAyyubidDynasty::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2360ab0
-bool DiplomacyAgendaAyyubidDynasty::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // Linux XP2 RVA 0x2360770
 bool DiplomacyAgendaAyyubidDynasty::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -63,6 +76,34 @@ bool DiplomacyAgendaAyyubidDynasty::Apply(const GameEffects::PlayerReference & o
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
+// Linux XP2 RVA 0x2360ab0
+bool DiplomacyAgendaAyyubidDynasty::Remove(const GameEffects::PlayerReference &, int) { return true; }
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2360ac0
+bool GameEffects::Effects::DiplomacyAgendaAyyubidDynasty::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2360ad0
+void DiplomacyAgendaAyyubidDynasty::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_HasBuildingBonus << m_StartedOtherReligionPenalty << m_FightingOurReligionPenalty;
+    str.NameArgument(str.GetArgumentCount() - 2, "HasBuildingBonus");
+    str.NameArgument(str.GetArgumentCount() - 1, "StartedOtherReligionPenalty");
+    str.NameArgument(str.GetArgumentCount(), "FightingOurReligionPenalty");
+}
+
+// Linux XP2 RVA 0x2360a00
+bool DiplomacyAgendaAyyubidDynasty::HasOurReligiousBuilding(GameCore::PlayerTypes ePlayer, GameCore::BuildingTypes eBuilding) {
+    for (const auto& city : GameCore::Context::Globals::GetPlayer(ePlayer).GetCities().GetList())
+        if (city.GetBuildings().HasBuilding(eBuilding)) return true;
+    return false;
+}
+
 // Linux XP2 RVA 0x2360970
 bool DiplomacyAgendaAyyubidDynasty::AtWarWithOurReligion(GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion) {
     const auto& player = GameCore::Context::Globals::GetPlayer(ePlayer);
@@ -76,27 +117,10 @@ bool DiplomacyAgendaAyyubidDynasty::AtWarWithOurReligion(GameCore::PlayerTypes e
     return false;
 }
 
-// Linux XP2 RVA 0x2360a00
-bool DiplomacyAgendaAyyubidDynasty::HasOurReligiousBuilding(GameCore::PlayerTypes ePlayer, GameCore::BuildingTypes eBuilding) {
-    for (const auto& city : GameCore::Context::Globals::GetPlayer(ePlayer).GetCities().GetList())
-        if (city.GetBuildings().HasBuilding(eBuilding)) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2360ad0
-void DiplomacyAgendaAyyubidDynasty::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
-    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-    str << m_HasBuildingBonus << m_StartedOtherReligionPenalty << m_FightingOurReligionPenalty;
-    str.NameArgument(str.GetArgumentCount() - 2, "HasBuildingBonus");
-    str.NameArgument(str.GetArgumentCount() - 1, "StartedOtherReligionPenalty");
-    str.NameArgument(str.GetArgumentCount(), "FightingOurReligionPenalty");
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaAyyubidDynasty>> autoregDiplomacyAgendaAyyubidDynasty;
-}
+
+} // namespace

@@ -1,15 +1,26 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Tension.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23dc400
-bool GameEffects::Effects::DiplomacyTension::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23dc350
+const char * DiplomacyTension::GetTypeName() { return "EFFECT_DIPLOMACY_TENSION"; }
+
+// Linux XP2 RVA 0x23dc360
+void DiplomacyTension::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23dc370
 bool DiplomacyTension::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -26,11 +37,14 @@ bool DiplomacyTension::Remove(const GameEffects::PlayerReference & object, int m
     return true;
 }
 
-// Linux XP2 RVA 0x23dc350
-const char * DiplomacyTension::GetTypeName() { return "EFFECT_DIPLOMACY_TENSION"; }
+} // namespace GameEffects::Effects
 
-// Linux XP2 RVA 0x23dc360
-void DiplomacyTension::GetTypeInfo(GameEffects::TypeInfo &) {}
+// Linux XP2 RVA 0x23dc400
+bool GameEffects::Effects::DiplomacyTension::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23dc410
 void DiplomacyTension::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -39,9 +53,8 @@ void DiplomacyTension::PushTextArguments(LocalizedString& str, int modifierId, M
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyTension>> autoregDiplomacyTension;
-}
+
+} // namespace

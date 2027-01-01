@@ -1,29 +1,46 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_AllUnitDeaths.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x233f190
-const char* AllUnitDeaths::GetTypeName() { return "COLLECTION_ALL_UNIT_DEATHS"; }
-
-// Linux XP2 RVA 0x233f1a0
-void AllUnitDeaths::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x233f110
 // Linux XP2 RVA 0x233f170
 AllUnitDeaths::~AllUnitDeaths() {
     m_OnCombat.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x233f190
+const char* AllUnitDeaths::GetTypeName() { return "COLLECTION_ALL_UNIT_DEATHS"; }
+
+// Linux XP2 RVA 0x233f1a0
+void AllUnitDeaths::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x233f1b0
 bool AllUnitDeaths::GetItems(ModifierObjectReferenceList& items) {
@@ -48,9 +65,8 @@ bool AllUnitDeaths::OnInitialize(const CollectionParameters& parameters) {
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::AllUnitDeaths>> autoregAllUnitDeaths;
-}
+
+} // namespace

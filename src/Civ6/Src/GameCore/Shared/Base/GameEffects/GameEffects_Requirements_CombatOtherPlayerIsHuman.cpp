@@ -1,13 +1,28 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatOtherPlayerIsHuman.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -17,13 +32,13 @@ const char * CombatOtherPlayerIsHuman::GetTypeName() { return "REQUIREMENT_COMBA
 // Linux XP2 RVA 0x2377d20
 void CombatOtherPlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2377d40
-CombatOtherPlayerIsHuman::~CombatOtherPlayerIsHuman() {}
-
 // Linux XP2 RVA 0x2377d30
 bool CombatOtherPlayerIsHuman::OnInitialize(const GameEffects::RequirementParameters &) {
     return true;
 }
+
+// Linux XP2 RVA 0x2377d40
+CombatOtherPlayerIsHuman::~CombatOtherPlayerIsHuman() {}
 
 // Linux XP2 RVA 0x2377d60
 RequirementState CombatOtherPlayerIsHuman::Test() {
@@ -56,9 +71,8 @@ RequirementState CombatOtherPlayerIsHuman::Test() {
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CombatOtherPlayerIsHuman>> autoregCombatOtherPlayerIsHuman;
-}
+
+} // namespace

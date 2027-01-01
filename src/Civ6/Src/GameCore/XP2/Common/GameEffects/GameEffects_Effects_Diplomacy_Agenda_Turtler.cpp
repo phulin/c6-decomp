@@ -1,11 +1,24 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Agenda_Turtler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -14,9 +27,6 @@ const char * DiplomacyAgendaTurtler::GetTypeName() { return "EFFECT_DIPLOMACY_AG
 
 // Linux XP2 RVA 0x23dc000
 void DiplomacyAgendaTurtler::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23dc160
-bool DiplomacyAgendaTurtler::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // Linux XP2 RVA 0x23dc010
 bool DiplomacyAgendaTurtler::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -40,11 +50,13 @@ bool DiplomacyAgendaTurtler::Apply(const GameEffects::PlayerReference & object, 
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
+// Linux XP2 RVA 0x23dc160
+bool DiplomacyAgendaTurtler::Remove(const GameEffects::PlayerReference &, int) { return true; }
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaTurtler>> autoregDiplomacyAgendaTurtler;
-}
+
+} // namespace

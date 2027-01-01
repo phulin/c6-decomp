@@ -1,53 +1,40 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include <algorithm>
+
 #include <cstdlib>
 
 namespace GameEffects::Requirements::Victory {
-
-// Linux XP2 RVA 0x2392900
-void AddStatusIcon(const char* statusName, GameCore::TeamTypes subTeamID,
-                   GameEffects::LocalizedString& str, const GameCore::Player::TeamMap& teamsMap,
-                   GameEffects::Requirements::Victory::GetScoreFunction scoringFunction) {
-    GameEffects::SubRequirementState subStatus = GameEffects::SubRequirementState::InProgress;
-    TeamScoreVec team_scores;
-    CalculatePoints(team_scores, teamsMap, scoringFunction);
-    FilterByHighestScore(team_scores);
-
-    if (ContainsTeam(team_scores, subTeamID)) {
-        subStatus = team_scores.size() == 1 ? GameEffects::SubRequirementState::Completed
-                                            : GameEffects::SubRequirementState::Tied;
-    }
-    const char* subStatusStr = GameEffects::SubRequirementStateIcon(subStatus);
-    str.PushArgument(subStatusStr);
-    str.NameArgument(str.GetArgumentCount(), statusName);
-}
-
-// Linux XP2 RVA 0x23929e0
-void CalculatePoints(GameEffects::Requirements::Victory::TeamScoreVec & points, const GameCore::Player::TeamMap & teams, GameEffects::Requirements::Victory::GetScoreFunction scoringFunction) {
-    TeamScoreVec team_curScores;
-    team_curScores.reserve(teams.size());
-    for (auto teamMapIter = teams.begin(); teamMapIter != teams.end(); ++teamMapIter) {
-        const auto* curTeamList = &teamMapIter->second;
-        const uint curTeamScore = CalcTeamPointsSum(curTeamList, scoringFunction);
-        team_curScores.push_back(TeamScoreVec::value_type(curTeamList, curTeamScore));
-    }
-    AwardPoints(points, team_curScores);
-}
 
 // Linux XP2 RVA 0x2392830
 unsigned CalcTeamPointsSum(const GameCore::Player::List* members, GetScoreFunction scoringFunction) {
@@ -56,41 +43,6 @@ unsigned CalcTeamPointsSum(const GameCore::Player::List* members, GetScoreFuncti
         // Linux XP2 RVA 0x240a120
         [&](GameCore::Player::Instance* player) { sum += scoringFunction(player); });
     return sum;
-}
-
-// Linux XP2 RVA 0x2392ba0
-void FilterByHighestScore(TeamScoreVec& scores) {
-    const auto best = std::max_element(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x23f9050
-        [](const TeamScoreVec::value_type& a, const TeamScoreVec::value_type& b) { return std::get<1>(a) < std::get<1>(b); });
-    if (best == scores.end()) return;
-    const int high = std::get<1>(*best);
-    scores.erase(std::remove_if(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x240a140
-        [&high](TeamScoreVec::value_type& row) { return std::get<1>(row) != high; }), scores.end());
-}
-
-// Linux XP2 RVA 0x23930f0
-void CalculatePoints(TeamScoreVec& points, const TeamScoreVec& tied, GetScoreFunction scoringFunction) {
-    TeamScoreVec scores;
-    scores.reserve(tied.size());
-    for (auto it = tied.begin(); it != tied.end(); ++it) {
-        const auto* members = std::get<0>(*it);
-        const int score = static_cast<int>(CalcTeamPointsSum(members, scoringFunction));
-        scores.push_back(TeamScoreVec::value_type(members, score));
-    }
-    AwardPoints(points, scores);
-}
-
-// Linux XP2 RVA 0x2393210
-GameCore::PlayerTypes FindLowestPlayerID(const GameCore::Player::List* members) {
-    auto result = GameCore::PlayerTypes::NO_PLAYER;
-    if (members) std::for_each(members->begin(), members->end(),
-        // Linux XP2 RVA 0x240aa70
-        [&result](const GameCore::Player::Instance* player) {
-            if (result == GameCore::PlayerTypes::NO_PLAYER || player->GetID() < result) result = player->GetID();
-        });
-    return result;
 }
 
 // Linux XP2 RVA 0x2394980
@@ -120,6 +72,27 @@ bool CheckTeamPointsSumLead(const ModifierObjectReference& context, const Modifi
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2392ba0
+void FilterByHighestScore(TeamScoreVec& scores) {
+    const auto best = std::max_element(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x23f9050
+        [](const TeamScoreVec::value_type& a, const TeamScoreVec::value_type& b) { return std::get<1>(a) < std::get<1>(b); });
+    if (best == scores.end()) return;
+    const int high = std::get<1>(*best);
+    scores.erase(std::remove_if(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x240a140
+        [&high](TeamScoreVec::value_type& row) { return std::get<1>(row) != high; }), scores.end());
+}
+
+bool ContainsTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
+    return std::any_of(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x240a150
+        [team](const TeamScoreVec::value_type& row) {
+            const auto* members = std::get<0>(row);
+            return GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members) == team;
+        });
 }
 
 // Linux XP2 RVA 0x2394fa0
@@ -180,6 +153,48 @@ bool ScoreTieBreaker(TeamScoreVec& team_scores, GameCore::TeamTypes my_team) {
     return false;
 }
 
+// Linux XP2 RVA 0x2392900
+void AddStatusIcon(const char* statusName, GameCore::TeamTypes subTeamID,
+                   GameEffects::LocalizedString& str, const GameCore::Player::TeamMap& teamsMap,
+                   GameEffects::Requirements::Victory::GetScoreFunction scoringFunction) {
+    GameEffects::SubRequirementState subStatus = GameEffects::SubRequirementState::InProgress;
+    TeamScoreVec team_scores;
+    CalculatePoints(team_scores, teamsMap, scoringFunction);
+    FilterByHighestScore(team_scores);
+
+    if (ContainsTeam(team_scores, subTeamID)) {
+        subStatus = team_scores.size() == 1 ? GameEffects::SubRequirementState::Completed
+                                            : GameEffects::SubRequirementState::Tied;
+    }
+    const char* subStatusStr = GameEffects::SubRequirementStateIcon(subStatus);
+    str.PushArgument(subStatusStr);
+    str.NameArgument(str.GetArgumentCount(), statusName);
+}
+
+// Linux XP2 RVA 0x23930f0
+void CalculatePoints(TeamScoreVec& points, const TeamScoreVec& tied, GetScoreFunction scoringFunction) {
+    TeamScoreVec scores;
+    scores.reserve(tied.size());
+    for (auto it = tied.begin(); it != tied.end(); ++it) {
+        const auto* members = std::get<0>(*it);
+        const int score = static_cast<int>(CalcTeamPointsSum(members, scoringFunction));
+        scores.push_back(TeamScoreVec::value_type(members, score));
+    }
+    AwardPoints(points, scores);
+}
+
+// Linux XP2 RVA 0x23929e0
+void CalculatePoints(GameEffects::Requirements::Victory::TeamScoreVec & points, const GameCore::Player::TeamMap & teams, GameEffects::Requirements::Victory::GetScoreFunction scoringFunction) {
+    TeamScoreVec team_curScores;
+    team_curScores.reserve(teams.size());
+    for (auto teamMapIter = teams.begin(); teamMapIter != teams.end(); ++teamMapIter) {
+        const auto* curTeamList = &teamMapIter->second;
+        const uint curTeamScore = CalcTeamPointsSum(curTeamList, scoringFunction);
+        team_curScores.push_back(TeamScoreVec::value_type(curTeamList, curTeamScore));
+    }
+    AwardPoints(points, team_curScores);
+}
+
 // Linux XP2 RVA 0x2398b10
 void AwardPoints(TeamScoreVec& points, TeamScoreVec& scores) {
     FilterByHighestScore(scores);
@@ -194,9 +209,16 @@ void AwardPoints(TeamScoreVec& points, TeamScoreVec& scores) {
         });
 }
 
-} // namespace GameEffects::Requirements::Victory
-
-namespace GameEffects::Requirements::Victory {
+// Linux XP2 RVA 0x2393210
+GameCore::PlayerTypes FindLowestPlayerID(const GameCore::Player::List* members) {
+    auto result = GameCore::PlayerTypes::NO_PLAYER;
+    if (members) std::for_each(members->begin(), members->end(),
+        // Linux XP2 RVA 0x240aa70
+        [&result](const GameCore::Player::Instance* player) {
+            if (result == GameCore::PlayerTypes::NO_PLAYER || player->GetID() < result) result = player->GetID();
+        });
+    return result;
+}
 
 int GetScoreForTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
     int result = -1;
@@ -209,15 +231,6 @@ int GetScoreForTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
         }
     }
     return result;
-}
-
-bool ContainsTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
-    return std::any_of(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x240a150
-        [team](const TeamScoreVec::value_type& row) {
-            const auto* members = std::get<0>(row);
-            return GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members) == team;
-        });
 }
 
 } // namespace GameEffects::Requirements::Victory

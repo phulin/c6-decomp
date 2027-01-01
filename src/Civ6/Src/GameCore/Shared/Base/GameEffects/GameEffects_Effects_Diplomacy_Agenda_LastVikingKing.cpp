@@ -1,20 +1,46 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_LastVikingKing.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
-// Linux XP2 RVA 0x23631c0
-bool GameEffects::Effects::DiplomacyAgendaLastVikingKing::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2362dd0
+const char * DiplomacyAgendaLastVikingKing::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LAST_VIKING_KING"; }
+
+// Linux XP2 RVA 0x2362de0
+void DiplomacyAgendaLastVikingKing::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2362df0
+bool DiplomacyAgendaLastVikingKing::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopMilitaryPercentage = args.GetNumericValue("TopMilitaryPercentage", 30).AsInt() * 0.01f;
+    m_TopMilitaryBonus = args.GetNumericValue("TopMilitaryBonus", 8).AsInt();
+    m_EquivalentMilitaryPercentage = args.GetNumericValue("EquivalentMilitaryPercentage", 20).AsInt() * 0.01f;
+    m_BetterMilitaryBonus = args.GetNumericValue("BetterMilitaryBonus", 5).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x2362f80
 bool DiplomacyAgendaLastVikingKing::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -52,24 +78,17 @@ bool DiplomacyAgendaLastVikingKing::Apply(const GameEffects::PlayerReference & o
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
-// Linux XP2 RVA 0x2362dd0
-const char * DiplomacyAgendaLastVikingKing::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LAST_VIKING_KING"; }
-
-// Linux XP2 RVA 0x2362de0
-void DiplomacyAgendaLastVikingKing::GetTypeInfo(GameEffects::TypeInfo &) {}
-
 // Linux XP2 RVA 0x23631b0
 bool DiplomacyAgendaLastVikingKing::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2362df0
-bool DiplomacyAgendaLastVikingKing::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopMilitaryPercentage = args.GetNumericValue("TopMilitaryPercentage", 30).AsInt() * 0.01f;
-    m_TopMilitaryBonus = args.GetNumericValue("TopMilitaryBonus", 8).AsInt();
-    m_EquivalentMilitaryPercentage = args.GetNumericValue("EquivalentMilitaryPercentage", 20).AsInt() * 0.01f;
-    m_BetterMilitaryBonus = args.GetNumericValue("BetterMilitaryBonus", 5).AsInt();
-    return true;
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23631c0
+bool GameEffects::Effects::DiplomacyAgendaLastVikingKing::SupportsRemove() const {
+    return false;
 }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23631d0
 void DiplomacyAgendaLastVikingKing::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -85,9 +104,8 @@ void DiplomacyAgendaLastVikingKing::PushTextArguments(LocalizedString& str, int 
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaLastVikingKing>> autoregDiplomacyAgendaLastVikingKing;
-}
+
+} // namespace

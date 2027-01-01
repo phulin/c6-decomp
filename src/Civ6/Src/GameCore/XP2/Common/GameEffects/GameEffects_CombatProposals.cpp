@@ -1,74 +1,66 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_ProposedCombat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include <algorithm>
+
 #include <utility>
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-
-// Linux XP2 RVA 0x2328730
-void GameEffects::CombatProposals::ForgetAllCombat() {
-    GameEffects::ModifierObjectReferenceList objects(std::move(m_Objects));
-    m_Handles.clear();
-    m_Objects.clear();
-    for (auto & object : objects)
-        m_GameEffects.GetModifierSystem().ObjectDestroyed(object);
-}
-
-// Linux XP2 RVA 0x2341590
-GameCore::Message::Handle GameEffects::CombatProposals::WhenPlayerCombatProposed(
-    GameCore::PlayerTypes ePlayer,
-    std::function<void (const std::shared_ptr<GameEffects::IModifierObject> &)> func) {
-    auto & signal = m_PlayerCombatProposedSignals[ePlayer];
-    GameCore::Message::Handle result = signal.Subscribe(func);
-    for (auto it = m_PlayerCombatProposedSignals.begin(); it != m_PlayerCombatProposedSignals.end();) {
-        if (it->second.GetSubscriptionCount() == 0)
-            it = m_PlayerCombatProposedSignals.erase(it);
-        else
-            ++it;
-    }
-    return result;
-}
-
-// Linux XP2 RVA 0x2343600
-GameCore::Message::Handle GameEffects::CombatProposals::WhenUnitCombatProposed(
-    GameCore::Player::ComponentID unitId,
-    std::function<void (const std::shared_ptr<GameEffects::IModifierObject> &)> func) {
-    auto & signal = m_UnitCombatProposedSignals[unitId];
-    GameCore::Message::Handle result = signal.Subscribe(func);
-    for (auto it = m_UnitCombatProposedSignals.begin(); it != m_UnitCombatProposedSignals.end();) {
-        if (it->second.GetSubscriptionCount() == 0)
-            it = m_UnitCombatProposedSignals.erase(it);
-        else
-            ++it;
-    }
-    return result;
-}
 
 // Linux XP2 RVA 0x23ca1a0
 GameEffects::CombatProposals::CombatProposals(GameEffects::Instance & gameEffects)
@@ -178,6 +170,15 @@ void GameEffects::CombatProposals::ForgetCombat(Handle handle) {
         m_GameEffects.GetModifierSystem().ObjectDestroyed(object);
 }
 
+// Linux XP2 RVA 0x2328730
+void GameEffects::CombatProposals::ForgetAllCombat() {
+    GameEffects::ModifierObjectReferenceList objects(std::move(m_Objects));
+    m_Handles.clear();
+    m_Objects.clear();
+    for (auto & object : objects)
+        m_GameEffects.GetModifierSystem().ObjectDestroyed(object);
+}
+
 // Linux XP2 RVA 0x23ca7c0
 GameEffects::ModifierReferenceList GameEffects::CombatProposals::GetModifiers(Handle handle) const {
     const auto count = m_Handles.size();
@@ -200,6 +201,36 @@ const GameEffects::ProposedCombat * GameEffects::CombatProposals::GetCombatInfo(
         }
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2341590
+GameCore::Message::Handle GameEffects::CombatProposals::WhenPlayerCombatProposed(
+    GameCore::PlayerTypes ePlayer,
+    std::function<void (const std::shared_ptr<GameEffects::IModifierObject> &)> func) {
+    auto & signal = m_PlayerCombatProposedSignals[ePlayer];
+    GameCore::Message::Handle result = signal.Subscribe(func);
+    for (auto it = m_PlayerCombatProposedSignals.begin(); it != m_PlayerCombatProposedSignals.end();) {
+        if (it->second.GetSubscriptionCount() == 0)
+            it = m_PlayerCombatProposedSignals.erase(it);
+        else
+            ++it;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2343600
+GameCore::Message::Handle GameEffects::CombatProposals::WhenUnitCombatProposed(
+    GameCore::Player::ComponentID unitId,
+    std::function<void (const std::shared_ptr<GameEffects::IModifierObject> &)> func) {
+    auto & signal = m_UnitCombatProposedSignals[unitId];
+    GameCore::Message::Handle result = signal.Subscribe(func);
+    for (auto it = m_UnitCombatProposedSignals.begin(); it != m_UnitCombatProposedSignals.end();) {
+        if (it->second.GetSubscriptionCount() == 0)
+            it = m_UnitCombatProposedSignals.erase(it);
+        else
+            ++it;
+    }
+    return result;
 }
 
 // Linux XP2 RVA 0x23ca920
@@ -288,21 +319,6 @@ void GameEffects::ProposedCombat::AdjustPlayerStrengthModifier(
     }
 }
 
-// Linux XP2 RVA 0x236d660
-bool GameEffects::ProposedCombat::PlayerIsAttacking(
-    GameCore::PlayerTypes ePlayer) const {
-    return (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) ||
-           (AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer);
-}
-
-// Linux XP2 RVA 0x23416d0
-bool GameEffects::ProposedCombat::HasPlayer(GameCore::PlayerTypes ePlayer) const {
-    return (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) ||
-           (AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer) ||
-           (DefendingUnit != nullptr && DefendingUnit->GetOwner() == ePlayer) ||
-           (DefendingDistrict != nullptr && DefendingDistrict->GetOwner() == ePlayer);
-}
-
 // Linux XP2 RVA 0x23cab00
 const GameEffects::ProposedCombat::PostCombatYieldList &
 GameEffects::ProposedCombat::GetPostCombatYields(GameCore::PlayerTypes ePlayer) const {
@@ -324,6 +340,21 @@ void GameEffects::ProposedCombat::AddPostCombatYield(
             eYield, iPercentDefeatedStrength, bOnlyWhenDefeatedEarlierEraUnit,
             bReligiousCombat));
     }
+}
+
+// Linux XP2 RVA 0x236d660
+bool GameEffects::ProposedCombat::PlayerIsAttacking(
+    GameCore::PlayerTypes ePlayer) const {
+    return (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) ||
+           (AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer);
+}
+
+// Linux XP2 RVA 0x23416d0
+bool GameEffects::ProposedCombat::HasPlayer(GameCore::PlayerTypes ePlayer) const {
+    return (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) ||
+           (AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer) ||
+           (DefendingUnit != nullptr && DefendingUnit->GetOwner() == ePlayer) ||
+           (DefendingDistrict != nullptr && DefendingDistrict->GetOwner() == ePlayer);
 }
 
 bool GameEffects::ProposedCombat::HasUnit(GameCore::Player::UnitID unitId) const {

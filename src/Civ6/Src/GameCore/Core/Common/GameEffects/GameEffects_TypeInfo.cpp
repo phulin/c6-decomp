@@ -1,8 +1,13 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include <cstring>
 
 // Linux XP2 RVA 0x233cdc0
@@ -151,15 +156,6 @@ TypeInfo& TypeInfo::ContextInterface(const char* value) {
 // Linux XP2 RVA 0x233d220
 bool TypeInfo::HasContextInterfaces() const { return !m_ContextInterfaces.empty(); }
 
-// Linux XP2 RVA 0x233d2e0
-TypeInfo& TypeInfo::SubjectInterface(const char* value) {
-    if (value) {
-        if (!m_SubjectInterfaces.empty()) m_SubjectInterfaces.append(",");
-        m_SubjectInterfaces.append(value);
-    }
-    return *this;
-}
-
 // Linux XP2 RVA 0x233d240
 TypeInfo& TypeInfo::SubjectInterface(const ModifierObjectTypeId& id) {
     const auto& b = id.data4;
@@ -168,6 +164,15 @@ TypeInfo& TypeInfo::SubjectInterface(const ModifierObjectTypeId& id) {
         "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
         static_cast<std::uint64_t>(id.data1), id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
     return SubjectInterface(text);
+}
+
+// Linux XP2 RVA 0x233d2e0
+TypeInfo& TypeInfo::SubjectInterface(const char* value) {
+    if (value) {
+        if (!m_SubjectInterfaces.empty()) m_SubjectInterfaces.append(",");
+        m_SubjectInterfaces.append(value);
+    }
+    return *this;
 }
 
 // Linux XP2 RVA 0x233d340
@@ -228,10 +233,6 @@ template TypeInfo& TypeInfo::SubjectInterface<IPlayerInterface>();
 
 // Linux XP2 RVA 0x241f2c0
 template TypeInfo& TypeInfo::SubjectInterface<ITeamInterface>();
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 template<class Interface>
 TypeInfo& TypeInfo::ContextInterface() {

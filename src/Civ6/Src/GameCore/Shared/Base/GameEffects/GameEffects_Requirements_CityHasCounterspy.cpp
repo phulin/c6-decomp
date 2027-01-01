@@ -1,41 +1,60 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityHasCounterspy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2375820
-void CityHasCounterspy::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2375970
-// Linux XP2 RVA 0x23759f0
-CityHasCounterspy::~CityHasCounterspy() {
-    m_OnUnitDestroyedHandle.Unsubscribe();
-    m_OnUnitMovedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x2375810
 const char* CityHasCounterspy::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_COUNTERSPY";
 }
+
+// Linux XP2 RVA 0x2375820
+void CityHasCounterspy::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2375830
 bool CityHasCounterspy::OnInitialize(const RequirementParameters& parameters) {
@@ -50,6 +69,13 @@ bool CityHasCounterspy::OnInitialize(const RequirementParameters& parameters) {
             OnUnitMoved(pkUnit, kFrom, kTo);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2375970
+// Linux XP2 RVA 0x23759f0
+CityHasCounterspy::~CityHasCounterspy() {
+    m_OnUnitDestroyedHandle.Unsubscribe();
+    m_OnUnitMovedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2375a10
@@ -96,12 +122,11 @@ void CityHasCounterspy::OnUnitMoved(const GameCore::Unit::Instance* unit,
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasCounterspy>> autoregCityHasCounterspy;
-}
+
+} // namespace
 
 namespace GameEffects::Requirements {
 

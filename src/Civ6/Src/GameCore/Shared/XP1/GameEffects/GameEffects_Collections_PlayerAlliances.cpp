@@ -1,26 +1,40 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_PlayerAlliances.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x239e170
-void PlayerAlliances::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x239e160
-const char* PlayerAlliances::GetTypeName() { return "COLLECTION_PLAYER_ALLIANCES"; }
 
 // Linux XP2 RVA 0x239e0d0
 // Linux XP2 RVA 0x239e140
@@ -28,6 +42,12 @@ PlayerAlliances::~PlayerAlliances() {
     OnAllianceDeclaredHandle.Unsubscribe();
     OnAllianceEndedHandle.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x239e160
+const char* PlayerAlliances::GetTypeName() { return "COLLECTION_PLAYER_ALLIANCES"; }
+
+// Linux XP2 RVA 0x239e170
+void PlayerAlliances::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239e180
 bool PlayerAlliances::GetItems(ModifierObjectReferenceList& items) {
@@ -75,9 +95,8 @@ bool PlayerAlliances::OnInitialize(const CollectionParameters& parameters) {
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::PlayerAlliances>> autoregPlayerAlliances;
-}
+
+} // namespace

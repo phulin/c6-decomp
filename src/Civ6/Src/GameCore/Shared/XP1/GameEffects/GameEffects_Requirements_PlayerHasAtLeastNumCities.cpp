@@ -1,26 +1,54 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasAtLeastNumCities.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerDistrictThreshold.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerTypeMatches.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -55,6 +83,25 @@ bool PlayerHasAtLeastNumCities::OnInitialize(
             OnCityDestroyed(city);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bc2e0
+// Linux XP2 RVA 0x23bc3b0
+PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
+    m_OnCityOccupiedHandle.Unsubscribe();
+    m_OnLastCityOccupiedHandle.Unsubscribe();
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bc3d0
+RequirementState PlayerHasAtLeastNumCities::Test() {
+    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
+    if (view) {
+        if (view->GetPlayer()->GetStats().GetNumCities() >= m_iNumCities)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bc420
@@ -92,30 +139,10 @@ void PlayerHasAtLeastNumCities::OnCityDestroyed(GameCore::City::Instance * city)
     }
 }
 
-// Linux XP2 RVA 0x23bc2e0
-// Linux XP2 RVA 0x23bc3b0
-PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
-    m_OnCityOccupiedHandle.Unsubscribe();
-    m_OnLastCityOccupiedHandle.Unsubscribe();
-    m_OnCityBuiltHandle.Unsubscribe();
-    m_OnCityDestroyedHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23bc3d0
-RequirementState PlayerHasAtLeastNumCities::Test() {
-    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
-    if (view) {
-        if (view->GetPlayer()->GetStats().GetNumCities() >= m_iNumCities)
-            return RequirementState::Met;
-    }
-    return RequirementState::NotMet;
-}
-
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasAtLeastNumCities>> autoregPlayerHasAtLeastNumCities;
-}
+
+} // namespace

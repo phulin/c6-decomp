@@ -1,49 +1,46 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Denounced.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2379020
-void Denounced::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2379160
-// Linux XP2 RVA 0x23791e0
-Denounced::~Denounced() {
-    m_OnPlayerDenouncedHandle.Unsubscribe();
-    m_OnPlayerDenounceEndedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x2379010
 const char* Denounced::GetTypeName() {
     return "REQUIREMENT_DENOUNCED";
 }
 
-// Linux XP2 RVA 0x2379200
-RequirementState Denounced::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (context && subject) {
-        const auto* owner = context->GetPlayer();
-        const auto* player = subject->GetPlayer();
-        GameCore::Context::Globals::GetMap();
-        owner->GetID();
-        if (player->GetDiplomacy().HasDenounced(owner->GetID()))
-            return RequirementState::Met;
-    }
-    return RequirementState::NotMet;
-}
+// Linux XP2 RVA 0x2379020
+void Denounced::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2379030
 bool Denounced::OnInitialize(const RequirementParameters& parameters) {
@@ -64,6 +61,28 @@ bool Denounced::OnInitialize(const RequirementParameters& parameters) {
     return true;
 }
 
+// Linux XP2 RVA 0x2379160
+// Linux XP2 RVA 0x23791e0
+Denounced::~Denounced() {
+    m_OnPlayerDenouncedHandle.Unsubscribe();
+    m_OnPlayerDenounceEndedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2379200
+RequirementState Denounced::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (context && subject) {
+        const auto* owner = context->GetPlayer();
+        const auto* player = subject->GetPlayer();
+        GameCore::Context::Globals::GetMap();
+        owner->GetID();
+        if (player->GetDiplomacy().HasDenounced(owner->GetID()))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
+}
+
 // Linux XP2 RVA 0x2379290
 void Denounced::OnPlayerDenounced(const GameEffects::PlayerReference&,
                                   const GameEffects::PlayerReference& denouncee) {
@@ -80,9 +99,8 @@ void Denounced::OnPlayerDenounceEnded(const GameEffects::PlayerReference&,
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::Denounced>> autoregDenounced;
-}
+
+} // namespace

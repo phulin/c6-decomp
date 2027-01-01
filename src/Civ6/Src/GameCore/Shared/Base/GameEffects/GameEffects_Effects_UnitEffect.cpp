@@ -1,11 +1,10 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_UnitEffect.h"
 
 namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2371c60
-bool UnitEffect::Remove(GameEffects::UnitReference unit) { return false; }
 
 // Linux XP2 RVA 0x2371be0
 bool UnitEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
@@ -22,5 +21,8 @@ bool UnitEffect::Remove(const GameEffects::ModifierObjectReference & object, int
     if (target) return Remove(target);
     return false;
 }
+
+// Linux XP2 RVA 0x2371c60
+bool UnitEffect::Remove(GameEffects::UnitReference unit) { return false; }
 
 } // namespace GameEffects::Effects

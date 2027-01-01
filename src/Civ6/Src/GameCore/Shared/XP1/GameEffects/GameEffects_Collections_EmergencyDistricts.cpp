@@ -1,28 +1,44 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_EmergencyDistricts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x239c650
-void EmergencyDistricts::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x239c640
-const char* EmergencyDistricts::GetTypeName() { return "COLLECTION_EMERGENCY_DISTRICTS"; }
 
 // Linux XP2 RVA 0x239c5b0
 // Linux XP2 RVA 0x239c620
@@ -30,6 +46,12 @@ EmergencyDistricts::~EmergencyDistricts() {
     m_OnDistrictBuiltEventHandle.Unsubscribe();
     m_OnDistrictDestroyedEventHandle.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x239c640
+const char* EmergencyDistricts::GetTypeName() { return "COLLECTION_EMERGENCY_DISTRICTS"; }
+
+// Linux XP2 RVA 0x239c650
+void EmergencyDistricts::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239c660
 bool EmergencyDistricts::GetItems(ModifierObjectReferenceList& items) {
@@ -82,6 +104,17 @@ bool EmergencyDistricts::OnInitialize(const CollectionParameters& parameters) {
     return true;
 }
 
+// Linux XP2 RVA 0x239ca60
+void EmergencyDistricts::OnDistrictBuilt(GameCore::District::Instance* city) {
+    if (city && !city->IsMarkedForDelete() && city->IsComplete() && ObjectRelevant(city))
+        SimpleCollection::AddItem(MakeObject(city));
+}
+
+// Linux XP2 RVA 0x239cb50
+void EmergencyDistricts::OnDistrictDestroyed(GameCore::District::Instance* city) {
+    if (city && ObjectRelevant(city)) SimpleCollection::RemoveItem(MakeObject(city));
+}
+
 // Linux XP2 RVA 0x239cae0
 bool EmergencyDistricts::ObjectRelevant(GameCore::District::Instance* city) {
     if (city) {
@@ -96,22 +129,10 @@ bool EmergencyDistricts::ObjectRelevant(GameCore::District::Instance* city) {
     return false;
 }
 
-// Linux XP2 RVA 0x239ca60
-void EmergencyDistricts::OnDistrictBuilt(GameCore::District::Instance* city) {
-    if (city && !city->IsMarkedForDelete() && city->IsComplete() && ObjectRelevant(city))
-        SimpleCollection::AddItem(MakeObject(city));
-}
-
-// Linux XP2 RVA 0x239cb50
-void EmergencyDistricts::OnDistrictDestroyed(GameCore::District::Instance* city) {
-    if (city && ObjectRelevant(city)) SimpleCollection::RemoveItem(MakeObject(city));
-}
-
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::EmergencyDistricts>> autoregEmergencyDistricts;
-}
+
+} // namespace

@@ -1,21 +1,44 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasDesiredLuxury.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -68,26 +91,6 @@ bool PlayerHasDesiredLuxury::OnInitialize(const GameEffects::RequirementParamete
     return true;
 }
 
-// Linux XP2 RVA 0x23818f0
-void PlayerHasDesiredLuxury::OnLuxuriesChanged(const GameCore::Map::Plot::Instance * plot) {
-    const auto * playerOwner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    const auto * playerOpponent = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    if (plot && playerOpponent && playerOwner) {
-        if (plot->GetOwner() == playerOpponent->GetID() || plot->GetOwner() == playerOwner->GetID())
-            Invalidate();
-    }
-}
-
-// Linux XP2 RVA 0x2381990
-void PlayerHasDesiredLuxury::OnTradeDealChanged(GameCore::PlayerTypes first, GameCore::PlayerTypes second) {
-    const auto * context = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    const auto * subject = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    if (context && subject &&
-        (first == context->GetID() || second == context->GetID() ||
-         first == subject->GetID() || second == subject->GetID()))
-        Invalidate();
-}
-
 // Linux XP2 RVA 0x2381640
 // Linux XP2 RVA 0x23817b0
 PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury() {
@@ -117,11 +120,30 @@ RequirementState PlayerHasDesiredLuxury::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23818f0
+void PlayerHasDesiredLuxury::OnLuxuriesChanged(const GameCore::Map::Plot::Instance * plot) {
+    const auto * playerOwner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+    const auto * playerOpponent = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+    if (plot && playerOpponent && playerOwner) {
+        if (plot->GetOwner() == playerOpponent->GetID() || plot->GetOwner() == playerOwner->GetID())
+            Invalidate();
+    }
+}
+
+// Linux XP2 RVA 0x2381990
+void PlayerHasDesiredLuxury::OnTradeDealChanged(GameCore::PlayerTypes first, GameCore::PlayerTypes second) {
+    const auto * context = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+    const auto * subject = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+    if (context && subject &&
+        (first == context->GetID() || second == context->GetID() ||
+         first == subject->GetID() || second == subject->GetID()))
+        Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasDesiredLuxury>> autoregPlayerHasDesiredLuxury;
-}
+
+} // namespace

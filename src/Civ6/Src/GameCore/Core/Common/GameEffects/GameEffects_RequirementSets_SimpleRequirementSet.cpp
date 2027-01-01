@@ -1,16 +1,29 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSets_SimpleRequirementSet.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_SimpleRequirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include <sstream>
 
 namespace GameEffects::RequirementSets {
@@ -72,10 +85,35 @@ void SimpleRequirementSet::Detach() {
     }
 }
 
+} // namespace GameEffects::RequirementSets
+
+// Linux XP2 RVA 0x2337100
+int GameEffects::RequirementSets::SimpleRequirementSet::GetInstanceId() const { return m_Id; }
+
+// Linux XP2 RVA 0x2337110
+void GameEffects::RequirementSets::SimpleRequirementSet::SetInstanceId(int value) { this->m_Id = value; }
+
+// Linux XP2 RVA 0x2337120
+const GameEffects::RequirementSetDefinitionReference & GameEffects::RequirementSets::SimpleRequirementSet::GetDefinition() const { return m_Definition; }
+
+// Linux XP2 RVA 0x2337130
+const GameEffects::ModifierObjectReference & GameEffects::RequirementSets::SimpleRequirementSet::GetContext() const { return m_Context; }
+
+// Linux XP2 RVA 0x2337140
+const GameEffects::ModifierObjectReference & GameEffects::RequirementSets::SimpleRequirementSet::GetSubject() const { return m_Subject; }
+
+// Linux XP2 RVA 0x2337150
+GameEffects::RequirementState GameEffects::RequirementSets::SimpleRequirementSet::GetState() { return m_State; }
+
+namespace GameEffects::RequirementSets {
+
 // Linux XP2 RVA 0x2337160
 bool SimpleRequirementSet::IsMet() const {
     return m_State == RequirementState::Met || m_State == RequirementState::AlwaysMet;
 }
+
+// Linux XP2 RVA 0x2337170
+bool SimpleRequirementSet::GetProgress(int &, int &) const { return false; }
 
 // Linux XP2 RVA 0x2337180
 bool SimpleRequirementSet::IsTriggered() const { return m_State == RequirementState::MetOnce; }
@@ -86,6 +124,16 @@ void SimpleRequirementSet::ResetTrigger() {
         m_State = RequirementState::Met;
     }
 }
+
+} // namespace GameEffects::RequirementSets
+
+// Linux XP2 RVA 0x23371a0
+GameEffects::IRequirementSet::OnStateChangedEvent & GameEffects::RequirementSets::SimpleRequirementSet::GetOnStateChanged() { return m_OnStateChanged; }
+
+// Linux XP2 RVA 0x23371b0
+const GameEffects::RequirementReferenceList & GameEffects::RequirementSets::SimpleRequirementSet::GetRequirements() const { return m_Requirements; }
+
+namespace GameEffects::RequirementSets {
 
 // Linux XP2 RVA 0x23371c0
 bool SimpleRequirementSet::Has(RequirementReference requirement) const {
@@ -117,25 +165,18 @@ bool SimpleRequirementSet::References(const ModifierObjectReference& object) con
     return false;
 }
 
-// Linux XP2 RVA 0x23375b0
-void SimpleRequirementSet::RemoveRequirement(const RequirementReference& requirement) {
-    const auto found = std::find(m_Requirements.begin(), m_Requirements.end(), requirement);
-    if (found == m_Requirements.end()) {
-        return;
+// Linux XP2 RVA 0x23372b0
+const std::string& SimpleRequirementSet::ToString() const {
+    if (m_String.empty()) {
+        std::stringstream text;
+        text << GetInstanceId() << ":" << SimpleRequirementSet::GetDefinition()->GetId();
+        m_String = text.str();
     }
-
-    if (m_RequirementHandles.size() > 0) {
-        const auto index = static_cast<std::size_t>(found - m_Requirements.begin());
-        requirement->GetOnStateChanged().Unsubscribe(m_RequirementHandles[index]);
-        m_RequirementHandles[index] = std::move(m_RequirementHandles.back());
-        m_RequirementHandles.pop_back();
-    }
-    *found = std::move(m_Requirements.back());
-    m_Requirements.pop_back();
+    return m_String;
 }
 
-// Linux XP2 RVA 0x2337170
-bool SimpleRequirementSet::GetProgress(int &, int &) const { return false; }
+// Linux XP2 RVA 0x23374e0
+void SimpleRequirementSet::PushTextArguments(LocalizedString&) const {}
 
 // Linux XP2 RVA 0x23374f0
 void SimpleRequirementSet::OnStateInvalid() { SetState(Test(), true); }
@@ -166,46 +207,22 @@ void SimpleRequirementSet::RemoveAllRequirements() {
     members.clear();
 }
 
-// Linux XP2 RVA 0x23372b0
-const std::string& SimpleRequirementSet::ToString() const {
-    if (m_String.empty()) {
-        std::stringstream text;
-        text << GetInstanceId() << ":" << SimpleRequirementSet::GetDefinition()->GetId();
-        m_String = text.str();
+// Linux XP2 RVA 0x23375b0
+void SimpleRequirementSet::RemoveRequirement(const RequirementReference& requirement) {
+    const auto found = std::find(m_Requirements.begin(), m_Requirements.end(), requirement);
+    if (found == m_Requirements.end()) {
+        return;
     }
-    return m_String;
+
+    if (m_RequirementHandles.size() > 0) {
+        const auto index = static_cast<std::size_t>(found - m_Requirements.begin());
+        requirement->GetOnStateChanged().Unsubscribe(m_RequirementHandles[index]);
+        m_RequirementHandles[index] = std::move(m_RequirementHandles.back());
+        m_RequirementHandles.pop_back();
+    }
+    *found = std::move(m_Requirements.back());
+    m_Requirements.pop_back();
 }
-
-// Linux XP2 RVA 0x23374e0
-void SimpleRequirementSet::PushTextArguments(LocalizedString&) const {}
-
-} // namespace GameEffects::RequirementSets
-
-// Linux XP2 RVA 0x2337100
-int GameEffects::RequirementSets::SimpleRequirementSet::GetInstanceId() const { return m_Id; }
-
-// Linux XP2 RVA 0x2337110
-void GameEffects::RequirementSets::SimpleRequirementSet::SetInstanceId(int value) { this->m_Id = value; }
-
-// Linux XP2 RVA 0x2337120
-const GameEffects::RequirementSetDefinitionReference & GameEffects::RequirementSets::SimpleRequirementSet::GetDefinition() const { return m_Definition; }
-
-// Linux XP2 RVA 0x2337130
-const GameEffects::ModifierObjectReference & GameEffects::RequirementSets::SimpleRequirementSet::GetContext() const { return m_Context; }
-
-// Linux XP2 RVA 0x2337140
-const GameEffects::ModifierObjectReference & GameEffects::RequirementSets::SimpleRequirementSet::GetSubject() const { return m_Subject; }
-
-// Linux XP2 RVA 0x2337150
-GameEffects::RequirementState GameEffects::RequirementSets::SimpleRequirementSet::GetState() { return m_State; }
-
-// Linux XP2 RVA 0x23371a0
-GameEffects::IRequirementSet::OnStateChangedEvent & GameEffects::RequirementSets::SimpleRequirementSet::GetOnStateChanged() { return m_OnStateChanged; }
-
-// Linux XP2 RVA 0x23371b0
-const GameEffects::RequirementReferenceList & GameEffects::RequirementSets::SimpleRequirementSet::GetRequirements() const { return m_Requirements; }
-
-namespace GameEffects::RequirementSets {
 
 void SimpleRequirementSet::SetState(RequirementState state, bool bDispatchIfChanged) {
     const auto old = std::exchange(m_State, state);

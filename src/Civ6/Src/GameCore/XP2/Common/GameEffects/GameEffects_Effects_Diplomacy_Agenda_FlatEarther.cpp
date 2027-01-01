@@ -1,16 +1,34 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Agenda_FlatEarther.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -19,6 +37,16 @@ const char * DiplomacyAgendaFlatEarther::GetTypeName() { return "EFFECT_DIPLOMAC
 
 // Linux XP2 RVA 0x23da5d0
 void DiplomacyAgendaFlatEarther::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23da5e0
+bool DiplomacyAgendaFlatEarther::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_DiploModForCircumnavigation = args.GetNumericValue("DiploModForCircumnavigation", -2).AsInt();
+    m_DiploModPerSpaceport = args.GetNumericValue("DiploModPerSpaceport", -1).AsInt();
+    m_DiploModPerSpaceProject = args.GetNumericValue("DiploModPerSpaceProject", -1).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x23da750
 bool DiplomacyAgendaFlatEarther::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -53,21 +81,10 @@ bool DiplomacyAgendaFlatEarther::Apply(const GameEffects::PlayerReference & obje
 // Linux XP2 RVA 0x23da8b0
 bool DiplomacyAgendaFlatEarther::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x23da5e0
-bool DiplomacyAgendaFlatEarther::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
-    m_DiploModForCircumnavigation = args.GetNumericValue("DiploModForCircumnavigation", -2).AsInt();
-    m_DiploModPerSpaceport = args.GetNumericValue("DiploModPerSpaceport", -1).AsInt();
-    m_DiploModPerSpaceProject = args.GetNumericValue("DiploModPerSpaceProject", -1).AsInt();
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaFlatEarther>> autoregDiplomacyAgendaFlatEarther;
-}
+
+} // namespace

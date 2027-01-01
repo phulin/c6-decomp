@@ -1,79 +1,155 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_GameEventHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_CombatResults.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include <memory>
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasImprovement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 
 template<class T>
@@ -105,7 +181,28 @@ GameEffects::ModifierObjectReference DefaultMakeObject(
         std::allocate_shared<T>(allocator, arg0, arg1, arg2));
 }
 
+static GameEffects::ObjectPool s_ObjectPool;
+
 namespace GameEffects {
+
+// Linux XP2 RVA 0x23289e0
+ObjectPool * GetObjectPool() { return &s_ObjectPool; }
+
+// Linux XP2 RVA 0x239e340
+AllianceReference MakeAllianceReference(const GameCore::Player::Instance * a,
+        const GameCore::Player::Instance * b, GameCore::AllianceTypes c) {
+    return {GameCore::PlayerTypes(a->GetID()), GameCore::PlayerTypes(b->GetID()), c};
+}
+
+// Linux XP2 RVA 0x23ddac0
+ModifierObjectReference GetModifierObject(int instanceId) {
+    return GetObjectPool()->FindObject(instanceId);
+}
+
+// Linux XP2 RVA 0x23ddae0
+ModifierObjectReference MakeGameObject(GameSubType subType, int32_t subValue) {
+    return DefaultMakeObject<Objects::Game>(subType, subValue);
+}
 
 // Linux XP2 RVA 0x233e320
 ModifierObjectReference MakeObject(const GameCore::City::Instance * pCity) {
@@ -120,100 +217,14 @@ ModifierObjectReference MakeObject(const GameCore::City::Instance * pCity) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x233e900
-ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer) {
-    if (pPlayer) {
-        ModifierObjectReference object = pPlayer->GetModifierObject();
-        if (!object) {
-            object = MakeObject(pPlayer, PlayerSubType::Base, 0);
-            pPlayer->SetModifierObject(object);
-        }
-        return object;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x233ef40
-ModifierObjectReference MakeObject(const GameCore::TeamTypes eTeam) {
-    return DefaultMakeObject<Objects::Team>(eTeam);
-}
-
-// Linux XP2 RVA 0x233f260
-ModifierObjectReference MakeObject(const GameCore::Combat::Results * pCombatResults,
-        int NumKilledUnits) {
-    return DefaultMakeObject<Objects::UnitDeath>(pCombatResults, NumKilledUnits);
-}
-
-// Linux XP2 RVA 0x233f590
-ModifierObjectReference MakeObject(const GameCore::Unit::Instance * pUnit) {
-    if (pUnit) {
-        ModifierObjectReference object = pUnit->GetModifierObject();
-        if (!object) {
-            object = MakeObject(pUnit, UnitSubType::Base, 0);
-            pUnit->SetModifierObject(object);
-        }
-        return object;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x233fc30
-ModifierObjectReference MakeObject(const GameCore::Combat::Results * results) {
-    return DefaultMakeObject<Objects::CombatResults>(results);
-}
-
-// Linux XP2 RVA 0x2341a20
-ModifierObjectReference MakeObject(const ImprovementReference & improvement) {
-    return DefaultMakeObject<Objects::Improvement>(improvement);
-}
-
 // Linux XP2 RVA 0x2372b60
 ModifierObjectReference MakeObject(GameCore::PlotCoord iPlot, int iTurn) {
     return DefaultMakeObject<Objects::ArtifactExtraction>(iPlot, iTurn);
 }
 
-// Linux XP2 RVA 0x23990a0
-ModifierObjectReference MakeObject(const GameCore::District::Instance * district) {
-    return MakeObject(district, DistrictSubType::Base, 0);
-}
-
-// Linux XP2 RVA 0x239a9d0
-ModifierObjectReference MakeTradeRouteObject(const GameCore::Player::CityID & start,
-        const GameCore::Player::CityID & end) {
-    return DefaultMakeObject<Objects::TradeRoute>(start, end);
-}
-
-// Linux XP2 RVA 0x239ab20
-ModifierObjectReference MakePotentialTradeRouteObject(
-        const GameCore::Player::CityID & start, const GameCore::Player::CityID & end) {
-    return DefaultMakeObject<Objects::PotentialTradeRoute>(start, end);
-}
-
-// Linux XP2 RVA 0x239e330
-ModifierObjectReference MakeObject(const AllianceReference & alliance) {
-    return DefaultMakeObject<Objects::Alliance>(alliance);
-}
-
-// Linux XP2 RVA 0x239e340
-AllianceReference MakeAllianceReference(const GameCore::Player::Instance * a,
-        const GameCore::Player::Instance * b, GameCore::AllianceTypes c) {
-    return {GameCore::PlayerTypes(a->GetID()), GameCore::PlayerTypes(b->GetID()), c};
-}
-
-// Linux XP2 RVA 0x239f940
-ModifierObjectReference MakeObject(const GameCore::Governor::Instance * governor,
-        GovernorSubType subType, int32_t subValue) {
-    return DefaultMakeObject<Objects::Governor>(governor, subType, subValue);
-}
-
-// Linux XP2 RVA 0x23ddac0
-ModifierObjectReference GetModifierObject(int instanceId) {
-    return GetObjectPool()->FindObject(instanceId);
-}
-
-// Linux XP2 RVA 0x23ddae0
-ModifierObjectReference MakeGameObject(GameSubType subType, int32_t subValue) {
-    return DefaultMakeObject<Objects::Game>(subType, subValue);
+// Linux XP2 RVA 0x23ddb50
+ModifierObjectReference MakeObject(const GameCore::Trade::Route * route) {
+    return DefaultMakeObject<Objects::TradeRoute>(route);
 }
 
 // Linux XP2 RVA 0x23ddb10
@@ -223,9 +234,9 @@ ModifierObjectReference MakeObject(const GameCore::City::Instance * pCity,
     return {};
 }
 
-// Linux XP2 RVA 0x23ddb50
-ModifierObjectReference MakeObject(const GameCore::Trade::Route * route) {
-    return DefaultMakeObject<Objects::TradeRoute>(route);
+// Linux XP2 RVA 0x23990a0
+ModifierObjectReference MakeObject(const GameCore::District::Instance * district) {
+    return MakeObject(district, DistrictSubType::Base, 0);
 }
 
 // Linux XP2 RVA 0x23ddb70
@@ -241,6 +252,25 @@ ModifierObjectReference MakeObject(const GameCore::District::Instance * district
         static_cast<uint32_t>(building));
     if (definition) return MakeObject(district, DistrictSubType::Building,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x239f940
+ModifierObjectReference MakeObject(const GameCore::Governor::Instance * governor,
+        GovernorSubType subType, int32_t subValue) {
+    return DefaultMakeObject<Objects::Governor>(governor, subType, subValue);
+}
+
+// Linux XP2 RVA 0x233e900
+ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer) {
+    if (pPlayer) {
+        ModifierObjectReference object = pPlayer->GetModifierObject();
+        if (!object) {
+            object = MakeObject(pPlayer, PlayerSubType::Base, 0);
+            pPlayer->SetModifierObject(object);
+        }
+        return object;
+    }
     return nullptr;
 }
 
@@ -300,6 +330,24 @@ ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer,
     return nullptr;
 }
 
+// Linux XP2 RVA 0x233ef40
+ModifierObjectReference MakeObject(const GameCore::TeamTypes eTeam) {
+    return DefaultMakeObject<Objects::Team>(eTeam);
+}
+
+// Linux XP2 RVA 0x233f590
+ModifierObjectReference MakeObject(const GameCore::Unit::Instance * pUnit) {
+    if (pUnit) {
+        ModifierObjectReference object = pUnit->GetModifierObject();
+        if (!object) {
+            object = MakeObject(pUnit, UnitSubType::Base, 0);
+            pUnit->SetModifierObject(object);
+        }
+        return object;
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x23dddb0
 ModifierObjectReference MakeObject(const GameCore::Unit::Instance * pUnit,
         UnitSubType subType, int32_t subValue) {
@@ -331,9 +379,36 @@ ModifierObjectReference MakeObject(const BeliefReference & belief) {
     return DefaultMakeObject<Objects::Belief>(belief);
 }
 
+// Linux XP2 RVA 0x2341a20
+ModifierObjectReference MakeObject(const ImprovementReference & improvement) {
+    return DefaultMakeObject<Objects::Improvement>(improvement);
+}
+
+// Linux XP2 RVA 0x239e330
+ModifierObjectReference MakeObject(const AllianceReference & alliance) {
+    return DefaultMakeObject<Objects::Alliance>(alliance);
+}
+
 // Linux XP2 RVA 0x23dde90
 ModifierObjectReference MakeObject(const EmergencyReference & emergency) {
     return DefaultMakeObject<Objects::Emergency>(emergency);
+}
+
+// Linux XP2 RVA 0x233fc30
+ModifierObjectReference MakeObject(const GameCore::Combat::Results * results) {
+    return DefaultMakeObject<Objects::CombatResults>(results);
+}
+
+// Linux XP2 RVA 0x239a9d0
+ModifierObjectReference MakeTradeRouteObject(const GameCore::Player::CityID & start,
+        const GameCore::Player::CityID & end) {
+    return DefaultMakeObject<Objects::TradeRoute>(start, end);
+}
+
+// Linux XP2 RVA 0x239ab20
+ModifierObjectReference MakePotentialTradeRouteObject(
+        const GameCore::Player::CityID & start, const GameCore::Player::CityID & end) {
+    return DefaultMakeObject<Objects::PotentialTradeRoute>(start, end);
 }
 
 // Linux XP2 RVA 0x23ddea0
@@ -341,23 +416,10 @@ ModifierObjectReference MakeCongressObject() {
     return DefaultMakeObject<Objects::Congress>();
 }
 
-// Linux XP2 RVA 0x23de240
-GreatPersonIndividualReference::GreatPersonIndividualReference()
-    : Unit(nullptr), eGreatPersonIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {}
-
-// Linux XP2 RVA 0x23de250
-GreatPersonIndividualReference::GreatPersonIndividualReference(
-    UnitReference unit, GameCore::GreatPersonIndividualTypes individual)
-    : Unit(unit), eGreatPersonIndividual(individual) {}
-
-// Linux XP2 RVA 0x23de260
-bool GreatPersonIndividualReference::operator==(const GameEffects::GreatPersonIndividualReference & other) const {
-    return other.Unit == Unit && other.eGreatPersonIndividual == eGreatPersonIndividual;
-}
-
-// Linux XP2 RVA 0x23de280
-bool GreatPersonIndividualReference::operator<(const GameEffects::GreatPersonIndividualReference & other) const {
-    return ComponentID_LessThan(Unit, other.Unit) && eGreatPersonIndividual < other.eGreatPersonIndividual;
+// Linux XP2 RVA 0x233f260
+ModifierObjectReference MakeObject(const GameCore::Combat::Results * pCombatResults,
+        int NumKilledUnits) {
+    return DefaultMakeObject<Objects::UnitDeath>(pCombatResults, NumKilledUnits);
 }
 
 // Linux XP2 RVA 0x23ddeb0
@@ -397,6 +459,32 @@ ImprovementReference::ImprovementReference(const GameCore::Map::Plot::Instance *
     }
 }
 
+// Linux XP2 RVA 0x23de010
+ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
+    : CityId(owner), PlotIndex(-1), eImprovement(improvement), ePlayerId(ePlayer) {
+    if (plot) {
+        PlotIndex = plot->GetIndex();
+    }
+}
+
+// Linux XP2 RVA 0x23de160
+UnitGoodyHutReference::UnitGoodyHutReference()
+    : Unit(nullptr), eGoodyHut(static_cast<decltype(eGoodyHut)>(-1)) {}
+
+// Linux XP2 RVA 0x23de170
+UnitGoodyHutReference::UnitGoodyHutReference(UnitReference unit, GameCore::GoodyHutTypes goody)
+    : Unit(unit), eGoodyHut(goody) {}
+
+// Linux XP2 RVA 0x23de180
+bool UnitGoodyHutReference::operator==(const UnitGoodyHutReference& other) const {
+    return other.Unit == Unit && other.eGoodyHut == eGoodyHut;
+}
+
+// Linux XP2 RVA 0x23de1a0
+bool UnitGoodyHutReference::operator<(const GameEffects::UnitGoodyHutReference & other) const {
+    return ComponentID_LessThan(Unit, other.Unit) && eGoodyHut < other.eGoodyHut;
+}
+
 bool ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {
     return std::make_tuple(PlotIndex, eImprovement, CityId, ePlayerId) <
            std::make_tuple(other.PlotIndex, other.eImprovement, other.CityId, other.ePlayerId);
@@ -420,43 +508,23 @@ bool PlotGoodyHutReference::operator<(const PlotGoodyHutReference& other) const 
     return Index_LessThan(Plot, other.Plot) && eGoodyHut < other.eGoodyHut;
 }
 
-// Linux XP2 RVA 0x23de160
-UnitGoodyHutReference::UnitGoodyHutReference()
-    : Unit(nullptr), eGoodyHut(static_cast<decltype(eGoodyHut)>(-1)) {}
+// Linux XP2 RVA 0x23de240
+GreatPersonIndividualReference::GreatPersonIndividualReference()
+    : Unit(nullptr), eGreatPersonIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {}
 
-// Linux XP2 RVA 0x23de170
-UnitGoodyHutReference::UnitGoodyHutReference(UnitReference unit, GameCore::GoodyHutTypes goody)
-    : Unit(unit), eGoodyHut(goody) {}
+// Linux XP2 RVA 0x23de250
+GreatPersonIndividualReference::GreatPersonIndividualReference(
+    UnitReference unit, GameCore::GreatPersonIndividualTypes individual)
+    : Unit(unit), eGreatPersonIndividual(individual) {}
 
-// Linux XP2 RVA 0x23de180
-bool UnitGoodyHutReference::operator==(const UnitGoodyHutReference& other) const {
-    return other.Unit == Unit && other.eGoodyHut == eGoodyHut;
+// Linux XP2 RVA 0x23de260
+bool GreatPersonIndividualReference::operator==(const GameEffects::GreatPersonIndividualReference & other) const {
+    return other.Unit == Unit && other.eGreatPersonIndividual == eGreatPersonIndividual;
 }
 
-// Linux XP2 RVA 0x23de1a0
-bool UnitGoodyHutReference::operator<(const GameEffects::UnitGoodyHutReference & other) const {
-    return ComponentID_LessThan(Unit, other.Unit) && eGoodyHut < other.eGoodyHut;
-}
-
-} // namespace GameEffects
-
-static GameEffects::ObjectPool s_ObjectPool;
-
-namespace GameEffects {
-
-// Linux XP2 RVA 0x23289e0
-ObjectPool * GetObjectPool() { return &s_ObjectPool; }
-
-} // namespace GameEffects
-
-namespace GameEffects {
-
-// Linux XP2 RVA 0x23de010
-ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
-    : CityId(owner), PlotIndex(-1), eImprovement(improvement), ePlayerId(ePlayer) {
-    if (plot) {
-        PlotIndex = plot->GetIndex();
-    }
+// Linux XP2 RVA 0x23de280
+bool GreatPersonIndividualReference::operator<(const GameEffects::GreatPersonIndividualReference & other) const {
+    return ComponentID_LessThan(Unit, other.Unit) && eGreatPersonIndividual < other.eGreatPersonIndividual;
 }
 
 bool ImprovementReference::operator==(const GameEffects::ImprovementReference & other) const {

@@ -1,7 +1,11 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleRequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_SimpleRequirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
 namespace GameEffects {
@@ -22,26 +26,17 @@ SimpleRequirementDefinition::SimpleRequirementDefinition(
       m_ProgressWeight(progressweight), m_Inverse(inverse), m_Persistent(persistent), m_Reverse(reverse),
       m_Triggered(triggered) {}
 
-// Linux XP2 RVA 0x233b680
-GameEffects::RequirementTypeId SimpleRequirementDefinition::GetTypeId() const { return m_TypeId; }
-
-// Linux XP2 RVA 0x233b720
-bool SimpleRequirementDefinition::Matches(GameEffects::IRequirementDefinition * other) const {
-    return other && SimpleRequirementDefinition::GetTypeId() == other->GetTypeId() &&
-           SimpleRequirementDefinition::GetImpact() == other->GetImpact() &&
-           SimpleRequirementDefinition::GetLikeliness() == other->GetLikeliness() &&
-           SimpleRequirementDefinition::GetProgressWeight() == other->GetProgressWeight() &&
-           SimpleRequirementDefinition::IsInverse() == other->IsInverse() &&
-           SimpleRequirementDefinition::IsPersistent() == other->IsPersistent() &&
-           SimpleRequirementDefinition::IsReverse() == other->IsReverse() &&
-           SimpleRequirementDefinition::IsTriggered() == other->IsTriggered() &&
-           SimpleRequirementDefinition::GetArguments() == other->GetArguments();
-}
-
 } // namespace GameEffects
 
 // Linux XP2 RVA 0x233b670
 const GameEffects::RequirementId & GameEffects::SimpleRequirementDefinition::GetId() const { return m_Id; }
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x233b680
+GameEffects::RequirementTypeId SimpleRequirementDefinition::GetTypeId() const { return m_TypeId; }
+
+} // namespace GameEffects
 
 // Linux XP2 RVA 0x233b690
 const GameEffects::ArgumentList & GameEffects::SimpleRequirementDefinition::GetArguments() const { return m_Arguments; }
@@ -69,3 +64,20 @@ bool GameEffects::SimpleRequirementDefinition::IsReverse() const { return m_Reve
 
 // Linux XP2 RVA 0x233b710
 bool GameEffects::SimpleRequirementDefinition::IsTriggered() const { return m_Triggered; }
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x233b720
+bool SimpleRequirementDefinition::Matches(GameEffects::IRequirementDefinition * other) const {
+    return other && SimpleRequirementDefinition::GetTypeId() == other->GetTypeId() &&
+           SimpleRequirementDefinition::GetImpact() == other->GetImpact() &&
+           SimpleRequirementDefinition::GetLikeliness() == other->GetLikeliness() &&
+           SimpleRequirementDefinition::GetProgressWeight() == other->GetProgressWeight() &&
+           SimpleRequirementDefinition::IsInverse() == other->IsInverse() &&
+           SimpleRequirementDefinition::IsPersistent() == other->IsPersistent() &&
+           SimpleRequirementDefinition::IsReverse() == other->IsReverse() &&
+           SimpleRequirementDefinition::IsTriggered() == other->IsTriggered() &&
+           SimpleRequirementDefinition::GetArguments() == other->GetArguments();
+}
+
+} // namespace GameEffects

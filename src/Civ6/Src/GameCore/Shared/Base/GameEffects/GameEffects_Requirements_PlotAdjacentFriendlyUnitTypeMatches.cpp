@@ -1,34 +1,56 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlotAdjacentFriendlyUnitTypeMatches.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
-namespace GameEffects::Requirements {
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
-// Linux XP2 RVA 0x238b030
-// Linux XP2 RVA 0x238b090
-PlotAdjacentFriendlyUnitTypeMatches::~PlotAdjacentFriendlyUnitTypeMatches() {
-    m_OnUnitMovedEventHandle.Unsubscribe();
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238ae10
 const char* PlotAdjacentFriendlyUnitTypeMatches::GetTypeName() {
@@ -72,6 +94,12 @@ bool PlotAdjacentFriendlyUnitTypeMatches::OnInitialize(const RequirementParamete
         return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x238b030
+// Linux XP2 RVA 0x238b090
+PlotAdjacentFriendlyUnitTypeMatches::~PlotAdjacentFriendlyUnitTypeMatches() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238b0b0
@@ -119,21 +147,6 @@ RequirementState PlotAdjacentFriendlyUnitTypeMatches::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x238b300
-bool PlotAdjacentFriendlyUnitTypeMatches::TestUnit(
-        GameCore::PlayerTypes observer, const GameCore::Unit::Instance* pUnit) const {
-    const auto& kOwner = GameCore::Context::Globals::GetPlayer(pUnit->GetOwner());
-    if (pUnit->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
-        if (pUnit->GetType() == m_eUnitType || pUnit->GetType() == kOwner.GetUnits().GetBuildUnit(m_eUnitType)) {
-            const auto& kUnitOwner = GameCore::Context::Globals::GetPlayer(pUnit->GetOwner());
-            if (IsFriendlyUnit(observer, kUnitOwner)) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x238b3a0
 void PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved(
         GameCore::Unit::Instance* pUnit,
@@ -175,6 +188,21 @@ void PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved(
     if (from == center) Invalidate();
 }
 
+// Linux XP2 RVA 0x238b300
+bool PlotAdjacentFriendlyUnitTypeMatches::TestUnit(
+        GameCore::PlayerTypes observer, const GameCore::Unit::Instance* pUnit) const {
+    const auto& kOwner = GameCore::Context::Globals::GetPlayer(pUnit->GetOwner());
+    if (pUnit->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+        if (pUnit->GetType() == m_eUnitType || pUnit->GetType() == kOwner.GetUnits().GetBuildUnit(m_eUnitType)) {
+            const auto& kUnitOwner = GameCore::Context::Globals::GetPlayer(pUnit->GetOwner());
+            if (IsFriendlyUnit(observer, kUnitOwner)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x238b540
 bool PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit(
         GameCore::PlayerTypes observer, const GameCore::Player::Instance& other) const {
@@ -185,9 +213,8 @@ bool PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches>> autoregPlotAdjacentFriendlyUnitTypeMatches;
-}
+
+} // namespace

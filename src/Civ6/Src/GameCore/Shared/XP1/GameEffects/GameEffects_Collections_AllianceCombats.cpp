@@ -1,20 +1,28 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_AllianceCombats.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x23997b0
-void AllianceCombats::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x23997a0
-const char* AllianceCombats::GetTypeName() { return "COLLECTION_ALLIANCE_COMBATS"; }
 
 // Linux XP2 RVA 0x2399710
 // Linux XP2 RVA 0x2399780
@@ -23,15 +31,11 @@ AllianceCombats::~AllianceCombats() {
     m_CombatProposalRemoved.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x23998c0
-bool AllianceCombats::GetItems(ModifierObjectReferenceList& items) {
-    if (m_CombatProposals) {
-        const auto& collection = m_CombatProposals->GetCollection();
-        for (const auto& object : collection)
-            if (object && ObjectRelevant(object)) items.push_back(object);
-    }
-    return true;
-}
+// Linux XP2 RVA 0x23997a0
+const char* AllianceCombats::GetTypeName() { return "COLLECTION_ALLIANCE_COMBATS"; }
+
+// Linux XP2 RVA 0x23997b0
+void AllianceCombats::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x23997c0
 bool AllianceCombats::OnInitialize(const CollectionParameters& parameters) {
@@ -51,6 +55,21 @@ bool AllianceCombats::OnInitialize(const CollectionParameters& parameters) {
     return true;
 }
 
+// Linux XP2 RVA 0x23998c0
+bool AllianceCombats::GetItems(ModifierObjectReferenceList& items) {
+    if (m_CombatProposals) {
+        const auto& collection = m_CombatProposals->GetCollection();
+        for (const auto& object : collection)
+            if (object && ObjectRelevant(object)) items.push_back(object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23999b0
+void AllianceCombats::OnCombatProposed(const ModifierObjectReference& object) {
+    if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
+}
+
 // Linux XP2 RVA 0x2399950
 bool AllianceCombats::ObjectRelevant(const ModifierObjectReference& object) const {
     auto* proposal = object->QueryInterface<IProposedCombatInterface>();
@@ -63,16 +82,10 @@ bool AllianceCombats::ObjectRelevant(const ModifierObjectReference& object) cons
     return false;
 }
 
-// Linux XP2 RVA 0x23999b0
-void AllianceCombats::OnCombatProposed(const ModifierObjectReference& object) {
-    if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
-}
-
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::AllianceCombats>> autoregAllianceCombats;
-}
+
+} // namespace

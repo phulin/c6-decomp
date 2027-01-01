@@ -1,19 +1,46 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_MajorOpposingTeams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2340060
+// Linux XP2 RVA 0x2340100
+MajorOpposingTeams::~MajorOpposingTeams() {
+    m_OnPlayerRemovedFromGameEventHandle.Unsubscribe();
+    m_OnPlayerAddedToGameEventHandle.Unsubscribe();
+    m_OnPlayerRevivedEventHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2340120
 const char* MajorOpposingTeams::GetTypeName() { return "COLLECTION_MAJOR_OPPOSING_TEAMS"; }
@@ -23,14 +50,6 @@ void MajorOpposingTeams::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("A collection of all teams containing major players EXCEPT the owner team.");
     info.ContextInterface<GameEffects::ITeamInterface>();
     info.SubjectInterface<GameEffects::ITeamInterface>();
-}
-
-// Linux XP2 RVA 0x2340060
-// Linux XP2 RVA 0x2340100
-MajorOpposingTeams::~MajorOpposingTeams() {
-    m_OnPlayerRemovedFromGameEventHandle.Unsubscribe();
-    m_OnPlayerAddedToGameEventHandle.Unsubscribe();
-    m_OnPlayerRevivedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2340160
@@ -77,9 +96,8 @@ void MajorOpposingTeams::OnPlayerRemovedFromOrAddedToGame(const GameCore::Player
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::MajorOpposingTeams>> autoregMajorOpposingTeams;
-}
+
+} // namespace

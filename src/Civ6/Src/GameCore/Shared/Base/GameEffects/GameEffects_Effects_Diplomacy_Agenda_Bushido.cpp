@@ -1,22 +1,38 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_Bushido.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
-namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_CULTURE; }
+namespace GameCore {
 
-// Linux XP2 RVA 0x23614c0
-bool GameEffects::Effects::DiplomacyAgendaBushido::SupportsRemove() const {
-    return false;
-}
+ extern YieldTypes YIELD_FAITH, YIELD_CULTURE;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -25,9 +41,6 @@ const char * DiplomacyAgendaBushido::GetTypeName() { return "EFFECT_DIPLOMACY_AG
 
 // Linux XP2 RVA 0x23610d0
 void DiplomacyAgendaBushido::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23614b0
-bool DiplomacyAgendaBushido::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // Linux XP2 RVA 0x23610e0
 bool DiplomacyAgendaBushido::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -74,11 +87,17 @@ bool DiplomacyAgendaBushido::Apply(const GameEffects::PlayerReference & object, 
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
-// Linux XP2 RVA 0x2361440
-int DiplomacyAgendaBushido::GetFaithCultureStrength(GameCore::PlayerTypes ePlayer) {
-    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    return std::max(1, kPlayer.GetYieldRate(GameCore::YIELD_FAITH).AsInt() + kPlayer.GetYieldRate(GameCore::YIELD_CULTURE).AsInt());
+// Linux XP2 RVA 0x23614b0
+bool DiplomacyAgendaBushido::Remove(const GameEffects::PlayerReference &, int) { return true; }
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23614c0
+bool GameEffects::Effects::DiplomacyAgendaBushido::SupportsRemove() const {
+    return false;
 }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23614d0
 void DiplomacyAgendaBushido::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -90,11 +109,16 @@ void DiplomacyAgendaBushido::PushTextArguments(LocalizedString& str, int modifie
     str.NameArgument(str.GetArgumentCount(), "IgnoresBushidoPenalty");
 }
 
+// Linux XP2 RVA 0x2361440
+int DiplomacyAgendaBushido::GetFaithCultureStrength(GameCore::PlayerTypes ePlayer) {
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    return std::max(1, kPlayer.GetYieldRate(GameCore::YIELD_FAITH).AsInt() + kPlayer.GetYieldRate(GameCore::YIELD_CULTURE).AsInt());
+}
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaBushido>> autoregDiplomacyAgendaBushido;
-}
+
+} // namespace

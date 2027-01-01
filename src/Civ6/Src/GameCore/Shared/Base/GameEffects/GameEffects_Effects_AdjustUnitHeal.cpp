@@ -1,18 +1,26 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitHeal.h"
 
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x2358150
-bool GameEffects::Effects::AdjustUnitHeal::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -29,17 +37,13 @@ bool AdjustUnitHeal::Initialize(const GameEffects::EffectParameters & parameters
     return true;
 }
 
-// Linux XP2 RVA 0x2358140
-bool AdjustUnitHeal::Remove(GameEffects::UnitReference object) { return false; }
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitHeal>> autoregAdjustUnitHeal;
-}
+
+} // namespace
 
 namespace GameEffects::Effects {
 
@@ -53,4 +57,12 @@ bool AdjustUnitHeal::Apply(GameEffects::UnitReference object) {
     return false;
 }
 
+// Linux XP2 RVA 0x2358140
+bool AdjustUnitHeal::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2358150
+bool GameEffects::Effects::AdjustUnitHeal::SupportsRemove() const {
+    return false;
+}

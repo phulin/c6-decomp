@@ -1,42 +1,58 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasHighestScore.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include <algorithm>
+
 #include <iterator>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2382b50
-void PlayerHasHighestScore::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23830e0
-void PlayerHasHighestScore::OnGameTurnIncremented() { Invalidate(); }
-
-// Linux XP2 RVA 0x2382c10
-// Linux XP2 RVA 0x2382c70
-PlayerHasHighestScore::~PlayerHasHighestScore() {
-    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x2382b40
 const char* PlayerHasHighestScore::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_HIGHEST_SCORE";
 }
+
+// Linux XP2 RVA 0x2382b50
+void PlayerHasHighestScore::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2382b60
 bool PlayerHasHighestScore::OnInitialize(const RequirementParameters& parameters) {
@@ -47,6 +63,12 @@ bool PlayerHasHighestScore::OnInitialize(const RequirementParameters& parameters
             OnGameTurnIncremented();
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2382c10
+// Linux XP2 RVA 0x2382c70
+PlayerHasHighestScore::~PlayerHasHighestScore() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2382c90
@@ -122,6 +144,9 @@ RequirementState PlayerHasHighestScore::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23830e0
+void PlayerHasHighestScore::OnGameTurnIncremented() { Invalidate(); }
+
 // Linux XP2 RVA 0x2382ff0
 void PlayerHasHighestScore::FilterByHighestScore(std::vector<PlayerScore>& scores) {
     const auto best = std::max_element(scores.begin(), scores.end(),
@@ -146,9 +171,8 @@ bool PlayerHasHighestScore::ContainsPlayer(std::vector<PlayerScore>& scores, Gam
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasHighestScore>> autoregPlayerHasHighestScore;
-}
+
+} // namespace

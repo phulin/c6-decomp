@@ -1,19 +1,30 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_Diplomacy_Agenda_HornChestLoins.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <algorithm>
 
-// Linux XP2 RVA 0x23ac330
-bool GameEffects::Effects::DiplomacyAgendaHornChestLoins::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -22,6 +33,19 @@ const char * DiplomacyAgendaHornChestLoins::GetTypeName() { return "EFFECT_DIPLO
 
 // Linux XP2 RVA 0x23abeb0
 void DiplomacyAgendaHornChestLoins::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23abec0
+bool DiplomacyAgendaHornChestLoins::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 70).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 6).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -7).AsInt();
+    m_CantBuildDiploMod = args.GetNumericValue("CantBuildDiploMod", -3).AsInt();
+    m_eCantBuildCivic = GameCore::CivicTypes(args.GetDefinitionIndex(
+        "CorpsPrereqCivic", GameCore::Definitions::GetCivicDefinitions(), UINT32_MAX));
+    return true;
+}
 
 // Linux XP2 RVA 0x23ac0e0
 bool DiplomacyAgendaHornChestLoins::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -68,24 +92,15 @@ bool DiplomacyAgendaHornChestLoins::Remove(const GameEffects::PlayerReference &,
     return true;
 }
 
-// Linux XP2 RVA 0x23abec0
-bool DiplomacyAgendaHornChestLoins::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopPercentage = args.GetNumericValue("TopPercentage", 70).AsInt() * 0.01f;
-    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
-    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 6).AsInt();
-    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -7).AsInt();
-    m_CantBuildDiploMod = args.GetNumericValue("CantBuildDiploMod", -3).AsInt();
-    m_eCantBuildCivic = GameCore::CivicTypes(args.GetDefinitionIndex(
-        "CorpsPrereqCivic", GameCore::Definitions::GetCivicDefinitions(), UINT32_MAX));
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaHornChestLoins>> autoregDiplomacyAgendaHornChestLoins;
+// Linux XP2 RVA 0x23ac330
+bool GameEffects::Effects::DiplomacyAgendaHornChestLoins::SupportsRemove() const {
+    return false;
 }
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaHornChestLoins>> autoregDiplomacyAgendaHornChestLoins;
+
+} // namespace

@@ -1,31 +1,44 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotDistrictTypeMatches.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
-namespace GameEffects::Requirements {
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
-// Linux XP2 RVA 0x23c6a60
-// Linux XP2 RVA 0x23c6b30
-PlotDistrictTypeMatches::~PlotDistrictTypeMatches() {
-    m_DistrictBuiltEventHandle.Unsubscribe();
-    m_DistrictDestroyedEventHandle.Unsubscribe();
-    m_DistrictPillagedEventHandle.Unsubscribe();
-    m_DistrictRepairedEventHandle.Unsubscribe();
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c6680
 const char* PlotDistrictTypeMatches::GetTypeName() {
@@ -81,6 +94,15 @@ bool PlotDistrictTypeMatches::PlotRequirement_OnInitialize(
     return false;
 }
 
+// Linux XP2 RVA 0x23c6a60
+// Linux XP2 RVA 0x23c6b30
+PlotDistrictTypeMatches::~PlotDistrictTypeMatches() {
+    m_DistrictBuiltEventHandle.Unsubscribe();
+    m_DistrictDestroyedEventHandle.Unsubscribe();
+    m_DistrictPillagedEventHandle.Unsubscribe();
+    m_DistrictRepairedEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23c6b50
 GameEffects::RequirementState PlotDistrictTypeMatches::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
@@ -103,9 +125,8 @@ void PlotDistrictTypeMatches::OnDistrictUpdated(const GameEffects::DistrictRefer
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotDistrictTypeMatches>> autoregPlotDistrictTypeMatches;
-}
+
+} // namespace

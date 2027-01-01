@@ -1,20 +1,42 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasResourceVisibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -23,20 +45,6 @@ const char * PlayerHasResourceVisibility::GetTypeName() { return "REQUIREMENT_PL
 
 // Linux XP2 RVA 0x2384ee0
 void PlayerHasResourceVisibility::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2385000
-// Linux XP2 RVA 0x2385060
-PlayerHasResourceVisibility::~PlayerHasResourceVisibility() {
-    m_OnPlayerResourceVisibilityChanged.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23850d0
-void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(
-    const GameEffects::PlayerReference & a,
-    GameCore::ResourceTypes b) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (context == a && m_ResourceType == b) Invalidate();
-}
 
 // Linux XP2 RVA 0x2384ef0
 bool PlayerHasResourceVisibility::OnInitialize(const RequirementParameters& parameters) {
@@ -52,6 +60,12 @@ bool PlayerHasResourceVisibility::OnInitialize(const RequirementParameters& para
     return true;
 }
 
+// Linux XP2 RVA 0x2385000
+// Linux XP2 RVA 0x2385060
+PlayerHasResourceVisibility::~PlayerHasResourceVisibility() {
+    m_OnPlayerResourceVisibilityChanged.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x2385080
 RequirementState PlayerHasResourceVisibility::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
@@ -60,11 +74,18 @@ RequirementState PlayerHasResourceVisibility::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23850d0
+void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(
+    const GameEffects::PlayerReference & a,
+    GameCore::ResourceTypes b) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context == a && m_ResourceType == b) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasResourceVisibility>> autoregPlayerHasResourceVisibility;
-}
+
+} // namespace

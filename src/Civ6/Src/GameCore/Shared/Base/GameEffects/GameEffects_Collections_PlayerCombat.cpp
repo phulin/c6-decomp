@@ -1,25 +1,38 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_PlayerCombat.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x23413c0
-void PlayerCombat::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x23413b0
-const char* PlayerCombat::GetTypeName() { return "COLLECTION_PLAYER_COMBAT"; }
 
 // Linux XP2 RVA 0x2341330
 // Linux XP2 RVA 0x2341390
 PlayerCombat::~PlayerCombat() {
     m_CombatProposalAdded.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x23413b0
+const char* PlayerCombat::GetTypeName() { return "COLLECTION_PLAYER_COMBAT"; }
+
+// Linux XP2 RVA 0x23413c0
+void PlayerCombat::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x23413d0
 bool PlayerCombat::GetItems(ModifierObjectReferenceList& items) {
@@ -67,9 +80,8 @@ void PlayerCombat::OnCombatProposed(const ModifierObjectReference& object) {
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::PlayerCombat>> autoregPlayerCombat;
-}
+
+} // namespace

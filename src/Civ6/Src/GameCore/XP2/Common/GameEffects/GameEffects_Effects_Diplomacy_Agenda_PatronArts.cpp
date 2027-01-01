@@ -1,12 +1,26 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Agenda_PatronArts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <algorithm>
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -15,6 +29,16 @@ const char * DiplomacyAgendaPatronArts::GetTypeName() { return "EFFECT_DIPLOMACY
 
 // Linux XP2 RVA 0x23db900
 void DiplomacyAgendaPatronArts::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23db910
+bool DiplomacyAgendaPatronArts::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 70).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", -8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", 8).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x23dbaa0
 bool DiplomacyAgendaPatronArts::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -48,21 +72,10 @@ bool DiplomacyAgendaPatronArts::Apply(const GameEffects::PlayerReference & objec
 // Linux XP2 RVA 0x23dbc60
 bool DiplomacyAgendaPatronArts::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x23db910
-bool DiplomacyAgendaPatronArts::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopPercentage = args.GetNumericValue("TopPercentage", 70).AsInt() * 0.01f;
-    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
-    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", -8).AsInt();
-    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", 8).AsInt();
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaPatronArts>> autoregDiplomacyAgendaPatronArts;
-}
+
+} // namespace

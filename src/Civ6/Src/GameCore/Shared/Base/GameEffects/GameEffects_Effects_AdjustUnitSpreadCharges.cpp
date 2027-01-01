@@ -1,43 +1,56 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitSpreadCharges.h"
 
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
+
 namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x235b650
-void AdjustUnitSpreadCharges::AttachModifier(int) {
-    auto* owner = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
-    if (owner)
-        owner->EditPlayer()->EditUnits().ChangeExtraSpreadCharges(m_Amount);
-}
-
-// Linux XP2 RVA 0x235b680
-void AdjustUnitSpreadCharges::DetachModifier(int) {
-    auto* owner = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
-    if (owner)
-        owner->EditPlayer()->EditUnits().ChangeExtraSpreadCharges(-m_Amount);
-}
 
 // Linux XP2 RVA 0x235b560
 const char * AdjustUnitSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPREAD_CHARGES"; }
@@ -53,14 +66,27 @@ bool AdjustUnitSpreadCharges::Initialize(const GameEffects::EffectParameters & p
     return true;
 }
 
+// Linux XP2 RVA 0x235b650
+void AdjustUnitSpreadCharges::AttachModifier(int) {
+    auto* owner = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    if (owner)
+        owner->EditPlayer()->EditUnits().ChangeExtraSpreadCharges(m_Amount);
+}
+
+// Linux XP2 RVA 0x235b680
+void AdjustUnitSpreadCharges::DetachModifier(int) {
+    auto* owner = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    if (owner)
+        owner->EditPlayer()->EditUnits().ChangeExtraSpreadCharges(-m_Amount);
+}
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitSpreadCharges>> autoregAdjustUnitSpreadCharges;
-}
+
+} // namespace
 
 namespace GameEffects::Effects {
 

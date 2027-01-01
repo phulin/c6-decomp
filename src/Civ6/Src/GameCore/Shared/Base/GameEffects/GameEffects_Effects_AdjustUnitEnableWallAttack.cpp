@@ -1,11 +1,22 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitEnableWallAttack.h"
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -22,26 +33,25 @@ bool AdjustUnitEnableWallAttack::Initialize(const GameEffects::EffectParameters 
     return true;
 }
 
-// Linux XP2 RVA 0x2356ec0
-bool AdjustUnitEnableWallAttack::Remove(GameEffects::UnitReference object) {
-    object->EditCombatModifiers().SetEnableWallAttack(!m_Enable);
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitEnableWallAttack>> autoregAdjustUnitEnableWallAttack;
-}
+
+} // namespace
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2356e90
 bool AdjustUnitEnableWallAttack::Apply(GameEffects::UnitReference object) {
     object->EditCombatModifiers().SetEnableWallAttack(m_Enable != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356ec0
+bool AdjustUnitEnableWallAttack::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetEnableWallAttack(!m_Enable);
     return true;
 }
 

@@ -1,18 +1,38 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerSharesHomeContinent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -21,42 +41,6 @@ const char * PlayerSharesHomeContinent::GetTypeName() { return "REQUIREMENT_PLAY
 
 // Linux XP2 RVA 0x23c2ee0
 void PlayerSharesHomeContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23c3130
-// Linux XP2 RVA 0x23c3200
-PlayerSharesHomeContinent::~PlayerSharesHomeContinent() {
-    m_OnCityBuiltHandle.Unsubscribe();
-    m_OnCityConqueredHandle.Unsubscribe();
-    m_OnLastCityConqueredHandle.Unsubscribe();
-    m_OnCityDestroyedHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23c32c0
-void PlayerSharesHomeContinent::OnCityBuilt(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
-
-// Linux XP2 RVA 0x23c3400
-void PlayerSharesHomeContinent::OnCityDestroyed(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
-
-// Linux XP2 RVA 0x23c3360
-void PlayerSharesHomeContinent::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
 
 // Linux XP2 RVA 0x23c2ef0
 bool PlayerSharesHomeContinent::OnInitialize(const RequirementParameters& parameters) {
@@ -80,6 +64,15 @@ bool PlayerSharesHomeContinent::OnInitialize(const RequirementParameters& parame
     return true;
 }
 
+// Linux XP2 RVA 0x23c3130
+// Linux XP2 RVA 0x23c3200
+PlayerSharesHomeContinent::~PlayerSharesHomeContinent() {
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityConqueredHandle.Unsubscribe();
+    m_OnLastCityConqueredHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23c3220
 RequirementState PlayerSharesHomeContinent::Test() {
     const auto contextId = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
@@ -95,11 +88,37 @@ RequirementState PlayerSharesHomeContinent::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23c32c0
+void PlayerSharesHomeContinent::OnCityBuilt(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23c3360
+void PlayerSharesHomeContinent::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23c3400
+void PlayerSharesHomeContinent::OnCityDestroyed(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerSharesHomeContinent>> autoregPlayerSharesHomeContinent;
-}
+
+} // namespace

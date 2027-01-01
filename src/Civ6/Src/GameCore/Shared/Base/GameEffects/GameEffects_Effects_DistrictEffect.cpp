@@ -1,11 +1,10 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_DistrictEffect.h"
 
 namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23694e0
-bool DistrictEffect::Remove(GameEffects::DistrictReference district) { return false; }
 
 // Linux XP2 RVA 0x2369460
 bool DistrictEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
@@ -22,5 +21,8 @@ bool DistrictEffect::Remove(const GameEffects::ModifierObjectReference & object,
     if (target) return Remove(target);
     return false;
 }
+
+// Linux XP2 RVA 0x23694e0
+bool DistrictEffect::Remove(GameEffects::DistrictReference district) { return false; }
 
 } // namespace GameEffects::Effects

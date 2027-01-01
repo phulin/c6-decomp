@@ -1,48 +1,93 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
 
 #include <cstdint>
+
 #include <memory>
+
 #include <tuple>
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 
 namespace GameEffects::Objects {
+
+Game::Game(GameEffects::GameSubType subType, int32_t subValue)
+    : m_SubType(subType), m_SubValue(subValue) {}
+
+// Linux XP2 RVA 0x23eb660
+Game::~Game() {}
+
+// Linux XP2 RVA 0x23eb680
+static const GameEffects::ModifierObjectTypeId Game_TypeId = {0xc7d95be2, 0x48e2, 0x443a, {0x87, 0x49, 0x6d, 0x91, 0xf9, 0x29, 0xce, 0xed}};
 
 // Linux XP2 RVA 0x23eb6a0
 GameEffects::ModifierObjectReference Game::GetPrimaryObject() {
@@ -59,24 +104,6 @@ std::string Game::GetName() const {
     return "Game";
 }
 
-// Linux XP2 RVA 0x23eb950
-GameCore::Game::Instance * Game::EditGame() { return GameCore::Context::Globals::EditGame(); }
-
-// Linux XP2 RVA 0x23eb970
-const GameCore::Game::Instance * Game::GetGame() const { return GameCore::Context::Globals::GetGame(); }
-
-// Linux XP2 RVA 0x23eb7d0
-std::string GameEffects::Objects::Game::ToString() const { return "Game"; }
-
-} // namespace GameEffects::Objects
-
-// Linux XP2 RVA 0x23eb920
-bool GameEffects::Objects::Game::IsTemporary() const { return false; }
-
-namespace GameEffects::Objects {
-
-// Linux XP2 RVA 0x23eb680
-static const GameEffects::ModifierObjectTypeId Game_TypeId = {0xc7d95be2, 0x48e2, 0x443a, {0x87, 0x49, 0x6d, 0x91, 0xf9, 0x29, 0xce, 0xed}};
 GameEffects::ModifierObjectTypeId Game::GetTypeId() const {
     return Game_TypeId;
 }
@@ -105,6 +132,22 @@ bool Game::operator==(const IModifierObject& rhs) const {
     return m_SubType == other.m_SubType &&
            m_SubValue == other.m_SubValue;
 }
+
+// Linux XP2 RVA 0x23eb7d0
+std::string GameEffects::Objects::Game::ToString() const { return "Game"; }
+
+} // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23eb920
+bool GameEffects::Objects::Game::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23eb950
+GameCore::Game::Instance * Game::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+// Linux XP2 RVA 0x23eb970
+const GameCore::Game::Instance * Game::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
 
@@ -141,12 +184,6 @@ IStream& operator>>(IStream& loadFrom,
 } // namespace Serialization
 
 namespace GameEffects::Objects {
-
-Game::Game(GameEffects::GameSubType subType, int32_t subValue)
-    : m_SubType(subType), m_SubValue(subValue) {}
-
-// Linux XP2 RVA 0x23eb660
-Game::~Game() {}
 
 int32_t Game::GetGameSubValue() const {
     return m_SubValue;

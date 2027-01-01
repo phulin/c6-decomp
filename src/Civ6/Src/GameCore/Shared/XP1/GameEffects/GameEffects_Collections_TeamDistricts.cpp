@@ -1,34 +1,46 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_TeamDistricts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <cstddef>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x23a02c0
-const char* TeamDistricts::GetTypeName() { return "COLLECTION_TEAM_DISTRICTS"; }
-
-// Linux XP2 RVA 0x23a02d0
-void TeamDistricts::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x23a0630
-void TeamDistricts::OnDistrictConstructedOrDestroyed() {
-    Invalidate();
-}
 
 // Linux XP2 RVA 0x23a0230
 // Linux XP2 RVA 0x23a02a0
@@ -36,6 +48,12 @@ TeamDistricts::~TeamDistricts() {
     m_OnDistrictConstructed.Unsubscribe();
     m_OnDistrictDestroyed.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x23a02c0
+const char* TeamDistricts::GetTypeName() { return "COLLECTION_TEAM_DISTRICTS"; }
+
+// Linux XP2 RVA 0x23a02d0
+void TeamDistricts::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x23a02e0
 bool TeamDistricts::GetItems(ModifierObjectReferenceList& items) {
@@ -78,11 +96,15 @@ bool TeamDistricts::OnInitialize(const CollectionParameters& parameters) {
     return true;
 }
 
+// Linux XP2 RVA 0x23a0630
+void TeamDistricts::OnDistrictConstructedOrDestroyed() {
+    Invalidate();
+}
+
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::TeamDistricts>> autoregTeamDistricts;
-}
+
+} // namespace

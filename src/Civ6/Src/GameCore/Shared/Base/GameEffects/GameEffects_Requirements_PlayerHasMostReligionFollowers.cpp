@@ -1,39 +1,66 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasMostReligionFollowers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include <utility>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2384100
-void PlayerHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23844d0
-void PlayerHasMostReligionFollowers::OnGameTurnStarted() { Invalidate(); }
-
-// Linux XP2 RVA 0x23843d0
-// Linux XP2 RVA 0x2384440
-PlayerHasMostReligionFollowers::~PlayerHasMostReligionFollowers() {
-    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23840f0
 const char* PlayerHasMostReligionFollowers::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_MOST_RELIGION_FOLLOWERS";
+}
+
+// Linux XP2 RVA 0x2384100
+void PlayerHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2384110
+void PlayerHasMostReligionFollowers::PushTextArguments(LocalizedString& str) const {
+    PlayerInstancePtrVec tied;
+    int count;
+    auto state = SubRequirementState::InProgress;
+    if (CheckFollowerCount(count, tied)) state = tied.size() > 0 ? SubRequirementState::Tied : SubRequirementState::Completed;
+    const char* icon = SubRequirementStateIcon(state);
+    str.PushArgument(count);
+    str.NameArgument(str.GetArgumentCount(), "NumFollowers");
+    str.PushArgument(icon);
+    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 // Linux XP2 RVA 0x2384320
@@ -45,6 +72,12 @@ bool PlayerHasMostReligionFollowers::OnInitialize(const RequirementParameters& p
             OnGameTurnStarted();
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23843d0
+// Linux XP2 RVA 0x2384440
+PlayerHasMostReligionFollowers::~PlayerHasMostReligionFollowers() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2384460
@@ -89,24 +122,13 @@ bool PlayerHasMostReligionFollowers::CheckFollowerCount(
     return false;
 }
 
-// Linux XP2 RVA 0x2384110
-void PlayerHasMostReligionFollowers::PushTextArguments(LocalizedString& str) const {
-    PlayerInstancePtrVec tied;
-    int count;
-    auto state = SubRequirementState::InProgress;
-    if (CheckFollowerCount(count, tied)) state = tied.size() > 0 ? SubRequirementState::Tied : SubRequirementState::Completed;
-    const char* icon = SubRequirementStateIcon(state);
-    str.PushArgument(count);
-    str.NameArgument(str.GetArgumentCount(), "NumFollowers");
-    str.PushArgument(icon);
-    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
-}
+// Linux XP2 RVA 0x23844d0
+void PlayerHasMostReligionFollowers::OnGameTurnStarted() { Invalidate(); }
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasMostReligionFollowers>> autoregPlayerHasMostReligionFollowers;
-}
+
+} // namespace

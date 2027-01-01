@@ -1,12 +1,26 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Agenda_Kaitiakitanga.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -15,6 +29,16 @@ const char * DiplomacyAgendaKaitiakitanga::GetTypeName() { return "EFFECT_DIPLOM
 
 // Linux XP2 RVA 0x23dacb0
 void DiplomacyAgendaKaitiakitanga::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23dacc0
+bool DiplomacyAgendaKaitiakitanga::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 60).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 40).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x23dae50
 bool DiplomacyAgendaKaitiakitanga::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -101,21 +125,10 @@ bool DiplomacyAgendaKaitiakitanga::Apply(const GameEffects::PlayerReference & ob
 // Linux XP2 RVA 0x23db3c0
 bool DiplomacyAgendaKaitiakitanga::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x23dacc0
-bool DiplomacyAgendaKaitiakitanga::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopPercentage = args.GetNumericValue("TopPercentage", 60).AsInt() * 0.01f;
-    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 40).AsInt() * 0.01f;
-    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
-    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaKaitiakitanga>> autoregDiplomacyAgendaKaitiakitanga;
-}
+
+} // namespace

@@ -1,39 +1,58 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerGotGreatPerson.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23bb0b0
-void PlayerGotGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23bb240
-// Linux XP2 RVA 0x23bb2a0
-PlayerGotGreatPerson::~PlayerGotGreatPerson() {
-    m_OnGreatPersonGainedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23bb0a0
 const char* PlayerGotGreatPerson::GetTypeName() {
     return "REQUIREMENT_PLAYER_GOT_GREAT_PERSON";
 }
+
+// Linux XP2 RVA 0x23bb0b0
+void PlayerGotGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23bb0c0
 bool PlayerGotGreatPerson::OnInitialize(const GameEffects::RequirementParameters & parameters) {
@@ -48,6 +67,12 @@ bool PlayerGotGreatPerson::OnInitialize(const GameEffects::RequirementParameters
             if (unit) OnGreatPersonGained(unit);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bb240
+// Linux XP2 RVA 0x23bb2a0
+PlayerGotGreatPerson::~PlayerGotGreatPerson() {
+    m_OnGreatPersonGainedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23bb2c0
@@ -76,9 +101,8 @@ void PlayerGotGreatPerson::OnGreatPersonGained(const GameEffects::UnitReference 
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerGotGreatPerson>> autoregPlayerGotGreatPerson;
-}
+
+} // namespace

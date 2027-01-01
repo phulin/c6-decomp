@@ -1,31 +1,42 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotAdjacentTerrainTypeMatches.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23c4c40
-void PlotAdjacentTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23c4e90
-// Linux XP2 RVA 0x23c4ef0
-PlotAdjacentTerrainTypeMatches::~PlotAdjacentTerrainTypeMatches() {
-    m_PlotAnnexedHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23c4c30
 const char* PlotAdjacentTerrainTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_TERRAIN_TYPE_MATCHES";
 }
+
+// Linux XP2 RVA 0x23c4c40
+void PlotAdjacentTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23c4c50
 bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(
@@ -46,10 +57,10 @@ bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(
     return true;
 }
 
-// Linux XP2 RVA 0x23c4f30
-void PlotAdjacentTerrainTypeMatches::OnPlotChanged(GameCore::Map::Plot::Instance * plot) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
-    if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
+// Linux XP2 RVA 0x23c4e90
+// Linux XP2 RVA 0x23c4ef0
+PlotAdjacentTerrainTypeMatches::~PlotAdjacentTerrainTypeMatches() {
+    m_PlotAnnexedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23c4f10
@@ -59,11 +70,16 @@ RequirementState PlotAdjacentTerrainTypeMatches::TestAdjacentPlot(
         ? RequirementState::Met : RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23c4f30
+void PlotAdjacentTerrainTypeMatches::OnPlotChanged(GameCore::Map::Plot::Instance * plot) {
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
+    if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotAdjacentTerrainTypeMatches>> autoregPlotAdjacentTerrainTypeMatches;
-}
+
+} // namespace

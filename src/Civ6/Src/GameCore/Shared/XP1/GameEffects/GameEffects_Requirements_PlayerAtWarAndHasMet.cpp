@@ -1,27 +1,55 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerAtWarAndHasMet.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 
 namespace GameEffects::Requirements {
 
 const int PlayerAtWarAndHaveMet::HAS_MET_AND_BEEN_TO_WAR =
     GameCore::Utilities::MakeHash("HAS_MET_AND_BEEN_TO_WAR");
+
+} // namespace GameEffects::Requirements
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23b7390
 const char * PlayerAtWarAndHaveMet::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_AND_HAS_MET"; }
@@ -66,23 +94,6 @@ PlayerAtWarAndHaveMet::~PlayerAtWarAndHaveMet() {
     m_OnWarDeclaredHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x23b7820
-void PlayerAtWarAndHaveMet::OnWarDeclared(
-    const GameEffects::PlayerReference & a,
-    const GameEffects::PlayerReference & b,
-    GameCore::WarTypes) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (subject == a || subject == b) Invalidate();
-}
-
-// Linux XP2 RVA 0x23b7870
-void PlayerAtWarAndHaveMet::OnPeaceDeclared(
-    const GameEffects::PlayerReference & a,
-    const GameEffects::PlayerReference & b) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (subject == a || subject == b) Invalidate();
-}
-
 // Linux XP2 RVA 0x23b7660
 RequirementState PlayerAtWarAndHaveMet::Test() {
     const auto* const playerOpponent = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
@@ -113,11 +124,27 @@ void PlayerAtWarAndHaveMet::OnPlayerMet(
         Invalidate();
 }
 
+// Linux XP2 RVA 0x23b7820
+void PlayerAtWarAndHaveMet::OnWarDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b,
+    GameCore::WarTypes) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b7870
+void PlayerAtWarAndHaveMet::OnPeaceDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerAtWarAndHaveMet>> autoregPlayerAtWarAndHaveMet;
-}
+
+} // namespace

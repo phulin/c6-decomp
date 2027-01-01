@@ -1,19 +1,30 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_OptimusPrinceps.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
-// Linux XP2 RVA 0x2364080
-bool GameEffects::Effects::DiplomacyAgendaOptimusPrinceps::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -22,6 +33,16 @@ const char * DiplomacyAgendaOptimusPrinceps::GetTypeName() { return "EFFECT_DIPL
 
 // Linux XP2 RVA 0x2363cf0
 void DiplomacyAgendaOptimusPrinceps::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2363d00
+bool DiplomacyAgendaOptimusPrinceps::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopTerritoryPercentage = args.GetNumericValue("TopTerritoryPercentage", 25).AsInt() * 0.01f;
+    m_TopTerritoryBonus = args.GetNumericValue("TopTerritoryBonus", 8).AsInt();
+    m_EquivalentTerritoryPercentage = args.GetNumericValue("EquivalentTerritoryPercentage", 20).AsInt() * 0.01f;
+    m_BetterTerritoryBonus = args.GetNumericValue("BetterTerritoryBonus", 5).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x2363e90
 bool DiplomacyAgendaOptimusPrinceps::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -57,15 +78,14 @@ bool DiplomacyAgendaOptimusPrinceps::Apply(const GameEffects::PlayerReference & 
 // Linux XP2 RVA 0x2364070
 bool DiplomacyAgendaOptimusPrinceps::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2363d00
-bool DiplomacyAgendaOptimusPrinceps::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopTerritoryPercentage = args.GetNumericValue("TopTerritoryPercentage", 25).AsInt() * 0.01f;
-    m_TopTerritoryBonus = args.GetNumericValue("TopTerritoryBonus", 8).AsInt();
-    m_EquivalentTerritoryPercentage = args.GetNumericValue("EquivalentTerritoryPercentage", 20).AsInt() * 0.01f;
-    m_BetterTerritoryBonus = args.GetNumericValue("BetterTerritoryBonus", 5).AsInt();
-    return true;
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2364080
+bool GameEffects::Effects::DiplomacyAgendaOptimusPrinceps::SupportsRemove() const {
+    return false;
 }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2364090
 void DiplomacyAgendaOptimusPrinceps::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -81,9 +101,8 @@ void DiplomacyAgendaOptimusPrinceps::PushTextArguments(LocalizedString& str, int
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaOptimusPrinceps>> autoregDiplomacyAgendaOptimusPrinceps;
-}
+
+} // namespace

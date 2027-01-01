@@ -1,67 +1,203 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleRequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleRequirementSetDefinition.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasMostWMDCityHits.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerIsDifferentSecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerIsSameSecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerNukeLove.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_TeamHasMostWMDCityHits.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_SimpleRequirement.h"
 
 namespace GameEffects {
+
+// Linux XP2 RVA 0x23cbdc0
+std::unique_ptr<Database::IDatabaseQuery1> DatabaseUtility::CreateModifierQuery(const char * szQuery) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB ? pDB->Query(szQuery, -1) : nullptr);
+    return pQuery;
+}
+
+// Linux XP2 RVA 0x23cbe00
+bool DatabaseUtility::GetModifierDefinitions(Database::IDatabaseQuery1 * pQuery,
+                                             ModifierDefinitionReferenceList & list) const {
+    if (!pQuery) return false;
+    std::string modifierId;
+    while (pQuery->Step()) {
+        modifierId = StringOrEmpty(pQuery->GetText(0));
+        if (modifierId.empty()) continue;
+        auto definition = m_ModifierSystem.GetModifierDefinition(modifierId);
+        if (definition) list.emplace_back(std::move(definition));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23cbfd0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(Database::IDatabaseQuery1 * pQuery) const {
+    ModifierDefinitionReferenceList definitions;
+    if (pQuery) {
+        std::string modifierId;
+        while (pQuery->Step()) {
+            modifierId = StringOrEmpty(pQuery->GetText(0));
+            if (!modifierId.empty()) {
+                auto definition = m_ModifierSystem.GetModifierDefinition(modifierId);
+                if (definition) definitions.emplace_back(std::move(definition));
+            }
+        }
+        pQuery->Reset();
+    }
+    return definitions;
+}
+
+// Linux XP2 RVA 0x23cc1c0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
+    if (pQuery) return GetModifierDefinitions(pQuery.get());
+    ModifierDefinitionReferenceList emptyModifiers;
+    return emptyModifiers;
+}
+
+// Linux XP2 RVA 0x23cc2a0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString,
+                                                                         const char * modQueryArg1) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
+    if (pQuery) {
+        pQuery->BindText(1, modQueryArg1, -1);
+        return GetModifierDefinitions(pQuery.get());
+    }
+    ModifierDefinitionReferenceList emptyModifiers;
+    return emptyModifiers;
+}
+
+// Linux XP2 RVA 0x23cc3a0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString,
+                                                                         const char * modQueryArg1,
+                                                                         const char * modQueryArg2) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
+    if (pQuery) {
+        pQuery->BindText(1, modQueryArg1, -1);
+        pQuery->BindText(2, modQueryArg2, -1);
+        return GetModifierDefinitions(pQuery.get());
+    }
+    ModifierDefinitionReferenceList emptyModifiers;
+    return emptyModifiers;
+}
 
 // Linux XP2 RVA 0x232eed0
 std::vector<DatabaseUtility::DynamicModifier> DatabaseUtility::GetDynamicModifiers() {
@@ -84,6 +220,166 @@ std::vector<DatabaseUtility::DynamicModifier> DatabaseUtility::GetDynamicModifie
         }
     }
     return dynamicModifiers;
+}
+
+// Linux XP2 RVA 0x23cc4c0
+const char * DatabaseUtility::GetAllianceModifiersSingleLevelSql() {
+    return "SELECT ModifierId from AllianceEffects where AllianceType = ? AND LevelRequirement = ? ORDER "
+        "BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc4d0
+const char * DatabaseUtility::GetAllianceModifiersSql() {
+    return "SELECT ModifierId from AllianceEffects where AllianceType = ? AND LevelRequirement <= ? ORDER "
+        "BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc4e0
+const char * DatabaseUtility::GetBuildingModifiersSql() {
+    return "SELECT ModifierId from BuildingModifiers where BuildingType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc4f0
+const char * DatabaseUtility::GetCivicModifiersSql() {
+    return "SELECT ModifierId from CivicModifiers where CivicType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc500
+const char * DatabaseUtility::GetDistrictModifiersSql() {
+    return "SELECT ModifierId from DistrictModifiers where DistrictType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc510
+const char * DatabaseUtility::GetGameModifiersSql() {
+    return "SELECT ModifierId from GameModifiers ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc520
+const char * DatabaseUtility::GetImprovementModifiersSql() {
+    return "SELECT ModifierId from ImprovementModifiers where ImprovementType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc530
+const char * DatabaseUtility::GetPlayerTraitModifiersSql() {
+    return "WITH RECURSIVE Leader_Tree(leaderName) AS ( \tVALUES(?) UNION \tSELECT InheritFrom FROM Leaders, "
+        "Leader_Tree WHERE Leaders.LeaderType = Leader_Tree.leaderName \t) SELECT "
+        "TraitModifiers.ModifierId FROM TraitModifiers LEFT JOIN LeaderTraits ON LeaderTraits.TraitType "
+        "= TraitModifiers.TraitType LEFT JOIN CivilizationTraits ON CivilizationTraits.TraitType = "
+        "TraitModifiers.TraitType WHERE LeaderTraits.LeaderType IN Leader_Tree OR "
+        "CivilizationTraits.CivilizationType = ? ORDER BY TraitModifiers.ModifierId";
+}
+
+// Linux XP2 RVA 0x23cc540
+const char * DatabaseUtility::GetProjectModifiersSql() {
+    return "SELECT ModifierId from ProjectCompletionModifiers where ProjectType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc550
+const char * DatabaseUtility::GetAgendaTraitModifiersSql() {
+    return "SELECT TraitModifiers.ModifierId FROM TraitModifiers LEFT JOIN AgendaTraits ON "
+        "AgendaTraits.TraitType = TraitModifiers.TraitType WHERE AgendaTraits.AgendaType = ? ORDER BY "
+        "TraitModifiers.ModifierId";
+}
+
+// Linux XP2 RVA 0x23cc560
+const char * DatabaseUtility::GetPolicyModifiersSql() {
+    return "SELECT ModifierId from PolicyModifiers where PolicyType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc570
+const char * DatabaseUtility::GetGovernmentModifiersSql() {
+    return "SELECT ModifierId from GovernmentModifiers where GovernmentType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc580
+const char * DatabaseUtility::GetBeliefModifiersSql() {
+    return "SELECT ModifierId from BeliefModifiers where BeliefType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc590
+const char * DatabaseUtility::GetTechModifiersSql() {
+    return "SELECT ModifierId from TechnologyModifiers where TechnologyType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc5a0
+const char * DatabaseUtility::GetUnitAbilityModifiersSql() {
+    return "SELECT ModifierId from UnitAbilityModifiers where UnitAbilityType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc5b0
+const char * DatabaseUtility::GetUnitAbilityModifiersForUnitSql() {
+    return "SELECT ModifierId FROM UnitAbilityModifiers Mods INNER JOIN UnitAbilities Abilities ON "
+        "Abilities.UnitAbilityType = Mods.UnitAbilityType INNER JOIN TypeTags AbilityTags ON "
+        "Abilities.UnitAbilityType = AbilityTags.Type WHERE Abilities.Inactive = 0 AND AbilityTags.Tag "
+        "IN ( SELECT Tag FROM TypeTags UnitTags WHERE UnitTags.Type = ? );";
+}
+
+// Linux XP2 RVA 0x23cc5c0
+const char * DatabaseUtility::GetUnitPromotionModifiersSql() {
+    return "SELECT ModifierId from UnitPromotionModifiers where UnitPromotionType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc5d0
+const char * DatabaseUtility::GetGoodyHutSql() {
+    return "SELECT ModifierId from GoodyHutSubTypes where SubTypeGoodyHut = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc5e0
+const char * DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql() {
+    return "SELECT ModifierId from GreatPersonIndividualBirthModifiers where GreatPersonIndividualType = ? "
+        "ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc5f0
+const char * DatabaseUtility::GetGreatPersonIndividualActionModifiersSql() {
+    return "SELECT ModifierId from GreatPersonIndividualActionModifiers where GreatPersonIndividualType = "
+        "? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc600
+const char * DatabaseUtility::GetGreatPersonIndividualActionModifiersWithTargetSql() {
+    return "SELECT ModifierId, AttachmentTargetType from GreatPersonIndividualActionModifiers where "
+        "GreatPersonIndividualType = ? AND AttachmentTargetType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc610
+const char * DatabaseUtility::GetProjectCompletionModifiersSql() {
+    return "SELECT ModifierId from ProjectCompletionModifiers where ProjectType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc620
+const char * DatabaseUtility::GetGovernorModifiersSql() {
+    return "SELECT ModifierId FROM GovernorPromotionModifiers gpm inner join GovernorPromotions gp on "
+        "gpm.GovernorPromotionType = gp.GovernorPromotionType inner join GovernorPromotionSets gps on "
+        "gp.GovernorPromotionType = gps.GovernorPromotion where gps.GovernorType = ? and gp.BaseAbility "
+        "= 1";
+}
+
+// Linux XP2 RVA 0x23cc630
+const char * DatabaseUtility::GetGovernorPromotionsModifiersSql() {
+    return "SELECT ModifierId from GovernorPromotionModifiers where GovernorPromotionType = ? ORDER BY "
+        "ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc640
+const char * DatabaseUtility::GetCommemorationModifiersSql() {
+    return "SELECT ModifierId from CommemorationModifiers where CommemorationType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc650
+const char * DatabaseUtility::GetComplimentModifiersSql() {
+    return "SELECT ModifierId from ComplimentModifiers where CommemorationType = ? ORDER BY ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc660
+const char * DatabaseUtility::GetCongressResolutionModifiersSql() {
+    return "SELECT ModifierId from ResolutionEffects where ResolutionType = ? AND WhichEffect = ? ORDER BY "
+        "ModifierId;";
+}
+
+// Linux XP2 RVA 0x23cc670
+const char * DatabaseUtility::GetGreatWorkModifiersSql() {
+    return "SELECT ModifierId from GreatWorkModifiers where GreatWorkType = ? ORDER BY ModifierId;";
 }
 
 // Linux XP2 RVA 0x23cab90
@@ -249,245 +545,6 @@ void DatabaseUtility::PopulateRequirementSetDefinitions(Database::IDatabaseConne
     Logging::LoadedRequirementSetDefinitions(count);
     pQuery->Reset();
 }
-
-// Linux XP2 RVA 0x23cbdc0
-std::unique_ptr<Database::IDatabaseQuery1> DatabaseUtility::CreateModifierQuery(const char * szQuery) const {
-    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB ? pDB->Query(szQuery, -1) : nullptr);
-    return pQuery;
-}
-
-// Linux XP2 RVA 0x23cbe00
-bool DatabaseUtility::GetModifierDefinitions(Database::IDatabaseQuery1 * pQuery,
-                                             ModifierDefinitionReferenceList & list) const {
-    if (!pQuery) return false;
-    std::string modifierId;
-    while (pQuery->Step()) {
-        modifierId = StringOrEmpty(pQuery->GetText(0));
-        if (modifierId.empty()) continue;
-        auto definition = m_ModifierSystem.GetModifierDefinition(modifierId);
-        if (definition) list.emplace_back(std::move(definition));
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x23cbfd0
-ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(Database::IDatabaseQuery1 * pQuery) const {
-    ModifierDefinitionReferenceList definitions;
-    if (pQuery) {
-        std::string modifierId;
-        while (pQuery->Step()) {
-            modifierId = StringOrEmpty(pQuery->GetText(0));
-            if (!modifierId.empty()) {
-                auto definition = m_ModifierSystem.GetModifierDefinition(modifierId);
-                if (definition) definitions.emplace_back(std::move(definition));
-            }
-        }
-        pQuery->Reset();
-    }
-    return definitions;
-}
-
-// Linux XP2 RVA 0x23cc1c0
-ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString) const {
-    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
-    if (pQuery) return GetModifierDefinitions(pQuery.get());
-    ModifierDefinitionReferenceList emptyModifiers;
-    return emptyModifiers;
-}
-
-// Linux XP2 RVA 0x23cc2a0
-ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString,
-                                                                         const char * modQueryArg1) const {
-    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
-    if (pQuery) {
-        pQuery->BindText(1, modQueryArg1, -1);
-        return GetModifierDefinitions(pQuery.get());
-    }
-    ModifierDefinitionReferenceList emptyModifiers;
-    return emptyModifiers;
-}
-
-// Linux XP2 RVA 0x23cc3a0
-ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString,
-                                                                         const char * modQueryArg1,
-                                                                         const char * modQueryArg2) const {
-    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
-    if (pQuery) {
-        pQuery->BindText(1, modQueryArg1, -1);
-        pQuery->BindText(2, modQueryArg2, -1);
-        return GetModifierDefinitions(pQuery.get());
-    }
-    ModifierDefinitionReferenceList emptyModifiers;
-    return emptyModifiers;
-}
-
-// Linux XP2 RVA 0x23cc4c0
-const char * DatabaseUtility::GetAllianceModifiersSingleLevelSql() {
-    return "SELECT ModifierId from AllianceEffects where AllianceType = ? AND LevelRequirement = ? ORDER "
-        "BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc4d0
-const char * DatabaseUtility::GetAllianceModifiersSql() {
-    return "SELECT ModifierId from AllianceEffects where AllianceType = ? AND LevelRequirement <= ? ORDER "
-        "BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc4e0
-const char * DatabaseUtility::GetBuildingModifiersSql() {
-    return "SELECT ModifierId from BuildingModifiers where BuildingType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc4f0
-const char * DatabaseUtility::GetCivicModifiersSql() {
-    return "SELECT ModifierId from CivicModifiers where CivicType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc500
-const char * DatabaseUtility::GetDistrictModifiersSql() {
-    return "SELECT ModifierId from DistrictModifiers where DistrictType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc510
-const char * DatabaseUtility::GetGameModifiersSql() {
-    return "SELECT ModifierId from GameModifiers ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc520
-const char * DatabaseUtility::GetImprovementModifiersSql() {
-    return "SELECT ModifierId from ImprovementModifiers where ImprovementType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc530
-const char * DatabaseUtility::GetPlayerTraitModifiersSql() {
-    return "WITH RECURSIVE Leader_Tree(leaderName) AS ( \tVALUES(?) UNION \tSELECT InheritFrom FROM Leaders, "
-        "Leader_Tree WHERE Leaders.LeaderType = Leader_Tree.leaderName \t) SELECT "
-        "TraitModifiers.ModifierId FROM TraitModifiers LEFT JOIN LeaderTraits ON LeaderTraits.TraitType "
-        "= TraitModifiers.TraitType LEFT JOIN CivilizationTraits ON CivilizationTraits.TraitType = "
-        "TraitModifiers.TraitType WHERE LeaderTraits.LeaderType IN Leader_Tree OR "
-        "CivilizationTraits.CivilizationType = ? ORDER BY TraitModifiers.ModifierId";
-}
-
-// Linux XP2 RVA 0x23cc540
-const char * DatabaseUtility::GetProjectModifiersSql() {
-    return "SELECT ModifierId from ProjectCompletionModifiers where ProjectType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc550
-const char * DatabaseUtility::GetAgendaTraitModifiersSql() {
-    return "SELECT TraitModifiers.ModifierId FROM TraitModifiers LEFT JOIN AgendaTraits ON "
-        "AgendaTraits.TraitType = TraitModifiers.TraitType WHERE AgendaTraits.AgendaType = ? ORDER BY "
-        "TraitModifiers.ModifierId";
-}
-
-// Linux XP2 RVA 0x23cc560
-const char * DatabaseUtility::GetPolicyModifiersSql() {
-    return "SELECT ModifierId from PolicyModifiers where PolicyType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc570
-const char * DatabaseUtility::GetGovernmentModifiersSql() {
-    return "SELECT ModifierId from GovernmentModifiers where GovernmentType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc580
-const char * DatabaseUtility::GetBeliefModifiersSql() {
-    return "SELECT ModifierId from BeliefModifiers where BeliefType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc590
-const char * DatabaseUtility::GetTechModifiersSql() {
-    return "SELECT ModifierId from TechnologyModifiers where TechnologyType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc5a0
-const char * DatabaseUtility::GetUnitAbilityModifiersSql() {
-    return "SELECT ModifierId from UnitAbilityModifiers where UnitAbilityType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc5b0
-const char * DatabaseUtility::GetUnitAbilityModifiersForUnitSql() {
-    return "SELECT ModifierId FROM UnitAbilityModifiers Mods INNER JOIN UnitAbilities Abilities ON "
-        "Abilities.UnitAbilityType = Mods.UnitAbilityType INNER JOIN TypeTags AbilityTags ON "
-        "Abilities.UnitAbilityType = AbilityTags.Type WHERE Abilities.Inactive = 0 AND AbilityTags.Tag "
-        "IN ( SELECT Tag FROM TypeTags UnitTags WHERE UnitTags.Type = ? );";
-}
-
-// Linux XP2 RVA 0x23cc5c0
-const char * DatabaseUtility::GetUnitPromotionModifiersSql() {
-    return "SELECT ModifierId from UnitPromotionModifiers where UnitPromotionType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc5d0
-const char * DatabaseUtility::GetGoodyHutSql() {
-    return "SELECT ModifierId from GoodyHutSubTypes where SubTypeGoodyHut = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc5e0
-const char * DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql() {
-    return "SELECT ModifierId from GreatPersonIndividualBirthModifiers where GreatPersonIndividualType = ? "
-        "ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc5f0
-const char * DatabaseUtility::GetGreatPersonIndividualActionModifiersSql() {
-    return "SELECT ModifierId from GreatPersonIndividualActionModifiers where GreatPersonIndividualType = "
-        "? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc600
-const char * DatabaseUtility::GetGreatPersonIndividualActionModifiersWithTargetSql() {
-    return "SELECT ModifierId, AttachmentTargetType from GreatPersonIndividualActionModifiers where "
-        "GreatPersonIndividualType = ? AND AttachmentTargetType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc610
-const char * DatabaseUtility::GetProjectCompletionModifiersSql() {
-    return "SELECT ModifierId from ProjectCompletionModifiers where ProjectType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc620
-const char * DatabaseUtility::GetGovernorModifiersSql() {
-    return "SELECT ModifierId FROM GovernorPromotionModifiers gpm inner join GovernorPromotions gp on "
-        "gpm.GovernorPromotionType = gp.GovernorPromotionType inner join GovernorPromotionSets gps on "
-        "gp.GovernorPromotionType = gps.GovernorPromotion where gps.GovernorType = ? and gp.BaseAbility "
-        "= 1";
-}
-
-// Linux XP2 RVA 0x23cc630
-const char * DatabaseUtility::GetGovernorPromotionsModifiersSql() {
-    return "SELECT ModifierId from GovernorPromotionModifiers where GovernorPromotionType = ? ORDER BY "
-        "ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc640
-const char * DatabaseUtility::GetCommemorationModifiersSql() {
-    return "SELECT ModifierId from CommemorationModifiers where CommemorationType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc650
-const char * DatabaseUtility::GetComplimentModifiersSql() {
-    return "SELECT ModifierId from ComplimentModifiers where CommemorationType = ? ORDER BY ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc660
-const char * DatabaseUtility::GetCongressResolutionModifiersSql() {
-    return "SELECT ModifierId from ResolutionEffects where ResolutionType = ? AND WhichEffect = ? ORDER BY "
-        "ModifierId;";
-}
-
-// Linux XP2 RVA 0x23cc670
-const char * DatabaseUtility::GetGreatWorkModifiersSql() {
-    return "SELECT ModifierId from GreatWorkModifiers where GreatWorkType = ? ORDER BY ModifierId;";
-}
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 DatabaseUtility::DatabaseUtility(ModifierSystem & modifierSystem, RequirementSystem & requirementSystem)
     : m_ModifierSystem(modifierSystem), m_RequirementSystem(requirementSystem) {}

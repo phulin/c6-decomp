@@ -1,24 +1,36 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_MajorTeams.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <algorithm>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x2340920
-void MajorTeams::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x2340910
-const char* MajorTeams::GetTypeName() { return "COLLECTION_MAJOR_TEAMS"; }
 
 // Linux XP2 RVA 0x2340850
 // Linux XP2 RVA 0x23408f0
@@ -27,6 +39,12 @@ MajorTeams::~MajorTeams() {
     m_OnPlayerAddedToGameEventHandle.Unsubscribe();
     m_OnPlayerRevivedEventHandle.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x2340910
+const char* MajorTeams::GetTypeName() { return "COLLECTION_MAJOR_TEAMS"; }
+
+// Linux XP2 RVA 0x2340920
+void MajorTeams::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x2340930
 bool MajorTeams::GetItems(ModifierObjectReferenceList& items) {
@@ -67,9 +85,8 @@ void MajorTeams::OnPlayerRemovedFromOrAddedToGame(const GameCore::Player::Instan
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::MajorTeams>> autoregMajorTeams;
-}
+
+} // namespace

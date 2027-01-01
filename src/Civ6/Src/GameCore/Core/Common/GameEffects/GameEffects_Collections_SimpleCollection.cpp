@@ -1,18 +1,14 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Collections_SimpleCollection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x2327150
-bool SimpleCollection::IsStreamingCollection() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2327210
-void SimpleCollection::PushTextArguments(LocalizedString&) const {}
 
 // Linux XP2 RVA 0x2327030
 SimpleCollection::SimpleCollection() : m_OnChangedEvent(nullptr), m_OnItemsAddedOrRemovedEvent(nullptr) {}
@@ -24,6 +20,11 @@ bool SimpleCollection::Initialize(const CollectionParameters& parameters) {
     return true;
 }
 
+// Linux XP2 RVA 0x2327150
+bool SimpleCollection::IsStreamingCollection() const {
+    return false;
+}
+
 // Linux XP2 RVA 0x2327160
 bool SimpleCollection::Items(ModifierObjectReferenceList& items) {
     items.clear();
@@ -33,6 +34,9 @@ bool SimpleCollection::Items(ModifierObjectReferenceList& items) {
     }
     return true;
 }
+
+// Linux XP2 RVA 0x2327210
+void SimpleCollection::PushTextArguments(LocalizedString&) const {}
 
 // Linux XP2 RVA 0x2327220
 bool SimpleCollection::GetMetaDataValue(const std::string&, ModifierObjectReference,
@@ -88,10 +92,6 @@ void SimpleCollection::Invalidate() {
 bool SimpleCollection::OnInitialize(const CollectionParameters& parameters) {
     return true;
 }
-
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
 
 const ModifierObjectReference& SimpleCollection::GetOwner() const {
     return m_Owner;

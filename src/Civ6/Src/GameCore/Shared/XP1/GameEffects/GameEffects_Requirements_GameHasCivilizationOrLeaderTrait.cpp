@@ -1,17 +1,36 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_GameHasCivilizationOrLeaderTrait.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -20,9 +39,6 @@ const char * GameHasCivilizationOrLeaderTrait::GetTypeName() { return "REQUIREME
 
 // Linux XP2 RVA 0x23b5560
 void GameHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23b5610
-GameHasCivilizationOrLeaderTrait::~GameHasCivilizationOrLeaderTrait() {}
 
 // Linux XP2 RVA 0x23b5570
 void GameHasCivilizationOrLeaderTrait::PushTextArguments(LocalizedString&) const {}
@@ -35,6 +51,9 @@ bool GameHasCivilizationOrLeaderTrait::OnInitialize(const GameEffects::Requireme
     m_szTrait = args.GetStringValue("TraitType", "").c_str();
     return true;
 }
+
+// Linux XP2 RVA 0x23b5610
+GameHasCivilizationOrLeaderTrait::~GameHasCivilizationOrLeaderTrait() {}
 
 // Linux XP2 RVA 0x23b5630
 GameEffects::RequirementState GameHasCivilizationOrLeaderTrait::Test() {
@@ -67,9 +86,8 @@ GameEffects::RequirementState GameHasCivilizationOrLeaderTrait::Test() {
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameHasCivilizationOrLeaderTrait>> autoregGameHasCivilizationOrLeaderTrait;
-}
+
+} // namespace

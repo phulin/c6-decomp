@@ -1,20 +1,45 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitHasAbility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2396ca0
+const char* UnitHasAbility::GetTypeName() {
+    return "REQUIREMENT_UNIT_HAS_ABILITY";
+}
 
 // Linux XP2 RVA 0x2396cb0
 void UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
@@ -38,6 +63,24 @@ bool UnitHasAbility::OnInitialize(const GameEffects::RequirementParameters & par
     return true;
 }
 
+// Linux XP2 RVA 0x2396e30
+// Linux XP2 RVA 0x2396eb0
+UnitHasAbility::~UnitHasAbility() {
+    m_OnUnitAbilityEarnedHandle.Unsubscribe();
+    m_OnUnitAbilityRevokedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2396ed0
+RequirementState UnitHasAbility::Test() {
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    if (view) {
+        const auto* unit = view->GetUnit();
+        if (unit && unit->HasAbility(m_AbilityType))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
+}
+
 // Linux XP2 RVA 0x2396f20
 void UnitHasAbility::OnUnitAbilityChanged(
     GameEffects::UnitReference unit,
@@ -52,34 +95,10 @@ void UnitHasAbility::OnUnitAbilityChanged(
     }
 }
 
-// Linux XP2 RVA 0x2396e30
-// Linux XP2 RVA 0x2396eb0
-UnitHasAbility::~UnitHasAbility() {
-    m_OnUnitAbilityEarnedHandle.Unsubscribe();
-    m_OnUnitAbilityRevokedHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x2396ca0
-const char* UnitHasAbility::GetTypeName() {
-    return "REQUIREMENT_UNIT_HAS_ABILITY";
-}
-
-// Linux XP2 RVA 0x2396ed0
-RequirementState UnitHasAbility::Test() {
-    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
-    if (view) {
-        const auto* unit = view->GetUnit();
-        if (unit && unit->HasAbility(m_AbilityType))
-            return RequirementState::Met;
-    }
-    return RequirementState::NotMet;
-}
-
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::UnitHasAbility>> autoregUnitHasAbility;
-}
+
+} // namespace

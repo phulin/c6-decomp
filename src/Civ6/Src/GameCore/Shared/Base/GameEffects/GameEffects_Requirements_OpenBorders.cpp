@@ -1,36 +1,48 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_OpenBorders.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x237ae70
-void OpenBorders::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x237b100
-// Linux XP2 RVA 0x237b1b0
-OpenBorders::~OpenBorders() {
-    m_OnEstablishedEventHandle.Unsubscribe();
-    m_OnEndedEventHandle.Unsubscribe();
-    m_OnOwnerTurnStarted.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x237ae60
 const char* OpenBorders::GetTypeName() {
     return "REQUIREMENT_OPEN_BORDERS";
 }
+
+// Linux XP2 RVA 0x237ae70
+void OpenBorders::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x237ae80
 bool OpenBorders::OnInitialize(const GameEffects::RequirementParameters& parameters) {
@@ -64,6 +76,14 @@ bool OpenBorders::OnInitialize(const GameEffects::RequirementParameters& paramet
         }
     }
     return true;
+}
+
+// Linux XP2 RVA 0x237b100
+// Linux XP2 RVA 0x237b1b0
+OpenBorders::~OpenBorders() {
+    m_OnEstablishedEventHandle.Unsubscribe();
+    m_OnEndedEventHandle.Unsubscribe();
+    m_OnOwnerTurnStarted.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x237b1d0
@@ -100,9 +120,8 @@ void OpenBorders::OnPlayerTurnStarted(const GameEffects::PlayerReference &) {
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::OpenBorders>> autoregOpenBorders;
-}
+
+} // namespace

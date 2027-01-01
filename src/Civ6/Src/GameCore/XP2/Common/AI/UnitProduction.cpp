@@ -1,140 +1,347 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include <algorithm>
+
 #include <functional>
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbilityModifier.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
+#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_GameEventHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
+#include <algorithm>
+
+#include <cmath>
+
+#include <cstring>
+
+namespace Types {
+
+template<class T, unsigned int N, bool grow = true, unsigned int pool = 0>
+using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, grow, pool>>;
+
+} // namespace Types
+
+namespace GameCore {
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_AIR_COMBAT;
+
+} // namespace GameCore
 
 namespace Serialization {
 
@@ -221,36 +428,6 @@ IStream& operator>>(IStream& stream, GameCore::AI::UnitProduction& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbilityModifier.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
-#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_GameEventHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
-
-#include <algorithm>
-#include <cmath>
-#include <cstring>
-
 // Find instantiates vector indexing before the efficiency loop calls units.At().
 template const GameCore::Definition::Unit*
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(uint32_t) const;
@@ -268,16 +445,6 @@ UnitEfficiencyManager::UnitEfficiencyManager()
 // Linux XP2 RVA 0x21bce40
 UnitEfficiencyManager::~UnitEfficiencyManager() {
     Uninitialize();
-}
-
-// Linux XP2 RVA 0x21bcdf0
-void UnitEfficiencyManager::Uninitialize() {
-    if (m_efficiencies) delete[] m_efficiencies;
-    m_efficiencies = nullptr;
-    if (m_aiTypes) delete[] m_aiTypes;
-    m_aiTypes = nullptr;
-    if (m_aiTypesMem) delete[] m_aiTypesMem;
-    m_aiTypesMem = nullptr;
 }
 
 // Linux XP2 RVA 0x21bce60
@@ -308,9 +475,32 @@ void UnitEfficiencyManager::Initialize() {
     Execute(0);
 }
 
+// Linux XP2 RVA 0x21bcdf0
+void UnitEfficiencyManager::Uninitialize() {
+    if (m_efficiencies) delete[] m_efficiencies;
+    m_efficiencies = nullptr;
+    if (m_aiTypes) delete[] m_aiTypes;
+    m_aiTypes = nullptr;
+    if (m_aiTypesMem) delete[] m_aiTypesMem;
+    m_aiTypesMem = nullptr;
+}
+
 // Linux XP2 RVA 0x21bcfe0
 void UnitEfficiencyManager::Execute(const uint32) {
     CalculateEfficiencies();
+}
+
+UnitProduction::~UnitProduction() = default;
+
+// Linux XP2 RVA 0x21bde50
+GameCore::FixedPoint UnitEfficiencyManager::GetEfficiency(
+    GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const {
+    return m_efficiencies[unsigned(aggressor) * m_numUnitTypes + unsigned(defender)];
+}
+
+// Linux XP2 RVA 0x21bde70
+bool UnitEfficiencyManager::HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const {
+    return m_aiTypes[static_cast<int>(unit)].GetBit(unsigned(aiType)) != 0;
 }
 
 // Linux XP2 RVA 0x21bcff0
@@ -511,35 +701,6 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
     }
 }
 
-} // namespace GameCore::AI
-
-// The Unit collection lookups at 0x21be496 and 0x21be4cd have no unwind edge.
-// Instantiate the indexed vector access before At through the name lookup.
-template const GameCore::Definition::Unit*
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(const char*) const;
-
-// The final FixedPoint copy in the generated analysis records can unwind in XP2.
-
-// The efficiency iteration at 0x21bfedf has an unwind edge on begin().
-
-namespace Types {
-template<class T, unsigned int N, bool grow = true, unsigned int pool = 0>
-using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, grow, pool>>;
-}
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_AIR_COMBAT;
-}
-
-// Linux XP2 RVA 0x21bee70
-void GameCore::AI::UnitProduction::Reset() {
-    this->m_hasTargets = false;
-}
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x21bde90
 UnitProduction::UnitProduction() : m_player(nullptr), m_hasTargets(false) {}
 
@@ -551,17 +712,6 @@ void UnitProduction::Initialize(GameCore::Player::Instance * player) {
 // Linux XP2 RVA 0x21bdef0
 void UnitProduction::Uninitialize() {
     m_player = nullptr;
-}
-
-// Linux XP2 RVA 0x21bee80
-bool UnitProduction::IsReady() const {
-    return m_hasTargets && m_offenseUnits.size() > 0;
-}
-
-// Linux XP2 RVA 0x21bedf0
-bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a,
-                                 const GameCore::AI::UnitEfficiencyInfo & b) {
-    return a.CanBuild != b.CanBuild ? a.CanBuild : a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies ? a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies : a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone ? a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone : a.MainCombatStrength > b.MainCombatStrength;
 }
 
 // Linux XP2 RVA 0x21bdf00
@@ -733,75 +883,27 @@ void UnitProduction::CalculateBestUnits() {
     m_offenseUnits = unitList;
 }
 
-// Linux XP2 RVA 0x21bf4a0
-bool UnitProduction::HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) {
-    if (unit == static_cast<UnitTypes>(-1) || aiType == static_cast<UnitAITypes>(-1)) return false;
-    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return false;
-    return Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager().HasAiType(unit, aiType);
+} // namespace GameCore::AI
+
+// The Unit collection lookups at 0x21be496 and 0x21be4cd have no unwind edge.
+// Instantiate the indexed vector access before At through the name lookup.
+template const GameCore::Definition::Unit*
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(const char*) const;
+
+// The final FixedPoint copy in the generated analysis records can unwind in XP2.
+
+// The efficiency iteration at 0x21bfedf has an unwind edge on begin().
+
+// Linux XP2 RVA 0x21bee70
+void GameCore::AI::UnitProduction::Reset() {
+    this->m_hasTargets = false;
 }
 
-// Linux XP2 RVA 0x21bfd00
-bool UnitProduction::HasUnitTagHashes(
-    GameCore::UnitTypes unit,
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash,
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash) {
-    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > desiredTypes;
-    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > forbiddenTypes;
-    const auto & aiTypes = Definitions::GetUnitAiTypeDefinitions();
-    for (const unsigned int & desiredHash : desiredUnitTagHash) {
-        // Linux XP2 RVA 0x21c0ee0
-        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [desiredHash](
-            const GameCore::Definition::UnitAiType * const & aiType) {
-            return aiType->GetAiTypeHash() == desiredHash;
-        });
-        if (aiTypeRef != aiTypes.end())
-            desiredTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
-    }
-    for (const unsigned int & forbiddenHash : forbiddenUnitTagHash) {
-        // Linux XP2 RVA 0x21c0f00
-        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [forbiddenHash](
-            const GameCore::Definition::UnitAiType * const & aiType) {
-            return aiType->GetAiTypeHash() == forbiddenHash;
-        });
-        if (aiTypeRef != aiTypes.end())
-            forbiddenTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
-    }
+namespace GameCore::AI {
 
-    FixedPoint bestOverallEfficiency(-1);
-    FixedPoint bestEnemyEfficiency(-1);
-    for (const GameCore::AI::UnitEfficiencyInfo & unitInfo : m_offenseUnits) {
-        if (unitInfo.UnitType != unit) continue;
-        if (unitInfo.CanBuild && !unitInfo.IsObsolete) {
-            bool hasDesiredType = false;
-            bool hasForbiddenType = false;
-            for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
-                if (HasUnitAiType(unitInfo.UnitType, desiredType)) {
-                    hasDesiredType = true;
-                    break;
-                }
-            }
-            for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
-                if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
-                    hasForbiddenType = true;
-                    break;
-                }
-            }
-            if (hasDesiredType && !hasForbiddenType) return true;
-        }
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x21bf500
-GameCore::UnitTypes UnitProduction::GetBestUnitWith(unsigned int aiTypeHash) const {
-    const auto& definitions = Definitions::GetUnitAiTypeDefinitions();
-    const auto it = std::find_if(definitions.begin(), definitions.end(),
-        [&aiTypeHash](const Definition::UnitAiType* const& definition) {
-            return definition->GetAiTypeHash() == aiTypeHash;
-        });
-    if (it != definitions.end())
-        return GetBestUnitWith(static_cast<UnitAITypes>((*it)->GetCollectionIndex()));
-    return static_cast<UnitTypes>(-1);
+// Linux XP2 RVA 0x21bee80
+bool UnitProduction::IsReady() const {
+    return m_hasTargets && m_offenseUnits.size() > 0;
 }
 
 // Linux XP2 RVA 0x21beea0
@@ -891,6 +993,18 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(
     return static_cast<GameCore::UnitTypes>(-1);
 }
 
+// Linux XP2 RVA 0x21bf500
+GameCore::UnitTypes UnitProduction::GetBestUnitWith(unsigned int aiTypeHash) const {
+    const auto& definitions = Definitions::GetUnitAiTypeDefinitions();
+    const auto it = std::find_if(definitions.begin(), definitions.end(),
+        [&aiTypeHash](const Definition::UnitAiType* const& definition) {
+            return definition->GetAiTypeHash() == aiTypeHash;
+        });
+    if (it != definitions.end())
+        return GetBestUnitWith(static_cast<UnitAITypes>((*it)->GetCollectionIndex()));
+    return static_cast<UnitTypes>(-1);
+}
+
 // Linux XP2 RVA 0x21bf7b0
 bool UnitProduction::IsUnitOfConcern(GameCore::UnitTypes unit, bool ignoreObsoleteUnits) const {
     const auto* row = std::find_if(m_offenseUnits.begin(), m_offenseUnits.end(),
@@ -930,15 +1044,6 @@ void UnitProduction::CalculateBestUnitsInCity(const GameCore::City::Instance * c
     std::stable_sort(efficiencies.begin(), efficiencies.end(), OffenseSort);
 }
 
-// Linux XP2 RVA 0x21bfc80
-GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
-    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return static_cast<UnitAITypes>(-1);
-    const auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager();
-    for (uint role = 3; role >= 0; --role)
-        if (manager.HasAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
-    return static_cast<UnitAITypes>(-1);
-}
-
 // Linux XP2 RVA 0x21bf5b0
 GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes aiType) const {
     GameCore::UnitTypes bestType = static_cast<GameCore::UnitTypes>(-1);
@@ -967,20 +1072,72 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes aiType
     return GameCore::UnitTypes(-1);
 }
 
-UnitProduction::~UnitProduction() = default;
+// Linux XP2 RVA 0x21bfc80
+GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
+    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return static_cast<UnitAITypes>(-1);
+    const auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager();
+    for (uint role = 3; role >= 0; --role)
+        if (manager.HasAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
+    return static_cast<UnitAITypes>(-1);
 }
 
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x21bde50
-GameCore::FixedPoint UnitEfficiencyManager::GetEfficiency(
-    GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const {
-    return m_efficiencies[unsigned(aggressor) * m_numUnitTypes + unsigned(defender)];
+// Linux XP2 RVA 0x21bf4a0
+bool UnitProduction::HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) {
+    if (unit == static_cast<UnitTypes>(-1) || aiType == static_cast<UnitAITypes>(-1)) return false;
+    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return false;
+    return Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager().HasAiType(unit, aiType);
 }
 
-// Linux XP2 RVA 0x21bde70
-bool UnitEfficiencyManager::HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const {
-    return m_aiTypes[static_cast<int>(unit)].GetBit(unsigned(aiType)) != 0;
+// Linux XP2 RVA 0x21bfd00
+bool UnitProduction::HasUnitTagHashes(
+    GameCore::UnitTypes unit,
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash,
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash) {
+    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > desiredTypes;
+    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > forbiddenTypes;
+    const auto & aiTypes = Definitions::GetUnitAiTypeDefinitions();
+    for (const unsigned int & desiredHash : desiredUnitTagHash) {
+        // Linux XP2 RVA 0x21c0ee0
+        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [desiredHash](
+            const GameCore::Definition::UnitAiType * const & aiType) {
+            return aiType->GetAiTypeHash() == desiredHash;
+        });
+        if (aiTypeRef != aiTypes.end())
+            desiredTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
+    }
+    for (const unsigned int & forbiddenHash : forbiddenUnitTagHash) {
+        // Linux XP2 RVA 0x21c0f00
+        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [forbiddenHash](
+            const GameCore::Definition::UnitAiType * const & aiType) {
+            return aiType->GetAiTypeHash() == forbiddenHash;
+        });
+        if (aiTypeRef != aiTypes.end())
+            forbiddenTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
+    }
+
+    FixedPoint bestOverallEfficiency(-1);
+    FixedPoint bestEnemyEfficiency(-1);
+    for (const GameCore::AI::UnitEfficiencyInfo & unitInfo : m_offenseUnits) {
+        if (unitInfo.UnitType != unit) continue;
+        if (unitInfo.CanBuild && !unitInfo.IsObsolete) {
+            bool hasDesiredType = false;
+            bool hasForbiddenType = false;
+            for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
+                if (HasUnitAiType(unitInfo.UnitType, desiredType)) {
+                    hasDesiredType = true;
+                    break;
+                }
+            }
+            for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
+                if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
+                    hasForbiddenType = true;
+                    break;
+                }
+            }
+            if (hasDesiredType && !hasForbiddenType) return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
@@ -990,6 +1147,12 @@ void GameCore::AI::UnitProduction::Init(int numFlavors) {
 }
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21bedf0
+bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a,
+                                 const GameCore::AI::UnitEfficiencyInfo & b) {
+    return a.CanBuild != b.CanBuild ? a.CanBuild : a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies ? a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies : a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone ? a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone : a.MainCombatStrength > b.MainCombatStrength;
+}
 
 // Linux XP2 RVA 0x21c0040
 bool UnitProduction::OffenseSortAgainst(const GameCore::AI::UnitEfficiencyInfo& a,

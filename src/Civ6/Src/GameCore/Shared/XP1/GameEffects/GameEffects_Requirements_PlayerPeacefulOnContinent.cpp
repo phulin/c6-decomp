@@ -1,19 +1,40 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerPeacefulOnContinent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -22,20 +43,6 @@ const char * PlayerPeacefulOnContinent::GetTypeName() { return "REQUIREMENT_PLAY
 
 // Linux XP2 RVA 0x23c24f0
 void PlayerPeacefulOnContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23c25b0
-// Linux XP2 RVA 0x23c2610
-PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent() {
-    m_OnPeaceDeclaredHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23c2780
-void PlayerPeacefulOnContinent::OnPeaceDeclared(
-    const GameEffects::PlayerReference & a,
-    const GameEffects::PlayerReference & b) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (subject == a || subject == b) Invalidate();
-}
 
 // Linux XP2 RVA 0x23c2500
 bool PlayerPeacefulOnContinent::OnInitialize(const RequirementParameters& parameters) {
@@ -46,6 +53,12 @@ bool PlayerPeacefulOnContinent::OnInitialize(const RequirementParameters& parame
             OnPeaceDeclared(a, b);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c25b0
+// Linux XP2 RVA 0x23c2610
+PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent() {
+    m_OnPeaceDeclaredHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23c2630
@@ -66,11 +79,18 @@ RequirementState PlayerPeacefulOnContinent::Test() {
     return RequirementState::Met;
 }
 
+// Linux XP2 RVA 0x23c2780
+void PlayerPeacefulOnContinent::OnPeaceDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerPeacefulOnContinent>> autoregPlayerPeacefulOnContinent;
-}
+
+} // namespace

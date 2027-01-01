@@ -1,22 +1,49 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerDominationVictory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <algorithm>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23ba680
+const char* PlayerDominationVictory::GetTypeName() {
+    return "REQUIREMENT_PLAYER_DOMINATION_VICTORY";
+}
 
 // Linux XP2 RVA 0x23ba690
 void PlayerDominationVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
@@ -90,11 +117,6 @@ PlayerDominationVictory::~PlayerDominationVictory() {
     m_OnPlayerRemovedEventHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x23ba680
-const char* PlayerDominationVictory::GetTypeName() {
-    return "REQUIREMENT_PLAYER_DOMINATION_VICTORY";
-}
-
 // Linux XP2 RVA 0x23bac30
 GameEffects::RequirementState PlayerDominationVictory::Test() {
     if (m_PlayerId == GameCore::PlayerTypes(-1)) return GameEffects::RequirementState::NeverMet;
@@ -155,9 +177,8 @@ void PlayerDominationVictory::OnPlayerRemoved(GameCore::Player::Instance* player
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerDominationVictory>> autoregPlayerDominationVictory;
-}
+
+} // namespace

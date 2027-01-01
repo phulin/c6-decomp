@@ -1,13 +1,31 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Requirements_GameClimateChangeLevelAtLeast.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23f2520
+const char* GameClimateLevelAtLeast::GetTypeName() {
+    return "REQUIREMENT_GAME_CLIMATE_CHANGE_LEVEL_AT_LEAST";
+}
 
 // Linux XP2 RVA 0x23f2530
 void GameClimateLevelAtLeast::GetTypeInfo(GameEffects::TypeInfo &) {}
@@ -33,11 +51,6 @@ GameClimateLevelAtLeast::~GameClimateLevelAtLeast() {
     m_OnGameTurnStarted.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x23f2520
-const char* GameClimateLevelAtLeast::GetTypeName() {
-    return "REQUIREMENT_GAME_CLIMATE_CHANGE_LEVEL_AT_LEAST";
-}
-
 // Linux XP2 RVA 0x23f2700
 RequirementState GameClimateLevelAtLeast::Test() {
     return GameCore::Game::Climate::Manager::Get().GetClimateChangeLevel() >= m_iClimateLevel
@@ -51,9 +64,8 @@ void GameClimateLevelAtLeast::OnTurnStarted() {
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameClimateLevelAtLeast>> autoregGameClimateLevelAtLeast;
-}
+
+} // namespace

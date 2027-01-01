@@ -1,38 +1,54 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_AllianceCityHasRouteBetweenAllies.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23af9e0
-void AllianceCityHasRouteBetweenAllies::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23afb30
-// Linux XP2 RVA 0x23afbb0
-AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies() {
-    m_OnRouteStarted.Unsubscribe();
-    m_OnRouteEnded.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23af9d0
 const char* AllianceCityHasRouteBetweenAllies::GetTypeName() {
     return "REQUIREMENT_ALLIANCE_CITY_HAS_TRADE_ROUTE_WITH_ALLY";
 }
+
+// Linux XP2 RVA 0x23af9e0
+void AllianceCityHasRouteBetweenAllies::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23af9f0
 bool AllianceCityHasRouteBetweenAllies::OnInitialize(const RequirementParameters& parameters) {
@@ -49,6 +65,13 @@ bool AllianceCityHasRouteBetweenAllies::OnInitialize(const RequirementParameters
             OnRouteChanged(from, destination->GetID());
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23afb30
+// Linux XP2 RVA 0x23afbb0
+AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies() {
+    m_OnRouteStarted.Unsubscribe();
+    m_OnRouteEnded.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23afbd0
@@ -95,9 +118,8 @@ void AllianceCityHasRouteBetweenAllies::OnRouteChanged(GameCore::Player::CityID 
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::AllianceCityHasRouteBetweenAllies>> autoregAllianceCityHasRouteBetweenAllies;
-}
+
+} // namespace

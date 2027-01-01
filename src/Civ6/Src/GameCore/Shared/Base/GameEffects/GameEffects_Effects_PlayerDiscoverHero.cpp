@@ -1,20 +1,32 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerDiscoverHero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
-// Linux XP2 RVA 0x23707e0
-bool GameEffects::Effects::PlayerDiscoverHero::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -29,9 +41,6 @@ void PlayerDiscoverHero::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DatabaseKind("KIND_HEROCLASS")
         .IsRequired();
 }
-
-// Linux XP2 RVA 0x23707d0
-bool PlayerDiscoverHero::Remove(GameEffects::PlayerReference object) { return false; }
 
 // Linux XP2 RVA 0x23705e0
 bool PlayerDiscoverHero::Initialize(const EffectParameters& parameters) {
@@ -62,11 +71,18 @@ bool PlayerDiscoverHero::Apply(GameEffects::PlayerReference object) {
     return true;
 }
 
+// Linux XP2 RVA 0x23707d0
+bool PlayerDiscoverHero::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::PlayerDiscoverHero>> autoregPlayerDiscoverHero;
+// Linux XP2 RVA 0x23707e0
+bool GameEffects::Effects::PlayerDiscoverHero::SupportsRemove() const {
+    return false;
 }
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::PlayerDiscoverHero>> autoregPlayerDiscoverHero;
+
+} // namespace

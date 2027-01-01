@@ -1,20 +1,32 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerWarmongerMultiplier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23a84c0
-bool GameEffects::Effects::AdjustPlayerWarmongerMultiplier::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -31,20 +43,24 @@ bool AdjustPlayerWarmongerMultiplier::Initialize(const GameEffects::EffectParame
     return true;
 }
 
-// Linux XP2 RVA 0x23a84b0
-bool AdjustPlayerWarmongerMultiplier::Remove(GameEffects::PlayerReference object) { return false; }
-
 // Linux XP2 RVA 0x23a8470
 bool AdjustPlayerWarmongerMultiplier::Apply(GameEffects::PlayerReference object) {
     object->EditDiplomacy().SetWarmongerScalingMultiplier(m_amount);
     return true;
 }
 
+// Linux XP2 RVA 0x23a84b0
+bool AdjustPlayerWarmongerMultiplier::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerWarmongerMultiplier>> autoregAdjustPlayerWarmongerMultiplier;
+// Linux XP2 RVA 0x23a84c0
+bool GameEffects::Effects::AdjustPlayerWarmongerMultiplier::SupportsRemove() const {
+    return false;
 }
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerWarmongerMultiplier>> autoregAdjustPlayerWarmongerMultiplier;
+
+} // namespace

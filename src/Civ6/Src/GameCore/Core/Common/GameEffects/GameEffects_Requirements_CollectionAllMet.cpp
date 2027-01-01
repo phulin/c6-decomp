@@ -1,11 +1,24 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_CollectionAllMet.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -43,6 +56,12 @@ bool CollectionAllMet::GetProgress(int& current, int& total) const {
     return true;
 }
 
+// Linux XP2 RVA 0x2338e50
+bool CollectionAllMet::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
+    m_MinimumCount = static_cast<unsigned>(ArgumentProcessor(params).GetNumericValue("MinimumCount", 0).AsInt());
+    return true;
+}
+
 // Linux XP2 RVA 0x2338ee0
 RequirementState CollectionAllMet::Test() {
     std::uint32_t count = 0;
@@ -55,17 +74,10 @@ RequirementState CollectionAllMet::Test() {
     return count >= m_MinimumCount ? RequirementState::Met : RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x2338e50
-bool CollectionAllMet::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
-    m_MinimumCount = static_cast<unsigned>(ArgumentProcessor(params).GetNumericValue("MinimumCount", 0).AsInt());
-    return true;
-}
-
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CollectionAllMet>> autoregCollectionAllMet;
-}
+
+} // namespace

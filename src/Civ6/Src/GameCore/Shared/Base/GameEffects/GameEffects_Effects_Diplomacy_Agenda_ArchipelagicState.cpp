@@ -1,17 +1,26 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_ArchipelagicState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23606f0
-bool GameEffects::Effects::DiplomacyAgendaArchipelagicState::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -20,11 +29,6 @@ const char * DiplomacyAgendaArchipelagicState::GetTypeName() { return "EFFECT_DI
 
 // Linux XP2 RVA 0x2360110
 void DiplomacyAgendaArchipelagicState::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23606e0
-bool DiplomacyAgendaArchipelagicState::Remove(const GameEffects::PlayerReference &, int) {
-    return true;
-}
 
 // Linux XP2 RVA 0x2360120
 bool DiplomacyAgendaArchipelagicState::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -69,6 +73,25 @@ bool DiplomacyAgendaArchipelagicState::Apply(const GameEffects::PlayerReference 
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
+// Linux XP2 RVA 0x23606e0
+bool DiplomacyAgendaArchipelagicState::Remove(const GameEffects::PlayerReference &, int) {
+    return true;
+}
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23606f0
+bool GameEffects::Effects::DiplomacyAgendaArchipelagicState::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2360700
+void DiplomacyAgendaArchipelagicState::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 // Linux XP2 RVA 0x23605b0
 GameCore::FixedPoint DiplomacyAgendaArchipelagicState::GetIslandPercentage(
 #ifdef _MSC_VER
@@ -91,16 +114,10 @@ GameCore::FixedPoint DiplomacyAgendaArchipelagicState::GetIslandPercentage(
     return iPoints / GameCore::FixedPoint(3 * iNumCities);
 }
 
-// Linux XP2 RVA 0x2360700
-void DiplomacyAgendaArchipelagicState::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
-    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaArchipelagicState>> autoregDiplomacyAgendaArchipelagicState;
-}
+
+} // namespace

@@ -1,23 +1,48 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerCoastalCities.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -65,33 +90,6 @@ PlayerCoastalCities::~PlayerCoastalCities() {
     m_OnCityDestroyedHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x23b8a40
-void PlayerCoastalCities::OnCityBuilt(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
-
-// Linux XP2 RVA 0x23b8b80
-void PlayerCoastalCities::OnCityDestroyed(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
-
-// Linux XP2 RVA 0x23b8ae0
-void PlayerCoastalCities::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if ((context && context->GetID() == city->GetOwner()) ||
-        (subject && subject->GetID() == city->GetOwner()))
-        Invalidate();
-}
-
 // Linux XP2 RVA 0x23b88e0
 RequirementState PlayerCoastalCities::Test() {
     const auto owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
@@ -116,11 +114,37 @@ RequirementState PlayerCoastalCities::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23b8a40
+void PlayerCoastalCities::OnCityBuilt(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23b8ae0
+void PlayerCoastalCities::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23b8b80
+void PlayerCoastalCities::OnCityDestroyed(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerCoastalCities>> autoregPlayerCoastalCities;
-}
+
+} // namespace

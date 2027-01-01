@@ -1,19 +1,43 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotAnyAdjacentResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23c5670
+const char* PlotAnyAdjacentResource::GetTypeName() {
+    return "REQUIREMENT_PLOT_ANY_ADJACENT_RESOURCE";
+}
 
 // Linux XP2 RVA 0x23c5680
 void PlotAnyAdjacentResource::GetTypeInfo(GameEffects::TypeInfo &) {}
@@ -50,6 +74,14 @@ bool PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(
     return true;
 }
 
+// Linux XP2 RVA 0x23c5ab0
+// Linux XP2 RVA 0x23c5b60
+PlotAnyAdjacentResource::~PlotAnyAdjacentResource() {
+    m_PlotAnnexedHandle.Unsubscribe();
+    m_ResourceHarvestedHandle.Unsubscribe();
+    m_PlayerResourcesPlotVisibilityChangedHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23c5b80
 GameEffects::RequirementState PlotAnyAdjacentResource::TestAdjacentPlot(
     const GameCore::Map::Plot::Instance* center,
@@ -62,19 +94,6 @@ GameEffects::RequirementState PlotAnyAdjacentResource::TestAdjacentPlot(
         }
     }
     return RequirementState::NotMet;
-}
-
-// Linux XP2 RVA 0x23c5ab0
-// Linux XP2 RVA 0x23c5b60
-PlotAnyAdjacentResource::~PlotAnyAdjacentResource() {
-    m_PlotAnnexedHandle.Unsubscribe();
-    m_ResourceHarvestedHandle.Unsubscribe();
-    m_PlayerResourcesPlotVisibilityChangedHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23c5670
-const char* PlotAnyAdjacentResource::GetTypeName() {
-    return "REQUIREMENT_PLOT_ANY_ADJACENT_RESOURCE";
 }
 
 // Linux XP2 RVA 0x23c5bf0
@@ -91,9 +110,8 @@ void PlotAnyAdjacentResource::OnResourceChangedConst(const GameCore::Map::Plot::
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotAnyAdjacentResource>> autoregPlotAnyAdjacentResource;
-}
+
+} // namespace

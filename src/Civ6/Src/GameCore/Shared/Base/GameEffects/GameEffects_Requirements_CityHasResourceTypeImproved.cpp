@@ -1,50 +1,66 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityHasResourceTypeImproved.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23767e0
-void CityHasResourceTypeImproved::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2376cc0
-// Linux XP2 RVA 0x2376e30
-CityHasResourceTypeImproved::~CityHasResourceTypeImproved() {
-    m_OnPlayerResourcesChangedHandle.Unsubscribe();
-    m_OnPlotAnnexedHandle.Unsubscribe();
-    m_OnCityBuiltHandle.Unsubscribe();
-    m_OnCityDestroyedHandle.Unsubscribe();
-    m_ImprovementConstructedEventHandle.Unsubscribe();
-    m_ImprovementDestroyedEventHandle.Unsubscribe();
-    m_ImprovementPillagedEventHandle.Unsubscribe();
-    m_ImprovementRepairedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23767d0
 const char* CityHasResourceTypeImproved::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED";
 }
+
+// Linux XP2 RVA 0x23767e0
+void CityHasResourceTypeImproved::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23767f0
 bool CityHasResourceTypeImproved::OnInitialize(const GameEffects::RequirementParameters& parameters) {
@@ -97,6 +113,19 @@ bool CityHasResourceTypeImproved::OnInitialize(const GameEffects::RequirementPar
     return true;
 }
 
+// Linux XP2 RVA 0x2376cc0
+// Linux XP2 RVA 0x2376e30
+CityHasResourceTypeImproved::~CityHasResourceTypeImproved() {
+    m_OnPlayerResourcesChangedHandle.Unsubscribe();
+    m_OnPlotAnnexedHandle.Unsubscribe();
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+    m_ImprovementPillagedEventHandle.Unsubscribe();
+    m_ImprovementRepairedEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x2376e50
 RequirementState CityHasResourceTypeImproved::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
@@ -109,14 +138,6 @@ RequirementState CityHasResourceTypeImproved::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x2376f20
-void CityHasResourceTypeImproved::OnCityChanged(const CityReference& city) {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (!view || !city) return;
-    const auto* subject = view->GetCity();
-    if (subject && subject->GetID() == city->GetID()) Invalidate();
-}
-
 // Linux XP2 RVA 0x2376eb0
 void CityHasResourceTypeImproved::OnPlayerResourcesChanged(
     const GameEffects::PlayerReference& player, GameCore::ResourceTypes resource) {
@@ -127,6 +148,14 @@ void CityHasResourceTypeImproved::OnPlayerResourcesChanged(
     const auto owner = city->GetOwner();
     const auto playerID = player->GetID();
     if (owner == playerID && m_ResourceType == resource) Invalidate();
+}
+
+// Linux XP2 RVA 0x2376f20
+void CityHasResourceTypeImproved::OnCityChanged(const CityReference& city) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view || !city) return;
+    const auto* subject = view->GetCity();
+    if (subject && subject->GetID() == city->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x2376f80
@@ -171,9 +200,8 @@ void CityHasResourceTypeImproved::OnImprovementConstructedOrDestroyed(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasResourceTypeImproved>> autoregCityHasResourceTypeImproved;
-}
+
+} // namespace

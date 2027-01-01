@@ -1,49 +1,89 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
 
 #include <cstdint>
+
 #include <memory>
+
 #include <tuple>
 
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include <string>
+
 #include <sstream>
 
 namespace GameEffects::Objects {
@@ -60,6 +100,9 @@ TradeRoute::TradeRoute(const GameCore::Player::CityID & start, const GameCore::P
     m_DestinationCity = end;
 }
 
+// Linux XP2 RVA 0x23f0170
+static const GameEffects::ModifierObjectTypeId TradeRoute_TypeId = {0x47106d84, 0xf52e, 0x4d1c, {0xa8, 0xe8, 0xb9, 0x1f, 0x4e, 0xa7, 0xf8, 0xd6}};
+
 // Linux XP2 RVA 0x23f0190
 std::string TradeRoute::GetTypeName() const {
     return "LOC_MODIFIER_OBJECT_TRADEROUTE";
@@ -74,16 +117,33 @@ std::string TradeRoute::GetName() const {
     return std::string(origin->GetName()) + ", " + destination->GetName() + " TradeRoute";
 }
 
-// Linux XP2 RVA 0x23f09c0
-const GameCore::PlayerTypes TradeRoute::GetPlayerId() const {
-    return m_OriginCity.GetOwner();
+GameEffects::ModifierObjectTypeId TradeRoute::GetTypeId() const {
+    return TradeRoute_TypeId;
 }
 
-// Linux XP2 RVA 0x23f07a0
-GameCore::Game::Instance * TradeRoute::EditGame() { return GameCore::Context::Globals::EditGame(); }
+// Linux XP2 RVA 0x23f0370
+IModifierObjectInterface* TradeRoute::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == ITradeRouteInterface::GetInterfaceTypeId())
+        return static_cast<ITradeRouteInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(TradeRoute::ToString(), type);
+    return nullptr;
+}
 
-// Linux XP2 RVA 0x23f07c0
-const GameCore::Game::Instance * TradeRoute::GetGame() const { return GameCore::Context::Globals::GetGame(); }
+// Linux XP2 RVA 0x23f0460
+std::string TradeRoute::ToString() const {
+    const auto* origin = GameCore::City::CManager::GetCity(m_OriginCity);
+    const auto* destination = GameCore::City::CManager::GetCity(m_DestinationCity);
+    if (destination && origin) {
+        std::stringstream text;
+        text << "Trade Route between: " << origin->GetName() << " and " << destination->GetName();
+        return text.str();
+    }
+    return "Unknown Trade Route";
+}
 
 } // namespace GameEffects::Objects
 
@@ -91,6 +151,32 @@ const GameCore::Game::Instance * TradeRoute::GetGame() const { return GameCore::
 bool GameEffects::Objects::TradeRoute::IsTemporary() const { return false; }
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23f0650
+bool TradeRoute::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == TradeRoute::GetTypeId()))
+        return rhs.GetTypeId() < TradeRoute::GetTypeId();
+    const auto& other = static_cast<const TradeRoute&>(rhs);
+    if (m_OriginCity < other.m_OriginCity) return true;
+    return m_OriginCity == other.m_OriginCity
+        ? m_DestinationCity < other.m_DestinationCity
+        : false;
+}
+
+// Linux XP2 RVA 0x23f0720
+bool TradeRoute::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == TradeRoute::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const TradeRoute&>(rhs);
+    return m_OriginCity == other.m_OriginCity &&
+           m_DestinationCity == other.m_DestinationCity;
+}
+
+// Linux XP2 RVA 0x23f07a0
+GameCore::Game::Instance * TradeRoute::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+// Linux XP2 RVA 0x23f07c0
+const GameCore::Game::Instance * TradeRoute::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23f07e0
 GameCore::Trade::Route * TradeRoute::EditRoute() {
@@ -122,54 +208,9 @@ const GameCore::Player::Instance * TradeRoute::GetPlayer() const {
     return &GameCore::Context::Globals::GetGame()->GetPlayer(m_OriginCity.GetOwner());
 }
 
-// Linux XP2 RVA 0x23f0170
-static const GameEffects::ModifierObjectTypeId TradeRoute_TypeId = {0x47106d84, 0xf52e, 0x4d1c, {0xa8, 0xe8, 0xb9, 0x1f, 0x4e, 0xa7, 0xf8, 0xd6}};
-GameEffects::ModifierObjectTypeId TradeRoute::GetTypeId() const {
-    return TradeRoute_TypeId;
-}
-
-// Linux XP2 RVA 0x23f0370
-IModifierObjectInterface* TradeRoute::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == ITradeRouteInterface::GetInterfaceTypeId())
-        return static_cast<ITradeRouteInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
-        return static_cast<IGameInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
-        return static_cast<IPlayerInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(TradeRoute::ToString(), type);
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x23f0650
-bool TradeRoute::operator<(const IModifierObject& rhs) const {
-    if (!(rhs.GetTypeId() == TradeRoute::GetTypeId()))
-        return rhs.GetTypeId() < TradeRoute::GetTypeId();
-    const auto& other = static_cast<const TradeRoute&>(rhs);
-    if (m_OriginCity < other.m_OriginCity) return true;
-    return m_OriginCity == other.m_OriginCity
-        ? m_DestinationCity < other.m_DestinationCity
-        : false;
-}
-
-// Linux XP2 RVA 0x23f0720
-bool TradeRoute::operator==(const IModifierObject& rhs) const {
-    if (!(rhs.GetTypeId() == TradeRoute::GetTypeId()))
-        return false;
-    const auto& other = static_cast<const TradeRoute&>(rhs);
-    return m_OriginCity == other.m_OriginCity &&
-           m_DestinationCity == other.m_DestinationCity;
-}
-
-// Linux XP2 RVA 0x23f0460
-std::string TradeRoute::ToString() const {
-    const auto* origin = GameCore::City::CManager::GetCity(m_OriginCity);
-    const auto* destination = GameCore::City::CManager::GetCity(m_DestinationCity);
-    if (destination && origin) {
-        std::stringstream text;
-        text << "Trade Route between: " << origin->GetName() << " and " << destination->GetName();
-        return text.str();
-    }
-    return "Unknown Trade Route";
+// Linux XP2 RVA 0x23f09c0
+const GameCore::PlayerTypes TradeRoute::GetPlayerId() const {
+    return m_OriginCity.GetOwner();
 }
 
 } // namespace GameEffects::Objects

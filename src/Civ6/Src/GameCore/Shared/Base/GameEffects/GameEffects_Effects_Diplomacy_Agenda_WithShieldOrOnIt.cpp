@@ -1,26 +1,42 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_WithShieldOrOnIt.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <algorithm>
 
-// Linux XP2 RVA 0x23659d0
-bool GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::SupportsRemove() const {
-    return false;
-}
-
 #define AGENDA_MAX(a, b) (((a) > (b)) ? (a) : (b))
+
 #define AGENDA_MIN(a, b) (((a) < (b)) ? (a) : (b))
+
 #define AGENDA_CLAMP(x, low, high) AGENDA_MIN(AGENDA_MAX(x, low), high)
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -29,6 +45,21 @@ const char * DiplomacyAgendaWithShieldOrOnIt::GetTypeName() { return "EFFECT_DIP
 
 // Linux XP2 RVA 0x2365150
 void DiplomacyAgendaWithShieldOrOnIt::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2365160
+bool DiplomacyAgendaWithShieldOrOnIt::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_iWentToWarBonus = args.GetNumericValue("WentToWarBonus", 6).AsInt();
+    m_iMinWarLengthTurns = args.GetNumericValue("MinWarLengthTuns", 11).AsInt();
+    m_iAvoidedWarPenalty = args.GetNumericValue("AvoidedWarPenalty", -4).AsInt();
+    m_iturnsToRampAWP = args.GetNumericValue("AvoidedWarPenaltyTurnsToRampUp", 15).AsInt();
+    m_iPaidForPeacePenalty = args.GetNumericValue("PaidForPeacePenalty", -8).AsInt();
+    m_iturnsToFadeP4P = args.GetNumericValue("PaidForPeacePenaltyTurnsToFadeOut", 30).AsInt();
+    m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 10).AsInt();
+    m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
+    m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x2365480
 const char * DiplomacyAgendaWithShieldOrOnIt::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
@@ -108,27 +139,6 @@ int DiplomacyAgendaWithShieldOrOnIt::CalculateScore(GameCore::PlayerTypes otherP
     return 0;
 }
 
-// Linux XP2 RVA 0x23659c0
-bool DiplomacyAgendaWithShieldOrOnIt::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    DiplomacySimpleEffect::Remove(object, modifierId);
-    return true;
-}
-
-// Linux XP2 RVA 0x2365160
-bool DiplomacyAgendaWithShieldOrOnIt::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_iWentToWarBonus = args.GetNumericValue("WentToWarBonus", 6).AsInt();
-    m_iMinWarLengthTurns = args.GetNumericValue("MinWarLengthTuns", 11).AsInt();
-    m_iAvoidedWarPenalty = args.GetNumericValue("AvoidedWarPenalty", -4).AsInt();
-    m_iturnsToRampAWP = args.GetNumericValue("AvoidedWarPenaltyTurnsToRampUp", 15).AsInt();
-    m_iPaidForPeacePenalty = args.GetNumericValue("PaidForPeacePenalty", -8).AsInt();
-    m_iturnsToFadeP4P = args.GetNumericValue("PaidForPeacePenaltyTurnsToFadeOut", 30).AsInt();
-    m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 10).AsInt();
-    m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
-    m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
-    return true;
-}
-
 // Linux XP2 RVA 0x2365970
 bool DiplomacyAgendaWithShieldOrOnIt::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     SetModifierValue(CalculateScore(object->GetID()));
@@ -137,6 +147,21 @@ bool DiplomacyAgendaWithShieldOrOnIt::Apply(const GameEffects::PlayerReference &
     return true;
 }
 
+// Linux XP2 RVA 0x23659c0
+bool DiplomacyAgendaWithShieldOrOnIt::Remove(const GameEffects::PlayerReference & object, int modifierId) {
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
+}
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23659d0
+bool GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23659e0
 void DiplomacyAgendaWithShieldOrOnIt::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
@@ -144,9 +169,8 @@ void DiplomacyAgendaWithShieldOrOnIt::PushTextArguments(LocalizedString& str, in
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt>> autoregDiplomacyAgendaWithShieldOrOnIt;
-}
+
+} // namespace

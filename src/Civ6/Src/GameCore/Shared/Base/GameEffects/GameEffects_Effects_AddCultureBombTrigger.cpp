@@ -1,18 +1,28 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AddCultureBombTrigger.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x2343bb0
-bool GameEffects::Effects::AddCultureBombTrigger::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -21,18 +31,6 @@ const char * AddCultureBombTrigger::GetTypeName() { return "EFFECT_ADD_CULTURE_B
 
 // Linux XP2 RVA 0x23439f0
 void AddCultureBombTrigger::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2343b30
-bool AddCultureBombTrigger::Apply(GameEffects::PlayerReference object) {
-    if (m_eBuilding != GameCore::BuildingTypes(-1)) {
-        object->EditCulture().AddCultureBombTrigger(m_eBuilding, m_bCaptureOwned);
-    } else if (m_eDistrict != GameCore::DistrictTypes(-1)) {
-        object->EditCulture().AddCultureBombTrigger(m_eDistrict, m_bCaptureOwned);
-    } else if (m_eImprovement != GameCore::ImprovementTypes(-1)) {
-        object->EditCulture().AddCultureBombTrigger(m_eImprovement, m_bCaptureOwned);
-    }
-    return true;
-}
 
 // Linux XP2 RVA 0x2343a00
 bool AddCultureBombTrigger::Initialize(const GameEffects::EffectParameters & parameters) {
@@ -47,14 +45,30 @@ bool AddCultureBombTrigger::Initialize(const GameEffects::EffectParameters & par
     return true;
 }
 
+// Linux XP2 RVA 0x2343b30
+bool AddCultureBombTrigger::Apply(GameEffects::PlayerReference object) {
+    if (m_eBuilding != GameCore::BuildingTypes(-1)) {
+        object->EditCulture().AddCultureBombTrigger(m_eBuilding, m_bCaptureOwned);
+    } else if (m_eDistrict != GameCore::DistrictTypes(-1)) {
+        object->EditCulture().AddCultureBombTrigger(m_eDistrict, m_bCaptureOwned);
+    } else if (m_eImprovement != GameCore::ImprovementTypes(-1)) {
+        object->EditCulture().AddCultureBombTrigger(m_eImprovement, m_bCaptureOwned);
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2343ba0
 bool AddCultureBombTrigger::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddCultureBombTrigger>> autoregAddCultureBombTrigger;
+// Linux XP2 RVA 0x2343bb0
+bool GameEffects::Effects::AddCultureBombTrigger::SupportsRemove() const {
+    return false;
 }
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddCultureBombTrigger>> autoregAddCultureBombTrigger;
+
+} // namespace

@@ -1,10 +1,22 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerImprovedRouteLevel.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -13,6 +25,13 @@ const char * AdjustPlayerImprovedRouteLevel::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x234ebe0
 void AdjustPlayerImprovedRouteLevel::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234ebf0
+bool AdjustPlayerImprovedRouteLevel::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iImprovedRouteLevel = args.GetNumericValue("ImprovedRouteLevel", 0).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x234ec70
 bool AdjustPlayerImprovedRouteLevel::Apply(GameEffects::PlayerReference object) {
@@ -26,18 +45,10 @@ bool AdjustPlayerImprovedRouteLevel::Remove(GameEffects::PlayerReference object)
     return true;
 }
 
-// Linux XP2 RVA 0x234ebf0
-bool AdjustPlayerImprovedRouteLevel::Initialize(const EffectParameters& parameters) {
-    ArgumentProcessor args(parameters);
-    m_iImprovedRouteLevel = args.GetNumericValue("ImprovedRouteLevel", 0).AsInt();
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerImprovedRouteLevel>> autoregAdjustPlayerImprovedRouteLevel;
-}
+
+} // namespace

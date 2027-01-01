@@ -1,9 +1,20 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustCultureBombConvertsCity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -12,6 +23,13 @@ const char * AdjustCultureBombConvertsCity::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x2349dc0
 void AdjustCultureBombConvertsCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2349dd0
+bool AdjustCultureBombConvertsCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bConvertsCity = args.GetBooleanValue("ConvertsCity", true);
+    return true;
+}
 
 // Linux XP2 RVA 0x2349e40
 bool AdjustCultureBombConvertsCity::Apply(GameEffects::PlayerReference object) {
@@ -25,18 +43,10 @@ bool AdjustCultureBombConvertsCity::Remove(GameEffects::PlayerReference object) 
     return true;
 }
 
-// Linux XP2 RVA 0x2349dd0
-bool AdjustCultureBombConvertsCity::Initialize(const EffectParameters& parameters) {
-    ArgumentProcessor args(parameters);
-    m_bConvertsCity = args.GetBooleanValue("ConvertsCity", true);
-    return true;
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCultureBombConvertsCity>> autoregAdjustCultureBombConvertsCity;
-}
+
+} // namespace

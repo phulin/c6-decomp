@@ -1,21 +1,34 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_BlackQueen.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
-// Linux XP2 RVA 0x2360fd0
-bool GameEffects::Effects::DiplomacyAgendaBlackQueen::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -25,9 +38,6 @@ const char * DiplomacyAgendaBlackQueen::GetTypeName() { return "EFFECT_DIPLOMACY
 // Linux XP2 RVA 0x2360bc0
 void DiplomacyAgendaBlackQueen::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2360fc0
-bool DiplomacyAgendaBlackQueen::Remove(const GameEffects::PlayerReference &, int) { return true; }
-
 // Linux XP2 RVA 0x2360bd0
 bool DiplomacyAgendaBlackQueen::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);
@@ -35,21 +45,6 @@ bool DiplomacyAgendaBlackQueen::DiplomacySimpleEffect_Initialize(const GameEffec
     m_TopEspionageBonus = args.GetNumericValue("TopEspionageBonus", 8).AsInt();
     m_SpyStrengthMultiplier = args.GetNumericValue("SpyStrengthMultiplier", 10).AsInt();
     return true;
-}
-
-// Linux XP2 RVA 0x2360ed0
-int DiplomacyAgendaBlackQueen::GetEspionageStrength(GameCore::PlayerTypes ePlayer) {
-    const GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(ePlayer);
-    const GameCore::UnitTypes spyType = GameCore::Types::GetIndex(
-        static_cast<GameCore::UnitTypes>(GameCore::Utilities::MakeHash("UNIT_SPY")));
-    const int spyCount = player.GetUnits().GetNumUnitsOfType(spyType);
-    int visibility = 0;
-    for (const GameCore::Player::Instance * major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        if (major->GetID() != ePlayer && major->IsMajor()) {
-            visibility += static_cast<int>(player.GetDiplomacy().GetVisibilityOn(major->GetID()));
-        }
-    }
-    return spyCount * m_SpyStrengthMultiplier + visibility;
 }
 
 // Linux XP2 RVA 0x2360d00
@@ -80,6 +75,18 @@ bool DiplomacyAgendaBlackQueen::Apply(const GameEffects::PlayerReference & objec
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
+// Linux XP2 RVA 0x2360fc0
+bool DiplomacyAgendaBlackQueen::Remove(const GameEffects::PlayerReference &, int) { return true; }
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2360fd0
+bool GameEffects::Effects::DiplomacyAgendaBlackQueen::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2360fe0
 void DiplomacyAgendaBlackQueen::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
@@ -89,11 +96,25 @@ void DiplomacyAgendaBlackQueen::PushTextArguments(LocalizedString& str, int modi
     str.NameArgument(str.GetArgumentCount(), "SpyStrengthMultiplier");
 }
 
+// Linux XP2 RVA 0x2360ed0
+int DiplomacyAgendaBlackQueen::GetEspionageStrength(GameCore::PlayerTypes ePlayer) {
+    const GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const GameCore::UnitTypes spyType = GameCore::Types::GetIndex(
+        static_cast<GameCore::UnitTypes>(GameCore::Utilities::MakeHash("UNIT_SPY")));
+    const int spyCount = player.GetUnits().GetNumUnitsOfType(spyType);
+    int visibility = 0;
+    for (const GameCore::Player::Instance * major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (major->GetID() != ePlayer && major->IsMajor()) {
+            visibility += static_cast<int>(player.GetDiplomacy().GetVisibilityOn(major->GetID()));
+        }
+    }
+    return spyCount * m_SpyStrengthMultiplier + visibility;
+}
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaBlackQueen>> autoregDiplomacyAgendaBlackQueen;
-}
+
+} // namespace

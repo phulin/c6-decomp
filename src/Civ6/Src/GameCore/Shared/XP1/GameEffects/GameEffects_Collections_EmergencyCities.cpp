@@ -1,27 +1,42 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_EmergencyCities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x239bce0
-void EmergencyCities::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x239bcd0
-const char* EmergencyCities::GetTypeName() { return "COLLECTION_EMERGENCY_CITIES"; }
 
 // Linux XP2 RVA 0x239bc40
 // Linux XP2 RVA 0x239bcb0
@@ -29,6 +44,12 @@ EmergencyCities::~EmergencyCities() {
     m_OnCityBuiltEventHandle.Unsubscribe();
     m_OnCityDestroyedEventHandle.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x239bcd0
+const char* EmergencyCities::GetTypeName() { return "COLLECTION_EMERGENCY_CITIES"; }
+
+// Linux XP2 RVA 0x239bce0
+void EmergencyCities::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239bcf0
 bool EmergencyCities::GetItems(ModifierObjectReferenceList& items) {
@@ -79,6 +100,17 @@ bool EmergencyCities::OnInitialize(const CollectionParameters& parameters) {
     return true;
 }
 
+// Linux XP2 RVA 0x239c0f0
+void EmergencyCities::OnCityBuilt(GameCore::City::Instance* city) {
+    if (city && !city->IsDelayedDeath() && ObjectRelevant(city))
+        SimpleCollection::AddItem(MakeObject(city));
+}
+
+// Linux XP2 RVA 0x239c1d0
+void EmergencyCities::OnCityDestroyed(GameCore::City::Instance* city) {
+    if (city && ObjectRelevant(city)) SimpleCollection::RemoveItem(MakeObject(city));
+}
+
 // Linux XP2 RVA 0x239c160
 bool EmergencyCities::ObjectRelevant(GameCore::City::Instance* city) {
     if (city) {
@@ -93,22 +125,10 @@ bool EmergencyCities::ObjectRelevant(GameCore::City::Instance* city) {
     return false;
 }
 
-// Linux XP2 RVA 0x239c0f0
-void EmergencyCities::OnCityBuilt(GameCore::City::Instance* city) {
-    if (city && !city->IsDelayedDeath() && ObjectRelevant(city))
-        SimpleCollection::AddItem(MakeObject(city));
-}
-
-// Linux XP2 RVA 0x239c1d0
-void EmergencyCities::OnCityDestroyed(GameCore::City::Instance* city) {
-    if (city && ObjectRelevant(city)) SimpleCollection::RemoveItem(MakeObject(city));
-}
-
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::EmergencyCities>> autoregEmergencyCities;
-}
+
+} // namespace

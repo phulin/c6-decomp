@@ -1,8 +1,13 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_DatabaseWriter.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
 namespace GameEffects {
@@ -100,13 +105,6 @@ void DatabaseWriter::WriteTypeInfo(const char* type, const TypeInfo& info, bool*
     for (const auto& argument : info.GetArguments()) WriteTypeInfoArgument(type, argument);
 }
 
-// Linux XP2 RVA 0x2327950
-void DatabaseWriter::WriteNullOrString(
-    std::unique_ptr<::Database::IDatabaseQuery1>& query, unsigned int index, const char* value) {
-    if (value && strlen(value) > 0) query->BindText(index, value, -1);
-    else query->BindNULL(index);
-}
-
 // Linux XP2 RVA 0x2327a60
 void DatabaseWriter::WriteTypeInfoArgument(const char* type, const TypeInfoArgument& arg) {
     WriteNullOrString(m_qInsertTypeInfoArgument, 1, type);
@@ -121,6 +119,13 @@ void DatabaseWriter::WriteTypeInfoArgument(const char* type, const TypeInfoArgum
     WriteNullOrString(m_qInsertTypeInfoArgument, 10, arg.GetDescription());
     m_qInsertTypeInfoArgument->Execute();
     m_qInsertTypeInfoArgument->Reset();
+}
+
+// Linux XP2 RVA 0x2327950
+void DatabaseWriter::WriteNullOrString(
+    std::unique_ptr<::Database::IDatabaseQuery1>& query, unsigned int index, const char* value) {
+    if (value && strlen(value) > 0) query->BindText(index, value, -1);
+    else query->BindNULL(index);
 }
 
 } // namespace GameEffects

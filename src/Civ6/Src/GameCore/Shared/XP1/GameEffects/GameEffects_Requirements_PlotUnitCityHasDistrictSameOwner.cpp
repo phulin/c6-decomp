@@ -1,32 +1,46 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotUnitCityHasDistrictSameOwner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
-namespace GameEffects::Requirements {
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
-// Linux XP2 RVA 0x23c8b50
-// Linux XP2 RVA 0x23c8c20
-PlotUnitCityHasDistrictSameOwner::~PlotUnitCityHasDistrictSameOwner() {
-    m_OnDistrictConstructedHandle.Unsubscribe();
-    m_OnDistrictDestroyedHandle.Unsubscribe();
-    m_OnDistrictPillagedHandle.Unsubscribe();
-    m_OnDistrictRepairedHandle.Unsubscribe();
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c8750
 const char* PlotUnitCityHasDistrictSameOwner::GetTypeName() {
@@ -84,6 +98,15 @@ bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(
     return initialized;
 }
 
+// Linux XP2 RVA 0x23c8b50
+// Linux XP2 RVA 0x23c8c20
+PlotUnitCityHasDistrictSameOwner::~PlotUnitCityHasDistrictSameOwner() {
+    m_OnDistrictConstructedHandle.Unsubscribe();
+    m_OnDistrictDestroyedHandle.Unsubscribe();
+    m_OnDistrictPillagedHandle.Unsubscribe();
+    m_OnDistrictRepairedHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23c8c40
 GameEffects::RequirementState PlotUnitCityHasDistrictSameOwner::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
@@ -118,9 +141,8 @@ void PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner>> autoregPlotUnitCityHasDistrictSameOwner;
-}
+
+} // namespace

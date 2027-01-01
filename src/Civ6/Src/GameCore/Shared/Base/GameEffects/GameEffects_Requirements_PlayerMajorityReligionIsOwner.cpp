@@ -1,17 +1,36 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerMajorityReligionIsOwner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -20,22 +39,6 @@ const char * PlayerMajorityReligionIsOwner::GetTypeName() { return "REQUIREMENT_
 
 // Linux XP2 RVA 0x23873f0
 void PlayerMajorityReligionIsOwner::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23874b0
-// Linux XP2 RVA 0x2387510
-PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner() {
-    m_OnCityChangesReligionEventHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x2387620
-void PlayerMajorityReligionIsOwner::OnCityChangedReligion(
-    const GameCore::City::Instance* city,
-    const GameCore::ReligionTypes&,
-    const GameCore::ReligionTypes&) {
-    if (!city) return;
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (subject && city->GetOwner() == subject->GetPlayerId()) Invalidate();
-}
 
 // Linux XP2 RVA 0x2387400
 bool PlayerMajorityReligionIsOwner::OnInitialize(const RequirementParameters& parameters) {
@@ -46,6 +49,12 @@ bool PlayerMajorityReligionIsOwner::OnInitialize(const RequirementParameters& pa
             OnCityChangedReligion(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23874b0
+// Linux XP2 RVA 0x2387510
+PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner() {
+    m_OnCityChangesReligionEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2387530
@@ -74,11 +83,20 @@ RequirementState PlayerMajorityReligionIsOwner::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2387620
+void PlayerMajorityReligionIsOwner::OnCityChangedReligion(
+    const GameCore::City::Instance* city,
+    const GameCore::ReligionTypes&,
+    const GameCore::ReligionTypes&) {
+    if (!city) return;
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (subject && city->GetOwner() == subject->GetPlayerId()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerMajorityReligionIsOwner>> autoregPlayerMajorityReligionIsOwner;
-}
+
+} // namespace

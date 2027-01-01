@@ -1,49 +1,85 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_GameEraAtLeast.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_AllianceSharesSecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerEraAtLeast.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2379ff0
+const char* GameEraAtLeast::GetTypeName() {
+    return "REQUIREMENT_GAME_ERA_ATLEAST";
+}
 
 // Linux XP2 RVA 0x237a000
 void GameEraAtLeast::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x237a2c0
-GameEffects::RequirementState GameEraAtLeast::Test() {
-    return IsEraReached() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
-}
-
-// Linux XP2 RVA 0x237a240
-// Linux XP2 RVA 0x237a2a0
-GameEraAtLeast::~GameEraAtLeast() {
-    m_OnPlayerChangeEraEventHandle.Unsubscribe();
+// Linux XP2 RVA 0x237a010
+void GameEraAtLeast::PushTextArguments(LocalizedString& str) const {
+    str.PushArgument(SubRequirementStateIcon(IsEraReached() ? SubRequirementState::Completed : SubRequirementState::InProgress));
+    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 // Linux XP2 RVA 0x237a100
@@ -67,15 +103,15 @@ bool GameEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& para
     return false;
 }
 
-// Linux XP2 RVA 0x2379ff0
-const char* GameEraAtLeast::GetTypeName() {
-    return "REQUIREMENT_GAME_ERA_ATLEAST";
+// Linux XP2 RVA 0x237a240
+// Linux XP2 RVA 0x237a2a0
+GameEraAtLeast::~GameEraAtLeast() {
+    m_OnPlayerChangeEraEventHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x237a2d0
-void GameEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes eEra) {
-    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
-    if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) Invalidate();
+// Linux XP2 RVA 0x237a2c0
+GameEffects::RequirementState GameEraAtLeast::Test() {
+    return IsEraReached() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237a050
@@ -92,17 +128,16 @@ bool GameEraAtLeast::IsEraReached() const {
     return false;
 }
 
-// Linux XP2 RVA 0x237a010
-void GameEraAtLeast::PushTextArguments(LocalizedString& str) const {
-    str.PushArgument(SubRequirementStateIcon(IsEraReached() ? SubRequirementState::Completed : SubRequirementState::InProgress));
-    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
+// Linux XP2 RVA 0x237a2d0
+void GameEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes eEra) {
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+    if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameEraAtLeast>> autoregGameEraAtLeast;
-}
+
+} // namespace

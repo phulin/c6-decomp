@@ -1,20 +1,32 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_Paranoid.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
-// Linux XP2 RVA 0x23645c0
-bool GameEffects::Effects::DiplomacyAgendaParanoid::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -23,9 +35,6 @@ const char * DiplomacyAgendaParanoid::GetTypeName() { return "EFFECT_DIPLOMACY_A
 
 // Linux XP2 RVA 0x23641b0
 void DiplomacyAgendaParanoid::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23645b0
-bool DiplomacyAgendaParanoid::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // Linux XP2 RVA 0x23641c0
 bool DiplomacyAgendaParanoid::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -71,6 +80,18 @@ bool DiplomacyAgendaParanoid::Apply(const GameEffects::PlayerReference & object,
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
+// Linux XP2 RVA 0x23645b0
+bool DiplomacyAgendaParanoid::Remove(const GameEffects::PlayerReference &, int) { return true; }
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23645c0
+bool GameEffects::Effects::DiplomacyAgendaParanoid::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23645d0
 void DiplomacyAgendaParanoid::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
@@ -86,9 +107,8 @@ void DiplomacyAgendaParanoid::PushTextArguments(LocalizedString& str, int modifi
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaParanoid>> autoregDiplomacyAgendaParanoid;
-}
+
+} // namespace

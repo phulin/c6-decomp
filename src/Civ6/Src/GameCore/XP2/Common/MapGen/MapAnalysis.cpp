@@ -1,15 +1,26 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 
 #include <cstddef>
+
 #include <functional>
+
 #include <utility>
+
 #include <EASTL/fixed_vector.h>
 
-namespace GameCore { struct PlotCoord; }
+namespace GameCore {
+
+ struct PlotCoord;
+
+} // namespace GameCore
 
 namespace GameCore::Map {
 
@@ -18,282 +29,233 @@ using CircumCircleFuncPtr = std::function<bool (const GameCore::PlotCoord &, con
 } // namespace GameCore::Map
 
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include <algorithm>
+
 #include <cmath>
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
+
 #include <EASTL/vector.h>
+
 #include <cstdint>
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include <cstdlib>
+
 #include <EASTL/fixed_string.h>
 
-// Linux XP2 RVA 0x2cf55b0
-void GameCore::Map::MapAnalysis::Initialize() {
-    this->m_isInitialized = true;
-}
+#include "CivTech/Libs/Types/Types_BaseMath.h"
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2cf3900
-bool IsInCircle(const GameCore::PlotCoord& aIn, const GameCore::PlotCoord& bIn,
-                const GameCore::PlotCoord& cIn, const GameCore::PlotCoord& d) {
-    const int a11 = 2 * aIn.x + aIn.y - 2 * d.x - d.y;
-    const int a12 = 2 * bIn.x + bIn.y - 2 * d.x - d.y;
-    const int a13 = 2 * cIn.x + cIn.y - 2 * d.x - d.y;
-    const int a21 = aIn.y - d.y;
-    const int a22 = bIn.y - d.y;
-    const int a23 = cIn.y - d.y;
-    const float a31 = HexMagnitudeSq(aIn) - HexMagnitudeSq(d);
-    const float a32 = HexMagnitudeSq(bIn) - HexMagnitudeSq(d);
-    const float a33 = HexMagnitudeSq(cIn) - HexMagnitudeSq(d);
-    return a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32 -
-           a11 * a32 * a23 - a12 * a33 * a21 - a13 * a31 * a22 > 0;
+int orientation(const FloatCoord& a, const FloatCoord& b, const GameCore::PlotCoord& c) {
+    const GameCore::FixedPoint orient =
+        (b.x * 2 + b.y - a.x * 2 - a.y) * (GameCore::FixedPoint(c.y) - b.y) -
+        (GameCore::FixedPoint(2 * c.x + c.y) - b.x * 2 - b.y) * (b.y - a.y);
+    if (orient == GameCore::FixedPoint(0)) return 0;
+    return orient < GameCore::FixedPoint(0) ? 1 : 2;
 }
 
-// Linux XP2 RVA 0x2cf54a0
-MapAnalysis::MapAnalysis() : m_isInitialized(false) {}
-
-static CircumCircleFuncPtr CircumCircleFunc;
-
-static bool CircumCircleStd(const GameCore::PlotCoord& a,
-                            const GameCore::PlotCoord& b,
-                            const GameCore::PlotCoord& c,
-                            GameCore::Map::FloatCoord& out,
-                            GameCore::FixedPoint& radius) {
-    const float SQRT_3 = 1.5f;
-    GameCore::FixedPoint a11(GameCore::Map::HexMagnitudeSq(a));
-    GameCore::FixedPoint a12(GameCore::Map::HexMagnitudeSq(b));
-    GameCore::FixedPoint a13(GameCore::Map::HexMagnitudeSq(c));
-    GameCore::FixedPoint a21(a.y * SQRT_3);
-    GameCore::FixedPoint a22(b.y * SQRT_3);
-    GameCore::FixedPoint a23(c.y * SQRT_3);
-    GameCore::FixedPoint PosX =
-        (a11 * a22 - a11 * a23 + a12 * a23 - a12 * a21 + a13 * a21 - a13 * a22) * 0.5f;
-
-    GameCore::FixedPoint b11(a.x + a.y * 0.5f);
-    GameCore::FixedPoint b12(b.x + b.y * 0.5f);
-    GameCore::FixedPoint b13(c.x + c.y * 0.5f);
-    GameCore::FixedPoint b21(a11);
-    GameCore::FixedPoint b22(a12);
-    GameCore::FixedPoint b23(a13);
-    GameCore::FixedPoint PosY =
-        (b11 * b22 - b11 * b23 + b12 * b23 - b12 * b21 + b13 * b21 - b13 * b22) * 0.5f;
-
-    GameCore::FixedPoint c11(b11);
-    GameCore::FixedPoint c12(b12);
-    GameCore::FixedPoint c13(b13);
-    GameCore::FixedPoint c21(a21);
-    GameCore::FixedPoint c22(a22);
-    GameCore::FixedPoint c23(a23);
-    GameCore::FixedPoint A =
-        c11 * c22 - c11 * c23 + c12 * c23 - c12 * c21 + c13 * c21 - c13 * c22;
-    if (A == GameCore::FixedPoint(0.0f)) return false;
-    PosX /= A;
-    PosY /= A;
-
-    GameCore::FixedPoint c31(a11);
-    GameCore::FixedPoint c32(a12);
-    GameCore::FixedPoint c33(a13);
-    GameCore::FixedPoint B(
-        c11.AsFloat() * (c22 * c33 - c23 * c32).AsFloat() +
-        c12.AsFloat() * (c23 * c31 - c21 * c33).AsFloat() +
-        c13.AsFloat() * (c21 * c32 - c22 * c31).AsFloat());
-    GameCore::FixedPoint magnitude =
-        B / A + (PosX * PosX / 3.0f + PosY * PosY);
-    if (magnitude < GameCore::FixedPoint(0.0f)) {
-        const GameCore::PlotCoord sideA{b - a};
-        const GameCore::PlotCoord sideB{c - b};
-        const GameCore::PlotCoord sideC{a - c};
-        GameCore::FixedPoint magA(std::sqrt(GameCore::Map::HexMagnitudeSq(sideA)));
-        GameCore::FixedPoint magB(std::sqrt(GameCore::Map::HexMagnitudeSq(sideB)));
-        GameCore::FixedPoint magC(std::sqrt(GameCore::Map::HexMagnitudeSq(sideC)));
-        GameCore::FixedPoint bCrossC(
-            ((sideB.x + sideB.y * 0.5f) * sideC.y -
-             (sideC.x + sideC.y * 0.5f) * sideB.y) * 2.5980761f);
-        GameCore::FixedPoint sinA = bCrossC / (magB * magC);
-        if (sinA != GameCore::FixedPoint(0.0f))
-            radius = magA / (sinA * GameCore::FixedPoint(2));
-        else
-            return false;
-    } else {
-        radius = std::sqrt(magnitude.AsFloat());
-    }
-    out.y = PosY * 2 / 3;
-    out.x = (PosX - PosY) / 3;
-    return true;
+int orientation(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b, const FloatCoord& c) {
+    const GameCore::FixedPoint orient =
+        GameCore::FixedPoint(2 * b.x + b.y - 2 * a.x - a.y) *
+            (c.y - GameCore::FixedPoint(b.y)) -
+        (c.x * 2 + c.y - GameCore::FixedPoint(2 * b.x) - GameCore::FixedPoint(b.y)) *
+            GameCore::FixedPoint(b.y - a.y);
+    if (orient == GameCore::FixedPoint(0.0f)) return 0;
+    return orient < GameCore::FixedPoint(0) ? 1 : 2;
 }
 
-static bool CircumCircleRanged(const GameCore::PlotCoord& inputA,
-                               const GameCore::PlotCoord& inputB,
-                               const GameCore::PlotCoord& inputC,
-                               GameCore::Map::FloatCoord& out,
-                               GameCore::FixedPoint& radius) {
-    int minX = inputB.x;
-    if (inputA.x <= inputB.x) minX = inputA.x;
-    if (minX > inputC.x) minX = inputC.x;
-    int minY = inputA.y <= inputB.y ? inputA.y : inputB.y;
-    if (minY > inputC.y) minY = inputC.y;
-    const GameCore::PlotCoord a(inputA.x - minX, inputA.y - minY);
-    const GameCore::PlotCoord b(inputB.x - minX, inputB.y - minY);
-    const GameCore::PlotCoord c(inputC.x - minX, inputC.y - minY);
-    const float SQRT_3 = 1.5f;
-    GameCore::FixedPoint a11(GameCore::Map::HexMagnitudeSq(a));
-    GameCore::FixedPoint a12(GameCore::Map::HexMagnitudeSq(b));
-    GameCore::FixedPoint a13(GameCore::Map::HexMagnitudeSq(c));
-    GameCore::FixedPoint a21(a.y * SQRT_3);
-    GameCore::FixedPoint a22(b.y * SQRT_3);
-    GameCore::FixedPoint a23(c.y * SQRT_3);
-    GameCore::FixedPoint PosX =
-        (a11 * a22 - a11 * a23 + a12 * a23 - a12 * a21 + a13 * a21 - a13 * a22) * 0.5f;
-
-    GameCore::FixedPoint b11(a.x + a.y * 0.5f);
-    GameCore::FixedPoint b12(b.x + b.y * 0.5f);
-    GameCore::FixedPoint b13(c.x + c.y * 0.5f);
-    GameCore::FixedPoint b21(a11);
-    GameCore::FixedPoint b22(a12);
-    GameCore::FixedPoint b23(a13);
-    GameCore::FixedPoint PosY =
-        (b11 * b22 - b11 * b23 + b12 * b23 - b12 * b21 + b13 * b21 - b13 * b22) * 0.5f;
-
-    GameCore::FixedPoint c11(b11);
-    GameCore::FixedPoint c12(b12);
-    GameCore::FixedPoint c13(b13);
-    GameCore::FixedPoint c21(a21);
-    GameCore::FixedPoint c22(a22);
-    GameCore::FixedPoint c23(a23);
-    GameCore::FixedPoint A =
-        c11 * c22 - c11 * c23 + c12 * c23 - c12 * c21 + c13 * c21 - c13 * c22;
-    if (A == GameCore::FixedPoint(0.0f)) return false;
-    PosX /= A;
-    PosY /= A;
-
-    GameCore::FixedPoint c31(a11);
-    GameCore::FixedPoint c32(a12);
-    GameCore::FixedPoint c33(a13);
-    GameCore::FixedPoint B(
-        c11.AsFloat() * (c22 * c33 - c23 * c32).AsFloat() +
-        c12.AsFloat() * (c23 * c31 - c21 * c33).AsFloat() +
-        c13.AsFloat() * (c21 * c32 - c22 * c31).AsFloat());
-    GameCore::FixedPoint magnitude =
-        B / A + (PosX * PosX / 3.0f + PosY * PosY);
-    if (magnitude < GameCore::FixedPoint(0.0f)) {
-        const GameCore::PlotCoord sideA{b - a};
-        const GameCore::PlotCoord sideB{c - b};
-        const GameCore::PlotCoord sideC{a - c};
-        GameCore::FixedPoint magA(std::sqrt(GameCore::Map::HexMagnitudeSq(sideA)));
-        GameCore::FixedPoint magB(std::sqrt(GameCore::Map::HexMagnitudeSq(sideB)));
-        GameCore::FixedPoint magC(std::sqrt(GameCore::Map::HexMagnitudeSq(sideC)));
-        GameCore::FixedPoint bCrossC(
-            ((sideB.x + sideB.y * 0.5f) * sideC.y -
-             (sideC.x + sideC.y * 0.5f) * sideB.y) * 2.5980761f);
-        GameCore::FixedPoint sinA = bCrossC / (magB * magC);
-        if (sinA != GameCore::FixedPoint(0.0f))
-            radius = magA / (sinA * GameCore::FixedPoint(2));
-        else
-            return false;
-    } else {
-        radius = std::sqrt(magnitude.AsFloat());
-    }
-    out.y = PosY * 2 / 3;
-    out.x = (PosX - PosY) / 3;
-    out.x += GameCore::FixedPoint(minX);
-    out.y += GameCore::FixedPoint(minY);
-    return true;
-}
 // Linux XP2 RVA 0x2cf0810
 int MapAnalysis::orientation(const GameCore::PlotCoord& a,
                              const GameCore::PlotCoord& b,
@@ -309,592 +271,7 @@ int MapAnalysis::orientation(const GameCore::PlotCoord& a,
     return cross == 0 ? 0 : cross < 0 ? 1 : 2;
 }
 
-// Linux XP2 RVA 0x2cf1230
-bool MapAnalysis::onSegment(const GameCore::PlotCoord& a,
-                            const GameCore::PlotCoord& x,
-                            const GameCore::PlotCoord& y) {
-    if (a == x || a == y) return false;
-
-    if ((a.x * 2 + a.y) <= ((x.x * 2 + x.y) > (y.x * 2 + y.y) ? (x.x * 2 + x.y) : (y.x * 2 + y.y)) &&
-        (a.x * 2 + a.y) >= ((x.x * 2 + x.y) < (y.x * 2 + y.y) ? (x.x * 2 + x.y) : (y.x * 2 + y.y)) &&
-        a.y <= (x.y > y.y ? x.y : y.y) &&
-        a.y >= (x.y < y.y ? x.y : y.y)) {
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2cf1890
-bool MapAnalysis::intersects(const GameCore::PlotCoord& p1,
-                             const GameCore::PlotCoord& p2,
-                             const GameCore::PlotCoord& q1,
-                             const GameCore::PlotCoord& q2) {
-    const int orient1 = orientation(p1, p2, q1);
-    const int orient2 = orientation(p1, p2, q2);
-    const int orient3 = orientation(q1, q2, p1);
-    const int orient4 = orientation(q1, q2, p2);
-    if (orient1 * orient2 * orient3 * orient4 && orient1 != orient2 && orient3 != orient4)
-        return true;
-
-    if (orient1 == 0 && onSegment(q1, p1, p2)) return true;
-    if (orient2 == 0 && onSegment(q2, p1, p2)) return true;
-    if (orient3 == 0 && onSegment(p1, q1, q2)) return true;
-    if (orient4 == 0 && onSegment(p2, q1, q2)) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2cf53a0
-MapAnalysis::ChokePointLine::ChokePointLine(const GameCore::Map::Plot::Instance& endA,
-                                            const GameCore::Map::Plot::Instance& endB,
-                                            GameCore::IDType area,
-                                            GameCore::IDType landmass)
-    : EndPointA(endA.GetLocation()), EndPointB(endB.GetLocation()), AreaId(area),
-      LandmassId(landmass), EndPointA_AreaId(endA.GetArea()->GetID()),
-      EndPointB_AreaId(endB.GetArea()->GetID()), ChokepointID(GameCore::IDType(-1)),
-      IsInChain(false) {}
-
-// Linux XP2 RVA 0x2cf7a30
-void MapAnalysis::LogRegions() {
-    Context::Globals::GetLogging()->SetLogFileName(0x94ee4ab3u, L"AI_ChokePoint.csv", 0, "Region, Vert, Vert, Vert");
-    Context::Globals::GetLogging()->SetTypeEnabled(0x94ee4ab3u, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u);
-    if (!log) return;
-    for (uint i = 0; i < m_regions.size(); ++i) {
-        log->Message("%d", i);
-        m_regions[i].LogRegion();
-    }
-}
-
-// Linux XP2 RVA 0x2cf5410
-bool MapAnalysis::ChokePointChain::InChain(const ChokePointLine* line) const {
-    for (const auto& chain : ChokePointChains) {
-        auto it = chain.begin();
-        const auto itEnd = chain.end();
-        for (; it != itEnd && *it != line; ++it) {}
-        if (it != chain.end()) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2cf5610
-void MapAnalysis::AnalyzeWholeMap() {
-    m_chokePoints.clear();
-    m_verts.clear();
-    m_regions.clear();
-    m_graph.clear();
-
-    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
-    if (!map) return;
-    if (map->GetGridWidth() > 106 || map->GetGridHeight() > 66)
-        CircumCircleFunc = CircumCircleRanged;
-    else
-        CircumCircleFunc = CircumCircleStd;
-
-    MakeAndSortVerts();
-    MakeRegions();
-    MergeRegions();
-    if (m_regions.size() != 1) return;
-    PruneInterior();
-    MakeDualGraph();
-    IdentifyChokePoints();
-}
-
-// Linux XP2 RVA 0x2cf6d00
-void MapAnalysis::MakeAndSortVerts() {
-    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
-    const int plotCount = map->GetPlotCount();
-    m_verts.reserve(plotCount);
-    for (int i = 0; i < plotCount; ++i) {
-        const GameCore::Map::Plot::Instance* plot = map->GetPlotUnchecked(i);
-        if (plot->IsImpassable() || plot->IsWater()) m_verts.push_back(plot->GetLocation());
-    }
-    std::stable_sort(m_verts.begin(), m_verts.end(), GameCore::Map::VertOrderLeft);
-    for (auto& vert : m_verts) vert.x = GameCore::Map::Hexspace::PlotXToX(vert);
-}
-
-// Linux XP2 RVA 0x2cf78f0
-void MapAnalysis::MergeRegionSinglePass(eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>& scratchSpace) {
-    scratchSpace.clear();
-    scratchSpace.reserve(m_regions.size() / 2 + 1);
-    for (uint i = 0; i < m_regions.size(); i += 2) {
-        if (i < m_regions.size() - 1) {
-            scratchSpace.push_back(GameCore::Map::MergeRegion(m_verts, m_regions[i], m_regions[i + 1]));
-        } else {
-            scratchSpace.push_back(std::move(m_regions[i]));
-        }
-    }
-    if (scratchSpace.size() == 1) scratchSpace.set_capacity(1);
-    std::swap(m_regions, scratchSpace);
-}
-
-// Linux XP2 RVA 0x2cf6f80
-void MapAnalysis::MergeRegions() {
-    eastl::vector<GameCore::Map::MergeRegion, eastl::allocator> scratchSpace;
-    while (m_regions.size() > 1) MergeRegionSinglePass(scratchSpace);
-    LogRegions();
-}
-
-// Linux XP2 RVA 0x2cf7020
-void MapAnalysis::MakeDualGraph() {
-    m_regions[0].CreateDualGraph(m_graph);
-    PruneOrphans();
-    SetRadii();
-
-    GameCore::Interfaces::ILogFile1* log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3);
-    if (log) {
-        log->Message("Voronoi Graph");
-        for (auto& cell : m_graph) cell.Log(log);
-    }
-    while (PruneLeaves()) {}
-    while (PruneSmallRegions()) {}
-    if (log) {
-        log->Message("Pruned Voronoi Graph");
-        for (auto& cell : m_graph) cell.Log(log);
-    }
-    MarkRegions();
-    FindChokePoints();
-    if (log) {
-        log->Message("Marked Voronoi Graph");
-        for (auto& cell : m_graph) cell.Log(log);
-    }
-    CleanGraph();
-    if (log) {
-        log->Message("Cleaned Voronoi Graph");
-        for (auto& cell : m_graph) cell.Log(log);
-    }
-    // XP2 skips the merge loop when the graph log is unavailable.
-    if (log) {
-        log->Message("Merging cells");
-        while (MergeGraphRegions(log)) {
-            for (auto& cell : m_graph) cell.Log(log);
-        }
-    }
-    if (log) {
-        log->Message("Final Voronoi Graph");
-        for (auto& cell : m_graph) cell.Log(log);
-    }
-}
-
-// Linux XP2 RVA 0x2cf7b60
-void MapAnalysis::SetRadii() {
-    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
-    for (auto& cell : m_graph) {
-        GameCore::Map::FloatCoord offset;
-        const GameCore::PlotCoord center = GameCore::Map::CoordToPlot(cell.Center(), offset, true);
-        for (int i = 0; i <= cell.Radius().AsInt(); ++i) {
-            for (int j = 0; j <= cell.Radius().AsInt(); ++j) {
-                const int range = cell.Radius().Ceil();
-                const GameCore::Map::Plot::Instance* plot =
-                    map->GetPlotFromDeltaWithRangeCheck(center, i, j, range);
-                if (plot && (plot->IsImpassable() || plot->IsWater()))
-                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
-                plot = map->GetPlotFromDeltaWithRangeCheck(center, i, -j, range);
-                if (plot && (plot->IsImpassable() || plot->IsWater()))
-                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
-                plot = map->GetPlotFromDeltaWithRangeCheck(center, -i, j, range);
-                if (plot && (plot->IsImpassable() || plot->IsWater()))
-                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
-                plot = map->GetPlotFromDeltaWithRangeCheck(center, -i, -j, range);
-                if (plot && (plot->IsImpassable() || plot->IsWater()))
-                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
-            }
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2cf72f0
-void MapAnalysis::IdentifyChokePoints() {
-    GameCore::Interfaces::ILogFile1* log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3);
-    if (log) log->Message("Choke Points");
-    for (auto& cell : m_graph) {
-        if (!cell.IsChokePoint()) continue;
-        GameCore::PlotCoord endA;
-        GameCore::PlotCoord endB;
-        GameCore::PlotCoord endC;
-        const uint tri = m_regions[0].FindTriangleContainingPoint(cell.Center(), endA, endB);
-        if (!m_regions[0].GetVerts(tri, endA, endB, endC)) continue;
-
-        int smallestSideLength = -1;
-        GameCore::PlotCoord endpointA;
-        GameCore::PlotCoord endpointB;
-        GameCore::Map::FloatCoord zero(0.0f, 0.0f);
-        for (uint i = 0; i < cell.m_chokePointCells.size(); i += 2) {
-            for (uint j = 0; j < 2; ++j) {
-                const GameCore::Map::FloatCoord& connectionCenter =
-                    m_graph[cell.m_chokePointCells[i + j]].Center();
-                if (GameCore::Map::intersects(cell.Center(), connectionCenter, endA, endB)) {
-                    const int sideLength = GameCore::Map::GetHexDistToCellSq(endA, endB, zero).AsInt();
-                    if (sideLength >= 2 && (smallestSideLength < 0 || sideLength < smallestSideLength)) {
-                        smallestSideLength = sideLength;
-                        endpointA = endA;
-                        endpointB = endB;
-                    }
-                } else if (GameCore::Map::intersects(cell.Center(), connectionCenter, endB, endC)) {
-                    const int sideLength = GameCore::Map::GetHexDistToCellSq(endB, endC, zero).AsInt();
-                    if (sideLength >= 2 && (smallestSideLength < 0 || sideLength < smallestSideLength)) {
-                        smallestSideLength = sideLength;
-                        endpointA = endB;
-                        endpointB = endC;
-                    }
-                } else if (GameCore::Map::intersects(cell.Center(), connectionCenter, endC, endA)) {
-                    const int sideLength = GameCore::Map::GetHexDistToCellSq(endC, endA, zero).AsInt();
-                    if (sideLength >= 2 && (smallestSideLength < 0 || sideLength < smallestSideLength)) {
-                        smallestSideLength = sideLength;
-                        endpointA = endC;
-                        endpointB = endA;
-                    }
-                }
-                if (!(cell.IsRegion() && connectionCenter == cell.Center()) && smallestSideLength >= 0) continue;
-
-                GameCore::FixedPoint bestDist(-1);
-                GameCore::FixedPoint sideDist = GameCore::Map::DistToLineSq(endA, endB, cell.Center());
-                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
-                    bestDist = sideDist;
-                    endpointA = endA;
-                    endpointB = endB;
-                }
-                sideDist = GameCore::Map::DistToLineSq(endB, endC, cell.Center());
-                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
-                    bestDist = sideDist;
-                    endpointA = endB;
-                    endpointB = endC;
-                }
-                sideDist = GameCore::Map::DistToLineSq(endC, endA, cell.Center());
-                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
-                    bestDist = sideDist;
-                    endpointA = endC;
-                    endpointB = endA;
-                }
-                smallestSideLength = bestDist.AsInt();
-            }
-            if (smallestSideLength >= 0) MarkMapCells(endpointA, endpointB, log, cell.Center(), tri);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2cf9850
-bool MapAnalysis::MergeCells(int removeRegion, int mergeRegion, int chokePoint) {
-    for (const int link : m_graph[removeRegion].m_linkedCells) {
-        if (link == chokePoint || link == mergeRegion) continue;
-        m_graph[mergeRegion].LinkTo(link);
-        m_graph[link].LinkTo(mergeRegion);
-    }
-    for (auto& cell : m_graph) cell.ChangeChokePoint(removeRegion, mergeRegion);
-    RemoveGraphCell(removeRegion);
-    if (removeRegion == chokePoint) return true;
-    if (removeRegion < chokePoint) --chokePoint;
-    if (!m_graph[chokePoint].m_chokePointCells.size()) {
-        RemoveGraphCell(chokePoint);
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2cf87b0
-bool MapAnalysis::MergeGraphRegions(GameCore::Interfaces::ILogFile1* log) {
-    int biggestUnprunedChokePoint = -1;
-    GameCore::FixedPoint chokePointRadius(0);
-    for (uint i = 0; i < m_graph.size(); ++i) {
-        if (!m_graph[i].IsChokePoint()) continue;
-        if (m_graph[i].HasBeenPruned()) continue;
-        if (biggestUnprunedChokePoint < 0 || m_graph[i].Radius() > chokePointRadius) {
-            biggestUnprunedChokePoint = i;
-            chokePointRadius = m_graph[i].Radius();
-        }
-    }
-    if (biggestUnprunedChokePoint < 0) return false;
-
-    m_graph[biggestUnprunedChokePoint].MarkPruned();
-    if (log && log->IsEnabled()) log->Message("Choke point %d", biggestUnprunedChokePoint);
-    for (uint i = 0; i < m_graph[biggestUnprunedChokePoint].m_chokePointCells.size(); i += 2) {
-        const int regionA = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i];
-        const int regionB = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i + 1];
-        const GameCore::FixedPoint regionARadius = m_graph[regionA].Radius();
-        const GameCore::FixedPoint regionBRadius = m_graph[regionB].Radius();
-        if (m_graph[regionA].IsChokePoint() && regionARadius > chokePointRadius) {
-            continue;
-        }
-        if (m_graph[regionB].IsChokePoint() && regionBRadius > chokePointRadius) {
-            continue;
-        }
-        if (regionA == biggestUnprunedChokePoint) {
-            if (chokePointRadius < regionBRadius *
-                    GameCore::FixedPoint(regionBRadius < regionARadius ? 0.9f : 0.85f)) {
-                continue;
-            }
-        } else if (regionB == biggestUnprunedChokePoint) {
-            if (chokePointRadius < regionARadius *
-                    GameCore::FixedPoint(regionARadius < regionBRadius ? 0.9f : 0.85f)) {
-                continue;
-            }
-        } else if (chokePointRadius < (regionARadius < regionBRadius ? regionARadius : regionBRadius) * GameCore::FixedPoint(0.9f) &&
-                   chokePointRadius < (regionARadius > regionBRadius ? regionARadius : regionBRadius) * GameCore::FixedPoint(0.85f)) {
-            continue;
-        }
-
-        const int regionAOrder = m_graph[regionA].Order();
-        const int regionBOrder = m_graph[regionB].Order();
-        (void)regionAOrder;
-        (void)regionBOrder;
-        bool removedChokePoint;
-        if (regionARadius < regionBRadius) {
-            if (log && log->IsEnabled()) log->Message("Merging %d into %d", regionA, regionB);
-            removedChokePoint = MergeCells(regionA, regionB, biggestUnprunedChokePoint);
-            if (regionA < biggestUnprunedChokePoint) --biggestUnprunedChokePoint;
-        } else {
-            if (log && log->IsEnabled()) log->Message("Merging %d into %d", regionB, regionA);
-            removedChokePoint = MergeCells(regionB, regionA, biggestUnprunedChokePoint);
-            if (regionB < biggestUnprunedChokePoint) --biggestUnprunedChokePoint;
-        }
-        if (removedChokePoint) break;
-        // The next pair moves into this slot when the merged pair is removed.
-        i -= 2;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2cf8d40
-void MapAnalysis::MarkMapCells(const GameCore::PlotCoord& a,
-                               const GameCore::PlotCoord& b,
-                               GameCore::Interfaces::ILogFile1* log,
-                               const GameCore::Map::FloatCoord& center,
-                               uint tri) {
-    String::BasicA chokeCells;
-    String::BasicA logMessage;
-    String::Buffer<128, String::ASCII> temp;
-    chokeCells.Empty();
-
-    GameCore::PlotCoord start = a;
-    GameCore::PlotCoord end = b;
-    if (a.x > b.x || (a.x == b.x && a.y > b.y)) {
-        start = b;
-        end = a;
-    }
-    const GameCore::PlotCoord delta = end - start;
-    HEXVec curPos(static_cast<float>(start.x), static_cast<float>(start.y));
-    HEXVec hexDelta(static_cast<float>(delta.x), static_cast<float>(delta.y));
-    // IdentifyChokePoints passes two distinct vertices of a triangle.
-    const int dx = std::abs(delta.x);
-    const int dy = std::abs(delta.y);
-    const int dz = std::abs(delta.x + delta.y);
-    const int dyz = dy > dz ? dy : dz;
-    const int steps = dx > dyz ? dx : dyz;
-    hexDelta /= static_cast<float>(steps);
-
-    GameCore::IDType chokedArea = GameCore::IDType(-1);
-    GameCore::IDType chokedLandmass = GameCore::IDType(-1);
-    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
-    start.x = GameCore::Map::Hexspace::XToPlotX(start);
-    end.x = GameCore::Map::Hexspace::XToPlotX(end);
-    bool goodChokePointLine = true;
-    for (int i = 0; i < steps; ++i) {
-        GameCore::PlotCoord cur = GameCore::Map::HexVecIterate(curPos, hexDelta);
-        temp.Format("%d:%d,", GameCore::Map::Hexspace::XToPlotX(cur.x, cur.y), cur.y);
-        chokeCells.Append(temp);
-
-        GameCore::PlotCoord chokeCell(GameCore::Map::Hexspace::XToPlotX(cur.x, cur.y), cur.y);
-        if (chokeCell != start && chokeCell != end) {
-            const GameCore::IDType area = map->GetPlotUnchecked(chokeCell)->GetArea()->GetID();
-            if (chokedArea == GameCore::IDType(-1)) {
-                chokedArea = area;
-                chokedLandmass = map->GetPlotUnchecked(chokeCell)->GetLandmass()->GetID();
-            } else if (chokedArea != area) {
-                goodChokePointLine = false;
-            }
-        }
-        if (std::find(m_chokePoints.begin(), m_chokePoints.end(), chokeCell) == m_chokePoints.end()) {
-            m_chokePoints.push_back(chokeCell);
-        }
-    }
-
-    if (goodChokePointLine) {
-        const GameCore::PlotCoord endpointA(GameCore::Map::Hexspace::XToPlotX(a), a.y);
-        const GameCore::PlotCoord endpointB(GameCore::Map::Hexspace::XToPlotX(b), b.y);
-        const GameCore::Map::Plot::Instance* pEndA = map->GetPlotUnchecked(endpointA);
-        const GameCore::Map::Plot::Instance* pEndB = map->GetPlotUnchecked(endpointB);
-        ChokePointLine chokeLine(*pEndA, *pEndB, chokedArea, chokedLandmass);
-        if (std::find(m_storedChokePoints.begin(), m_storedChokePoints.end(), chokeLine) == m_storedChokePoints.end()) {
-            m_storedChokePoints.push_back(chokeLine);
-        }
-    }
-
-    if (log && log->IsEnabled()) {
-        logMessage.Format(", %3.2f:%3.2f, Tri: %d, %d:%d, %d:%d",
-                          center.x.AsFloat(), center.y.AsFloat(), tri,
-                          GameCore::Map::Hexspace::XToPlotX(a.x, a.y), a.y,
-                          GameCore::Map::Hexspace::XToPlotX(b.x, b.y), b.y);
-        log->Message("%s, %s", logMessage.c_str(), chokeCells.c_str());
-    }
-}
-
-// Linux XP2 RVA 0x2cf55c0
-void MapAnalysis::Uninitialize() {
-    m_isInitialized = false;
-    m_verts.clear();
-    m_regions.clear();
-    m_chokePoints.clear();
-    m_storedChokePoints.clear();
-    m_chokePointChains.clear();
-    m_graph.clear();
-}
-
-// Linux XP2 RVA 0x2cf99a0
-void MapAnalysis::RemoveGraphCell(int i) {
-    for (auto& cell : m_graph) cell.RemoveLink(i);
-    m_graph.erase(m_graph.begin() + i);
-}
-
-// Linux XP2 RVA 0x2cf7b00
-void MapAnalysis::PruneOrphans() {
-    for (uint i = 0; i < m_graph.size(); ++i) {
-        if (!m_graph[i].Order()) {
-            RemoveGraphCell(i);
-            --i;
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2cf8740
-void MapAnalysis::CleanGraph() {
-    for (uint i = 0; i < m_graph.size(); ++i) {
-        if (!m_graph[i].IsRegion() && !m_graph[i].IsChokePoint()) {
-            RemoveGraphCell(i);
-            --i;
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2cf6e50
-void MapAnalysis::MakeRegions() {
-    int mod = m_verts.size() % 3;
-    int numRegionsNeeded = m_verts.size() / 3 + (mod != 0 ? 1 : 0);
-    m_regions.reserve(numRegionsNeeded);
-    for (uint i = 0; i < m_verts.size();) {
-        if ((i == 0 && mod == 1) || (i + 3 > m_verts.size() && mod != 0)) {
-            m_regions.push_back(MergeRegion(m_verts, i, i + 1, -1));
-            i += 2;
-        } else {
-            m_regions.push_back(MergeRegion(m_verts, i, i + 1, i + 2));
-            i += 3;
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2cf7ec0
-bool MapAnalysis::PruneLeaves() {
-    bool changed = false;
-    for (uint i = 0; i < m_graph.size();) {
-        if (m_graph[i].Order() == 1 &&
-            m_graph[i].Radius() < m_graph[m_graph[i].GetLink(0)].Radius()) {
-            RemoveGraphCell(i);
-            --i;
-            changed = true;
-        }
-        ++i;
-    }
-    return changed;
-}
-
-// Linux XP2 RVA 0x2cf7fb0
-bool MapAnalysis::PruneSmallRegions() {
-    bool changed = false;
-    for (uint i = 0; i < m_graph.size();) {
-        if (m_graph[i].Order() == 1 && m_graph[i].Radius() < FixedPoint(1.5f)) {
-            RemoveGraphCell(i);
-            --i;
-            changed = true;
-        }
-        ++i;
-    }
-    return changed;
-}
-
-// Linux XP2 RVA 0x2cf8080
-void MapAnalysis::MarkRegions() {
-    for (auto& cell : m_graph) {
-        if (cell.Order() != 2) {
-            cell.MakeRegionNode();
-        } else {
-            const auto radSq = cell.Radius() * cell.Radius() * FixedPoint(3);
-            bool isRegion = radSq > FixedPoint(12.0f);
-            if (isRegion) {
-                for (const auto& check : m_graph) {
-                    FloatCoord delta;
-                    delta.x = cell.Center().x - check.Center().x;
-                    delta.y = cell.Center().y - check.Center().y;
-                    const auto distSq = (delta.x + delta.y / FixedPoint(2)) *
-                                        (delta.x + delta.y / FixedPoint(2)) * FixedPoint(3) +
-                                        delta.y * delta.y * FixedPoint(2.25f);
-                    if (distSq > FixedPoint(0.0f) && distSq <= radSq) {
-                        if (check.Radius() >= cell.Radius()) {
-                            isRegion = false;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (isRegion) cell.MakeRegionNode();
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2cf83d0
-void MapAnalysis::FindChokePoints() {
-    const int size = m_graph.size();
-    for (int i = 0; i < size; ++i) {
-        if (!m_graph[i].IsRegion()) continue;
-        const uint order = m_graph[i].Order();
-        for (uint j = 0; j < order; ++j) {
-            auto radius = m_graph[i].Radius();
-            int minimum = i;
-            int previous = i;
-            int next = m_graph[i].GetLink(j);
-            while (!m_graph[next].IsRegion()) {
-                if (m_graph[next].Radius() <= radius) {
-                    radius = m_graph[next].Radius();
-                    minimum = next;
-                }
-                const bool forward = m_graph[next].GetLink(0) == previous;
-                const int outgoing = m_graph[next].GetLink(forward);
-                previous = next;
-                next = outgoing;
-            }
-            if (m_graph[next].Radius() < radius) {
-                radius = m_graph[next].Radius();
-                minimum = next;
-            }
-            if (next <= i) continue;
-            m_graph[minimum].MakeChokePoint(i, next);
-            uint k = 0;
-            while (k < m_graph[i].Order()) {
-                if (m_graph[i].GetLink(k) == minimum) goto nextEndpoint;
-                ++k;
-            }
-            if (minimum != i) {
-                m_graph[minimum].LinkTo(i);
-                m_graph[i].LinkTo(minimum);
-            }
-        nextEndpoint:
-            k = 0;
-            while (k < m_graph[next].Order()) {
-                if (m_graph[next].GetLink(k) == minimum) goto nextPair;
-                ++k;
-            }
-            if (minimum != next) {
-                m_graph[next].LinkTo(minimum);
-                m_graph[minimum].LinkTo(next);
-            }
-        nextPair:;
-        }
-    }
-}
-
 MapAnalysis::~MapAnalysis() = default;
-}
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2cf0bc0
 bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
@@ -936,55 +313,6 @@ GameCore::PlotCoord CoordToPlot(const FloatCoord& coord, FloatCoord& delta, bool
     return {baseX, baseY};
 }
 
-// Linux XP2 RVA 0x2cf12b0
-bool onSegment(const FloatCoord& a, const GameCore::PlotCoord& x, const GameCore::PlotCoord& y) {
-    if ((a.x == GameCore::FixedPoint(x.x) && a.y == GameCore::FixedPoint(x.y)) ||
-        (a.x == GameCore::FixedPoint(y.y) && a.y == GameCore::FixedPoint(y.y))) return false;
-    if (a.x * GameCore::FixedPoint(2) + a.y <=
-            GameCore::FixedPoint(2 * x.x + x.y > 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
-        a.x * GameCore::FixedPoint(2) + a.y >=
-            GameCore::FixedPoint(2 * x.x + x.y < 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
-        a.y <= GameCore::FixedPoint(x.y > y.y ? x.y : y.y) &&
-        a.y >= GameCore::FixedPoint(x.y < y.y ? x.y : y.y)) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2cf14b0
-bool onSegment(const GameCore::PlotCoord& a, const FloatCoord& x, const FloatCoord& y) {
-    return static_cast<float>(a.x) == x.x.AsFloat() && static_cast<float>(a.y) == x.y.AsFloat() || static_cast<float>(a.x) == y.y.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat() ? false : static_cast<float>(2 * a.x + a.y) <=
-               (x.x * GameCore::FixedPoint(2) + x.y > y.x * GameCore::FixedPoint(2) + y.y
-                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
-           static_cast<float>(2 * a.x + a.y) >=
-               (x.x * GameCore::FixedPoint(2) + x.y < y.x * GameCore::FixedPoint(2) + y.y
-                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
-           static_cast<float>(a.y) <= (x.y > y.y ? x.y : y.y).AsFloat() &&
-           static_cast<float>(a.y) >= (x.y < y.y ? x.y : y.y).AsFloat();
-}
-
-// Linux XP2 RVA 0x2cf9600
-GameCore::FixedPoint DistToLineSq(const GameCore::PlotCoord& endA,
-                                  const GameCore::PlotCoord& endB,
-                                  const FloatCoord& point) {
-    const GameCore::FixedPoint deltaX(
-        static_cast<float>(endB.x - endA.x) + static_cast<float>(endB.y - endA.y) * 0.5f);
-    const GameCore::FixedPoint rawDeltaY(static_cast<float>(endB.y - endA.y));
-    const GameCore::FixedPoint pointX = point.x + point.y / GameCore::FixedPoint(2);
-    const GameCore::FixedPoint rawPointY = point.y;
-    const GameCore::FixedPoint rawNumerator =
-        pointX * rawDeltaY - rawPointY * deltaX -
-        GameCore::FixedPoint((static_cast<float>(endA.x) +
-                              static_cast<float>(endA.y) * 0.5f) * static_cast<float>(endB.y)) +
-        GameCore::FixedPoint((static_cast<float>(endB.x) +
-                              static_cast<float>(endB.y) * 0.5f) * static_cast<float>(endA.y));
-    return rawNumerator * rawNumerator * GameCore::FixedPoint(0.75f) /
-        (deltaX * deltaX + rawDeltaY * rawDeltaY * GameCore::FixedPoint(0.75f));
-}
-
-extern CircumCircleFuncPtr CircumCircleFunc;
-}
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2cf1030
 MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, int a, int b, int c)
     : m_pVerts(&verts) {
@@ -1011,6 +339,86 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, int a, int b, in
         m_edges.back().verts[0] = 1;
         m_edges.back().verts[1] = 2;
     }
+}
+
+// Linux XP2 RVA 0x2cf1230
+bool MapAnalysis::onSegment(const GameCore::PlotCoord& a,
+                            const GameCore::PlotCoord& x,
+                            const GameCore::PlotCoord& y) {
+    if (a == x || a == y) return false;
+
+    if ((a.x * 2 + a.y) <= ((x.x * 2 + x.y) > (y.x * 2 + y.y) ? (x.x * 2 + x.y) : (y.x * 2 + y.y)) &&
+        (a.x * 2 + a.y) >= ((x.x * 2 + x.y) < (y.x * 2 + y.y) ? (x.x * 2 + x.y) : (y.x * 2 + y.y)) &&
+        a.y <= (x.y > y.y ? x.y : y.y) &&
+        a.y >= (x.y < y.y ? x.y : y.y)) {
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2cf12b0
+bool onSegment(const FloatCoord& a, const GameCore::PlotCoord& x, const GameCore::PlotCoord& y) {
+    if ((a.x == GameCore::FixedPoint(x.x) && a.y == GameCore::FixedPoint(x.y)) ||
+        (a.x == GameCore::FixedPoint(y.y) && a.y == GameCore::FixedPoint(y.y))) return false;
+    if (a.x * GameCore::FixedPoint(2) + a.y <=
+            GameCore::FixedPoint(2 * x.x + x.y > 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
+        a.x * GameCore::FixedPoint(2) + a.y >=
+            GameCore::FixedPoint(2 * x.x + x.y < 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
+        a.y <= GameCore::FixedPoint(x.y > y.y ? x.y : y.y) &&
+        a.y >= GameCore::FixedPoint(x.y < y.y ? x.y : y.y)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2cf14b0
+bool onSegment(const GameCore::PlotCoord& a, const FloatCoord& x, const FloatCoord& y) {
+    return static_cast<float>(a.x) == x.x.AsFloat() && static_cast<float>(a.y) == x.y.AsFloat() || static_cast<float>(a.x) == y.y.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat() ? false : static_cast<float>(2 * a.x + a.y) <=
+               (x.x * GameCore::FixedPoint(2) + x.y > y.x * GameCore::FixedPoint(2) + y.y
+                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
+           static_cast<float>(2 * a.x + a.y) >=
+               (x.x * GameCore::FixedPoint(2) + x.y < y.x * GameCore::FixedPoint(2) + y.y
+                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
+           static_cast<float>(a.y) <= (x.y > y.y ? x.y : y.y).AsFloat() &&
+           static_cast<float>(a.y) >= (x.y < y.y ? x.y : y.y).AsFloat();
+}
+
+// Linux XP2 RVA 0x2cf1890
+bool MapAnalysis::intersects(const GameCore::PlotCoord& p1,
+                             const GameCore::PlotCoord& p2,
+                             const GameCore::PlotCoord& q1,
+                             const GameCore::PlotCoord& q2) {
+    const int orient1 = orientation(p1, p2, q1);
+    const int orient2 = orientation(p1, p2, q2);
+    const int orient3 = orientation(q1, q2, p1);
+    const int orient4 = orientation(q1, q2, p2);
+    if (orient1 * orient2 * orient3 * orient4 && orient1 != orient2 && orient3 != orient4)
+        return true;
+
+    if (orient1 == 0 && onSegment(q1, p1, p2)) return true;
+    if (orient2 == 0 && onSegment(q2, p1, p2)) return true;
+    if (orient3 == 0 && onSegment(p1, q1, q2)) return true;
+    if (orient4 == 0 && onSegment(p2, q1, q2)) return true;
+    return false;
+}
+
+RegionCell::RegionCell(GameCore::Map::RegionCell && other)
+    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {
+    *this = std::move(other);
+}
+
+// Linux XP2 RVA 0x2cf19a0
+bool intersects(const FloatCoord& p1, const FloatCoord& p2,
+                const GameCore::PlotCoord& q1, const GameCore::PlotCoord& q2) {
+    const int orient1 = orientation(p1, p2, q1);
+    const int orient2 = orientation(p1, p2, q2);
+    const int orient3 = orientation(q1, q2, p1);
+    const int orient4 = orientation(q1, q2, p2);
+    if (orient1 * orient2 * orient3 * orient4 != 0 &&
+        orient1 != orient2 && orient3 != orient4) return true;
+    if (!orient1 && onSegment(q1, p1, p2)) return true;
+    if (!orient2 && onSegment(q2, p1, p2)) return true;
+    if (!orient3 && onSegment(p1, q1, q2)) return true;
+    if (!orient4 && onSegment(p2, q1, q2)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2cf1ab0
@@ -1125,6 +533,39 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
     m_triangles.insert(m_triangles.end(), right.m_triangles.begin(), right.m_triangles.end());
     m_lrEdges.clear();
     m_lrTris.clear();
+}
+
+// Linux XP2 RVA 0x2cf37d0
+MergeRegion::MergeRegion(GameCore::Map::MergeRegion && rhs) : m_pVerts(rhs.m_pVerts) {
+    *this = std::move(rhs);
+}
+
+// Linux XP2 RVA 0x2cf3890
+GameCore::Map::MergeRegion & MergeRegion::operator=(GameCore::Map::MergeRegion && rhs) {
+    if (this == &rhs) return *this;
+    m_pVerts = rhs.m_pVerts;
+    m_vertIndices = std::move(rhs.m_vertIndices);
+    m_edges = std::move(rhs.m_edges);
+    m_triangles = std::move(rhs.m_triangles);
+    m_lrEdges = std::move(rhs.m_lrEdges);
+    m_lrTris = std::move(rhs.m_lrTris);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2cf3900
+bool IsInCircle(const GameCore::PlotCoord& aIn, const GameCore::PlotCoord& bIn,
+                const GameCore::PlotCoord& cIn, const GameCore::PlotCoord& d) {
+    const int a11 = 2 * aIn.x + aIn.y - 2 * d.x - d.y;
+    const int a12 = 2 * bIn.x + bIn.y - 2 * d.x - d.y;
+    const int a13 = 2 * cIn.x + cIn.y - 2 * d.x - d.y;
+    const int a21 = aIn.y - d.y;
+    const int a22 = bIn.y - d.y;
+    const int a23 = cIn.y - d.y;
+    const float a31 = HexMagnitudeSq(aIn) - HexMagnitudeSq(d);
+    const float a32 = HexMagnitudeSq(bIn) - HexMagnitudeSq(d);
+    const float a33 = HexMagnitudeSq(cIn) - HexMagnitudeSq(d);
+    return a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32 -
+           a11 * a32 * a23 - a12 * a33 * a21 - a13 * a31 * a22 > 0;
 }
 
 // Linux XP2 RVA 0x2cf2580
@@ -1440,6 +881,8 @@ void MergeRegion::LogRegion() {
     }
 }
 
+static CircumCircleFuncPtr CircumCircleFunc;
+
 // Linux XP2 RVA 0x2cf3e70
 void MergeRegion::CreateDualGraph(GameCore::Map::RegionGraph & graph) {
     graph.reserve(m_triangles.size());
@@ -1497,6 +940,19 @@ void MergeRegion::CreateDualGraph(GameCore::Map::RegionGraph & graph) {
     }
 }
 
+GameCore::FixedPoint Cross(const FloatCoord& a, const GameCore::PlotCoord& b) {
+    const GameCore::FixedPoint two(2);
+    return (a.x * two + a.y) * GameCore::FixedPoint(b.y) -
+           a.y * GameCore::FixedPoint(static_cast<float>(b.x) * 2.0f + static_cast<float>(b.y));
+}
+
+GameCore::FixedPoint Cross(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
+    const float projectedA = static_cast<float>(a.x) * 2.0f + static_cast<float>(a.y);
+    const float bY = static_cast<float>(b.y);
+    return GameCore::FixedPoint(projectedA * static_cast<float>(b.y) -
+                                static_cast<float>(a.y) * (static_cast<float>(b.x) * 2.0f + bY));
+}
+
 // Linux XP2 RVA 0x2cf4440
 uint MergeRegion::FindTriangleContainingPoint(const FloatCoord & point,
                                               GameCore::PlotCoord & endPointA,
@@ -1551,21 +1007,20 @@ uint MergeRegion::FindTriangleContainingPoint(const FloatCoord & point,
     return static_cast<uint>(-1);
 }
 
-// Linux XP2 RVA 0x2cf37d0
-MergeRegion::MergeRegion(GameCore::Map::MergeRegion && rhs) : m_pVerts(rhs.m_pVerts) {
-    *this = std::move(rhs);
-}
-
-// Linux XP2 RVA 0x2cf3890
-GameCore::Map::MergeRegion & MergeRegion::operator=(GameCore::Map::MergeRegion && rhs) {
-    if (this == &rhs) return *this;
-    m_pVerts = rhs.m_pVerts;
-    m_vertIndices = std::move(rhs.m_vertIndices);
-    m_edges = std::move(rhs.m_edges);
-    m_triangles = std::move(rhs.m_triangles);
-    m_lrEdges = std::move(rhs.m_lrEdges);
-    m_lrTris = std::move(rhs.m_lrTris);
-    return *this;
+// Linux XP2 RVA 0x2cf4be0
+bool MergeRegion::GetVerts(uint tri, GameCore::PlotCoord & endPointA,
+                           GameCore::PlotCoord & endPointB, GameCore::PlotCoord & endPointC) {
+    if (m_triangles.size() >= tri) {
+        const int a = m_edges[m_triangles[tri].edges[0]].verts[0];
+        const int b = m_edges[m_triangles[tri].edges[0]].verts[1];
+        int c = m_edges[m_triangles[tri].edges[1]].verts[0];
+        if (c == a || c == b) c = m_edges[m_triangles[tri].edges[1]].verts[1];
+        endPointA = m_pVerts->at(m_vertIndices[a]);
+        endPointB = m_pVerts->at(m_vertIndices[b]);
+        endPointC = m_pVerts->at(m_vertIndices[c]);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Map
@@ -1615,6 +1070,18 @@ void RegionCell::Log(Interfaces::ILogFile1* log) {
                  region, choke, chokePoints.c_str());
 }
 
+// Linux XP2 RVA 0x2cf51c0
+void RegionCell::ChangeChokePoint(int from, int to) {
+    for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
+        if (m_chokePointCells[i] == from && m_chokePointCells[i + 1] != to) {
+            m_chokePointCells[i] = to;
+        }
+        if (m_chokePointCells[i + 1] == from && m_chokePointCells[i] != to) {
+            m_chokePointCells[i + 1] = to;
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2cf5270
 void RegionCell::RemoveLink(int link) {
     for (auto it = m_linkedCells.begin(); it != m_linkedCells.end();) {
@@ -1637,59 +1104,301 @@ void RegionCell::RemoveLink(int link) {
     }
 }
 
-RegionCell::RegionCell(GameCore::Map::RegionCell && other)
-    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {
-    *this = std::move(other);
-}
+// Linux XP2 RVA 0x2cf53a0
+MapAnalysis::ChokePointLine::ChokePointLine(const GameCore::Map::Plot::Instance& endA,
+                                            const GameCore::Map::Plot::Instance& endB,
+                                            GameCore::IDType area,
+                                            GameCore::IDType landmass)
+    : EndPointA(endA.GetLocation()), EndPointB(endB.GetLocation()), AreaId(area),
+      LandmassId(landmass), EndPointA_AreaId(endA.GetArea()->GetID()),
+      EndPointB_AreaId(endB.GetArea()->GetID()), ChokepointID(GameCore::IDType(-1)),
+      IsInChain(false) {}
 
-// Linux XP2 RVA 0x2cf19a0
-bool intersects(const FloatCoord& p1, const FloatCoord& p2,
-                const GameCore::PlotCoord& q1, const GameCore::PlotCoord& q2) {
-    const int orient1 = orientation(p1, p2, q1);
-    const int orient2 = orientation(p1, p2, q2);
-    const int orient3 = orientation(q1, q2, p1);
-    const int orient4 = orientation(q1, q2, p2);
-    if (orient1 * orient2 * orient3 * orient4 != 0 &&
-        orient1 != orient2 && orient3 != orient4) return true;
-    if (!orient1 && onSegment(q1, p1, p2)) return true;
-    if (!orient2 && onSegment(q2, p1, p2)) return true;
-    if (!orient3 && onSegment(p1, q1, q2)) return true;
-    if (!orient4 && onSegment(p2, q1, q2)) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2cf4be0
-bool MergeRegion::GetVerts(uint tri, GameCore::PlotCoord & endPointA,
-                           GameCore::PlotCoord & endPointB, GameCore::PlotCoord & endPointC) {
-    if (m_triangles.size() >= tri) {
-        const int a = m_edges[m_triangles[tri].edges[0]].verts[0];
-        const int b = m_edges[m_triangles[tri].edges[0]].verts[1];
-        int c = m_edges[m_triangles[tri].edges[1]].verts[0];
-        if (c == a || c == b) c = m_edges[m_triangles[tri].edges[1]].verts[1];
-        endPointA = m_pVerts->at(m_vertIndices[a]);
-        endPointB = m_pVerts->at(m_vertIndices[b]);
-        endPointC = m_pVerts->at(m_vertIndices[c]);
-        return true;
+// Linux XP2 RVA 0x2cf5410
+bool MapAnalysis::ChokePointChain::InChain(const ChokePointLine* line) const {
+    for (const auto& chain : ChokePointChains) {
+        auto it = chain.begin();
+        const auto itEnd = chain.end();
+        for (; it != itEnd && *it != line; ++it) {}
+        if (it != chain.end()) return true;
     }
     return false;
 }
 
-// Linux XP2 RVA 0x2cf51c0
-void RegionCell::ChangeChokePoint(int from, int to) {
-    for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
-        if (m_chokePointCells[i] == from && m_chokePointCells[i + 1] != to) {
-            m_chokePointCells[i] = to;
-        }
-        if (m_chokePointCells[i + 1] == from && m_chokePointCells[i] != to) {
-            m_chokePointCells[i + 1] = to;
+// Linux XP2 RVA 0x2cf54a0
+MapAnalysis::MapAnalysis() : m_isInitialized(false) {}
+
+} // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2cf55b0
+void GameCore::Map::MapAnalysis::Initialize() {
+    this->m_isInitialized = true;
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cf55c0
+void MapAnalysis::Uninitialize() {
+    m_isInitialized = false;
+    m_verts.clear();
+    m_regions.clear();
+    m_chokePoints.clear();
+    m_storedChokePoints.clear();
+    m_chokePointChains.clear();
+    m_graph.clear();
+}
+
+static bool CircumCircleStd(const GameCore::PlotCoord& a,
+                            const GameCore::PlotCoord& b,
+                            const GameCore::PlotCoord& c,
+                            GameCore::Map::FloatCoord& out,
+                            GameCore::FixedPoint& radius) {
+    const float SQRT_3 = 1.5f;
+    GameCore::FixedPoint a11(GameCore::Map::HexMagnitudeSq(a));
+    GameCore::FixedPoint a12(GameCore::Map::HexMagnitudeSq(b));
+    GameCore::FixedPoint a13(GameCore::Map::HexMagnitudeSq(c));
+    GameCore::FixedPoint a21(a.y * SQRT_3);
+    GameCore::FixedPoint a22(b.y * SQRT_3);
+    GameCore::FixedPoint a23(c.y * SQRT_3);
+    GameCore::FixedPoint PosX =
+        (a11 * a22 - a11 * a23 + a12 * a23 - a12 * a21 + a13 * a21 - a13 * a22) * 0.5f;
+
+    GameCore::FixedPoint b11(a.x + a.y * 0.5f);
+    GameCore::FixedPoint b12(b.x + b.y * 0.5f);
+    GameCore::FixedPoint b13(c.x + c.y * 0.5f);
+    GameCore::FixedPoint b21(a11);
+    GameCore::FixedPoint b22(a12);
+    GameCore::FixedPoint b23(a13);
+    GameCore::FixedPoint PosY =
+        (b11 * b22 - b11 * b23 + b12 * b23 - b12 * b21 + b13 * b21 - b13 * b22) * 0.5f;
+
+    GameCore::FixedPoint c11(b11);
+    GameCore::FixedPoint c12(b12);
+    GameCore::FixedPoint c13(b13);
+    GameCore::FixedPoint c21(a21);
+    GameCore::FixedPoint c22(a22);
+    GameCore::FixedPoint c23(a23);
+    GameCore::FixedPoint A =
+        c11 * c22 - c11 * c23 + c12 * c23 - c12 * c21 + c13 * c21 - c13 * c22;
+    if (A == GameCore::FixedPoint(0.0f)) return false;
+    PosX /= A;
+    PosY /= A;
+
+    GameCore::FixedPoint c31(a11);
+    GameCore::FixedPoint c32(a12);
+    GameCore::FixedPoint c33(a13);
+    GameCore::FixedPoint B(
+        c11.AsFloat() * (c22 * c33 - c23 * c32).AsFloat() +
+        c12.AsFloat() * (c23 * c31 - c21 * c33).AsFloat() +
+        c13.AsFloat() * (c21 * c32 - c22 * c31).AsFloat());
+    GameCore::FixedPoint magnitude =
+        B / A + (PosX * PosX / 3.0f + PosY * PosY);
+    if (magnitude < GameCore::FixedPoint(0.0f)) {
+        const GameCore::PlotCoord sideA{b - a};
+        const GameCore::PlotCoord sideB{c - b};
+        const GameCore::PlotCoord sideC{a - c};
+        GameCore::FixedPoint magA(std::sqrt(GameCore::Map::HexMagnitudeSq(sideA)));
+        GameCore::FixedPoint magB(std::sqrt(GameCore::Map::HexMagnitudeSq(sideB)));
+        GameCore::FixedPoint magC(std::sqrt(GameCore::Map::HexMagnitudeSq(sideC)));
+        GameCore::FixedPoint bCrossC(
+            ((sideB.x + sideB.y * 0.5f) * sideC.y -
+             (sideC.x + sideC.y * 0.5f) * sideB.y) * 2.5980761f);
+        GameCore::FixedPoint sinA = bCrossC / (magB * magC);
+        if (sinA != GameCore::FixedPoint(0.0f))
+            radius = magA / (sinA * GameCore::FixedPoint(2));
+        else
+            return false;
+    } else {
+        radius = std::sqrt(magnitude.AsFloat());
+    }
+    out.y = PosY * 2 / 3;
+    out.x = (PosX - PosY) / 3;
+    return true;
+}
+
+static bool CircumCircleRanged(const GameCore::PlotCoord& inputA,
+                               const GameCore::PlotCoord& inputB,
+                               const GameCore::PlotCoord& inputC,
+                               GameCore::Map::FloatCoord& out,
+                               GameCore::FixedPoint& radius) {
+    int minX = inputB.x;
+    if (inputA.x <= inputB.x) minX = inputA.x;
+    if (minX > inputC.x) minX = inputC.x;
+    int minY = inputA.y <= inputB.y ? inputA.y : inputB.y;
+    if (minY > inputC.y) minY = inputC.y;
+    const GameCore::PlotCoord a(inputA.x - minX, inputA.y - minY);
+    const GameCore::PlotCoord b(inputB.x - minX, inputB.y - minY);
+    const GameCore::PlotCoord c(inputC.x - minX, inputC.y - minY);
+    const float SQRT_3 = 1.5f;
+    GameCore::FixedPoint a11(GameCore::Map::HexMagnitudeSq(a));
+    GameCore::FixedPoint a12(GameCore::Map::HexMagnitudeSq(b));
+    GameCore::FixedPoint a13(GameCore::Map::HexMagnitudeSq(c));
+    GameCore::FixedPoint a21(a.y * SQRT_3);
+    GameCore::FixedPoint a22(b.y * SQRT_3);
+    GameCore::FixedPoint a23(c.y * SQRT_3);
+    GameCore::FixedPoint PosX =
+        (a11 * a22 - a11 * a23 + a12 * a23 - a12 * a21 + a13 * a21 - a13 * a22) * 0.5f;
+
+    GameCore::FixedPoint b11(a.x + a.y * 0.5f);
+    GameCore::FixedPoint b12(b.x + b.y * 0.5f);
+    GameCore::FixedPoint b13(c.x + c.y * 0.5f);
+    GameCore::FixedPoint b21(a11);
+    GameCore::FixedPoint b22(a12);
+    GameCore::FixedPoint b23(a13);
+    GameCore::FixedPoint PosY =
+        (b11 * b22 - b11 * b23 + b12 * b23 - b12 * b21 + b13 * b21 - b13 * b22) * 0.5f;
+
+    GameCore::FixedPoint c11(b11);
+    GameCore::FixedPoint c12(b12);
+    GameCore::FixedPoint c13(b13);
+    GameCore::FixedPoint c21(a21);
+    GameCore::FixedPoint c22(a22);
+    GameCore::FixedPoint c23(a23);
+    GameCore::FixedPoint A =
+        c11 * c22 - c11 * c23 + c12 * c23 - c12 * c21 + c13 * c21 - c13 * c22;
+    if (A == GameCore::FixedPoint(0.0f)) return false;
+    PosX /= A;
+    PosY /= A;
+
+    GameCore::FixedPoint c31(a11);
+    GameCore::FixedPoint c32(a12);
+    GameCore::FixedPoint c33(a13);
+    GameCore::FixedPoint B(
+        c11.AsFloat() * (c22 * c33 - c23 * c32).AsFloat() +
+        c12.AsFloat() * (c23 * c31 - c21 * c33).AsFloat() +
+        c13.AsFloat() * (c21 * c32 - c22 * c31).AsFloat());
+    GameCore::FixedPoint magnitude =
+        B / A + (PosX * PosX / 3.0f + PosY * PosY);
+    if (magnitude < GameCore::FixedPoint(0.0f)) {
+        const GameCore::PlotCoord sideA{b - a};
+        const GameCore::PlotCoord sideB{c - b};
+        const GameCore::PlotCoord sideC{a - c};
+        GameCore::FixedPoint magA(std::sqrt(GameCore::Map::HexMagnitudeSq(sideA)));
+        GameCore::FixedPoint magB(std::sqrt(GameCore::Map::HexMagnitudeSq(sideB)));
+        GameCore::FixedPoint magC(std::sqrt(GameCore::Map::HexMagnitudeSq(sideC)));
+        GameCore::FixedPoint bCrossC(
+            ((sideB.x + sideB.y * 0.5f) * sideC.y -
+             (sideC.x + sideC.y * 0.5f) * sideB.y) * 2.5980761f);
+        GameCore::FixedPoint sinA = bCrossC / (magB * magC);
+        if (sinA != GameCore::FixedPoint(0.0f))
+            radius = magA / (sinA * GameCore::FixedPoint(2));
+        else
+            return false;
+    } else {
+        radius = std::sqrt(magnitude.AsFloat());
+    }
+    out.y = PosY * 2 / 3;
+    out.x = (PosX - PosY) / 3;
+    out.x += GameCore::FixedPoint(minX);
+    out.y += GameCore::FixedPoint(minY);
+    return true;
+}
+
+// Linux XP2 RVA 0x2cf5610
+void MapAnalysis::AnalyzeWholeMap() {
+    m_chokePoints.clear();
+    m_verts.clear();
+    m_regions.clear();
+    m_graph.clear();
+
+    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+    if (map->GetGridWidth() > 106 || map->GetGridHeight() > 66)
+        CircumCircleFunc = CircumCircleRanged;
+    else
+        CircumCircleFunc = CircumCircleStd;
+
+    MakeAndSortVerts();
+    MakeRegions();
+    MergeRegions();
+    if (m_regions.size() != 1) return;
+    PruneInterior();
+    MakeDualGraph();
+    IdentifyChokePoints();
+}
+
+// Linux XP2 RVA 0x2cf6d00
+void MapAnalysis::MakeAndSortVerts() {
+    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
+    const int plotCount = map->GetPlotCount();
+    m_verts.reserve(plotCount);
+    for (int i = 0; i < plotCount; ++i) {
+        const GameCore::Map::Plot::Instance* plot = map->GetPlotUnchecked(i);
+        if (plot->IsImpassable() || plot->IsWater()) m_verts.push_back(plot->GetLocation());
+    }
+    std::stable_sort(m_verts.begin(), m_verts.end(), GameCore::Map::VertOrderLeft);
+    for (auto& vert : m_verts) vert.x = GameCore::Map::Hexspace::PlotXToX(vert);
+}
+
+// Linux XP2 RVA 0x2cf6e50
+void MapAnalysis::MakeRegions() {
+    int mod = m_verts.size() % 3;
+    int numRegionsNeeded = m_verts.size() / 3 + (mod != 0 ? 1 : 0);
+    m_regions.reserve(numRegionsNeeded);
+    for (uint i = 0; i < m_verts.size();) {
+        if ((i == 0 && mod == 1) || (i + 3 > m_verts.size() && mod != 0)) {
+            m_regions.push_back(MergeRegion(m_verts, i, i + 1, -1));
+            i += 2;
+        } else {
+            m_regions.push_back(MergeRegion(m_verts, i, i + 1, i + 2));
+            i += 3;
         }
     }
+}
+
+// Linux XP2 RVA 0x2cf6f80
+void MapAnalysis::MergeRegions() {
+    eastl::vector<GameCore::Map::MergeRegion, eastl::allocator> scratchSpace;
+    while (m_regions.size() > 1) MergeRegionSinglePass(scratchSpace);
+    LogRegions();
 }
 
 // Linux XP2 RVA 0x2cf7000
 void MapAnalysis::PruneInterior() {
     m_regions[0].PruneUnitFaces();
     LogRegions();
+}
+
+// Linux XP2 RVA 0x2cf7020
+void MapAnalysis::MakeDualGraph() {
+    m_regions[0].CreateDualGraph(m_graph);
+    PruneOrphans();
+    SetRadii();
+
+    GameCore::Interfaces::ILogFile1* log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3);
+    if (log) {
+        log->Message("Voronoi Graph");
+        for (auto& cell : m_graph) cell.Log(log);
+    }
+    while (PruneLeaves()) {}
+    while (PruneSmallRegions()) {}
+    if (log) {
+        log->Message("Pruned Voronoi Graph");
+        for (auto& cell : m_graph) cell.Log(log);
+    }
+    MarkRegions();
+    FindChokePoints();
+    if (log) {
+        log->Message("Marked Voronoi Graph");
+        for (auto& cell : m_graph) cell.Log(log);
+    }
+    CleanGraph();
+    if (log) {
+        log->Message("Cleaned Voronoi Graph");
+        for (auto& cell : m_graph) cell.Log(log);
+    }
+    // XP2 skips the merge loop when the graph log is unavailable.
+    if (log) {
+        log->Message("Merging cells");
+        while (MergeGraphRegions(log)) {
+            for (auto& cell : m_graph) cell.Log(log);
+        }
+    }
+    if (log) {
+        log->Message("Final Voronoi Graph");
+        for (auto& cell : m_graph) cell.Log(log);
+    }
 }
 
 // Linux XP2 RVA 0x2cf8cd0
@@ -1703,6 +1412,80 @@ GameCore::PlotCoord HexVecIterate(HEXVec& curPos, const HEXVec& delta) {
     }
     const HEXVec temp = Hex::Round(curPos);
     return {static_cast<int>(temp.x), static_cast<int>(temp.y)};
+}
+
+// Linux XP2 RVA 0x2cf8d40
+void MapAnalysis::MarkMapCells(const GameCore::PlotCoord& a,
+                               const GameCore::PlotCoord& b,
+                               GameCore::Interfaces::ILogFile1* log,
+                               const GameCore::Map::FloatCoord& center,
+                               uint tri) {
+    String::BasicA chokeCells;
+    String::BasicA logMessage;
+    String::Buffer<128, String::ASCII> temp;
+    chokeCells.Empty();
+
+    GameCore::PlotCoord start = a;
+    GameCore::PlotCoord end = b;
+    if (a.x > b.x || (a.x == b.x && a.y > b.y)) {
+        start = b;
+        end = a;
+    }
+    const GameCore::PlotCoord delta = end - start;
+    HEXVec curPos(static_cast<float>(start.x), static_cast<float>(start.y));
+    HEXVec hexDelta(static_cast<float>(delta.x), static_cast<float>(delta.y));
+    // IdentifyChokePoints passes two distinct vertices of a triangle.
+    const int dx = std::abs(delta.x);
+    const int dy = std::abs(delta.y);
+    const int dz = std::abs(delta.x + delta.y);
+    const int dyz = dy > dz ? dy : dz;
+    const int steps = dx > dyz ? dx : dyz;
+    hexDelta /= static_cast<float>(steps);
+
+    GameCore::IDType chokedArea = GameCore::IDType(-1);
+    GameCore::IDType chokedLandmass = GameCore::IDType(-1);
+    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
+    start.x = GameCore::Map::Hexspace::XToPlotX(start);
+    end.x = GameCore::Map::Hexspace::XToPlotX(end);
+    bool goodChokePointLine = true;
+    for (int i = 0; i < steps; ++i) {
+        GameCore::PlotCoord cur = GameCore::Map::HexVecIterate(curPos, hexDelta);
+        temp.Format("%d:%d,", GameCore::Map::Hexspace::XToPlotX(cur.x, cur.y), cur.y);
+        chokeCells.Append(temp);
+
+        GameCore::PlotCoord chokeCell(GameCore::Map::Hexspace::XToPlotX(cur.x, cur.y), cur.y);
+        if (chokeCell != start && chokeCell != end) {
+            const GameCore::IDType area = map->GetPlotUnchecked(chokeCell)->GetArea()->GetID();
+            if (chokedArea == GameCore::IDType(-1)) {
+                chokedArea = area;
+                chokedLandmass = map->GetPlotUnchecked(chokeCell)->GetLandmass()->GetID();
+            } else if (chokedArea != area) {
+                goodChokePointLine = false;
+            }
+        }
+        if (std::find(m_chokePoints.begin(), m_chokePoints.end(), chokeCell) == m_chokePoints.end()) {
+            m_chokePoints.push_back(chokeCell);
+        }
+    }
+
+    if (goodChokePointLine) {
+        const GameCore::PlotCoord endpointA(GameCore::Map::Hexspace::XToPlotX(a), a.y);
+        const GameCore::PlotCoord endpointB(GameCore::Map::Hexspace::XToPlotX(b), b.y);
+        const GameCore::Map::Plot::Instance* pEndA = map->GetPlotUnchecked(endpointA);
+        const GameCore::Map::Plot::Instance* pEndB = map->GetPlotUnchecked(endpointB);
+        ChokePointLine chokeLine(*pEndA, *pEndB, chokedArea, chokedLandmass);
+        if (std::find(m_storedChokePoints.begin(), m_storedChokePoints.end(), chokeLine) == m_storedChokePoints.end()) {
+            m_storedChokePoints.push_back(chokeLine);
+        }
+    }
+
+    if (log && log->IsEnabled()) {
+        logMessage.Format(", %3.2f:%3.2f, Tri: %d, %d:%d, %d:%d",
+                          center.x.AsFloat(), center.y.AsFloat(), tri,
+                          GameCore::Map::Hexspace::XToPlotX(a.x, a.y), a.y,
+                          GameCore::Map::Hexspace::XToPlotX(b.x, b.y), b.y);
+        log->Message("%s, %s", logMessage.c_str(), chokeCells.c_str());
+    }
 }
 
 // Linux XP2 RVA 0x2cf9310
@@ -1733,35 +1516,364 @@ GameCore::FixedPoint GetHexDistToCellSq(const GameCore::PlotCoord& curCell,
     return magSq;
 }
 
-int orientation(const FloatCoord& a, const FloatCoord& b, const GameCore::PlotCoord& c) {
-    const GameCore::FixedPoint orient =
-        (b.x * 2 + b.y - a.x * 2 - a.y) * (GameCore::FixedPoint(c.y) - b.y) -
-        (GameCore::FixedPoint(2 * c.x + c.y) - b.x * 2 - b.y) * (b.y - a.y);
-    if (orient == GameCore::FixedPoint(0)) return 0;
-    return orient < GameCore::FixedPoint(0) ? 1 : 2;
+// Linux XP2 RVA 0x2cf9600
+GameCore::FixedPoint DistToLineSq(const GameCore::PlotCoord& endA,
+                                  const GameCore::PlotCoord& endB,
+                                  const FloatCoord& point) {
+    const GameCore::FixedPoint deltaX(
+        static_cast<float>(endB.x - endA.x) + static_cast<float>(endB.y - endA.y) * 0.5f);
+    const GameCore::FixedPoint rawDeltaY(static_cast<float>(endB.y - endA.y));
+    const GameCore::FixedPoint pointX = point.x + point.y / GameCore::FixedPoint(2);
+    const GameCore::FixedPoint rawPointY = point.y;
+    const GameCore::FixedPoint rawNumerator =
+        pointX * rawDeltaY - rawPointY * deltaX -
+        GameCore::FixedPoint((static_cast<float>(endA.x) +
+                              static_cast<float>(endA.y) * 0.5f) * static_cast<float>(endB.y)) +
+        GameCore::FixedPoint((static_cast<float>(endB.x) +
+                              static_cast<float>(endB.y) * 0.5f) * static_cast<float>(endA.y));
+    return rawNumerator * rawNumerator * GameCore::FixedPoint(0.75f) /
+        (deltaX * deltaX + rawDeltaY * rawDeltaY * GameCore::FixedPoint(0.75f));
 }
 
-int orientation(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b, const FloatCoord& c) {
-    const GameCore::FixedPoint orient =
-        GameCore::FixedPoint(2 * b.x + b.y - 2 * a.x - a.y) *
-            (c.y - GameCore::FixedPoint(b.y)) -
-        (c.x * 2 + c.y - GameCore::FixedPoint(2 * b.x) - GameCore::FixedPoint(b.y)) *
-            GameCore::FixedPoint(b.y - a.y);
-    if (orient == GameCore::FixedPoint(0.0f)) return 0;
-    return orient < GameCore::FixedPoint(0) ? 1 : 2;
+// Linux XP2 RVA 0x2cf72f0
+void MapAnalysis::IdentifyChokePoints() {
+    GameCore::Interfaces::ILogFile1* log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3);
+    if (log) log->Message("Choke Points");
+    for (auto& cell : m_graph) {
+        if (!cell.IsChokePoint()) continue;
+        GameCore::PlotCoord endA;
+        GameCore::PlotCoord endB;
+        GameCore::PlotCoord endC;
+        const uint tri = m_regions[0].FindTriangleContainingPoint(cell.Center(), endA, endB);
+        if (!m_regions[0].GetVerts(tri, endA, endB, endC)) continue;
+
+        int smallestSideLength = -1;
+        GameCore::PlotCoord endpointA;
+        GameCore::PlotCoord endpointB;
+        GameCore::Map::FloatCoord zero(0.0f, 0.0f);
+        for (uint i = 0; i < cell.m_chokePointCells.size(); i += 2) {
+            for (uint j = 0; j < 2; ++j) {
+                const GameCore::Map::FloatCoord& connectionCenter =
+                    m_graph[cell.m_chokePointCells[i + j]].Center();
+                if (GameCore::Map::intersects(cell.Center(), connectionCenter, endA, endB)) {
+                    const int sideLength = GameCore::Map::GetHexDistToCellSq(endA, endB, zero).AsInt();
+                    if (sideLength >= 2 && (smallestSideLength < 0 || sideLength < smallestSideLength)) {
+                        smallestSideLength = sideLength;
+                        endpointA = endA;
+                        endpointB = endB;
+                    }
+                } else if (GameCore::Map::intersects(cell.Center(), connectionCenter, endB, endC)) {
+                    const int sideLength = GameCore::Map::GetHexDistToCellSq(endB, endC, zero).AsInt();
+                    if (sideLength >= 2 && (smallestSideLength < 0 || sideLength < smallestSideLength)) {
+                        smallestSideLength = sideLength;
+                        endpointA = endB;
+                        endpointB = endC;
+                    }
+                } else if (GameCore::Map::intersects(cell.Center(), connectionCenter, endC, endA)) {
+                    const int sideLength = GameCore::Map::GetHexDistToCellSq(endC, endA, zero).AsInt();
+                    if (sideLength >= 2 && (smallestSideLength < 0 || sideLength < smallestSideLength)) {
+                        smallestSideLength = sideLength;
+                        endpointA = endC;
+                        endpointB = endA;
+                    }
+                }
+                if (!(cell.IsRegion() && connectionCenter == cell.Center()) && smallestSideLength >= 0) continue;
+
+                GameCore::FixedPoint bestDist(-1);
+                GameCore::FixedPoint sideDist = GameCore::Map::DistToLineSq(endA, endB, cell.Center());
+                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
+                    bestDist = sideDist;
+                    endpointA = endA;
+                    endpointB = endB;
+                }
+                sideDist = GameCore::Map::DistToLineSq(endB, endC, cell.Center());
+                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
+                    bestDist = sideDist;
+                    endpointA = endB;
+                    endpointB = endC;
+                }
+                sideDist = GameCore::Map::DistToLineSq(endC, endA, cell.Center());
+                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
+                    bestDist = sideDist;
+                    endpointA = endC;
+                    endpointB = endA;
+                }
+                smallestSideLength = bestDist.AsInt();
+            }
+            if (smallestSideLength >= 0) MarkMapCells(endpointA, endpointB, log, cell.Center(), tri);
+        }
+    }
 }
 
-GameCore::FixedPoint Cross(const FloatCoord& a, const GameCore::PlotCoord& b) {
-    const GameCore::FixedPoint two(2);
-    return (a.x * two + a.y) * GameCore::FixedPoint(b.y) -
-           a.y * GameCore::FixedPoint(static_cast<float>(b.x) * 2.0f + static_cast<float>(b.y));
+// Linux XP2 RVA 0x2cf7a30
+void MapAnalysis::LogRegions() {
+    Context::Globals::GetLogging()->SetLogFileName(0x94ee4ab3u, L"AI_ChokePoint.csv", 0, "Region, Vert, Vert, Vert");
+    Context::Globals::GetLogging()->SetTypeEnabled(0x94ee4ab3u, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u);
+    if (!log) return;
+    for (uint i = 0; i < m_regions.size(); ++i) {
+        log->Message("%d", i);
+        m_regions[i].LogRegion();
+    }
 }
 
-GameCore::FixedPoint Cross(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
-    const float projectedA = static_cast<float>(a.x) * 2.0f + static_cast<float>(a.y);
-    const float bY = static_cast<float>(b.y);
-    return GameCore::FixedPoint(projectedA * static_cast<float>(b.y) -
-                                static_cast<float>(a.y) * (static_cast<float>(b.x) * 2.0f + bY));
+// Linux XP2 RVA 0x2cf78f0
+void MapAnalysis::MergeRegionSinglePass(eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>& scratchSpace) {
+    scratchSpace.clear();
+    scratchSpace.reserve(m_regions.size() / 2 + 1);
+    for (uint i = 0; i < m_regions.size(); i += 2) {
+        if (i < m_regions.size() - 1) {
+            scratchSpace.push_back(GameCore::Map::MergeRegion(m_verts, m_regions[i], m_regions[i + 1]));
+        } else {
+            scratchSpace.push_back(std::move(m_regions[i]));
+        }
+    }
+    if (scratchSpace.size() == 1) scratchSpace.set_capacity(1);
+    std::swap(m_regions, scratchSpace);
+}
+
+// Linux XP2 RVA 0x2cf9850
+bool MapAnalysis::MergeCells(int removeRegion, int mergeRegion, int chokePoint) {
+    for (const int link : m_graph[removeRegion].m_linkedCells) {
+        if (link == chokePoint || link == mergeRegion) continue;
+        m_graph[mergeRegion].LinkTo(link);
+        m_graph[link].LinkTo(mergeRegion);
+    }
+    for (auto& cell : m_graph) cell.ChangeChokePoint(removeRegion, mergeRegion);
+    RemoveGraphCell(removeRegion);
+    if (removeRegion == chokePoint) return true;
+    if (removeRegion < chokePoint) --chokePoint;
+    if (!m_graph[chokePoint].m_chokePointCells.size()) {
+        RemoveGraphCell(chokePoint);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2cf99a0
+void MapAnalysis::RemoveGraphCell(int i) {
+    for (auto& cell : m_graph) cell.RemoveLink(i);
+    m_graph.erase(m_graph.begin() + i);
+}
+
+// Linux XP2 RVA 0x2cf7b00
+void MapAnalysis::PruneOrphans() {
+    for (uint i = 0; i < m_graph.size(); ++i) {
+        if (!m_graph[i].Order()) {
+            RemoveGraphCell(i);
+            --i;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf7b60
+void MapAnalysis::SetRadii() {
+    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
+    for (auto& cell : m_graph) {
+        GameCore::Map::FloatCoord offset;
+        const GameCore::PlotCoord center = GameCore::Map::CoordToPlot(cell.Center(), offset, true);
+        for (int i = 0; i <= cell.Radius().AsInt(); ++i) {
+            for (int j = 0; j <= cell.Radius().AsInt(); ++j) {
+                const int range = cell.Radius().Ceil();
+                const GameCore::Map::Plot::Instance* plot =
+                    map->GetPlotFromDeltaWithRangeCheck(center, i, j, range);
+                if (plot && (plot->IsImpassable() || plot->IsWater()))
+                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
+                plot = map->GetPlotFromDeltaWithRangeCheck(center, i, -j, range);
+                if (plot && (plot->IsImpassable() || plot->IsWater()))
+                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
+                plot = map->GetPlotFromDeltaWithRangeCheck(center, -i, j, range);
+                if (plot && (plot->IsImpassable() || plot->IsWater()))
+                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
+                plot = map->GetPlotFromDeltaWithRangeCheck(center, -i, -j, range);
+                if (plot && (plot->IsImpassable() || plot->IsWater()))
+                    cell.ChangeRadius(GameCore::Map::GetDistToCell(plot->GetLocation(), center, offset));
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf7ec0
+bool MapAnalysis::PruneLeaves() {
+    bool changed = false;
+    for (uint i = 0; i < m_graph.size();) {
+        if (m_graph[i].Order() == 1 &&
+            m_graph[i].Radius() < m_graph[m_graph[i].GetLink(0)].Radius()) {
+            RemoveGraphCell(i);
+            --i;
+            changed = true;
+        }
+        ++i;
+    }
+    return changed;
+}
+
+// Linux XP2 RVA 0x2cf7fb0
+bool MapAnalysis::PruneSmallRegions() {
+    bool changed = false;
+    for (uint i = 0; i < m_graph.size();) {
+        if (m_graph[i].Order() == 1 && m_graph[i].Radius() < FixedPoint(1.5f)) {
+            RemoveGraphCell(i);
+            --i;
+            changed = true;
+        }
+        ++i;
+    }
+    return changed;
+}
+
+// Linux XP2 RVA 0x2cf8080
+void MapAnalysis::MarkRegions() {
+    for (auto& cell : m_graph) {
+        if (cell.Order() != 2) {
+            cell.MakeRegionNode();
+        } else {
+            const auto radSq = cell.Radius() * cell.Radius() * FixedPoint(3);
+            bool isRegion = radSq > FixedPoint(12.0f);
+            if (isRegion) {
+                for (const auto& check : m_graph) {
+                    FloatCoord delta;
+                    delta.x = cell.Center().x - check.Center().x;
+                    delta.y = cell.Center().y - check.Center().y;
+                    const auto distSq = (delta.x + delta.y / FixedPoint(2)) *
+                                        (delta.x + delta.y / FixedPoint(2)) * FixedPoint(3) +
+                                        delta.y * delta.y * FixedPoint(2.25f);
+                    if (distSq > FixedPoint(0.0f) && distSq <= radSq) {
+                        if (check.Radius() >= cell.Radius()) {
+                            isRegion = false;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (isRegion) cell.MakeRegionNode();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf83d0
+void MapAnalysis::FindChokePoints() {
+    const int size = m_graph.size();
+    for (int i = 0; i < size; ++i) {
+        if (!m_graph[i].IsRegion()) continue;
+        const uint order = m_graph[i].Order();
+        for (uint j = 0; j < order; ++j) {
+            auto radius = m_graph[i].Radius();
+            int minimum = i;
+            int previous = i;
+            int next = m_graph[i].GetLink(j);
+            while (!m_graph[next].IsRegion()) {
+                if (m_graph[next].Radius() <= radius) {
+                    radius = m_graph[next].Radius();
+                    minimum = next;
+                }
+                const bool forward = m_graph[next].GetLink(0) == previous;
+                const int outgoing = m_graph[next].GetLink(forward);
+                previous = next;
+                next = outgoing;
+            }
+            if (m_graph[next].Radius() < radius) {
+                radius = m_graph[next].Radius();
+                minimum = next;
+            }
+            if (next <= i) continue;
+            m_graph[minimum].MakeChokePoint(i, next);
+            uint k = 0;
+            while (k < m_graph[i].Order()) {
+                if (m_graph[i].GetLink(k) == minimum) goto nextEndpoint;
+                ++k;
+            }
+            if (minimum != i) {
+                m_graph[minimum].LinkTo(i);
+                m_graph[i].LinkTo(minimum);
+            }
+        nextEndpoint:
+            k = 0;
+            while (k < m_graph[next].Order()) {
+                if (m_graph[next].GetLink(k) == minimum) goto nextPair;
+                ++k;
+            }
+            if (minimum != next) {
+                m_graph[next].LinkTo(minimum);
+                m_graph[minimum].LinkTo(next);
+            }
+        nextPair:;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf8740
+void MapAnalysis::CleanGraph() {
+    for (uint i = 0; i < m_graph.size(); ++i) {
+        if (!m_graph[i].IsRegion() && !m_graph[i].IsChokePoint()) {
+            RemoveGraphCell(i);
+            --i;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf87b0
+bool MapAnalysis::MergeGraphRegions(GameCore::Interfaces::ILogFile1* log) {
+    int biggestUnprunedChokePoint = -1;
+    GameCore::FixedPoint chokePointRadius(0);
+    for (uint i = 0; i < m_graph.size(); ++i) {
+        if (!m_graph[i].IsChokePoint()) continue;
+        if (m_graph[i].HasBeenPruned()) continue;
+        if (biggestUnprunedChokePoint < 0 || m_graph[i].Radius() > chokePointRadius) {
+            biggestUnprunedChokePoint = i;
+            chokePointRadius = m_graph[i].Radius();
+        }
+    }
+    if (biggestUnprunedChokePoint < 0) return false;
+
+    m_graph[biggestUnprunedChokePoint].MarkPruned();
+    if (log && log->IsEnabled()) log->Message("Choke point %d", biggestUnprunedChokePoint);
+    for (uint i = 0; i < m_graph[biggestUnprunedChokePoint].m_chokePointCells.size(); i += 2) {
+        const int regionA = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i];
+        const int regionB = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i + 1];
+        const GameCore::FixedPoint regionARadius = m_graph[regionA].Radius();
+        const GameCore::FixedPoint regionBRadius = m_graph[regionB].Radius();
+        if (m_graph[regionA].IsChokePoint() && regionARadius > chokePointRadius) {
+            continue;
+        }
+        if (m_graph[regionB].IsChokePoint() && regionBRadius > chokePointRadius) {
+            continue;
+        }
+        if (regionA == biggestUnprunedChokePoint) {
+            if (chokePointRadius < regionBRadius *
+                    GameCore::FixedPoint(regionBRadius < regionARadius ? 0.9f : 0.85f)) {
+                continue;
+            }
+        } else if (regionB == biggestUnprunedChokePoint) {
+            if (chokePointRadius < regionARadius *
+                    GameCore::FixedPoint(regionARadius < regionBRadius ? 0.9f : 0.85f)) {
+                continue;
+            }
+        } else if (chokePointRadius < (regionARadius < regionBRadius ? regionARadius : regionBRadius) * GameCore::FixedPoint(0.9f) &&
+                   chokePointRadius < (regionARadius > regionBRadius ? regionARadius : regionBRadius) * GameCore::FixedPoint(0.85f)) {
+            continue;
+        }
+
+        const int regionAOrder = m_graph[regionA].Order();
+        const int regionBOrder = m_graph[regionB].Order();
+        (void)regionAOrder;
+        (void)regionBOrder;
+        bool removedChokePoint;
+        if (regionARadius < regionBRadius) {
+            if (log && log->IsEnabled()) log->Message("Merging %d into %d", regionA, regionB);
+            removedChokePoint = MergeCells(regionA, regionB, biggestUnprunedChokePoint);
+            if (regionA < biggestUnprunedChokePoint) --biggestUnprunedChokePoint;
+        } else {
+            if (log && log->IsEnabled()) log->Message("Merging %d into %d", regionB, regionA);
+            removedChokePoint = MergeCells(regionB, regionA, biggestUnprunedChokePoint);
+            if (regionB < biggestUnprunedChokePoint) --biggestUnprunedChokePoint;
+        }
+        if (removedChokePoint) break;
+        // The next pair moves into this slot when the merged pair is removed.
+        i -= 2;
+    }
+    return true;
 }
 
 GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
@@ -1786,18 +1898,24 @@ MergeRegion::MergeRegion(const MergeRegion&) = default;
 // Linux XP2 RVA 0x1fe5230
 template bool FixedPointT<8>::operator==(const FixedPointT&) const;
 
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-
 // Linux XP2 RVA 0x2cfbe10
+
 namespace GameCore {
+
 template TPlotCoord2<FixedPointT<8>>::TPlotCoord2(FixedPointT<8>, FixedPointT<8>);
-}
+
+} // namespace GameCore
+
 // Linux XP2 RVA 0x2cfc510
+
 namespace GameCore {
+
 template bool TPlotCoord2<FixedPointT<8>>::operator==(const TPlotCoord2<FixedPointT<8>>&) const;
-}
+
+} // namespace GameCore
 
 namespace GameCore::Map {
 
 MergeRegion& MergeRegion::operator=(const MergeRegion&) = default;
-}
+
+} // namespace GameCore::Map

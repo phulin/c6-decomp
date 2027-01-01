@@ -1,27 +1,51 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
+
 #include <sstream>
 
 // XP2 declaration 0x233d5a0
@@ -135,30 +159,6 @@ int Validation::Check_NoCityReferences(GameCore::City::Instance* target) {
     return count;
 }
 
-// Linux XP2 RVA 0x233d8d0
-void Validation::LogAllReferences(const GameEffects::ModifierObjectReference& object) {
-    Logging::LogMessage(object->ToString());
-
-    auto modifiers = m_GameEffects.GetModifierSystem().GetModifiersReferencing(object);
-    if (modifiers.size() > 0) {
-        Logging::LogMessage("The following modifiers are referencing this object...");
-        for (const auto& modifier : modifiers) Logging::LogMessage(modifier->ToString());
-    }
-
-    auto& requirementSystem = m_GameEffects.GetRequirementSystem();
-    auto requirementSets = requirementSystem.GetRequirementSetsReferencing(object);
-    if (requirementSets.size() > 0) {
-        Logging::LogMessage("The following requirement sets are referencing this object...");
-        for (const auto& requirementSet : requirementSets) Logging::LogMessage(requirementSet->ToString());
-    }
-
-    auto requirements = requirementSystem.GetRequirementsReferencing(object);
-    if (requirements.size() > 0) {
-        Logging::LogMessage("The following requirement sets are referencing this object...");
-        for (const auto& requirement : requirements) Logging::LogMessage(requirement->ToString());
-    }
-}
-
 // Linux XP2 RVA 0x233db60
 int Validation::Check_NoDistrictReferences(GameCore::District::Instance* target) {
     int count = 0;
@@ -217,6 +217,30 @@ int Validation::Check_NoUnitReferences(GameCore::Unit::Instance* target) {
         }
     }
     return count;
+}
+
+// Linux XP2 RVA 0x233d8d0
+void Validation::LogAllReferences(const GameEffects::ModifierObjectReference& object) {
+    Logging::LogMessage(object->ToString());
+
+    auto modifiers = m_GameEffects.GetModifierSystem().GetModifiersReferencing(object);
+    if (modifiers.size() > 0) {
+        Logging::LogMessage("The following modifiers are referencing this object...");
+        for (const auto& modifier : modifiers) Logging::LogMessage(modifier->ToString());
+    }
+
+    auto& requirementSystem = m_GameEffects.GetRequirementSystem();
+    auto requirementSets = requirementSystem.GetRequirementSetsReferencing(object);
+    if (requirementSets.size() > 0) {
+        Logging::LogMessage("The following requirement sets are referencing this object...");
+        for (const auto& requirementSet : requirementSets) Logging::LogMessage(requirementSet->ToString());
+    }
+
+    auto requirements = requirementSystem.GetRequirementsReferencing(object);
+    if (requirements.size() > 0) {
+        Logging::LogMessage("The following requirement sets are referencing this object...");
+        for (const auto& requirement : requirements) Logging::LogMessage(requirement->ToString());
+    }
 }
 
 Validation::~Validation() = default;

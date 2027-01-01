@@ -1,10 +1,15 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
 #include <cstdint>
+
 #include <functional>
+
 #include <memory>
+
 #include <type_traits>
 
 struct TechTypesHash {
@@ -15,38 +20,51 @@ struct TechTypesHash {
 
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 
-// Linux XP2 RVA 0x252b1b0
-template<class T>
-typename std::underlying_type<T>::type TechTypesHash::operator()(T value) const {
-    return static_cast<typename std::underlying_type<T>::type>(value);
-}
-
-template int TechTypesHash::operator()(GameCore::TechTypes) const;
-
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerDistrictThreshold.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerTypeMatches.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerDistrictThreshold.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerTypeMatches.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 
 struct TechTypesHash;
 
@@ -55,8 +73,24 @@ struct TechTypesHash;
 using TechTypesSet = std::MSVC2012::unordered_set<GameCore::TechTypes, TechTypesHash, std::equal_to<GameCore::TechTypes>, std::allocator<GameCore::TechTypes> >;
 
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+// Linux XP2 RVA 0x252b1b0
+template<class T>
+typename std::underlying_type<T>::type TechTypesHash::operator()(T value) const {
+    return static_cast<typename std::underlying_type<T>::type>(value);
+}
+
+template int TechTypesHash::operator()(GameCore::TechTypes) const;
 
 namespace GameEffects::Requirements {
 
@@ -120,30 +154,6 @@ bool PlayerHasTechnology::GetProgress(int & current, int & total) const {
     return true;
 }
 
-// Linux XP2 RVA 0x2385850
-// Linux XP2 RVA 0x23858b0
-PlayerHasTechnology::~PlayerHasTechnology() {
-    m_OnTechnologyResearchedEventHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23858d0
-RequirementState PlayerHasTechnology::Test() {
-    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (view) {
-        if (const auto* player = view->GetPlayer()) {
-            if (m_Technology != GameCore::TechTypes::NO_TECH &&
-                player->GetTechs().HasTech(m_Technology))
-                return RequirementState::AlwaysMet;
-        }
-    }
-    return RequirementState::NotMet;
-}
-
-// Linux XP2 RVA 0x2385930
-void PlayerHasTechnology::OnTechnologyResearched(const GameCore::Player::Instance* player, GameCore::TechTypes tech) {
-    if (m_Technology == tech && m_PlayerId == player->GetID()) Invalidate();
-}
-
 // Linux XP2 RVA 0x2385670
 void PlayerHasTechnology::PushTextArguments(LocalizedString& str) const {
     if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER && m_Technology != GameCore::TechTypes::NO_TECH) {
@@ -179,11 +189,34 @@ void PlayerHasTechnology::PushTextArguments(LocalizedString& str) const {
     }
 }
 
+// Linux XP2 RVA 0x2385850
+// Linux XP2 RVA 0x23858b0
+PlayerHasTechnology::~PlayerHasTechnology() {
+    m_OnTechnologyResearchedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23858d0
+RequirementState PlayerHasTechnology::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view) {
+        if (const auto* player = view->GetPlayer()) {
+            if (m_Technology != GameCore::TechTypes::NO_TECH &&
+                player->GetTechs().HasTech(m_Technology))
+                return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2385930
+void PlayerHasTechnology::OnTechnologyResearched(const GameCore::Player::Instance* player, GameCore::TechTypes tech) {
+    if (m_Technology == tech && m_PlayerId == player->GetID()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasTechnology>> autoregPlayerHasTechnology;
-}
+
+} // namespace

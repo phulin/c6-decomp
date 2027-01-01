@@ -1,12 +1,36 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_ConstRequirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_SimpleRequirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include <sstream>
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x233a400
+ConstRequirement::ConstRequirement()
+    : m_Id(-1), m_OnStateChanged(), m_State(RequirementState::NotMet) {}
+
+// Linux XP2 RVA 0x233a4c0
+bool ConstRequirement::Initialize(const RequirementParameters& parameters) {
+    m_Definition = parameters.Definition;
+    m_Context = parameters.Context;
+    m_Subject = parameters.Subject;
+    return OnInitialize(parameters);
+}
+
+} // namespace GameEffects::Requirements
 
 // Linux XP2 RVA 0x233a5c0
 int GameEffects::Requirements::ConstRequirement::GetInstanceId() const {
@@ -17,6 +41,47 @@ int GameEffects::Requirements::ConstRequirement::GetInstanceId() const {
 void GameEffects::Requirements::ConstRequirement::SetInstanceId(int id) {
     this->m_Id = id;
 }
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x233a5e0
+const RequirementDefinitionReference& ConstRequirement::GetDefinition() const {
+    return m_Definition;
+}
+
+// Linux XP2 RVA 0x233a5f0
+const ModifierObjectReference& ConstRequirement::GetContext() const {
+    return m_Context;
+}
+
+// Linux XP2 RVA 0x233a600
+const ModifierObjectReference& ConstRequirement::GetSubject() const {
+    return m_Subject;
+}
+
+// Linux XP2 RVA 0x233a610
+RequirementState ConstRequirement::GetState() {
+    return m_State;
+}
+
+// Linux XP2 RVA 0x233a620
+void ConstRequirement::ForceState(RequirementState state) {
+    m_State = state;
+}
+
+// Linux XP2 RVA 0x233a630
+bool ConstRequirement::IsMet() const {
+    return m_State == RequirementState::Met || m_State == RequirementState::AlwaysMet;
+}
+
+// Linux XP2 RVA 0x233a640
+bool ConstRequirement::GetProgress(int & current, int & total) const {
+    total = ConstRequirement::IsMet() ? 1 : 0;
+    current = ConstRequirement::IsMet() ? 1 : 0;
+    return true;
+}
+
+} // namespace GameEffects::Requirements
 
 // Linux XP2 RVA 0x233a670
 void GameEffects::Requirements::ConstRequirement::Activate() {
@@ -38,85 +103,9 @@ bool GameEffects::Requirements::ConstRequirement::IsEphemeral() const {
 
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x233a7c0
-const std::string& ConstRequirement::ToString() const {
-    if (m_String.empty()) {
-        std::stringstream text;
-        text << GetInstanceId() << ":" << ConstRequirement::GetDefinition()->GetId();
-        m_String = text.str();
-    }
-    return m_String;
-}
-
-// Linux XP2 RVA 0x233a640
-bool ConstRequirement::GetProgress(int & current, int & total) const {
-    total = ConstRequirement::IsMet() ? 1 : 0;
-    current = ConstRequirement::IsMet() ? 1 : 0;
-    return true;
-}
-
-// Linux XP2 RVA 0x233a9f0
-GameEffects::RequirementState ConstRequirement::Inverse(GameEffects::RequirementState state) {
-    switch (state) {
-    case GameEffects::RequirementState::NotMet: return GameEffects::RequirementState::Met;
-    case GameEffects::RequirementState::Met: return GameEffects::RequirementState::NotMet;
-    case GameEffects::RequirementState::MetOnce: return GameEffects::RequirementState::NotMet;
-    case GameEffects::RequirementState::AlwaysMet: return GameEffects::RequirementState::NeverMet;
-    case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
-    default: return GameEffects::RequirementState::NotMet;
-    }
-}
-
-// Linux XP2 RVA 0x233aa10
-bool ConstRequirement::OnInitialize(const GameEffects::RequirementParameters &) {
-    return true;
-}
-
-// Linux XP2 RVA 0x233a400
-ConstRequirement::ConstRequirement()
-    : m_Id(-1), m_OnStateChanged(), m_State(RequirementState::NotMet) {}
-
-// Linux XP2 RVA 0x233a4c0
-bool ConstRequirement::Initialize(const RequirementParameters& parameters) {
-    m_Definition = parameters.Definition;
-    m_Context = parameters.Context;
-    m_Subject = parameters.Subject;
-    return OnInitialize(parameters);
-}
-
-// Linux XP2 RVA 0x233a5e0
-const RequirementDefinitionReference& ConstRequirement::GetDefinition() const {
-    return m_Definition;
-}
-
-// Linux XP2 RVA 0x233a5f0
-const ModifierObjectReference& ConstRequirement::GetContext() const {
-    return m_Context;
-}
-
-// Linux XP2 RVA 0x233a600
-const ModifierObjectReference& ConstRequirement::GetSubject() const {
-    return m_Subject;
-}
-
 // Linux XP2 RVA 0x233a6b0
 IRequirement::OnStateChangedEvent& ConstRequirement::GetOnStateChanged() {
     return m_OnStateChanged;
-}
-
-// Linux XP2 RVA 0x233a610
-RequirementState ConstRequirement::GetState() {
-    return m_State;
-}
-
-// Linux XP2 RVA 0x233a620
-void ConstRequirement::ForceState(RequirementState state) {
-    m_State = state;
-}
-
-// Linux XP2 RVA 0x233a630
-bool ConstRequirement::IsMet() const {
-    return m_State == RequirementState::Met || m_State == RequirementState::AlwaysMet;
 }
 
 // Linux XP2 RVA 0x233a6c0
@@ -141,8 +130,35 @@ bool ConstRequirement::References(const ModifierObjectReference& object) const {
     return false;
 }
 
+// Linux XP2 RVA 0x233a7c0
+const std::string& ConstRequirement::ToString() const {
+    if (m_String.empty()) {
+        std::stringstream text;
+        text << GetInstanceId() << ":" << ConstRequirement::GetDefinition()->GetId();
+        m_String = text.str();
+    }
+    return m_String;
+}
+
 // Linux XP2 RVA 0x233a9e0
 void ConstRequirement::PushTextArguments(LocalizedString&) const {}
+
+// Linux XP2 RVA 0x233a9f0
+GameEffects::RequirementState ConstRequirement::Inverse(GameEffects::RequirementState state) {
+    switch (state) {
+    case GameEffects::RequirementState::NotMet: return GameEffects::RequirementState::Met;
+    case GameEffects::RequirementState::Met: return GameEffects::RequirementState::NotMet;
+    case GameEffects::RequirementState::MetOnce: return GameEffects::RequirementState::NotMet;
+    case GameEffects::RequirementState::AlwaysMet: return GameEffects::RequirementState::NeverMet;
+    case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
+    default: return GameEffects::RequirementState::NotMet;
+    }
+}
+
+// Linux XP2 RVA 0x233aa10
+bool ConstRequirement::OnInitialize(const GameEffects::RequirementParameters &) {
+    return true;
+}
 
 // Linux XP2 RVA 0x2338cd0
 void ConstRequirement::SetState(RequirementState state) {

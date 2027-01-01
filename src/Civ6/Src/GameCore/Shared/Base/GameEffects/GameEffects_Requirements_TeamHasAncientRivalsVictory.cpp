@@ -1,139 +1,70 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_TeamHasAncientRivalsVictory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23922b0
-void TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23932a0
-void TeamHasAncientRivalsVictory::OnGameTurnStarted() { Invalidate(); }
-
-// Linux XP2 RVA 0x2392d40
-// Linux XP2 RVA 0x2392da0
-TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory() {
-    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23922a0
 const char* TeamHasAncientRivalsVictory::GetTypeName() {
     return "REQUIREMENT_TEAM_HAS_ANCIENT_RIVALS_VICTORY";
 }
 
-// Linux XP2 RVA 0x2392c90
-bool TeamHasAncientRivalsVictory::OnInitialize(const RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnGameTurnIncrementedEventHandle = signals.OnGameTurnStarted.Subscribe(
-        // Linux XP2 RVA 0x2408240
-        [this](const int&) {
-            OnGameTurnStarted();
-        });
-    return true;
-}
-
-// Linux XP2 RVA 0x23928b0
-#ifdef _WIN32
-int TeamHasAncientRivalsVictory::GetNumRevealedHexes(const GameCore::Player::Instance* p) {
-    return p->GetVisibility().GetNumRevealedHexes();
-}
-#else
-int TeamHasAncientRivalsVictory::GetNumRevealedHexes(GameCore::Player::Instance* p) {
-    return p->EditVisibility().GetNumRevealedHexes();
-}
-#endif
-
-// Linux XP2 RVA 0x23928c0
-int TeamHasAncientRivalsVictory::GetNumTilesPillaged(const GameCore::Player::Instance* p) {
-    return p->GetStats().GetNumtTilesPillaged();
-}
-
-// Linux XP2 RVA 0x23928d0
-int TeamHasAncientRivalsVictory::GetNumCivicsCompleted(const GameCore::Player::Instance* p) {
-    return p->GetCulture().GetNumCivicsCompleted(false);
-}
-
-// Linux XP2 RVA 0x23928f0
-int TeamHasAncientRivalsVictory::GetNumWonders(const GameCore::Player::Instance* p) {
-    return p->GetStats().GetNumWonders();
-}
-
-// Linux XP2 RVA 0x2393200
-int TeamHasAncientRivalsVictory::GetScore(const GameCore::Player::Instance* p) {
-    return p->GetScore();
-}
-
-// Linux XP2 RVA 0x2393290
-int TeamHasAncientRivalsVictory::GetPlayerID(const GameCore::Player::Instance* p) {
-    return static_cast<int>(p->GetID());
-}
-
-// Linux XP2 RVA 0x2392dc0
-RequirementState TeamHasAncientRivalsVictory::Test() {
-    const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (context) {
-        const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
-        if (subject) {
-            const auto team = subject->GetTeam();
-            const auto* game = context->GetGame();
-            if (game) {
-                const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
-                Victory::TeamScoreVec points;
-                Victory::CalculatePoints(points, teams, GetNumRevealedHexes);
-                Victory::CalculatePoints(points, teams, GetNumTilesPillaged);
-                Victory::CalculatePoints(points, teams, GetNumCivicsCompleted);
-                Victory::CalculatePoints(points, teams, GetNumWonders);
-                Victory::FilterByHighestScore(points);
-                if (Victory::ContainsTeam(points, team)) {
-                    if (points.size() == 1) return RequirementState::Met;
-
-                    Victory::TeamScoreVec scores;
-                    Victory::CalculatePoints(scores, points, GetScore);
-                    if (Victory::ContainsTeam(scores, team)) {
-                        if (points.size() == 1) return RequirementState::Met;
-
-                        auto winner = GameCore::TeamTypes::NO_TEAM;
-                        auto lowest = GameCore::PlayerTypes::NO_PLAYER;
-                        for (auto it = scores.begin(); it != scores.end(); ++it) {
-                            const auto* members = std::get<0>(*it);
-                            const auto id = Victory::FindLowestPlayerID(members);
-                            if (winner == GameCore::TeamTypes::NO_TEAM || id < lowest) {
-                                winner = GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members);
-                                lowest = id;
-                            }
-                        }
-                        if (winner == team) return RequirementState::Met;
-                    }
-                }
-            }
-        }
-    }
-    return RequirementState::NotMet;
-}
+// Linux XP2 RVA 0x23922b0
+void TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23922c0
 void TeamHasAncientRivalsVictory::PushTextArguments(LocalizedString& str) const {
@@ -182,11 +113,109 @@ void TeamHasAncientRivalsVictory::PushTextArguments(LocalizedString& str) const 
     }
 }
 
+// Linux XP2 RVA 0x2392c90
+bool TeamHasAncientRivalsVictory::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnGameTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2408240
+        [this](const int&) {
+            OnGameTurnStarted();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2392d40
+// Linux XP2 RVA 0x2392da0
+TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2392dc0
+RequirementState TeamHasAncientRivalsVictory::Test() {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (context) {
+        const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
+        if (subject) {
+            const auto team = subject->GetTeam();
+            const auto* game = context->GetGame();
+            if (game) {
+                const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
+                Victory::TeamScoreVec points;
+                Victory::CalculatePoints(points, teams, GetNumRevealedHexes);
+                Victory::CalculatePoints(points, teams, GetNumTilesPillaged);
+                Victory::CalculatePoints(points, teams, GetNumCivicsCompleted);
+                Victory::CalculatePoints(points, teams, GetNumWonders);
+                Victory::FilterByHighestScore(points);
+                if (Victory::ContainsTeam(points, team)) {
+                    if (points.size() == 1) return RequirementState::Met;
+
+                    Victory::TeamScoreVec scores;
+                    Victory::CalculatePoints(scores, points, GetScore);
+                    if (Victory::ContainsTeam(scores, team)) {
+                        if (points.size() == 1) return RequirementState::Met;
+
+                        auto winner = GameCore::TeamTypes::NO_TEAM;
+                        auto lowest = GameCore::PlayerTypes::NO_PLAYER;
+                        for (auto it = scores.begin(); it != scores.end(); ++it) {
+                            const auto* members = std::get<0>(*it);
+                            const auto id = Victory::FindLowestPlayerID(members);
+                            if (winner == GameCore::TeamTypes::NO_TEAM || id < lowest) {
+                                winner = GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members);
+                                lowest = id;
+                            }
+                        }
+                        if (winner == team) return RequirementState::Met;
+                    }
+                }
+            }
+        }
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23928b0
+#ifdef _WIN32
+int TeamHasAncientRivalsVictory::GetNumRevealedHexes(const GameCore::Player::Instance* p) {
+    return p->GetVisibility().GetNumRevealedHexes();
+}
+#else
+int TeamHasAncientRivalsVictory::GetNumRevealedHexes(GameCore::Player::Instance* p) {
+    return p->EditVisibility().GetNumRevealedHexes();
+}
+#endif
+
+// Linux XP2 RVA 0x23928c0
+int TeamHasAncientRivalsVictory::GetNumTilesPillaged(const GameCore::Player::Instance* p) {
+    return p->GetStats().GetNumtTilesPillaged();
+}
+
+// Linux XP2 RVA 0x23928d0
+int TeamHasAncientRivalsVictory::GetNumCivicsCompleted(const GameCore::Player::Instance* p) {
+    return p->GetCulture().GetNumCivicsCompleted(false);
+}
+
+// Linux XP2 RVA 0x23928f0
+int TeamHasAncientRivalsVictory::GetNumWonders(const GameCore::Player::Instance* p) {
+    return p->GetStats().GetNumWonders();
+}
+
+// Linux XP2 RVA 0x2393200
+int TeamHasAncientRivalsVictory::GetScore(const GameCore::Player::Instance* p) {
+    return p->GetScore();
+}
+
+// Linux XP2 RVA 0x2393290
+int TeamHasAncientRivalsVictory::GetPlayerID(const GameCore::Player::Instance* p) {
+    return static_cast<int>(p->GetID());
+}
+
+// Linux XP2 RVA 0x23932a0
+void TeamHasAncientRivalsVictory::OnGameTurnStarted() { Invalidate(); }
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::TeamHasAncientRivalsVictory>> autoregTeamHasAncientRivalsVictory;
-}
+
+} // namespace

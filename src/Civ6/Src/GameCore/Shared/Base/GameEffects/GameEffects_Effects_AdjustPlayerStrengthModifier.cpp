@@ -1,31 +1,94 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerStrengthModifier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustUnitStrengthFromCulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantStrengthPerAdjacentUnitType.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include <algorithm>
+
 #include <cmath>
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2350280
+const char * AdjustPlayerStrengthModifier::GetTypeName() {
+    return "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER";
+}
+
+// Linux XP2 RVA 0x2350290
+void AdjustPlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23502a0
+bool AdjustPlayerStrengthModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = parameters.Definition->GetId();
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_StackPercent = args.GetNumericValue("StackPercent", 100).AsInt();
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
+    m_Scalar = args.GetNumericValue("Scalar", 1);
+    m_Max = args.GetNumericValue("Max", -1).AsInt();
+    m_bInversePlayerScaling = args.GetBooleanValue("InversePlayerScaling", false);
+    if (m_Max == -1) m_Max = INT32_MAX;
+    m_AmountApplied = 0;
+    m_AdvanceStartMultiplier = args.GetNumericValue("AdvancedStartMultiplier", 0).AsInt();
+    return true;
+}
+
+} // namespace GameEffects::Effects
 
 // Linux XP2 RVA 0x23505b0
 void GameEffects::Effects::AdjustPlayerStrengthModifier::AttachModifier(int modifierId) {
@@ -126,30 +189,10 @@ bool AdjustPlayerStrengthModifier::Remove(
     return true;
 }
 
-// Linux XP2 RVA 0x2350280
-const char * AdjustPlayerStrengthModifier::GetTypeName() {
-    return "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER";
-}
-
-// Linux XP2 RVA 0x2350290
-void AdjustPlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23502a0
-bool AdjustPlayerStrengthModifier::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_Owner = parameters.Owner;
-    ArgumentProcessor args(parameters);
-    m_pGameEffects = &parameters.GameEffects;
-    m_ModifierId = parameters.Definition->GetId();
-    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
-    m_StackPercent = args.GetNumericValue("StackPercent", 100).AsInt();
-    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
-    m_Scalar = args.GetNumericValue("Scalar", 1);
-    m_Max = args.GetNumericValue("Max", -1).AsInt();
-    m_bInversePlayerScaling = args.GetBooleanValue("InversePlayerScaling", false);
-    if (m_Max == -1) m_Max = INT32_MAX;
-    m_AmountApplied = 0;
-    m_AdvanceStartMultiplier = args.GetNumericValue("AdvancedStartMultiplier", 0).AsInt();
-    return true;
+// Linux XP2 RVA 0x2350940
+void AdjustPlayerStrengthModifier::PushTextArguments(LocalizedString& str, int, ModifierObjectReference) const {
+    str << m_AmountApplied;
+    str.NameArgument(str.GetArgumentCount(), "Property");
 }
 
 // Linux XP2 RVA 0x2350970
@@ -158,17 +201,10 @@ bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldNam
 // Linux XP2 RVA 0x2350980
 bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
-// Linux XP2 RVA 0x2350940
-void AdjustPlayerStrengthModifier::PushTextArguments(LocalizedString& str, int, ModifierObjectReference) const {
-    str << m_AmountApplied;
-    str.NameArgument(str.GetArgumentCount(), "Property");
-}
-
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerStrengthModifier>> autoregAdjustPlayerStrengthModifier;
-}
+
+} // namespace

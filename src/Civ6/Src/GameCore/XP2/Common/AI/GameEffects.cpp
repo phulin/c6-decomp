@@ -1,133 +1,280 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MinorCivBonus.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 
 namespace Serialization {
 
@@ -319,65 +466,12 @@ IStream& operator>>(IStream& stream, GameCore::AI::GameModifierAnalysis& value) 
 
 } // namespace Serialization
 
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20e7cc0
-GameModifierAnalysis::GameModifierAnalysis()
-    : Belief(static_cast<GameCore::BeliefTypes>(-1)),
-      Building(static_cast<GameCore::BuildingTypes>(-1)),
-      Count(0),
-      CityId(),
-      Civic(static_cast<GameCore::CivicTypes>(-1)),
-      District(static_cast<GameCore::DistrictTypes>(-1)),
-      Feature(static_cast<GameCore::FeatureTypes>(-1)),
-      Governor(static_cast<GameCore::GovernorTypes>(-1)),
-      Government(static_cast<GameCore::GovernmentTypes>(-1)),
-      GovernmentSlot(static_cast<GameCore::GovernmentSlotTypes>(-1)),
-      GreatWorkObject(static_cast<GameCore::GreatWorkObjectTypes>(-1)),
-      Handicap(static_cast<GameCore::HandicapTypes>(-1)),
-      Improvement(static_cast<GameCore::ImprovementTypes>(-1)),
-      MinorCivType(static_cast<GameCore::MinorCivBonusTypes>(-1)),
-      Opponent(static_cast<GameCore::PlayerTypes>(-1)),
-      Policy(static_cast<GameCore::PolicyTypes>(-1)),
-      Religion(static_cast<GameCore::ReligionTypes>(-1)),
-      Resource(static_cast<GameCore::ResourceTypes>(-1)),
-      Technology(static_cast<GameCore::TechTypes>(-1)),
-      UnitOperation(static_cast<GameCore::UnitOperationTypes>(-1)),
-      UnitPromotionClass(static_cast<GameCore::UnitPromotionClassTypes>(-1)),
-      Unit1(static_cast<GameCore::UnitTypes>(-1)),
-      Unit2(static_cast<GameCore::UnitTypes>(-1)),
-      Yield(static_cast<GameCore::YieldTypes>(-1)),
-      Project(static_cast<GameCore::ProjectTypes>(-1)),
-      GreatPersonClass(static_cast<GameCore::GreatPersonClassTypes>(-1)),
-      City(nullptr),
-      DistrictInstance(nullptr),
-      Player(nullptr),
-      Plot(nullptr),
-      Unit(nullptr),
-      UnitList(),
-      BestImprovement(false),
-      StartTurn(0),
-      TimeHorizon(1),
-      DiscountRate(0.0f),
-      ExpectedBonusValue(0),
-      ExpectedTurnsToMeet(0),
-      AnalysisDepth(0),
-      CollectionIndex() {}
-
-} // namespace GameCore::AI
-
 // Linux XP2 RVA 0x20e4050
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::GameModifierAnalysis & readFrom) {
     saveTo.reserve(saveTo.size() + 32);
     saveTo.append_sprintf("Modifier Analysis");
     return saveTo;
 }
-
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 
 namespace GameCore::AI {
 
@@ -424,6 +518,21 @@ GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
     }
 }
 
+// Linux XP2 RVA 0x20e44c0
+GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
+    GameCore::AI::GameRequirementSetAnalyzer&& rhs)
+    : m_setType(TestType::ALL) {
+    *this = std::move(rhs);
+}
+
+// Linux XP2 RVA 0x20e4530
+GameRequirementSetAnalyzer::~GameRequirementSetAnalyzer() {
+    for (auto& info : m_requirements) {
+        delete info.Data;
+        info.Data = nullptr;
+    }
+}
+
 // Linux XP2 RVA 0x20e4590
 bool GameRequirementSetAnalyzer::MeetsRequirements(GameModifierAnalysis& analysis,
                                                     AiMapChanges& changes) const {
@@ -443,427 +552,608 @@ bool GameRequirementSetAnalyzer::MeetsRequirements(GameModifierAnalysis& analysi
     return retValue;
 }
 
-// Linux XP2 RVA 0x20e44c0
-GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
-    GameCore::AI::GameRequirementSetAnalyzer&& rhs)
-    : m_setType(TestType::ALL) {
-    *this = std::move(rhs);
-}
-
-// Linux XP2 RVA 0x20e4530
-GameRequirementSetAnalyzer::~GameRequirementSetAnalyzer() {
-    for (auto& info : m_requirements) {
-        delete info.Data;
-        info.Data = nullptr;
-    }
-}
-
-// Linux XP2 RVA 0x20e7d60
-bool GameEffectAnalyzer::InitializeModifierAnalysis(
-    const GameEffects::ModifierDefinitionReference& mod,
-    GameCore::AI::ModifierAnalyzer& analyzer) {
-    auto* game = GameCore::Context::Globals::GetGame();
-    GameEffects::CollectionTypeId collectionTypeId{};
-    GameEffects::EffectTypeId effectTypeId{};
-    if (game->GetGameEffects()) {
-        const auto& modifierSystem = game->GetGameEffects()->GetModifierSystem();
-        if (modifierSystem.GetDynamicModifierDetails(
-                mod->GetTypeId(), collectionTypeId, effectTypeId)) {
-            const auto& requirementSystem = game->GetGameEffects()->GetRequirementSystem();
-            using EffectAnalyzers = decltype(m_effectAnalyzers);
-            auto& effectAnalyzers = static_cast<EffectAnalyzers::_Mybase&>(m_effectAnalyzers);
-            const auto effectFcn = effectAnalyzers.find(effectTypeId);
-            const auto effectEnd = effectAnalyzers.end();
-            analyzer.EffectAnalyzer = effectFcn != effectEnd ? effectFcn->second : nullptr;
-
-            using CollectionAnalyzers = decltype(m_collectionAnalyzers);
-            auto& collectionAnalyzers =
-                static_cast<CollectionAnalyzers::_Mybase&>(m_collectionAnalyzers);
-            const auto collectionFcn = collectionAnalyzers.find(collectionTypeId);
-            const auto collectionEnd = collectionAnalyzers.end();
-            analyzer.CollectionAnalyzer = collectionFcn != collectionEnd
-                ? collectionFcn->second : nullptr;
-
-            auto subjectRequirementSet =
-                requirementSystem.GetRequirementSetDefinition(mod->GetSubjectRequirementSetId());
-            if (subjectRequirementSet) {
-                auto requirementSetHash =
-                    GameCore::Utilities::MakeHash(subjectRequirementSet->GetId().c_str());
-                analyzer.SubjectRequirementHash = requirementSetHash;
-                using RequirementSetAnalyzers = decltype(m_requirementSetAnalyzers);
-                auto& requirementSetAnalyzers =
-                    static_cast<RequirementSetAnalyzers::_Mybase&>(m_requirementSetAnalyzers);
-                const auto reqSetFcn = requirementSetAnalyzers.find(requirementSetHash);
-                if (reqSetFcn == requirementSetAnalyzers.end()) {
-                    requirementSetAnalyzers.emplace(
-                        requirementSetHash,
-                        GameCore::AI::GameRequirementSetAnalyzer(
-                            subjectRequirementSet, m_requirementAnalyzers));
-                }
-            }
-
-            analyzer.ModifierId = mod->GetId();
-            if (analyzer.EffectAnalyzer && analyzer.CollectionAnalyzer) {
-                analyzer.EffectAnalyzerData =
-                    analyzer.EffectAnalyzer->InitializeData(mod->GetArguments());
-                if (analyzer.EffectAnalyzerData) return true;
-            }
-        }
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x20e7f70
-bool GameEffectAnalyzer::AnalyzeModifier(
-    GameCore::AI::GameModifierAnalysis& analysis,
-    const GameCore::AI::ModifierAnalyzer& analyzer,
-    GameCore::AI::AiMapChanges& changes) {
-    if (analysis.AnalysisDepth++ >= 3) return false;
-    bool successfulAnalysis = false;
-    if (analyzer.EffectAnalyzer && analyzer.CollectionAnalyzer) {
-        analysis.ExpectedBonusValue = 0;
-        analysis.ExpectedTurnsToMeet = 0;
-        analyzer.CollectionAnalyzer->Reset(analysis);
-
-        using RequirementSetAnalyzers = decltype(m_requirementSetAnalyzers);
-        const auto& reqSetAnalyzers = static_cast<const RequirementSetAnalyzers::_Mybase&>(
-            GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
-                .m_requirementSetAnalyzers);
-        int collectionCount = 0;
-        const int MAX_SUBJECTS_FOR_EFFECT = 50;
-        while (analyzer.CollectionAnalyzer->GetNext(analysis) &&
-               collectionCount++ <= MAX_SUBJECTS_FOR_EFFECT) {
-            const auto reqSetAnalyzer = reqSetAnalyzers.find(analyzer.SubjectRequirementHash);
-            const bool hasFoundMatch = reqSetAnalyzer != reqSetAnalyzers.end();
-            if (!hasFoundMatch || reqSetAnalyzer->second.MeetsRequirements(analysis, changes)) {
-                analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
-                successfulAnalysis = true;
-            }
-        }
-
-        if (!successfulAnalysis) {
-            analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
-        }
-        analyzer.CollectionAnalyzer->ClearCollection(analysis);
-        successfulAnalysis = true;
-    }
-    --analysis.AnalysisDepth;
-    return successfulAnalysis;
-
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h"
-
-namespace GameCore::AI {
-
 AllCapitalCitiesAnalyzer AI_AllCapitalCities;
+
 AllCapitalDistrictsAnalyzer AI_AllCapitalDistricts;
+
 AllCitiesAnalyzer AI_AllCities;
+
 AllPlayersAnalyzer AI_AllPlayers;
+
 AllUnitsAnalyzer AI_AllUnits;
+
 AllianceCitiesAnalyzer AI_AllianceCities;
+
 AllianceCombatsAnalyzer AI_AllianceCombats;
+
 AlliancePlayersAnalyzer AI_AlliancePlayers;
+
 AllianceTrainedUnitsAnalyzer AI_AllianceTrainedUnits;
+
 AllianceTradeRoutesAnalyzer AI_AllianceTradeRoutes;
+
 AllianceUnitsAnalyzer AI_AllianceUnits;
+
 CityDistrictsAnalyzer AI_CityDistricts;
+
 CityPlotYieldAnalyzer AI_CityPlots;
+
 CityTrainedUnitsAnalyzer AI_CityTrainedUnits;
+
 MajorMinorPlayersAnalyzer AI_MajorMinorPlayers;
+
 MajorPlayersAnalyzer AI_MajorPlayers;
+
 MinorPlayersAnalyzer AI_MinorPlayers;
+
 OwnerAnalyzer AI_Owner;
+
 PlayerCapitalCityAnalyzer AI_PlayerCapitalCity;
+
 PlayerCapitalDistrictsAnalyzer AI_PlayerCapitalDistricts;
+
 PlayerCitiesAnalyzer AI_PlayerCities;
+
 PlayerDistrictsAnalyzer AI_PlayerDistricts;
+
 PlayerPlotYieldsAnalyzer AI_PlayerPlotYields;
+
 PlayerUnitsAnalyzer AI_PlayerUnits;
+
 SinglePlotYieldsAnalyzer AI_SinglePlotYields;
+
 UnitCombatAnalyzer AI_UnitCombat;
+
 UnitNearestCityAnalyzer AI_UnitNearestCity;
 
 AddReligiousBuildingEffect AI_AddReligiousBuilding;
+
 AddReligiousBuildingMultEffect AI_AddReligiousBuildingMult;
+
 AddReligiousUnitEffect AI_AddReligiousUnit;
+
 AdjustBarbarianCombatEffect AI_CombatAdjustment;
+
 AdjustBuildingHousingEffect AI_BuildingHousing;
+
 AdjustBuildingProductionEffect AI_BuildingProduction;
+
 AdjustBuildingYieldEffect AI_BuildingYieldChange;
+
 AdjustBuildingYieldModifier AI_BuildingYieldModifier;
+
 AdjustBuildingYieldForDistrictEffect AI_BuildingYieldForDistrictModifier;
+
 AdjustCityAirDefenseEffect AI_CityAirDefense;
+
 AdjustCityAmenetiesEffect AI_CityAmeneties;
+
 AdjustCityAmenetiesGovEffect AI_CityAmenetiesGov;
+
 AdjustCityAttacksEffect AI_CityAttacks;
+
 AdjustCityCombatBonusEffect AI_CityCombatBonus;
+
 AdjustCityCorpsArmyProductionEffect AI_CityCorpsArmyProduction;
+
 AdjustCityBorderEffect AI_BorderGrowth;
+
 AdjustCityEntertainmentEffect AI_AdjustCityEntertainment;
+
 AdjustCityExtraAccumulationEffect AI_AdjustCityExtraAccumulation;
+
 AdjustCityExtraAmenityForLuxuryDiversityEffect AI_AdjustCityExtraAmenityForLuxuryDiversity;
+
 AdjustCityFreePowerEffect AI_CityFreePower;
+
 AdjustCityGreatPersonEffect AI_CityGreatPersonPoints;
+
 AdjustCityDistrictYieldEffect AI_CityDistrictYield;
+
 AdjustCityPopulationYieldEffect AI_CityPopulationYield;
+
 AdjustCityPopulationGoldEffect AI_CityPopulationGold;
+
 AdjustCityYieldPerTerrainClassEffect AI_CityYieldPerTerrianClass;
+
 AdjustCivicBoostEffect AI_CivicBoost;
+
 AdjustTechBoostEffect AI_TechBoost;
+
 AdjustCityEraTagUnitProductionEffect AI_UnitTagEraProduction;
+
 AdjustCityGrowthEffect AI_CityGrowth;
+
 AdjustCityIgnoreStrategicsEffect AI_IgnoreStrategics;
+
 AdjustCityInnerDefenseEffect AI_InnerDefenses;
+
 AdjustCityOuterDefenseEffect AI_OuterDefenses;
+
 AdjustCityPopulationEffect AI_CityPopulation;
+
 AdjustCityProductionBuilding AI_CityProductionBuilding;
+
 AdjustCityProductionDistrict AI_CityProductionDistrict;
+
 AdjustCityProductionUnit AI_CityProductionUnit;
+
 AdjustCityPropertyEffect AI_CityProperty;
+
 AdjustCityRangeStrikeEffect AI_CityRangeStrike;
+
 AdjustCityReligiousPressureEffect AI_CityReligiousPressure;
+
 AdjustCitySiegeProtectionEffect AI_CitySiegeProtection;
+
 AdjustCitySpyDefenseEffect AI_CitySpyDefense;
+
 AdjustCityTourismEffect AI_CityTourism;
+
 AdjustCityTourismImprovementsEffect AI_CityTourismImprovement;
+
 AdjustCityTourismInEraEffect AI_CityTourismInEra;
+
 AdjustCityTourismPerFeatureEffect AI_CityTourismPerFeature;
+
 AdjustCityTradeYieldPerDestLuxuryInternational AI_CityTradeYieldPerDestLuxuryInternational;
+
 AdjustCityTradeYieldPerDestStrategicInternational AI_CityTradeYieldPerDestStrategicInternational;
+
 AdjustCityUnitProductionEffect AI_CityUnitProduction;
+
 AdjustCityUnitDomainProductionEffect AI_CityUnitDomainProduction;
+
 AdjustCityYieldEffect AI_CityYieldChange;
+
 AdjustCityYieldModifierEffect AI_CityYieldModifier;
+
 AdjustDiplomacyEffect AI_Diplomacy;
+
 AdjustBanCityProductionEffect AI_BanCityProduction;
+
 AdjustBanResourceEffect AI_BanResource;
+
 AdjustBlockUnitEntryEffect AI_PlayerBlockUnitEntry;
+
 AdjustDistrictCreationEffect AI_DistrictCreationBonus;
+
 AdjustDiplomaticBuildingFavorPerTurnEffect AI_PlayerBuildingFavor;
+
 AdjustDiplomaticFavorEffect AI_PlayerFavor;
+
 AdjustDiplomaticFavorPerTurnEffect AI_FavorPerTurn;
+
 AdjustDiplomaticPointsEffect AI_DiplomaticPoints;
+
 AdjustDistrictAmenityEffect AI_DistrictAmenity;
+
 AdjustDistrictFeaturesEffect AI_DistrictFeatures;
+
 AdjustDistrictGreatPersonEffect AI_DistrictGreatPersonPoints;
+
 AdjustDistrictHousingEffect AI_DistrictHousing;
+
 AdjustDistrictProductionEffect AI_DistrictProduction;
+
 AdjustDistrictPropertyEffect AI_DistrictProperty;
+
 AdjustDistrictYieldAppealEffect AI_DistrictYieldAppealChange;
+
 AdjustDistrictBaseYieldEffect AI_DistrictBaseYieldChange;
+
 AdjustDistrictYieldChangeEffect AI_DistrictYieldChange;
+
 AdjustDistrictYieldModifierEffect AI_DistrictYieldModifier;
+
 AdjustDuplicateFirstInfluenceTokenEffect AI_DuplicateFirstInfluenceToken;
+
 AdjustDuplicateInfluenceTokenRivalEffect AI_DuplicateInfluenceTokenWhenRivalGovernment;
+
 AdjustGreatPersonPatronageEffect AI_GreatPersonPatronage;
+
 AdjustPlayerBuffUnitProductionYieldEffect AI_PlayerBuffUnitProductionYield;
+
 AdjustEraScoreCivicBoostEffect AI_EraScorePerCivicBoost;
+
 AdjustEraScoreTechBoostEffect AI_EraScorePerTechBoost;
+
 AdjustPlayerResourceStockpileCapEffect AI_PlayerResourceStockpileCap;
+
 AdjustPlayerValidBuildingEffect AI_PlayerValidBuilding;
+
 AdjustExtraUnitEffect AI_ExtraUnits;
+
 AdjustFullAccessStrategicEffect AI_FullAccessOneStrategic;
+
 AdjustFaithDispersalEffect AI_FaithDispersal;
+
 AdjustGamePropertyEffect AI_GameProperty;
+
 AdjustGovernmentSlotsEffect AI_GovtSlot;
+
 AdjustGovernorPointsEffect AI_GovernorPoints;
+
 AdjustGrievanceGenerationEffect AI_GrievanceGeneration;
+
 AdjustGreatPersonBonusEffect AI_GreatPersonBonus;
+
 AdjustGreatPersonPtsEffect AI_GreatPeoplePts;
+
 AdjustGreatPersonPtsPercentEffect AI_GreatPeoplePtsPercent;
+
 AdjustGovernmentSlotsAllPlayersEffect AI_GovernmentSlots;
+
 AdjustImprovementAmenityEffect AI_ImprovementAmenity;
+
 AdjustHappinessEffect AI_Happiness;
+
 AdjustHealingFromDispersalEffect AI_HealingFromDispersal;
+
 AdjustNoCapResourceEffect AI_NoCapResource;
+
 AdjustIgnoreZocEffect AI_UnitIgnoreZoc;
+
 AdjustParadropEffect AI_UnitParadrop;
+
 AdjustImprovementPropertyEffect AI_ImprovementProperty;
+
 AdjustImprovementHousingEffect AI_ImprovementHousing;
+
 AdjustInfluencePointsPerTurnEffect AI_InfluencePointsPerTurn;
+
 AdjustNoGreatPersonPtsEffect AI_NoGreatPeoplePts;
+
 AdjustMoveAndAttackEffect AI_UnitMoveAndAttack;
+
 AdjustNumberStolenTechsEffect AI_StealTechBoosts;
+
 AdjustOpenBordersInfluenceEffect AI_OpenBordersFromInfluence;
+
 AdjustPillageImprovementModEffect AI_PlayerPillageImprovement;
+
 AdjustPlayerDistrictPilliageModEffect AI_PillageDistrict;
+
 AdjustUnitNoForeignSpreadEffect AI_UnitNoForeignSpread;
+
 AdjustPlayerPropertyEffect AI_PlayerProperty;
+
 AdjustPlayerReligiousTourismEffect AI_PlayerFullReligiousTourism;
+
 AdjustPlayerTradeRouteFavorEffect AI_TradeRouteFavor;
+
 AdjustPlayerTradeRoutePlunderFavorEffect AI_TradeRoutePlunderFavor;
+
 AdjustPlayerTradeRouteDomesticEffect AI_TradeRouteYieldForDomestic;
+
 AdjustPlayerTradeRouteForeignEffect AI_TradeRouteYieldForInternational;
+
 AdjustPlayerWarWearinessModEffect AI_WarWeariness;
+
 AdjustAllianceEnvoysEffect AI_AllianceEnvoys;
+
 AdjustAlliancePlayerStrengthEffect AI_AlliancePlayerStrength;
+
 AdjustAllianceResearchAgreementEffect AI_AllianceResearch;
+
 AdjustAllianceScienceEffect AI_AllianceScience;
+
 AdjustAllianceTourismEffect AI_AllianceTourism;
+
 AdjustAllianceYieldFromReligionEffect AI_AllianceYieldFromReligion;
+
 AdjustPlayerYieldEffect AI_PlayerYieldChange;
+
 AdjustPlayerYieldPerToken AI_PlayerYieldChangePerInfluenceToken;
+
 AdjustPlayerYieldPerGreatPersonEffect AI_PlayerYieldChangePerGreatPerson;
+
 AdjustPlayerYieldPerTributaryEffect AI_PlayerYieldChangePerTributary;
+
 AdjustPlayerYieldPerTributaryModEffect AI_PlayerYieldModifierPerTributary;
+
 AdjustPlotYieldEffect AI_AdjustPlotYield;
+
 AdjustProjectProductionEffect AI_AdjustProjectProduction;
+
 AdjustResourcePowerGovernorEffect AI_AdjustResourcePowerGovernor;
+
 AdjustPolicyAmenityEffect AI_PolicyAmenity;
+
 AdjustPolicyHousingEffect AI_PolicyHousing;
+
 AdjustPurchasePlotEffect AI_PurchasePlot;
+
 AdjustResourceAccumulationEffect AI_PlayerResourceAccumulation;
+
 AdjustScienceVictoryPointsEffect AI_PlayerScienceVp;
+
 AdjustRiverDistrictEffect AI_DistrictsOnRivers;
+
 AdjustRiverWonderEffect AI_WondersOnRivers;
+
 AdjustSeeThroughEffect AI_UnitSeeThrough;
+
 AdjustSpaceRaceProductionEffect AI_SpaceRaceProduction;
+
 AdjustSpyBonusEffect AI_PlayerSpyBonus;
+
 AdjustTradeRouteCapacityEffect AI_TradeRouteCapacity;
+
 AdjustTradeRouteImmunityEffect AI_TradeRouteImmunity;
+
 AdjustTradeRouteDestinationAllyEffect AI_PlayerTradeRouteDestinationYieldForAllyRoute;
+
 AdjustTradeRouteOriginAllyEffect AI_PlayerTradeRouteOriginYieldForAllyRoute;
+
 AdjustCitySpyYieldEffect AI_AdjustCitySpyYield;
+
 AdjustTradeRouteTourismEffect AI_TradeRouteTourism;
+
 AdjustTradeRouteYieldEffect AI_TradeRouteYield;
+
 AdjustTradeRouteYieldOtherEffect AI_TradeRouteYieldForOthers;
+
 AdjustUnitAttackWallEffect AI_UnitWallAttack;
+
 AdjustUnitAttackWallWholeGamePromotionClassEffect AI_UnitAttackWallWholeGamePromotionClass;
+
 AdjustUnitBypassWallEffect AI_UnitBypassWall;
+
 AdjustUnitCannotAttackEffect AI_UnitCannotAttack;
+
 AdjustUnitChargesEffect AI_UnitCharges;
+
 AdjustUnitExtraMovesEffect AI_UnitExtraMoves;
+
 AdjustUnitLoyaltyDamageEffect AI_UnitLoyaltyDamage;
+
 AdjustUnitExtraMovesEffect AI_UnitFriendlyTerritoryMovement;
+
 AdjustUnitGrantExperienceEffect AI_UnitGrantExperience;
+
 AdjustUnitMaintenanceDiscount AI_UnitMaintenanceDiscount;
+
 AdjustUnitProductionEffect AI_UnitProduction;
+
 AdjustUnitPurchaseCostEffect AI_UnitPurchaseCost;
+
 AdjustUnitPropertyEffect AI_UnitProperty;
+
 AdjustUnitRockBandTourismBomValuePeaceEffect AI_UnitRockBandTourismBomValuePeace;
+
 AdjustUnitSeaMovesEffect AI_UnitSeaMoves;
+
 AdjustUnitSightEffect AI_UnitSight;
+
 AdjustUnitSpyOperationTimeEffect AI_UnitSpyOperationTime;
+
 AdjustUnitStrengthReductionEffect AI_UnitStrengthReductionForDamage;
+
 AdjustUnitMovement AI_UnitMovement;
+
 AdjustUnitTerrainEffect AI_UnitIgnoreTerrain;
+
 AdjustUnitUpgradeDiscountEffect AI_UnitUpgradeDiscount;
+
 AdjustUnitXpEffect AI_UnitXp;
+
 AdjustWmdCountEffect AI_WmdCount;
+
 AdjustWonderFeaturesEffect AI_WonderFeatures;
+
 AssignCityPropertyEffect AI_GrantCityProperty;
+
 AssignDistrictPropertyEffect AI_GrantDistrictProperty;
+
 AssignGamePropertyEffect AI_GrantGameProperty;
+
 AssignPlayerPropertyEffect AI_GrantPlayerProperty;
+
 AssignUnitPropertyEffect AI_GrantUnitProperty;
+
 GrantHeroEffect AI_GrantHero;
+
 RecommissionReactorEffect AI_RecommissionReactor;
+
 DisableGrievanceDecayEffect AI_DisableGrievanceDecay;
+
 CityDistrictProductionEffect AI_CityDistrictProduction;
+
 AttachModifierEffect AI_AttachModifier;
+
 EnableUnitFaithPurchaseEffect AI_EnableUnitFaithPurchase;
+
 ExploreMapEffect AI_ExploreMap;
+
 FeatureAdjacencyEffect AI_FeatureAdjacency;
+
 GovernorCopyLuxuriesEffect AI_GovCopyLuxuries;
+
 GovernorCopyStrategicsEffect AI_GovCopyStrategics;
+
 GovernorGrantEnvoysEffect AI_GovGrantEnvoys;
+
 GovernorIncreaseEnvoysEffect AI_GovIncreaseEnvoys;
+
 GrantAbilityEffect AI_GrantAbility;
+
 GrantAllTechBoostByEra AI_GrantAllTechBoost;
+
 GrantBuildingEffect AI_GrantBuilding;
+
 GrantInfluenceWonderEffect AI_GrantInfluenceWonder;
+
 GrantCityYieldEffect AI_GrantCityYield;
+
 GrantCombatAdjacencyEffect AI_GrantCombatAdjacency;
+
 GrantFaithFromFeature AI_GrantFaithFromFeature;
+
 GrantFaithFromHarvest AI_GrantFaithFromHarvest;
+
 GrantGreatPersonEffect AI_GrantGreatPerson;
+
 GrantFreeResourceExtractionEffect AI_GrantFreeResourceExtraction;
+
 GrantFreeResourceVisibilityEffect AI_GrantFreeResourceVisibility;
+
 GrantInfluenceTokenEffect AI_GrantInfluenceToken;
+
 GrantRandomCivicBoostEffect AI_GrantCivicBoost;
+
 GrantRandomTechBoostEffect AI_GrantTechBoost;
+
 GrantSpyEffect AI_GrantSpy;
+
 GrantUnitEffect AI_GrantUnit;
+
 GrantYieldEffect AI_GrantYield;
+
 GrantYieldFromYieldRateEffect AI_GrantYieldFromYieldRate;
+
 PlayerTourismEffect AI_PlayerTourism;
+
 PlayerUnitStrengthEffect AI_UnitCombatStrength;
+
 PlayerSuzerainFavorMultiplierEffect AI_PlayerSuzerainFavorMultiplier;
+
 PlayerTokenForTradeRouteEffect AI_PlayerTokenForTradeRoute;
+
 MountainTunnelEffect AI_MountainTunnel;
+
 TerrainAdjacencyEffect AI_TerrainAdjacency;
 
 AlwaysMetRequirement AI_AlwaysMet;
+
 IsMetRequirement AI_IsMet;
+
 IsNotMetRequirement AI_IsNotMet;
+
 NeverMetRequirement AI_NeverMet;
+
 SetIsMetRequirement AI_SetMet;
+
 CityHasBuildingRequirement AI_CityHasBuilding;
+
 CityHasDistrictRequirement AI_CityHasDistrict;
+
 CityHasDistrictsRequirement AI_CityHasDistricts;
+
 CityHasGarrisonRequirement AI_CityHasGarrison;
+
 CityHasGovernorRequirement AI_CityHasGovernor;
+
 CityHasGoodDistrictRequirement AI_CityHasGoodDistrict;
+
 CityHasPopulationRequirement AI_CityHasPopulation;
+
 CityHasPantheonRequirement AI_CityHasPantheon;
+
 CityHasReligionRequirement AI_CityHasReligion;
+
 CityIsOwnerCapitalContinentRequirement AI_CityIsOwnerCapitalContinent;
+
 CombatTypeMatchesRequirement AI_CombatType;
+
 DeclaredFriendRequirement AI_DeclaredFriend;
+
 HadFriendlyMeetingRequirement AI_FriendlyMeeting;
+
 HasDelegationRequirement AI_Delegation;
+
 DistrictMatchesRequirement AI_DistrictMatches;
+
 HasDenouncedRequirement AI_Denounced;
+
 NearCultureBorderRequirement AI_NearBorder;
+
 OpponentIsBarbarianRequirement AI_OpponentIsBarbarian;
+
 OpponentIsDistrictRequirement AI_OpponentIsDistrict;
+
 OpponentIsFortifiedRequirement AI_OpponentIsFortified;
+
 OpponentPromotionClassRequirement AI_OpponentPromotionClass;
+
 OpponentUnitTypeRequirement AI_OpponentUnit;
+
 OpponentUnitDomainRequirement AI_OpponentDomain;
+
 PlayerAttackingRequirement AI_PlayerAttacking;
+
 PlayerAtPeaceRequirement AI_PlayerAtPeace;
+
 PlayerIsBarbarianRequirement AI_PlayerIsBarbarian;
+
 PlayerIsMinorCivRequirement AI_PlayerIsMinorCiv;
+
 PlayerIsReligionFounderRequirement AI_PlayerFoundedReligion;
+
 PlotAdjacentToDistrictRequirement AI_AdjacentDistrict;
+
 PlotAdjacentToCoastRequirement AI_AdjacentToCoast;
+
 PlotAdjacentToLakeRequirement AI_AdjacentToLake;
+
 PlotAdjacentToFeatureRequirement AI_AdjacentFeature;
+
 PlotAdjacentToImprovementRequirement AI_AdjacentImprovement;
+
 PlotAdjacentToOwnerRequirement AI_AdjacentOwner;
+
 PlotAdjacentToWonderRequirement AI_AdjacentWonder;
+
 PlotAdjacentToResourceRequirement AI_AdjacentResource;
+
 PlotAdjacentToRiverRequirement AI_AdjacentRiver;
+
 PlotDistrictTagRequirement AI_PlotDistrictTag;
+
 PlotDistrictTypeRequirement AI_PlotDistrictType;
+
 PlotFeatureRequirement AI_PlotFeature;
+
 PlayerGaveInfluenceRequirement AI_PlayerGaveInfluence;
+
 PlayerGaveMostInfluenceRequirement AI_PlayerGaveMostInfluence;
+
 PlayerInGoldenAgeRequirement AI_PlayerInGoldenAge;
+
 PlayerHasPantheonRequirement AI_PlayerHasPantheon;
+
 PlotHasDistrict AI_PlotDistrictExists;
+
 PlotHasImprovement AI_PlotImprovementExists;
+
 PlotImprovementTagRequirement AI_PlotImprovementTag;
+
 PlotImprovementTypeRequirement AI_PlotImprovementType;
+
 PlotAppealBetween AI_PlotAppealBetween;
+
 PlotIsCoastRequirement AI_PlotIsCoast;
+
 PlotIsHillsRequirement AI_PlotIsHills;
+
 PlotResourceClassRequirement AI_PlotResourceClass;
+
 PlotImprovedResourceClassRequirement AI_PlotImprovedResourceClass;
+
 PlotResourceTagRequirement AI_PlotResourceTag;
+
 PlotResourceTypeRequirement AI_PlotResourceType;
+
 PlotResourceVisibleRequirement AI_PlotResourceVisible;
+
 PlotTerrainMatchRequirement AI_PlotTerrainMatch;
+
 AllianceTradeRouteRequirement AI_AllianceTradeRoute;
+
 UnitPromotionClassMatchesRequirement AI_UnitPromotionClass;
+
 UnitTagRequirement AI_UnitTag;
+
 UnitTypeRequirement AI_UnitType;
 
 // Linux XP2 RVA 0x20e4650
@@ -1180,11 +1470,10 @@ GameEffectAnalyzer::~GameEffectAnalyzer() {
     m_collectionAnalyzers.clear();
 }
 
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20e7c70
+ModifierAnalyzer::ModifierAnalyzer()
+    : EffectAnalyzer(nullptr), CollectionAnalyzer(nullptr), SubjectRequirementHash(0),
+      ModifierId(), EffectAnalyzerData(nullptr) {}
 
 // Linux XP2 RVA 0x20e7c90
 ModifierAnalyzer::~ModifierAnalyzer() {
@@ -1192,14 +1481,142 @@ ModifierAnalyzer::~ModifierAnalyzer() {
     EffectAnalyzerData = nullptr;
 }
 
-// Linux XP2 RVA 0x20e7c70
-ModifierAnalyzer::ModifierAnalyzer()
-    : EffectAnalyzer(nullptr), CollectionAnalyzer(nullptr), SubjectRequirementHash(0),
-      ModifierId(), EffectAnalyzerData(nullptr) {}
+// Linux XP2 RVA 0x20e7cc0
+GameModifierAnalysis::GameModifierAnalysis()
+    : Belief(static_cast<GameCore::BeliefTypes>(-1)),
+      Building(static_cast<GameCore::BuildingTypes>(-1)),
+      Count(0),
+      CityId(),
+      Civic(static_cast<GameCore::CivicTypes>(-1)),
+      District(static_cast<GameCore::DistrictTypes>(-1)),
+      Feature(static_cast<GameCore::FeatureTypes>(-1)),
+      Governor(static_cast<GameCore::GovernorTypes>(-1)),
+      Government(static_cast<GameCore::GovernmentTypes>(-1)),
+      GovernmentSlot(static_cast<GameCore::GovernmentSlotTypes>(-1)),
+      GreatWorkObject(static_cast<GameCore::GreatWorkObjectTypes>(-1)),
+      Handicap(static_cast<GameCore::HandicapTypes>(-1)),
+      Improvement(static_cast<GameCore::ImprovementTypes>(-1)),
+      MinorCivType(static_cast<GameCore::MinorCivBonusTypes>(-1)),
+      Opponent(static_cast<GameCore::PlayerTypes>(-1)),
+      Policy(static_cast<GameCore::PolicyTypes>(-1)),
+      Religion(static_cast<GameCore::ReligionTypes>(-1)),
+      Resource(static_cast<GameCore::ResourceTypes>(-1)),
+      Technology(static_cast<GameCore::TechTypes>(-1)),
+      UnitOperation(static_cast<GameCore::UnitOperationTypes>(-1)),
+      UnitPromotionClass(static_cast<GameCore::UnitPromotionClassTypes>(-1)),
+      Unit1(static_cast<GameCore::UnitTypes>(-1)),
+      Unit2(static_cast<GameCore::UnitTypes>(-1)),
+      Yield(static_cast<GameCore::YieldTypes>(-1)),
+      Project(static_cast<GameCore::ProjectTypes>(-1)),
+      GreatPersonClass(static_cast<GameCore::GreatPersonClassTypes>(-1)),
+      City(nullptr),
+      DistrictInstance(nullptr),
+      Player(nullptr),
+      Plot(nullptr),
+      Unit(nullptr),
+      UnitList(),
+      BestImprovement(false),
+      StartTurn(0),
+      TimeHorizon(1),
+      DiscountRate(0.0f),
+      ExpectedBonusValue(0),
+      ExpectedTurnsToMeet(0),
+      AnalysisDepth(0),
+      CollectionIndex() {}
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x20e7d60
+bool GameEffectAnalyzer::InitializeModifierAnalysis(
+    const GameEffects::ModifierDefinitionReference& mod,
+    GameCore::AI::ModifierAnalyzer& analyzer) {
+    auto* game = GameCore::Context::Globals::GetGame();
+    GameEffects::CollectionTypeId collectionTypeId{};
+    GameEffects::EffectTypeId effectTypeId{};
+    if (game->GetGameEffects()) {
+        const auto& modifierSystem = game->GetGameEffects()->GetModifierSystem();
+        if (modifierSystem.GetDynamicModifierDetails(
+                mod->GetTypeId(), collectionTypeId, effectTypeId)) {
+            const auto& requirementSystem = game->GetGameEffects()->GetRequirementSystem();
+            using EffectAnalyzers = decltype(m_effectAnalyzers);
+            auto& effectAnalyzers = static_cast<EffectAnalyzers::_Mybase&>(m_effectAnalyzers);
+            const auto effectFcn = effectAnalyzers.find(effectTypeId);
+            const auto effectEnd = effectAnalyzers.end();
+            analyzer.EffectAnalyzer = effectFcn != effectEnd ? effectFcn->second : nullptr;
 
-namespace GameCore::AI {
+            using CollectionAnalyzers = decltype(m_collectionAnalyzers);
+            auto& collectionAnalyzers =
+                static_cast<CollectionAnalyzers::_Mybase&>(m_collectionAnalyzers);
+            const auto collectionFcn = collectionAnalyzers.find(collectionTypeId);
+            const auto collectionEnd = collectionAnalyzers.end();
+            analyzer.CollectionAnalyzer = collectionFcn != collectionEnd
+                ? collectionFcn->second : nullptr;
+
+            auto subjectRequirementSet =
+                requirementSystem.GetRequirementSetDefinition(mod->GetSubjectRequirementSetId());
+            if (subjectRequirementSet) {
+                auto requirementSetHash =
+                    GameCore::Utilities::MakeHash(subjectRequirementSet->GetId().c_str());
+                analyzer.SubjectRequirementHash = requirementSetHash;
+                using RequirementSetAnalyzers = decltype(m_requirementSetAnalyzers);
+                auto& requirementSetAnalyzers =
+                    static_cast<RequirementSetAnalyzers::_Mybase&>(m_requirementSetAnalyzers);
+                const auto reqSetFcn = requirementSetAnalyzers.find(requirementSetHash);
+                if (reqSetFcn == requirementSetAnalyzers.end()) {
+                    requirementSetAnalyzers.emplace(
+                        requirementSetHash,
+                        GameCore::AI::GameRequirementSetAnalyzer(
+                            subjectRequirementSet, m_requirementAnalyzers));
+                }
+            }
+
+            analyzer.ModifierId = mod->GetId();
+            if (analyzer.EffectAnalyzer && analyzer.CollectionAnalyzer) {
+                analyzer.EffectAnalyzerData =
+                    analyzer.EffectAnalyzer->InitializeData(mod->GetArguments());
+                if (analyzer.EffectAnalyzerData) return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20e7f70
+bool GameEffectAnalyzer::AnalyzeModifier(
+    GameCore::AI::GameModifierAnalysis& analysis,
+    const GameCore::AI::ModifierAnalyzer& analyzer,
+    GameCore::AI::AiMapChanges& changes) {
+    if (analysis.AnalysisDepth++ >= 3) return false;
+    bool successfulAnalysis = false;
+    if (analyzer.EffectAnalyzer && analyzer.CollectionAnalyzer) {
+        analysis.ExpectedBonusValue = 0;
+        analysis.ExpectedTurnsToMeet = 0;
+        analyzer.CollectionAnalyzer->Reset(analysis);
+
+        using RequirementSetAnalyzers = decltype(m_requirementSetAnalyzers);
+        const auto& reqSetAnalyzers = static_cast<const RequirementSetAnalyzers::_Mybase&>(
+            GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+                .m_requirementSetAnalyzers);
+        int collectionCount = 0;
+        const int MAX_SUBJECTS_FOR_EFFECT = 50;
+        while (analyzer.CollectionAnalyzer->GetNext(analysis) &&
+               collectionCount++ <= MAX_SUBJECTS_FOR_EFFECT) {
+            const auto reqSetAnalyzer = reqSetAnalyzers.find(analyzer.SubjectRequirementHash);
+            const bool hasFoundMatch = reqSetAnalyzer != reqSetAnalyzers.end();
+            if (!hasFoundMatch || reqSetAnalyzer->second.MeetsRequirements(analysis, changes)) {
+                analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
+                successfulAnalysis = true;
+            }
+        }
+
+        if (!successfulAnalysis) {
+            analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
+        }
+        analyzer.CollectionAnalyzer->ClearCollection(analysis);
+        successfulAnalysis = true;
+    }
+    --analysis.AnalysisDepth;
+    return successfulAnalysis;
+
+}
 
 GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::operator=(const GameCore::AI::GameRequirementSetAnalyzer & rhs) {
     m_setType = rhs.m_setType;

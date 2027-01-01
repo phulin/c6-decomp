@@ -1,20 +1,44 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantPlayerYieldUnitCost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-namespace GameCore { extern YieldTypes YIELD_GOLD; }
+namespace GameCore {
+
+ extern YieldTypes YIELD_GOLD;
+
+} // namespace GameCore
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -23,9 +47,6 @@ const char * GrantPlayerYieldUnitCost::GetTypeName() { return "EFFECT_GRANT_PLAY
 
 // Linux XP2 RVA 0x236c300
 void GrantPlayerYieldUnitCost::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x236c530
-bool GrantPlayerYieldUnitCost::Remove(GameEffects::UnitReference object) { return true; }
 
 // Linux XP2 RVA 0x236c310
 bool GrantPlayerYieldUnitCost::Initialize(const EffectParameters& parameters) {
@@ -61,11 +82,13 @@ bool GrantPlayerYieldUnitCost::Apply(GameEffects::UnitReference object) {
     return false;
 }
 
+// Linux XP2 RVA 0x236c530
+bool GrantPlayerYieldUnitCost::Remove(GameEffects::UnitReference object) { return true; }
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantPlayerYieldUnitCost>> autoregGrantPlayerYieldUnitCost;
-}
+
+} // namespace

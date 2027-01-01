@@ -1,8 +1,11 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
 #include <functional>
+
 #include <memory>
+
 #include <type_traits>
 
 struct CivicTypesHash {
@@ -13,31 +16,37 @@ struct CivicTypesHash {
 
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 
-// Linux XP2 RVA 0x2520560
-template<class T>
-typename std::underlying_type<T>::type CivicTypesHash::operator()(T value) const {
-    return static_cast<typename std::underlying_type<T>::type>(value);
-}
-
-template int CivicTypesHash::operator()(GameCore::CivicTypes) const;
-
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 
 struct CivicTypesHash;
 
@@ -46,17 +55,42 @@ struct CivicTypesHash;
 using CivicTypesSet = std::MSVC2012::unordered_set<GameCore::CivicTypes, CivicTypesHash, std::equal_to<GameCore::CivicTypes>, std::allocator<GameCore::CivicTypes> >;
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerDistrictThreshold.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerTypeMatches.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+// Linux XP2 RVA 0x2520560
+template<class T>
+typename std::underlying_type<T>::type CivicTypesHash::operator()(T value) const {
+    return static_cast<typename std::underlying_type<T>::type>(value);
+}
+
+template int CivicTypesHash::operator()(GameCore::CivicTypes) const;
 
 namespace GameEffects::Requirements {
 
@@ -116,30 +150,6 @@ bool PlayerHasCivic::GetProgress(int & current, int & total) const {
     return true;
 }
 
-// Linux XP2 RVA 0x2380150
-// Linux XP2 RVA 0x23801b0
-PlayerHasCivic::~PlayerHasCivic() {
-    m_OnCivicCompletedEventHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23801d0
-RequirementState PlayerHasCivic::Test() {
-    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (view) {
-        if (const auto* player = view->GetPlayer()) {
-            if (m_eCivic != GameCore::CivicTypes::NO_CIVIC &&
-                player->GetCulture().HasCivic(m_eCivic))
-                return RequirementState::AlwaysMet;
-        }
-    }
-    return RequirementState::NotMet;
-}
-
-// Linux XP2 RVA 0x2380230
-void PlayerHasCivic::OnCivicCompleted(const GameCore::Player::Instance* player, GameCore::CivicTypes eCivic) {
-    if (m_eCivic == eCivic && m_PlayerId == player->GetID()) Invalidate();
-}
-
 // Linux XP2 RVA 0x237ff70
 void PlayerHasCivic::PushTextArguments(LocalizedString& str) const {
     if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER && m_eCivic != GameCore::CivicTypes::NO_CIVIC) {
@@ -176,11 +186,34 @@ void PlayerHasCivic::PushTextArguments(LocalizedString& str) const {
     }
 }
 
+// Linux XP2 RVA 0x2380150
+// Linux XP2 RVA 0x23801b0
+PlayerHasCivic::~PlayerHasCivic() {
+    m_OnCivicCompletedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23801d0
+RequirementState PlayerHasCivic::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view) {
+        if (const auto* player = view->GetPlayer()) {
+            if (m_eCivic != GameCore::CivicTypes::NO_CIVIC &&
+                player->GetCulture().HasCivic(m_eCivic))
+                return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2380230
+void PlayerHasCivic::OnCivicCompleted(const GameCore::Player::Instance* player, GameCore::CivicTypes eCivic) {
+    if (m_eCivic == eCivic && m_PlayerId == player->GetID()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasCivic>> autoregPlayerHasCivic;
-}
+
+} // namespace

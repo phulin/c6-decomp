@@ -1,44 +1,30 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_Opportunist.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x2363cd0
-bool GameEffects::Effects::DiplomacyAgendaOpportunist::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2363c10
-bool DiplomacyAgendaOpportunist::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    int diploAdjustment = 0;
-    if (object->IsMajor()) {
-        GameCore::Player::Diplomacy & kOtherDiplomacy = object->EditDiplomacy();
-        const int iNumSurpriseWarsDeclared = kOtherDiplomacy.GetNumSurpriseWarsDeclared();
-        const int iTurnsSinceSurpriseWarDeclared =
-            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() -
-            kOtherDiplomacy.GetTurnLastSurpriseWarInitiated();
-        if (iNumSurpriseWarsDeclared > 0) {
-            if (m_iSurpriseWarDegradeTurns > 0) {
-                const int iSurpriseWarBonus = m_iRecentSurpriseWarBonus -
-                    iTurnsSinceSurpriseWarDeclared / m_iSurpriseWarDegradeTurns;
-                if (iSurpriseWarBonus > 0) diploAdjustment = iSurpriseWarBonus;
-            }
-            diploAdjustment += iNumSurpriseWarsDeclared * m_iEachSurpriseWarBonus;
-        } else {
-            diploAdjustment = m_iNeverSurpriseWarPenalty;
-        }
-    }
-    SetModifierValue(diploAdjustment);
-    return DiplomacySimpleEffect::Apply(object, modifierId);
-}
 
 // Linux XP2 RVA 0x23639a0
 const char * DiplomacyAgendaOpportunist::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_OPPORTUNIST"; }
@@ -66,11 +52,6 @@ const char * DiplomacyAgendaOpportunist::GetEffectNameTextKey(GameCore::PlayerTy
     return "LOC_DIPLO_MODIFIER_BACKSTABBER_NOT_AT_WAR";
 }
 
-// Linux XP2 RVA 0x2363cc0
-bool DiplomacyAgendaOpportunist::Remove(const GameEffects::PlayerReference &, int) {
-    return true;
-}
-
 // Linux XP2 RVA 0x2363aa0
 bool DiplomacyAgendaOpportunist::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);
@@ -81,11 +62,44 @@ bool DiplomacyAgendaOpportunist::DiplomacySimpleEffect_Initialize(const GameEffe
     return true;
 }
 
+// Linux XP2 RVA 0x2363c10
+bool DiplomacyAgendaOpportunist::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        GameCore::Player::Diplomacy & kOtherDiplomacy = object->EditDiplomacy();
+        const int iNumSurpriseWarsDeclared = kOtherDiplomacy.GetNumSurpriseWarsDeclared();
+        const int iTurnsSinceSurpriseWarDeclared =
+            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() -
+            kOtherDiplomacy.GetTurnLastSurpriseWarInitiated();
+        if (iNumSurpriseWarsDeclared > 0) {
+            if (m_iSurpriseWarDegradeTurns > 0) {
+                const int iSurpriseWarBonus = m_iRecentSurpriseWarBonus -
+                    iTurnsSinceSurpriseWarDeclared / m_iSurpriseWarDegradeTurns;
+                if (iSurpriseWarBonus > 0) diploAdjustment = iSurpriseWarBonus;
+            }
+            diploAdjustment += iNumSurpriseWarsDeclared * m_iEachSurpriseWarBonus;
+        } else {
+            diploAdjustment = m_iNeverSurpriseWarPenalty;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    return DiplomacySimpleEffect::Apply(object, modifierId);
+}
+
+// Linux XP2 RVA 0x2363cc0
+bool DiplomacyAgendaOpportunist::Remove(const GameEffects::PlayerReference &, int) {
+    return true;
+}
+
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaOpportunist>> autoregDiplomacyAgendaOpportunist;
+// Linux XP2 RVA 0x2363cd0
+bool GameEffects::Effects::DiplomacyAgendaOpportunist::SupportsRemove() const {
+    return false;
 }
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaOpportunist>> autoregDiplomacyAgendaOpportunist;
+
+} // namespace

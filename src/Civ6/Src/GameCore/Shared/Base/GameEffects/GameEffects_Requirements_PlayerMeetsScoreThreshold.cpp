@@ -1,22 +1,49 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerMeetsScoreThreshold.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include <algorithm>
+
 #include <cstdint>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2387680
+const char* PlayerMeetsScoreThreshold::GetTypeName() {
+    return "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD";
+}
 
 // Linux XP2 RVA 0x2387690
 void PlayerMeetsScoreThreshold::GetTypeInfo(GameEffects::TypeInfo &) {}
@@ -34,6 +61,12 @@ bool PlayerMeetsScoreThreshold::OnInitialize(const GameEffects::RequirementParam
             OnGameTurnIncremented();
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2387870
+// Linux XP2 RVA 0x23878d0
+PlayerMeetsScoreThreshold::~PlayerMeetsScoreThreshold() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23878f0
@@ -66,6 +99,11 @@ GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
     return GameEffects::RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2387a60
+void PlayerMeetsScoreThreshold::OnGameTurnIncremented() {
+    Invalidate();
+}
+
 // Linux XP2 RVA 0x2387a20
 int PlayerMeetsScoreThreshold::GetRequiredScoreThisDifficulty(GameCore::HandicapTypes eHandicap) {
     const auto & difficultyDefinitions = GameCore::Definitions::GetDifficultyDefinitions();
@@ -77,27 +115,10 @@ int PlayerMeetsScoreThreshold::GetRequiredScoreThisDifficulty(GameCore::Handicap
     return static_cast<int>(score);
 }
 
-// Linux XP2 RVA 0x2387a60
-void PlayerMeetsScoreThreshold::OnGameTurnIncremented() {
-    Invalidate();
-}
-
-// Linux XP2 RVA 0x2387870
-// Linux XP2 RVA 0x23878d0
-PlayerMeetsScoreThreshold::~PlayerMeetsScoreThreshold() {
-    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x2387680
-const char* PlayerMeetsScoreThreshold::GetTypeName() {
-    return "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD";
-}
-
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerMeetsScoreThreshold>> autoregPlayerMeetsScoreThreshold;
-}
+
+} // namespace

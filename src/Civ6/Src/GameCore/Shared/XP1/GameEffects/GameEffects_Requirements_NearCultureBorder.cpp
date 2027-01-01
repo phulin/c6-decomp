@@ -1,33 +1,71 @@
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_NearCultureBorder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include <algorithm>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23b5ab0
+const char* NearCultureBorder::GetTypeName() {
+    return "REQUIREMENT_NEAR_CULTURE_BORDER";
+}
 
 // Linux XP2 RVA 0x23b5ac0
 void NearCultureBorder::GetTypeInfo(GameEffects::TypeInfo &) {}
@@ -46,6 +84,12 @@ bool NearCultureBorder::OnInitialize(const GameEffects::RequirementParameters & 
             OnPlayerTurnStart(player);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23b5ca0
+// Linux XP2 RVA 0x23b5d00
+NearCultureBorder::~NearCultureBorder() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23b5d20
@@ -99,17 +143,6 @@ GameEffects::RequirementState NearCultureBorder::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x23b5ca0
-// Linux XP2 RVA 0x23b5d00
-NearCultureBorder::~NearCultureBorder() {
-    m_OnPlayerTurnStartHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23b5ab0
-const char* NearCultureBorder::GetTypeName() {
-    return "REQUIREMENT_NEAR_CULTURE_BORDER";
-}
-
 // Linux XP2 RVA 0x23b61d0
 void NearCultureBorder::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
@@ -118,9 +151,8 @@ void NearCultureBorder::OnPlayerTurnStart(const GameEffects::PlayerReference & p
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::NearCultureBorder>> autoregNearCultureBorder;
-}
+
+} // namespace

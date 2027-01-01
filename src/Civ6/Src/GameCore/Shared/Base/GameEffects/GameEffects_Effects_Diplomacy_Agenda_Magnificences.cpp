@@ -1,23 +1,58 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_Agenda_Magnificences.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <algorithm>
 
-// Linux XP2 RVA 0x2363940
-bool GameEffects::Effects::DiplomacyAgendaMagnificences::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2363660
+const char * DiplomacyAgendaMagnificences::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_MAGNIFICENCES"; }
+
+// Linux XP2 RVA 0x2363670
+void DiplomacyAgendaMagnificences::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2363680
+const char * DiplomacyAgendaMagnificences::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    int value = 0;
+    if (int(other) != -1) value = GetCurrentValue(other);
+    if (value > 0) return "LOC_DIPLO_MODIFIER_MAGNIFICENCES_POSITIVE_TRADE";
+    return "LOC_DIPLO_MODIFIER_MAGNIFICENCES_NEGATIVE_TRADE";
+}
+
+// Linux XP2 RVA 0x23636b0
+bool DiplomacyAgendaMagnificences::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_maxNetValue = args.GetNumericValue("MaxNetValue", 3).AsInt();
+    m_adjustPerResource = args.GetNumericValue("AdjustPerResource", 3).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x2363780
 bool DiplomacyAgendaMagnificences::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -50,32 +85,19 @@ bool DiplomacyAgendaMagnificences::Apply(const GameEffects::PlayerReference & ob
     return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
-// Linux XP2 RVA 0x2363660
-const char * DiplomacyAgendaMagnificences::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_MAGNIFICENCES"; }
-
-// Linux XP2 RVA 0x2363670
-void DiplomacyAgendaMagnificences::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2363680
-const char * DiplomacyAgendaMagnificences::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    int value = 0;
-    if (int(other) != -1) value = GetCurrentValue(other);
-    if (value > 0) return "LOC_DIPLO_MODIFIER_MAGNIFICENCES_POSITIVE_TRADE";
-    return "LOC_DIPLO_MODIFIER_MAGNIFICENCES_NEGATIVE_TRADE";
-}
-
 // Linux XP2 RVA 0x2363930
 bool DiplomacyAgendaMagnificences::Remove(const GameEffects::PlayerReference &, int) {
     return true;
 }
 
-// Linux XP2 RVA 0x23636b0
-bool DiplomacyAgendaMagnificences::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_maxNetValue = args.GetNumericValue("MaxNetValue", 3).AsInt();
-    m_adjustPerResource = args.GetNumericValue("AdjustPerResource", 3).AsInt();
-    return true;
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2363940
+bool GameEffects::Effects::DiplomacyAgendaMagnificences::SupportsRemove() const {
+    return false;
 }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2363950
 void DiplomacyAgendaMagnificences::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -84,9 +106,8 @@ void DiplomacyAgendaMagnificences::PushTextArguments(LocalizedString& str, int m
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaMagnificences>> autoregDiplomacyAgendaMagnificences;
-}
+
+} // namespace

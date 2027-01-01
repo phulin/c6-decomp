@@ -1,10 +1,36 @@
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 
 #include <algorithm>
+
 #include <vector>
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
 // Linux XP2 RVA 0x241dd20
 // Linux XP2 RVA 0x241dd50
@@ -17,18 +43,6 @@ void RequirementSystem_TrimWeakList(std::vector<Weak>& list, bool force) {
         [](Weak& item) { return item.expired(); });
     list.erase(end, list.end());
 }
-
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
 namespace GameEffects {
 
@@ -61,12 +75,6 @@ void RequirementSystem::AddRequirementDefinition(GameEffects::RequirementDefinit
     }
 }
 
-// Linux XP2 RVA 0x2338530
-void RequirementSystem::AddRequirementSetDefinition(GameEffects::RequirementSetDefinitionReference definition) {
-    auto id = definition->GetId();
-    m_RequirementSetDefinitions.emplace(id, std::move(definition));
-}
-
 // Linux XP2 RVA 0x2337f30
 GameEffects::RequirementDefinitionReference RequirementSystem::GetRequirementDefinition(
     const GameEffects::RequirementId& id) const {
@@ -74,17 +82,6 @@ GameEffects::RequirementDefinitionReference RequirementSystem::GetRequirementDef
         const auto it = m_RequirementDefinitions.find(id);
         if (it != m_RequirementDefinitions.end()) return it->second;
         GameEffects::Logging::CannotFindRequirementDefinition(id);
-    }
-    return {};
-}
-
-// Linux XP2 RVA 0x23385a0
-GameEffects::RequirementSetDefinitionReference RequirementSystem::GetRequirementSetDefinition(
-    const GameEffects::RequirementSetId& id) const {
-    if (!id.empty()) {
-        const auto it = m_RequirementSetDefinitions.find(id);
-        if (it != m_RequirementSetDefinitions.end()) return it->second;
-        GameEffects::Logging::CannotFindRequirementSetDefinition(id);
     }
     return {};
 }
@@ -129,6 +126,84 @@ GameEffects::RequirementReference RequirementSystem::GetRequirement(
         }
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2337fc0
+GameEffects::RequirementReference RequirementSystem::GetRequirement(int instanceId) {
+    for (const auto& weak : m_Requirements) {
+        auto requirement = weak.lock();
+        if (requirement && requirement->GetInstanceId() == instanceId) return requirement;
+    }
+    return {};
+}
+
+// Linux XP2 RVA 0x2338040
+GameEffects::RequirementReferenceList RequirementSystem::GetAllRequirements() const {
+    GameEffects::RequirementReferenceList requirements;
+    requirements.reserve(m_Requirements.size());
+    for (const auto& weak : m_Requirements) {
+        auto requirement = weak.lock();
+        if (requirement) requirements.emplace_back(requirement);
+    }
+    return requirements;
+}
+
+// Linux XP2 RVA 0x2338130
+GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsOwnedBy(
+    GameEffects::ModifierObjectReference context) const {
+    GameEffects::RequirementReferenceList requirements;
+    if (context) {
+        requirements.reserve(m_Requirements.size());
+        for (const auto& weak : m_Requirements) {
+            auto requirement = weak.lock();
+            if (requirement && requirement->GetContext() == context) requirements.emplace_back(requirement);
+        }
+    }
+    return requirements;
+}
+
+// Linux XP2 RVA 0x2338250
+GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsReferencing(
+    const GameEffects::ModifierObjectReference& object) const {
+    GameEffects::RequirementReferenceList requirements;
+    if (object) {
+        requirements.reserve(m_Requirements.size());
+        for (const auto& weak : m_Requirements) {
+            auto requirement = weak.lock();
+            if (requirement && requirement->References(object)) requirements.emplace_back(requirement);
+        }
+    }
+    return requirements;
+}
+
+// Linux XP2 RVA 0x2338370
+GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsById(
+    const GameEffects::RequirementSetId& id) const {
+    GameEffects::RequirementReferenceList requirements;
+    if (!id.empty()) {
+        for (const auto& weak : m_Requirements) {
+            auto requirement = weak.lock();
+            if (requirement && requirement->GetDefinition()->GetId() == id) requirements.push_back(requirement);
+        }
+    }
+    return requirements;
+}
+
+// Linux XP2 RVA 0x2338530
+void RequirementSystem::AddRequirementSetDefinition(GameEffects::RequirementSetDefinitionReference definition) {
+    auto id = definition->GetId();
+    m_RequirementSetDefinitions.emplace(id, std::move(definition));
+}
+
+// Linux XP2 RVA 0x23385a0
+GameEffects::RequirementSetDefinitionReference RequirementSystem::GetRequirementSetDefinition(
+    const GameEffects::RequirementSetId& id) const {
+    if (!id.empty()) {
+        const auto it = m_RequirementSetDefinitions.find(id);
+        if (it != m_RequirementSetDefinitions.end()) return it->second;
+        GameEffects::Logging::CannotFindRequirementSetDefinition(id);
+    }
+    return {};
 }
 
 // Linux XP2 RVA 0x23326e0
@@ -176,15 +251,6 @@ GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2337fc0
-GameEffects::RequirementReference RequirementSystem::GetRequirement(int instanceId) {
-    for (const auto& weak : m_Requirements) {
-        auto requirement = weak.lock();
-        if (requirement && requirement->GetInstanceId() == instanceId) return requirement;
-    }
-    return {};
-}
-
 // Linux XP2 RVA 0x2338630
 GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(int instanceId) {
     for (const auto& weak : m_RequirementSets) {
@@ -192,17 +258,6 @@ GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(int in
         if (requirementSet && requirementSet->GetInstanceId() == instanceId) return requirementSet;
     }
     return {};
-}
-
-// Linux XP2 RVA 0x2338040
-GameEffects::RequirementReferenceList RequirementSystem::GetAllRequirements() const {
-    GameEffects::RequirementReferenceList requirements;
-    requirements.reserve(m_Requirements.size());
-    for (const auto& weak : m_Requirements) {
-        auto requirement = weak.lock();
-        if (requirement) requirements.emplace_back(requirement);
-    }
-    return requirements;
 }
 
 // Linux XP2 RVA 0x23386b0
@@ -214,20 +269,6 @@ GameEffects::RequirementSetReferenceList RequirementSystem::GetAllRequirementSet
         if (set) sets.emplace_back(set);
     }
     return sets;
-}
-
-// Linux XP2 RVA 0x2338130
-GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsOwnedBy(
-    GameEffects::ModifierObjectReference context) const {
-    GameEffects::RequirementReferenceList requirements;
-    if (context) {
-        requirements.reserve(m_Requirements.size());
-        for (const auto& weak : m_Requirements) {
-            auto requirement = weak.lock();
-            if (requirement && requirement->GetContext() == context) requirements.emplace_back(requirement);
-        }
-    }
-    return requirements;
 }
 
 // Linux XP2 RVA 0x23387a0
@@ -245,20 +286,6 @@ GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsOw
     return sets;
 }
 
-// Linux XP2 RVA 0x2338250
-GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsReferencing(
-    const GameEffects::ModifierObjectReference& object) const {
-    GameEffects::RequirementReferenceList requirements;
-    if (object) {
-        requirements.reserve(m_Requirements.size());
-        for (const auto& weak : m_Requirements) {
-            auto requirement = weak.lock();
-            if (requirement && requirement->References(object)) requirements.emplace_back(requirement);
-        }
-    }
-    return requirements;
-}
-
 // Linux XP2 RVA 0x23388c0
 GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsReferencing(
     const GameEffects::ModifierObjectReference& object) const {
@@ -273,19 +300,6 @@ GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsRe
     return sets;
 }
 
-// Linux XP2 RVA 0x2338370
-GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsById(
-    const GameEffects::RequirementSetId& id) const {
-    GameEffects::RequirementReferenceList requirements;
-    if (!id.empty()) {
-        for (const auto& weak : m_Requirements) {
-            auto requirement = weak.lock();
-            if (requirement && requirement->GetDefinition()->GetId() == id) requirements.push_back(requirement);
-        }
-    }
-    return requirements;
-}
-
 // Linux XP2 RVA 0x23389e0
 GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsById(
     const GameEffects::RequirementSetId& id) const {
@@ -298,10 +312,6 @@ GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsBy
     }
     return sets;
 }
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 void RequirementSystem::ClearAllRequirementDefinitions() {
     m_RequirementDefinitions.clear();

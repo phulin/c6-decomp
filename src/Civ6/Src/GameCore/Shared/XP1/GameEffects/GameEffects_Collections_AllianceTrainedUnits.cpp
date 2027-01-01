@@ -1,33 +1,50 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_AllianceTrainedUnits.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <functional>
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x239ac70
-bool AllianceTrainedUnits::IsStreamingCollection() const {
-    return true;
-}
-
-// Linux XP2 RVA 0x239ac60
-void AllianceTrainedUnits::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x239ac50
-const char* AllianceTrainedUnits::GetTypeName() { return "COLLECTION_ALLIANCE_TRAINED_UNITS"; }
 
 // Linux XP2 RVA 0x239abd0
 // Linux XP2 RVA 0x239ac30
 AllianceTrainedUnits::~AllianceTrainedUnits() {
     m_OnUnitCreatedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x239ac50
+const char* AllianceTrainedUnits::GetTypeName() { return "COLLECTION_ALLIANCE_TRAINED_UNITS"; }
+
+// Linux XP2 RVA 0x239ac60
+void AllianceTrainedUnits::GetTypeInfo(TypeInfo&) {}
+
+// Linux XP2 RVA 0x239ac70
+bool AllianceTrainedUnits::IsStreamingCollection() const {
+    return true;
 }
 
 // Linux XP2 RVA 0x239ac80
@@ -53,9 +70,8 @@ void AllianceTrainedUnits::OnUnitCreated(const UnitReference& unit) {
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::AllianceTrainedUnits>> autoregAllianceTrainedUnits;
-}
+
+} // namespace

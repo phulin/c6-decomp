@@ -1,15 +1,50 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include <utility>
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include <algorithm>
+
 #include <cctype>
 
 namespace GameEffects {
+
+namespace {
+
+// Before C++17, noexcept was not part of the function pointer type.
+// Keep XP2's potentially throwing comparator type for delimiter searches.
+struct DelimiterTraits : std::char_traits<char> {
+};
+
+} // namespace
+
+// Linux XP2 RVA 0x2325ce0
+std::vector<ArgumentFunction*, Memory::Allocator<ArgumentFunction*>>& ArgumentFunction::GetFunctions() {
+    static std::vector<ArgumentFunction*, Memory::Allocator<ArgumentFunction*>> ms_Instance;
+    return ms_Instance;
+}
+
+// Linux XP2 RVA 0x2325c30
+void ArgumentFunction::Add(ArgumentFunction* fn) {
+    GetFunctions().push_back(fn);
+}
+
+// Linux XP2 RVA 0x2325c80
+void ArgumentFunction::Remove(ArgumentFunction* fn) {
+    auto& functions = GetFunctions();
+    functions.erase(std::remove(functions.begin(), functions.end(), fn), functions.end());
+}
 
 // Linux XP2 RVA 0x2325d50
 ArgumentDefinition::ArgumentDefinition() = default;
@@ -24,32 +59,6 @@ ArgumentDefinition::ArgumentDefinition(ArgumentString name, ArgumentString value
                                        ArgumentString secondExtra)
     : Name(std::move(name)), Value(std::move(value)), Function(std::move(function)),
       Extra(std::move(extra)), SecondExtra(std::move(secondExtra)) {}
-
-// Linux XP2 RVA 0x2325c30
-void ArgumentFunction::Add(ArgumentFunction* fn) {
-    GetFunctions().push_back(fn);
-}
-
-// Linux XP2 RVA 0x2325c80
-void ArgumentFunction::Remove(ArgumentFunction* fn) {
-    auto& functions = GetFunctions();
-    functions.erase(std::remove(functions.begin(), functions.end(), fn), functions.end());
-}
-
-// Linux XP2 RVA 0x2325ce0
-std::vector<ArgumentFunction*, Memory::Allocator<ArgumentFunction*>>& ArgumentFunction::GetFunctions() {
-    static std::vector<ArgumentFunction*, Memory::Allocator<ArgumentFunction*>> ms_Instance;
-    return ms_Instance;
-}
-
-namespace {
-
-// Before C++17, noexcept was not part of the function pointer type.
-// Keep XP2's potentially throwing comparator type for delimiter searches.
-struct DelimiterTraits : std::char_traits<char> {
-};
-
-} // namespace
 
 // Linux XP2 RVA 0x2326130
 ArgumentProcessor::ArgumentProcessor(const ArgumentList& arguments, const ModifierObjectReference& owner)
@@ -90,15 +99,6 @@ bool ArgumentProcessor::TryGetValue(ArgumentName name, bool& out_value) const {
     return false;
 }
 
-// Linux XP2 RVA 0x23263f0
-bool ArgumentProcessor::Parse(const ArgumentString& from, bool& to) {
-    if (from.empty()) return false;
-    const char first = from.front();
-    if (first == '1' || first == 't' || first == 'T') { to = true; return true; }
-    if (first == '0' || first == 'f' || first == 'F') { to = false; return true; }
-    return false;
-}
-
 // Linux XP2 RVA 0x2326460
 bool ArgumentProcessor::TryGetValue(ArgumentName name, ArgumentNumeric& out_value) const {
     const auto* arg = FindArgument(name);
@@ -110,35 +110,6 @@ bool ArgumentProcessor::TryGetValue(ArgumentName name, ArgumentNumeric& out_valu
         }
     }
     return false;
-}
-
-// Linux XP2 RVA 0x23264e0
-bool ArgumentProcessor::Parse(const ArgumentString& from, ArgumentNumeric& to) {
-    using LexicalConversion::LexicalType;
-    const auto type = LexicalConversion::GetLexicalType(from);
-    if (type == LexicalType::Integer || type == LexicalType::Real) {
-        float value;
-        if (LexicalConversion::Convert(from, value)) {
-            to = value;
-            return true;
-        }
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2326530
-ArgumentNumeric ArgumentProcessor::ProcessNumeric(const ArgumentString& function,
-    const ArgumentNumeric& base, const ArgumentString& extra, const ArgumentString& secondExtra) const {
-    if (!function.empty()) {
-        const auto& functions = ArgumentFunction::GetFunctions();
-        const auto fn = std::find_if(functions.begin(), functions.end(),
-            [&](const ArgumentFunction* f) { return function == f->GetTypeName(); });
-        if (fn != functions.end()) {
-            ArgumentNumeric result;
-            if ((*fn)->Apply(base, extra, secondExtra, result, m_Owner)) return result;
-        }
-    }
-    return base;
 }
 
 // Linux XP2 RVA 0x2326620
@@ -251,6 +222,29 @@ auto ArgumentProcessor::GetStringValues(ArgumentName name, ArgumentStringList& v
     return values.begin();
 }
 
+// Linux XP2 RVA 0x23264e0
+bool ArgumentProcessor::Parse(const ArgumentString& from, ArgumentNumeric& to) {
+    using LexicalConversion::LexicalType;
+    const auto type = LexicalConversion::GetLexicalType(from);
+    if (type == LexicalType::Integer || type == LexicalType::Real) {
+        float value;
+        if (LexicalConversion::Convert(from, value)) {
+            to = value;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23263f0
+bool ArgumentProcessor::Parse(const ArgumentString& from, bool& to) {
+    if (from.empty()) return false;
+    const char first = from.front();
+    if (first == '1' || first == 't' || first == 'T') { to = true; return true; }
+    if (first == '0' || first == 'f' || first == 'F') { to = false; return true; }
+    return false;
+}
+
 // Linux XP2 RVA 0x23268a0
 void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::string>& out) const {
     const char* delimiter = ",";
@@ -282,9 +276,20 @@ void ArgumentProcessor::Trim(std::string& text) const {
     text.erase(text.cbegin(), std::find_if_not(searchBegin, searchBegin + text.size(), isSpace));
 }
 
-} // namespace GameEffects
-
-namespace GameEffects {
+// Linux XP2 RVA 0x2326530
+ArgumentNumeric ArgumentProcessor::ProcessNumeric(const ArgumentString& function,
+    const ArgumentNumeric& base, const ArgumentString& extra, const ArgumentString& secondExtra) const {
+    if (!function.empty()) {
+        const auto& functions = ArgumentFunction::GetFunctions();
+        const auto fn = std::find_if(functions.begin(), functions.end(),
+            [&](const ArgumentFunction* f) { return function == f->GetTypeName(); });
+        if (fn != functions.end()) {
+            ArgumentNumeric result;
+            if ((*fn)->Apply(base, extra, secondExtra, result, m_Owner)) return result;
+        }
+    }
+    return base;
+}
 
 ArgumentFunction::ArgumentFunction() {
     Add(this);

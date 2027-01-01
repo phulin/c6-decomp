@@ -1,21 +1,44 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerNotCompetingMinors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerIsSuzerainOfX.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -24,21 +47,6 @@ const char * PlayerNotCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYE
 
 // Linux XP2 RVA 0x23c1710
 void PlayerNotCompetingMinors::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23c17d0
-// Linux XP2 RVA 0x23c1830
-PlayerNotCompetingMinors::~PlayerNotCompetingMinors() {
-    m_OnPlayerGaveInfluenceToken.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x23c1980
-void PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken(
-    const GameEffects::PlayerReference & a,
-    const GameEffects::PlayerReference &,
-    int) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (subject == a) Invalidate();
-}
 
 // Linux XP2 RVA 0x23c1720
 bool PlayerNotCompetingMinors::OnInitialize(const RequirementParameters& parameters) {
@@ -54,6 +62,12 @@ bool PlayerNotCompetingMinors::OnInitialize(const RequirementParameters& paramet
             OnPlayerGaveInfluenceToken(a, b, iTokensReceived);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c17d0
+// Linux XP2 RVA 0x23c1830
+PlayerNotCompetingMinors::~PlayerNotCompetingMinors() {
+    m_OnPlayerGaveInfluenceToken.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23c1850
@@ -72,11 +86,19 @@ RequirementState PlayerNotCompetingMinors::Test() {
     return RequirementState::Met;
 }
 
+// Linux XP2 RVA 0x23c1980
+void PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference &,
+    int) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerNotCompetingMinors>> autoregPlayerNotCompetingMinors;
-}
+
+} // namespace

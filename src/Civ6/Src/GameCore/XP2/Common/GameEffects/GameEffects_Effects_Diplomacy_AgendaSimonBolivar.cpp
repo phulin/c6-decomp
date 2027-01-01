@@ -1,17 +1,26 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_AgendaSimonBolivar.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23d9db0
-bool GameEffects::Effects::DiplomacyAgendaSimonBolivar::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -20,6 +29,16 @@ const char * DiplomacyAgendaSimonBolivar::GetTypeName() { return "EFFECT_DIPLOMA
 
 // Linux XP2 RVA 0x23d9a10
 void DiplomacyAgendaSimonBolivar::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d9a20
+bool DiplomacyAgendaSimonBolivar::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_MinPromotedUnits = args.GetNumericValue("MinPromotedUnits", 5).AsInt();
+    m_PercentageDiffPerStep = args.GetNumericValue("PercentageDifferencePerStep", 10).AsInt() * 0.01f;
+    m_NumSteps = args.GetNumericValue("NumSteps", 4).AsInt();
+    m_ScorePerStep = args.GetNumericValue("ScorePerStep", 3).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x23d9ba0
 bool DiplomacyAgendaSimonBolivar::Apply(const GameEffects::PlayerReference & object, int modifierId) {
@@ -51,15 +70,14 @@ bool DiplomacyAgendaSimonBolivar::Remove(const GameEffects::PlayerReference &, i
     return true;
 }
 
-// Linux XP2 RVA 0x23d9a20
-bool DiplomacyAgendaSimonBolivar::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_MinPromotedUnits = args.GetNumericValue("MinPromotedUnits", 5).AsInt();
-    m_PercentageDiffPerStep = args.GetNumericValue("PercentageDifferencePerStep", 10).AsInt() * 0.01f;
-    m_NumSteps = args.GetNumericValue("NumSteps", 4).AsInt();
-    m_ScorePerStep = args.GetNumericValue("ScorePerStep", 3).AsInt();
-    return true;
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23d9db0
+bool GameEffects::Effects::DiplomacyAgendaSimonBolivar::SupportsRemove() const {
+    return false;
 }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d9dc0
 void DiplomacyAgendaSimonBolivar::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -68,9 +86,8 @@ void DiplomacyAgendaSimonBolivar::PushTextArguments(LocalizedString& str, int mo
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaSimonBolivar>> autoregDiplomacyAgendaSimonBolivar;
-}
+
+} // namespace

@@ -1,33 +1,46 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlotUnitCityHasAnyDistrict.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 
-namespace GameEffects::Requirements {
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
-// Linux XP2 RVA 0x23c84c0
-// Linux XP2 RVA 0x23c85b0
-PlotUnitCityHasAnyDistrict::~PlotUnitCityHasAnyDistrict() {
-    m_OnUnitMovedEventHandle.Unsubscribe();
-    m_OnDistrictConstructedHandle.Unsubscribe();
-    m_OnDistrictDestroyedHandle.Unsubscribe();
-    m_OnDistrictPillagedHandle.Unsubscribe();
-    m_OnDistrictRepairedHandle.Unsubscribe();
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c8150
 const char* PlotUnitCityHasAnyDistrict::GetTypeName() {
@@ -79,22 +92,14 @@ bool PlotUnitCityHasAnyDistrict::OnInitialize(const GameEffects::RequirementPara
     return true;
 }
 
-// Linux XP2 RVA 0x23c8680
-void PlotUnitCityHasAnyDistrict::OnUnitMoved(
-    GameCore::Unit::Instance * pUnit,
-    const GameCore::PlotCoord &,
-    const GameCore::PlotCoord &) {
-    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
-    if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
-}
-
-// Linux XP2 RVA 0x23c86f0
-void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const GameCore::District::Instance* district) {
-    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
-    if (view && district) {
-        const auto location = view->GetPlotLocation();
-        if (location == district->GetLocation()) Invalidate();
-    }
+// Linux XP2 RVA 0x23c84c0
+// Linux XP2 RVA 0x23c85b0
+PlotUnitCityHasAnyDistrict::~PlotUnitCityHasAnyDistrict() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+    m_OnDistrictConstructedHandle.Unsubscribe();
+    m_OnDistrictDestroyedHandle.Unsubscribe();
+    m_OnDistrictPillagedHandle.Unsubscribe();
+    m_OnDistrictRepairedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23c85d0
@@ -116,11 +121,28 @@ RequirementState PlotUnitCityHasAnyDistrict::Test() {
     return state;
 }
 
+// Linux XP2 RVA 0x23c8680
+void PlotUnitCityHasAnyDistrict::OnUnitMoved(
+    GameCore::Unit::Instance * pUnit,
+    const GameCore::PlotCoord &,
+    const GameCore::PlotCoord &) {
+    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
+    if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c86f0
+void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const GameCore::District::Instance* district) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (view && district) {
+        const auto location = view->GetPlotLocation();
+        if (location == district->GetLocation()) Invalidate();
+    }
+}
+
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotUnitCityHasAnyDistrict>> autoregPlotUnitCityHasAnyDistrict;
-}
+
+} // namespace

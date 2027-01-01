@@ -1,23 +1,34 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_EmergencyCombats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x239c2e0
-void EmergencyCombats::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x239c2d0
-const char* EmergencyCombats::GetTypeName() { return "COLLECTION_EMERGENCY_COMBATS"; }
 
 // Linux XP2 RVA 0x239c240
 // Linux XP2 RVA 0x239c2b0
@@ -26,15 +37,11 @@ EmergencyCombats::~EmergencyCombats() {
     m_CombatProposalRemoved.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x239c3d0
-bool EmergencyCombats::GetItems(ModifierObjectReferenceList& items) {
-    if (m_CombatProposals) {
-        const auto& collection = m_CombatProposals->GetCollection();
-        for (const auto& object : collection)
-            if (object && ObjectRelevant(object)) items.push_back(object);
-    }
-    return true;
-}
+// Linux XP2 RVA 0x239c2d0
+const char* EmergencyCombats::GetTypeName() { return "COLLECTION_EMERGENCY_COMBATS"; }
+
+// Linux XP2 RVA 0x239c2e0
+void EmergencyCombats::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239c2f0
 bool EmergencyCombats::OnInitialize(const CollectionParameters& parameters) {
@@ -48,6 +55,16 @@ bool EmergencyCombats::OnInitialize(const CollectionParameters& parameters) {
     m_CombatProposalAdded = m_CombatProposals->GetCombatProposedEvent().Subscribe(
         // Linux XP2 RVA 0x240c870
         [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
+    return true;
+}
+
+// Linux XP2 RVA 0x239c3d0
+bool EmergencyCombats::GetItems(ModifierObjectReferenceList& items) {
+    if (m_CombatProposals) {
+        const auto& collection = m_CombatProposals->GetCollection();
+        for (const auto& object : collection)
+            if (object && ObjectRelevant(object)) items.push_back(object);
+    }
     return true;
 }
 
@@ -81,9 +98,8 @@ void EmergencyCombats::OnCombatProposed(const ModifierObjectReference& object) {
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::EmergencyCombats>> autoregEmergencyCombats;
-}
+
+} // namespace

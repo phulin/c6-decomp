@@ -1,19 +1,62 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameEffects {
+
+// Linux XP2 RVA 0x233bc70
+LocalizedString TextProvider::GetSummary(ModifierId modifierId) const {
+    const std::string key = GetTextKeyByContext(modifierId, "Summary");
+    return GetText(modifierId, key);
+}
+
+// Linux XP2 RVA 0x233bd70
+LocalizedString TextProvider::GetText(ModifierId modifierId, const std::string& key) const {
+    LocalizedString str = Localization::Lookup(key.c_str());
+    const auto definition = m_GameEffects.GetModifierSystem().GetModifierDefinition(modifierId);
+    if (definition) PushKnownArguments(definition, str, nullptr);
+    else Logging::CannotFindModifierDefinition(modifierId);
+    return str;
+}
+
+// Linux XP2 RVA 0x233bbb0
+LocalizedString TextProvider::GetText(ModifierReference modifier, const std::string& key,
+                                      ModifierObjectReference subject) const {
+    LocalizedString str = Localization::Lookup(key.c_str());
+    PushKnownArguments(modifier->GetDefinition(), str, modifier->GetOwner());
+    modifier->PushTextArguments(str, subject);
+    return str;
+}
+
+// Linux XP2 RVA 0x233c7b0
+LocalizedString TextProvider::GetTextByContext(ModifierReference modifier, const std::string& context,
+                                               ModifierObjectReference subject) const {
+    return GetText(modifier, GetTextKeyByContext(modifier->GetDefinition()->GetId(), context), subject);
+}
 
 // Linux XP2 RVA 0x233ba90
 std::string TextProvider::GetTextKeyByContext(
@@ -51,36 +94,6 @@ std::string TextProvider::GetRequirementTextKeyByContext(
     return text_key;
 }
 
-// Linux XP2 RVA 0x233c7b0
-LocalizedString TextProvider::GetTextByContext(ModifierReference modifier, const std::string& context,
-                                               ModifierObjectReference subject) const {
-    return GetText(modifier, GetTextKeyByContext(modifier->GetDefinition()->GetId(), context), subject);
-}
-
-// Linux XP2 RVA 0x233bbb0
-LocalizedString TextProvider::GetText(ModifierReference modifier, const std::string& key,
-                                      ModifierObjectReference subject) const {
-    LocalizedString str = Localization::Lookup(key.c_str());
-    PushKnownArguments(modifier->GetDefinition(), str, modifier->GetOwner());
-    modifier->PushTextArguments(str, subject);
-    return str;
-}
-
-// Linux XP2 RVA 0x233bc70
-LocalizedString TextProvider::GetSummary(ModifierId modifierId) const {
-    const std::string key = GetTextKeyByContext(modifierId, "Summary");
-    return GetText(modifierId, key);
-}
-
-// Linux XP2 RVA 0x233bd70
-LocalizedString TextProvider::GetText(ModifierId modifierId, const std::string& key) const {
-    LocalizedString str = Localization::Lookup(key.c_str());
-    const auto definition = m_GameEffects.GetModifierSystem().GetModifierDefinition(modifierId);
-    if (definition) PushKnownArguments(definition, str, nullptr);
-    else Logging::CannotFindModifierDefinition(modifierId);
-    return str;
-}
-
 // Linux XP2 RVA 0x233c460
 void TextProvider::PushKnownArguments(const ModifierDefinitionReference& definition,
                                       LocalizedString& str,
@@ -105,10 +118,6 @@ void TextProvider::PushKnownArguments(const ModifierDefinitionReference& definit
         str.NameArgument(str.GetArgumentCount(), arg.Name.c_str());
     }
 }
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 TextProvider::TextProvider(Instance& gameEffects) : m_GameEffects(gameEffects) {}
 

@@ -1,36 +1,62 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_SimpleEffect.h"
+
 #include <iterator>
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_ConvertCity.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_DiplomacyCulturalId.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Tension.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 
-// Linux XP2 RVA 0x2368150
-bool GameEffects::Effects::DiplomacySimpleEffect::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -44,9 +70,6 @@ const char * DiplomacySimpleEffect::GetTypeName() { return "EFFECT_DIPLOMACY_SIM
 
 // Linux XP2 RVA 0x2367d80
 void DiplomacySimpleEffect::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x2368030
-bool DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters &) { return true; }
 
 // Linux XP2 RVA 0x2367d90
 bool DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -63,6 +86,25 @@ bool DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize(const GameEffects::Ef
     DiplomacySimpleEffect_Initialize(parameters);
     return true;
 }
+
+// Linux XP2 RVA 0x2368030
+bool DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters &) { return true; }
+
+} // namespace GameEffects::Effects
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacySimpleEffect>> autoregDiplomacySimpleEffect;
+
+} // namespace
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2368040
+void DiplomacySimpleEffect::AttachModifier(int modifierId) {}
+
+// Linux XP2 RVA 0x2368050
+void DiplomacySimpleEffect::DetachModifier(int modifierId) {}
 
 const int DiplomacySimpleEffect::MESSAGE_SENT_TURN = GameCore::Utilities::MakeHash("MESSAGE_SENT_TURN");
 
@@ -117,6 +159,15 @@ bool DiplomacySimpleEffect::Remove(const GameEffects::PlayerReference & object, 
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2368150
+bool GameEffects::Effects::DiplomacySimpleEffect::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x235f870
 void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId,
     GameEffects::ModifierObjectReference subject) const {
@@ -124,22 +175,5 @@ void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str
     str << m_DiplomacyKey.c_str();
     str.NameArgument(str.GetArgumentCount(), "messageKey");
 }
-
-} // namespace GameEffects::Effects
-
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacySimpleEffect>> autoregDiplomacySimpleEffect;
-}
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2368040
-void DiplomacySimpleEffect::AttachModifier(int modifierId) {}
-
-// Linux XP2 RVA 0x2368050
-void DiplomacySimpleEffect::DetachModifier(int modifierId) {}
 
 } // namespace GameEffects::Effects

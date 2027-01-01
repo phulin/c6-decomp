@@ -1,9 +1,15 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include <algorithm>
+
 #include <iterator>
 
 // Linux XP2 RVA 0x233b160
@@ -47,6 +53,9 @@ GameEffects::SimpleModifierDefinition::SimpleModifierDefinition(
                        std::make_move_iterator(extendedArguments.end()));
 }
 
+// Linux XP2 RVA 0x233b500
+const GameEffects::ModifierId & GameEffects::SimpleModifierDefinition::GetId() const { return m_Id; }
+
 // Linux XP2 RVA 0x233b510
 GameEffects::ModifierTypeId GameEffects::SimpleModifierDefinition::GetTypeId() const {
     return m_TypeId;
@@ -75,9 +84,6 @@ std::uint16_t GameEffects::SimpleModifierDefinition::GetOwnerStackLimit() const 
 std::uint16_t GameEffects::SimpleModifierDefinition::GetSubjectStackLimit() const {
     return m_SubjectStackLimit;
 }
-
-// Linux XP2 RVA 0x233b500
-const GameEffects::ModifierId & GameEffects::SimpleModifierDefinition::GetId() const { return m_Id; }
 
 // Linux XP2 RVA 0x233b580
 const GameEffects::ArgumentList & GameEffects::SimpleModifierDefinition::GetArguments() const { return m_Arguments; }

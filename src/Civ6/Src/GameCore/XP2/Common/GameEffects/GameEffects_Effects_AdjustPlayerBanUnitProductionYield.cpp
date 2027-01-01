@@ -1,16 +1,24 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerBanUnitProductionYield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x23d2cf0
-bool GameEffects::Effects::AdjustPlayerBanUnitProductionYield::SupportsRemove() const {
-    return true;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -27,6 +35,14 @@ void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & inf
         .DefaultValue("NO_YIELD");
 }
 
+// Linux XP2 RVA 0x23d2c40
+bool AdjustPlayerBanUnitProductionYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eProductionYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
 // Linux XP2 RVA 0x23d2cb0
 bool AdjustPlayerBanUnitProductionYield::Apply(GameEffects::PlayerReference object) {
     object->EditUnits().SetBannedProductionYield(m_eProductionYield);
@@ -39,19 +55,15 @@ bool AdjustPlayerBanUnitProductionYield::Remove(GameEffects::PlayerReference obj
     return true;
 }
 
-// Linux XP2 RVA 0x23d2c40
-bool AdjustPlayerBanUnitProductionYield::Initialize(const EffectParameters& parameters) {
-    ArgumentProcessor args(parameters);
-    m_eProductionYield = GameCore::YieldTypes(
-        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x23d2cf0
+bool GameEffects::Effects::AdjustPlayerBanUnitProductionYield::SupportsRemove() const {
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerBanUnitProductionYield>> autoregAdjustPlayerBanUnitProductionYield;
-}
+
+} // namespace

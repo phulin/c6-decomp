@@ -1,39 +1,81 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerConqueredXCityStates.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
+
 namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x237cc60
-void PlayerConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x237cec0
-// Linux XP2 RVA 0x237cf30
-PlayerConqueredXCityStates::~PlayerConqueredXCityStates() {
-    m_OnCityConqueredEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x237cc50
 const char* PlayerConqueredXCityStates::GetTypeName() {
     return "REQUIREMENT_PLAYER_CONQUERED_X_CITY_STATES";
+}
+
+// Linux XP2 RVA 0x237cc60
+void PlayerConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237cc70
+void PlayerConqueredXCityStates::PushTextArguments(LocalizedString& str) const {
+    const auto& subject = GetSubject();
+    const auto* context = subject->QueryInterface<IGameInterface>();
+    if (!context) return;
+    const auto* view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) return;
+    const auto* game = context->GetGame();
+    if (!game) return;
+    const auto* player = view->GetPlayer();
+    player->GetID();
+    const int captured = player->GetCities().GetNumCapturedCityStates();
+    str.PushArgument(captured);
+    str.NameArgument(str.GetArgumentCount(), "CurrentConquered");
+    auto state = SubRequirementState::InProgress;
+    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0) state = SubRequirementState::Failed;
+    else if (captured >= m_conqueredTriggerCount.AsInt()) state = SubRequirementState::Completed;
+    str.PushArgument(SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 // Linux XP2 RVA 0x237cd90
@@ -49,20 +91,10 @@ bool PlayerConqueredXCityStates::OnInitialize(const GameEffects::RequirementPara
     return true;
 }
 
-// Linux XP2 RVA 0x237d020
-void PlayerConqueredXCityStates::OnCityConquered(
-    GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
-    const auto& subject = GetSubject();
-    auto* interface = subject->QueryInterface<IPlayerInterface>();
-    if (!interface) interface = subject->QueryInterface<IPlayerInterface>();
-    if (interface) {
-        if (city->GetOwner() == interface->GetPlayerId() ||
-            previousOwner == interface->GetPlayerId()) {
-            const auto& originalOwner = GameCore::Context::Globals::GetPlayer(city->GetOriginalOwner());
-            if (!originalOwner.IsMajor() && !originalOwner.IsBarbarian())
-                Invalidate();
-        }
-    }
+// Linux XP2 RVA 0x237cec0
+// Linux XP2 RVA 0x237cf30
+PlayerConqueredXCityStates::~PlayerConqueredXCityStates() {
+    m_OnCityConqueredEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x237cf50
@@ -88,33 +120,26 @@ RequirementState PlayerConqueredXCityStates::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x237cc70
-void PlayerConqueredXCityStates::PushTextArguments(LocalizedString& str) const {
+// Linux XP2 RVA 0x237d020
+void PlayerConqueredXCityStates::OnCityConquered(
+    GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
     const auto& subject = GetSubject();
-    const auto* context = subject->QueryInterface<IGameInterface>();
-    if (!context) return;
-    const auto* view = subject->QueryInterface<IPlayerInterface>();
-    if (!view) view = subject->QueryInterface<IPlayerInterface>();
-    if (!view) return;
-    const auto* game = context->GetGame();
-    if (!game) return;
-    const auto* player = view->GetPlayer();
-    player->GetID();
-    const int captured = player->GetCities().GetNumCapturedCityStates();
-    str.PushArgument(captured);
-    str.NameArgument(str.GetArgumentCount(), "CurrentConquered");
-    auto state = SubRequirementState::InProgress;
-    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0) state = SubRequirementState::Failed;
-    else if (captured >= m_conqueredTriggerCount.AsInt()) state = SubRequirementState::Completed;
-    str.PushArgument(SubRequirementStateIcon(state));
-    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
+    auto* interface = subject->QueryInterface<IPlayerInterface>();
+    if (!interface) interface = subject->QueryInterface<IPlayerInterface>();
+    if (interface) {
+        if (city->GetOwner() == interface->GetPlayerId() ||
+            previousOwner == interface->GetPlayerId()) {
+            const auto& originalOwner = GameCore::Context::Globals::GetPlayer(city->GetOriginalOwner());
+            if (!originalOwner.IsMajor() && !originalOwner.IsBarbarian())
+                Invalidate();
+        }
+    }
 }
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerConqueredXCityStates>> autoregPlayerConqueredXCityStates;
-}
+
+} // namespace

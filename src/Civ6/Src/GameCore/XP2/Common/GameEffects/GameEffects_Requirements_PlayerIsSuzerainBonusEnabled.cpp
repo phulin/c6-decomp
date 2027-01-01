@@ -1,19 +1,40 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Requirements_PlayerIsSuzerainBonusEnabled.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerIsSuzerainOfX.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -22,12 +43,6 @@ const char * PlayerIsSuzerainBonusEnabled::GetTypeName() { return "REQUIREMENT_P
 
 // Linux XP2 RVA 0x23f3c60
 void PlayerIsSuzerainBonusEnabled::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23f3d20
-// Linux XP2 RVA 0x23f3d80
-PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled() {
-    m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x23f3c70
 bool PlayerIsSuzerainBonusEnabled::OnInitialize(const RequirementParameters& parameters) {
@@ -38,6 +53,12 @@ bool PlayerIsSuzerainBonusEnabled::OnInitialize(const RequirementParameters& par
             OnPlayerSuzerainUniqueBonusDisableChanged(affectedMinorPlayer, disabled);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23f3d20
+// Linux XP2 RVA 0x23f3d80
+PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled() {
+    m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23f3da0
@@ -61,9 +82,8 @@ void PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsSuzerainBonusEnabled>> autoregPlayerIsSuzerainBonusEnabled;
-}
+
+} // namespace

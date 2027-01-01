@@ -1,28 +1,34 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Objects_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include <algorithm>
+
 #include <cstdint>
+
 #include <functional>
+
 #include <tuple>
-
-// Linux XP2 RVA 0x2335940
-int GameEffects::Objects::ModifierObject::GetInstanceId() const { return m_InstanceId; }
-
-// Linux XP2 RVA 0x2335950
-void GameEffects::Objects::ModifierObject::SetInstanceId(int value) { this->m_InstanceId = value; }
-
-// Linux XP2 RVA 0x2335a20
-const std::vector<int, std::allocator<int> > & GameEffects::Objects::ModifierObject::GetOwnedModifiers() const { return m_ModifiersOwnedByThis; }
 
 namespace GameEffects::Objects {
 
@@ -35,6 +41,16 @@ ModifierObject::ModifierObject()
 GameEffects::ModifierObjectReference ModifierObject::GetPrimaryObject() {
     return shared_from_this();
 }
+
+} // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x2335940
+int GameEffects::Objects::ModifierObject::GetInstanceId() const { return m_InstanceId; }
+
+// Linux XP2 RVA 0x2335950
+void GameEffects::Objects::ModifierObject::SetInstanceId(int value) { this->m_InstanceId = value; }
+
+namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x2335960
 bool ModifierObject::Equals(const GameEffects::IModifierObject& rhs) const {
@@ -52,6 +68,13 @@ void ModifierObject::ClearOwner(int instanceId) {
     const auto range = std::equal_range(m_ModifiersOwnedByThis.begin(), m_ModifiersOwnedByThis.end(), instanceId);
     if (range.first != range.second) m_ModifiersOwnedByThis.erase(range.first);
 }
+
+} // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x2335a20
+const std::vector<int, std::allocator<int> > & GameEffects::Objects::ModifierObject::GetOwnedModifiers() const { return m_ModifiersOwnedByThis; }
+
+namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x2335a30
 void ModifierObject::MarkAsAffected(const GameEffects::ModifierId& modifierId, int instanceId) {
@@ -139,10 +162,6 @@ size_t ModifierObject::LookupKeyHasher::operator()(const LookupKey& key) const {
     GameEffects::MakeHash(seed, std::get<0>(key), std::get<1>(key));
     return seed;
 }
-
-} // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
 
 ModifierObject::~ModifierObject() = default;
 

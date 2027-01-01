@@ -1,46 +1,62 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_ThirdPartyEffects.h"
+
 #include <iterator>
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_ConvertCity.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_DiplomacyCulturalId.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Tension.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include <cstring>
 
-// Linux XP2 RVA 0x2369400
-bool GameEffects::Effects::DiplomacyThirdPartyEffects::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2368260
-const char * DiplomacyThirdPartyEffects::GetTypeName() { return "EFFECT_DIPLOMACY_THIRD_PARTY_EFFECTS"; }
-
-// Linux XP2 RVA 0x2368270
-void DiplomacyThirdPartyEffects::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-// Linux XP2 RVA 0x23693f0
-bool DiplomacyThirdPartyEffects::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 
 // Linux XP2 RVA 0x2368160
 GameEffects::Effects::DiplomacyThirdPartyEffects::ThirdPartyEffectType DiplomacyThirdPartyEffects::ConvertTPETNameToEnum(const char * pTPETName) {
@@ -54,6 +70,56 @@ GameEffects::Effects::DiplomacyThirdPartyEffects::ThirdPartyEffectType Diplomacy
     if (!std::strcmp(pTPETName, "AlliedWithEnemy")) return TPET_AlliedWithEnemy;
     return TPET_NONE;
 }
+
+} // namespace GameEffects::Effects
+
+namespace {
+
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyThirdPartyEffects>> autoregDiplomacyThirdPartyEffects;
+
+} // namespace
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2368240
+const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    const char* outStr = nullptr;
+    switch (m_eEfectType) {
+    case TPET_DeclaredSurpriseWarOnFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_FRIEND";
+        break;
+    case TPET_DenoucedFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_FRIEND";
+        break;
+    case TPET_DeclaredFriendshipWithFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDHIP_With_FRIEND";
+        break;
+    case TPET_AlliedWithFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_FRIEND";
+        break;
+    case TPET_DeclaredSurpriseWarOnEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_ENEMY";
+        break;
+    case TPET_DenouncedEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_ENEMY";
+        break;
+    case TPET_DeclaredFriendshipWithEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDSHIP_WITH_ENEMY";
+        break;
+    case TPET_AlliedWithEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_ENEMY";
+        break;
+    default:
+        break;
+    }
+    return outStr;
+}
+
+// Linux XP2 RVA 0x2368260
+const char * DiplomacyThirdPartyEffects::GetTypeName() { return "EFFECT_DIPLOMACY_THIRD_PARTY_EFFECTS"; }
+
+// Linux XP2 RVA 0x2368270
+void DiplomacyThirdPartyEffects::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2368280
 bool DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
@@ -103,6 +169,23 @@ bool DiplomacyThirdPartyEffects::Apply(const GameEffects::PlayerReference & obje
     value = (((value) > (-m_iMaxEffectMagnitude) ? (value) : (-m_iMaxEffectMagnitude)) < m_iMaxEffectMagnitude ? ((value) > (-m_iMaxEffectMagnitude) ? (value) : (-m_iMaxEffectMagnitude)) : m_iMaxEffectMagnitude);
     SetModifierValue(value);
     return DiplomacySimpleEffect::Apply(object, modifierId);
+}
+
+// Linux XP2 RVA 0x23693f0
+bool DiplomacyThirdPartyEffects::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2369400
+bool GameEffects::Effects::DiplomacyThirdPartyEffects::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2369410
+void DiplomacyThirdPartyEffects::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
 }
 
 // Linux XP2 RVA 0x23684f0
@@ -323,56 +406,6 @@ int DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy(GameCore::PlayerTypes o
         retVal += fadedScore >= GameCore::FixedPoint(0) ? fadedScore.Ceil() : fadedScore.Floor();
     }
     return retVal;
-}
-
-// Linux XP2 RVA 0x2369410
-void DiplomacyThirdPartyEffects::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
-    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-}
-
-} // namespace GameEffects::Effects
-
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
-namespace {
-GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyThirdPartyEffects>> autoregDiplomacyThirdPartyEffects;
-}
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2368240
-const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const char* outStr = nullptr;
-    switch (m_eEfectType) {
-    case TPET_DeclaredSurpriseWarOnFriend:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_FRIEND";
-        break;
-    case TPET_DenoucedFriend:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_FRIEND";
-        break;
-    case TPET_DeclaredFriendshipWithFriend:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDHIP_With_FRIEND";
-        break;
-    case TPET_AlliedWithFriend:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_FRIEND";
-        break;
-    case TPET_DeclaredSurpriseWarOnEnemy:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_ENEMY";
-        break;
-    case TPET_DenouncedEnemy:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_ENEMY";
-        break;
-    case TPET_DeclaredFriendshipWithEnemy:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDSHIP_WITH_ENEMY";
-        break;
-    case TPET_AlliedWithEnemy:
-        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_ENEMY";
-        break;
-    default:
-        break;
-    }
-    return outStr;
 }
 
 } // namespace GameEffects::Effects

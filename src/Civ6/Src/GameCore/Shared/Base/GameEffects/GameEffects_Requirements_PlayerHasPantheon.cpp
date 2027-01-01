@@ -1,28 +1,41 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasPantheon.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2384c80
 const char * PlayerHasPantheon::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_PANTHEON"; }
-
-// Linux XP2 RVA 0x2384d70
-// Linux XP2 RVA 0x2384dd0
-PlayerHasPantheon::~PlayerHasPantheon() {
-    m_OnCityChangesPantheonEventHandle.Unsubscribe();
-}
 
 // Linux XP2 RVA 0x2384c90
 void PlayerHasPantheon::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -41,6 +54,12 @@ bool PlayerHasPantheon::OnInitialize(const RequirementParameters& parameters) {
             OnCityChangedPantheon(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2384d70
+// Linux XP2 RVA 0x2384dd0
+PlayerHasPantheon::~PlayerHasPantheon() {
+    m_OnCityChangesPantheonEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2384df0
@@ -69,9 +88,8 @@ void PlayerHasPantheon::OnCityChangedPantheon(
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasPantheon>> autoregPlayerHasPantheon;
-}
+
+} // namespace

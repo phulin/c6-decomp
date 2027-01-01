@@ -1,24 +1,50 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerMountainCities.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -67,6 +93,25 @@ PlayerMountainCities::~PlayerMountainCities() {
     m_OnCityDestroyedHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x23c1310
+RequirementState PlayerMountainCities::Test() {
+    const auto owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(owner);
+    const auto& player = GameCore::Context::Globals::GetPlayer(subject);
+    const int total = static_cast<int>(player.GetCities().GetCount());
+    if (total >= m_iMinimumCities && total > 0) {
+        int count = 0;
+        for (const auto& city : player.GetCities()) {
+            if (IsMountainWithinXTiles(city.GetPlot(), m_iDistanceToMountain)) ++count;
+        }
+        const int percent = count * 100 / total;
+        if (m_bBelowPercentage && percent < m_iPercentage) return RequirementState::Met;
+        if (!m_bBelowPercentage && percent > m_iPercentage) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
+}
+
 // Linux XP2 RVA 0x23c1520
 void PlayerMountainCities::OnCityBuilt(const GameEffects::CityReference & city) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
@@ -76,8 +121,8 @@ void PlayerMountainCities::OnCityBuilt(const GameEffects::CityReference & city) 
         Invalidate();
 }
 
-// Linux XP2 RVA 0x23c1660
-void PlayerMountainCities::OnCityDestroyed(const GameEffects::CityReference & city) {
+// Linux XP2 RVA 0x23c15c0
+void PlayerMountainCities::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
@@ -85,8 +130,8 @@ void PlayerMountainCities::OnCityDestroyed(const GameEffects::CityReference & ci
         Invalidate();
 }
 
-// Linux XP2 RVA 0x23c15c0
-void PlayerMountainCities::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+// Linux XP2 RVA 0x23c1660
+void PlayerMountainCities::OnCityDestroyed(const GameEffects::CityReference & city) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
@@ -124,30 +169,10 @@ bool PlayerMountainCities::IsMountainWithinXTiles(const GameCore::Map::Plot::Ins
 #endif
 }
 
-// Linux XP2 RVA 0x23c1310
-RequirementState PlayerMountainCities::Test() {
-    const auto owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
-    const auto subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
-    GameCore::Context::Globals::GetPlayer(owner);
-    const auto& player = GameCore::Context::Globals::GetPlayer(subject);
-    const int total = static_cast<int>(player.GetCities().GetCount());
-    if (total >= m_iMinimumCities && total > 0) {
-        int count = 0;
-        for (const auto& city : player.GetCities()) {
-            if (IsMountainWithinXTiles(city.GetPlot(), m_iDistanceToMountain)) ++count;
-        }
-        const int percent = count * 100 / total;
-        if (m_bBelowPercentage && percent < m_iPercentage) return RequirementState::Met;
-        if (!m_bBelowPercentage && percent > m_iPercentage) return RequirementState::Met;
-    }
-    return RequirementState::NotMet;
-}
-
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerMountainCities>> autoregPlayerMountainCities;
-}
+
+} // namespace

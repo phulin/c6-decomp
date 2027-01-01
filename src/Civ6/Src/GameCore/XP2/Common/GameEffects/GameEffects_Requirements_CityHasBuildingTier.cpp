@@ -1,27 +1,56 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Requirements_CityHasBuildingTier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityHasAnyWonder.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityHasResourceTypeImproved.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -60,6 +89,22 @@ CityHasBuildingTier::~CityHasBuildingTier() {
     m_OnBuildingDestroyedHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x23f1f90
+RequirementState CityHasBuildingTier::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city) {
+#ifndef _MSC_VER
+            GameCore::Context::Globals::GetPlayer(city->GetOwner());
+#endif
+            if (city->GetBuildings().HasGovernmentTierBuilding(m_BuildingTier))
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
+}
+
 // Linux XP2 RVA 0x23f2000
 void CityHasBuildingTier::OnBuildingConstructed(
     const GameCore::City::Instance * city,
@@ -78,27 +123,10 @@ void CityHasBuildingTier::OnBuildingDestroyed(
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
 
-// Linux XP2 RVA 0x23f1f90
-RequirementState CityHasBuildingTier::Test() {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (view) {
-        const auto* city = view->GetCity();
-        if (city) {
-#ifndef _MSC_VER
-            GameCore::Context::Globals::GetPlayer(city->GetOwner());
-#endif
-            if (city->GetBuildings().HasGovernmentTierBuilding(m_BuildingTier))
-                return RequirementState::Met;
-        }
-    }
-    return RequirementState::NotMet;
-}
-
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasBuildingTier>> autoregCityHasBuildingTier;
-}
+
+} // namespace

@@ -1,23 +1,76 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_CollectionRequirement.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include <algorithm>
+
 #include <iterator>
+
 #include <memory>
+
 #include <utility>
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2339540
+// Linux XP2 RVA 0x23f8980
+CollectionRequirement::~CollectionRequirement() {
+    for (auto& item : m_CollectionItemRequirements) {
+        const auto& set = std::get<1>(item);
+        if (set) set->GetOnStateChanged().Unsubscribe(std::get<2>(item));
+    }
+    if (m_Collection) {
+        m_Collection->GetOnChanged().Unsubscribe(m_OnCollectionUpdatedEventHandle);
+        m_Collection->GetOnItemsAddedOrRemoved().Unsubscribe(m_OnCollectionItemsAddedOrRemovedHandle);
+    }
+}
+
+// Linux XP2 RVA 0x2339550
+RequirementSetReferenceList CollectionRequirement::GetInnerRequirementSets() const {
+    RequirementSetReferenceList sets;
+    sets.reserve(m_CollectionItemRequirements.size());
+    for (const auto& item : m_CollectionItemRequirements) {
+        auto set = std::get<1>(item);
+        if (set) sets.emplace_back(set);
+    }
+    return sets;
+}
+
+// Linux XP2 RVA 0x2339660
+bool CollectionRequirement::References(const ModifierObjectReference& object) const {
+    if (SimpleRequirement::References(object)) return true;
+    for (const auto& item : m_CollectionItemRequirements) {
+        const auto& member = std::get<0>(item);
+        if (member && member->GetInstanceId() == object->GetInstanceId()) return true;
+        const auto& set = std::get<1>(item);
+        if (set && set->References(object)) return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x23397d0
 bool CollectionRequirement::CollectionRequirement_OnInitialize(const GameEffects::RequirementParameters &) { return true; }
@@ -53,6 +106,15 @@ bool CollectionRequirement::OnInitialize(const GameEffects::RequirementParameter
     UpdateRequirements();
     return CollectionRequirement_OnInitialize(parameters);
 }
+
+// Linux XP2 RVA 0x233a270
+void CollectionRequirement::OnCollectionUpdated() {
+    UpdateRequirements();
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x233a2a0
+void CollectionRequirement::OnRequirementStateChanged() { Invalidate(); }
 
 // Linux XP2 RVA 0x2339bc0
 void CollectionRequirement::UpdateRequirements() {
@@ -114,55 +176,6 @@ void CollectionRequirement::UpdateRequirements() {
     m_CollectionItemRequirements.insert(m_CollectionItemRequirements.end(),
         std::make_move_iterator(additions.begin()), std::make_move_iterator(additions.end()));
 }
-
-// Linux XP2 RVA 0x233a270
-void CollectionRequirement::OnCollectionUpdated() {
-    UpdateRequirements();
-    Invalidate();
-}
-
-// Linux XP2 RVA 0x233a2a0
-void CollectionRequirement::OnRequirementStateChanged() { Invalidate(); }
-
-// Linux XP2 RVA 0x2339540
-// Linux XP2 RVA 0x23f8980
-CollectionRequirement::~CollectionRequirement() {
-    for (auto& item : m_CollectionItemRequirements) {
-        const auto& set = std::get<1>(item);
-        if (set) set->GetOnStateChanged().Unsubscribe(std::get<2>(item));
-    }
-    if (m_Collection) {
-        m_Collection->GetOnChanged().Unsubscribe(m_OnCollectionUpdatedEventHandle);
-        m_Collection->GetOnItemsAddedOrRemoved().Unsubscribe(m_OnCollectionItemsAddedOrRemovedHandle);
-    }
-}
-
-// Linux XP2 RVA 0x2339550
-RequirementSetReferenceList CollectionRequirement::GetInnerRequirementSets() const {
-    RequirementSetReferenceList sets;
-    sets.reserve(m_CollectionItemRequirements.size());
-    for (const auto& item : m_CollectionItemRequirements) {
-        auto set = std::get<1>(item);
-        if (set) sets.emplace_back(set);
-    }
-    return sets;
-}
-
-// Linux XP2 RVA 0x2339660
-bool CollectionRequirement::References(const ModifierObjectReference& object) const {
-    if (SimpleRequirement::References(object)) return true;
-    for (const auto& item : m_CollectionItemRequirements) {
-        const auto& member = std::get<0>(item);
-        if (member && member->GetInstanceId() == object->GetInstanceId()) return true;
-        const auto& set = std::get<1>(item);
-        if (set && set->References(object)) return true;
-    }
-    return false;
-}
-
-} // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
 
 const CollectionRequirement::ItemList& CollectionRequirement::GetRequirements() const {
     return m_CollectionItemRequirements;

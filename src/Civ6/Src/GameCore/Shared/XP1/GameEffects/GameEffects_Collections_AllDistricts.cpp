@@ -1,24 +1,36 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_AllDistricts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
+
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x2398f40
-void AllDistricts::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x2398f30
-const char* AllDistricts::GetTypeName() { return "COLLECTION_ALL_DISTRICTS"; }
 
 // Linux XP2 RVA 0x2398ea0
 // Linux XP2 RVA 0x2398f10
@@ -26,6 +38,12 @@ AllDistricts::~AllDistricts() {
     m_OnDistrictConstructed.Unsubscribe();
     m_OnDistrictDestroyed.Unsubscribe();
 }
+
+// Linux XP2 RVA 0x2398f30
+const char* AllDistricts::GetTypeName() { return "COLLECTION_ALL_DISTRICTS"; }
+
+// Linux XP2 RVA 0x2398f40
+void AllDistricts::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x2398f50
 bool AllDistricts::GetItems(ModifierObjectReferenceList& items) {
@@ -59,9 +77,8 @@ bool AllDistricts::OnInitialize(const CollectionParameters& parameters) {
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::AllDistricts>> autoregAllDistricts;
-}
+
+} // namespace

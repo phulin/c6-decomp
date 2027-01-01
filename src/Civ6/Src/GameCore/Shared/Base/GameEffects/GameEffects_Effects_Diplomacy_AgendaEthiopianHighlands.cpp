@@ -1,24 +1,40 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_AgendaEthiopianHighlands.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-// Linux XP2 RVA 0x235fdb0
-bool GameEffects::Effects::DiplomacyAgendaEthiopianHighlands::SupportsRemove() const {
-    return false;
-}
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 
 namespace GameEffects::Effects {
 
@@ -27,6 +43,17 @@ const char * DiplomacyAgendaEthiopianHighlands::GetTypeName() { return "EFFECT_D
 
 // Linux XP2 RVA 0x235f920
 void DiplomacyAgendaEthiopianHighlands::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235f930
+bool DiplomacyAgendaEthiopianHighlands::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_nearHillsPenalty = args.GetNumericValue("NearHillsPenalty", 3).AsInt();
+    m_offHillsBonus = args.GetNumericValue("MinWarLengthTuns", 3).AsInt();
+    m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 25).AsInt();
+    m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
+    m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
+    return true;
+}
 
 // Linux XP2 RVA 0x235faf0
 const char * DiplomacyAgendaEthiopianHighlands::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
@@ -64,28 +91,26 @@ int DiplomacyAgendaEthiopianHighlands::CalculateScore(GameCore::PlayerTypes othe
     return 0;
 }
 
+// Linux XP2 RVA 0x235fd50
+bool DiplomacyAgendaEthiopianHighlands::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    SetModifierValue(CalculateScore(object->GetID()));
+    return DiplomacySimpleEffect::Apply(object, modifierId);
+}
+
 // Linux XP2 RVA 0x235fd90
 bool DiplomacyAgendaEthiopianHighlands::Remove(const GameEffects::PlayerReference & object, int modifierId) {
     DiplomacySimpleEffect::Remove(object, modifierId);
     return true;
 }
 
-// Linux XP2 RVA 0x235f930
-bool DiplomacyAgendaEthiopianHighlands::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_nearHillsPenalty = args.GetNumericValue("NearHillsPenalty", 3).AsInt();
-    m_offHillsBonus = args.GetNumericValue("MinWarLengthTuns", 3).AsInt();
-    m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 25).AsInt();
-    m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
-    m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
-    return true;
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x235fdb0
+bool GameEffects::Effects::DiplomacyAgendaEthiopianHighlands::SupportsRemove() const {
+    return false;
 }
 
-// Linux XP2 RVA 0x235fd50
-bool DiplomacyAgendaEthiopianHighlands::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    SetModifierValue(CalculateScore(object->GetID()));
-    return DiplomacySimpleEffect::Apply(object, modifierId);
-}
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235fdc0
 void DiplomacyAgendaEthiopianHighlands::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
@@ -94,9 +119,8 @@ void DiplomacyAgendaEthiopianHighlands::PushTextArguments(LocalizedString& str, 
 
 } // namespace GameEffects::Effects
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaEthiopianHighlands>> autoregDiplomacyAgendaEthiopianHighlands;
-}
+
+} // namespace

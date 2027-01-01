@@ -1,19 +1,35 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_CombatResults.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 
 namespace GameEffects::Collections {
 
-// Linux XP2 RVA 0x233fb10
-bool CombatResults::IsStreamingCollection() const {
-    return true;
+// Linux XP2 RVA 0x233fa50
+// Linux XP2 RVA 0x233fab0
+CombatResults::~CombatResults() {
+    m_OnCombatOccurredEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x233fad0
@@ -27,10 +43,9 @@ void CombatResults::GetTypeInfo(TypeInfo& info) {
     info.SubjectInterface<GameEffects::ICombatResultsInterface>();
 }
 
-// Linux XP2 RVA 0x233fa50
-// Linux XP2 RVA 0x233fab0
-CombatResults::~CombatResults() {
-    m_OnCombatOccurredEventHandle.Unsubscribe();
+// Linux XP2 RVA 0x233fb10
+bool CombatResults::IsStreamingCollection() const {
+    return true;
 }
 
 // Linux XP2 RVA 0x233fb20
@@ -56,9 +71,8 @@ void CombatResults::OnCombatOccurred(const GameCore::Combat::Results& results) {
 
 } // namespace GameEffects::Collections
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::CombatResults>> autoregCombatResults;
-}
+
+} // namespace

@@ -1,81 +1,90 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
 
-namespace GameEffects {
-
-// Linux XP2 RVA 0x2331590
-AttachModifierResult::AttachModifierResult(AttachModifierResultCode code) : Code(code) {}
-
-// Linux XP2 RVA 0x23315a0
-AttachModifierResult::AttachModifierResult(AttachModifierResultCode code, ModifierReference reference)
-    : Code(code), Modifier(reference) {}
-
-} // namespace GameEffects
-
-// Linux XP2 RVA 0x2331500
-int GameEffects::ModifierSystem::GetModifierAffectedByCount(
-    const GameEffects::ModifierId & id,
-    const GameEffects::ModifierObjectReference & subject) const {
-    if (subject) {
-        std::vector<int> modifiers;
-        subject->GetModifiersAffecting(id, modifiers);
-        return static_cast<int>(modifiers.size());
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x23286b0
-void GameEffects::ModifierSystem::DisableAllModifiers() {
-    for (const auto& m : m_Modifiers) {
-        m.second->Disable();
-    }
-}
-
-// Linux XP2 RVA 0x2328980
-void GameEffects::ModifierSystem::ClearAllModifiers() {
-    auto modifiers = std::move(m_Modifiers);
-    modifiers.clear();
-}
+static constexpr const char* kSourceFile = C6_BUILD_PATH(
+    R"(G:\BuildAgent\work\26d31e7d2eca7bbe\Civ6\Src\GameCore\Core\Common\GameEffects\GameEffects_ModifierSystem.cpp)",
+    "../../Public/Mac/GameCore/AutoGen/../../../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.cpp");
 
 // Linux XP2 RVA 0x232efd0
 GameEffects::ModifierSystem::ModifierSystem(GameEffects::Instance& gameEffects)
@@ -134,6 +143,19 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
     return AttachModifier(owner, definition, bActivate);
 }
 
+// Linux XP2 RVA 0x232f720
+GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
+    const GameEffects::ModifierObjectReference& owner,
+    const GameEffects::ModifierId& id, GameEffects::ArgumentList extraArguments,
+    bool bActivate) {
+    if (!owner || id.empty())
+        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::InvalidArguments);
+    const auto definition = GetModifierDefinition(id);
+    if (!definition)
+        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnsupportedType);
+    return AttachModifier(owner, definition, extraArguments, bActivate);
+}
+
 // Linux XP2 RVA 0x232f380
 GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
     const GameEffects::ModifierObjectReference& owner,
@@ -171,19 +193,6 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
     return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
 }
 
-// Linux XP2 RVA 0x232f720
-GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
-    const GameEffects::ModifierObjectReference& owner,
-    const GameEffects::ModifierId& id, GameEffects::ArgumentList extraArguments,
-    bool bActivate) {
-    if (!owner || id.empty())
-        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::InvalidArguments);
-    const auto definition = GetModifierDefinition(id);
-    if (!definition)
-        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnsupportedType);
-    return AttachModifier(owner, definition, extraArguments, bActivate);
-}
-
 // Linux XP2 RVA 0x232f810
 GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
     const GameEffects::ModifierObjectReference& owner,
@@ -199,23 +208,6 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
         return AttachModifier(owner, definition, bActivate);
     }
     return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
-}
-
-// Linux XP2 RVA 0x232f920
-int GameEffects::ModifierSystem::GetModifierOwnedByCount(
-    const GameEffects::ModifierId& id,
-    const GameEffects::ModifierObjectReference& owner) const {
-    int count = 0;
-    if (owner) {
-        for (const auto& entry : m_Modifiers) {
-            const auto& modifier = entry.second;
-            if (modifier && modifier->GetDefinition()->GetId() == id) {
-                const auto& modifierOwner = modifier->GetOwner();
-                if (modifierOwner && modifierOwner->Equals(*owner)) ++count;
-            }
-        }
-    }
-    return count;
 }
 
 // Linux XP2 RVA 0x232fa90
@@ -262,10 +254,6 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifierWit
     return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
 }
 
-static constexpr const char* kSourceFile = C6_BUILD_PATH(
-    R"(G:\BuildAgent\work\26d31e7d2eca7bbe\Civ6\Src\GameCore\Core\Common\GameEffects\GameEffects_ModifierSystem.cpp)",
-    "../../Public/Mac/GameCore/AutoGen/../../../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.cpp");
-
 // Linux XP2 RVA 0x232ffd0
 FAutoArchive* GameEffects::ModifierSystem::CreateDynamicModifier(
     FAutoArchiveHeader&, ::Serialization::IStream& archiveData) {
@@ -301,19 +289,6 @@ bool GameEffects::ModifierSystem::DestroyDynamicModifier(FAutoArchiveHeader& des
     return false;
 }
 
-// Linux XP2 RVA 0x2330750
-GameEffects::ModifierReference GameEffects::ModifierSystem::GetModifier(int modifierID) const {
-    const auto it = m_Modifiers.find(modifierID);
-    if (it == m_Modifiers.end()) return nullptr;
-    return it->second;
-}
-
-// Linux XP2 RVA 0x23307b0
-void GameEffects::ModifierSystem::ClearModifier(
-    const GameEffects::ModifierReference& modifier) {
-    if (modifier) ClearModifier(modifier->GetInstanceId());
-}
-
 // Linux XP2 RVA 0x23307d0
 void GameEffects::ModifierSystem::DynamicModifierDesynced(FAutoVariableBase* desyncedVariable) {
     GameCore::Player::ComponentID modifierID{desyncedVariable->GetOwnerID()};
@@ -343,6 +318,11 @@ void GameEffects::ModifierSystem::DynamicModifierDesynced(FAutoVariableBase* des
     }
 }
 
+// Linux XP2 RVA 0x2328980
+void GameEffects::ModifierSystem::ClearAllModifiers() {
+    auto modifiers = std::move(m_Modifiers);
+    modifiers.clear();
+}
 
 // Linux XP2 RVA 0x2330fd0
 void GameEffects::ModifierSystem::ClearModifiers(
@@ -350,6 +330,12 @@ void GameEffects::ModifierSystem::ClearModifiers(
     if (!owner) return;
     std::vector<int> modifiers(owner->GetOwnedModifiers());
     for (int& modifier : modifiers) ClearModifier(modifier);
+}
+
+// Linux XP2 RVA 0x23307b0
+void GameEffects::ModifierSystem::ClearModifier(
+    const GameEffects::ModifierReference& modifier) {
+    if (modifier) ClearModifier(modifier->GetInstanceId());
 }
 
 // Linux XP2 RVA 0x2331050
@@ -362,6 +348,13 @@ bool GameEffects::ModifierSystem::ClearModifier(int modifierID) {
         return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x23286b0
+void GameEffects::ModifierSystem::DisableAllModifiers() {
+    for (const auto& m : m_Modifiers) {
+        m.second->Disable();
+    }
 }
 
 // Linux XP2 RVA 0x2331100
@@ -411,6 +404,42 @@ GameEffects::ModifierReferenceList GameEffects::ModifierSystem::GetModifiersRefe
     return modifiers;
 }
 
+// Linux XP2 RVA 0x2330750
+GameEffects::ModifierReference GameEffects::ModifierSystem::GetModifier(int modifierID) const {
+    const auto it = m_Modifiers.find(modifierID);
+    if (it == m_Modifiers.end()) return nullptr;
+    return it->second;
+}
+
+// Linux XP2 RVA 0x232f920
+int GameEffects::ModifierSystem::GetModifierOwnedByCount(
+    const GameEffects::ModifierId& id,
+    const GameEffects::ModifierObjectReference& owner) const {
+    int count = 0;
+    if (owner) {
+        for (const auto& entry : m_Modifiers) {
+            const auto& modifier = entry.second;
+            if (modifier && modifier->GetDefinition()->GetId() == id) {
+                const auto& modifierOwner = modifier->GetOwner();
+                if (modifierOwner && modifierOwner->Equals(*owner)) ++count;
+            }
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2331500
+int GameEffects::ModifierSystem::GetModifierAffectedByCount(
+    const GameEffects::ModifierId & id,
+    const GameEffects::ModifierObjectReference & subject) const {
+    if (subject) {
+        std::vector<int> modifiers;
+        subject->GetModifiersAffecting(id, modifiers);
+        return static_cast<int>(modifiers.size());
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2331560
 void GameEffects::ModifierSystem::ObjectDestroyed(GameEffects::ModifierObjectReference& object) {
     if (!object) return;
@@ -419,6 +448,13 @@ void GameEffects::ModifierSystem::ObjectDestroyed(GameEffects::ModifierObjectRef
 }
 
 namespace GameEffects {
+
+// Linux XP2 RVA 0x2331590
+AttachModifierResult::AttachModifierResult(AttachModifierResultCode code) : Code(code) {}
+
+// Linux XP2 RVA 0x23315a0
+AttachModifierResult::AttachModifierResult(AttachModifierResultCode code, ModifierReference reference)
+    : Code(code), Modifier(reference) {}
 
 ModifierSystem::~ModifierSystem() = default;
 

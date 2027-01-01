@@ -1,24 +1,50 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerDefaultDefeat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 
 namespace GameEffects::Requirements {
 
@@ -92,6 +118,13 @@ bool PlayerDefaultDefeat::OnInitialize(const GameEffects::RequirementParameters 
     return true;
 }
 
+// Linux XP2 RVA 0x237d770
+// Linux XP2 RVA 0x237d7f0
+PlayerDefaultDefeat::~PlayerDefaultDefeat() {
+    m_OnCityDestroyedEventHandle.Unsubscribe();
+    m_OnUnitDestroyedEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x237d810
 GameEffects::RequirementState PlayerDefaultDefeat::Test() {
     if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER) return GameEffects::RequirementState::NeverMet;
@@ -137,13 +170,6 @@ GameEffects::RequirementState PlayerDefaultDefeat::Test() {
     return GameEffects::RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x237d770
-// Linux XP2 RVA 0x237d7f0
-PlayerDefaultDefeat::~PlayerDefaultDefeat() {
-    m_OnCityDestroyedEventHandle.Unsubscribe();
-    m_OnUnitDestroyedEventHandle.Unsubscribe();
-}
-
 // Linux XP2 RVA 0x237da90
 void PlayerDefaultDefeat::OnCityDestroyed(GameCore::City::Instance* city) {
     if (city && city->GetOwner() == m_PlayerId) Invalidate();
@@ -157,9 +183,8 @@ void PlayerDefaultDefeat::OnUnitDestroyed(GameCore::Unit::Instance* unit) {
 
 } // namespace GameEffects::Requirements
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h"
 namespace {
+
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerDefaultDefeat>> autoregPlayerDefaultDefeat;
-}
+
+} // namespace
