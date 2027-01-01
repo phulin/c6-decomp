@@ -1079,7 +1079,7 @@ void GlobalAi::Initialize() {
     m_mayhemTracker.edit().Reset(*this);
     m_diplomaticActionEvaluators.reset(new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp",
-        535, 0x33, 0) DiplomaticActionEvaluators());
+        C6_SOURCE_LINE(535, 534), 0x33, 0) DiplomaticActionEvaluators());
     m_diplomaticActionEvaluators->Initialize();
     m_processingAis = 0;
     m_defaultAiDiscount = Rules::Economic::Get().AdjustForGameSpeedInverted(

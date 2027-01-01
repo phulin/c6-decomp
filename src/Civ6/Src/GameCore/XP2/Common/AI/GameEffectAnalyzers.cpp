@@ -752,7 +752,7 @@ GameEffectAnalysis::AnalysisData* AttachModifierEffect::InitializeData(const Gam
     if (!id.empty()) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            928, 0x33, 0) ModifierData;
+            C6_SOURCE_LINE(928, 355), 0x33, 0) ModifierData;
         const auto definition = Context::Globals::GetGame()->GetGameEffects()
             ->GetModifierSystem().GetModifierDefinition(id);
         if (definition) {
@@ -785,7 +785,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingEffect::Ini
     if (type != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5546, 0x33, 0) BuildingData;
+            C6_SOURCE_LINE(5546, 392), 0x33, 0) BuildingData;
         data->m_religiousBuilding = BuildingTypes(int(type));
         return data;
     }
@@ -822,7 +822,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingMultEffect:
     if (type != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            8455, 0x33, 0) BuildingData;
+            C6_SOURCE_LINE(8455, 432), 0x33, 0) BuildingData;
         data->m_yield = YieldTypes(int(type));
         return data;
     }
@@ -1004,7 +1004,7 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingPurchaseCostEffect::InitializeDa
 
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            4299, 0x33, 0) BuildingPurchaseData;
+            C6_SOURCE_LINE(4299, 641), 0x33, 0) BuildingPurchaseData;
         data->m_amount = amount;
     }
     return data;
@@ -1078,7 +1078,7 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldModifier::InitializeData(
         if (!amount) return nullptr;
         auto* data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            887, 0x33, 0) BuildingYieldData;
+            C6_SOURCE_LINE(887, 736), 0x33, 0) BuildingYieldData;
         data->m_amount = amount / 100;
         data->m_building = BuildingTypes(int(building));
         data->m_yield = YieldTypes(int(yield));
@@ -1341,7 +1341,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityAttacksEffect::Initia
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            8371, 0x33, 0) CityAttacksData;
+            C6_SOURCE_LINE(8371, 1038), 0x33, 0) CityAttacksData;
         data->m_amount = amount;
     }
     return data;
@@ -1388,7 +1388,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityCombatBonusEffect::In
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            6655, 0x33, 0) CityCombatData;
+            C6_SOURCE_LINE(6655, 1104), 0x33, 0) CityCombatData;
         data->m_amount = amount;
     }
     return data;
@@ -1416,7 +1416,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityCorpsArmyProductionEffect::Initializ
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1139, 0x33, 0) CorpsDiscountData;
+            C6_SOURCE_LINE(1139, 1143), 0x33, 0) CorpsDiscountData;
         data->m_amount = float(amount) * 0.01f;
         const auto domain = processor.GetStringValue("UnitDomain", "NO_DOMAIN");
         data->m_domain = DomainTypes(Definition::Utility::NameToDomainType(Utilities::MakeHash(domain.c_str())));
@@ -1493,7 +1493,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityEntertainmentEffect::InitializeData(
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5018, 0x33, 0) EntertainmentData;
+            C6_SOURCE_LINE(5018, 1229), 0x33, 0) EntertainmentData;
         data->m_amount = amount;
     }
     return data;
@@ -1521,7 +1521,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityExtraAccumulationEffe
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1254, 0x33, 0) CityAccumulationData;
+            C6_SOURCE_LINE(1254, 1258), 0x33, 0) CityAccumulationData;
         data->m_amount = amount;
     }
     return data;
@@ -1560,7 +1560,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityExtraAmenityForLuxuryDiversityEffect
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            2597, 0x33, 0) LuxuryDiversityData;
+            C6_SOURCE_LINE(2597, 1300), 0x33, 0) LuxuryDiversityData;
         data->m_amount = amount;
     }
     return data;
@@ -1690,7 +1690,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityIgnoreStrategicsEffec
     if (!amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        4041, 0x33, 0) IgnoreData;
+        C6_SOURCE_LINE(4041, 1441), 0x33, 0) IgnoreData;
     data->m_shouldIgnore = amount;
     return data;
 }
@@ -1731,7 +1731,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityInnerDefenseEffect::I
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            4299, 0x33, 0) InnerDefenseData;
+            C6_SOURCE_LINE(4299, 1483), 0x33, 0) InnerDefenseData;
         data->m_amount = amount;
     }
     return data;
@@ -1755,7 +1755,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityOuterDefenseEffect::InitializeData(c
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5214, 0x33, 0) OuterDefenseData;
+            C6_SOURCE_LINE(5214, 1516), 0x33, 0) OuterDefenseData;
         data->m_multiplier = amount;
     }
     return data;
@@ -1779,7 +1779,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityPopulationEffect::InitializeData(con
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3984, 0x33, 0) CityPopData;
+            C6_SOURCE_LINE(3984, 1549), 0x33, 0) CityPopData;
         data->m_amount = amount;
     }
     return data;
@@ -1838,7 +1838,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityProductionDistrict::InitializeData(c
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1617, 0x33, 0) ProductionChange;
+            C6_SOURCE_LINE(1617, 1621), 0x33, 0) ProductionChange;
         data->m_amount = amount;
     }
     return data;
@@ -1865,7 +1865,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityProductionUnit::InitializeData(const
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            6514, 0x33, 0) ProductionChange;
+            C6_SOURCE_LINE(6514, 1655), 0x33, 0) ProductionChange;
         data->m_amount = amount;
     }
     return data;
@@ -1942,7 +1942,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityReligiousPressureEffect::InitializeD
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            4346, 0x33, 0) CityReligionData;
+            C6_SOURCE_LINE(4346, 1749), 0x33, 0) CityReligionData;
         data->m_amount = float(amount) * 0.01f;
     }
     return data;
@@ -2005,7 +2005,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySpyDefenseEffect::Ini
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1824, 0x33, 0) CitySpyData;
+            C6_SOURCE_LINE(1824, 1828), 0x33, 0) CitySpyData;
         data->m_amount = float(amount) * 0.01f;
         return data;
     }
@@ -2113,7 +2113,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityTourismInEraEffect::InitializeData(
     if (modifier) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            4444, 0x33, 0) CityTourismData;
+            C6_SOURCE_LINE(4444, 1954), 0x33, 0) CityTourismData;
         data->m_multiplier = modifier;
         data->m_era = static_cast<EraTypes>(
             processor.GetDefinitionIndex("MinimumEra", Definitions::GetEraDefinitions(), UINT32_MAX));
@@ -2357,7 +2357,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBlockUnitEntryEffect::Ini
     if (type != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3483, 0x33, 0) BlockUnitEntryData;
+            C6_SOURCE_LINE(3483, 2251), 0x33, 0) BlockUnitEntryData;
         data->m_unit = UnitTypes(type);
         return data;
     }
@@ -2488,7 +2488,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityPopulationGoldEffect:
     if (amount <= 0) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6729, 0x33, 0) PopulationGoldData;
+        C6_SOURCE_LINE(6729, 2418), 0x33, 0) PopulationGoldData;
     data->m_amount = amount;
     return data;
 }
@@ -2560,7 +2560,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCivicBoostEffect::Initial
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3446, 0x33, 0) ExtraBoostData;
+            C6_SOURCE_LINE(3446, 2505), 0x33, 0) ExtraBoostData;
         data->m_amount = amount;
     }
     return data;
@@ -2596,7 +2596,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTechBoostEffect::Initiali
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1479, 0x33, 0) ExtraBoostData;
+            C6_SOURCE_LINE(1479, 2553), 0x33, 0) ExtraBoostData;
         data->m_amount = amount;
     }
     return data;
@@ -2660,7 +2660,7 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictAmenityEffect::InitializeData(co
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            6465, 0x33, 0) DistrictAmenityData;
+            C6_SOURCE_LINE(6465, 2627), 0x33, 0) DistrictAmenityData;
         data->m_amount = amount;
     }
     return data;
@@ -2779,7 +2779,7 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictYieldAppealEffect::InitializeDat
     if (!amount || yield == UINT32_MAX) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2754, 0x33, 0) YieldModifierData;
+        C6_SOURCE_LINE(2754, 2758), 0x33, 0) YieldModifierData;
     data->m_amount = amount;
     data->m_requiredAppeal = requiredAppeal;
     data->m_yield = YieldTypes(int(yield));
@@ -2849,7 +2849,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictYieldChangeEffect
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2837, 0x33, 0) YieldModifierData;
+        C6_SOURCE_LINE(2837, 2841), 0x33, 0) YieldModifierData;
     data->m_amount = amount;
     data->m_yield = static_cast<YieldTypes>(yield);
     return data;
@@ -2879,7 +2879,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictYieldModifierEffe
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2873, 0x33, 0) YieldModifierData;
+        C6_SOURCE_LINE(2873, 2877), 0x33, 0) YieldModifierData;
     data->m_multiplier = amount;
     data->m_yield = static_cast<YieldTypes>(yield);
     return data;
@@ -2931,7 +2931,7 @@ GameEffectAnalysis::AnalysisData* AdjustGreatPersonPtsEffect::InitializeData(
     if (!amount || type == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6349, 0x33, 0) GreatPersonData;
+        C6_SOURCE_LINE(6349, 2940), 0x33, 0) GreatPersonData;
     data->m_amount = amount;
     data->m_greatPerson = GreatPersonClassTypes(int(type));
     return data;
@@ -2960,7 +2960,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGreatPersonPtsPercentEffe
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5345, 0x33, 0) GreatPersonData;
+            C6_SOURCE_LINE(5345, 2975), 0x33, 0) GreatPersonData;
         data->m_amount = amount;
     }
     return data;
@@ -2995,7 +2995,7 @@ GameEffectAnalysis::AnalysisData* AdjustGovernmentSlotsAllPlayersEffect::Initial
     if (slot != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5386, 0x33, 0) GovernmentData;
+            C6_SOURCE_LINE(5386, 3012), 0x33, 0) GovernmentData;
         data->m_slotType = GovernmentSlotTypes(slot);
         data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
         return data;
@@ -3100,7 +3100,7 @@ GameEffectAnalysis::AnalysisData* AdjustImprovementHousingEffect::InitializeData
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3116, 0x33, 0) ImprovementHousingData;
+            C6_SOURCE_LINE(3116, 3120), 0x33, 0) ImprovementHousingData;
         data->m_amount = amount;
     }
     return data;
@@ -3263,7 +3263,7 @@ GameEffectAnalysis::AnalysisData* AdjustDiplomaticPointsEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6402, 0x33, 0) DiploPointsData;
+        C6_SOURCE_LINE(6402, 3300), 0x33, 0) DiploPointsData;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
     return data;
@@ -3437,7 +3437,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGrievanceGenerationEffect
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            7021, 0x33, 0) GrievanceData;
+            C6_SOURCE_LINE(7021, 3487), 0x33, 0) GrievanceData;
         data->m_amount = amount;
     }
     return data;
@@ -3646,7 +3646,7 @@ GameEffectAnalysis::AnalysisData * AdjustHappinessEffect::InitializeData(
 
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5411, 0x33, 0) HappyData;
+            C6_SOURCE_LINE(5411, 3690), 0x33, 0) HappyData;
         data->m_amount = amount;
     }
     return data;
@@ -3680,7 +3680,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustHealingFromDispersalEffec
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            2414, 0x33, 0) DispersalHealingData;
+            C6_SOURCE_LINE(2414, 3725), 0x33, 0) DispersalHealingData;
         data->m_amount = amount;
     }
     return data;
@@ -3742,7 +3742,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustInfluencePointsPerTurnEff
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3850, 0x33, 0) InfluenceData;
+            C6_SOURCE_LINE(3850, 3788), 0x33, 0) InfluenceData;
         data->m_amount = amount;
     }
     return data;
@@ -3840,7 +3840,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteFavorEffe
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            8455, 0x33, 0) TradeData;
+            C6_SOURCE_LINE(8455, 3894), 0x33, 0) TradeData;
         data->m_amount = amount;
     }
     return data;
@@ -4252,7 +4252,7 @@ GameEffectAnalysis::AnalysisData* AdjustRiverDistrictEffect::InitializeData(
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            4642, 0x33, 0) AdjustCostData;
+            C6_SOURCE_LINE(4642, 4350), 0x33, 0) AdjustCostData;
         data->m_amount = float(amount) * 0.01f;
     }
     return data;
@@ -4382,7 +4382,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteCapacityEffect:
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3241, 0x33, 0) TradeData;
+            C6_SOURCE_LINE(3241, 4503), 0x33, 0) TradeData;
         data->m_amount = amount;
     }
     return data;
@@ -4508,7 +4508,7 @@ GameEffectAnalysis::AnalysisData* AdjustUnitXpEffect::InitializeData(const GameE
     if (!amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        3203, 0x33, 0) XpData;
+        C6_SOURCE_LINE(3203, 4646), 0x33, 0) XpData;
     data->m_amount = ValueManager::NormalizeYields(FixedPoint{float(amount) * 0.01f}, YIELD_GOLD, nullptr);
     return data;
 }
@@ -4547,7 +4547,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitChargesEffect::Initia
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5474, 0x33, 0) ChargeData;
+            C6_SOURCE_LINE(5474, 4687), 0x33, 0) ChargeData;
         data->m_amount = amount;
     }
     return data;
@@ -4831,7 +4831,7 @@ GameEffectAnalysis::AnalysisData* AdjustUnitMovement::InitializeData(const GameE
     const GameEffects::ArgumentProcessor processor(arguments, {});
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6313, 0x33, 0) MoveData;
+        C6_SOURCE_LINE(6313, 5022), 0x33, 0) MoveData;
     data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
     return data;
 }
@@ -5129,7 +5129,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitPurchaseCostEffect::I
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            2247, 0x33, 0) UnitPurchaseData;
+            C6_SOURCE_LINE(2247, 5345), 0x33, 0) UnitPurchaseData;
         data->m_amount = amount;
     }
     return data;
@@ -5189,7 +5189,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitRockBandTourismBomVal
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3360, 0x33, 0) RockBandPeaceData;
+            C6_SOURCE_LINE(3360, 5411), 0x33, 0) RockBandPeaceData;
         data->m_amount = amount;
     }
     return data;
@@ -5460,7 +5460,7 @@ GameEffectAnalysis::AnalysisData* AssignGamePropertyEffect::InitializeData(
     if (!value.empty() && !key.empty()) {
         auto* data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5791, 0x33, 0) PropertyData;
+            C6_SOURCE_LINE(5791, 5731), 0x33, 0) PropertyData;
         data->m_key = Utilities::MakeHash(key.c_str());
         data->m_value = value.c_str();
 
@@ -5569,7 +5569,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * DisableGrievanceDecayEffect::In
     if (!value) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        8031, 0x33, 0) GrievanceDecayData;
+        C6_SOURCE_LINE(8031, 5870), 0x33, 0) GrievanceDecayData;
     data->m_disable = value;
     return data;
 }
@@ -5882,7 +5882,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantAllTechBoostByEra::Initial
     if (start == UINT32_MAX || end == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        3924, 0x33, 0) EraData;
+        C6_SOURCE_LINE(3924, 6191), 0x33, 0) EraData;
     data->m_startEra = EraTypes(start);
     data->m_endEra = EraTypes(end);
     return data;
@@ -6037,7 +6037,7 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerBuffUnitProductionYieldEffect::Ini
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1395, 0x33, 0) ProductionYieldData;
+            C6_SOURCE_LINE(1395, 6402), 0x33, 0) ProductionYieldData;
         data->yieldType = YieldTypes(processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX));
         data->m_amount = amount;
     }
@@ -6108,7 +6108,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustEraScoreCivicBoostEffect:
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1395, 0x33, 0) EraScoreData;
+            C6_SOURCE_LINE(1395, 6465), 0x33, 0) EraScoreData;
         data->m_amount = amount;
     }
     return data;
@@ -6145,7 +6145,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustEraScoreTechBoostEffect::
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3924, 0x33, 0) EraScoreData;
+            C6_SOURCE_LINE(3924, 6514), 0x33, 0) EraScoreData;
         data->m_amount = amount;
     }
     return data;
@@ -6188,7 +6188,7 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerResourceStockpileCapEffect::Initia
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            4642, 0x33, 0) StockpileData;
+            C6_SOURCE_LINE(4642, 6563), 0x33, 0) StockpileData;
         data->m_amount = amount;
         data->m_resource = ResourceTypes(processor.GetDefinitionIndex("ResourceType",
             Definitions::GetResourceDefinitions(), UINT32_MAX));
@@ -6467,7 +6467,7 @@ GameEffectAnalysis::AnalysisData* GrantFreeResourceExtractionEffect::InitializeD
     if (!amount || resource == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        7713, 0x33, 0) FreeResourceExtractionData;
+        C6_SOURCE_LINE(7713, 6879), 0x33, 0) FreeResourceExtractionData;
     data->m_amount = amount;
     data->m_resource = ResourceTypes(resource);
     return data;
@@ -6510,7 +6510,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantInfluenceTokenEffect::Init
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3483, 0x33, 0) GrantInfluenceTokenData;
+            C6_SOURCE_LINE(3483, 6953), 0x33, 0) GrantInfluenceTokenData;
         data->m_amount = amount;
     }
     return data;
@@ -6573,7 +6573,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFaithFromFeature::Initiali
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1479, 0x33, 0) FaithData;
+            C6_SOURCE_LINE(1479, 7021), 0x33, 0) FaithData;
         data->m_amount = amount;
     }
     return data;
@@ -6602,7 +6602,7 @@ GameEffectAnalysis::AnalysisData* GrantRandomTechBoostEffect::InitializeData(
     if (!amount || start == UINT32_MAX || end == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        5345, 0x33, 0) BoostData;
+        C6_SOURCE_LINE(5345, 7054), 0x33, 0) BoostData;
     data->m_amount = amount;
     data->m_startEra = EraTypes(start);
     data->m_endEra = EraTypes(end);
@@ -6754,7 +6754,7 @@ GameEffectAnalysis::AnalysisData* GrantUnitEffect::InitializeData(
     if (!amount || type == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2371, 0x33, 0) GrantUnitData;
+        C6_SOURCE_LINE(2371, 7245), 0x33, 0) GrantUnitData;
     data->m_amount = amount;
     data->m_unit = UnitTypes(type);
     return data;
@@ -6851,7 +6851,7 @@ GameEffectAnalysis::AnalysisData* AdjustPurchasePlotEffect::InitializeData(
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            6694, 0x33, 0) PurchasePlotData;
+            C6_SOURCE_LINE(6694, 7347), 0x33, 0) PurchasePlotData;
         data->m_multiplier = amount;
     }
     return data;
@@ -6892,7 +6892,7 @@ GameEffectAnalysis::AnalysisData* AdjustResourceAccumulationEffect::InitializeDa
     if (!amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        7989, 0x33, 0) PlayerResourceAccumulationtData;
+        C6_SOURCE_LINE(7989, 7394), 0x33, 0) PlayerResourceAccumulationtData;
     data->m_amount = amount;
     data->eResource = ResourceTypes(resource);
     return data;
@@ -7173,7 +7173,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTradeYieldPerDestLuxu
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        7989, 0x33, 0) CityTradeYieldChangeData;
+        C6_SOURCE_LINE(7989, 7713), 0x33, 0) CityTradeYieldChangeData;
     data->m_Amount = amount;
     data->m_YieldType = static_cast<YieldTypes>(yield);
     return data;
@@ -7527,7 +7527,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteTourismEffect::
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            6072, 0x33, 0) TradeData;
+            C6_SOURCE_LINE(6072, 8108), 0x33, 0) TradeData;
         data->m_amount = amount;
     }
     return data;
@@ -7608,7 +7608,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteOriginAllyEffec
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        8148, 0x33, 0) TradeData;
+        C6_SOURCE_LINE(8148, 8195), 0x33, 0) TradeData;
     data->m_amount = amount;
     data->m_Yield = static_cast<YieldTypes>(yield);
     return data;
@@ -7654,7 +7654,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerYieldPerToken::Init
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2075, 0x33, 0) PlayerYieldData;
+        C6_SOURCE_LINE(2075, 8244), 0x33, 0) PlayerYieldData;
     data->m_amount = amount;
     data->m_Yield = static_cast<YieldTypes>(yield);
     return data;
@@ -7763,7 +7763,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitNoForeignSpreadEffect
     if (!value) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        3398, 0x33, 0) ForeignSpreadData;
+        C6_SOURCE_LINE(3398, 8371), 0x33, 0) ForeignSpreadData;
     data->m_noSpread = value;
     return data;
 }
@@ -7801,7 +7801,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteDomesticE
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        8195, 0x33, 0) TradeData;
+        C6_SOURCE_LINE(8195, 8419), 0x33, 0) TradeData;
     data->m_Amount = amount;
     data->m_Yield = static_cast<YieldTypes>(yield);
     return data;
@@ -7949,7 +7949,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitStrengthReductionEffe
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            6313, 0x33, 0) StengthData;
+            C6_SOURCE_LINE(6313, 8591), 0x33, 0) StengthData;
         data->m_Amount = amount;
     }
     return data;
@@ -8042,7 +8042,7 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerWarWearinessModEffect::InitializeD
     if (!applies || !amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        5962, 0x33, 0) WarWearinessData;
+        C6_SOURCE_LINE(5962, 8695), 0x33, 0) WarWearinessData;
     data->m_Amount = amount;
     data->m_Halved = !overall && (enemy != domestic);
     return data;
@@ -8147,7 +8147,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustAllianceResearchAgreement
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            8812, 0x33, 0) AllianceResearchData;
+            C6_SOURCE_LINE(8812, 8811), 0x33, 0) AllianceResearchData;
         data->m_Amount = amount;
     }
     return data;
