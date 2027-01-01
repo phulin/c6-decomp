@@ -281,8 +281,8 @@ inline lua_State* Value::GetLuaState() const { return m_pkLuaState; }
 template<class T>
 T Value::GetAs() const {
     using Analog = std::conditional_t<std::is_same<T, unsigned int>::value, lua_Number, T>;
-    T result{};
     Details::LockAccess();
+    T result{};
     if (Push()) {
         Analog analog = Details::Get<Analog>(m_pkLuaState, lua_gettop(m_pkLuaState));
         bool valid = true;
