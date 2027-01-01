@@ -145,9 +145,31 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
 }
 
 // Linux XP2 RVA 0x2cd8d80
-int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->CanDeclareWarOn(static_cast<GameCore::PlayerTypes>((lua_isnumber(L, 2) != 0 ? lua_tointeger(L, 2) : -1)), static_cast<GameCore::WarTypes>((lua_isnumber(L, 3) != 0 ? lua_tointeger(L, 3) : 1133958949)), (lua_isboolean(L, 4) != 0 ? lua_toboolean(L, 4) : 0), lua_isnumber(L, 5) == 0 || lua_tointeger(L, 5) != 0, -1, nullptr));
+int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+
+    PlayerTypes targetPlayer = PlayerTypes::NO_PLAYER;
+    if (lua_isnumber(L, 2)) {
+        targetPlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    }
+
+    WarTypes warType = static_cast<WarTypes>(1133958949);
+    if (lua_isnumber(L, 3)) {
+        warType = static_cast<WarTypes>(lua_tointeger(L, 3));
+    }
+
+    bool assumeDenounce = false;
+    if (lua_isboolean(L, 4)) {
+        assumeDenounce = lua_toboolean(L, 4);
+    }
+
+    int denounceTurns = -1;
+    if (lua_isnumber(L, 5)) {
+        denounceTurns = lua_tointeger(L, 5);
+    }
+
+    bool retVal = pkInstance->CanDeclareWarOn(targetPlayer, warType, assumeDenounce, denounceTurns != 0, -1, nullptr);
+    lua_pushboolean(L, retVal);
     return 1;
 }
 

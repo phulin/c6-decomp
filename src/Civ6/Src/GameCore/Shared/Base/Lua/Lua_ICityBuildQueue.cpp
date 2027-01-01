@@ -169,23 +169,26 @@ int32 ICityBuildQueue::lGetAvailableProductionTypes(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2ca3470
-int32 ICityBuildQueue::lHasProductionProgress(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    if (numberOrHash != 366026264) {
-        if (numberOrHash != 135083828) {
-            if (numberOrHash == -660405657) {
-                lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 3))));
-                return 1;
-            }
-            luaL_error(L, "Unknown production type.");
-            return 0;
-        }
-        lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 3))));
+int32 ICityBuildQueue::lHasProductionProgress(lua_State* L) {
+    City::BuildQueue* pkInstance = GetInstance(L, 1, true);
+
+    const uint eObjectType = Utility::GetNumberOrHash(L, 2);
+    if (eObjectType == 0xd8a30267) {
+        const BuildingTypes eType = static_cast<BuildingTypes>(lua_tointeger(L, 3));
+        lua_pushboolean(L, pkInstance->HasProductionProgress(eType));
+        return 1;
+    } else if (eObjectType == 0x80d3734) {
+        const DistrictTypes eType = static_cast<DistrictTypes>(lua_tointeger(L, 3));
+        lua_pushboolean(L, pkInstance->HasProductionProgress(eType));
+        return 1;
+    } else if (eObjectType == 0x15d11e18) {
+        const UnitTypes eType = static_cast<UnitTypes>(lua_tointeger(L, 3));
+        lua_pushboolean(L, pkInstance->HasProductionProgress(eType));
         return 1;
     }
-    lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::UnitTypes>(lua_tointeger(L, 3))));
-    return 1;
+
+    luaL_error(L, "Unknown production type.");
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca3530
@@ -203,23 +206,26 @@ int32 ICityBuildQueue::lHasDistrictProductionProgress(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2ca35d0
-int32 ICityBuildQueue::lHasBeenPlaced(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    if (numberOrHash != 366026264) {
-        if (numberOrHash != 135083828) {
-            if (numberOrHash == -660405657) {
-                lua_pushboolean(L, instance->HasBeenPlaced(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 3))));
-                return 1;
-            }
-            luaL_error(L, "Unknown production type.");
-            return 0;
-        }
-        lua_pushboolean(L, instance->HasBeenPlaced(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 3))));
+int32 ICityBuildQueue::lHasBeenPlaced(lua_State* L) {
+    City::BuildQueue* pkInstance = GetInstance(L, 1, true);
+
+    const uint eObjectType = Utility::GetNumberOrHash(L, 2);
+    if (eObjectType == 0xd8a30267) {
+        const BuildingTypes eType = static_cast<BuildingTypes>(lua_tointeger(L, 3));
+        lua_pushboolean(L, pkInstance->HasBeenPlaced(eType));
+        return 1;
+    } else if (eObjectType == 0x80d3734) {
+        const DistrictTypes eType = static_cast<DistrictTypes>(lua_tointeger(L, 3));
+        lua_pushboolean(L, pkInstance->HasBeenPlaced(eType));
+        return 1;
+    } else if (eObjectType == 0x15d11e18) {
+        const UnitTypes eType = static_cast<UnitTypes>(lua_tointeger(L, 3));
+        lua_pushboolean(L, pkInstance->HasBeenPlaced(HashID(static_cast<int>(eType))));
         return 1;
     }
-    lua_pushboolean(L, instance->HasBeenPlaced(GameCore::HashID(lua_tointeger(L, 3))));
-    return 1;
+
+    luaL_error(L, "Unknown production type.");
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca36b0

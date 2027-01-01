@@ -112,28 +112,36 @@ static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<PlotEntry>, 1408>
 static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<VisibilityEntry>, 640> ms_aVisibilityEventInstances;
 
 uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instance* plot, bool) {
-    if (type != Type::PLOT) return 0xffffffffu;
-    PlotEntry entry;
-    Plot::Instance::Fill(plot, &entry.m_kConstants);
-    Plot::Instance::Fill(plot, &entry.m_kVariants, false);
-    Plot::Instance::Fill(plot, &entry.m_kCacheVariants);
-    Plot::Instance::Fill(plot, &entry.m_kCityAttributes, false);
-    entry.m_eCommand = command;
-    return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<PlotEntry>(entry));
+    if (type == Type::PLOT) {
+        PlotEntry entry;
+        Plot::Instance::Fill(plot, &entry.m_kConstants);
+        Plot::Instance::Fill(plot, &entry.m_kVariants, false);
+        Plot::Instance::Fill(plot, &entry.m_kCacheVariants);
+        Plot::Instance::Fill(plot, &entry.m_kCityAttributes, false);
+
+        entry.m_eCommand = command;
+        return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<PlotEntry>(entry));
+    }
+
+    return 0xffffffffu;
 }
 
 uint Manager::Add(Type type, Command command, PlayerTypes player,
                   const GameCore::Map::Player::Visibility::Instance* visibility,
                   uint plot, VisibilityLayerTypes layer, bool) {
-    if (type != Type::VISIBILITY) return 0xffffffffu;
-    VisibilityEntry entry;
-    entry.m_eCommand = command;
-    entry.m_ePlayer = player;
-    entry.m_uiPlotIndex = plot;
-    entry.m_eLayerType = layer;
-    entry.m_iLayerValue = visibility->GetVisibilityCount(plot, static_cast<uint>(layer));
-    entry.m_bRevealed = visibility->IsRevealed(plot);
-    return ms_aVisibilityEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<VisibilityEntry>(entry));
+    if (type == Type::VISIBILITY) {
+        VisibilityEntry entry;
+        entry.m_ePlayer = player;
+        entry.m_uiPlotIndex = plot;
+        entry.m_iLayerValue = visibility->GetVisibilityCount(plot, static_cast<uint>(layer));
+        entry.m_eLayerType = layer;
+        entry.m_bRevealed = visibility->IsRevealed(plot);
+
+        entry.m_eCommand = command;
+        return ms_aVisibilityEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<VisibilityEntry>(entry));
+    }
+
+    return 0xffffffffu;
 }
 
 void Manager::PublishMapPlotCacheDynamicPropertyUpdate(uint event, const PlotCoord& location, uint key) {

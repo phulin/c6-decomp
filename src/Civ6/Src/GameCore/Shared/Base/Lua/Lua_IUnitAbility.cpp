@@ -119,16 +119,19 @@ int32 IUnitAbility::lCanHaveAbility(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce3bb0
 int32 IUnitAbility::lGetAbilities(lua_State* L) {
-    auto* unit = GetInstance(L, 1, true);
-    auto abilities = unit->GetAbilities();
-    lua_createtable(L, int(abilities.size()), 0);
-    for (std::size_t i = 0; i < abilities.size(); ++i) {
+    auto* pkInstance = GetInstance(L, 1, true);
+
+    const auto aAbilities = pkInstance->GetAbilities();
+
+    lua_createtable(L, aAbilities.size(), 0);
+    int index = 1;
+    for (uint i = 0; i < aAbilities.size(); ++i) {
         lua_createtable(L, 0, 2);
-        lua_pushinteger(L, int(abilities[i]));
+        lua_pushinteger(L, static_cast<int>(aAbilities[i]));
         lua_setfield(L, -2, "Ability");
-        lua_pushinteger(L, unit->GetAbilityCount(abilities[i]));
+        lua_pushinteger(L, pkInstance->GetAbilityCount(aAbilities[i]));
         lua_setfield(L, -2, "Count");
-        lua_rawseti(L, -2, int(i + 1));
+        lua_rawseti(L, -2, index++);
     }
     return 1;
 }

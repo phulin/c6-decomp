@@ -384,10 +384,17 @@ int Culture::GetNumPoliciesUnlocked() const {
 
 // Linux XP2 RVA 0x27ca720
 bool Culture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsPolicyUnlocked(indexT))) return false;
-    return true;
+    const auto ePolicy = GameCore::Types::GetIndexT<PolicyTypes>(ePolicyHash);
+    if (ePolicy != PolicyTypes(-1)) {
+        const auto& kCulture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+        if (!kCulture.DoesLockExist(ePolicy)) {
+            return true;
+        } else {
+            if (kCulture.IsPolicyUnlocked(ePolicy))
+                return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27ca780
@@ -483,10 +490,17 @@ bool Culture::CanSlotPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) const 
 
 // Linux XP2 RVA 0x27cab90
 bool Culture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernmentTypes>(governmentHash);
-    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-    if (indexT == static_cast<GameCore::GovernmentTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsGovernmentUnlocked(indexT))) return false;
-    return true;
+    const auto eGovernment = GameCore::Types::GetIndexT<GovernmentTypes>(governmentHash);
+    if (eGovernment != GovernmentTypes(-1)) {
+        const auto& kCulture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+        if (!kCulture.DoesLockExist(eGovernment)) {
+            return true;
+        } else {
+            if (kCulture.IsGovernmentUnlocked(eGovernment))
+                return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27cabf0

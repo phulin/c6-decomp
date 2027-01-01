@@ -848,51 +848,43 @@ int32 IGame::lGetPhaseSound(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2788070
-int32 IGame::lGetProperty(lua_State * L) {
-    auto& properties = GetInstance(L, 1)->GetProperties();
-    const auto value = lua_gettop(L);
-    if (value > 0) {
-        if (lua_isnumber(L, 2 - (value == 1)) != 0) {
-            auto* variant = properties.FindVariant(lua_tointeger(L, 2 - (value == 1)));
-            if (variant) {
-                auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-                scriptSystem->PushDataVariantValue(L, *variant);
-                return 1;
-            }
-            return 0;
-        }
-        if (lua_isstring(L, 2 - (value == 1)) != 0) {
-            const auto value2 = lua_tostring(L, 2 - (value == 1));
-            if (*value2 != 0) {
-                auto* manager = properties.GetManager();
-                auto* variant2 = properties.FindVariant(static_cast<unsigned int>(manager->CreateKey(value2)));
-                if (variant2) {
-                    auto* scriptSystem2 = GameCore::Context::Globals::GetScriptSystem();
-                    scriptSystem2->PushDataVariantValue(L, *variant2);
-                    return 1;
-                }
+int32 IGame::lGetProperty(lua_State* L) {
+    Cache::Game::Instance* pkInstance = GetInstance(L, 1);
+    const auto& properties = pkInstance->GetProperties();
+    Data::VariantKey hKey = 0;
+
+    const int iParamCount = lua_gettop(L);
+    if (iParamCount >= 1) {
+        // Allow either Game.GetProperty or Game:GetProperty
+        const int iParamStart = iParamCount > 1 ? 2 : 1;
+
+        if (lua_isnumber(L, iParamStart)) {
+            hKey = lua_tointeger(L, iParamStart);
+        } else if (lua_isstring(L, iParamStart)) {
+            const char* pszString = lua_tostring(L, iParamStart);
+            if (*pszString != 0)
+                hKey = properties.GetManager()->CreateKey(pszString);
+            else
                 return 0;
-            }
-            return 0;
         }
-        auto* variant3 = properties.FindVariant(0);
-        if (variant3) {
-            auto* scriptSystem3 = GameCore::Context::Globals::GetScriptSystem();
-            scriptSystem3->PushDataVariantValue(L, *variant3);
+
+        const auto* pkVariant = properties.FindVariant(hKey);
+        if (pkVariant) {
+            const auto& kVariant = *pkVariant;
+            GameCore::Context::Globals::GetScriptSystem()->PushDataVariantValue(L, kVariant);
             return 1;
         }
-        return 0;
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2788140
  
-int32 IGame::lGetProperties(lua_State * L) {
-    const auto* game = GetInstance(L, 1);
-     
-    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-    scriptSystem->PushDataVariantMap(L, game->GetProperties(), true);   return 1;
+int32 IGame::lGetProperties(lua_State* L) {
+    Cache::Game::Instance* pkInstance = GetInstance(L, 1);
+    const auto& properties = pkInstance->GetProperties();
+    GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMap(L, properties, true);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2788180

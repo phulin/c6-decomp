@@ -687,8 +687,12 @@ bool Instance::RestoreVisibility() {
 
 // Linux XP2 RVA 0x2661910
 bool Instance::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
-    if (ePrevPlayer != static_cast<GameCore::PlayerTypes>(-1)) return EditMap().SwapVisibility(ePrevPlayer);
-    return RestoreVisibility();
+    if (ePrevPlayer == GameCore::PlayerTypes::NO_PLAYER)
+        return RestoreVisibility();
+
+    bool bResult = true;
+    bResult &= EditMap().SwapVisibility(ePrevPlayer);
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2661930

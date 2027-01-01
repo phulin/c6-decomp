@@ -94,10 +94,10 @@ int32 IPlayerResources::lGetResourceAmount(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2cdc430
-int32 IPlayerResources::lHasResource(lua_State * L) {
-    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->GetResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), static_cast<GameCore::ResourceOwnershipTypes>(0), true) != 0);
+int32 IPlayerResources::lHasResource(lua_State* L) {
+    HashID eHash(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    bool bHasResource = GetInstance(L, 1, true)->GetResourceAmount(GameCore::Types::GetIndex(static_cast<ResourceTypes>(eHash.ID)), static_cast<ResourceOwnershipTypes>(0), true) != 0;
+    lua_pushboolean(L, bHasResource);
     return 1;
 }
 

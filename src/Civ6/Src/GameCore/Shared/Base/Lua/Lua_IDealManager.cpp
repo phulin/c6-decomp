@@ -246,7 +246,7 @@ int32 IDealManager::lGetPossibleDealItems(lua_State* L) {
     // The sub type and the deal may come in either order.
     uint uiSubType = 0;
 
-    for (int i = 0; i < 2; ++i) {
+    for (uint i = 0; i < 2; ++i) {
         if (lua_gettop(L) >= iParamIndex) {
             if (lua_istable(L, iParamIndex)) {
                 pkForDeal = IDeal::GetInstance(L, iParamIndex, false);

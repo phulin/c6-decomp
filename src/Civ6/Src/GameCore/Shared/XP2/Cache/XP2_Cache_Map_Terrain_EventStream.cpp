@@ -131,14 +131,19 @@ namespace GameCore::Cache::Map::Terrain::EventStream {
 
 // Linux XP2 RVA 0x2815910
 uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instance* plot, bool) {
-    if (type != Type::COASTALLOWLAND) return 0xffffffffu;
-    CoastalLowLandEntry entry;
-    entry.m_eCommand = command;
-    if (command == Command::REMOVE)
-        entry.m_kCoastalLowland.m_iPlotIndex = plot->GetIndex();
-    else if (!Terrain::Manager::Get().FillCacheFromSource(plot->GetIndex(), &entry.m_kCoastalLowland))
-        return 0xffffffffu;
-    return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<CoastalLowLandEntry>(entry));
+    if (type == Type::COASTALLOWLAND) {
+        CoastalLowLandEntry entry;
+        entry.m_eCommand = command;
+        if (command == Command::REMOVE) {
+            entry.m_kCoastalLowland.m_iPlotIndex = plot->GetIndex();
+            return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<CoastalLowLandEntry>(entry));
+        } else {
+            if (Terrain::Manager::Get().FillCacheFromSource(plot->GetIndex(), &entry.m_kCoastalLowland))
+                return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<CoastalLowLandEntry>(entry));
+        }
+    }
+
+    return 0xffffffffu;
 }
 
 // Linux XP2 RVA 0x2815a70

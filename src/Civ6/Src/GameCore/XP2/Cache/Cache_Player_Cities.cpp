@@ -261,24 +261,27 @@ GameCore::Cache::City::Instance * Cities::GetFirstRangedAttackCity() const {
 }
 
 // Linux XP2 RVA 0x27c9460
-const GameCore::Cache::City::Instance * Cities::FindClosest(const GameCore::PlotCoord kFromLocation, int * piDistance) const {
-    const auto& map = GameCore::Cache::Map::GetInstance();
-    if (map.IsPlot(kFromLocation)) {
-        const GameCore::Cache::City::Instance* closest = nullptr;
-        int closestDistance = 2147483647;
+const GameCore::Cache::City::Instance* Cities::FindClosest(const GameCore::PlotCoord kFromLocation, int* piDistance) const {
+    const City::Instance* pkCity = nullptr;
+
+    const Map::Instance& kMap = Map::GetInstance();
+    int iClosestDistance = 2147483647;
+
+    if (kMap.IsPlot(kFromLocation)) {
         for (auto it = Begin(); it != End(); ++it) {
-            const auto& city = *it;
-            const int distance = map.GetPlotDistance(kFromLocation, city.GetLocation());
-            if (distance < closestDistance) {
-                closestDistance = distance;
-                closest = &city;
+            const City::Instance& kCity = *it;
+            const int iDistance = kMap.GetPlotDistance(kFromLocation, kCity.GetLocation());
+            if (iDistance < iClosestDistance) {
+                pkCity = &kCity;
+                iClosestDistance = iDistance;
             }
         }
-        if (piDistance) *piDistance = closestDistance;
-        return closest;
     }
-    if (piDistance) *piDistance = 2147483647;
-    return nullptr;
+
+    if (piDistance)
+        *piDistance = iClosestDistance;
+
+    return pkCity;
 }
 
 // Linux XP2 RVA 0x27c9590

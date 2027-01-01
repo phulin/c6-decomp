@@ -75,17 +75,16 @@ void Techs::Update(const GameCore::Player::Techs* pkTechs, bool bUpdateChildObje
 }
 
 // Linux XP2 RVA 0x27ec9d0
-void Techs::Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & event, bool) {
-    const auto& values = event.m_kValues;
-    m_kValues.m_kResearchQueue = values.m_kResearchQueue;
-    m_kValues.m_kVariants = values.m_kVariants;
-    m_kValues.m_abBoostTriggered = values.m_abBoostTriggered;
-    m_kValues.m_abCanTriggerBoost = values.m_abCanTriggerBoost;
-    m_kValues.m_abHasTech = values.m_abHasTech;
-    m_kValues.m_abTechRevealed = values.m_abTechRevealed;
-    m_kValues.m_axResearchProgress = values.m_axResearchProgress;
-    m_kValues.m_ScienceYield = values.m_ScienceYield;
-    m_TurnsLeftForTech = event.m_TurnsLeftForTech;
+void Techs::Update(const GameCore::Cache::PlayerTechs::EventStream::Entry& kEventData, bool) {
+    m_kValues.m_kResearchQueue = kEventData.m_kValues.m_kResearchQueue;
+    m_kValues.m_kVariants = kEventData.m_kValues.m_kVariants;
+    m_kValues.m_abBoostTriggered = kEventData.m_kValues.m_abBoostTriggered;
+    m_kValues.m_abCanTriggerBoost = kEventData.m_kValues.m_abCanTriggerBoost;
+    m_kValues.m_abHasTech = kEventData.m_kValues.m_abHasTech;
+    m_kValues.m_abTechRevealed = kEventData.m_kValues.m_abTechRevealed;
+    m_kValues.m_axResearchProgress = kEventData.m_kValues.m_axResearchProgress;
+    m_kValues.m_ScienceYield = kEventData.m_kValues.m_ScienceYield;
+    m_TurnsLeftForTech = kEventData.m_TurnsLeftForTech;
 }
 
 // Linux XP2 RVA 0x27eca90

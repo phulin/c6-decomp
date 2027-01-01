@@ -100,7 +100,7 @@ void Improvement::Instance::SetDirection(GameCore::DirectionTypes eDirection, bo
         if (bExclusive) {
             EditProperties().SetVariant(0xf9fa9bc3u, 1u << static_cast<uint>(eDirection));
         } else {
-            EditProperties().SetVariant(0xf9fa9bc3u, GetDirections() | (1u << static_cast<uint>(eDirection)));
+            EditProperties().SetVariant(0xf9fa9bc3u, GetDirections() | (1 << static_cast<int>(eDirection)));
         }
     }
 }

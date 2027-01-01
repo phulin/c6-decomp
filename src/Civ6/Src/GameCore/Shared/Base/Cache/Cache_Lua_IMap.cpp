@@ -330,7 +330,7 @@ int32 IMap::lGetContinentsInUse(lua_State* L) {
             if (static_cast<int>(Context::GetMap().GetPlotByIndex(iPlotIndex)->GetContinentType()) == iContinent) {
                 lua_pushinteger(L, iContinent);
                 lua_rawseti(L, -2, i++);
-                break;
+                iPlotIndex = iNumPlots;
             }
         }
     }
