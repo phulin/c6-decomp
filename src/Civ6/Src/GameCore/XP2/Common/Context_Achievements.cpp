@@ -2361,87 +2361,121 @@ void Achievements::OnProjectAdvancedInCity(City::Instance* pCity, ProjectTypes e
 
 // Linux XP2 RVA 0x28fba50
 void Achievements::OnGameTurnStarted(uint) {
-    if (!CanUnlockAchievements()) return;
-    for (Player::Instance* const& major : Globals::GetGame()->GetPlayerManager().GetAliveMajors()) {
-        const auto civilizationType = Globals::GetPlayer(major->GetID()).GetCivilizationType();
-        City::CityHexspace::GetNumPlots();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-        const auto& player = Globals::GetPlayer(major->GetID());
-        if (player.IsHuman()) {
-            const auto* map = Globals::GetMap();
-            const auto& cityPlots = map->GetCityPlots();
-            const auto* canal = Definitions::GetDistrictDefinitions().Find(Utilities::MakeHash("DISTRICT_CANAL"));
-            const auto* dam = Definitions::GetDistrictDefinitions().Find(Utilities::MakeHash("DISTRICT_DAM"));
-            const auto* aqueduct = Definitions::GetDistrictDefinitions().Find(Utilities::MakeHash("DISTRICT_AQUEDUCT"));
-            const auto* bridge = Definitions::GetBuildingDefinitions().Find(Utilities::MakeHash("BUILDING_GOLDEN_GATE_BRIDGE"));
-            const auto* tunnel = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_MOUNTAIN_TUNNEL"));
-            const auto railroad = static_cast<RouteTypes>(Definitions::GetRouteDefinitions().FindIndex("ROUTE_RAILROAD"));
-            for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city) {
-                bool hasCanal = false;
-                bool hasDam = false;
-                bool hasAqueduct = false;
-                bool hasBridge = false;
-                bool hasRailroad = false;
-                bool hasTunnel = false;
-                uint zombies = 0;
-                Map::CityPlotArray plots;
-                cityPlots.GetPurchasedPlots(city->GetComponentID(), plots);
-                hasBridge = bridge && city->GetBuildings().HasBuilding(static_cast<BuildingTypes>(bridge->GetCollectionIndex()));
-                hasCanal = canal && city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(canal->GetCollectionIndex()), true, false);
-                hasAqueduct = aqueduct && city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(aqueduct->GetCollectionIndex()), true, false);
-                hasDam = dam && city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(dam->GetCollectionIndex()), true, false);
-                for (const auto index : plots) {
-                    const auto* plot = map->GetPlot(index);
-                    if (tunnel && plot->GetImprovementType() == static_cast<ImprovementTypes>(tunnel->GetCollectionIndex())) {
-                        hasTunnel = true;
+    if (!CanUnlockAchievements()) {
+        return;
+    }
+
+    for (Player::Instance* const& Civ : Globals::GetGame()->GetPlayerManager().GetAliveMajors()) {
+        const CivilizationTypes eCiv = Globals::GetPlayer(Civ->GetID()).GetCivilizationType();
+        const int iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
+        const auto* civ = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(eCiv));
+        const auto& kPlayer = Globals::GetPlayer(Civ->GetID());
+
+        if (kPlayer.IsHuman()) {
+            const Map::Instance* pkMap = Globals::GetMap();
+            const auto& kMapCityPlots = pkMap->GetCityPlots();
+            const auto* const canalDef = Definitions::GetDistrictDefinitions().Find(Utilities::MakeHash("DISTRICT_CANAL"));
+            const auto* const damDef = Definitions::GetDistrictDefinitions().Find(Utilities::MakeHash("DISTRICT_DAM"));
+            const auto* const aqueductDef = Definitions::GetDistrictDefinitions().Find(Utilities::MakeHash("DISTRICT_AQUEDUCT"));
+            const auto* const goldenGateDef = Definitions::GetBuildingDefinitions().Find(Utilities::MakeHash("BUILDING_GOLDEN_GATE_BRIDGE"));
+            const auto* const tunnelDef = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_MOUNTAIN_TUNNEL"));
+            const int32 railroadType = Definitions::GetRouteDefinitions().FindIndex("ROUTE_RAILROAD");
+
+            for (auto pCity = kPlayer.GetCities().Begin(); pCity != kPlayer.GetCities().End(); ++pCity) {
+                Map::CityPlotArray kPlots;
+                kMapCityPlots.GetPurchasedPlots(pCity->GetComponentID(), kPlots);
+                bool bCanal, bDam, bAqueduct, bRailroad, bGoldenGate, bTunnel;
+                bCanal = bDam = bAqueduct = bRailroad = bGoldenGate = bTunnel = false;
+
+                if (goldenGateDef != nullptr && pCity->GetBuildings().HasBuilding(static_cast<BuildingTypes>(goldenGateDef->GetCollectionIndex()))) {
+                    bGoldenGate = true;
+                }
+
+                if (canalDef != nullptr && pCity->GetDistricts().HasDistrict(static_cast<DistrictTypes>(canalDef->GetCollectionIndex()), true, false)) {
+                    bCanal = true;
+                }
+
+                if (aqueductDef != nullptr && pCity->GetDistricts().HasDistrict(static_cast<DistrictTypes>(aqueductDef->GetCollectionIndex()), true, false)) {
+                    bAqueduct = true;
+                }
+
+                if (damDef != nullptr && pCity->GetDistricts().HasDistrict(static_cast<DistrictTypes>(damDef->GetCollectionIndex()), true, false)) {
+                    bDam = true;
+                }
+
+                for (const int iPlot : kPlots) {
+                    const Map::Plot::Instance* pkPlot = pkMap->GetPlot(iPlot);
+
+                    if (tunnelDef != nullptr && pkPlot->GetImprovementType() == static_cast<ImprovementTypes>(tunnelDef->GetCollectionIndex())) {
+                        bTunnel = true;
                     }
-                    if (plot->GetRouteType() == railroad) hasRailroad = true;
-                    if (hasCanal && hasDam && hasAqueduct && hasRailroad && hasBridge && hasTunnel) {
-                        UnlockAchievement(plot->GetOwner(), "VSV_ACHIEVEMENT_13");
+
+                    if (pkPlot->GetRouteType() == static_cast<RouteTypes>(railroadType)) {
+                        bRailroad = true;
+                    }
+
+                    if (bCanal && bDam && bAqueduct && bRailroad && bGoldenGate && bTunnel) {
+                        UnlockAchievement(pkPlot->GetOwner(), "VSV_ACHIEVEMENT_13");
                     }
                 }
-                const auto* zombie = Definitions::GetUnitDefinitions().Find("UNIT_MODE_ZOMBIE");
-                if (zombie) {
-                    for (auto unit = player.GetUnits().Begin(); unit != player.GetUnits().End(); ++unit) {
-                        if (static_cast<UnitTypes>(zombie->GetCollectionIndex()) == unit->GetType()) ++zombies;
+
+                int iControlledZombies = 0;
+                const auto* const pZombieInfo = Definitions::GetUnitDefinitions().Find("UNIT_MODE_ZOMBIE");
+                if (pZombieInfo != nullptr) {
+                    for (auto pUnit = kPlayer.GetUnits().Begin(); pUnit != kPlayer.GetUnits().End(); ++pUnit) {
+                        if (static_cast<UnitTypes>(pZombieInfo->GetCollectionIndex()) == pUnit->GetType()) {
+                            ++iControlledZombies;
+                        }
                     }
-                    if (zombies < 20) continue;
-                    UnlockAchievement(player.GetID(), "STK6_ACHIEVEMENT_03");
+
+                    if (!(iControlledZombies < 20)) {
+                        UnlockAchievement(kPlayer.GetID(), "STK6_ACHIEVEMENT_03");
+                    }
                 }
             }
         }
-        if (civilization && Platform::strcmp("CIVILIZATION_SWEDEN", civilization->GetCivilizationType()) == 0) {
-            const auto* map = Globals::GetMap();
-            const auto* museum = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_OPEN_AIR_MUSEUM"));
-            if (museum) {
-                // The search below stops before the two water terrains.
-                static const int Terrains[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
-                const auto museumType = static_cast<ImprovementTypes>(museum->GetCollectionIndex());
-                int distinct = 0;
-                const Map::Plot::Instance* cityPlot;
-                {
-                    int seen[5] = {};
-                    for (auto city = major->GetCities().Begin(); city != major->GetCities().End(); ++city) {
-                        Map::CityPlotArray plots;
-                        map->GetCityPlots().GetPurchasedPlots(city->GetComponentID(), plots);
-                        for (const auto index : plots) {
-                            if (map->GetPlot(index)->GetImprovementType() != museumType) continue;
-                            cityPlot = map->GetPlot(city->GetLocation());
-                            if (cityPlot) {
-                                for (int i = 0; i < 15; ++i) {
-                                    if (static_cast<int>(cityPlot->GetTerrainType()) == Terrains[i] && seen[i / 3] == 0) {
-                                        seen[i / 3] = 1;
-                                        ++distinct;
+
+        if (civ != nullptr && Platform::strcmp("CIVILIZATION_SWEDEN", civ->GetCivilizationType()) == 0) {
+            const Map::Instance* const pkMap = Globals::GetMap();
+            const auto& kMapCityPlots = pkMap->GetCityPlots();
+            static const TerrainTypes Terrains[] = {static_cast<TerrainTypes>(0), static_cast<TerrainTypes>(1), static_cast<TerrainTypes>(2), static_cast<TerrainTypes>(3), static_cast<TerrainTypes>(4), static_cast<TerrainTypes>(5), static_cast<TerrainTypes>(6), static_cast<TerrainTypes>(7), static_cast<TerrainTypes>(8), static_cast<TerrainTypes>(9), static_cast<TerrainTypes>(10), static_cast<TerrainTypes>(11), static_cast<TerrainTypes>(12), static_cast<TerrainTypes>(13), static_cast<TerrainTypes>(14), static_cast<TerrainTypes>(15), static_cast<TerrainTypes>(16)};
+            int iTerrainTypes[6];
+            const auto* const pImprovementInfo = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_OPEN_AIR_MUSEUM"));
+            if (pImprovementInfo != nullptr) {
+                const ImprovementTypes eOpenAirMarket = static_cast<ImprovementTypes>(pImprovementInfo->GetCollectionIndex());
+                const Map::Plot::Instance* pkPlot;
+                int iCitiesQualifying = 0;
+                memset(iTerrainTypes, 0, sizeof(int) * 5);
+
+                for (auto pCity = Civ->GetCities().Begin(); pCity != Civ->GetCities().End(); ++pCity) {
+                    Map::CityPlotArray kPlots;
+                    kMapCityPlots.GetPurchasedPlots(pCity->GetComponentID(), kPlots);
+                    bool bHasOpenAir = false;
+                    for (const int iPlot : kPlots) {
+                        if (pkMap->GetPlot(iPlot)->GetImprovementType() == eOpenAirMarket) {
+                            bHasOpenAir = true;
+                            break;
+                        }
+                    }
+
+                    if (bHasOpenAir) {
+                        pkPlot = pkMap->GetPlot(pCity->GetLocation());
+                        if (pkPlot != nullptr) {
+                            for (int t = 0; t < 15; ++t) {
+                                if (pkPlot->GetTerrainType() == Terrains[t]) {
+                                    if (iTerrainTypes[t / 3] == 0) {
+                                        iTerrainTypes[t / 3] = 1;
+                                        ++iCitiesQualifying;
                                         break;
                                     }
                                 }
                             }
-                            break;
                         }
                     }
                 }
-                if (distinct >= 5) {
-                    UnlockAchievement(cityPlot->GetOwner(), "VSV_ACHIEVEMENT_29");
+
+                if (iCitiesQualifying >= 5) {
+                    UnlockAchievement(pkPlot->GetOwner(), "VSV_ACHIEVEMENT_29");
                     break;
                 }
             }

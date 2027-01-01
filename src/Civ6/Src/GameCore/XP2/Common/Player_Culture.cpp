@@ -3881,7 +3881,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
     } else if (eImprovement != GameCore::ImprovementTypes(-1)) {
         const auto & kImprovementInfo = GameCore::Definitions::GetImprovementDefinitions();
         const auto & kTourismInfo = GameCore::Definitions::GetImprovement_TourismDefinitions();
-        const auto * pkImprovementTourism = kTourismInfo.Find(
+        const GameCore::Definition::Improvement_TourismReference pkImprovementTourism = kTourismInfo.Find(
             kImprovementInfo.At(static_cast<unsigned int>(eImprovement))->GetTypeHash());
         if (pkImprovementTourism
             && (!pkImprovementTourism->GetPrereqCivicReference()
@@ -3899,7 +3899,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     int iTourism = pkCityInstance->GetCulture().GetTourismFromImprovementOnPlot(
                         eTourismType, pkPlot,
                         pkCityInstance->GetCulture().GetImprovementTourismModifier(eImprovement));
-                    iTourism *= (100 + iModifier) / 100;
+                    iTourism = iTourism * (100 + iModifier) / 100;
                     iReturnValue += iTourism;
                     if (bOutputtingString) {
                         szTitleString = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
@@ -3992,22 +3992,22 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     bool bFirst = true;
                     for (GameCore::Player::Instance * const & majorCiv :
                             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                        if (majorCiv->GetID() == kPlayer.GetID()) continue;
-                        const auto * const pkMajorCivEraInfo = GameCore::Definitions::GetEraDefinitions().At(
-                            static_cast<unsigned int>(majorCiv->GetEras().GetEra()));
-                        if (!pkMajorCivEraInfo
-                            || pkMajorCivEraInfo->GetChronologyIndex()
-                                < pkMinEraInfo->GetChronologyIndex()) {
-                            continue;
+                        if (majorCiv->GetID() != kPlayer.GetID()) {
+                            const auto * const pkMajorCivEraInfo = GameCore::Definitions::GetEraDefinitions().At(
+                                static_cast<unsigned int>(majorCiv->GetEras().GetEra()));
+                            if (pkMajorCivEraInfo != nullptr) {
+                                if (pkMajorCivEraInfo->GetChronologyIndex() >= pkMinEraInfo->GetChronologyIndex()) {
+                                    if (!bFirst) {
+                                        szCivList += ", ";
+                                    } else {
+                                        szCivList = "";
+                                        bFirst = false;
+                                    }
+                                    szCivList += Localization::Lookup(
+                                        majorCiv->GetConfiguration().GetCivilizationShortDescription()).toUTF8();
+                                }
+                            }
                         }
-                        if (bFirst) {
-                            szCivList = "";
-                            bFirst = false;
-                        } else {
-                            szCivList += ", ";
-                        }
-                        szCivList += Localization::Lookup(
-                            majorCiv->GetConfiguration().GetCivilizationShortDescription()).toUTF8();
                     }
                     szTourismInfoString << szCivList.c_str();
                 }

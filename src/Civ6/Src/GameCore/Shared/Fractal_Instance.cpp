@@ -28,6 +28,9 @@ struct VoronoiSeed {
 
 #include <cstdlib>
 
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+
 namespace GameCore::Fractal {
 
 // Linux XP2 RVA 0x2d32a60
@@ -103,46 +106,68 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
                                   GameCore::Random& random, byte* pbyHints, int,
                                   int iFlags, Instance* pRifts, int iFracXExp,
                                   int iFracYExp) {
+    int iSmooth;
+    int iScreen;
+    int iPass;
+    int iSum;
+    int iX, iY;
+    int iI;
+
     Reset();
-    if (iFracXExp < 0) iFracXExp = 7;
-    if (iFracYExp < 0) iFracYExp = 6;
+
+    if (iFracXExp < 0) {
+        iFracXExp = 7;
+    }
+    if (iFracYExp < 0) {
+        iFracYExp = 6;
+    }
+
     m_iFracXExp = iFracXExp;
     m_iFracYExp = iFracYExp;
     m_iFracX = 1 << m_iFracXExp;
     m_iFracY = 1 << m_iFracYExp;
-    for (int iX = 0; iX <= m_iFracX; ++iX) {
-        for (int iY = 0; iY <= m_iFracY; ++iY)
+
+    for (iX = 0; iX < m_iFracX + 1; ++iX) {
+        for (iY = 0; iY < m_iFracY + 1; ++iY) {
             m_aaiFrac[iX][iY] = 0;
+        }
     }
+
     m_iXs = iNewXs;
     m_iYs = iNewYs;
     m_iFlags = iFlags;
-    m_iXInc = (1000 << m_iFracXExp) / m_iXs;
-    m_iYInc = (1000 << m_iFracYExp) / m_iYs;
+    m_iXInc = (m_iFracX * 1000) / m_iXs;
+    m_iYInc = (m_iFracY * 1000) / m_iYs;
 
-    int iMinExp = m_iFracXExp < m_iFracYExp ? m_iFracXExp : m_iFracYExp;
-    int iSmooth = std::min(iMinExp, std::max(0, iMinExp - iGrain));
-    int iHintsWidth = (1 << (m_iFracXExp - iSmooth)) + !(m_iFlags & 1);
+    const int iMinExp = MIN(m_iFracXExp, m_iFracYExp);
+    iSmooth = MIN(MAX(iMinExp - iGrain, 0), iMinExp);
 
-    for (int iPass = iSmooth; iPass >= 0; --iPass) {
-        int iScreen = 0;
-        for (int iI = 0; iI <= iPass; ++iI)
+    const int iHintsWidth = (1 << (m_iFracXExp - iSmooth)) + ((m_iFlags & 1) ? 0 : 1);
+    const int iHintsHeight = (1 << (m_iFracYExp - iSmooth)) + ((m_iFlags & 2) ? 0 : 1);
+
+    for (iPass = iSmooth; iPass >= 0; --iPass) {
+        iScreen = 0;
+        for (iI = 0; iI <= iPass; ++iI) {
             iScreen |= 1 << iI;
+        }
 
         if (m_iFlags & 2) {
-            for (int iX = 0; iX <= m_iFracX; ++iX)
+            for (iX = 0; iX < m_iFracX + 1; ++iX) {
                 m_aaiFrac[iX][m_iFracY] = m_aaiFrac[iX][0];
+            }
         } else if (m_iFlags & 8) {
-            for (int iX = 0; iX <= m_iFracX; ++iX) {
+            for (iX = 0; iX < m_iFracX + 1; ++iX) {
                 m_aaiFrac[iX][0] = 0;
                 m_aaiFrac[iX][m_iFracY] = 0;
             }
         }
+
         if (m_iFlags & 1) {
-            for (int iY = 0; iY <= m_iFracY; ++iY)
+            for (iY = 0; iY < m_iFracY + 1; ++iY) {
                 m_aaiFrac[m_iFracX][iY] = m_aaiFrac[0][iY];
+            }
         } else if (m_iFlags & 8) {
-            for (int iY = 0; iY <= m_iFracY; ++iY) {
+            for (iY = 0; iY < m_iFracY + 1; ++iY) {
                 m_aaiFrac[0][iY] = 0;
                 m_aaiFrac[m_iFracX][iY] = 0;
             }
@@ -150,64 +175,65 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
 
         if (m_iFlags & 16) {
             if (m_iFlags & 2) {
-                for (int iX = 0; iX <= m_iFracX; ++iX) {
-                    for (int iI = 0; iI < m_iFracY / 6; ++iI) {
-                        const int iDivisor = 1 + std::abs(m_iFracY / 12 - iI);
-                        m_aaiFrac[iX][iI] /= iDivisor;
-                        m_aaiFrac[iX][iI + m_iFracY / 2] /= iDivisor;
+                for (iX = 0; iX < m_iFracX + 1; ++iX) {
+                    for (iI = 0; iI < m_iFracY / 6; ++iI) {
+                        m_aaiFrac[iX][iI] /= (std::abs((m_iFracY / 12) - iI) + 1);
+                        m_aaiFrac[iX][(m_iFracY / 2) + iI] /= (std::abs((m_iFracY / 12) - iI) + 1);
                     }
                 }
             }
+
             if (m_iFlags & 1) {
-                for (int iY = 0; iY <= m_iFracY; ++iY) {
-                    for (int iI = 0; iI < m_iFracX / 6; ++iI) {
-                        const int iDivisor = 1 + std::abs(m_iFracX / 12 - iI);
-                        m_aaiFrac[iI][iY] /= iDivisor;
-                        m_aaiFrac[iI + m_iFracX / 2][iY] /= iDivisor;
+                for (iY = 0; iY < m_iFracY + 1; ++iY) {
+                    for (iI = 0; iI < m_iFracX / 6; ++iI) {
+                        m_aaiFrac[iI][iY] /= (std::abs((m_iFracX / 12) - iI) + 1);
+                        m_aaiFrac[(m_iFracX / 2) + iI][iY] /= (std::abs((m_iFracX / 12) - iI) + 1);
                     }
                 }
             }
         }
 
-        for (int iX = 0;
-             iX < (m_iFracX >> iPass) + !(m_iFlags & 1); ++iX) {
-            for (int iY = 0;
-                 iY < (m_iFracY >> iPass) + !(m_iFlags & 2); ++iY) {
+        for (iX = 0; iX < (m_iFracX >> iPass) + !(m_iFlags & 1); ++iX) {
+            for (iY = 0; iY < (m_iFracY >> iPass) + !(m_iFlags & 2); ++iY) {
                 if (iPass == iSmooth) {
-                    if (!pbyHints) {
+                    if (pbyHints == nullptr) {
                         m_aaiFrac[iX << iPass][iY << iPass] = random.Get(256, "Fractal Gen");
                     } else {
-                        int iXX = iX % iHintsWidth;
-                        int iYY = iY % ((1 << (m_iFracYExp - iSmooth)) + !(m_iFlags & 2));
-                        int iHintsI = iYY * iHintsWidth + iXX;
+                        const int iXX = iX % iHintsWidth;
+                        const int iYY = iY % iHintsHeight;
+                        const int iHintsI = iYY * iHintsWidth + iXX;
+
                         m_aaiFrac[iX << iPass][iY << iPass] = pbyHints[iHintsI];
                     }
                 } else {
-                    int iSum;
+                    iSum = 0;
                     if ((iX << iPass) & iScreen) {
                         if ((iY << iPass) & iScreen) {
-                            iSum = (m_aaiFrac[(iX - 1) << iPass][(iY - 1) << iPass] +
-                                    m_aaiFrac[(iX + 1) << iPass][(iY - 1) << iPass] +
-                                    m_aaiFrac[(iX - 1) << iPass][(iY + 1) << iPass] +
-                                    m_aaiFrac[(iX + 1) << iPass][(iY + 1) << iPass]) >> 2;
+                            iSum += m_aaiFrac[(iX - 1) << iPass][(iY - 1) << iPass];
+                            iSum += m_aaiFrac[(iX + 1) << iPass][(iY - 1) << iPass];
+                            iSum += m_aaiFrac[(iX - 1) << iPass][(iY + 1) << iPass];
+                            iSum += m_aaiFrac[(iX + 1) << iPass][(iY + 1) << iPass];
+                            iSum >>= 2;
                             iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 2");
                             iSum -= 1 << (7 - iSmooth + iPass);
-                            iSum = std::min(255, std::max(0, iSum));
+                            iSum = MIN(MAX(iSum, 0), 255);
                             m_aaiFrac[iX << iPass][iY << iPass] = iSum;
                         } else {
-                            iSum = (m_aaiFrac[(iX - 1) << iPass][iY << iPass] +
-                                    m_aaiFrac[(iX + 1) << iPass][iY << iPass]) >> 1;
+                            iSum += m_aaiFrac[(iX - 1) << iPass][iY << iPass];
+                            iSum += m_aaiFrac[(iX + 1) << iPass][iY << iPass];
+                            iSum >>= 1;
                             iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 3");
                             iSum -= 1 << (7 - iSmooth + iPass);
-                            iSum = (255 > std::max(0, iSum) ? std::max(0, iSum) : 255);
+                            iSum = MIN(MAX(iSum, 0), 255);
                             m_aaiFrac[iX << iPass][iY << iPass] = iSum;
                         }
                     } else if ((iY << iPass) & iScreen) {
-                        iSum = (m_aaiFrac[iX << iPass][(iY - 1) << iPass] +
-                                m_aaiFrac[iX << iPass][(iY + 1) << iPass]) >> 1;
+                        iSum += m_aaiFrac[iX << iPass][(iY - 1) << iPass];
+                        iSum += m_aaiFrac[iX << iPass][(iY + 1) << iPass];
+                        iSum >>= 1;
                         iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 4");
                         iSum -= 1 << (7 - iSmooth + iPass);
-                        iSum = std::min(255, std::max(0, iSum));
+                        iSum = MIN(MAX(iSum, 0), 255);
                         m_aaiFrac[iX << iPass][iY << iPass] = static_cast<byte>(iSum);
                     }
                 }
@@ -215,10 +241,13 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
         }
     }
 
-    if (pRifts) TectonicAction(pRifts);
+    if (pRifts != nullptr) {
+        TectonicAction(pRifts);
+    }
+
     if (m_iFlags & 32) {
-        for (int iX = 0; iX < m_iFracX; ++iX) {
-            for (int iY = 0; iY < m_iFracY; ++iY) {
+        for (iX = 0; iX < m_iFracX; ++iX) {
+            for (iY = 0; iY < m_iFracY; ++iY) {
                 m_aaiFrac[iX][iY] = 255 - m_aaiFrac[iX][iY];
             }
         }

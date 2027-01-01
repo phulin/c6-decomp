@@ -342,41 +342,48 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
     int iSourceCenter = pkMap->GetPlotIndex(kLoc);
     const GameCore::Map::Player::Visibility::Instance& kPlayerVisibility =
         kPlayerVisibilityManager.GetVisibility(eOwner);
-    GameCore::DomainTypes eDomain = pkInstance->GetDomain();
     const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(eOwner);
+    GameCore::DomainTypes eDomain = pkInstance->GetDomain();
     GameCore::Player::UnitID kUnitID = pkInstance->GetComponentID();
 
     for (PlotArray::const_iterator itr = kSightPlotsArray.begin(); itr != kSightPlotsArray.end(); ++itr) {
         const GameCore::Unit::Sight::PlotEntry& kEntry = *itr;
         const GameCore::Map::Plot::Instance* pkPlot = pkMap->GetPlotUnchecked(static_cast<int>(kEntry.m_uiIndex));
-        const int iPlotIndex = pkPlot->GetIndex();
-        (void)iPlotIndex;
-        GameCore::HiddenVisibilityTypes eHiddenVisibilityForPlot = pkPlot->IsWater()
-            ? (eDomain == GameCore::DomainTypes::DOMAIN_SEA ? eHiddenType : static_cast<GameCore::HiddenVisibilityTypes>(-1))
-            : (eDomain == GameCore::DomainTypes::DOMAIN_LAND ? eHiddenType : static_cast<GameCore::HiddenVisibilityTypes>(-1));
-        bool bNaturalWonderRevealedBefore = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
+        int iPlotIndex = pkPlot->GetIndex();
+        GameCore::HiddenVisibilityTypes eHiddenVisibilityForPlot = eHiddenType;
+        if (pkPlot->IsWater()) {
+            if (eDomain != GameCore::DomainTypes::DOMAIN_SEA) {
+                eHiddenVisibilityForPlot = static_cast<GameCore::HiddenVisibilityTypes>(-1);
+            }
+        } else {
+            if (eDomain != GameCore::DomainTypes::DOMAIN_LAND) {
+                eHiddenVisibilityForPlot = static_cast<GameCore::HiddenVisibilityTypes>(-1);
+            }
+        }
+
+                   bool bNaturalWonderRevealedBefore = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
         bool bFirstReveal = !kPlayerVisibility.IsRevealed(kEntry.m_uiIndex);
         GameCore::Map::Player::Visibility::VisibilityChangeResult eResult =
             kPlayerVisibilityManager.ChangeVisibilityCount(eOwner, kEntry.m_uiIndex, iChange,
                 eHiddenVisibilityForPlot, true, kEntry.m_iRing < 2, iSourceCenter, iSightRange, kUnitID);
-        if (eResult != GameCore::Map::Player::Visibility::VISIBILITY_CHANGE_TO_VISIBLE) continue;
-
-        bool bNaturalWonderRevealedNow = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
-        if (bFirstReveal && !bNaturalWonderRevealedBefore && bNaturalWonderRevealedNow) {
-            const char* promotionClass = pkInstance->GetDefinition()->GetPromotionClass();
-            if (promotionClass && std::strcmp(promotionClass, "PROMOTION_CLASS_RECON") == 0) {
-                int iExperienceFromNatWonder =
-                    Context::Globals::GetParameters()->EXPERIENCE_REVEAL_NATURAL_WONDER();
-                GameCore::FixedPoint xModifiedXP =
-                    pkInstance->GetExperience().GetExperienceModifier(false) * GameCore::FixedPoint(iExperienceFromNatWonder);
-                pkInstance->EditExperience().ChangeExperience(xModifiedXP.AsInt());
+        if (eResult == GameCore::Map::Player::Visibility::VISIBILITY_CHANGE_TO_VISIBLE) {
+            bool bNaturalWonderRevealedNow = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
+            if (bFirstReveal && !bNaturalWonderRevealedBefore && bNaturalWonderRevealedNow) {
+                const char* promotionClass = pkInstance->GetDefinition()->GetPromotionClass();
+                if (promotionClass && std::strcmp(promotionClass, "PROMOTION_CLASS_RECON") == 0) {
+                    int iExperienceFromNatWonder =
+                        Context::Globals::GetParameters()->EXPERIENCE_REVEAL_NATURAL_WONDER();
+                    GameCore::FixedPoint xModifiedXP =
+                        pkInstance->GetExperience().GetExperienceModifier(false) * GameCore::FixedPoint(iExperienceFromNatWonder);
+                    pkInstance->EditExperience().ChangeExperience(xModifiedXP.AsInt());
+                }
             }
-        }
 
-        GameCore::Rules::Players::Get().OnPlotVisibilityChanged(
-            pkPlot, &kPlayer, kUnitID, static_cast<GameCore::PlayerTypes>(-1), bFirstReveal);
-        GameCore::Game::Instance* pkGame = Context::Globals::GetGame();
-        pkGame->GetSignals().OnPlotRevealed.Dispatch(pkInstance, pkPlot);
+            GameCore::Rules::Players::Get().OnPlotVisibilityChanged(
+                pkPlot, &kPlayer, kUnitID, static_cast<GameCore::PlayerTypes>(-1), bFirstReveal);
+            GameCore::Game::Instance* pkGame = Context::Globals::GetGame();
+            pkGame->GetSignals().OnPlotRevealed.Dispatch(pkInstance, pkPlot);
+        }
     }
 }
 
