@@ -33,27 +33,52 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x278ec50
 int32 IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const int turn = lua_tointeger(L, 2);
-    auto* viewer = IPlayer::GetPlayerInstance(L, 3);
-    auto* other = viewer && lua_gettop(L) >= 4 ? IPlayer::GetPlayerInstance(L, 4) : nullptr;
-    auto viewed = other ? other->GetID() : PlayerTypes::NO_PLAYER;
-    lua_createtable(L, 0, 0);
-    if (!viewer) return 1;
-    int index = 1;
-    for (auto& entry : manager->GetVisibleGossipStrings(viewer->GetID(), viewed)) {
-        if (static_cast<int>(entry.GetTurn()) < turn) break;
-        lua_createtable(L, 2, 0);
-        lua_pushstring(L, entry.GetShort().toUTF8());
-        lua_rawseti(L, -2, 1);
-        lua_pushinteger(L, entry.GetTurn());
-        lua_rawseti(L, -2, 2);
-        lua_pushinteger(L, entry.GetType());
-        lua_rawseti(L, -2, 3);
-        lua_pushinteger(L, static_cast<int>(viewed));
-        lua_rawseti(L, -2, 4);
-        lua_rawseti(L, -2, index++);
+    auto* pkInstance = GetInstance(L, 1, true);
+
+    int nEarliestTurn = lua_tointeger(L, 2);
+
+    const auto* pkPlayer = IPlayer::GetPlayerInstance(L, 3);
+    if (pkPlayer) {
+        PlayerTypes eOtherPlayer = PlayerTypes::NO_PLAYER;
+        if (lua_gettop(L) >= 4) {
+            const auto* pkOtherPlayer = IPlayer::GetPlayerInstance(L, 4);
+            if (pkOtherPlayer) {
+                eOtherPlayer = pkOtherPlayer->GetID();
+            }
+        }
+
+        lua_createtable(L, 0, 0);
+        const int ResultsTableIndex = lua_gettop(L);
+
+        auto& kList = pkInstance->GetVisibleGossipStrings(pkPlayer->GetID(), eOtherPlayer);
+
+        int iCount = 0;
+        for (auto itr = kList.begin(); itr != kList.end(); ++itr) {
+            if (static_cast<int>(itr->GetTurn()) < nEarliestTurn) {
+                break;
+            }
+
+            lua_createtable(L, 2, 0);
+            const int GossipTableIndex = lua_gettop(L);
+
+            lua_pushstring(L, itr->GetShort().toUTF8());
+            lua_rawseti(L, GossipTableIndex, 1);
+
+            lua_pushinteger(L, itr->GetTurn());
+            lua_rawseti(L, GossipTableIndex, 2);
+
+            lua_pushinteger(L, itr->GetType());
+            lua_rawseti(L, GossipTableIndex, 3);
+
+            lua_pushinteger(L, static_cast<int>(eOtherPlayer));
+            lua_rawseti(L, GossipTableIndex, 4);
+
+            lua_rawseti(L, ResultsTableIndex, ++iCount);
+        }
+    } else {
+        lua_createtable(L, 0, 0);
     }
+
     return 1;
 }
 

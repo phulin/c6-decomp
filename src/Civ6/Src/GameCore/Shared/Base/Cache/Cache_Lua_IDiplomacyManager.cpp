@@ -210,33 +210,55 @@ int32 IDiplomacyManager::lGetSessionInfo(lua_State* L) {
 
 // Linux XP2 RVA 0x2781000
 int32 IDiplomacyManager::lSendAction(lua_State* L) {
-    const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 1));
-    const auto to = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    using ActionType = GameCore::Diplomacy::Action::Types::Type;
-    auto type = static_cast<ActionType>(-1);
-    if (lua_isnumber(L, 3)) type = static_cast<ActionType>(lua_tointeger(L, 3));
-    else if (lua_isstring(L, 3)) type = static_cast<ActionType>(Utilities::MakeHash(lua_tostring(L, 3)));
-    ::Data::TypedVariantMap params;
-    if (lua_gettop(L) >= 4) ::Lua::Details::TableToTypedVariantMap(L, 4, &params);
-    const bool bResult = Diplomacy::Manager::SendAction(from, to, type, &params);
-    lua_pushboolean(L, bResult ? 1 : 0);
+    PlayerTypes eFromPlayer = static_cast<PlayerTypes>(lua_tointeger(L, 1));
+    PlayerTypes eToPlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+
+    GameCore::Diplomacy::Action::Types::Type eActionType = static_cast<GameCore::Diplomacy::Action::Types::Type>(-1);
+    if (lua_isnumber(L, 3)) {
+        eActionType = static_cast<GameCore::Diplomacy::Action::Types::Type>(lua_tointeger(L, 3));
+    } else {
+        if (lua_isstring(L, 3)) {
+            const char* pszString = lua_tostring(L, 3);
+            eActionType = static_cast<GameCore::Diplomacy::Action::Types::Type>(Utilities::MakeHash(pszString));
+        }
+    }
+
+    ::Data::TypedVariantMap kParams;
+    if (lua_gettop(L) >= 4) {
+        ::Lua::Details::TableToTypedVariantMap(L, 4, &kParams);
+    }
+
+    bool bResult = Diplomacy::Manager::SendAction(eFromPlayer, eToPlayer, eActionType, &kParams);
+
+    lua_pushboolean(L, bResult);
     return 1;
 }
 
 // Linux XP2 RVA 0x27810e0
 int32 IDiplomacyManager::lTestAction(lua_State* L) {
-    const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 1));
-    const auto to = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    using ActionType = GameCore::Diplomacy::Action::Types::Type;
-    auto type = static_cast<ActionType>(-1);
-    if (lua_isnumber(L, 3)) type = static_cast<ActionType>(lua_tointeger(L, 3));
-    else if (lua_isstring(L, 3)) type = static_cast<ActionType>(Utilities::MakeHash(lua_tostring(L, 3)));
-    ::Data::TypedVariantMap params;
-    if (lua_gettop(L) >= 4) ::Lua::Details::TableToTypedVariantMap(L, 4, &params);
-    ::Data::TypedVariantMap results;
-    const bool bResult = Diplomacy::Manager::TestAction(from, to, type, &params, &results);
-    lua_pushboolean(L, bResult ? 1 : 0);
-    GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, true);
+    PlayerTypes eFromPlayer = static_cast<PlayerTypes>(lua_tointeger(L, 1));
+    PlayerTypes eToPlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+
+    GameCore::Diplomacy::Action::Types::Type eActionType = static_cast<GameCore::Diplomacy::Action::Types::Type>(-1);
+    if (lua_isnumber(L, 3)) {
+        eActionType = static_cast<GameCore::Diplomacy::Action::Types::Type>(lua_tointeger(L, 3));
+    } else {
+        if (lua_isstring(L, 3)) {
+            const char* pszString = lua_tostring(L, 3);
+            eActionType = static_cast<GameCore::Diplomacy::Action::Types::Type>(Utilities::MakeHash(pszString));
+        }
+    }
+
+    ::Data::TypedVariantMap kParams;
+    if (lua_gettop(L) >= 4) {
+        ::Lua::Details::TableToTypedVariantMap(L, 4, &kParams);
+    }
+
+    ::Data::TypedVariantMap kResults;
+    bool bResult = Diplomacy::Manager::TestAction(eFromPlayer, eToPlayer, eActionType, &kParams, &kResults);
+
+    lua_pushboolean(L, bResult);
+    GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, kResults, true);
     return 2;
 }
 

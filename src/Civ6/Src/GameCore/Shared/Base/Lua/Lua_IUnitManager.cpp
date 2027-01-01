@@ -509,13 +509,46 @@ int32 IUnitManager::lReportActivation(lua_State * L) {
 
 // Linux XP2 RVA 0x2ce4dd0
 int32 IUnitManager::lGetMoveToPath(lua_State* L) {
-    auto* unit = IUnit::GetInstance(L, 1, true);
-    if (!unit) return 0;
-    const auto end = static_cast<uint>(lua_tointeger(L, 2));
-    Unit::MovementNodeArray nodes;
-    Unit::MovementObstacles obstacles;
-    Unit::Manager::GetMoveToPath(unit->GetComponentID(), end, nodes, obstacles);
-    return GameCore::Lua::PushMovementPath(L, *Context::Globals::GetMap(), nodes, obstacles);
+    Unit::Instance* pkUnit = IUnit::GetInstance(L, 1, true);
+    if (pkUnit) {
+        uint nEndPlotID = lua_tointeger(L, 2);
+
+        Unit::MovementNodeArray kPath;
+        Unit::MovementObstacles obstacles;
+        Unit::Manager::GetMoveToPath(pkUnit->GetComponentID(), nEndPlotID, kPath, obstacles);
+
+        const Map::Instance& kMap = *Context::Globals::GetMap();
+
+        // The path is stored from the destination back to the origin.
+        lua_createtable(L, kPath.size(), 0);
+        int i = 1;
+        Unit::MovementNodeArray::const_iterator begin = kPath.begin();
+        Unit::MovementNodeArray::const_iterator itr = kPath.end();
+        while (itr > begin) {
+            --itr;
+            lua_pushinteger(L, kMap.GetPlotIndex(itr->m_iX, itr->m_iY));
+            lua_rawseti(L, -2, i++);
+        }
+
+        lua_createtable(L, kPath.size(), 0);
+        i = 1;
+        itr = kPath.end();
+        while (itr > begin) {
+            --itr;
+            lua_pushinteger(L, itr->GetTurns());
+            lua_rawseti(L, -2, i++);
+        }
+
+        lua_createtable(L, obstacles.rivers.size(), 0);
+        for (i = 0; i < static_cast<int>(obstacles.rivers.size()); i++) {
+            lua_pushinteger(L, obstacles.rivers[i].plotIndex);
+            lua_rawseti(L, -2, i + 1);
+        }
+
+        return 3;
+    }
+
+    return 0;
 }
 
 } // namespace GameCore::Lua

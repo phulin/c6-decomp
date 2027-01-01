@@ -68,18 +68,27 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a2ab0
 int32 IPlayerDiplomacy::lGetRecentMissions(lua_State* L) {
-    auto* diplomacy = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    int count = lua_tointeger(L, 3);
-    const int skip = lua_tointeger(L, 4);
-    int remaining = diplomacy->GetCountSpyMissions() - skip;
-    if (remaining <= 0) return 0;
-    if (count > remaining) count = remaining;
-    lua_createtable(L, count, 0);
-    for (int i = 1; i <= count; ++i) {
-        PushMissionToLua(L, player, diplomacy->GetNthSpyMission(--remaining));
-        lua_rawseti(L, -2, i);
+    auto* pkInstance = GetInstance(L, 1, true);
+    PlayerTypes ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const int iCount = lua_tointeger(L, 3);
+    const int iOffset = lua_tointeger(L, 4);
+
+    int iArraySize = pkInstance->GetCountSpyMissions();
+    if (iArraySize <= iOffset) {
+        return 0;
     }
+
+    int iRecordsToOutput = eastl::min(iArraySize - iOffset, iCount);
+    lua_createtable(L, iRecordsToOutput, 0);
+
+    int index = 1;
+    for (int iI = 0; iI < iRecordsToOutput; ++iI) {
+        int iMissionIndex = iArraySize - iOffset - (iI + 1);
+        const auto* pkRecord = pkInstance->GetNthSpyMission(iMissionIndex);
+        PushMissionToLua(L, ePlayer, pkRecord);
+        lua_rawseti(L, -2, index++);
+    }
+
     return 1;
 }
 

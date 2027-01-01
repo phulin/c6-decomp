@@ -313,23 +313,32 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a0730
 int32 IPlayerCulture::lGetCivicPath(lua_State* L) {
-    auto* player = GetInstance(L, 1, true);
-    if (lua_gettop(L) < 2) return 0;
-    const auto target = static_cast<CivicTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
-    eastl::vector<CivicTypes, eastl::allocator> path;
-    GameCore::Context::Globals::GetGame()->GetAnalysisManager().GetCivic().FindFullCulturePath(target, path);
-    for (auto it = path.begin(); it != path.end();) {
-        if (player->HasCivic(*it)) it = path.erase(it);
-        else ++it;
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        CivicTypes eCivic = static_cast<CivicTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+        eastl::vector<CivicTypes, eastl::allocator> kPath;
+        GameCore::Context::Globals::GetGame()->GetAnalysisManager().GetCivic().FindFullCulturePath(eCivic, kPath);
+
+        for (auto itr = kPath.begin(); itr != kPath.end();) {
+            if (pkInstance->HasCivic(*itr)) {
+                kPath.erase(itr);
+            } else {
+                ++itr;
+            }
+        }
+
+        if (kPath.size() > 0) {
+            lua_createtable(L, kPath.size(), 0);
+            int i = 1;
+            for (CivicTypes eEntry : kPath) {
+                lua_pushinteger(L, static_cast<int>(eEntry));
+                lua_rawseti(L, -2, i++);
+            }
+            return 1;
+        }
     }
-    if (path.empty()) return 0;
-    lua_createtable(L, path.size(), 0);
-    int next = 1;
-    for (auto entry : path) {
-        lua_pushinteger(L, static_cast<int>(entry));
-        lua_rawseti(L, -2, next++);
-    }
-    return 1;
+
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua
@@ -343,56 +352,77 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a0a40
 int32 IPlayerCulture::lGetGreatWorksInCity(lua_State* L) {
-    auto* culture = GetInstance(L, 1, true);
-    const auto city = static_cast<uint>(lua_tointeger(L, 2));
-    GameCore::Player::Culture::GreatWorkList indices;
-    culture->GetGreatWorksInCity(city, indices);
-    if (!indices.size()) return 0;
-    const auto& works = GameCore::Game::Culture::Get().GetGreatWorks();
-    lua_createtable(L, indices.size(), 0);
-    int next = 1;
-    for (auto index : indices) {
-        const uint i = static_cast<uint>(index);
-        if (i >= works.size()) continue;
-        const int type = static_cast<int>(works[i].m_eType);
-        if (type == -1 || !Definitions::GetGreatWorkDefinitions().Find(type)) continue;
-        lua_createtable(L, 0, 2);
-        lua_pushinteger(L, i);
-        lua_setfield(L, -2, "GreatWorksIndex");
-        lua_pushinteger(L, type);
-        lua_setfield(L, -2, "GreatWorksType");
-        lua_rawseti(L, -2, next++);
+    auto* pkInstance = GetInstance(L, 1, true);
+    uint cityID = lua_tointeger(L, 2);
+
+    GameCore::Player::Culture::GreatWorkList kList;
+    pkInstance->GetGreatWorksInCity(cityID, kList);
+    if (kList.size() > 0) {
+        const auto& kGreatWorksList = GameCore::Game::Culture::Get().GetGreatWorks();
+
+        lua_createtable(L, kList.size(), 0);
+        int index = 1;
+        for (const auto& kEntry : kList) {
+            if (static_cast<int>(kEntry) < static_cast<int>(kGreatWorksList.size())) {
+                const auto& kGreatWork = kGreatWorksList[static_cast<uint>(kEntry)];
+                GreatWorkTypes eGWType = kGreatWork.m_eType;
+                if (eGWType != static_cast<GreatWorkTypes>(-1)) {
+                    const auto* const pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().Find(static_cast<int>(eGWType));
+                    if (pkGreatWorkInfo != nullptr) {
+                        lua_createtable(L, 0, 2);
+                        lua_pushinteger(L, static_cast<int>(kEntry));
+                        lua_setfield(L, -2, "GreatWorksIndex");
+                        lua_pushinteger(L, static_cast<int>(eGWType));
+                        lua_setfield(L, -2, "GreatWorksType");
+                        lua_rawseti(L, -2, index++);
+                    }
+                }
+            }
+        }
+        return 1;
     }
-    return 1;
+
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a0140
 int32 IPlayerCulture::lRequestPolicyChanges(lua_State* L) {
-    auto* culture = GetInstance(L, 1, true);
-    GameCore::PlayerCulture::Reflection::SlotArray clear;
-    GameCore::PlayerCulture::Reflection::SlotValueArray add;
-    if (lua_istable(L, 2)) {
-        lua_pushnil(L);
-        while (lua_next(L, 2)) {
-            clear.push_back(lua_tointeger(L, -1));
-            lua_pop(L, 1);
+    bool bResult = false;
+
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (pkInstance) {
+        GameCore::PlayerCulture::Reflection::SlotArray kClear;
+        GameCore::PlayerCulture::Reflection::SlotValueArray kAdd;
+
+        if (lua_istable(L, 2)) {
+            ::Lua::Table kTable(L, 2);
+            for (::Lua::Table::iterator it = kTable.begin(); it != kTable.end(); ++it) {
+                int iIndex = it->second;
+                kClear.push_back(iIndex);
+            }
+        }
+        if (lua_istable(L, 3)) {
+            ::Lua::Table kTable(L, 3);
+            for (::Lua::Table::iterator it = kTable.begin(); it != kTable.end(); ++it) {
+                int iIndex = it->first;
+                HashID iHash(static_cast<int>(it->second));
+                kAdd.push_back(GameCore::PlayerCulture::Reflection::SlotValuePair(iHash, iIndex));
+            }
+        }
+
+        if (kAdd.size() > 0 || kClear.size() > 0) {
+            bResult = pkInstance->RequestPolicyChanges(kClear, kAdd);
         }
     }
-    if (lua_istable(L, 3)) {
-        lua_pushnil(L);
-        while (lua_next(L, 3)) {
-            int slot = lua_tointeger(L, -2);
-            add.push_back(GameCore::PlayerCulture::Reflection::SlotValuePair(HashID(lua_tointeger(L, -1)), slot));
-            lua_pop(L, 1);
-        }
-    }
-    lua_pushboolean(L, culture->RequestPolicyChanges(clear, add));
+
+    lua_pushboolean(L, bResult);
     return 1;
 }
 

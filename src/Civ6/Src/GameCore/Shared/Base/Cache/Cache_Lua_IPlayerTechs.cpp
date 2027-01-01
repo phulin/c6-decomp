@@ -52,23 +52,32 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a8730
 int32 IPlayerTechs::lGetResearchPath(lua_State* L) {
-    auto* player = GetInstance(L, 1, true);
-    if (lua_gettop(L) < 2) return 0;
-    const auto target = static_cast<TechTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
-    eastl::vector<TechTypes, eastl::allocator> path;
-    GameCore::Context::Globals::GetGame()->GetAnalysisManager().GetTechnology().FindFullResearchPath(target, path);
-    for (auto it = path.begin(); it != path.end();) {
-        if (player->HasTech(*it)) it = path.erase(it);
-        else ++it;
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        TechTypes eTech = static_cast<TechTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+        eastl::vector<TechTypes, eastl::allocator> kPath;
+        GameCore::Context::Globals::GetGame()->GetAnalysisManager().GetTechnology().FindFullResearchPath(eTech, kPath);
+
+        for (auto itr = kPath.begin(); itr != kPath.end();) {
+            if (pkInstance->HasTech(*itr)) {
+                kPath.erase(itr);
+            } else {
+                ++itr;
+            }
+        }
+
+        if (kPath.size() > 0) {
+            lua_createtable(L, kPath.size(), 0);
+            int i = 1;
+            for (TechTypes eEntry : kPath) {
+                lua_pushinteger(L, static_cast<int>(eEntry));
+                lua_rawseti(L, -2, i++);
+            }
+            return 1;
+        }
     }
-    if (path.empty()) return 0;
-    lua_createtable(L, path.size(), 0);
-    int next = 1;
-    for (auto entry : path) {
-        lua_pushinteger(L, static_cast<int>(entry));
-        lua_rawseti(L, -2, next++);
-    }
-    return 1;
+
+    return 0;
 }
 
 // Linux XP2 RVA 0x27a81e0

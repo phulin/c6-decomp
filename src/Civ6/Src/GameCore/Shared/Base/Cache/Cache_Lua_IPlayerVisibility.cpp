@@ -73,12 +73,20 @@ static const Map::Player::Visibility::Instance* GetVisibilityInstance(PlayerType
 
 // Linux XP2 RVA 0x27aa1d0
 int32 IPlayerVisibility::lIsRevealed(lua_State* L) {
-    const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    if (!visibility) return 0;
-    PlotCoord plot;
-    if (!Utility::GetPlotLocation(L, &plot, 2, 0, nullptr)) return 0;
-    lua_pushboolean(L, plot.IsValid() && visibility->IsRevealed(plot));
-    return 1;
+    const Cache::Map::Player::Visibility::Instance* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance) {
+        PlotCoord kLocation;
+        if (Utility::GetPlotLocation(L, &kLocation, 2, 0, nullptr)) {
+#ifdef _MSC_VER
+            lua_pushboolean(L, kLocation.IsValid() && pkInstance->IsValid(kLocation) ? pkInstance->IsRevealed(kLocation) : false);
+#else
+            lua_pushboolean(L, kLocation.IsValid() ? pkInstance->IsRevealed(kLocation) : false);
+#endif
+            return 1;
+        }
+    }
+
+    return 0;
 }
 
 int32 IPlayerVisibility::lIsVisible(lua_State* L) {
@@ -111,25 +119,51 @@ int32 IPlayerVisibility::lIsUnitVisible(lua_State* L) {
 
 // Linux XP2 RVA 0x27aa350
 int32 IPlayerVisibility::lGetState(lua_State* L) {
-    const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    if (!visibility) return 0;
-    PlotCoord plot;
-    if (!Utility::GetPlotLocation(L, &plot, 2, 0, nullptr) || !plot.IsValid()) return 0;
-    lua_pushinteger(L, static_cast<int>(visibility->GetRevealedState(plot)));
+    const Cache::Map::Player::Visibility::Instance* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance) {
+        PlotCoord kLocation;
+        if (Utility::GetPlotLocation(L, &kLocation, 2, 0, nullptr)) {
+#ifdef _MSC_VER
+            if (kLocation.IsValid() && pkInstance->IsValid(kLocation)) {
+#else
+            if (kLocation.IsValid()) {
+#endif
+                lua_pushinteger(L, static_cast<int>(pkInstance->GetRevealedState(kLocation)));
+                return 1;
+            }
+        }
+    }
+
+#ifdef _MSC_VER
+    lua_pushinteger(L, 0);
     return 1;
+#else
+    return 0;
+#endif
 }
 
 // Linux XP2 RVA 0x27aa3e0
 int32 IPlayerVisibility::lGetLayerValue(lua_State* L) {
-    const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    if (!visibility) return 0;
-    const auto layer = lua_tointeger(L, 2);
-    int plot;
-    if (!Utility::GetPlotIndex(L, &plot, 3, 0, nullptr) || plot < 0) return 0;
-    const auto entry = visibility->GetLayerEntry(plot, layer);
-    if (!entry) return 0;
-    lua_pushinteger(L, *entry);
-    return 1;
+    const Cache::Map::Player::Visibility::Instance* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance) {
+        int layerID = lua_tointeger(L, 2);
+
+        int iLocation;
+        if (Utility::GetPlotIndex(L, &iLocation, 3, 0, nullptr) && iLocation >= 0) {
+#ifdef _MSC_VER
+            if (!pkInstance->IsValid(iLocation)) {
+                return 0;
+            }
+#endif
+            const auto* pkLayerEntry = pkInstance->GetLayerEntry(iLocation, layerID);
+            if (pkLayerEntry) {
+                lua_pushinteger(L, *pkLayerEntry);
+                return 1;
+            }
+        }
+    }
+
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua
