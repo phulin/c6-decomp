@@ -507,6 +507,7 @@ int32 IUnitManager::lReportActivation(lua_State * L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2ce4dd0
 int32 IUnitManager::lGetMoveToPath(lua_State* L) {
     auto* unit = IUnit::GetInstance(L, 1, true);
     if (!unit) return 0;

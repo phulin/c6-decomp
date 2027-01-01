@@ -163,6 +163,7 @@ namespace GameCore::Cache::Lua {
 using EraScore = GameCore::Game::Eras::EraScoreTypes;
 using ThresholdShift = GameCore::Game::Eras::ThresholdShiftTypes;
 
+// Linux XP2 RVA 0x278daf0
 ::String::Basic IGameEras::GetTextForEraScoreType(Game::Eras* eras, EraScore type, PlayerTypes player, bool previous) {
     auto text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_UNKNOWN_SOURCE");
     switch (type) {
@@ -277,6 +278,7 @@ using ThresholdShift = GameCore::Game::Eras::ThresholdShiftTypes;
     return text.toUTF8();
 }
 
+// Linux XP2 RVA 0x278e3c0
 ::String::Basic IGameEras::GetTextForThresholdShiftType(Game::Eras* eras, ThresholdShift type, PlayerTypes, bool) {
     auto text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_UNKNOWN_SOURCE");
     switch (type) {
@@ -348,6 +350,7 @@ static int PushEraBreakdown(lua_State* L, const eastl::vector<int, eastl::alloca
     return 1;
 }
 
+// Linux XP2 RVA 0x278ca30
 int32 IGameEras::lGetPlayerCurrentEraScoreBreakdown(lua_State* L) {
     auto* eras = GetInstance(L, 1, true);
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
@@ -360,6 +363,7 @@ int32 IGameEras::lGetPlayerCurrentEraScoreBreakdown(lua_State* L) {
     });
 }
 
+// Linux XP2 RVA 0x278cd40
 int32 IGameEras::lGetPlayerPreviousEraScoreBreakdown(lua_State* L) {
     auto* eras = GetInstance(L, 1, true);
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
@@ -372,6 +376,7 @@ int32 IGameEras::lGetPlayerPreviousEraScoreBreakdown(lua_State* L) {
     });
 }
 
+// Linux XP2 RVA 0x278d700
 int32 IGameEras::lGetPlayerDarkAgeThresholdBreakdown(lua_State* L) {
     auto* eras = GetInstance(L, 1, true);
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
@@ -384,6 +389,7 @@ int32 IGameEras::lGetPlayerDarkAgeThresholdBreakdown(lua_State* L) {
     }, name.toUTF8(), base);
 }
 
+// Linux XP2 RVA 0x278d320
 int32 IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(lua_State* L) {
     auto* eras = GetInstance(L, 1, true);
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));

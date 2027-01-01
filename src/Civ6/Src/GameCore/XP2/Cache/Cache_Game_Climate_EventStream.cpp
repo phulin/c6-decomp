@@ -281,6 +281,7 @@ void Manager::OnOneOff(uint hEvent, const GameCore::Events::EventData1 * pkEvent
 namespace GameCore::Cache::Game::Climate::EventStream {
 
 // The Windows event callbacks share a single out-of-line dispatcher.
+// Linux XP2 RVA 0x273d1b0
 __declspec(noinline) uint Manager::Add(uint event, Type type, Command command, uint id, bool) {
     uint index = ~0u;
     switch (type) {

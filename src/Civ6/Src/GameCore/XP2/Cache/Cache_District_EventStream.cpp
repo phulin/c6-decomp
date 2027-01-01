@@ -182,6 +182,7 @@ void Manager::OnDistrictCacheUpdate(const GameCore::Events::CacheEventData & kEv
     }
 }
 
+// Linux XP2 RVA 0x2726200
 void Manager::OnSiegeStatusChanged(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
     if (auto city = GameCore::City::CManager::GetCity(data->kCity1))
         PublishDistrictCacheUpdate(event, city->GetDistrict().GetComponentID(), Command::UPDATE);

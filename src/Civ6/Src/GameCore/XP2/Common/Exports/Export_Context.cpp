@@ -848,6 +848,7 @@ Serializer::Result Context::Load(::Serialization::IStream& input) {
     return result;
 }
 
+// Linux XP2 RVA 0x2c7d2b0
 Serializer::Result Context::RestoreVisualState() {
     const bool previous = EnableCacheUpdates(false);
     m_pkContext->RestoreVisualState();
@@ -932,16 +933,20 @@ extern const char* CIV6_SERIALIZATION_EXTENDED_VERSION_INFO;
 
 namespace GameCore::Exports {
 
+// Linux XP2 RVA 0x2c7c810
 ::Types::GUID Context::GetDLLGUID() { return XP2::Context::CIV6_DLL_GUID; }
 
+// Linux XP2 RVA 0x2c7c820
 const char* Context::GetDLLVersion() { return XP2::Context::CIV6_DLL_VERSION; }
 
+// Linux XP2 RVA 0x2c7c830
 void Context::GetSerializationVersion(uint* major, uint* minor, const char** extended) const {
     if (major) *major = XP2::Context::CIV6_SERIALIZATION_MAJOR_VERSION;
     if (minor) *minor = XP2::Context::CIV6_SERIALIZATION_MINOR_VERSION;
     if (extended) *extended = XP2::Context::CIV6_SERIALIZATION_EXTENDED_VERSION_INFO;
 }
 
+// Linux XP2 RVA 0x2c7ca00
 Interfaces::IScriptSystemUtility1* Context::GetScriptSystemUtility() {
     static ScriptSystemUtility utility;
     return &utility;

@@ -182,6 +182,7 @@ int Manager::GetReactorAge(const City::Instance* city) {
     return 0;
 }
 
+// Linux XP2 RVA 0x27523e0
 int Manager::GetReactorAccidentThreshold(const City::Instance* city) {
     const int age = GetReactorAge(city);
     if (age <= 0) return 0;

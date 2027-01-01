@@ -76,6 +76,7 @@ int YieldManager::GetYieldFrom(GameCore::DistrictTypes eDistrict, GameCore::Yiel
 
 namespace GameCore::Exports {
 
+// Linux XP2 RVA 0x2c94950
 int YieldManager::GetPlayerYieldFrom(PlayerTypes player, ImprovementTypes improvement, YieldTypes yield,
                                      uint plotIndex, Interfaces::YieldContributions::Container* output) {
     if (!m_pkYieldManager) return 0;

@@ -130,6 +130,7 @@ void ICityBuildQueue::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "CheckActiveProduction");
 }
 
+// Linux XP2 RVA 0x2ca3a60
 int32 ICityBuildQueue::lCurrentlyBuilding(lua_State* L) {
     const auto* order = GetInstance(L, 1, true)->Front();
     if (!order) {

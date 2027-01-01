@@ -208,6 +208,7 @@ int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cab630
 int32 IDealManager::lGetPlayerDeals(lua_State* L) {
     auto* player = IPlayer::GetPlayerInstance(L, 1);
     auto* other = IPlayer::GetPlayerInstance(L, 2);
@@ -225,6 +226,7 @@ int32 IDealManager::lGetPlayerDeals(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cab420
 int32 IDealManager::lGetPossibleDealItems(lua_State* L) {
     auto* player = IPlayer::GetPlayerInstance(L, 1);
     auto* other = IPlayer::GetPlayerInstance(L, 2);

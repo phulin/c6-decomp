@@ -67,6 +67,7 @@ int32 IGameFalloutManager::lGetReactorAge(lua_State * L) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
+// Linux XP2 RVA 0x28123e0
 int32 IGameFalloutManager::lGetReactorByIndex(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     const auto& map = Map::GetInstance();

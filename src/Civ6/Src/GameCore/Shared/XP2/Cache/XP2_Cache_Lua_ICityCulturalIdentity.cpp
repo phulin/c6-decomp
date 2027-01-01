@@ -53,10 +53,12 @@ void ICityCulturalIdentity::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
+// Linux XP2 RVA 0x280ff20
 int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
     return IdentitySources(L, *GetInstance(L, 1, true), false, true);
 }
 
+// Linux XP2 RVA 0x2810830
 int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) {
     return IdentitySources(L, *GetInstance(L, 1, true), true, true);
 }

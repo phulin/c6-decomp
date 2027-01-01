@@ -59,6 +59,7 @@ MapImprovement::MapImprovement(GameCore::Map::Improvement::Instance kImprovement
 
 static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
 
+// Linux XP2 RVA 0x2c8b740
 const GameCore::Interfaces::IMapImprovement1::PropertyMap & MapImprovement::GetProperties() const {
     if (m_kImprovement.IsValid()) return m_kImprovement.GetProperties();
     return ms_kEmptyProperties;

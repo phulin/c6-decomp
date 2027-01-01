@@ -116,6 +116,7 @@ static void PushPowerSource(lua_State* L, int index, Localization::String& name,
     lua_rawseti(L, -2, index);
 }
 
+// Linux XP2 RVA 0x277cbc0
 int32 ICityPower::lGetFreePowerSources(lua_State* L) {
     auto* power = GetInstance(L, 1, true);
     lua_createtable(L, 6, 0);
@@ -154,6 +155,7 @@ static void PushCityPower(lua_State* L, int& index, const City::Power& power, co
     }
 }
 
+// Linux XP2 RVA 0x277dc60
 int32 ICityPower::lGetGeneratedPowerSources(lua_State* L) {
     auto* power = GetInstance(L, 1, true);
     const auto& sources = power->GetGeneratedPowerSources();
@@ -164,6 +166,7 @@ int32 ICityPower::lGetGeneratedPowerSources(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x277d650
 int32 ICityPower::lGetTemporaryPowerSources(lua_State* L) {
     auto* power = GetInstance(L, 1, true);
     const auto& sources = power->GetTemporaryPowerSources();
@@ -174,6 +177,7 @@ int32 ICityPower::lGetTemporaryPowerSources(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x277df40
 int32 ICityPower::lGetPlotsProvidingPower(lua_State* L) {
     auto* power = GetInstance(L, 1, true);
     eastl::fixed_vector<GameCore::CityPower::Reflection::FreePowerSource1, 5> freePlots;
@@ -216,6 +220,7 @@ int32 ICityPower::lGetPlotsProvidingPower(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x277e480
 int32 ICityPower::lGetPlotsCoveredByRegionalPower(lua_State* L) {
     auto* power = GetInstance(L, 1, true);
     lua_createtable(L, 0, 0);

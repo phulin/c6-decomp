@@ -68,6 +68,7 @@ void Manager::Update(const GameCore::ObjectPairing::Manager * pkPairingManager, 
 
 namespace GameCore::Cache::ObjectPairing {
 
+// Linux XP2 RVA 0x27c4990
 bool Manager::AddChild(const GameCore::Player::ComponentID& parent,
                        const GameCore::Player::ComponentID& child) {
     if (!(parent != nullptr) || !(child != nullptr)) return false;
@@ -92,6 +93,7 @@ bool Manager::RemoveChild(const GameCore::Player::ComponentID& parent,
     return false;
 }
 
+// Linux XP2 RVA 0x27c47d0
 const GameCore::Player::ComponentID& Manager::GetParent(const GameCore::Player::ComponentID& child) const {
     if (child != nullptr) {
         auto found = m_Parents.find(child);

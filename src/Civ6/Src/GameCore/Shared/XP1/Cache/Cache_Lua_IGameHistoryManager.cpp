@@ -38,6 +38,7 @@
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27919e0
 ::Lua::Table IGameHistoryManager::ExposeMomentData(lua_State* L, const Game::History::Manager::Moment* moment) {
     auto data = ::Lua::Table::Create(L, 0, 6);
     if (!moment) return data;

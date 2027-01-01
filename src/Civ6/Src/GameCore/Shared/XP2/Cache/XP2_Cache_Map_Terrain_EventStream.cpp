@@ -129,6 +129,7 @@ void Manager::Destroy(GameCore::Cache::Map::Terrain::EventStream::Type eType, ui
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
 
+// Linux XP2 RVA 0x2815910
 uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instance* plot, bool) {
     if (type != Type::COASTALLOWLAND) return 0xffffffffu;
     CoastalLowLandEntry entry;
@@ -140,6 +141,7 @@ uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instanc
     return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<CoastalLowLandEntry>(entry));
 }
 
+// Linux XP2 RVA 0x2815a70
 void Manager::OnPlotTerrainSubTypeChanged(uint event, const Events::EventData1* data,
                                           const ::Data::TypedVariantMap* properties) {
     if (!properties) return;

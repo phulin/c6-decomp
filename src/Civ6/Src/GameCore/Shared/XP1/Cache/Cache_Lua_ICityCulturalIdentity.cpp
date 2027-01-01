@@ -28,10 +28,12 @@
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x2777290
 int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
     return IdentitySources(L, *GetInstance(L, 1, true), false, false);
 }
 
+// Linux XP2 RVA 0x2777b60
 int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) {
     return IdentitySources(L, *GetInstance(L, 1, true), true, false);
 }

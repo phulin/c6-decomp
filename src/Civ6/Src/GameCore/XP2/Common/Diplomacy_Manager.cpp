@@ -478,6 +478,7 @@ bool FindLeaderTextKey(char* output, uint size, const char* key, const char* lea
     return false;
 }
 
+// Linux XP2 RVA 0x2914040
 bool Manager::FindTextKey(char* output, uint size, const char* key, PlayerTypes player,
                           MoodTypes::Type mood, PlayerTypes) {
     KeyBuffer text(key);
@@ -489,6 +490,7 @@ bool Manager::FindTextKey(char* output, uint size, const char* key, PlayerTypes 
     return true;
 }
 
+// Linux XP2 RVA 0x29143a0
 bool Manager::FindReasonTextKey(char* output, uint size, const char* key, PlayerTypes player,
                                 ReasonType reason, IDType detail) {
     const auto& config = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(player));
@@ -502,6 +504,7 @@ bool Manager::FindReasonTextKey(char* output, uint size, const char* key, Player
 
 namespace GameCore::Diplomacy {
 
+// Linux XP2 RVA 0x2914760
 Localization::String Manager::FindReasonAgendaTextKey(PlayerTypes from, PlayerTypes to,
                                                       AI::AiReasonTypes::Type reason, IDType detail) {
     using ReasonType = AI::AiReasonTypes::Type;

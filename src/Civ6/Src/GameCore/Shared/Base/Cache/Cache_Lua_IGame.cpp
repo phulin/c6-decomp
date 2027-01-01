@@ -713,6 +713,7 @@ extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
 }
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x2787540
 int32 IGame::lGetUnits(lua_State* L) {
     bool bAll = true;
     bool bNearCity = false;
@@ -782,6 +783,7 @@ const GameCore::Cache::City::Instance * IGame::GetCityCenterAtPlot(const GameCor
     return pkCity;
 }
 
+// Linux XP2 RVA 0x2787e20
 int32 IGame::lGetGreatWorkDataFromIndex(lua_State* L) {
     const int iIndex = lua_tointeger(L, 1);
     const auto& work = GameCore::Game::Culture::Get().GetGreatWorks()[iIndex];

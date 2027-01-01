@@ -150,6 +150,7 @@ void Manager::PublishMapPlotCacheDynamicPropertyUpdate(uint event, const PlotCoo
         GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, id));
 }
 
+// Linux XP2 RVA 0x27bd050
 void Manager::PublishMapPlotImprovementYieldCacheUpdate(uint event, const PlotCoord& location, bool forceRemove) {
     auto& kMap = GameCore::Map::EditInstance();
     const auto* pkPlot = kMap.GetPlot(location);

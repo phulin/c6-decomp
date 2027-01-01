@@ -764,6 +764,7 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::CityAttributes1* data, bool
     *data = GetCityAttributes().m_kValues;
 }
 
+// Linux XP2 RVA 0x27f8300
 void Instance::SetCachedProperties(uint key, const ::Data::VariantContainer& source) {
     if (!m_pkCachedProperties) m_pkCachedProperties = new ::Data::TypedVariantVectorMap;
     ::Data::CopyPlotProperty(*m_pkCachedProperties, key, source);

@@ -231,6 +231,7 @@ void Manager::GetUnitAbilitySummaries(UnitAbilityTypes type,
     }
 }
 
+// Linux XP2 RVA 0x28069e0
 bool Manager::GetMoveToPath(const GameCore::Player::ComponentID& unitID, uint endPlotID,
                             MovementNodeArray& movementNodes, MovementObstacles& obstacles) {
     obstacles.rivers.clear();
@@ -313,6 +314,7 @@ bool Manager::GetMoveToPath(const GameCore::Player::ComponentID& unitID, uint en
     return bResult;
 }
 
+// Linux XP2 RVA 0x28073b0
 bool Manager::GetReachableTargets(const GameCore::Player::ComponentID& id, int turns, PlotListWithTurns& plots,
                                   const CombatTypesArray* exclude, const CombatTypesArray* include) {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();

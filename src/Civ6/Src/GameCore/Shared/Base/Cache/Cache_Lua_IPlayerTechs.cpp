@@ -50,6 +50,7 @@
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a8730
 int32 IPlayerTechs::lGetResearchPath(lua_State* L) {
     auto* player = GetInstance(L, 1, true);
     if (lua_gettop(L) < 2) return 0;

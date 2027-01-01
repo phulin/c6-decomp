@@ -307,6 +307,7 @@ int Calendar::GetTurnFromDate(GameCore::CalendarTypes eCalendar, int iYear, int 
     return iTurnCount + 1;
 }
 
+// Linux XP2 RVA 0x29646c0
 void Calendar::MakeDateStr(Localization::String& out, int turn, CalendarTypes calendar,
                            GameSpeedTypes speed, EraTypes era, bool save) {
     Localization::String year;

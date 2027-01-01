@@ -430,6 +430,7 @@ GameCore::Game::Instance * SecretSocietyManager::EditParent() {
     return static_cast<Game::Instance*>(m_pkParent);
 }
 
+// Linux XP2 RVA 0x2dcc7c0
 bool SecretSocietyManager::IsMember(GameCore::PlayerTypes ePlayer,
                                     GameCore::SecretSocietyTypes eSociety) const {
     if (eSociety == GameCore::SecretSocietyTypes(-1)) return false;
@@ -446,6 +447,7 @@ bool SecretSocietyManager::IsMember(GameCore::PlayerTypes ePlayer,
     return false;
 }
 
+// Linux XP2 RVA 0x2dcc920
 GameCore::SecretSocietyTypes SecretSocietyManager::GetSocietyMembership(
     GameCore::PlayerTypes ePlayer) const {
     if (!m_vSecretSocieties.get().empty()) {
@@ -477,6 +479,7 @@ bool SecretSocietyManager::IsAware(GameCore::PlayerTypes ePlayer,
     return false;
 }
 
+// Linux XP2 RVA 0x2dcca10
 bool SecretSocietyManager::IsAwareOfAnySociety(GameCore::PlayerTypes ePlayer) const {
     if (!m_vSecretSocieties.get().empty()) {
         for (const SecretSociety & kSociety : m_vSecretSocieties.get()) {
@@ -515,6 +518,7 @@ GameCore::Game::SecretSociety * SecretSocietyManager::EditSociety(
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2dccaf0
 void SecretSocietyManager::CreateSociety(GameCore::SecretSocietyTypes eSociety,
                                          GameCore::PlotCoord kDiscoveryLocation) {
     if (GetSociety(eSociety)) return;
@@ -594,6 +598,7 @@ void SecretSocietyManager::AttemptDiscoverSociety(
     if (iDiscoverChance > iRoll) DiscoverSociety(ePlayer, eSociety, kDiscoveryLocation);
 }
 
+// Linux XP2 RVA 0x2dcd090
 void SecretSocietyManager::DiscoverSociety(GameCore::PlayerTypes ePlayer,
                                           GameCore::SecretSocietyTypes eSociety,
                                           GameCore::PlotCoord kDiscoveryLocation) {
@@ -773,6 +778,7 @@ void SecretSocietyManager::OnGameEraChanged(GameCore::EraTypes eOldEra,
     }
 }
 
+// Linux XP2 RVA 0x2dcdca0
 void SecretSocietyManager::OnFindWonder(GameCore::PlayerTypes ePlayer,
                                          GameCore::FeatureTypes eNaturalWonderFeature,
                                          GameCore::PlotCoord kLocation) {
@@ -886,6 +892,7 @@ void SecretSocietyManager::LogEvent(SecretSocietyTypes eSociety, ::String::Basic
     }
 }
 
+// Linux XP2 RVA 0x2dce2b0
 GameCore::SecretSocietyTypes SecretSocietyManager::AreMembersOfSameSociety(
     GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2) const {
     if (!m_vSecretSocieties.get().empty()) {
@@ -900,6 +907,7 @@ GameCore::SecretSocietyTypes SecretSocietyManager::AreMembersOfSameSociety(
     return GameCore::SecretSocietyTypes(-1);
 }
 
+// Linux XP2 RVA 0x2dce350
 bool SecretSocietyManager::IsKnownMemberOfDifferentSociety(
     GameCore::PlayerTypes eViewingPlayer, GameCore::PlayerTypes eOtherPlayer) const {
     if (!m_vSecretSocieties.get().empty()) {
@@ -927,6 +935,7 @@ bool SecretSocietyManager::IsActive() const {
     return kCapabilities.HasCapability(0x3d643d2eu);
 }
 
+// Linux XP2 RVA 0x2dcc830
 bool SecretSocietyManager::IsAllowedToUse(GameCore::PlayerTypes ePlayer) const {
     if (IsActive()) {
         if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {

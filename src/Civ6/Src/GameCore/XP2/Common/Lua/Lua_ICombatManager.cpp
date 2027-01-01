@@ -371,6 +371,7 @@ int32 ICombatManager::lCanAttackTarget(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ca6e00
 int32 ICombatManager::lGetBestDefender(lua_State* L) {
     auto* unit = Utility::GetUnitInstance(L, 1);
     auto* city = Utility::GetCityInstance(L, 1);

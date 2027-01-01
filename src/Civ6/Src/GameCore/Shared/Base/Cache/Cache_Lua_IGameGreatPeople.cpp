@@ -92,6 +92,7 @@ int32 IGameGreatPeople::lGetEarnConditionsText(lua_State * L) {
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameGreatPeople_Reflection.h"
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x278f3f0
 int32 IGameGreatPeople::lTimelineHelper(lua_State* L, const Game::GreatPeople::TimelineVector& timeline) {
     lua_createtable(L, timeline.size(), 0);
     int index = 1;

@@ -242,6 +242,7 @@ inline PlayerReference::PlayerReference(PlayerTypes id) : m_id(id) {}
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x279a350
 void IPlayer::Register(lua_State* L) {
     if (!ms_pkInitializer)
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(), "Cache_Lua_IPlayer.cpp", C6_SOURCE_LINE(71, 79), 51, 0) IPlayer());

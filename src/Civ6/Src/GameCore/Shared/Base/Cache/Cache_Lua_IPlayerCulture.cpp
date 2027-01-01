@@ -311,6 +311,7 @@ int32 IPlayerCulture::lIsPolicyActive(lua_State * L) {
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Civic.h"
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a0730
 int32 IPlayerCulture::lGetCivicPath(lua_State* L) {
     auto* player = GetInstance(L, 1, true);
     if (lua_gettop(L) < 2) return 0;
@@ -340,6 +341,7 @@ int32 IPlayerCulture::lGetCivicPath(lua_State* L) {
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a0a40
 int32 IPlayerCulture::lGetGreatWorksInCity(lua_State* L) {
     auto* culture = GetInstance(L, 1, true);
     const auto city = static_cast<uint>(lua_tointeger(L, 2));
@@ -370,6 +372,7 @@ int32 IPlayerCulture::lGetGreatWorksInCity(lua_State* L) {
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a0140
 int32 IPlayerCulture::lRequestPolicyChanges(lua_State* L) {
     auto* culture = GetInstance(L, 1, true);
     GameCore::PlayerCulture::Reflection::SlotArray clear;

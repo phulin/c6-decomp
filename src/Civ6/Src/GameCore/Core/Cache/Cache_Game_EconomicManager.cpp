@@ -92,6 +92,7 @@ void Manager::GetPlayerCorporations(PlayerTypes player, ResourceArray& out) cons
         if (item.m_ePlayer == player) out.push_back(static_cast<int>(item.m_eResource));
 }
 
+// Linux XP2 RVA 0x27481d0
 bool Manager::HasCorporation(PlayerTypes player) const {
     if (player != PlayerTypes::NO_PLAYER) {
         for (const auto item : m_kValues.m_aPlayerCorporations)

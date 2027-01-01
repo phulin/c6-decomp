@@ -125,6 +125,7 @@ int32 IGameRandomEvents::lGetCurrentTurnEventAtPlot(lua_State* L) {
     return result;
 }
 
+// Linux XP2 RVA 0x2cbe1a0
 int32 IGameRandomEvents::lGetEventsForTurn(lua_State* L) {
     Context::Globals::GetEngineUtility()->GetGameCoreLock();
     auto* events = GetInstance(L, 1);
@@ -137,6 +138,7 @@ int32 IGameRandomEvents::lGetEventsForTurn(lua_State* L) {
     return count;
 }
 
+// Linux XP2 RVA 0x2cbe430
 int32 IGameRandomEvents::lApplyEvent(lua_State* L) {
     auto* events = GetInstance(L, 1);
     if (!lua_istable(L, 1)) return 0;

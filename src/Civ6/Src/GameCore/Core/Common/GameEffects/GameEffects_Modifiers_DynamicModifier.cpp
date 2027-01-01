@@ -225,6 +225,7 @@ DynamicModifier::DynamicModifier(GameEffects::Instance& gameEffects,
     }
 }
 
+// Linux XP2 RVA 0x2331da0
 void DynamicModifier::SubscribeToDesyncCallbacks() {
     m_Owner.SetDeltaDesyncCallback(
         fastdelegate::FastDelegate1<FAutoVariableBase*, void>(&GameEffects::ModifierSystem::DynamicModifierDesynced));

@@ -261,6 +261,7 @@ static ::Lua::Table RiverEdges(lua_State* L, Map::River::PlotIndexPairVectorPtr 
     return table;
 }
 
+// Linux XP2 RVA 0x2ccb740
 int32 IMapRiverManager::lEnumerateRivers(lua_State* L) {
     const auto& model = GetRiverModel(L);
     ::Lua::Table table;
@@ -318,6 +319,7 @@ static int PushRiverInfo(lua_State* L, uint index) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ccb970
 int32 IMapRiverManager::lGetRiverByID(lua_State* L) {
     const auto& model = GetRiverModel(L);
     const auto count = static_cast<int>(model.GetNumRivers());
@@ -331,6 +333,7 @@ int32 IMapRiverManager::lGetRiverByIndex(lua_State* L) {
     return PushRiverInfo(L, lua_tointeger(L, 1));
 }
 
+// Linux XP2 RVA 0x2ccb540
 int32 IMapRiverManager::lGetFloodplainPlots(lua_State* L) {
     const auto type = static_cast<NamedRiverTypes>(lua_tointeger(L, 1));
     auto plots = GetRiverModel(L).GetFloodplainPlots(type);
@@ -352,6 +355,7 @@ int32 IMapRiverManager::lGetRiverType(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ccb290
 int32 IMapRiverManager::lGetRiverTypes(lua_State* L) {
     int plot;
     if (!Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) return 0;

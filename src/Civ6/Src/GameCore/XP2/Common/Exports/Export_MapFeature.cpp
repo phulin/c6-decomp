@@ -51,6 +51,7 @@ const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() con
 
 static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
 
+// Linux XP2 RVA 0x2c8aee0
 const GameCore::Interfaces::IMapFeature1::PropertyMap & MapFeature::GetProperties() const {
     if (m_kFeature.IsValid()) return m_kFeature.GetProperties();
     return ms_kEmptyProperties;

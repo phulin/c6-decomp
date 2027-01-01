@@ -723,17 +723,27 @@ HeroClassTypes HeroesManager::GetProjectHeroClass(const ProjectTypes eProject) c
     return HeroClassTypes(-1);
 }
 
+// Linux XP2 RVA 0x2659bf0
 int HeroesManager::GetHeroClassBaseCharges(const HeroClassTypes eHeroClassType) {
-    if (eHeroClassType == HeroClassTypes(-1))
+    if (eHeroClassType == HeroClassTypes::NO_HERO_CLASS) {
         return 0;
-    const auto* heroClass = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClassType));
-    if (!heroClass)
-        return 0;
-    const auto* unit = heroClass->GetUnitReference();
-    if (!unit)
-        return 0;
-    const auto* unitMode = Definitions::GetUnit_MODEDefinitions().Find(unit->GetTypeHash());
-    return unitMode ? unitMode->GetActionCharges() : 0;
+    }
+
+    int iCharges = 0;
+    const Definition::HeroClass* const pkHeroInfo =
+        Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClassType));
+    if (!pkHeroInfo) return 0;
+
+    const Definition::Unit* const pkHeroUnitInfo = pkHeroInfo->GetUnitReference();
+    if (!pkHeroUnitInfo) return 0;
+
+    const Definition::Unit_MODE* const pkUnitModeInfo =
+        Definitions::GetUnit_MODEDefinitions().Find(pkHeroUnitInfo->GetTypeHash());
+    if (pkUnitModeInfo != nullptr) {
+        iCharges = pkUnitModeInfo->GetActionCharges();
+    }
+
+    return iCharges;
 }
 
 void HeroesManager::CreateHeroEpicGreatWork(const PlayerTypes eActingPlayer,
@@ -756,18 +766,35 @@ void HeroesManager::CreateHeroEpicGreatWork(const PlayerTypes eActingPlayer,
     TryPlaceHeroEpic(kHero, GreatWorkListIndex(iGreatWork));
 }
 
+// Linux XP2 RVA 0x2656f70
 void HeroesManager::OnEncounterUnit(const PlayerTypes ePlayer, const UnitTypes eEncounteredUnitType) {
-    if (eEncounteredUnitType == UnitTypes(-1))
+    if (eEncounteredUnitType == UnitTypes::NO_UNIT) {
         return;
-    const HeroClassTypes eHeroClassType = GetUnitHeroClassType(eEncounteredUnitType);
-    if (eHeroClassType == HeroClassTypes(-1))
+    }
+
+    HeroClassTypes eUnitHeroClass = GetUnitHeroClassType(eEncounteredUnitType);
+    if (eUnitHeroClass == HeroClassTypes::NO_HERO_CLASS) {
         return;
-    if (!Context::Globals::GetPlayer(ePlayer).IsMajor())
+    }
+
+#ifndef _MSC_VER
+    Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+    if (!kPlayer.IsMajor()) {
         return;
-    Player::Instance* player = Player::Manager::EditInstance().EditValidPlayer(ePlayer);
-    if (!player || player->GetHeroes().IsHeroDiscovered(eHeroClassType))
+    }
+
+#endif
+    Player::Instance* pkPlayer = Player::Manager::EditInstance().EditValidPlayer(ePlayer);
+    if (!pkPlayer) return;
+#ifdef _MSC_VER
+    if (!pkPlayer->IsMajor()) {
         return;
-    player->EditHeroes().DiscoverHeroOnEncounter(eHeroClassType);
+    }
+#endif
+
+    if (!pkPlayer->GetHeroes().IsHeroDiscovered(eUnitHeroClass)) {
+        pkPlayer->EditHeroes().DiscoverHeroOnEncounter(eUnitHeroClass);
+    }
 }
 
 void HeroesManager::OnUnitTriggerGoodyHut(const Unit::Instance* pkUnit, const GoodyHutTypes eGoodyHut) {
@@ -831,28 +858,43 @@ void HeroesManager::RebuildValidHeroClasses() {
     }
 }
 
+// Linux XP2 RVA 0x26586f0
 void HeroesManager::ResurrectKill(const Unit::Instance* pkHeroUnit,
                                   const Unit::Instance* pkVictimUnit,
                                   const PlotCoord& kLocation,
                                   const int iPreCombatDamage) {
-    if (!pkHeroUnit || !pkHeroUnit->IsHero() || !pkVictimUnit)
+    if (!pkHeroUnit) return;
+    if (!pkHeroUnit->IsHero()) return;
+    if (!pkVictimUnit) return;
+
+    bool bResurrectKill = pkHeroUnit->GetDynamicProperties().GetVariant(0xf989c41bu);
+    if (!bResurrectKill) {
         return;
-    if (!static_cast<bool>(pkHeroUnit->GetDynamicProperties().GetVariant(0xf989c41bu)))
-        return;
+    }
 
     Player::Instance& kPlayer = Context::Globals::GetPlayer(pkHeroUnit->GetOwner());
-    Unit::InitializationParameters kUnitParameters;
+
+    Unit::InitializationParameters kUnitParams;
     UnitTypes eUnitType = pkVictimUnit->GetType();
     Unit::Instance* pkNewUnit = Unit::Manager::Edit().InitUnit(&kPlayer, eUnitType, PlotCoord());
-    const auto* pkZombieInfo = Definitions::GetUnitDefinitions().Find("UNIT_MODE_ZOMBIE");
-    const bool bRestoreDamage = pkZombieInfo && pkZombieInfo->GetCollectionIndex() == static_cast<uint>(eUnitType);
-    if (!pkNewUnit)
-        return;
-    Unit::Placement::Set(pkNewUnit, kLocation, 0, 0);
-    if (bRestoreDamage && iPreCombatDamage >= 0)
-        pkNewUnit->SetDamage(iPreCombatDamage);
-    Unit::Manager::Edit().RestoreMovement(pkNewUnit);
-    kPlayer.EditStats().UnitConstructed(pkNewUnit);
+
+    bool bRestoreDamage = false;
+    const Definition::Unit* const pZombieInfo = Definitions::GetUnitDefinitions().Find("UNIT_MODE_ZOMBIE");
+    if (pZombieInfo != nullptr) {
+        if (static_cast<UnitTypes>(pZombieInfo->GetCollectionIndex()) == eUnitType) {
+            bRestoreDamage = true;
+        }
+    }
+
+    if (pkNewUnit) {
+        Unit::Placement::Set(pkNewUnit, kLocation, 0, 0);
+        if (bRestoreDamage && iPreCombatDamage >= 0) {
+            pkNewUnit->SetDamage(iPreCombatDamage);
+        }
+
+        Unit::Manager::Edit().RestoreMovement(pkNewUnit);
+        kPlayer.EditStats().UnitConstructed(pkNewUnit);
+    }
 }
 
 void HeroesManager::OnCombatOcurred(const Combat::Results& kResults) {
@@ -942,45 +984,51 @@ void HeroesManager::OnUnitPropertyChanged(Unit::Instance* pkUnit, const uint uiK
     LogEvent(eHeroClass, pkUnit->GetOwner(), String::Basic("Lifespan expired"));
 }
 
+// Linux XP2 RVA 0x2658020
 void HeroesManager::CreateHeroAntiquitySite(const PlayerTypes eActingPlayer,
                                              const Unit::Hero& kHero,
                                              const PlotCoord& kLocation) {
-    if (!kHero.IsHero())
-        return;
-    const auto* pkHeroInfo = kHero.GetClassDefinition();
-    if (!pkHeroInfo || !pkHeroInfo->GetArtifactGreatWorkType())
-        return;
-    const Map::Instance* const pMap = Context::Globals::GetMap();
-    PlotCoord kAntiquitySiteLocation(kLocation);
-    Utilities::WeightedVector<int, 1> aWeightedValidLocations;
-    pMap->IterateNeighbors(kLocation, 10,
-        [&pMap, &kLocation, &aWeightedValidLocations](const Map::Plot::Instance* pkPlot) {
-            if (pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsWater() ||
-                pkPlot->IsCity() || pkPlot->GetResourceType() != ResourceTypes(-1))
-                return;
-            const int iDistance = pMap->GetPlotDistance(kLocation, pkPlot->GetLocation());
-            aWeightedValidLocations.push_back(pkPlot->GetIndex(), std::max(0, 10 - iDistance));
-        });
+    if (!kHero.IsHero()) return;
+    const Definition::HeroClass* const pkHeroInfo = kHero.GetClassDefinition();
+    if (!pkHeroInfo) return;
 
-    if (aWeightedValidLocations.size() > 0) {
-        auto kRandomNumber = fastdelegate::MakeDelegate(
-            Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-        int iPlotIndex = aWeightedValidLocations.ChooseByWeight(
-            &kRandomNumber,
-            "[HeroesManager::CreateHeroAntiquitySite] Choosing Weighted Hero Antiquity Plot");
-        const auto* pkPlot = pMap->GetPlot(iPlotIndex);
-        if (pkPlot)
-            kAntiquitySiteLocation = pkPlot->GetLocation();
+    if (pkHeroInfo->GetArtifactGreatWorkType() == nullptr) {
+        return;
     }
 
-    auto& kArchaeology = Game::Archaeology::Edit();
-    if (!kArchaeology.CreateCustomAntiquitySite(
-            Game::ArtifactType::HERO_DIED, eActingPlayer, kAntiquitySiteLocation))
+    const Map::Instance* const pMap = Context::Globals::GetMap();
+    const int iRange = 10;
+    PlotCoord kAntiquitySiteLocation = kLocation;
+
+    Utilities::WeightedVector<int, 1> aWeightedValidLocations;
+    auto fResourceCheck = [&](const Map::Plot::Instance* pkPlot) {
+        if (pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsWater() ||
+            pkPlot->IsCity() || pkPlot->GetResourceType() != ResourceTypes(-1))
+            return;
+        const int iDistance = pMap->GetPlotDistance(kLocation, pkPlot->GetLocation());
+        aWeightedValidLocations.push_back(pkPlot->GetIndex(), std::max(0, iRange - iDistance));
+    };
+
+    pMap->IterateNeighbors(kLocation, iRange, fResourceCheck);
+    if (aWeightedValidLocations.size() > 0) {
+        auto fcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        int iPlotIndex = aWeightedValidLocations.ChooseByWeight(
+            &fcn, "[HeroesManager::CreateHeroAntiquitySite] Choosing Weighted Hero Antiquity Plot");
+        const Map::Plot::Instance* pPlot = pMap->GetPlot(iPlotIndex);
+        if (pPlot) {
+            kAntiquitySiteLocation = pPlot->GetLocation();
+        }
+    }
+
+    Archaeology& kArchaeology = Archaeology::Edit();
+    if (!kArchaeology.CreateCustomAntiquitySite(ArtifactType::HERO_DIED, eActingPlayer, kAntiquitySiteLocation)) {
         return;
+    }
+
     Map::Plot::Instance* pkPlot = Context::Globals::EditMap()->EditPlot(kAntiquitySiteLocation);
-    if (pkPlot)
-        pkPlot->EditDynamicProperties().SetVariant(0x311d2410u,
-            pkHeroInfo->GetArtifactGreatWorkTypeHash());
+    if (!pkPlot) return;
+
+    pkPlot->EditDynamicProperties().SetVariant(0x311d2410u, pkHeroInfo->GetArtifactGreatWorkTypeHash());
 }
 
 void HeroesManager::OnUnitDestroyed(Unit::Instance* pkUnit) {
@@ -1006,41 +1054,60 @@ void HeroesManager::OnUnitDestroyed(Unit::Instance* pkUnit) {
         pkEditCity->EditGold().SetUnitFaithPurchaseEnabled(eUnitType, true);
 }
 
+// Linux XP2 RVA 0x2658dd0
 Player::CityID HeroesManager::GetHeroOriginCityID(const HeroClassTypes eHeroClassType) const {
-    if (eHeroClassType == HeroClassTypes(-1))
+    if (eHeroClassType == HeroClassTypes::NO_HERO_CLASS) {
         return Player::CityID();
-    const PlayerTypes eClaimPlayer = GetHeroClaimPlayer(eHeroClassType);
-    if (eClaimPlayer == PlayerTypes(-1))
-        return Player::CityID();
-    Player::Manager& players = Player::Manager::GetInstance();
-    const Player::Instance* player = players.GetValidPlayer(eClaimPlayer);
-    if (!player)
-        return Player::CityID();
-    for (const City::Instance& city : player->GetCities()) {
-        const auto* claimedHero = city.GetDynamicProperties().FindVariant(0x64a77ab9u);
-        if (claimedHero && static_cast<int>(*claimedHero) == static_cast<int>(eHeroClassType))
-            return city.GetComponentID();
     }
+
+    const PlayerTypes eClaimPlayer = GetHeroClaimPlayer(eHeroClassType);
+    if (eClaimPlayer != PlayerTypes::NO_PLAYER) {
+        const Player::Instance* const pkPlayer = Player::Manager::GetInstance().GetValidPlayer(eClaimPlayer);
+        if (pkPlayer) {
+            for (const City::Instance& kCity : pkPlayer->GetCities()) {
+                const Data::TypedVariant* pkHeroClaimedProp = kCity.GetDynamicProperties().FindVariant(0x64a77ab9u);
+                if (pkHeroClaimedProp != nullptr) {
+                    HeroClassTypes eCityClaimedHeroClass = static_cast<HeroClassTypes>(static_cast<int>(*pkHeroClaimedProp));
+                    if (eCityClaimedHeroClass == eHeroClassType) {
+                        return kCity.GetComponentID();
+                    }
+                }
+            }
+        }
+    }
+
     return Player::CityID();
 }
 
+// Linux XP2 RVA 0x2659b00
 FixedPoint HeroesManager::CalculateLoyaltyChangePerTurn(
     const City::Instance& kCity, const Unit::Instance* pUnit) const {
-    if (!pUnit)
-        return FixedPoint(0);
-    const auto* map = Context::Globals::GetMap();
-    if (!map || !IsAllowedToUse(pUnit->GetOwner()) || !pUnit->IsHero())
-        return FixedPoint(0);
-    const auto* heroClass = pUnit->GetHero().GetClassDefinition();
-    if (!heroClass)
-        return FixedPoint(0);
-    const int loyaltyRange = heroClass->GetProperty(0x11953d5cu);
-    const int loyaltyChange = heroClass->GetProperty(0x86fe4a9du);
-    if (loyaltyRange <= 0 || loyaltyChange == 0)
-        return FixedPoint(0);
-    if (map->GetPlotDistance(pUnit->GetLocation(), kCity.GetLocation()) > loyaltyRange)
-        return FixedPoint(0);
-    return FixedPoint(loyaltyChange);
+    if (!pUnit) return 0;
+    const Map::Instance* const pkMap = Context::Globals::GetMap();
+    if (!pkMap) return 0;
+
+    if (!IsAllowedToUse(pUnit->GetOwner())) {
+        return 0;
+    }
+    if (!pUnit->IsHero()) {
+        return 0;
+    }
+
+    const Definition::HeroClass* const pkHeroClassInfo = pUnit->GetHero().GetClassDefinition();
+    if (!pkHeroClassInfo) {
+        return 0;
+    }
+
+    int iLoyaltyRange = pkHeroClassInfo->GetProperty(0x11953d5cu);
+    int iLoyaltyChange = pkHeroClassInfo->GetProperty(0x86fe4a9du);
+    if (iLoyaltyRange > 0 && iLoyaltyChange != 0) {
+        int iDist = pkMap->GetPlotDistance(pUnit->GetLocation(), kCity.GetLocation());
+        if (iDist <= iLoyaltyRange) {
+            return iLoyaltyChange;
+        }
+    }
+
+    return 0;
 }
 
 void HeroesManager::Initialize(Game::IInstance* parent) {

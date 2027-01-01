@@ -533,6 +533,7 @@ int ClansManager::GetUniqueUnitClaimTribe(UnitTypes eUnitType) const {
     return -1;
 }
 
+// Linux XP2 RVA 0x2639f60
 bool ClansManager::IsClanExcludeUnitType(UnitTypes eUnitType) const {
     if (int(eUnitType) == -1) return true;
     const auto* unit = Definitions::GetUnitDefinitions().At(uint(eUnitType));
@@ -547,6 +548,7 @@ void ClansManager::Initialize(Manager * pkParent) {
     InitializeLogging();
 }
 
+// Linux XP2 RVA 0x2638d60
 int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::Plot::Instance * pkPlot) const {
     if (int(eTribeType) == -1 || !pkPlot) return 0;
     const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(uint(eTribeType));

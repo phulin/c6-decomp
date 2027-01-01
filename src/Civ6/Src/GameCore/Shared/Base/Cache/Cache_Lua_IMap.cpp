@@ -86,6 +86,7 @@ void IMap::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
+// Linux XP2 RVA 0x2797e40
 int32 IMap::lGetPlotXY(lua_State* L) {
     const bool relative = lua_gettop(L) != 2;
     const int x = lua_tointeger(L, 1);

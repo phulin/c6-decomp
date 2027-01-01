@@ -129,6 +129,7 @@ int32 INotificationInstance::lGetIconName(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2ccfed0
 int32 INotificationInstance::lGetValue(lua_State* L) {
     auto* notification = GetInstance(L, 1, true);
     if (!notification) return 0;

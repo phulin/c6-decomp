@@ -57,6 +57,7 @@ int IPlayerVisibility::pRegister(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a9fa0
 void IPlayerVisibility::Register(lua_State* L) {
     if (!ms_pkInitializer)
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(), "Cache_Lua_IPlayerVisibility.cpp", C6_SOURCE_LINE(56, 28), 51, 0) IPlayerVisibility());
@@ -70,6 +71,7 @@ static const Map::Player::Visibility::Instance* GetVisibilityInstance(PlayerType
     return &Map::Player::Visibility::Manager::GetInstance().GetVisibility(player);
 }
 
+// Linux XP2 RVA 0x27aa1d0
 int32 IPlayerVisibility::lIsRevealed(lua_State* L) {
     const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     if (!visibility) return 0;
@@ -107,6 +109,7 @@ int32 IPlayerVisibility::lIsUnitVisible(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x27aa350
 int32 IPlayerVisibility::lGetState(lua_State* L) {
     const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     if (!visibility) return 0;
@@ -116,6 +119,7 @@ int32 IPlayerVisibility::lGetState(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27aa3e0
 int32 IPlayerVisibility::lGetLayerValue(lua_State* L) {
     const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     if (!visibility) return 0;

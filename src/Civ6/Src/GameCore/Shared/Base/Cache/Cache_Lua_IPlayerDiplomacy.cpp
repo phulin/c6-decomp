@@ -66,6 +66,7 @@
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a2ab0
 int32 IPlayerDiplomacy::lGetRecentMissions(lua_State* L) {
     auto* diplomacy = GetInstance(L, 1, true);
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));

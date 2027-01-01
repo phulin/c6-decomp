@@ -98,6 +98,7 @@ GameCore::Interfaces::IPlayerCities1::CityListConstIterator PlayerCities::Next(G
     return const_cast<decltype(ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator().data())>(it.data());
 }
 
+// Linux XP2 RVA 0x2c8d380
 int PlayerCities::GetNetAmenities() const {
     int net = 0;
     if (m_pkPlayerCities) {

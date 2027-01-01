@@ -60,6 +60,7 @@ bool Manager::IsStateLoaded(const ::Types::IOPath* path) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2d56680
 void Manager::LoadState(const ::Types::IOPath* path) {
     if (!path || !*path) return;
     UnloadState(path);

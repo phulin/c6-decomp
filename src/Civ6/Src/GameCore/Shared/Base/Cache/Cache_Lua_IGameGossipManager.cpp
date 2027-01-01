@@ -31,6 +31,7 @@ void IGameGossipManager::PushMethods(lua_State* L, int t) {
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x278ec50
 int32 IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     const int turn = lua_tointeger(L, 2);

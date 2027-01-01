@@ -208,6 +208,7 @@ int32 IDiplomacyManager::lGetSessionInfo(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2781000
 int32 IDiplomacyManager::lSendAction(lua_State* L) {
     const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 1));
     const auto to = static_cast<PlayerTypes>(lua_tointeger(L, 2));
@@ -222,6 +223,7 @@ int32 IDiplomacyManager::lSendAction(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x27810e0
 int32 IDiplomacyManager::lTestAction(lua_State* L) {
     const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 1));
     const auto to = static_cast<PlayerTypes>(lua_tointeger(L, 2));

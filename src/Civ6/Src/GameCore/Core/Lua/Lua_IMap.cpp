@@ -495,6 +495,7 @@ int32 IMap::lGetRingPlots(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cc4010
 int32 IMap::lGetContinentCoastalPlots(lua_State* L) {
     const auto type = ContinentTypes(lua_tointeger(L, 1));
     const int range = lua_tointeger(L, 2);
