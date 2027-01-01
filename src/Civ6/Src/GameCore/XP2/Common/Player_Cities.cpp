@@ -702,7 +702,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Cities& value) {
     } else {
         bool hasEverHadACity = false;
         if (iVersion >= 5) stream >> hasEverHadACity;
-        value.m_uiPeakCities = value.m_kCities.Size() ? value.m_kCities.Size() : hasEverHadACity;
+        value.m_uiPeakCities = value.m_kCities.Size() ? value.m_kCities.Size() : (hasEverHadACity ? 1 : 0);
     }
 
     if (iVersion <= 9) {

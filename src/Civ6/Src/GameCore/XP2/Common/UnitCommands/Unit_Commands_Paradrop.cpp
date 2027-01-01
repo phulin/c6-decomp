@@ -199,9 +199,8 @@ bool Paradrop::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& k
     if (pkUnit->GetDefinition()->IsSpy()) return false;
     if (pkUnit->GetDefinition()->IsMakeTradeRoute()) return false;
     if (pkUnit->IsGreatPerson()) return false;
-    const bool canMove = pkUnit->CanMove();
-    if (!canMove) return false;
-    if (bIsExclusionTest) return canMove;
+    if (!pkUnit->CanMove()) return false;
+    if (bIsExclusionTest) return true;
 
     const PlotCoord origin(pkUnit->GetLocation());
     if (!origin.IsValid()) return false;

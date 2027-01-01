@@ -112,7 +112,8 @@ GameCore::FixedPoint Plot::GetYield(GameCore::YieldTypes eYieldType) const {
 
 // Linux XP2 RVA 0x2c920c0
 GameCore::PlotCoord Plot::GetLocation() const {
-    return GameCore::PlotCoord((m_pkPlot ? m_pkPlot->GetX() : m_pkCachePlot->GetX()), (m_pkPlot ? m_pkPlot : m_pkCachePlot)->GetY());
+    if (m_pkPlot) return GameCore::PlotCoord(m_pkPlot->GetX(), m_pkPlot->GetY());
+    return GameCore::PlotCoord(m_pkCachePlot->GetX(), m_pkCachePlot->GetY());
 }
 
 // Linux XP2 RVA 0x2c92110

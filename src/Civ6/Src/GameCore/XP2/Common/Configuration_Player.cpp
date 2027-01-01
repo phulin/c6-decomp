@@ -548,7 +548,7 @@ namespace Data {
 } // namespace Data
 
 // Linux XP2 RVA 0x28ead60
-bool IsNullOrEmpty(const char * text) { return !text || !*text; }
+bool IsNullOrEmpty(const char * text) { return !text || strlen(text) == 0; }
 
 namespace GameCore::Configuration::Player {
 

@@ -157,8 +157,8 @@ bool TeleportTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequ
                           const Map::Plot::Instance *, bool bIsExclusionTest,
                           ResultsType *) const {
     if (!pkUnit->GetLocation().IsValid()) return false;
-    if (!CanUnitEverTeleport(pkUnit)) return false;
-    if (!bIsExclusionTest) {
+    if (CanUnitEverTeleport(pkUnit)) {
+        if (bIsExclusionTest) return true;
         const Map::Instance * const pkMap = Context::Globals::GetMap();
         if (pkMap) {
             auto kTargetLocation = kRequest.pkParameters != nullptr
@@ -168,9 +168,8 @@ bool TeleportTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequ
                 if (IsValidTeleportDestination(pkUnit, pkTargetLocation)) return true;
             }
         }
-        return false;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2db8210

@@ -147,7 +147,8 @@ inline GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSourceX, int 
         return dx >= 0 ? D::DIRECTION_NORTHEAST : D::DIRECTION_NORTHWEST;
     } else if (yDifference == 0) {
         if (dx > 0) return D::DIRECTION_EAST;
-        return dx == 0 ? D::NO_DIRECTION : D::DIRECTION_WEST;
+        if (dx == 0) return D::NO_DIRECTION;
+        return D::DIRECTION_WEST;
     }
     return dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
 }
@@ -163,7 +164,8 @@ inline GameCore::DirectionTypes IInstance::GetDirectionToPlot(const GameCore::Pl
         return dx >= 0 ? D::DIRECTION_NORTHEAST : D::DIRECTION_NORTHWEST;
     } else if (yDifference == 0) {
         if (dx > 0) return D::DIRECTION_EAST;
-        return dx == 0 ? D::NO_DIRECTION : D::DIRECTION_WEST;
+        if (dx == 0) return D::NO_DIRECTION;
+        return D::DIRECTION_WEST;
     }
     return dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
 }

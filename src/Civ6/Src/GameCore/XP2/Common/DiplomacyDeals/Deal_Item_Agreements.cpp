@@ -1056,7 +1056,12 @@ bool Agreements::ValidateAssociated(Instance& other) const {
         return true;
     }
     if (GetAgreementType() == AgreementTypes::MAKE_PEACE && other.GetType() == static_cast<uint>(Types::CITIES)) {
+#ifdef _MSC_VER
+        const auto* pkCity = static_cast<const Cities &>(other).GetCity();
+        if (pkCity) return pkCity->IsOccupied(true);
+#else
         return static_cast<const Cities &>(other).GetCity()->IsOccupied(true);
+#endif
     }
     return false;
 }

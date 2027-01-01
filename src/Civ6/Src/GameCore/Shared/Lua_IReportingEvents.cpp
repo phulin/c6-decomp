@@ -70,19 +70,16 @@ int32 IReportingEvents::lSend(lua_State * L) {
 
 // Linux XP2 RVA 0x2d3eb60
 int32 IReportingEvents::lSendLuaEvent(lua_State * L) {
-    const auto value = lua_gettop(L);
-    if (value > 0) {
-        const auto value2 = lua_tostring(L, 1);
-        if (value2 && *value2 != 0) {
-            Data::TypedVariantMap typedVariantMap;
-            if (value >= 2) {
-                if (lua_istable(L, 2) != 0) GameCore::Lua::Utility::TableToTypedVariantMap(L, 2, &typedVariantMap);
-            }
-            typedVariantMap.SetVariant(0xdfbb704d, value2);
-            GameCore::Reporting::Event::Send(0xac565dea, typedVariantMap);
-            return 0;
+    const int iArgs = lua_gettop(L);
+    if (iArgs > 0) {
+        const char* szName = lua_tostring(L, 1);
+        if (szName && *szName != 0) {
+            Data::TypedVariantMap kArgs;
+            if (iArgs >= 2 && lua_istable(L, 2) != 0)
+                GameCore::Lua::Utility::TableToTypedVariantMap(L, 2, &kArgs);
+            kArgs.SetVariant(0xdfbb704d, szName);
+            GameCore::Reporting::Event::Send(0xac565dea, kArgs);
         }
-        return 0;
     }
     return 0;
 }

@@ -924,8 +924,10 @@ void Manager::OnTurnStart(const GameCore::Player::Instance *) {
                     }
                     if (kDefinitions.Find(static_cast<unsigned>(pkLeft->m_eType))->GetVisibilityLevel() ==
                         kDefinitions.Find(static_cast<unsigned>(pkRight->m_eType))->GetVisibilityLevel()) {
-                        return kDiplomacy.GetNumGossipReports(pkLeft->m_eViewedPlayer, pkLeft->m_eType) <
-                            kDiplomacy.GetNumGossipReports(pkRight->m_eViewedPlayer, pkRight->m_eType);
+                        if (kDiplomacy.GetNumGossipReports(pkLeft->m_eViewedPlayer, pkLeft->m_eType) <
+                            kDiplomacy.GetNumGossipReports(pkRight->m_eViewedPlayer, pkRight->m_eType)) {
+                            return true;
+                        }
                     }
                     return false;
                     });

@@ -67,8 +67,11 @@ void Error(lua_State*, const char* format, ...) {
 // Linux Civ6 VA 0x3bf1210
 bool CallWithErrorHandling(lua_State* L, unsigned int arguments, unsigned int results) {
     ms_CriticalSection.Enter();
-    bool succeeded = true;
-    if (const int result = lua_pcall(L, arguments, results, 0)) {
+    bool succeeded = false;
+    const int result = lua_pcall(L, arguments, results, 0);
+    if (result == 0) {
+        succeeded = true;
+    } else {
         switch (result) {
         case -100: Error(L, "Runtime Error: %s", lua_tostring(L, -1)); break;
         case -300: Error(L, "Error Handler Error: %s", lua_tostring(L, -1)); break;
@@ -76,7 +79,6 @@ bool CallWithErrorHandling(lua_State* L, unsigned int arguments, unsigned int re
         default: Error(L, "%s", lua_tostring(L, -1)); break;
         }
         lua_pop(L, 1);
-        succeeded = false;
     }
     ms_CriticalSection.Leave();
     return succeeded;

@@ -826,7 +826,7 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
                     if (kRes->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) continue;
                     GameCore::ResourceTypes eResource =
                         static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
-                    if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
+                    if (kPlayer.GetResources().IsResourceVisible(eResource) != true) continue;
                     int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
                     if (kPlayer.GetResources().GetResourceAmount(
                             eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) < iCap) {
@@ -848,7 +848,7 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
         if (kSubType->IsRequiresUnit()) return false;
         if (!bIgnore && kSubType->GetTurn() > 0 &&
             pGame->GetCurrentGameTurn() < Rules::Economic::Get().AdjustForGameSpeed(kSubType->GetTurn())) return false;
-        if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() <= 0) return false;
+        if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() < 1) return false;
         GameCore::PlotCoord kLocation = pkPlot->GetLocation();
         GameCore::BuildingTypes eNearestBuilding;
         int iNearestSlot;

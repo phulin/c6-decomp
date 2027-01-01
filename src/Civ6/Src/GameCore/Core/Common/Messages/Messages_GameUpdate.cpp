@@ -151,23 +151,20 @@ void GameUpdate::Init(GameCore::PlayerTypes eFrom,
 
 // Linux XP2 RVA 0x2d23470
 void GameUpdate::Execute() const {
-    uint passes = m_uiPasses;
-    if (GameCore::Game::Processor::NeedsTurnAdvance() &&
-        !m_bInitialTurnProcessing) {
-        goto logIgnoredUpdate;
+    uint uiPasses = m_uiPasses;
+#ifdef _MSC_VER
+    if (GameCore::Game::IsInstanced())
+#endif
+    {
+        if (!GameCore::Game::Processor::NeedsTurnAdvance() || m_bInitialTurnProcessing) {
+            while (uiPasses--) {
+                GameCore::Game::GetInstance().Update();
+            }
+        } else {
+            LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(82, 80),
+                      "GameUpdate (Ignored): Received non-initial turn processing game update while outside a game turn.\r\n");
+        }
     }
-
-    while (passes != 0) {
-        GameCore::Game::GetInstance().Update();
-        --passes;
-    }
-    goto updateProcessed;
-
-logIgnoredUpdate:
-    LOG_EVENT(L"net_message_debug.log", kSourceFile, C6_SOURCE_LINE(82, 80),
-              "GameUpdate (Ignored): Received non-initial turn processing game update while outside a game turn.\r\n");
-
-updateProcessed:
     GameCore::Context::Globals::GetEngineUtility()->ActionProcessed(
         GameCore::ActionTypes::ACTION_GAME_UPDATE);
 }

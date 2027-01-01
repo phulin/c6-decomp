@@ -595,7 +595,7 @@ void SecretSocietyManager::AttemptDiscoverSociety(
     LogEvent(eSociety, sEvent);
     int iRoll = EditParent()->GetRandNum(
         100, "Rolling for chance to discover a Secret Society");
-    if (iDiscoverChance > iRoll) DiscoverSociety(ePlayer, eSociety, kDiscoveryLocation);
+    if (iRoll < iDiscoverChance) DiscoverSociety(ePlayer, eSociety, kDiscoveryLocation);
 }
 
 // Linux XP2 RVA 0x2dcd090
