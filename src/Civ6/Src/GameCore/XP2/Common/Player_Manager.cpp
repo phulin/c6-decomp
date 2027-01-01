@@ -422,39 +422,64 @@ void Manager::UninitializePlayer(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2b51c10
 void Manager::InitializeLists() {
     ClearLists();
-    for (uint index = 0; index < static_cast<uint>(PlayerTypes::MAX_PLAYERS); ++index) {
-        Instance* player = m_aIndexToPlayer[index];
-        if (player) {
-            if (player->IsAlive()) {
-                m_aAlivePlayers.push_back(player);
-                m_aAlivePlayerIDs.push_back(player->GetID());
-                if (player->IsMajor()) {
-                    m_aAliveMajorCivs.push_back(player);
-                    m_aAliveMajorCivIDs.push_back(player->GetID());
-                } else if (player->IsBarbarian()) {
-                    m_aAliveBarbarianCivs.push_back(player);
-                    m_aAliveBarbarianCivIDs.push_back(player->GetID());
-                } else if (player->IsFreeCities()) {
-                    m_aAliveFreeCityCivs.push_back(player);
-                    m_aAliveFreeCityCivIDs.push_back(player->GetID());
+
+    for (uint i = 0; i < static_cast<uint>(PlayerTypes::MAX_PLAYERS); ++i) {
+        Instance* pkPlayer = m_aIndexToPlayer[i];
+        if (pkPlayer) {
+            if (pkPlayer->IsAlive()) {
+                m_aAlivePlayers.push_back(pkPlayer);
+#ifdef _MSC_VER
+                m_aAlivePlayers.editable.push_back(pkPlayer);
+#endif
+                m_aAlivePlayerIDs.push_back(pkPlayer->GetID());
+                if (pkPlayer->IsMajor()) {
+                    m_aAliveMajorCivs.push_back(pkPlayer);
+#ifdef _MSC_VER
+                    m_aAliveMajorCivs.editable.push_back(pkPlayer);
+#endif
+                    m_aAliveMajorCivIDs.push_back(pkPlayer->GetID());
+                } else if (pkPlayer->IsBarbarian()) {
+                    m_aAliveBarbarianCivs.push_back(pkPlayer);
+#ifdef _MSC_VER
+                    m_aAliveBarbarianCivs.editable.push_back(pkPlayer);
+#endif
+                    m_aAliveBarbarianCivIDs.push_back(pkPlayer->GetID());
+                } else if (pkPlayer->IsFreeCities()) {
+                    m_aAliveFreeCityCivs.push_back(pkPlayer);
+#ifdef _MSC_VER
+                    m_aAliveFreeCityCivs.editable.push_back(pkPlayer);
+#endif
+                    m_aAliveFreeCityCivIDs.push_back(pkPlayer->GetID());
                 } else {
-                    m_aAliveMinorCivs.push_back(player);
-                    m_aAliveMinorCivIDs.push_back(player->GetID());
+                    m_aAliveMinorCivs.push_back(pkPlayer);
+#ifdef _MSC_VER
+                    m_aAliveMinorCivs.editable.push_back(pkPlayer);
+#endif
+                    m_aAliveMinorCivIDs.push_back(pkPlayer->GetID());
                 }
             }
-            if (player->WasEverAlive()) {
-                m_aWasEverAlivePlayers.push_back(player);
-                m_aWasEverAlivePlayerIDs.push_back(player->GetID());
-                if (player->IsMajor()) {
-                    m_aWasEverAliveMajorCivs.push_back(player);
-                    m_aWasEverAliveMajorCivIDs.push_back(player->GetID());
-                    const TeamTypes team = player->GetTeam();
+            if (pkPlayer->WasEverAlive()) {
+                m_aWasEverAlivePlayers.push_back(pkPlayer);
+#ifdef _MSC_VER
+                m_aWasEverAlivePlayers.editable.push_back(pkPlayer);
+#endif
+                m_aWasEverAlivePlayerIDs.push_back(pkPlayer->GetID());
+                if (pkPlayer->IsMajor()) {
+                    m_aWasEverAliveMajorCivs.push_back(pkPlayer);
+#ifdef _MSC_VER
+                    m_aWasEverAliveMajorCivs.editable.push_back(pkPlayer);
+#endif
+                    m_aWasEverAliveMajorCivIDs.push_back(pkPlayer->GetID());
+                    TeamTypes team = pkPlayer->GetTeam();
                     if (team != TeamTypes::NO_TEAM) {
-                        auto& teamMembers = EditTeamPlayers(team);
-                        teamMembers.push_back(player);
+                        List& teamMembers = EditTeamPlayers(team);
+                        teamMembers.push_back(pkPlayer);
                     }
-                } else if (!player->IsBarbarian() && !player->IsFreeCities()) {
-                    m_aWasEverAliveMinorCivs.push_back(player);
+                } else if (!pkPlayer->IsBarbarian() && !pkPlayer->IsFreeCities()) {
+                    m_aWasEverAliveMinorCivs.push_back(pkPlayer);
+#ifdef _MSC_VER
+                    m_aWasEverAliveMinorCivs.editable.push_back(pkPlayer);
+#endif
                 }
             }
         }

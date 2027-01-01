@@ -180,8 +180,8 @@ int32 ICityBuildQueue::lCanProduce(lua_State* L) {
             useParameters = true;
             if (count >= 3) {
                 if (lua_isboolean(L, 3)) {
-                    useExclusionTest = true;
                     isExclusionTest = lua_toboolean(L, 3);
+                    useExclusionTest = true;
                 }
                 if (count >= 4) {
                     if (lua_isboolean(L, 4)) {
@@ -261,11 +261,11 @@ int32 ICityBuildQueue::lCanProduce(lua_State* L) {
             } else {
                 lua_pushboolean(L, queue->CanProduce(productionHash, isExclusionTest, GameCore::PlotCoord(), nullptr));
             }
+            return 1;
         }
-    } else {
-        lua_pushboolean(L, false);
     }
 
+    lua_pushboolean(L, false);
     return 1;
 }
 
