@@ -1115,52 +1115,62 @@ const bool Governors::CanAssignGovernor(GameCore::GovernorTypes eGovernor, GameC
 const bool Governors::CanAssignGovernor(const GameCore::Governor::Instance * pkGovernor,
                                          const GameCore::City::Instance * pkCity,
                                          GameCore::Player::Operations::ResultsType * pkResults) const {
-    if (!pkGovernor) return false;
-    const GameCore::Definition::Governor * const pkGovernorInfo =
-        Definitions::GetGovernorDefinitions().Find(static_cast<uint>(pkGovernor->GetType()));
-    if (!pkGovernorInfo) return false;
+    bool bResult = false;
+    if (pkGovernor) {
+        const GameCore::Definition::Governor * const pkGovernorInfo =
+            Definitions::GetGovernorDefinitions().Find(static_cast<uint>(pkGovernor->GetType()));
+        if (!pkGovernorInfo) return false;
 
-    bool bCanAssign = true;
-    for (const auto * pkGovernorCannotAssignInfo : Definitions::GetGovernorCannotAssignDefinitions()) {
-        if (pkGovernorCannotAssignInfo &&
-            pkGovernorInfo->GetGovernorTypeHash() == pkGovernorCannotAssignInfo->GetGovernorTypeHash() &&
-            pkGovernorCannotAssignInfo->IsCannotAssign())
-            bCanAssign = false;
+        bool bCanAssign = true;
+        for (const auto * pkGovernorCannotAssignInfo : Definitions::GetGovernorCannotAssignDefinitions()) {
+            if (pkGovernorCannotAssignInfo &&
+                pkGovernorInfo->GetGovernorTypeHash() == pkGovernorCannotAssignInfo->GetGovernorTypeHash() &&
+                pkGovernorCannotAssignInfo->IsCannotAssign())
+                bCanAssign = false;
+        }
+        if (bCanAssign) {
+            if (pkGovernor->GetNeutralizedTurns() > 0) return false;
+            const auto & kVis = m_pPlayer->GetVisibility();
+            if (!kVis.IsRevealed(pkCity->GetLocation())) {
+                if (pkResults) {
+                    const Localization::String text = Localization::Lookup("LOC_GOVERNOR_CANNOT_ASSIGN_TO_UNREVEALED_CITY");
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+                return false;
+            }
+            if (pkGovernor->GetAssignedCityID() != pkCity->GetComponentID()) {
+                if (pkGovernor->IsGovernCityState() && pkCity->IsCityState() &&
+                    m_pPlayer->GetDiplomacy().HasMet(pkCity->GetOwner()) &&
+                    m_pPlayer->GetInfluence().CanGiveTokensToPlayer(pkCity->GetOwner())) {
+                    if (m_pPlayer->GetDiplomacy().IsAtWarWith(pkCity->GetOwner())) {
+                        if (pkResults) {
+                            const Localization::String text = Localization::Lookup("LOC_DIPLOMACY_AT_WAR_WITH_CS");
+                            Reporting::AddString(*pkResults, 0x87150719u, text);
+                        }
+                    } else {
+                        bResult = true;
+                    }
+                }
+                if (!bResult) {
+                    if (pkGovernor->CanAssignToMajorCiv() && !pkCity->IsCityState() && pkCity->GetOwner() != m_pPlayer->GetID() &&
+                        pkCity->GetOwner() != GameCore::PlayerTypes(-1)) {
+                        if (m_pPlayer->GetDiplomacy().IsAtWarWith(pkCity->GetOwner())) {
+                            if (pkResults) {
+                                const Localization::String text = Localization::Lookup("LOC_DIPLOMACY_AT_WAR_WITH_CIVILIZATION");
+                                Reporting::AddString(*pkResults, 0x87150719u, text);
+                            }
+                        } else {
+                            bResult = true;
+                        }
+                    }
+                    if (!bResult) {
+                        if (pkCity->GetOwner() == m_pPlayer->GetID()) bResult = true;
+                    }
+                }
+            }
+        }
     }
-    if (!bCanAssign) return false;
-    if (pkGovernor->GetNeutralizedTurns() >= 1) return false;
-
-    const auto & kVis = m_pPlayer->GetVisibility();
-    if (!kVis.IsRevealed(pkCity->GetLocation())) {
-        if (pkResults)
-            Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::Lookup("LOC_GOVERNOR_CANNOT_ASSIGN_TO_UNREVEALED_CITY"));
-        return false;
-    }
-    if (pkGovernor->GetAssignedCityID() != pkCity->GetComponentID()) {
-        // Continue with the ordinary assignment checks below.
-    } else {
-        return false;
-    }
-
-    if (pkGovernor->IsGovernCityState() && pkCity->IsCityState() &&
-        m_pPlayer->GetDiplomacy().HasMet(pkCity->GetOwner()) &&
-        m_pPlayer->GetInfluence().CanGiveTokensToPlayer(pkCity->GetOwner())) {
-        if (!m_pPlayer->GetDiplomacy().IsAtWarWith(pkCity->GetOwner())) return true;
-        if (pkResults)
-            Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::Lookup("LOC_DIPLOMACY_AT_WAR_WITH_CS"));
-    }
-
-    const bool bCanEverAssign = pkGovernor->CanAssignToMajorCiv();
-    if (bCanEverAssign && !pkCity->IsCityState() && pkCity->GetOwner() != m_pPlayer->GetID() &&
-        pkCity->GetOwner() != GameCore::PlayerTypes(-1)) {
-        if (!m_pPlayer->GetDiplomacy().IsAtWarWith(pkCity->GetOwner())) return true;
-        if (pkResults)
-            Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::Lookup("LOC_DIPLOMACY_AT_WAR_WITH_CIVILIZATION"));
-    }
-    return pkCity->GetOwner() == m_pPlayer->GetID();
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2b0b810

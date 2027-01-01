@@ -936,8 +936,8 @@ void Manager::UpdatePathsForIdleTrader(const Unit::Instance & traderUnit) {
 
 // Linux XP2 RVA 0x2c07e00
 bool Manager::CanStartRoute(Player::CityID originCity, Player::CityID destinationCity, bool ignoreCapacity) {
-    return IsRouteAllowed(originCity, destinationCity, ignoreCapacity) &&
-           HasAnyPath(originCity, destinationCity);
+    if (IsRouteAllowed(originCity, destinationCity, ignoreCapacity)) return HasAnyPath(originCity, destinationCity) ? true : false;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c06120

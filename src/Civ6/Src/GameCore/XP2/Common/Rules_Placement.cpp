@@ -404,12 +404,10 @@ void Instance::ExecuteForcedUnitRebase(GameCore::Player::Instance* pkPlayer) {
     for (const GameCore::District::Instance& kPlayerDistrict : kDistrictList) {
         if (!kPlayerDistrict.IsComplete() || kPlayerDistrict.GetAirSlots() <= 0 || !kPlayerDistrict.GetCity()) continue;
         if (!kPlayerDistrict.IsPillaged()) {
-            GameCore::Rules::Movement::Instance& movement = GameCore::Rules::Movement::Get();
-            if (!movement.IsOccupiedByEnemy(kPlayerDistrict.GetOwner(), kPlayerDistrict.GetPlot()->GetIndex(), true))
+            if (!GameCore::Rules::Movement::Get().IsOccupiedByEnemy(kPlayerDistrict.GetOwner(), kPlayerDistrict.GetPlot()->GetIndex(), true))
                 continue;
         }
-        const GameCore::Player::DistrictID kDistrictID = kPlayerDistrict.GetComponentID();
-        const GameCore::ObjectPairing::IDArray kChildArray(kPairingMgr.GetChildren(kDistrictID));
+        const GameCore::ObjectPairing::IDArray kChildArray(kPairingMgr.GetChildren(kPlayerDistrict.GetComponentID()));
         ExecuteForcedUnitRebase(kChildArray, kPlayerDistrict.GetLocation());
     }
     const GameCore::Player::ImprovementPlotVec& ownedImprovements = pkPlayer->GetImprovements().GetImprovementPlots();

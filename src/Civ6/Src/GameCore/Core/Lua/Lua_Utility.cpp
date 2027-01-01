@@ -787,8 +787,8 @@ bool AnyStringParamEquals(lua_State* L, int first, const char* expected, bool ca
 
 // Linux XP2 RVA 0x2ce86c0
 bool GetTableNumberOrHashValue(lua_State* L, int index, const char* field, int& value) {
-    lua_getfield(L, index, field);
     bool present = false;
+    lua_getfield(L, index, field);
     if (lua_type(L, -1) > LUA_TNIL) {
         if (lua_isnumber(L, -1)) {
             value = lua_tointeger(L, -1);

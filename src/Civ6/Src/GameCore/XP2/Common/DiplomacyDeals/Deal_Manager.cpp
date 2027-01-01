@@ -303,9 +303,8 @@ void Manager::Initialize(GameCore::Game::Instance*) {
     do { \
         ms_aItemCreators.push_back(ItemCreator(reinterpret_cast<Item::CreateFunc*>(&Item::ItemType::Create), \
             &Item::ItemType::CreatePossible, &Item::ItemType::TranslateValueType)); \
-        const uint index = ms_uiItemCreatorCount; \
         const uint uiTypeHash = TypeHash; \
-        ms_kItemCreatorMap[uiTypeHash] = index; \
+        ms_kItemCreatorMap[uiTypeHash] = ms_uiItemCreatorCount; \
         ++ms_uiItemCreatorCount; \
     } while (false)
 

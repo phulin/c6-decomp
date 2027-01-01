@@ -125,8 +125,7 @@ void Manager::CopyMoment(Moment& kDest, const GameCore::Game::History::Moment& k
 void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Moment& kValues, bool) {
     kValues.m_iID = -1;
     if (!pkGame) return;
-    const auto& vMoments = pkGame->m_vkMomentList.get();
-    if (const uint uiCount = vMoments.size()) CopyMoment(kValues, vMoments[uiCount - 1]);
+    if (const uint uiCount = pkGame->m_vkMomentList.get().size()) CopyMoment(kValues, pkGame->m_vkMomentList.get()[uiCount - 1]);
 }
 
 // Linux XP2 RVA 0x275dd80

@@ -1110,7 +1110,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         if (pkFeature->IsCoast() && !bIsCoastalLand) return false;
         if (pkFeature->IsNoRiver() && (pkPlot->IsRiver() || pkPlot->IsRiverAdjacent())) return false;
         if (!bIsRiver && pkFeature->IsRequiresRiver()) return false;
-        if (pkPlot->IsLake() && !pkFeature->IsLake()) return false;
+        if (pkPlot->IsLake() == true && !pkFeature->IsLake()) return false;
 
         const auto* pkMap = Context::Globals::GetMap();
         const PlotCoord kLocation = pkPlot->GetLocation();
@@ -1119,12 +1119,16 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
             aAdjacentPlots[iI] = pkMap->GetAdjacentPlot(kLocation, static_cast<DirectionTypes>(iI));
 
         if (pkFeature->IsNoAdjacentFeatures()) {
-            for (int iI = 0; iI < 6; ++iI)
-                if (aAdjacentPlots[iI] && aAdjacentPlots[iI]->GetFeatureType() != static_cast<FeatureTypes>(-1))
+            for (int iI = 0; iI < 6; ++iI) {
+                const auto* pAdjacentPlot = aAdjacentPlots[iI];
+                if (pAdjacentPlot && pAdjacentPlot->GetFeatureType() != static_cast<FeatureTypes>(-1))
                     return false;
+            }
         }
-        for (int iI = 0; iI < 6; ++iI)
-            if (aAdjacentPlots[iI] && aAdjacentPlots[iI]->IsLake() && pkFeature->IsLake()) return false;
+        for (int iI = 0; iI < 6; ++iI) {
+            const auto* pAdjacentPlot = aAdjacentPlots[iI];
+            if (pAdjacentPlot && pAdjacentPlot->IsLake() && pkFeature->IsLake()) return false;
+        }
 
         const int iMax = pkFeature->GetMaxDistanceLand();
         if (iMax > 0) {
@@ -1146,7 +1150,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
             if (!bFoundValidLand) return false;
         }
         const int iMin = pkFeature->GetMinDistanceLand();
-        if (iMin >= 2) {
+        if (iMin > 1) {
             bool bInvalidLand = false;
             for (int dY = -iMin; iMin >= dY && !bInvalidLand; ++dY) {
                 for (int dX = -iMin; iMin >= dX; ++dX) {
@@ -1169,7 +1173,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const auto& kAdjacentTerrains = pkFeature->GetAdjacentTerrains();
         if (kAdjacentTerrains.GetCount()) {
             bool bHasTerrain = false;
-            for (int iI = 0; static_cast<uint>(iI) < 6u && !bHasTerrain; ++iI) {
+            for (int iI = 0; iI < 6 && !bHasTerrain; ++iI) {
                 const auto* pAdjacentPlot = aAdjacentPlots[iI];
                 if (pAdjacentPlot) {
                     const TerrainTypes eAdjacentTerrainType = pAdjacentPlot->GetTerrainType();
@@ -1189,7 +1193,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const auto& kAdjacentFeatures = pkFeature->GetAdjacentFeatures();
         if (kAdjacentFeatures.GetCount()) {
             bool bHasFeature = false;
-            for (int iI = 0; static_cast<uint>(iI) < 6u && !bHasFeature; ++iI) {
+            for (int iI = 0; iI < 6 && !bHasFeature; ++iI) {
                 const auto* pAdjacentPlot = aAdjacentPlots[iI];
                 if (pAdjacentPlot) {
                     const FeatureTypes eAdjacentFeatureType = pAdjacentPlot->GetFeatureType();
@@ -1220,7 +1224,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         }
     }
 
-    if (pkFeature->GetTiles() >= 2 && kOptions.eCheckMultiTiled) {
+    if (pkFeature->GetTiles() > 1 && kOptions.eCheckMultiTiled) {
         if (!CanHaveMultiTiled(pkPlot, kFeature, kOptions)) return false;
     }
     const auto& kNotNearFeatures = pkFeature->GetNotNearFeatures();

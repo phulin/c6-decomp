@@ -2076,17 +2076,14 @@ void Manager::ScoreOnGoldPerTurn(PlayerTypes eSender, PlayerTypes eTarget,
             if (kEmergency.bComplete) continue;
             if (kEmergency.iEndingTurn == -1) continue;
             if (kEmergency.eEmergencyType != emergencyType) continue;
-            if (!kEmergency.ContainsPlayerID(eSender)) continue;
             if (eSender == kEmergency.eTarget) continue;
+            if (!kEmergency.ContainsPlayerID(eSender)) continue;
             if (kEmergency.eTarget != eTarget) continue;
             turnsRemaining = kEmergency.GetTurnsRemaining();
         }
         turnsRemaining = std::min(turnsRemaining, dealItem->GetDuration());
-        const auto fromPlayer = dealItem->GetFromPlayer();
-        const auto toPlayer = dealItem->GetToPlayer();
-        const int amount = dealItem->GetAmount();
-        ChangePlayerScore(fromPlayer, toPlayer, emergencyType,
-            kScoreSource->GetScoreAmount() * turnsRemaining * amount);
+        ChangePlayerScore(dealItem->GetFromPlayer(), dealItem->GetToPlayer(), emergencyType,
+            dealItem->GetAmount() * kScoreSource->GetScoreAmount() * turnsRemaining);
     }
 }
 

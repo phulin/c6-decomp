@@ -314,12 +314,10 @@ GameCore::Map::UnitContainer & UnitContainer::operator=(const GameCore::Map::Uni
         m_uiWidth = rhs.m_uiWidth;
         m_uiHeight = rhs.m_uiHeight;
 
-        auto entry = rhs.m_aLayers.begin();
-        const auto end = rhs.m_aLayers.end();
-        while (entry != end) {
-            auto* grid = AddLayer(entry->GetID());
+        for (const auto& entry : rhs.m_aLayers) {
+            auto* grid = AddLayer(entry.GetID());
             if (grid) {
-                const auto* source = entry->GetGrid();
+                const auto* source = entry.GetGrid();
                 if (source) {
                     const auto size = source->GetGridSize();
                     for (uint index = 0; index < size; ++index) {
@@ -334,7 +332,7 @@ GameCore::Map::UnitContainer & UnitContainer::operator=(const GameCore::Map::Uni
                     }
                 }
             }
-            ++entry;
+
         }
     }
     return *this;

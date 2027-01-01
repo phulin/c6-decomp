@@ -39,8 +39,8 @@ GameCore::DirectionTypes EstimateDirection(int iDX, int iDY) {
     for (int iDirection = 0; iDirection < 6; ++iDirection) {
         const double dScore = iDX * displacements[iDirection][0] + iDY * displacements[iDirection][1];
         if (dScore > dBestScore) {
-            iBestDirection = iDirection;
             dBestScore = dScore;
+            iBestDirection = iDirection;
         }
     }
     return static_cast<GameCore::DirectionTypes>(iBestDirection);

@@ -128,7 +128,7 @@ int32 IWorldCongress::lGetVotesandFavorCost(lua_State * L) {
         const auto maxVotesandFavorArray = instance->GetMaxVotesandFavorArray(static_cast<GameCore::PlayerTypes>(value), vector);
         auto create = ::Lua::Table::Create(L, vector.size(), 1);
         create["MaxVotes"] = maxVotesandFavorArray;
-        for (int i2 = 0; i2 < vector.size(); ++i2) {
+        for (uint i2 = 0; i2 < vector.size(); ++i2) {
             create[i2] = vector[i2];
         }
         create.Push();

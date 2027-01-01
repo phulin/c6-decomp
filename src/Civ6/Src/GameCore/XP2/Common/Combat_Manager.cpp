@@ -4554,8 +4554,9 @@ int Manager::GetAdditionalPlunderAmounts(const Unit::Instance* pkUnit, const Plo
         }
         if (player.GetPillageImprovementModifiers() > 0)
             total = (total * (100 + player.GetPillageImprovementModifiers())) / 100;
+        return total;
     }
-    return total;
+    return 0;
 }
 
 // Linux XP2 RVA 0x28df520
@@ -4622,11 +4623,9 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
     Player::WMDs& pkWMDs = pkPlayer.EditWMDs();
     if (eWMD != WMDTypes::NO_WMD) {
         if (pkWMDs.GetWeaponCount(eWMD) > 0) {
-
             const auto& weaponDefinition = Definitions::GetWMDDefinitions().At(
                 static_cast<uint>(eWMD));
             if (weaponDefinition) {
-
                 pkWMDs.ChangeWeaponCount(eWMD, -1);
                 const int iDestructiveRange = weaponDefinition->GetBlastRadius();
                 const Map::Instance* pkMap = Context::Globals::GetMap();

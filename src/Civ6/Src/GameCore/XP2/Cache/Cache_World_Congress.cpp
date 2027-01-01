@@ -370,7 +370,6 @@ GameCore::TurnSegmentTypes Manager::GetDiscussions(::Types::Vector<GameCore::Dis
         return static_cast<GameCore::TurnSegmentTypes>(0x2c2337c1u);
     } else {
         if (GameCore::Congress::Manager::Get().GetDiscussionsToVoteOn(discussions, votingRestrictions, whichPlayer)) {
-
             int index = 0;
             for (const auto* discussion : discussions) {
                 outputSenders.push_back(discussion->GetRequestingPlayer());
@@ -462,27 +461,26 @@ void Manager::GetReviewItems(::Types::Vector<GameCore::DiscussionTypes, ::Types:
 Manager::ReviewItemReturn Manager::GetSingleReviewItem(GameCore::ResolutionTypes eRes) const {
     const auto* definition = GameCore::Definitions::GetResolutionDefinitions().Find(static_cast<uint>(eRes));
     ReviewItemReturn entry;
-    if (definition) {
-        const auto* resolution = GameCore::Congress::Manager::Get().FindOldResolution(eRes);
-        if (resolution && resolution->GetResolutionType() != static_cast<GameCore::ResolutionTypes>(-1)) {
-            ::Types::StaticArray<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, 64> chosenTargets;
-            resolution->GetChosenTargetsForUI(chosenTargets);
-            for (const auto player : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-                entry.ePlayer.push_back(player);
-                entry.NumVotes.push_back(resolution->GetPlayerVotes(player));
-                const int option = resolution->GetSelectedOption(player);
-                entry.OptionChosen.push_back(option);
-                if (option == 1) {
-                    entry.OptionChosenLabel.push_back(::String::BasicA(Localization::Lookup("LOC_WORLD_CONGRESS_CHOICE_A").toUTF8()));
-                    entry.OptionChosenDescription.push_back(::String::BasicA(definition->GetEffect1Description()));
-                    entry.OptionRejectedDescription.push_back(::String::BasicA(definition->GetEffect2Description()));
-                } else {
-                    entry.OptionChosenLabel.push_back(::String::BasicA(Localization::Lookup("LOC_WORLD_CONGRESS_CHOICE_B").toUTF8()));
-                    entry.OptionChosenDescription.push_back(::String::BasicA(definition->GetEffect2Description()));
-                    entry.OptionRejectedDescription.push_back(::String::BasicA(definition->GetEffect1Description()));
-                }
-                entry.ResolutionTarget.push_back(chosenTargets[static_cast<int>(player)]);
+    if (!definition) return entry;
+    const auto* resolution = GameCore::Congress::Manager::Get().FindOldResolution(eRes);
+    if (resolution && resolution->GetResolutionType() != static_cast<GameCore::ResolutionTypes>(-1)) {
+        ::Types::StaticArray<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, 64> chosenTargets;
+        resolution->GetChosenTargetsForUI(chosenTargets);
+        for (const auto player : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+            entry.ePlayer.push_back(player);
+            entry.NumVotes.push_back(resolution->GetPlayerVotes(player));
+            const int option = resolution->GetSelectedOption(player);
+            entry.OptionChosen.push_back(option);
+            if (option == 1) {
+                entry.OptionChosenLabel.push_back(::String::BasicA(Localization::Lookup("LOC_WORLD_CONGRESS_CHOICE_A").toUTF8()));
+                entry.OptionChosenDescription.push_back(::String::BasicA(definition->GetEffect1Description()));
+                entry.OptionRejectedDescription.push_back(::String::BasicA(definition->GetEffect2Description()));
+            } else {
+                entry.OptionChosenLabel.push_back(::String::BasicA(Localization::Lookup("LOC_WORLD_CONGRESS_CHOICE_B").toUTF8()));
+                entry.OptionChosenDescription.push_back(::String::BasicA(definition->GetEffect2Description()));
+                entry.OptionRejectedDescription.push_back(::String::BasicA(definition->GetEffect1Description()));
             }
+            entry.ResolutionTarget.push_back(chosenTargets[static_cast<int>(player)]);
         }
     }
     return entry;

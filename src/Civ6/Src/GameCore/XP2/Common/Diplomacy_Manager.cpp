@@ -657,12 +657,11 @@ bool Manager::HasOpenSession(PlayerTypes ePlayer, PlayerTypes eOtherPlayer) {
 bool Manager::HasOpenSession(PlayerControlTypes ePlayerControl) {
     auto & players = Player::Manager::GetInstance();
     auto it = ms_kOpenSessions.begin();
-    const auto end = ms_kOpenSessions.end();
-    while (it != end) {
+    while (it != ms_kOpenSessions.end()) {
         const PlayerTypes from = (*it)->GetFromPlayer();
         if (players.IsValid(from) && players.GetPlayer(from).GetControlType() == ePlayerControl) return true;
         const PlayerTypes to = (*it)->GetToPlayer();
-        if (players.IsValid(to) && ePlayerControl == players.GetPlayer(to).GetControlType()) return true;
+        if (players.IsValid(to) && players.GetPlayer(to).GetControlType() == ePlayerControl) return true;
         ++it;
     }
     return false;

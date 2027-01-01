@@ -702,7 +702,6 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
             });
         if (terrainDefinition != terrainDefinitions.end() &&
             terrainType == static_cast<GameCore::TerrainTypes>((*terrainDefinition)->GetCollectionIndex())) {
-
             const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
             uint improvementHash = Utilities::MakeHash(validTerrain->GetImprovementType());
             const auto improvementDefinition = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
@@ -712,7 +711,6 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
                 });
             if (improvementDefinition != improvementDefinitions.end() &&
                 (*improvementDefinition)->GetCollectionIndex() == static_cast<unsigned int>(eImprovement)) {
-
                 if (!validTerrain->GetPrereqCivicReference()) bCivicValid = true;
                 if (!validTerrain->GetPrereqTechReference()) bTechValid = true;
                 if (bCivicValid && bTechValid) {
@@ -1346,26 +1344,25 @@ GameCore::ImprovementTypes Builder::GetBarbarianCampImprovement() const {
 // Linux XP2 RVA 0x2a39380
 bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot) {
     const auto improvement = pkPlot->GetImprovementType();
-    if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) return true;
-    auto* map = Context::Globals::EditMap();
-    auto& visibility = map->GetPlayerVisibility();
-    if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
-        Reporting::Event::Send(0xe5b20b82, pkPlot->GetLocation(),
-                              static_cast<int>(pkPlot->GetImprovementOwner()));
-    }
-    for (const auto player : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
-        auto& playerVisibility = Context::Globals::GetPlayerVisibility(player);
-        if (playerVisibility.IsRevealed(pkPlot->GetLocation()))
-            visibility.SetRevealedImprovementType(player, pkPlot->GetIndex(), improvement);
-    }
-    visibility.SetRevealedImprovementType(static_cast<GameCore::PlayerTypes>(1000), pkPlot->GetIndex(), improvement);
-    if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
-        const auto observer = Context::Globals::GetLocalObserver();
-        if (visibility.GetRevealedImprovementType(observer, pkPlot->GetIndex()) == improvement) {
+    if (improvement != static_cast<GameCore::ImprovementTypes>(-1)) {
+        auto* map = Context::Globals::EditMap();
+        auto& visibility = map->GetPlayerVisibility();
+        if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
+            Reporting::Event::Send(0xe5b20b82, pkPlot->GetLocation(),
+                                  static_cast<int>(pkPlot->GetImprovementOwner()));
+        }
+        for (const auto player : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+            if (Context::Globals::GetPlayerVisibility(player).IsRevealed(pkPlot->GetLocation()))
+                visibility.SetRevealedImprovementType(player, pkPlot->GetIndex(), improvement);
+        }
+        visibility.SetRevealedImprovementType(static_cast<GameCore::PlayerTypes>(1000), pkPlot->GetIndex(), improvement);
+        if (visibility.AreVisibilityUpdateMessagesDisabled()) return true;
+        if (visibility.GetRevealedImprovementType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == improvement) {
             Reporting::Event::Send(0xf391d7b3, pkPlot->GetLocation(),
                 static_cast<int>(visibility.GetVisibility(Context::Globals::GetLocalObserver())
                     .GetRevealedState(pkPlot->GetIndex())));
         }
+        return true;
     }
     return true;
 }
@@ -1554,7 +1551,6 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
             });
         if (featureDefinition != featureDefinitions.end() &&
             static_cast<unsigned int>(eFeature) == (*featureDefinition)->GetCollectionIndex()) {
-
             const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
             uint improvementHash = Utilities::MakeHash(validFeature->GetImprovementType());
             const auto improvementDefinition = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
@@ -1563,7 +1559,6 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
                 });
             if (improvementDefinition != improvementDefinitions.end() &&
                 static_cast<unsigned int>(eImprovement) == (*improvementDefinition)->GetCollectionIndex()) {
-
                 if (!validFeature->GetPrereqCivicReference()) bCivicValid = true;
                 if (!validFeature->GetPrereqTechReference()) bTechValid = true;
                 if (bCivicValid && bTechValid) return true;

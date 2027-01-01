@@ -1305,8 +1305,7 @@ void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * p
         }
     }
 
-    const auto& defs_ = Definitions::GetDistrictDefinitions();
-    const auto* pkDistrictInfo = defs_.At(uint(eDistrictType));
+    const auto* pkDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrictType));
     kParams.itemBeingBuilt = pkDistrictInfo->GetDistrictType();
     kParams.xCurrentProgress = m_axDistrictProgress[int(eDistrictType)];
 }
@@ -1674,7 +1673,6 @@ int GameCore::City::BuildQueue::GetBuildingProductionCost(
     GameCore::BuildingTypes eBuilding, GameCore::FeatureTypes eFeature, GameCore::ResourceTypes) const {
     const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(uint(eBuilding));
     if (building) {
-
         const FixedPoint productionRate(GameCore::Player::Initializer::GetProductionRate(
             *GameCore::Context::Globals::GetConfiguration()));
         const FixedPoint productionFactor =
@@ -4754,7 +4752,6 @@ bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuil
         for (const auto* const& pYieldDef : kYieldTypes) {
             const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
             if (EditCity().GetYieldPerWonderComplete(eYield) > 0) {
-
                 const FixedPoint xCost(Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost()));
                 const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
                     FixedPoint(EditCity().GetYieldPerWonderComplete(eYield)), nullptr);
@@ -4766,7 +4763,6 @@ bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuil
         for (const auto* const& pYieldDef : kYieldTypes) {
             const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
             if (EditCity().GetYieldPerBuildingComplete(eYield) > 0) {
-
                 const FixedPoint xCost(Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost()));
                 const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
                     FixedPoint(EditCity().GetYieldPerBuildingComplete(eYield)), nullptr);

@@ -232,11 +232,11 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
         if (pkUnit->GetDefinition()->IsMakeTradeRoute()) return false;
         if (pkUnit->IsGreatPerson()) return false;
 
+        GameCore::BuildingTypes requiredBuilding = static_cast<GameCore::BuildingTypes>(-1);
         const GameCore::PlotCoord origin(pkUnit->GetLocation());
         if (!origin.IsValid()) return false;
 
         const auto& buildings = Definitions::GetBuildingDefinitions();
-        GameCore::BuildingTypes requiredBuilding = static_cast<GameCore::BuildingTypes>(-1);
         for (auto buildingIt = buildings.begin(); buildingIt != buildings.end(); ++buildingIt) {
             const auto* technology = (*buildingIt)->GetPrereqTechReference();
             if (technology && std::strcmp(technology->GetTypeName(), "TECH_ADVANCED_FLIGHT") == 0) {
@@ -261,22 +261,22 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
                 const auto& districts = player.GetDistricts().GetList();
                 for (auto district = districts.Begin(); district != districts.End(); district++) {
                     if (district->IsComplete() && district->GetAirSlots() > 0 && !district->IsCityCenter() &&
-                        map->GetPlotDistance(district->GetLocation(), pkUnit->GetLocation()) >= 2 &&
+                        map->GetPlotDistance(district->GetLocation(), pkUnit->GetLocation()) > 1 &&
                         district->GetCity()->GetBuildings().HasBuilding(requiredBuilding) &&
                         !district->GetCity()->GetBuildings().IsPillaged(requiredBuilding)) {
                         const auto& districtLocation = district->GetLocation();
                         // Linux XP2 RVA 0x2d7e000
                         const auto iterateLocalPlotsFcn =
                             [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* plot) {
-                                if (GameCore::Unit::Placement::IsValidLocation(
-                                        pkUnit, plot->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
-                                const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
-                                const auto& units = unitContainer.GetUnits(plot->GetLocation(), locationLayer);
-                                const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
-                                    pkUnit->GetFormation(), units, false);
-                                if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
-                                targetPlots.push_back(plot->GetIndex());
-                            };
+                            if (GameCore::Unit::Placement::IsValidLocation(
+                                    pkUnit, plot->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
+                            const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
+                            const auto& units = unitContainer.GetUnits(plot->GetLocation(), locationLayer);
+                            const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                                pkUnit->GetFormation(), units, false);
+                            if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
+                            targetPlots.push_back(plot->GetIndex());
+                        };
                         map->IterateNeighbors(districtLocation, 1, iterateLocalPlotsFcn);
                     }
                 }
@@ -290,25 +290,27 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
                             // Linux XP2 RVA 0x2d7e1d0
                             const auto iterateLocalPlotsFcn =
                                 [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* neighbor) {
-                                    if (GameCore::Unit::Placement::IsValidLocation(
-                                            pkUnit, neighbor->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
-                                    const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
-                                    const auto& units = unitContainer.GetUnits(neighbor->GetLocation(), locationLayer);
-                                    const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
-                                        pkUnit->GetFormation(), units, false);
-                                    if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
-                                    targetPlots.push_back(neighbor->GetIndex());
-                                };
+                                if (GameCore::Unit::Placement::IsValidLocation(
+                                        pkUnit, neighbor->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
+                                const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
+                                const auto& units = unitContainer.GetUnits(neighbor->GetLocation(), locationLayer);
+                                const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                                    pkUnit->GetFormation(), units, false);
+                                if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
+                                targetPlots.push_back(neighbor->GetIndex());
+                            };
                             map->IterateNeighbors(districtLocation, 1, iterateLocalPlotsFcn);
                         }
                     }
                 }
 
-                if (targetPlots.size() == 0) return false;
-                if (pkResults) {
-                    pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+                if (targetPlots.size() > 0) {
+                    if (pkResults) {
+                        pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+                    }
+                    return true;
                 }
-                return true;
+                return false;
             }
 
             if (IsValidAirliftLocation(pkUnit, target, requiredBuilding)) {

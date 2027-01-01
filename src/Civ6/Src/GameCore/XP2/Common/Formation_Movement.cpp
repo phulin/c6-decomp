@@ -713,12 +713,9 @@ int Movement::TestMoveTo(Formation::Instance * formation, const PlotCoord locati
     auto * map = Context::Globals::GetMap();
     if (!map->IsPlot(location)) return 0;
     if (formation->IncludesUnitOfDomain(static_cast<DomainTypes>(1))) {
-        if (Unit::Placement::IsValidLocation(formation, location, 1, nullptr,
-                0x7fffffff, {}) == 1) {
-            formation->ClearPathCache();
-            return 1;
-        }
-        return 0;
+        if (Unit::Placement::IsValidLocation(formation, location, 1, nullptr, 0x7fffffff, {}) != 1) return 0;
+        formation->ClearPathCache();
+        return 1;
     }
     if (!(modifiers & 0x10)) {
         if (Context::Globals::GetPlayerVisibility(formation->GetOwner()).IsVisible(location)) {

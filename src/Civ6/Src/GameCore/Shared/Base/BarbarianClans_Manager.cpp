@@ -870,7 +870,7 @@ void GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(
     const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkCampPlot) {
     if (!IsActive()) return;
     if (!pkUnit || !pkCampPlot) return;
-    auto* pkTribe = m_pBarbarianManager->GetTribeByCampLocation(PlotCoord(pkCampPlot->GetX(), pkCampPlot->GetY()));
+    auto* pkTribe = m_pBarbarianManager->GetTribeByCampLocation(pkCampPlot->GetLocation());
     if (!pkTribe) return;
     const GameCore::PlayerTypes eTargetPlayer = pkUnit->GetOwner();
     if (eTargetPlayer != m_pBarbarianManager->GetPlayer()->GetID())
@@ -1374,8 +1374,9 @@ int GameCore::Barbarian::ClansManager::GetOperationConversionPointChange(
             iConversionPointChange = pkTribeInfo->GetProperty(0x1f94481cu);
             break;
         }
+        return iConversionPointChange;
     }
-    return iConversionPointChange;
+    return 0;
 }
 
 // Linux XP2 RVA 0x263a910
