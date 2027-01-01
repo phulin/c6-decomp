@@ -1284,52 +1284,51 @@ void RandomEvents::ApplyEvent(const GameCore::Game::PossibleEvent& kEventIn) {
     kEvent.m_eVolcano = GameCore::Types::GetIndex(kEvent.m_eVolcano);
     kEvent.m_eNaturalWonderVolcano = GameCore::Types::GetIndex(kEvent.m_eNaturalWonderVolcano);
     const auto* pkEvent = pRandomEvents.Find(static_cast<unsigned int>(kEvent.m_eRandomEvent));
-    if (!pkEvent || !IsEventAllowed(*pkEvent))
-        return;
+    if (pkEvent && IsEventAllowed(*pkEvent)) {
+        const auto* const pNaturalWonderInfo = pkEvent->GetNaturalWonderReference();
+        GameCore::Game::HistoricalEvent kThisTurnEvent;
+        kThisTurnEvent.m_eRandomEvent = kEvent.m_eRandomEvent;
+        kThisTurnEvent.m_eRiver = kEvent.m_eRiver;
+        kThisTurnEvent.m_eVolcano = kEvent.m_eVolcano;
+        kThisTurnEvent.m_eNaturalWonderVolcano = kEvent.m_eNaturalWonderVolcano;
+        kThisTurnEvent.m_iStartTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn;
+        if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
+            kThisTurnEvent.m_bSpread = true;
+        if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-1) ||
+            kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
+            kEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
 
-    const auto* const pNaturalWonderInfo = pkEvent->GetNaturalWonderReference();
-    GameCore::Game::HistoricalEvent kThisTurnEvent;
-    kThisTurnEvent.m_eRandomEvent = kEvent.m_eRandomEvent;
-    kThisTurnEvent.m_eRiver = kEvent.m_eRiver;
-    kThisTurnEvent.m_eVolcano = kEvent.m_eVolcano;
-    kThisTurnEvent.m_eNaturalWonderVolcano = kEvent.m_eNaturalWonderVolcano;
-    kThisTurnEvent.m_iStartTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn;
-    if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
-        kThisTurnEvent.m_bSpread = true;
-    if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-1) ||
-        kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
-        kEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
+        using Operator = GameCore::RandomEventEffectOperatorTypes::TypeHash;
+        Operator eEffectOperator = static_cast<Operator>(pkEvent->GetEffectOperatorTypeHash());
+        if (eEffectOperator == Operator::VOLCANO) {
+            kFeatureManager.TriggerEvent(kEvent, kThisTurnEvent);
+        } else if (eEffectOperator == Operator::FLOODPLAIN) {
+            kRiverManager.TriggerEvent(kEvent, kThisTurnEvent);
+        } else if (eEffectOperator == Operator::STORM) {
+            GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+            kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
+        } else if (eEffectOperator == Operator::DROUGHT) {
+            GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+            kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn +
+                Rules::Economic::Get().AdjustForGameSpeed(pkEvent->GetDuration());
+        } else if (eEffectOperator == Operator::ONE_OFF ||
+                   eEffectOperator == Operator::COMET_STRIKE ||
+                   eEffectOperator == Operator::FIRE ||
+                   eEffectOperator == Operator::METEOR_SHOWER ||
+                   eEffectOperator == Operator::SOLAR_FLARE) {
+            GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+            kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
+        } else if (eEffectOperator == Operator::FEATURE && pNaturalWonderInfo) {
+            kFeatureManager.TriggerNaturalWonderEvent(kEvent, kThisTurnEvent);
+        } else if (eEffectOperator == Operator::NUCLEAR_ACCIDENT) {
+            GameCore::Game::Fallout::Manager::GetInstance().TriggerNuclearAccident(kEvent, kThisTurnEvent);
+        } else if (eEffectOperator == Operator::SEA_LEVEL) {
+            GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        }
 
-    using Operator = GameCore::RandomEventEffectOperatorTypes::TypeHash;
-    Operator eEffectOperator = static_cast<Operator>(pkEvent->GetEffectOperatorTypeHash());
-    if (eEffectOperator == Operator::VOLCANO) {
-        kFeatureManager.TriggerEvent(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::FLOODPLAIN) {
-        kRiverManager.TriggerEvent(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::STORM) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
-    } else if (eEffectOperator == Operator::DROUGHT) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn +
-            Rules::Economic::Get().AdjustForGameSpeed(pkEvent->GetDuration());
-    } else if (eEffectOperator == Operator::ONE_OFF ||
-               eEffectOperator == Operator::COMET_STRIKE ||
-               eEffectOperator == Operator::FIRE ||
-               eEffectOperator == Operator::METEOR_SHOWER ||
-               eEffectOperator == Operator::SOLAR_FLARE) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
-    } else if (eEffectOperator == Operator::FEATURE && pNaturalWonderInfo) {
-        kFeatureManager.TriggerNaturalWonderEvent(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::NUCLEAR_ACCIDENT) {
-        GameCore::Game::Fallout::Manager::GetInstance().TriggerNuclearAccident(kEvent, kThisTurnEvent);
-    } else if (eEffectOperator == Operator::SEA_LEVEL) {
-        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        m_aHistoricalEvents.push_back(kThisTurnEvent);
     }
-
-    m_aHistoricalEvents.push_back(kThisTurnEvent);
 }
 
 // Linux XP2 RVA 0x2a11fe0

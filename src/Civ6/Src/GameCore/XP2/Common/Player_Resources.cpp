@@ -668,8 +668,7 @@ int Resources::GetResourceAmount(ResourceTypes resource, ResourceOwnershipTypes 
         static_cast<int>(resource) < static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) {
         if (static_cast<uint>(ownership) <= 2) {
             int iAmount = m_aResourceOwnership.get()[static_cast<int>(resource)][static_cast<int>(ownership)];
-            if (ownership == ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED && bSubtractReserved &&
-                GetReservedResourceAmount(resource) > 0) {
+            if (bSubtractReserved && ownership == ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED && GetReservedResourceAmount(resource) > 0) {
                 iAmount -= GetReservedResourceAmount(resource);
             }
             return iAmount;

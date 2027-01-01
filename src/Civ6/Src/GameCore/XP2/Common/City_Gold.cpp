@@ -438,7 +438,7 @@ int Gold::GetUnitPurchaseCost(GameCore::YieldTypes ePurchaseYield,
     const auto& kPlayerUnits = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
     if (Definition::Utility::NameToFormationClassType(pkUnitDefinition->GetFormationClassHash()) !=
         static_cast<GameCore::FormationClassTypes>(2)) {
-        if (kPlayerUnits.GetFavoredProductionYield() == ePurchaseYield) {
+        if (ePurchaseYield == kPlayerUnits.GetFavoredProductionYield()) {
             iCost -= (kPlayerUnits.GetFavoredProductionYieldModifier() *
                 GameCore::FixedPoint(iCost)).AsInt();
         } else if (kPlayerUnits.GetFavoredProductionYield() == YIELD_PRODUCTION) {

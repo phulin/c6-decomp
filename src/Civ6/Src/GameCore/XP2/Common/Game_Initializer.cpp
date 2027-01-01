@@ -1937,7 +1937,12 @@ static bool ResolveRandomLeaderForPlayerFromCustomPool(
                 const unsigned int key = manager->CreateKey("NO_DUPLICATE_LEADERS");
                 const auto* variant = kConfig.GetGameValues().FindVariant(key);
                 bool noDuplicateLeaders = variant ? static_cast<bool>(variant->GetValue()) : true;
-                if (noDuplicateLeaders || !PickRandomLeader(filteredValues, index)) return false;
+                if (noDuplicateLeaders) {
+                    return false;
+                }
+                if (!PickRandomLeader(filteredValues, index)) {
+                    return false;
+                }
             }
         }
 

@@ -216,7 +216,7 @@ Instance* Instance::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Ty
 
 // Linux XP2 RVA 0x29185d0
 Instance* Instance::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Type eSubType, Instance* pkDestination) const {
-    auto* response = pkDestination ? pkDestination : Manager::Create(m_eType);
+    auto* response = !pkDestination ? Manager::Create(m_eType) : pkDestination;
     response->m_eSubType = eSubType;
     response->m_eInitiator = m_eInitiator;
     response->m_eFromPlayer = m_eToPlayer;

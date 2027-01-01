@@ -855,7 +855,7 @@ void GameCore::Barbarian::ClansManager::OnViewForeignUnit(
                     const int iTribeIndex = pkViewingUnit->GetBarbarianTribeIndex();
                     if (iTribeIndex >= 0) {
                         auto * pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
-                        if (eTargetPlayer != eBarbarianPlayer && pkTribe) {
+                        if (pkTribe && eTargetPlayer != eBarbarianPlayer) {
                             pkTribe->AddInciteTarget(eTargetPlayer);
                         }
                     }

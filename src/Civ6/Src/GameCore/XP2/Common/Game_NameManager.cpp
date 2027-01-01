@@ -1028,7 +1028,7 @@ bool NameManager::GetUnitNamePart(const GameCore::Unit::Instance & unit, uint pa
     GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
     if (pGame) {
         using UnitNamePart = std::tuple<uint, GameCore::LocalizationString>;
-        const auto range = std::equal_range(m_UnitNameParts.begin(), m_UnitNameParts.end(),
+        const auto& range = std::equal_range(m_UnitNameParts.begin(), m_UnitNameParts.end(),
             UnitNamePart(part, GameCore::LocalizationString()),
             [](const UnitNamePart & lhs, const UnitNamePart & rhs) {
                 return std::get<0>(lhs) < std::get<0>(rhs);

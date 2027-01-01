@@ -4709,7 +4709,7 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
 
 // Linux XP2 RVA 0x2aa22c0
 void Diplomacy::OnLastCityOccupied(PlayerTypes oldOwner, const City::Instance* city) {
-    if (GetPlayer().GetID() == city->GetOwner())
+    if (city->GetOwner() == GetPlayer().GetID())
         m_iTurnLastCityCaptured = Context::Globals::GetGame()->GetCurrentGameTurn();
     if (GetPlayer().IsMajor()) {
         if (!HasMet(city->GetOwner())) return;

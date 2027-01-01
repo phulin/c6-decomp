@@ -1705,7 +1705,7 @@ void Manager::OnPolicyEnacted(GameCore::Player::Instance* player, PolicyTypes po
     if (policy != PolicyTypes(-1) && player) {
         const auto * const kPolicyDefinition = Definitions::GetPolicyDefinitions().At(static_cast<uint32_t>(policy));
         const char * const slotType = kBoost->GetGovernmentSlotType();
-        if (kPolicyDefinition && slotType) {
+        if (slotType && kPolicyDefinition) {
             if (std::strcmp(slotType, kPolicyDefinition->GetGovernmentSlotType()) == 0) {
                 TriggerBoost(kBoost, player);
             }

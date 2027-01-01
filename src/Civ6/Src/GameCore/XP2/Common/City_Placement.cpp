@@ -373,40 +373,41 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidLocation(GameCore:
 // Linux XP2 RVA 0x28bda20
 GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidFoundLocation(GameCore::PlayerTypes ePlayer, int iX, int iY) {
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-    if (!pkMap) return INVALID_LOCATION;
-    const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iX, iY);
-    if (!pkPlot) return INVALID_LOCATION;
-    if (pkPlot->IsImpassable()) return INVALID_LOCATION;
-    if (pkPlot->GetFeatureType() != static_cast<GameCore::FeatureTypes>(-1)) {
-        const GameCore::Definition::Feature * const & kFeatureDefinition =
-            GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint>(pkPlot->GetFeatureType()));
-        if (!kFeatureDefinition->IsSettlement()) return INVALID_LOCATION;
-    }
-    if (pkPlot->IsDistrict()) return INVALID_LOCATION;
-    if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
-        GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-        if (pkPlot->IsOwned() && pkPlot->GetOwner() != kPlayer.GetID()) return INVALID_LOCATION;
-    } else if (pkPlot->IsOwned()) {
-        return INVALID_LOCATION;
-    }
-    if (pkPlot->IsWater()) return INVALID_LOCATION;
-    if (GameCore::Rules::Cities::Get().FindCityWithinMinimumDistanceToCity(pkPlot).IsValid())
-        return INVALID_LOCATION;
-    const int iRange = GameCore::Context::Globals::GetParameters()->CITY_MIN_RANGE();
-    {
-        for (int iDX = -iRange; iDX <= iRange; ++iDX) {
-            for (int iDY = -iRange; iDY <= iRange; ++iDY) {
-                const GameCore::Map::Plot::Instance * pLoopPlot =
-                    pkMap->GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), iDX, iDY, iRange);
-                if (!pLoopPlot || !pLoopPlot->IsCity()) continue;
-                if (pLoopPlot->GetLandmass() == pkPlot->GetLandmass()) return INVALID_LOCATION;
-                const GameCore::PlotCoord kLoopLocation = pLoopPlot->GetLocation();
-                const GameCore::PlotCoord kPlotLocation = pkPlot->GetLocation();
-                if (pkMap->GetPlotDistance(kLoopLocation, kPlotLocation) < iRange) return INVALID_LOCATION;
+    if (pkMap) {
+        const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iX, iY);
+        if (!pkPlot) return INVALID_LOCATION;
+        if (pkPlot->IsImpassable()) return INVALID_LOCATION;
+        if (pkPlot->GetFeatureType() != static_cast<GameCore::FeatureTypes>(-1)) {
+            const GameCore::Definition::Feature * const & kFeatureDefinition =
+                GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint>(pkPlot->GetFeatureType()));
+            if (!kFeatureDefinition->IsSettlement()) return INVALID_LOCATION;
+        }
+        if (pkPlot->IsDistrict()) return INVALID_LOCATION;
+        if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
+            GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+            if (pkPlot->IsOwned() && pkPlot->GetOwner() != kPlayer.GetID()) return INVALID_LOCATION;
+        } else if (pkPlot->IsOwned()) {
+            return INVALID_LOCATION;
+        }
+        if (pkPlot->IsWater()) return INVALID_LOCATION;
+        if (GameCore::Rules::Cities::Get().FindCityWithinMinimumDistanceToCity(pkPlot).IsValid())
+            return INVALID_LOCATION;
+        const int iRange = GameCore::Context::Globals::GetParameters()->CITY_MIN_RANGE();
+        {
+            for (int iDX = -iRange; iDX <= iRange; ++iDX) {
+                for (int iDY = -iRange; iDY <= iRange; ++iDY) {
+                    const GameCore::Map::Plot::Instance * pLoopPlot =
+                        pkMap->GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), iDX, iDY, iRange);
+                    if (!pLoopPlot || !pLoopPlot->IsCity()) continue;
+                    if (pLoopPlot->GetLandmass() == pkPlot->GetLandmass()) return INVALID_LOCATION;
+                    const GameCore::PlotCoord kPlotLocation = pkPlot->GetLocation();
+                    if (pkMap->GetPlotDistance(pLoopPlot->GetLocation(), kPlotLocation) < iRange) return INVALID_LOCATION;
+                }
             }
         }
+        return VALID_LOCATION;
     }
-    return VALID_LOCATION;
+    return INVALID_LOCATION;
 }
 
 // Linux XP2 RVA 0x28bdc60

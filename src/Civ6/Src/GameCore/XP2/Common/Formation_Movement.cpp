@@ -787,8 +787,8 @@ bool Movement::MoveChildren(Formation::Instance * formation, const PlotCoord,
                         } else {
                             Unit::Placement::Set(pkChildUnit, destination, 0xa, 0);
                         }
-                        bChildMoved = true;
                         if (moveComplete) Unit::Placement::CompleteMovement(pkChildUnit);
+                        bChildMoved = true;
                     }
                 }
                 ++it;

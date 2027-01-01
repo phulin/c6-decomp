@@ -1493,8 +1493,9 @@ GameCore::BuildingTypes Instance::GetFirstPillagableBuilding() const {
                     }
                 }
             }
+            return eReturnValue;
         }
-        return eReturnValue;
+        return static_cast<BuildingTypes>(-1);
     }
     return static_cast<BuildingTypes>(-1);
 }

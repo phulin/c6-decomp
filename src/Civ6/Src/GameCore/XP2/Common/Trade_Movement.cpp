@@ -587,7 +587,8 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
     }
 
     CalculateMovementPoints(pkParent, pkCheckNode, pointer, pkFinder);
-    return !(pkCacheData->m_xLastMovementRange < GameCore::FixedPoint(0));
+    if (pkCacheData->m_xLastMovementRange < GameCore::FixedPoint(0)) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2c0fe60
