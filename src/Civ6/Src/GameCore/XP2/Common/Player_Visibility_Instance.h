@@ -283,7 +283,9 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2bbc610
 inline GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::Layer::ChangeCount(uint uiPlotIndex, int iDelta) {
-    return m_pCount[uiPlotIndex] += iDelta;
+    EntryType iCount = m_pCount[uiPlotIndex] + iDelta;
+    m_pCount[uiPlotIndex] = iCount;
+    return iCount;
 }
 
 // Linux XP2 RVA 0x2005450
@@ -528,7 +530,8 @@ namespace GameCore::Map::Player::Visibility {
 inline Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const {
     auto* layer = FindLayer(COMBINED, uiLayerID);
     if (!layer || !layer->IsInitialized()) layer = FindLayer(EXPLICIT, uiLayerID);
-    return layer ? layer->GetCount(uiPlotIndex) : 0;
+    if (layer) return layer->GetCount(uiPlotIndex);
+    return 0;
 }
 }
 namespace GameCore::Map::Player::Visibility {
