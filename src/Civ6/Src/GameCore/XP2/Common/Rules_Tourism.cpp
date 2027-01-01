@@ -341,11 +341,9 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
 int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit) {
     int iReturnValue = 0;
     if (pkPlot && pkUnit) {
-        const auto & kUnitDefinitions = Definitions::GetUnitDefinitions();
-        const auto * pUnitInfo = kUnitDefinitions.Find(static_cast<uint>(pkUnit->GetType()));
+        const auto * pUnitInfo = Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkUnit->GetType()));
         if (pUnitInfo) {
-            const auto & kUnitXP2Definitions = Definitions::GetUnit_XP2Definitions();
-            const auto * pUnitXP2 = kUnitXP2Definitions.Find(pUnitInfo->GetTypeHash());
+            const auto * pUnitXP2 = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
             if (pUnitXP2 && pUnitXP2->IsTourismBombPossible()) {
                 iReturnValue = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash())->GetTourismBomb();
 
@@ -358,7 +356,7 @@ int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit:
                         iReturnValue += GetTourismBombValueBuilding(eBuilding);
                     }
                     const auto * pDistrict = pkCity->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
-                    if (pDistrict && pDistrict->IsComplete()) {
+                    if (pDistrict && pDistrict->IsComplete() == true) {
                         iReturnValue += pkUnit->GetRockBand().GetModifiedTourismBombValueDistrict(pDistrict->GetType());
                     }
                     const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
@@ -377,8 +375,9 @@ int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit:
                 }
             }
         }
+        return iReturnValue;
     }
-    return iReturnValue;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2bf28a0

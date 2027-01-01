@@ -174,6 +174,8 @@ bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
     const int range = pkUnit->GetRange();
     Context::Globals::GetPlayer(owner);
     const auto& visibility = Context::Globals::GetPlayerVisibility(owner);
+    bool rangeGreaterThanTwo = false;
+    if (range >= 3) rangeGreaterThanTwo = true;
     PlotCoord target;
     if (kRequest.pkParameters) {
         target = GetParameters(kRequest.pkParameters)->AsLocation();
@@ -182,19 +184,19 @@ bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (target.IsValid()) {
         if (map->GetPlotDistance(origin, target) <= range &&
             visibility.GetRevealedState(target) == GameCore::RevealedState::VISIBLE &&
-            (range > 2 || Unit::Sight::Manager::CanSeePlot(pkUnit, owner, range, origin, target))) {
+            (rangeGreaterThanTwo || Unit::Sight::Manager::CanSeePlot(pkUnit, owner, range, origin, target))) {
             if (Combat::Manager::TestPriorityTargetAttackInto(pkUnit, target)) return true;
         }
         return false;
     }
-    if (!pkResults) return true;
+    if (pkResults != nullptr) {
 
     ::Types::Vector<unsigned int,
         ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
     ::Types::Vector<unsigned int,
         ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
     bool any = false;
-    const bool rangeGreaterThanTwo = range > 2;
+
     // Linux XP2 RVA 0x2d8f2a0
     const auto visit = [pkUnit, &plotIndices, &attackTypes, map, range, rangeGreaterThanTwo,
                         &origin, &visibility, &any](const Map::Plot::Instance* plot) {
@@ -225,6 +227,8 @@ bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
         pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
     }
     return any;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d8efd0

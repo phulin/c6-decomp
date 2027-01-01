@@ -1486,10 +1486,10 @@ GameCore::ReligionTypes Religion::GetReligionInMajorityOfCities() const {
 
     GameCore::ReligionTypes eMostPopular = GameCore::ReligionTypes(-1);
     int iCountMostPopular = 0;
-    for (int iI = 1; iNumReligions > iI; ++iI) {
-        if (aTempCounts[static_cast<uint>(iI)] > iCountMostPopular) {
-            iCountMostPopular = aTempCounts[static_cast<uint>(iI)];
+    for (int iI = 1; iI < iNumReligions; ++iI) {
+        if (aTempCounts[iI] > iCountMostPopular) {
             eMostPopular = static_cast<GameCore::ReligionTypes>(iI);
+            iCountMostPopular = aTempCounts[iI];
         }
     }
     return iCountMostPopular > iTotalCities / 2 ? eMostPopular : GameCore::ReligionTypes(-1);
