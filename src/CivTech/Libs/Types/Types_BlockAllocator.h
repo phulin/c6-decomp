@@ -1295,8 +1295,7 @@ T* CustomIterableBlockAllocator<T, Bytes, Hook, Align>::Alloc() {
 template<class T, int Bytes, class Hook, int Align>
 T* CustomIterableBlockAllocator<T, Bytes, Hook, Align>::Alloc(T&& value) {
     value_type* pNew = AllocRaw();
-    ::new (pNew) value_type(std::move(value));
-    return pNew;
+    return ::new (pNew) value_type(std::move(value));
 }
 
 // Linux XP2 RVA 0x27072c0
