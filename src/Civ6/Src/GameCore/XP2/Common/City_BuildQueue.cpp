@@ -2058,7 +2058,10 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
 
     if (kCityBuildings.HasBuilding(eBuilding)) {
         const int iPlotIndex = kCityBuildings.GetBuildingLocation(eBuilding);
-        const bool bFlooded = iPlotIndex >= 0 && Map::Terrain::Manager::Get().IsFlooded(iPlotIndex);
+        bool bFlooded = false;
+        if (iPlotIndex >= 0) {
+            bFlooded = Map::Terrain::Manager::Get().IsFlooded(iPlotIndex);
+        }
         if (!kCityBuildings.IsPillaged(eBuilding) || bFlooded) {
             kResults.FullFailure = true;
             kResults.AlreadyExists = true;
@@ -5069,7 +5072,7 @@ void BuildQueue::RemoveDistrictBuildings(const GameCore::District::Instance * pk
 
 // Linux XP2 RVA 0x2854e80
 int BuildQueue::GetTurnsLeft(GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::FixedPoint extraProductionModifier) const {
-    if (int(eUnit) < 0) return 0;
+    if (eUnit <= UnitTypes::NO_UNIT) return 0;
     auto rate = GetProductionYield(ProductionKind::UNIT);
     rate *= GetUnitProductionMultiplier(eUnit) + extraProductionModifier;
     const int cost = GetUnitProductionCost(eUnit, eMilitaryFormation);
@@ -5123,7 +5126,7 @@ int BuildQueue::GetTurnsLeft(GameCore::DistrictTypes eDistrict, GameCore::Featur
 
 // Linux XP2 RVA 0x28552f0
 int BuildQueue::GetTurnsLeft(GameCore::ProjectTypes eProject, GameCore::FixedPoint extraProductionModifier) const {
-    if (int(eProject) < 0) return 0;
+    if (eProject <= ProjectTypes::NO_PROJECT) return 0;
     auto rate = GetProductionYield();
     rate *= GetProjectProductionMultiplier(eProject);
     const int cost = GetProjectProductionCost(eProject);

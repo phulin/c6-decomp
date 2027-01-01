@@ -303,6 +303,14 @@ inline __attribute__((always_inline)) bool IsPlot(int x, int y, int width, int h
     return x >= 0 && x < width && y >= 0 && y < height;
 }
 
+// Map_Utility.h, inlined in the exported map's GetPlotCoord.
+__forceinline __attribute__((always_inline)) PlotCoord GetPlotCoord(
+    int x, int y, int width, int height, bool wrapX, bool wrapY) {
+    const int mapX = CoordRange(x, width, wrapX);
+    const int mapY = CoordRange(y, height, wrapY);
+    return IsPlot(mapX, mapY, width, height) ? PlotCoord(mapX, mapY) : PlotCoord();
+}
+
 // Map_Utility.h:226, inlined in both XP2 sight queries.
 inline __attribute__((always_inline)) PlotCoord GetPlotCoord(
     int x, int y, int dx, int dy, int width, int height, bool wrapX, bool wrapY) {

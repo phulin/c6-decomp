@@ -298,7 +298,7 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
             GetLocation(), static_cast<int>(currentOwner));
     }
 
-    if (!(eOwner != static_cast<GameCore::PlayerTypes>(-1) && GameCore::Player::Manager::Get().IsValid(eOwner)))
+    if (eOwner != static_cast<GameCore::PlayerTypes>(-1) && !GameCore::Player::Manager::Get().IsValid(eOwner))
         eOwner = static_cast<GameCore::PlayerTypes>(-1);
     m_kVariants.m_eImprovementOwner = static_cast<GameCore::Map::Plot::PackedPlayerType>(eOwner);
     if (eOwner != static_cast<GameCore::PlayerTypes>(-1)) {

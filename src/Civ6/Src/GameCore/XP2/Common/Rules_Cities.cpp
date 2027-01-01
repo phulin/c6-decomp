@@ -778,7 +778,8 @@ void Instance::RemoveWonderFromCities(
         for (auto itrCity = kCities.Begin(); itrCity != kCities.End(); ++itrCity) {
             int iPlotIndex = itrCity->GetBuildQueue().GetConstructionPlot(eWonderBuilding);
             bool bQueueChanged;
-            if (iPlotIndex >= 0) {
+            if (iPlotIndex > -1) {
+                const GameCore::PlotCoord kPlotLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
                 GameCore::FixedPoint xProductionSalvage(0);
                 if (kWonderCompleteCity != itrCity->GetComponentID()) {
                     const GameCore::FixedPoint xHalfProduction(50);
@@ -802,7 +803,7 @@ void Instance::RemoveWonderFromCities(
                     if (pkCanalDistrict) {
                         for (int iDirection = 0; 6 > iDirection; ++iDirection) {
                             auto* pkAdjacentPlot = pkMap->EditAdjacentPlot(
-                                pkMap->GetPlot(iPlotIndex)->GetLocation(), static_cast<GameCore::DirectionTypes>(iDirection));
+                                kPlotLocation, static_cast<GameCore::DirectionTypes>(iDirection));
                             if (!pkAdjacentPlot ||
                                 pkAdjacentPlot->GetCityAttributes().GetDistrictType() != eCanalDistrict ||
                                 pkAdjacentPlot->GetCityAttributes().IsDistrictComplete())

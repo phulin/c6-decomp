@@ -131,18 +131,11 @@ uint Manager::AddPause(const GameCore::Game::Instance * pkGame, bool bState, boo
 
 // Linux XP2 RVA 0x274f240
 void Manager::Destroy(GameCore::Cache::Game::EventStream::Type eType, uint uiID) {
-    if (eType != static_cast<GameCore::Cache::Game::EventStream::Type>(2079628353)) {
-        if (eType != static_cast<GameCore::Cache::Game::EventStream::Type>(375721108)) {
-            if (eType == static_cast<GameCore::Cache::Game::EventStream::Type>(-364829753)) {
-                GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::EventStream::GameEntry>, 1920> >(ms_aGameEventInstances, uiID);
-                return;
-            }
-            return;
-        }
+    if (eType == static_cast<GameCore::Cache::Game::EventStream::Type>(0xea4123c7u) || eType == static_cast<GameCore::Cache::Game::EventStream::Type>(0x7bf49c41u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::EventStream::GameEntry>, 1920> >(ms_aGameEventInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::EventStream::Type>(0x16650c94u)) {
         GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::EventStream::GamePauseEntry>, 384> >(ms_aGamePauseEventInstances, uiID);
-        return;
     }
-    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::EventStream::GameEntry>, 1920> >(ms_aGameEventInstances, uiID);
 }
 
 // Linux XP2 RVA 0x274efe0
@@ -191,31 +184,20 @@ void Manager::OnTurnChanged(uint hEvent, const GameCore::Events::EventData1 * pk
 
 // Linux XP2 RVA 0x274f1a0
 void Manager::Process(GameCore::Cache::Game::EventStream::Type eType, uint uiID) {
-    if (eType != static_cast<GameCore::Cache::Game::EventStream::Type>(2079628353)) {
-        if (eType != static_cast<GameCore::Cache::Game::EventStream::Type>(375721108)) {
-            if (eType == static_cast<GameCore::Cache::Game::EventStream::Type>(-364829753) && ms_aGameEventInstances.is_element_valid(uiID)) {
-                auto& value = ms_aGameEventInstances[uiID];
-                auto& game = GameCore::Cache::Context::EditGame();
-                game.Update(value.data);
-                Destroy(eType, uiID);
-                return;
-            }
-            return;
-        }
-        if (ms_aGamePauseEventInstances.is_element_valid(uiID)) {
-            auto& value2 = ms_aGamePauseEventInstances[uiID];
-            auto& game2 = GameCore::Cache::Context::EditGame();
-            game2.Update(value2.data);
+    if (eType == static_cast<GameCore::Cache::Game::EventStream::Type>(0xea4123c7u) || eType == static_cast<GameCore::Cache::Game::EventStream::Type>(0x7bf49c41u)) {
+        if (ms_aGameEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aGameEventInstances[uiID];
+            auto& kGame = GameCore::Cache::Context::EditGame();
+            kGame.Update(kEvent.data);
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (ms_aGameEventInstances.is_element_valid(uiID)) {
-        auto& value3 = ms_aGameEventInstances[uiID];
-        auto& game3 = GameCore::Cache::Context::EditGame();
-        game3.Update(value3.data);
-        Destroy(eType, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::EventStream::Type>(0x16650c94u)) {
+        if (ms_aGamePauseEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aGamePauseEventInstances[uiID];
+            auto& kGame = GameCore::Cache::Context::EditGame();
+            kGame.Update(kEvent.data);
+            Destroy(eType, uiID);
+        }
     }
 }
 

@@ -359,48 +359,40 @@ void Manager::RegisterEvents() {
 
 // Linux XP2 RVA 0x27bc8d0
 void Manager::Process(GameCore::Cache::Map::EventStream::Type eType, uint uiID) {
-    if (eType <= static_cast<GameCore::Cache::Map::EventStream::Type>(-320260490)) {
-        if (eType != static_cast<GameCore::Cache::Map::EventStream::Type>(-1511087680)) {
-            if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(-1160119847) && ms_aPlotAppealEventInstances.is_element_valid(uiID)) {
-                auto& value = ms_aPlotAppealEventInstances[uiID];
-                auto& map = GameCore::Cache::Context::EditMap();
-                if (value.data.m_uiPlotIndex != 0xffffffff) {
-                    auto* plot = map.EditPlot(value.data.m_uiPlotIndex);
-                    plot->Update(value.data.m_kAppeal, true);
-                }
-                Destroy(eType, uiID);
-                return;
-            }
-            return;
+    if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0x77d19dc2u)) {
+        if (ms_aPlotEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aPlotEventInstances[uiID];
+            auto& kMap = GameCore::Cache::Context::EditMap();
+            kMap.EditPlot(kEvent.data.m_kConstants.m_iX, kEvent.data.m_kConstants.m_iY)->Update(kEvent.data, true);
+            Destroy(eType, uiID);
         }
+    } else if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0xece93677u)) {
+        if (ms_aPlotPropertiesEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aPlotPropertiesEventInstances[uiID];
+            auto& kMap = GameCore::Cache::Context::EditMap();
+            kMap.EditPlot(kEvent.data.m_uiPlotIndex)->Update(kEvent.data, true);
+            Destroy(eType, uiID);
+        }
+    } else if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0xa5eea1c0u)) {
         if (ms_aVisibilityEventInstances.is_element_valid(uiID)) {
-            auto& value2 = ms_aVisibilityEventInstances[uiID];
-            auto& playerVisibility = GameCore::Cache::Context::EditPlayerVisibility(value2.data.m_ePlayer);
-            auto* layer = playerVisibility.FindLayer(static_cast<unsigned int>(value2.data.m_eLayerType));
-            if (layer) layer->SetCount(value2.data.m_uiPlotIndex, value2.data.m_iLayerValue);
-            playerVisibility.SetRevealed(value2.data.m_uiPlotIndex, value2.data.m_bRevealed);
+            auto& kEvent = ms_aVisibilityEventInstances[uiID];
+            auto& kPlayerVisibility = GameCore::Cache::Context::EditPlayerVisibility(kEvent.data.m_ePlayer);
+            auto* pkLayer = kPlayerVisibility.FindLayer(static_cast<unsigned int>(kEvent.data.m_eLayerType));
+            if (pkLayer) {
+                pkLayer->SetCount(kEvent.data.m_uiPlotIndex, kEvent.data.m_iLayerValue);
+            }
+            kPlayerVisibility.SetRevealed(kEvent.data.m_uiPlotIndex, kEvent.data.m_bRevealed);
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (eType != Type::PLOT_PROPERTIES) {
-        if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(2010226114) && ms_aPlotEventInstances.is_element_valid(uiID)) {
-            auto& value3 = ms_aPlotEventInstances[uiID];
-            auto& map2 = GameCore::Cache::Context::EditMap();
-            auto* plot2 = map2.EditPlot(value3.data.m_kConstants.m_iX, value3.data.m_kConstants.m_iY);
-            plot2->Update(value3.data, true);
+    } else if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0xbad9f9d9u)) {
+        if (ms_aPlotAppealEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aPlotAppealEventInstances[uiID];
+            auto& kMap = GameCore::Cache::Context::EditMap();
+            if (kEvent.data.m_uiPlotIndex != 0xffffffff) {
+                kMap.EditPlot(kEvent.data.m_uiPlotIndex)->Update(kEvent.data.m_kAppeal, true);
+            }
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (ms_aPlotPropertiesEventInstances.is_element_valid(uiID)) {
-        auto& value4 = ms_aPlotPropertiesEventInstances[uiID];
-        auto& map3 = GameCore::Cache::Context::EditMap();
-        auto* plot3 = map3.EditPlot(value4.data.m_uiPlotIndex);
-        plot3->Update(value4.data, true);
-        Destroy(eType, uiID);
     }
 }
 
@@ -490,31 +482,36 @@ void Manager::PublishMapPlotCacheDynamicPropertyUpdate(uint event, const PlotCoo
 }
 
 void Manager::PublishMapPlotImprovementYieldCacheUpdate(uint event, const PlotCoord& location, bool forceRemove) {
-    auto& map = GameCore::Map::EditInstance();
-    const auto* plot = map.GetPlot(location);
-    if (!plot) return;
-    const auto improvement = plot->GetImprovementType();
-    const auto owner = plot->GetImprovementOwner();
-    auto send = [&](::Data::VariantContainer* payload) {
-        const auto id = Add(Type::PLOT_PROPERTIES, Command::UPDATE_PLOT_CACHE_PROPERTIES,
-                            plot->GetIndex(), 0x544591fc, payload);
-        if (id != 0xffffffff)
-            GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, id));
-    };
-    if (static_cast<int>(owner) == -1) {
-        send(nullptr);
-        return;
-    }
-    if (static_cast<int>(improvement) == -1) return;
-    ::Data::TypedVariantMap values;
-    Exports::YieldManager yields(&map.GetImprovementYields());
-    yields.GetPlayerYieldFrom(owner, improvement, static_cast<YieldTypes>(-1), plot->GetIndex(), &values);
-    if (values.FindVariant(0x1b05a8d9)) {
-        auto* copy = new ::Data::TypedVariantMap(values.GetManager());
-        copy->Copy(values, nullptr, false);
-        send(copy);
-    } else if (forceRemove) {
-        send(nullptr);
+    auto& kMap = GameCore::Map::EditInstance();
+    const auto* pkPlot = kMap.GetPlot(location);
+    if (pkPlot) {
+        const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+        const PlayerTypes eOwner = pkPlot->GetImprovementOwner();
+        if (eOwner != PlayerTypes::NO_PLAYER) {
+            if (eImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+                ::Data::TypedVariantMap kYieldValues;
+                Exports::YieldManager kYieldManager(&kMap.GetImprovementYields());
+                kYieldManager.GetPlayerYieldFrom(eOwner, eImprovement, YieldTypes::NO_YIELD, pkPlot->GetIndex(), &kYieldValues);
+                if (kYieldValues.FindVariant(0x1b05a8d9)) {
+                    auto* pkPayload = kYieldValues.GetManager()->CreateKeyedTypedVariantContainer(kYieldValues.GetType());
+                    pkPayload->Copy(kYieldValues, nullptr, false);
+                    const uint uiID = Add(Type::PLOT_PROPERTIES, Command::UPDATE_PLOT_CACHE_PROPERTIES, pkPlot->GetIndex(), 0x544591fc, pkPayload);
+                    if (uiID != 0xffffffff) {
+                        GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, uiID));
+                    }
+                } else if (forceRemove) {
+                    const uint uiID = Add(Type::PLOT_PROPERTIES, Command::UPDATE_PLOT_CACHE_PROPERTIES, pkPlot->GetIndex(), 0x544591fc, nullptr);
+                    if (uiID != 0xffffffff) {
+                        GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, uiID));
+                    }
+                }
+            }
+        } else {
+            const uint uiID = Add(Type::PLOT_PROPERTIES, Command::UPDATE_PLOT_CACHE_PROPERTIES, pkPlot->GetIndex(), 0x544591fc, nullptr);
+            if (uiID != 0xffffffff) {
+                GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, uiID));
+            }
+        }
     }
 }
 

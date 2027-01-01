@@ -119,7 +119,8 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditInfluenceMap().Update(value.data.m_kInfluenceMap);
+        auto& kPlayer = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer);
+        kPlayer.EditInfluenceMap().Update(value.data.m_kInfluenceMap);
         Destroy(uiID);
     }
 }

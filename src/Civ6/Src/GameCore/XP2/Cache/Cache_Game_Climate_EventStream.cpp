@@ -178,86 +178,61 @@ void Manager::OnStormChanged(uint hEvent, const GameCore::Events::EventData1 * p
 
 // Linux XP2 RVA 0x273d580
 void Manager::Process(GameCore::Cache::Game::Climate::EventStream::Type eType, uint uiID) {
-    if (eType <= static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933001)) {
-        if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(-1129745441)) {
-            if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(30713988)) {
-                if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(200534196) && ms_aCarbonSequesteredInstances.is_element_valid(uiID)) {
-                    auto& value = ms_aCarbonSequesteredInstances[uiID];
-                    GameCore::Cache::Context::EditMap();
-                    if (value.data.m_eCommand <= static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
-                        auto& climateHandler = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-                        climateHandler.Add(value.data.m_kValues);
-                    }
-                    Destroy(eType, uiID);
-                    return;
-                }
-                return;
-            }
-            if (ms_aResourceConsumedInstances.is_element_valid(uiID)) {
-                auto& value2 = ms_aResourceConsumedInstances[uiID];
-                GameCore::Cache::Context::EditMap();
-                if (value2.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
-                    auto& climateHandler2 = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-                    climateHandler2.Add(value2.data.m_kValues);
-                }
-                Destroy(eType, uiID);
-                return;
-            }
-            return;
-        }
+    if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbca973dfu)) {
         if (ms_aClimateEventInstances.is_element_valid(uiID)) {
-            auto& value3 = ms_aClimateEventInstances[uiID];
-            auto& climateHandler3 = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-            climateHandler3.Update(value3.data.m_kValues);
+            auto& kEvent = ms_aClimateEventInstances[uiID];
+            GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Update(kEvent.data.m_kValues);
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933002)) {
-        if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811)) {
-            if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317) && ms_aStormInstances.is_element_valid(uiID)) {
-                auto& value4 = ms_aStormInstances[uiID];
-                GameCore::Cache::Context::EditMap();
-                if (value4.data.m_eCommand != static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0)) {
-                    if (value4.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
-                        auto& climateHandler4 = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-                        climateHandler4.Add(value4.data.m_kValues);
-                    }
-                } else {
-                    auto& climateHandler5 = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-                    climateHandler5.Update(value4.data.m_kValues);
-                }
-                Destroy(eType, uiID);
-                return;
-            }
-            return;
-        }
-        if (ms_aDroughtInstances.is_element_valid(uiID)) {
-            auto& value5 = ms_aDroughtInstances[uiID];
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x1d4a884u)) {
+        if (ms_aResourceConsumedInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aResourceConsumedInstances[uiID];
             GameCore::Cache::Context::EditMap();
-            if (value5.data.m_eCommand != static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(2)) {
-                if (value5.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
-                    auto& climateHandler6 = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-                    climateHandler6.Add(value5.data.m_kValues);
-                }
-            } else {
-                auto& climateHandler7 = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-                climateHandler7.Update(value5.data.m_kValues);
+            if (kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
+                GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Add(kEvent.data.m_kValues);
             }
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (ms_aOneOffInstances.is_element_valid(uiID)) {
-        auto& value6 = ms_aOneOffInstances[uiID];
-        GameCore::Cache::Context::EditMap();
-        if (value6.data.m_eCommand <= static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
-            auto& climateHandler8 = GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler();
-            climateHandler8.Add(value6.data.m_kValues);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x768ba93du)) {
+        if (ms_aStormInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aStormInstances[uiID];
+            GameCore::Cache::Context::EditMap();
+            if (kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
+                GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Add(kEvent.data.m_kValues);
+            } else if (kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0)) {
+                GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Update(kEvent.data.m_kValues);
+            }
+            Destroy(eType, uiID);
         }
-        Destroy(eType, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x752489abu)) {
+        if (ms_aDroughtInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aDroughtInstances[uiID];
+            GameCore::Cache::Context::EditMap();
+            if (kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
+                GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Add(kEvent.data.m_kValues);
+            } else if (kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(2)) {
+                GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Update(kEvent.data.m_kValues);
+            }
+            Destroy(eType, uiID);
+        }
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbf3e8b4u)) {
+        if (ms_aCarbonSequesteredInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aCarbonSequesteredInstances[uiID];
+            GameCore::Cache::Context::EditMap();
+            if (kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0) || kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
+                GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Add(kEvent.data.m_kValues);
+            }
+            Destroy(eType, uiID);
+        }
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x4513ea0au)) {
+        if (ms_aOneOffInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aOneOffInstances[uiID];
+            GameCore::Cache::Context::EditMap();
+            if (kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0) || kEvent.data.m_eCommand == static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1)) {
+                GameCore::Cache::Game::Climate::Manager::Edit().EditClimateHandler().Add(kEvent.data.m_kValues);
+            }
+            Destroy(eType, uiID);
+        }
     }
 }
 

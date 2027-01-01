@@ -796,7 +796,7 @@ uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, G
     const auto & kRandomEventDefinitions = GameCore::Definitions::GetRandomEventDefinitions();
     if (kStorm.m_bActive) {
         const int iCurrentPlot = kStorm.m_iCurrentPlot;
-        if (iCurrentPlot >= 0) {
+        if (iCurrentPlot > -1) {
             const auto * pCurrentPlot = GameCore::Context::Globals::GetMap()->GetPlot(iCurrentPlot);
             const GameCore::PlotCoord kLocation = pCurrentPlot->GetLocation();
             aReturnValue.push_back(iCurrentPlot);
@@ -1935,11 +1935,8 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
     const GameCore::Definition::RandomEvent * const pkEvent =
         GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kOneOff.m_eEventType));
     const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-    if (kOneOff.GetPlots().size() == 0) {
-        return;
-    }
-    const int iPlotIndex = kOneOff.GetPlots()[0];
-    if (pkEvent == nullptr || iPlotIndex < 0) {
+    const int iPlotIndex = kOneOff.GetPlots().size() >= 1 ? kOneOff.GetPlots()[0] : -1;
+    if (pkEvent == nullptr || iPlotIndex <= -1) {
         return;
     }
     const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
@@ -1950,7 +1947,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
             continue;
         }
         const int iElapsedTurns = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - kOneOff.m_iStartTurn;
-    auto&& r_ = pkNotification->GetMinTurn();
+        auto&& r_ = pkNotification->GetMinTurn();
         if (r_.IsValid() && iElapsedTurns < r_.Get()) {
             continue;
         }

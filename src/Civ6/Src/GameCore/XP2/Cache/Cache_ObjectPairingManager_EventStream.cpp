@@ -81,35 +81,31 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 
 // Linux XP2 RVA 0x27c4e20
 void Manager::OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    GameCore::Player::ComponentID componentID;
-    GameCore::Player::ComponentID componentID2;
-    if (pkEventData->iData1 != 70) {
-        if (pkEventData->iData1 != 3) {
-            if (pkEventData->iData1 == 1) {
-                componentID = pkEventData->kUnit1;
-                if (pkEventData->iData2 != 3) {
-                    if (pkEventData->iData2 == 1) componentID2 = pkEventData->kUnit2;
-                } else {
-                    componentID2 = pkEventData->kDistrict1;
-                }
-            }
-        } else {
-            componentID = pkEventData->kDistrict1;
-            if (pkEventData->iData2 != 3) {
-                if (pkEventData->iData2 == 1) componentID2 = pkEventData->kUnit1;
-            } else {
-                componentID2 = pkEventData->kDistrict2;
-            }
+    GameCore::Player::ComponentID kFromID;
+    GameCore::Player::ComponentID kToID;
+    if (pkEventData->iData1 == 1) {
+        kFromID = pkEventData->kUnit1;
+        if (pkEventData->iData2 == 1) {
+            kToID = pkEventData->kUnit2;
+        } else if (pkEventData->iData2 == 3) {
+            kToID = pkEventData->kDistrict1;
         }
-    } else {
-        componentID = pkEventData->kComponentID1;
-        if (pkEventData->iData2 != 3) {
-            if (pkEventData->iData2 == 1) componentID2 = pkEventData->kUnit1;
-        } else {
-            componentID2 = pkEventData->kDistrict2;
+    } else if (pkEventData->iData1 == 3) {
+        kFromID = pkEventData->kDistrict1;
+        if (pkEventData->iData2 == 1) {
+            kToID = pkEventData->kUnit1;
+        } else if (pkEventData->iData2 == 3) {
+            kToID = pkEventData->kDistrict2;
+        }
+    } else if (pkEventData->iData1 == 70) {
+        kFromID = pkEventData->kComponentID1;
+        if (pkEventData->iData2 == 1) {
+            kToID = pkEventData->kUnit1;
+        } else if (pkEventData->iData2 == 3) {
+            kToID = pkEventData->kDistrict2;
         }
     }
-    Publish(hEvent, pkEventData->hSubType, componentID, componentID2);
+    Publish(hEvent, pkEventData->hSubType, kFromID, kToID);
 }
 
 // Linux XP2 RVA 0x27c4da0

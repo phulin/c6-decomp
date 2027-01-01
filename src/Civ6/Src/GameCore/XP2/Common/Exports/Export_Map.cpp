@@ -267,47 +267,23 @@ GameCore::PlotCoord Map::GetPlotCoord(int iIndex) const {
 // Linux XP2 RVA 0x2c8a170
 GameCore::PlotCoord Map::GetPlotCoord(int iPlotX, int iPlotY) const {
     if (m_pkMap) {
-        const auto gridWidth = m_pkMap->GetGridWidth();
-        const auto gridHeight = m_pkMap->GetGridHeight();
-        const auto wrapX = m_pkMap->IsWrapX();
-        const auto wrapY = m_pkMap->IsWrapY();
-        const auto coordRange = GameCore::Map::CoordRange(iPlotX, gridWidth, wrapX);
-        const auto coordRange2 = GameCore::Map::CoordRange(iPlotY, gridHeight, wrapY);
-        if (coordRange >= 0 && coordRange2 < gridHeight && coordRange < gridWidth && coordRange2 >= 0) return GameCore::PlotCoord(coordRange, coordRange2);
-        return GameCore::PlotCoord();
+        return GameCore::Map::GetPlotCoord(iPlotX, iPlotY, m_pkMap->GetGridWidth(), m_pkMap->GetGridHeight(),
+                                           m_pkMap->IsWrapX(), m_pkMap->IsWrapY());
+    } else {
+        return GameCore::Map::GetPlotCoord(iPlotX, iPlotY, m_pkCacheMap->GetGridWidth(), m_pkCacheMap->GetGridHeight(),
+                                           m_pkCacheMap->IsWrapX(), m_pkCacheMap->IsWrapY());
     }
-    const auto gridWidth2 = m_pkCacheMap->GetGridWidth();
-    const auto gridHeight2 = m_pkCacheMap->GetGridHeight();
-    const auto wrapX2 = m_pkCacheMap->IsWrapX();
-    const auto wrapY2 = m_pkCacheMap->IsWrapY();
-    const auto coordRange3 = GameCore::Map::CoordRange(iPlotX, gridWidth2, wrapX2);
-    const auto coordRange4 = GameCore::Map::CoordRange(iPlotY, gridHeight2, wrapY2);
-    if (coordRange3 < 0 || coordRange4 >= gridHeight2) return GameCore::PlotCoord();
-    if (coordRange3 < gridWidth2 && coordRange4 >= 0) return GameCore::PlotCoord(coordRange3, coordRange4);
-    return GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x2c8a280
 GameCore::PlotCoord Map::GetPlotCoord(const GameCore::PlotCoord & kLocation) const {
     if (m_pkMap) {
-        const auto gridWidth = m_pkMap->GetGridWidth();
-        const auto gridHeight = m_pkMap->GetGridHeight();
-        const auto wrapX = m_pkMap->IsWrapX();
-        const auto wrapY = m_pkMap->IsWrapY();
-        const auto coordRange = GameCore::Map::CoordRange(kLocation.x, gridWidth, wrapX);
-        const auto coordRange2 = GameCore::Map::CoordRange(kLocation.y, gridHeight, wrapY);
-        if (coordRange >= 0 && coordRange2 < gridHeight && coordRange < gridWidth && coordRange2 >= 0) return GameCore::PlotCoord(coordRange, coordRange2);
-        return GameCore::PlotCoord();
+        return GameCore::Map::GetPlotCoord(kLocation.x, kLocation.y, m_pkMap->GetGridWidth(), m_pkMap->GetGridHeight(),
+                                           m_pkMap->IsWrapX(), m_pkMap->IsWrapY());
+    } else {
+        return GameCore::Map::GetPlotCoord(kLocation.x, kLocation.y, m_pkCacheMap->GetGridWidth(), m_pkCacheMap->GetGridHeight(),
+                                           m_pkCacheMap->IsWrapX(), m_pkCacheMap->IsWrapY());
     }
-    const auto gridWidth2 = m_pkCacheMap->GetGridWidth();
-    const auto gridHeight2 = m_pkCacheMap->GetGridHeight();
-    const auto wrapX2 = m_pkCacheMap->IsWrapX();
-    const auto wrapY2 = m_pkCacheMap->IsWrapY();
-    const auto coordRange3 = GameCore::Map::CoordRange(kLocation.x, gridWidth2, wrapX2);
-    const auto coordRange4 = GameCore::Map::CoordRange(kLocation.y, gridHeight2, wrapY2);
-    if (coordRange3 < 0 || coordRange4 >= gridHeight2) return GameCore::PlotCoord();
-    if (coordRange3 < gridWidth2 && coordRange4 >= 0) return GameCore::PlotCoord(coordRange3, coordRange4);
-    return GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x2c8a440

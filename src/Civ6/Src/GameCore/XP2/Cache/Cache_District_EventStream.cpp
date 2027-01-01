@@ -135,7 +135,11 @@ namespace GameCore::Cache::District::EventStream {
 static void PublishDistrictCacheUpdate(uint event, GameCore::Player::ComponentID id, Command command) {
     if (!id.IsValid()) return;
     uint index;
-    if (command == Command::DESTROY) {
+    if (command != Command::DESTROY) {
+        auto district = GameCore::City::CManager::GetDistrict(id);
+        if (!district) return;
+        index = Manager::Add(command, district, ::GameCore::Cache::FullCopy);
+    } else {
         Entry entry;
         entry.m_eCommand = command;
         entry.m_kConstants.m_id = id.GetID();
@@ -143,10 +147,6 @@ static void PublishDistrictCacheUpdate(uint event, GameCore::Player::ComponentID
         if (auto district = GameCore::City::CManager::GetDistrict(id))
             entry.m_kVariants.m_iCityID = district->GetCityID();
         index = ms_aEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<Entry>(entry));
-    } else {
-        auto district = GameCore::City::CManager::GetDistrict(id);
-        if (!district) return;
-        index = Manager::Add(command, district, ::GameCore::Cache::FullCopy);
     }
     if (index != 0xffffffff)
         GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0x80d3734, index));

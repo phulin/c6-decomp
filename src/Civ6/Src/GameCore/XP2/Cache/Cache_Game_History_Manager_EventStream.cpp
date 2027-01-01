@@ -86,17 +86,18 @@ void Manager::Uninitialize() {
 
 // Linux XP2 RVA 0x275fbc0
 uint Manager::Add(GameCore::Cache::GameHistoryManager::EventStream::Type eType, const GameCore::Game::Instance * pkGame, bool bChildObjects) {
-    if (eType != static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096)) {
-        if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1274143871)) {
-            const auto alloc = ms_aRebuildEventInstances.Alloc();
-            GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), ms_aRebuildEventInstances[static_cast<unsigned int>(alloc)].data.m_kValues, true);
-            return static_cast<uint>(alloc);
-        }
-        return 0xffffffff;
+    if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xb40e1b81)) {
+        const uint uiID = ms_aRebuildEventInstances.Alloc();
+        auto & kEntry = ms_aRebuildEventInstances[uiID];
+        GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), kEntry.data.m_kValues, true);
+        return uiID;
+    } else if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xa5fda3e0)) {
+        const uint uiID = ms_aMomentEventInstances.Alloc();
+        auto & kEntry = ms_aMomentEventInstances[uiID];
+        GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), kEntry.data.m_kValues, true);
+        return uiID;
     }
-    const auto alloc2 = ms_aMomentEventInstances.Alloc();
-    GameCore::Cache::Game::History::Manager::Fill(&GameCore::Game::History::Manager::Get(), ms_aMomentEventInstances[static_cast<unsigned int>(alloc2)].data.m_kValues, true);
-    return static_cast<uint>(alloc2);
+    return 0xffffffff;
 }
 
 // Linux XP2 RVA 0x275faa0
@@ -150,14 +151,10 @@ void Manager::Process(GameCore::Cache::GameHistoryManager::EventStream::Type eTy
 
 // Linux XP2 RVA 0x275fd00
 void Manager::Destroy(GameCore::Cache::GameHistoryManager::EventStream::Type eType, uint uiID) {
-    if (eType != static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096)) {
-        if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1274143871)) {
-            GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::RebuildEntry>, 768> >(ms_aRebuildEventInstances, uiID);
-            return;
-        }
-        return;
-    }
-    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::MomentEntry>, 1536> >(ms_aMomentEventInstances, uiID);
+    if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xb40e1b81))
+        GameCore::Cache::EventStreamPolicy::FreeNode(ms_aRebuildEventInstances, uiID);
+    else if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(0xa5fda3e0))
+        GameCore::Cache::EventStreamPolicy::FreeNode(ms_aMomentEventInstances, uiID);
 }
 
 // Linux XP2 RVA 0x275fa10

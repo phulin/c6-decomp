@@ -126,33 +126,25 @@ int32 IMapCityPlots::lGetWorkingCity(lua_State * L) {
 
 // Linux XP2 RVA 0x2799ca0
 int32 IMapCityPlots::lGetVisiblePurchasedPlots(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    const auto localPlayer = GameCore::Cache::Context::GetLocalPlayer();
-    if (static_cast<int>(localPlayer) >= 0) {
-        auto& map = GameCore::Cache::Context::GetMap();
-        auto& playerVisibility = map.GetPlayerVisibility(localPlayer);
-        auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
-        if (instance2) {
-            eastl::vector<int, eastl::allocator> vector;
-            instance->GetPurchasedPlots(instance2->GetComponentID(), vector);
-            if (vector.size() != 0) {
-                lua_createtable(L, vector.size(), 0);
-                for (int i2 = 0; i2 < vector.size(); ++i2) {
-                    if (!playerVisibility.IsVisible(vector[i2])) {
-                        if (playerVisibility.IsRevealed(vector[i2])) {
-                            lua_pushinteger(L, vector[i2]);
-                            lua_rawseti(L, -2, i2 + 1);
-                        }
-                    } else {
-                        lua_pushinteger(L, vector[i2]);
-                        lua_rawseti(L, -2, i2 + 1);
+    auto* pkInstance = GetInstance(L, 1, true);
+    const GameCore::PlayerTypes localPlayer = GameCore::Cache::Context::GetLocalPlayer();
+    if (localPlayer > GameCore::PlayerTypes::NO_PLAYER) {
+        const auto& playerVis = GameCore::Cache::Context::GetMap().GetPlayerVisibility(localPlayer);
+        const auto* pkCity = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+        if (pkCity) {
+            eastl::vector<int, eastl::allocator> kPlots;
+            pkInstance->GetPurchasedPlots(pkCity->GetComponentID(), kPlots);
+            if (kPlots.size()) {
+                lua_createtable(L, kPlots.size(), 0);
+                for (uint i = 0; i < kPlots.size(); ++i) {
+                    if (playerVis.IsVisible(kPlots[i]) || playerVis.IsRevealed(kPlots[i])) {
+                        lua_pushinteger(L, kPlots[i]);
+                        lua_rawseti(L, -2, i + 1);
                     }
                 }
                 return 1;
             }
-            return 0;
         }
-        return 0;
     }
     return 0;
 }

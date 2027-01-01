@@ -226,32 +226,26 @@ void Manager::OnTurnBegin(uint hEvent, const GameCore::Events::EventData1 * pkEv
 
 // Linux XP2 RVA 0x27d2670
 void Manager::Process(GameCore::Cache::Player::EventStream::Type eType, uint uiID) {
-    if (eType != static_cast<GameCore::Cache::Player::EventStream::Type>(1987132776)) {
-        if (eType != static_cast<GameCore::Cache::Player::EventStream::Type>(-249642395)) {
-            if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(-1759624676) && ms_aPlayerEventInstances.is_element_valid(uiID)) {
-                auto& value = ms_aPlayerEventInstances[uiID];
-                auto& player = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer);
-                player.Update(value.data, true);
-                GameCore::Cache::Player::Manager::GetInstance().InitializeLists();
-                Destroy(eType, uiID);
-                return;
-            }
-            return;
-        }
-        if (ms_aPlayerInitializationEventInstances.is_element_valid(uiID)) {
-            auto& value2 = ms_aPlayerInitializationEventInstances[uiID];
-            auto& instance = GameCore::Cache::Player::Manager::GetInstance();
-            instance.Update(value2.data, true);
+    if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(0x971e421cu)) {
+        if (ms_aPlayerEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aPlayerEventInstances[uiID];
+            auto& kPlayer = GameCore::Cache::Context::EditPlayer(kEvent.data.m_ePlayer);
+            kPlayer.Update(kEvent.data, true);
+            GameCore::Cache::Player::Manager::GetInstance().InitializeLists();
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (ms_aPlayerManagerEventInstances.is_element_valid(uiID)) {
-        auto& value3 = ms_aPlayerManagerEventInstances[uiID];
-        auto& instance2 = GameCore::Cache::Player::Manager::GetInstance();
-        instance2.Update(value3.data, true);
-        Destroy(eType, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(0x76713d68u)) {
+        if (ms_aPlayerManagerEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aPlayerManagerEventInstances[uiID];
+            GameCore::Cache::Player::Manager::GetInstance().Update(kEvent.data, true);
+            Destroy(eType, uiID);
+        }
+    } else if (eType == static_cast<GameCore::Cache::Player::EventStream::Type>(0xf11ec265u)) {
+        if (ms_aPlayerInitializationEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aPlayerInitializationEventInstances[uiID];
+            GameCore::Cache::Player::Manager::GetInstance().Update(kEvent.data, true);
+            Destroy(eType, uiID);
+        }
     }
 }
 

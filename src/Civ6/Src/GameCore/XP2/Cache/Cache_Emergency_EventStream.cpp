@@ -128,19 +128,17 @@ void Manager::OnEmergencyCacheUpdate(const GameCore::Events::CacheEventData & kE
 
 // Linux XP2 RVA 0x2728d70
 void Manager::Process(GameCore::Cache::Emergency::EventStream::Type eType, uint uiID) {
-    if (eType != static_cast<GameCore::Cache::Emergency::EventStream::Type>(346174108)) {
-        if (eType == static_cast<GameCore::Cache::Emergency::EventStream::Type>(-524931893) && ms_aInstanceEventInstances.is_element_valid(uiID)) {
+    if (eType == static_cast<GameCore::Cache::Emergency::EventStream::Type>(0xe0b62ccbu)) {
+        if (ms_aInstanceEventInstances.is_element_valid(uiID)) {
             ms_aInstanceEventInstances[uiID];
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (ms_aManagerEventInstances.is_element_valid(uiID)) {
-        auto& value = ms_aManagerEventInstances[uiID];
-        auto& emergencyManager = GameCore::Cache::Game::EditInstance().EditEmergencyManager();
-        emergencyManager.Update(value.data, true);
-        Destroy(eType, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Emergency::EventStream::Type>(0x14a2329cu)) {
+        if (ms_aManagerEventInstances.is_element_valid(uiID)) {
+            auto& kEvent = ms_aManagerEventInstances[uiID];
+            GameCore::Cache::Game::EditInstance().EditEmergencyManager().Update(kEvent.data, true);
+            Destroy(eType, uiID);
+        }
     }
 }
 

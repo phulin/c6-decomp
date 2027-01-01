@@ -1204,7 +1204,7 @@ void CoastalLowlandDataHandler::SubmergeCoast(GameCore::CoastalLowlandTypes eLow
         SubmergeTile(kTile.m_iPlotIndex);
         if (iSubmergedIndex == -1) iSubmergedIndex = kTile.m_iPlotIndex;
     }
-    if (iSubmergedIndex < 0) return;
+    if (iSubmergedIndex <= -1) return;
     GameCore::PlotCoord kLocation = GetParent().GetPlot(iSubmergedIndex)->GetLocation();
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>& pCoastalLowlands =
         GameCore::Definitions::GetCoastalLowlandDefinitions();

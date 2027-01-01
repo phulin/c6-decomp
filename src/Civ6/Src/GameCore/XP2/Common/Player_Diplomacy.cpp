@@ -3075,6 +3075,10 @@ int Diplomacy::ComputeDOWWarmongerPoints(PlayerTypes warRecipient, WarTypes warT
     Definition::DiplomaticActionReference actionRef = nullptr;
     int iWarmongerPercent = 0;
     switch (warType) {
+    case WarTypes::EMERGENCY_WAR:
+    case WarTypes::SUZERAIN_WAR:
+    case WarTypes::DEFENSIVE_PACT:
+        break;
     case WarTypes::SURPRISE_WAR:
         actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR));
         if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
@@ -5780,13 +5784,30 @@ GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTyp
 
 // Linux XP2 RVA 0x2aaf200
 int GetNumberOfTurnsIncurionIsRemembered(GameCore::PromiseTypes ePromiseType) {
-    return ePromiseType == PromiseTypes::INCURSION_AGENDA_WITH_SHIELD_OR_ON_IT_AT_WAR_BONUS_APPLIED
-        ? -1 : 50;
+    switch (ePromiseType) {
+    case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
+        return 50;
+    case PromiseTypes::PROMISE_DONT_SPY_ON_ME:
+        return 50;
+    case PromiseTypes::INCURSION_LIBERATED_CITY:
+        return 50;
+    case PromiseTypes::INCURSION_AGENDA_WITH_SHIELD_OR_ON_IT_AT_WAR_BONUS_APPLIED:
+        return -1;
+    default:
+        return 50;
+    }
 }
 
 // Linux XP2 RVA 0x2aaf9a0
 int GetPromiseComplianceAllowanceTurns(GameCore::PromiseTypes ePromiseType) {
-    return ePromiseType == PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME ? 5 : 0;
+    switch (ePromiseType) {
+    case PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME:
+        return 5;
+    case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
+        return 0;
+    default:
+        return 0;
+    }
 }
 
 // Linux XP2 RVA 0x2aaf9b0

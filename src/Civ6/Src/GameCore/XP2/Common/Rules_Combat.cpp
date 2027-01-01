@@ -1654,7 +1654,7 @@ FixedPoint Instance::GetDefenseStrengthModifier(
                 iPercentDamaged, pkDefender->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
         }
     }
-    if (xPenalty.Round() < 0 && pkResults) {
+    if (xPenalty.Round() <= -1 && pkResults) {
         Localization::String szString = Localization::Lookup(
             "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
         szString << xPenalty.Round();
@@ -1923,14 +1923,12 @@ FixedPoint Instance::GetDefenseStrengthModifier(
         DefenseTypes::DISTRICT_DEFENSE_GARRISON) * 100 /
         pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON);
     const Unit::Instance* pkDefendingUnit = pkDefender->GetGarrisonedUnit();
-    int iStrengthReductionForDamageMod = 0;
-    if (pkDefendingUnit) {
-        iStrengthReductionForDamageMod =
-            pkDefendingUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier();
-    }
+    const int iStrengthReductionForDamageMod = pkDefendingUnit
+        ? pkDefendingUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier()
+        : 0;
     FixedPoint xPenalty = FixedPoint(0) - GetDistrictStrengthReductionForDamage(
         iPercentDamaged, iStrengthReductionForDamageMod, pkResults);
-    if (xPenalty.Round() < 0 && pkResults) {
+    if (xPenalty.Round() <= -1 && pkResults) {
         Localization::String szString = Localization::Lookup(
             "LOC_COMBAT_PREVIEW_DAMAGED_DISTRICT_DESC");
         szString << xPenalty.Round();
@@ -1993,7 +1991,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
         xPenalty = xPenalty - GetStrengthReductionForDamage(
             iPercentDamaged, pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
     }
-    if (xPenalty.Round() < 0 && pkResults && bShowDamage) {
+    if (xPenalty.Round() <= -1 && pkResults && bShowDamage) {
         Localization::String szString = Localization::Lookup(
             "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
         szString << xPenalty.Round();
@@ -2136,12 +2134,14 @@ FixedPoint Instance::GetAttackStrengthModifier(
     GameEffects::CombatProposals::Handle handle,
     ::GameCore::Combat::Results* pkResults,
     bool bShowDamage) {
-    const DefenseTypes eDefenseType =
-        pkAttacker->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0
-        ? DefenseTypes::DISTRICT_DEFENSE_OUTER
-        : DefenseTypes::DISTRICT_DEFENSE_GARRISON;
-    const int iPercentDamaged = pkAttacker->GetDamage(eDefenseType) * 100 /
-        pkAttacker->GetMaxDamage(eDefenseType);
+    int iPercentDamaged = 0;
+    if (pkAttacker->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0) {
+        iPercentDamaged = pkAttacker->GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) * 100 /
+            pkAttacker->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
+    } else {
+        iPercentDamaged = pkAttacker->GetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) * 100 /
+            pkAttacker->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON);
+    }
     const Unit::Instance* pkAttackingUnit = pkAttacker->GetGarrisonedUnit();
     int iStrengthReductionForDamageMod = 0;
     if (pkAttackingUnit) {
@@ -2150,7 +2150,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
     }
     FixedPoint xPenalty = FixedPoint(0) - GetDistrictStrengthReductionForDamage(
         iPercentDamaged, iStrengthReductionForDamageMod, pkResults);
-    if (xPenalty.Round() < 0 && pkResults && bShowDamage) {
+    if (xPenalty.Round() <= -1 && pkResults && bShowDamage) {
         Localization::String szString = Localization::Lookup(
             "LOC_COMBAT_PREVIEW_DAMAGED_DISTRICT_DESC");
         szString << xPenalty.Round();
@@ -2218,7 +2218,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
         xPenalty = xPenalty - GetStrengthReductionForDamage(
             iPercentDamaged, pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
     }
-    if (xPenalty.Round() < 0 && pkResults && bShowDamage) {
+    if (xPenalty.Round() <= -1 && pkResults && bShowDamage) {
         Localization::String szString = Localization::Lookup(
             "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
         szString << xPenalty.Round();
