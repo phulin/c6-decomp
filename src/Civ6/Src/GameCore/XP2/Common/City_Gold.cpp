@@ -841,11 +841,14 @@ void Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType,
     else --m_aiBuildingFaithPurchaseEnabled[index];
 }
 
+// Linux XP2 RVA 0x2888410
 bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
-    if (unitType == UnitTypes::NO_UNIT) return false;
-    const auto* definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
-    const int index = static_cast<int>(definition->GetCollectionIndex());
-    return m_aiUnitFaithPurchaseEnabled[index] > 0;
+    if (unitType != UnitTypes::NO_UNIT) {
+        const auto& kUnitTypes = Definitions::GetUnitDefinitions();
+        const int index = static_cast<int>(kUnitTypes.Find(static_cast<uint>(unitType))->GetCollectionIndex());
+        return m_aiUnitFaithPurchaseEnabled[index] > 0;
+    }
+    return false;
 }
 
 bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) const {

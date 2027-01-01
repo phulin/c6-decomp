@@ -1042,6 +1042,7 @@ bool HeroCreated::Initialize() {
     return true;
 }
 
+// Linux XP2 RVA 0x29e3510
 void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
                            GameCore::HeroClassTypes eHeroClass) {
     if (!pkUnit) return;
@@ -1112,6 +1113,7 @@ bool HeroExpired::Initialize() {
     return true;
 }
 
+// Linux XP2 RVA 0x29e37a0
 void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
                            GameCore::HeroClassTypes eHeroClass) {
     if (!pkUnit) return;
@@ -1120,11 +1122,9 @@ void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
         return;
 
     Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_EXPIRED_FIRST;
-    const MomentTypes momentType =
-        HasMoment(firstMoment, player.GetID()) ? MomentTypes::MOMENT_HERO_EXPIRED : firstMoment;
-
-    Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
+    const MomentTypes eMoment = !HasMoment(MomentTypes::MOMENT_HERO_EXPIRED_FIRST, player.GetID()) ?
+        MomentTypes::MOMENT_HERO_EXPIRED_FIRST : MomentTypes::MOMENT_HERO_EXPIRED;
+    Moment moment(eMoment, player.GetID(), pkUnit->GetLocation());
     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
                         static_cast<int>(eHeroClass));
     HandleMoment(moment);

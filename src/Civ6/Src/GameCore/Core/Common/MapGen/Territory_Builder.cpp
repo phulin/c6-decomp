@@ -274,6 +274,7 @@ inline uint GameCore::Map::Territory::OceanSplitter::ReplaceMark(
     return count;
 }
 
+// Linux XP2 RVA 0x2d1bfc0
 inline GameCore::Map::Territory::OceanSplitter::OceanSplitter(GameCore::Map::Territory::Builder* pBuilder)
     : m_pBuilder(pBuilder), m_kTerrainGrid(), m_kTempGridA(), m_kTempGridB(),
       m_aStack(Platform::HeapAllocator<0, 0>()),
@@ -350,6 +351,7 @@ inline uint GameCore::Map::Territory::OceanSplitter::CountMark(const MarkGrid& k
     return count;
 }
 
+// Linux XP2 RVA 0x2d1d390
 inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(
     MarkGrid& kGrid, uint nSeedLocations, int iMaxDistance, uint8 mOld) {
     uint iStart = 0;
@@ -377,6 +379,7 @@ inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(
     return iEnd;
 }
 
+// Linux XP2 RVA 0x2d1d660
 inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfill(
     MarkGrid& kGrid, uint nSeedLocations, uint8 mOld) {
     uint iStart = 0;
@@ -403,6 +406,7 @@ inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfill(
     return iEnd;
 }
 
+// Linux XP2 RVA 0x2d1db60
 inline uint GameCore::Map::Territory::OceanSplitter::FindSingularPoints(
     MarkGrid& kGrid, uint nSeedLocations, uint8 mOld) {
     uint iSingularPoints = 0;

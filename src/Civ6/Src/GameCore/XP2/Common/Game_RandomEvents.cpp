@@ -1423,7 +1423,6 @@ int RandomEvents::PillageBuilding(int iPlotIndex, GameCore::PlayerTypes& iAffect
 
 // Linux XP2 RVA 0x2a103a0
 int RandomEvents::DestroyImprovement(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    int iReturnValue = 0;
     auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
     if (pkPlot->IsOwned() && pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
         auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
@@ -1438,19 +1437,19 @@ int RandomEvents::DestroyImprovement(int iPlotIndex, GameCore::PlayerTypes& iAff
                 if (pkInfo) {
                     const auto* pkXP2Info = kImprovementXP2Info.Find(pkInfo->GetImprovementTypeHash());
                     if (pkXP2Info && pkXP2Info->IsDisasterResistant())
-                        iReturnValue = PillageImprovement(iPlotIndex);
+                        return PillageImprovement(iPlotIndex);
                     else {
                         auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
                         kBuilder.SetImprovementType(pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1),
                             GameCore::DirectionTypes(-1), false);
                         iAffectedPlayer = pkPlot->GetOwner();
-                        iReturnValue = 1;
+                        return 1;
                     }
                 }
             }
         }
     }
-    return iReturnValue;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a110f0

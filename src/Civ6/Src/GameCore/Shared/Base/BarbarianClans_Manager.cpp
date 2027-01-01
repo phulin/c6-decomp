@@ -535,10 +535,13 @@ int ClansManager::GetUniqueUnitClaimTribe(UnitTypes eUnitType) const {
 
 // Linux XP2 RVA 0x2639f60
 bool ClansManager::IsClanExcludeUnitType(UnitTypes eUnitType) const {
-    if (int(eUnitType) == -1) return true;
-    const auto* unit = Definitions::GetUnitDefinitions().At(uint(eUnitType));
-    const auto* property = unit->FindProperty(0x850b3362u);
-    return property && bool(*property);
+    if (eUnitType == UnitTypes::NO_UNIT) return true;
+    const auto* pkUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnitType));
+    const auto* pkExcludeProp = pkUnitInfo->FindProperty(0x850b3362u);
+    if (pkExcludeProp) {
+        return static_cast<bool>(*pkExcludeProp);
+    }
+    return false;
 }
 
 void ClansManager::Initialize(Manager * pkParent) {
@@ -550,22 +553,30 @@ void ClansManager::Initialize(Manager * pkParent) {
 
 // Linux XP2 RVA 0x2638d60
 int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::Plot::Instance * pkPlot) const {
-    if (int(eTribeType) == -1 || !pkPlot) return 0;
-    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(uint(eTribeType));
-    if (!tribe) return 0;
+    if (eTribeType == BarbarianTribeTypes(-1)) return 0;
+    if (!pkPlot) return 0;
+    const auto* pkTribeInfo = Definitions::GetBarbarianTribeDefinitions().At(static_cast<uint>(eTribeType));
+    if (!pkTribeInfo) return 0;
     Context::Globals::GetMap();
-    const bool coastal = pkPlot->IsCoastalLand(-1);
-    if (tribe->IsIsCoastal() && !coastal) return 0;
-    int priority = 0;
-    bool noConditions = true;
-    for (auto* set : Definitions::GetBarbarianTribe_MapConditionSetDefinitions()) {
-        if (set->GetTribeTypeHash() != tribe->GetTypeHash()) continue;
-        noConditions = false;
-        if (TestBarbarianTribeMapCondition(set, pkPlot) && set->GetPriority() > priority)
-            priority = set->GetPriority();
+    const bool bCoastal = pkPlot->IsCoastalLand(-1);
+
+    int iHighestPriority = 0;
+    if (!pkTribeInfo->IsIsCoastal() || bCoastal) {
+        bool bUnconditioned = true;
+        for (auto* pkSetInfo : Definitions::GetBarbarianTribe_MapConditionSetDefinitions()) {
+            if (pkSetInfo->GetTribeTypeHash() == pkTribeInfo->GetTypeHash()) {
+                bUnconditioned = false;
+                if (TestBarbarianTribeMapCondition(pkSetInfo, pkPlot)) {
+                    if (pkSetInfo->GetPriority() > iHighestPriority) {
+                        iHighestPriority = pkSetInfo->GetPriority();
+                    }
+                }
+            }
+        }
+        if (bUnconditioned) iHighestPriority = 1;
+        if (bCoastal && pkTribeInfo->IsIsCoastal()) iHighestPriority *= 3;
     }
-    if (noConditions) priority = 1;
-    return coastal && tribe->IsIsCoastal() ? int(unsigned(priority) * 3u) : priority;
+    return iHighestPriority;
 }
 
 void ClansManager::DoTurnActivate(bool bFirstActivation) {

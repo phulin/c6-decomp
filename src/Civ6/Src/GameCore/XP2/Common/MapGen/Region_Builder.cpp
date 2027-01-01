@@ -271,6 +271,7 @@ inline HEXVec_i Region::RegionSplitter::ToHexFromGrid(FGXInt2 i2Pos) {
 
 namespace GameCore::Map::Region {
 
+// Linux XP2 RVA 0x2d064e0
 inline RegionSplitter::RegionSplitter(GameCore::Map::Instance *pMap)
     : m_aStack(Platform::HeapAllocator<0, 0>()) {
     FGXInt2 dimensions = pMap->GetGridDimensions();
@@ -284,6 +285,7 @@ inline RegionSplitter::RegionSplitter(GameCore::Map::Instance *pMap)
     m_aStack.resize(dimensions.i * dimensions.j);
 }
 
+// Linux XP2 RVA 0x2d06b80
 inline void RegionSplitter::AssignAreasToContinents(
     ::Types::ArrayWrapper<GameCore::Map::Region::AreaContinentPair> aInOutAreasToAssign,
     const ContinentList &aContinentList) {
@@ -452,6 +454,7 @@ inline uint RegionSplitter::MarkContinentListTiles(
     return nMarked;
 }
 
+// Linux XP2 RVA 0x2d076f0
 inline void RegionSplitter::BuildContinentFromArea(
     ContinentList &aOutContinentList, GameCore::IDType nAreaID,
     const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
@@ -463,6 +466,7 @@ inline void RegionSplitter::BuildContinentFromArea(
     }
 }
 
+// Linux XP2 RVA 0x2d080c0
 inline void RegionSplitter::BuildContinentFromMark(
     ContinentList &aOutContinentList,
     const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices,
