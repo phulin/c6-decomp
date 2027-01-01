@@ -164,242 +164,340 @@ using EraScore = GameCore::Game::Eras::EraScoreTypes;
 using ThresholdShift = GameCore::Game::Eras::ThresholdShiftTypes;
 
 // Linux XP2 RVA 0x278daf0
-::String::Basic IGameEras::GetTextForEraScoreType(Game::Eras* eras, EraScore type, PlayerTypes player, bool previous) {
-    auto text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_UNKNOWN_SOURCE");
-    switch (type) {
-    case EraScore::PRIDE_MOMENT:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_PRIDE_MOMENTS");
-        break;
-    case EraScore::TECH_BOOST:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_TECH_BOOSTS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerTechBoost(player)
-                          : eras->GetPlayerCurrentEraScorePerTechBoost(player));
-        break;
-    case EraScore::CIVIC_BOOST:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CIVIC_BOOSTS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerCivicBoost(player)
-                          : eras->GetPlayerCurrentEraScorePerCivicBoost(player));
-        break;
-    case EraScore::CITY_RELIGION_CONVERSIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CITY_RELIGION_CONVERSIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerCityReligionConversion(player)
-                          : eras->GetPlayerCurrentEraScorePerCityReligionConversion(player));
-        break;
-    case EraScore::DISTRICT_CONSTRUCTIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_DISTRICT_CONSTRUCTIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerDistrictConstructed(player)
-                          : eras->GetPlayerCurrentEraScorePerDistrictConstructed(player));
-        break;
-    case EraScore::CORPS_KILLED:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CORPS_KILLS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerCorpsKilled(player)
-                          : eras->GetPlayerCurrentEraScorePerCorpsKilled(player));
-        break;
-    case EraScore::ARMY_KILLED:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_ARMY_KILLS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerArmyKilled(player)
-                          : eras->GetPlayerCurrentEraScorePerArmyKilled(player));
-        break;
-    case EraScore::TRADE_ROUTE_COMPLETIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_TRADE_ROUTE_COMPLETIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerTradeRouteCompleted(player)
-                          : eras->GetPlayerCurrentEraScorePerTradeRouteCompleted(player));
-        break;
-    case EraScore::MAP_DISCOVERIES:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_MAP_DISCOVERIES");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerContinentDiscovered(player)
-                          : eras->GetPlayerCurrentEraScorePerContinentDiscovered(player));
-        text << (previous ? eras->GetPlayerPreviousEraScorePerNaturalWonderDiscovered(player)
-                          : eras->GetPlayerCurrentEraScorePerNaturalWonderDiscovered(player));
-        break;
-    case EraScore::NON_BARBARIAN_UNIT_SEA_KILLS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_NON_BARBARIAN_UNIT_SEA_KILLS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerNonBarbarianUnitSeaKilled(player)
-                          : eras->GetPlayerCurrentEraScorePerNonBarbarianUnitSeaKilled(player));
-        break;
-    case EraScore::SCIENCE_BUILDING_CONSTRUCTIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_SCIENCE_BUILDING_CONSTRUCTIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerScienceBuildingConstructed(player)
-                          : eras->GetPlayerCurrentEraScorePerScienceBuildingConstructed(player));
-        break;
-    case EraScore::CULTURE_BUILDING_CONSTRUCTIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CULTURE_BUILDING_CONSTRUCTIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerCultureBuildingConstructed(player)
-                          : eras->GetPlayerCurrentEraScorePerCultureBuildingConstructed(player));
-        break;
-    case EraScore::AERODROME_BUILDING_CONSTRUCTIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_AERODROME_BUILDING_CONSTRUCTIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerAerodromeBuildingConstructed(player)
-                          : eras->GetPlayerCurrentEraScorePerAerodromeBuildingConstructed(player));
-        break;
-    case EraScore::INDUSTRIAL_BUILDING_CONSTRUCTIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_INDUSTRIAL_BUILDING_CONSTRUCTIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerIndustrialBuildingConstructed(player)
-                          : eras->GetPlayerCurrentEraScorePerIndustrialBuildingConstructed(player));
-        break;
-    case EraScore::SPY_SUCCESSFUL_MISSIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_SPY_MISSIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerSpySuccessfulMission(player)
-                          : eras->GetPlayerCurrentEraScorePerSpySuccessfulMission(player));
-        break;
-    case EraScore::ARTIFACT_EXTRACTIONS:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_ARTIFACT_EXTRACTIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerArtifactExtracted(player)
-                          : eras->GetPlayerCurrentEraScorePerArtifactExtracted(player));
-        break;
-    case EraScore::GREAT_PEOPLE_EARNED:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_GREAT_PEOPLE_EARNED");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerGreatPersonEarned(player)
-                          : eras->GetPlayerCurrentEraScorePerGreatPersonEarned(player));
-        break;
-    case EraScore::CURRENT_TECH:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CURRENT_TECH_COMPLETIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerCurrentTech(player)
-                          : eras->GetPlayerCurrentEraScorePerCurrentTech(player));
-        break;
-    case EraScore::CURRENT_CIVIC:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CURRENT_CIVIC_COMPLETIONS");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerCurrentCivic(player)
-                          : eras->GetPlayerCurrentEraScorePerCurrentCivic(player));
-        break;
-    case EraScore::NON_BARBARIAN_UNITS_KILLED_BY_GDR:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_NON_BARBARIAN_UNITS_KILLED_BY_GDR");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerNonBarbarianUnitKilledByGDR(player)
-                          : eras->GetPlayerCurrentEraScorePerNonBarbarianUnitKilledByGDR(player));
-        break;
-    case EraScore::UNIT_PROMOTIONS_EARNED:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_UNIT_PROMOTIONS_EARNED");
-        text << (previous ? eras->GetPlayerPreviousEraScorePerUnitPromotionEarned(player)
-                          : eras->GetPlayerCurrentEraScorePerUnitPromotionEarned(player));
-        break;
-    default:
-        break;
+::String::Basic IGameEras::GetTextForEraScoreType(Game::Eras* pkInstance, EraScore type, PlayerTypes ePlayer, bool bForPreviousEra) {
+    Localization::String s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_UNKNOWN_SOURCE");
+    if (pkInstance) {
+        switch (type) {
+        case EraScore::PRIDE_MOMENT:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_PRIDE_MOMENTS");
+            break;
+        case EraScore::TECH_BOOST:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_TECH_BOOSTS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerTechBoost(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerTechBoost(ePlayer));
+            break;
+        case EraScore::CIVIC_BOOST:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CIVIC_BOOSTS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerCivicBoost(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerCivicBoost(ePlayer));
+            break;
+        case EraScore::CITY_RELIGION_CONVERSIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CITY_RELIGION_CONVERSIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerCityReligionConversion(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerCityReligionConversion(ePlayer));
+            break;
+        case EraScore::DISTRICT_CONSTRUCTIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_DISTRICT_CONSTRUCTIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerDistrictConstructed(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerDistrictConstructed(ePlayer));
+            break;
+        case EraScore::CORPS_KILLED:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CORPS_KILLS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerCorpsKilled(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerCorpsKilled(ePlayer));
+            break;
+        case EraScore::ARMY_KILLED:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_ARMY_KILLS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerArmyKilled(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerArmyKilled(ePlayer));
+            break;
+        case EraScore::TRADE_ROUTE_COMPLETIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_TRADE_ROUTE_COMPLETIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerTradeRouteCompleted(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerTradeRouteCompleted(ePlayer));
+            break;
+        case EraScore::MAP_DISCOVERIES:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_MAP_DISCOVERIES");
+            if (bForPreviousEra) {
+                s << pkInstance->GetPlayerPreviousEraScorePerContinentDiscovered(ePlayer);
+                s << pkInstance->GetPlayerPreviousEraScorePerNaturalWonderDiscovered(ePlayer);
+            } else {
+                s << pkInstance->GetPlayerCurrentEraScorePerContinentDiscovered(ePlayer);
+                s << pkInstance->GetPlayerCurrentEraScorePerNaturalWonderDiscovered(ePlayer);
+            }
+            break;
+        case EraScore::NON_BARBARIAN_UNIT_SEA_KILLS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_NON_BARBARIAN_UNIT_SEA_KILLS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerNonBarbarianUnitSeaKilled(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerNonBarbarianUnitSeaKilled(ePlayer));
+            break;
+        case EraScore::SCIENCE_BUILDING_CONSTRUCTIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_SCIENCE_BUILDING_CONSTRUCTIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerScienceBuildingConstructed(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerScienceBuildingConstructed(ePlayer));
+            break;
+        case EraScore::CULTURE_BUILDING_CONSTRUCTIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CULTURE_BUILDING_CONSTRUCTIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerCultureBuildingConstructed(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerCultureBuildingConstructed(ePlayer));
+            break;
+        case EraScore::AERODROME_BUILDING_CONSTRUCTIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_AERODROME_BUILDING_CONSTRUCTIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerAerodromeBuildingConstructed(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerAerodromeBuildingConstructed(ePlayer));
+            break;
+        case EraScore::INDUSTRIAL_BUILDING_CONSTRUCTIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_INDUSTRIAL_BUILDING_CONSTRUCTIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerIndustrialBuildingConstructed(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerIndustrialBuildingConstructed(ePlayer));
+            break;
+        case EraScore::SPY_SUCCESSFUL_MISSIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_SPY_MISSIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerSpySuccessfulMission(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerSpySuccessfulMission(ePlayer));
+            break;
+        case EraScore::ARTIFACT_EXTRACTIONS:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_ARTIFACT_EXTRACTIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerArtifactExtracted(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerArtifactExtracted(ePlayer));
+            break;
+        case EraScore::GREAT_PEOPLE_EARNED:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_GREAT_PEOPLE_EARNED");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerGreatPersonEarned(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerGreatPersonEarned(ePlayer));
+            break;
+        case EraScore::CURRENT_TECH:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CURRENT_TECH_COMPLETIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerCurrentTech(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerCurrentTech(ePlayer));
+            break;
+        case EraScore::CURRENT_CIVIC:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_CURRENT_CIVIC_COMPLETIONS");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerCurrentCivic(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerCurrentCivic(ePlayer));
+            break;
+        case EraScore::NON_BARBARIAN_UNITS_KILLED_BY_GDR:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_NON_BARBARIAN_UNITS_KILLED_BY_GDR");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerNonBarbarianUnitKilledByGDR(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerNonBarbarianUnitKilledByGDR(ePlayer));
+            break;
+        case EraScore::UNIT_PROMOTIONS_EARNED:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_ERA_SCORE_UNIT_PROMOTIONS_EARNED");
+            s << (bForPreviousEra ? pkInstance->GetPlayerPreviousEraScorePerUnitPromotionEarned(ePlayer)
+                              : pkInstance->GetPlayerCurrentEraScorePerUnitPromotionEarned(ePlayer));
+            break;
+        default:
+            break;
+        }
     }
-    return text.toUTF8();
+    return s.toUTF8();
 }
 
 // Linux XP2 RVA 0x278e3c0
-::String::Basic IGameEras::GetTextForThresholdShiftType(Game::Eras* eras, ThresholdShift type, PlayerTypes, bool) {
-    auto text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_UNKNOWN_SOURCE");
-    switch (type) {
-    case ThresholdShift::CITIES:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_CITIES");
-        text << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY();
-        break;
-    case ThresholdShift::UNHAPPY_CITIES:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_UNHAPPY_CITIES");
-        text << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_MISSING_AMENITY();
-        break;
-    case ThresholdShift::GOVERNMENT:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_GOVERNMENT");
-        break;
-    case ThresholdShift::INCOMPLETE_TECH:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_TECH");
-        break;
-    case ThresholdShift::INCOMPLETE_CIVIC:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_CIVIC");
-        break;
-    case ThresholdShift::INCOMPLETE_OLD_TECH:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_OLD_TECH");
-        break;
-    case ThresholdShift::INCOMPLETE_OLD_CIVIC:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_OLD_CIVIC");
-        break;
-    case ThresholdShift::PAST_GOLDEN_AGES:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_PAST_GOLDEN_AGES");
-        text << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_GOLDEN_AGE();
-        break;
-    case ThresholdShift::PAST_DARK_AGES:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_PAST_DARK_AGES");
-        text << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_DARK_AGE();
-        break;
-    case ThresholdShift::ANARCHY:
-        text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_ANARCHY");
-        text << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_ANARCHY();
-        break;
-    case ThresholdShift::ERA_DEFINED:
-        if (const auto* era = Definitions::GetEraDefinitions().Find(static_cast<uint>(eras->GetCurrentEra()))) {
-            text = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_ERA_DEFINED");
-            text << era->GetName();
+::String::Basic IGameEras::GetTextForThresholdShiftType(Game::Eras* pkInstance, ThresholdShift type, PlayerTypes, bool) {
+    Localization::String s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_UNKNOWN_SOURCE");
+    if (pkInstance) {
+        switch (type) {
+        case ThresholdShift::CITIES:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_CITIES");
+            s << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY();
+            break;
+        case ThresholdShift::UNHAPPY_CITIES:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_UNHAPPY_CITIES");
+            s << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_MISSING_AMENITY();
+            break;
+        case ThresholdShift::GOVERNMENT:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_GOVERNMENT");
+            break;
+        case ThresholdShift::INCOMPLETE_TECH:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_TECH");
+            break;
+        case ThresholdShift::INCOMPLETE_CIVIC:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_CIVIC");
+            break;
+        case ThresholdShift::INCOMPLETE_OLD_TECH:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_OLD_TECH");
+            break;
+        case ThresholdShift::INCOMPLETE_OLD_CIVIC:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_OLD_CIVIC");
+            break;
+        case ThresholdShift::PAST_GOLDEN_AGES:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_PAST_GOLDEN_AGES");
+            s << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_GOLDEN_AGE();
+            break;
+        case ThresholdShift::PAST_DARK_AGES:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_PAST_DARK_AGES");
+            s << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_DARK_AGE();
+            break;
+        case ThresholdShift::ANARCHY:
+            s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_INCOMPLETE_ANARCHY");
+            s << GameCore::Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_ANARCHY();
+            break;
+        case ThresholdShift::ERA_DEFINED:
+            if (const auto* era = Definitions::GetEraDefinitions().Find(static_cast<uint>(pkInstance->GetCurrentEra()))) {
+                s = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_ERA_DEFINED");
+                s << era->GetName();
+            }
+            break;
+        default:
+            break;
         }
-        break;
-    default:
-        break;
     }
-    return text.toUTF8();
-}
-
-static void AddEraRow(lua_State* L, ::Lua::Table& table, int index, const char* name, int value) {
-    auto row = ::Lua::Table::Create(L, 0, 1);
-    row[name] = value;
-    table.SetField<::Lua::Table>(index, row);
-}
-
-template<class Label>
-static int PushEraBreakdown(lua_State* L, const eastl::vector<int, eastl::allocator>& values, Label label,
-                            const char* base = nullptr, int amount = 0) {
-    int count = base ? 1 : 0;
-    for (int value : values) count += (value != 0);
-    auto rows = ::Lua::Table::Create(L, count, 0);
-    int next = 1;
-    if (base) AddEraRow(L, rows, next++, base, amount);
-    for (uint i = 0; i < values.size(); ++i) {
-        if (values[i]) AddEraRow(L, rows, next++, label(i).c_str(), values[i]);
-    }
-    rows.Push();
-    return 1;
+    return s.toUTF8();
 }
 
 // Linux XP2 RVA 0x278ca30
 int32 IGameEras::lGetPlayerCurrentEraScoreBreakdown(lua_State* L) {
-    auto* eras = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    eastl::vector<int, eastl::allocator> scores, prior;
-    eras->GetPlayerCurrentEraScores(player, scores);
-    eras->GetPlayerPreviousEraScores(player, prior);
-    for (uint i = 0; i < scores.size() && i < prior.size(); ++i) scores[i] -= prior[i];
-    return PushEraBreakdown(L, scores, [=](uint i) {
-        return GetTextForEraScoreType(eras, static_cast<EraScore>(i), player, false);
-    });
+    Cache::Game::Eras* pkInstance = GetInstance(L, 1, true);
+    PlayerTypes ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+
+    eastl::vector<int, eastl::allocator> vScoreDeltas;
+    pkInstance->GetPlayerCurrentEraScores(ePlayer, vScoreDeltas);
+    eastl::vector<int, eastl::allocator> vScoreOldTotals;
+    pkInstance->GetPlayerPreviousEraScores(ePlayer, vScoreOldTotals);
+
+    int iNonZeroScores = 0;
+    for (uint iIndex = 0; iIndex < vScoreDeltas.size(); iIndex++) {
+        if (iIndex < vScoreOldTotals.size()) {
+            vScoreDeltas[iIndex] -= vScoreOldTotals[iIndex];
+            if (vScoreDeltas[iIndex] != 0) {
+                iNonZeroScores++;
+            }
+        }
+    }
+
+    lua_createtable(L, iNonZeroScores, 0);
+
+    if (iNonZeroScores > 0) {
+        ::Lua::Table returnTable(L, -1);
+
+        int iCurrentLuaTableIndex = 1;
+        for (uint iIndex = 0; iIndex < vScoreDeltas.size(); iIndex++) {
+            if (vScoreDeltas[iIndex] != 0) {
+                lua_createtable(L, 0, 1);
+                ::Lua::Table innerTable(L, -1);
+                String::Basic sText = GetTextForEraScoreType(pkInstance, static_cast<EraScore>(iIndex), ePlayer, false);
+                innerTable[sText.c_str()] = vScoreDeltas[iIndex];
+                returnTable.SetField(iCurrentLuaTableIndex++, innerTable);
+                lua_pop(L, 1);
+            }
+        }
+    }
+
+    return 1;
 }
 
 // Linux XP2 RVA 0x278cd40
 int32 IGameEras::lGetPlayerPreviousEraScoreBreakdown(lua_State* L) {
-    auto* eras = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    eastl::vector<int, eastl::allocator> scores, prior;
-    eras->GetPlayerPreviousEraScores(player, scores);
-    eras->GetPlayerPreviousPreviousEraScores(player, prior);
-    for (uint i = 0; i < scores.size() && i < prior.size(); ++i) scores[i] -= prior[i];
-    return PushEraBreakdown(L, scores, [=](uint i) {
-        return GetTextForEraScoreType(eras, static_cast<EraScore>(i), player, true);
-    });
+    Cache::Game::Eras* pkInstance = GetInstance(L, 1, true);
+    PlayerTypes ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+
+    eastl::vector<int, eastl::allocator> vScoreDeltas;
+    pkInstance->GetPlayerPreviousEraScores(ePlayer, vScoreDeltas);
+    eastl::vector<int, eastl::allocator> vScoreOldTotals;
+    pkInstance->GetPlayerPreviousPreviousEraScores(ePlayer, vScoreOldTotals);
+
+    int iNonZeroScores = 0;
+    for (uint iIndex = 0; iIndex < vScoreDeltas.size(); iIndex++) {
+        if (iIndex < vScoreOldTotals.size()) {
+            vScoreDeltas[iIndex] -= vScoreOldTotals[iIndex];
+            if (vScoreDeltas[iIndex] != 0) {
+                iNonZeroScores++;
+            }
+        }
+    }
+
+    lua_createtable(L, iNonZeroScores, 0);
+
+    if (iNonZeroScores > 0) {
+        ::Lua::Table returnTable(L, -1);
+
+        int iCurrentLuaTableIndex = 1;
+        for (uint iIndex = 0; iIndex < vScoreDeltas.size(); iIndex++) {
+            if (vScoreDeltas[iIndex] != 0) {
+                lua_createtable(L, 0, 1);
+                ::Lua::Table innerTable(L, -1);
+                String::Basic sText = GetTextForEraScoreType(pkInstance, static_cast<EraScore>(iIndex), ePlayer, true);
+                innerTable[sText.c_str()] = vScoreDeltas[iIndex];
+                returnTable.SetField(iCurrentLuaTableIndex++, innerTable);
+                lua_pop(L, 1);
+            }
+        }
+    }
+
+    return 1;
 }
 
 // Linux XP2 RVA 0x278d700
 int32 IGameEras::lGetPlayerDarkAgeThresholdBreakdown(lua_State* L) {
-    auto* eras = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    eastl::vector<int, eastl::allocator> shifts;
-    eras->GetPlayerThresholdShifts(player, shifts);
-    auto name = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_BASE_DARK_AGE");
-    const int base = eras->GetPlayerDarkAgeBaseThreshold(player) - eras->GetPlayerThresholdBaseline(player);
-    return PushEraBreakdown(L, shifts, [=](uint i) {
-        return GetTextForThresholdShiftType(eras, static_cast<ThresholdShift>(i), player, false);
-    }, name.toUTF8(), base);
+    Cache::Game::Eras* pkInstance = GetInstance(L, 1, true);
+    PlayerTypes ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+
+    eastl::vector<int, eastl::allocator> vShifts;
+    pkInstance->GetPlayerThresholdShifts(ePlayer, vShifts);
+    int iNonZeroShifts = 1;
+    for (const int iShift : vShifts) {
+        if (iShift != 0) {
+            iNonZeroShifts++;
+        }
+    }
+
+    lua_createtable(L, iNonZeroShifts, 0);
+
+    ::Lua::Table returnTable(L, -1);
+
+    int iCurrentLuaTableIndex = 1;
+
+    lua_createtable(L, 0, 1);
+    ::Lua::Table baseShiftTable(L, -1);
+    String::Basic sBaseShiftText(Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_BASE_DARK_AGE").toUTF8());
+    baseShiftTable[sBaseShiftText.c_str()] = pkInstance->GetPlayerDarkAgeBaseThreshold(ePlayer) - pkInstance->GetPlayerThresholdBaseline(ePlayer);
+    returnTable.SetField(iCurrentLuaTableIndex++, baseShiftTable);
+    lua_pop(L, 1);
+
+    for (uint iIndex = 0; iIndex < vShifts.size(); iIndex++) {
+        if (vShifts[iIndex] != 0) {
+            lua_createtable(L, 0, 1);
+            ::Lua::Table shiftTable(L, -1);
+            String::Basic sText = GetTextForThresholdShiftType(pkInstance, static_cast<ThresholdShift>(iIndex), ePlayer, false);
+            shiftTable[sText.c_str()] = vShifts[iIndex];
+            returnTable.SetField(iCurrentLuaTableIndex++, shiftTable);
+            lua_pop(L, 1);
+        }
+    }
+
+    return 1;
 }
 
 // Linux XP2 RVA 0x278d320
 int32 IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(lua_State* L) {
-    auto* eras = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    eastl::vector<int, eastl::allocator> shifts;
-    eras->GetPlayerThresholdShifts(player, shifts);
-    auto name = Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_BASE_GOLDEN_AGE");
-    const int base = eras->GetPlayerGoldenAgeBaseThreshold(player) - eras->GetPlayerThresholdBaseline(player);
-    return PushEraBreakdown(L, shifts, [=](uint i) {
-        return GetTextForThresholdShiftType(eras, static_cast<ThresholdShift>(i), player, false);
-    }, name.toUTF8(), base);
+    Cache::Game::Eras* pkInstance = GetInstance(L, 1, true);
+    PlayerTypes ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+
+    eastl::vector<int, eastl::allocator> vShifts;
+    pkInstance->GetPlayerThresholdShifts(ePlayer, vShifts);
+    int iNonZeroShifts = 1;
+    for (const int iShift : vShifts) {
+        if (iShift != 0) {
+            iNonZeroShifts++;
+        }
+    }
+
+    lua_createtable(L, iNonZeroShifts, 0);
+
+    ::Lua::Table returnTable(L, -1);
+
+    int iCurrentLuaTableIndex = 1;
+
+    lua_createtable(L, 0, 1);
+    ::Lua::Table baseShiftTable(L, -1);
+    String::Basic sBaseShiftText(Localization::Lookup("LOC_ERA_REVIEW_POPUP_THRESHOLD_SHIFT_BASE_GOLDEN_AGE").toUTF8());
+    baseShiftTable[sBaseShiftText.c_str()] = pkInstance->GetPlayerGoldenAgeBaseThreshold(ePlayer) - pkInstance->GetPlayerThresholdBaseline(ePlayer);
+    returnTable.SetField(iCurrentLuaTableIndex++, baseShiftTable);
+    lua_pop(L, 1);
+
+    for (uint iIndex = 0; iIndex < vShifts.size(); iIndex++) {
+        if (vShifts[iIndex] != 0) {
+            lua_createtable(L, 0, 1);
+            ::Lua::Table shiftTable(L, -1);
+            String::Basic sText = GetTextForThresholdShiftType(pkInstance, static_cast<ThresholdShift>(iIndex), ePlayer, false);
+            shiftTable[sText.c_str()] = vShifts[iIndex];
+            returnTable.SetField(iCurrentLuaTableIndex++, shiftTable);
+            lua_pop(L, 1);
+        }
+    }
+
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua
