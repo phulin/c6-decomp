@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/String/Common/String_Encoding.h"
 #include "CivTech/Libs/Types/Types_ptr64.h"
 
@@ -73,7 +74,7 @@ bool Base<E>::IsEmpty() const { return *m_sz == Terminator; }
 template<Encoding E>
 int Base<E>::Compare(const CharType* text) const {
     static_assert(E == ASCII || E == UTF8, "Only byte strings have been reconstructed");
-    return text ? std::strcmp(m_sz, text) : 1;
+    return text ? Platform::strcmp(m_sz, text) : 1;
 }
 
 // XP2 declaration 0x20f3400

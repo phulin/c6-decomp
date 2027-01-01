@@ -1156,12 +1156,16 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
                     if (pkIndividual->GetActionRequiresMilitaryUnitDomain()) {
                         if (sText != "") sText += " ";
                         const auto eDomain = Definition::Utility::NameToDomainType(pkIndividual->GetActionRequiresMilitaryUnitDomainHash());
-                        if (eDomain == static_cast<DomainTypes>(2)) {
+                        switch (eDomain) {
+                        case static_cast<DomainTypes>(2):
                             sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_MILITARY_LAND_UNIT").toUTF8();
-                        } else if (eDomain == static_cast<DomainTypes>(1)) {
+                            break;
+                        case static_cast<DomainTypes>(1):
                             sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_MILITARY_AIR_UNIT").toUTF8();
-                        } else if (eDomain == static_cast<DomainTypes>(0)) {
+                            break;
+                        case static_cast<DomainTypes>(0):
                             sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_MILITARY_SEA_UNIT").toUTF8();
+                            break;
                         }
                     }
                     if (pkIndividual->IsActionRequiresNoMilitaryUnit()) {
@@ -1182,19 +1186,7 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
                         if (sText != "") sText += " ";
                         const auto eFormation = Definition::Utility::NameToMilitaryFormationType(pkIndividual->GetActionRequiresUnitMilitaryFormationHash());
                         const auto eDomain = Definition::Utility::NameToDomainType(pkIndividual->GetActionRequiresMilitaryUnitDomainHash());
-                        if (eDomain != static_cast<DomainTypes>(0)) {
-                            switch (eFormation) {
-                            case static_cast<MilitaryFormationTypes>(0):
-                                sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_STANDARD_MILITARY_FORMATION").toUTF8();
-                                break;
-                            case static_cast<MilitaryFormationTypes>(1):
-                                sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_CORPS_MILITARY_FORMATION").toUTF8();
-                                break;
-                            case static_cast<MilitaryFormationTypes>(2):
-                                sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_ARMY_MILITARY_FORMATION").toUTF8();
-                                break;
-                            }
-                        } else {
+                        if (eDomain == static_cast<DomainTypes>(0)) {
                             switch (eFormation) {
                             case static_cast<MilitaryFormationTypes>(0):
                                 sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_STANDARD_MILITARY_FORMATION_SEA").toUTF8();
@@ -1204,6 +1196,18 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
                                 break;
                             case static_cast<MilitaryFormationTypes>(2):
                                 sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_ARMY_MILITARY_FORMATION_SEA").toUTF8();
+                                break;
+                            }
+                        } else {
+                            switch (eFormation) {
+                            case static_cast<MilitaryFormationTypes>(0):
+                                sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_STANDARD_MILITARY_FORMATION").toUTF8();
+                                break;
+                            case static_cast<MilitaryFormationTypes>(1):
+                                sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_CORPS_MILITARY_FORMATION").toUTF8();
+                                break;
+                            case static_cast<MilitaryFormationTypes>(2):
+                                sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_ARMY_MILITARY_FORMATION").toUTF8();
                                 break;
                             }
                         }

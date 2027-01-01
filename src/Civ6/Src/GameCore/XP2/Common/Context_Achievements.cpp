@@ -1735,10 +1735,10 @@ void Achievements::OnGreatPersonActivated(Unit::Instance* pkUnit, GreatPersonInd
                 for (auto& building : buildings) {
                     for (auto& slot : building.m_kSlots) {
                         if (static_cast<int>(slot.m_eGreatWorkIndex) == -1) continue;
-                        const auto& name = Game::Culture::Get().GetGreatWorks()[static_cast<int>(slot.m_eGreatWorkIndex)].m_szGreatPersonName;
-                        if (name == "LOC_GREAT_PERSON_INDIVIDUAL_DONATELLO_NAME") {
+                        const auto& greatWork = Game::Culture::Get().GetGreatWorks()[static_cast<int>(slot.m_eGreatWorkIndex)];
+                        if (greatWork.m_szGreatPersonName == "LOC_GREAT_PERSON_INDIVIDUAL_DONATELLO_NAME") {
                             hasDonatello = true;
-                        } else if (name == "LOC_GREAT_PERSON_INDIVIDUAL_MICHELANGELO_NAME") {
+                        } else if (greatWork.m_szGreatPersonName == "LOC_GREAT_PERSON_INDIVIDUAL_MICHELANGELO_NAME") {
                             hasMichelangelo = true;
                         }
                     }

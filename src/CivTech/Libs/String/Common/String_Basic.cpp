@@ -98,11 +98,6 @@ std::size_t FindCount(const char* text, const char* pattern) {
     return count;
 }
 
-template<class A, Encoding E>
-inline const bool BasicT<A, E>::operator!=(const CharType* text) const {
-    return text ? Platform::strcmp(this->m_sz, text) != 0 : true;
-}
-
 // Linux Civ6 VA 0x3c78de4
 template<class A, Encoding E>
 BasicT<A, E>::~BasicT() { Free(this->m_sz); }

@@ -306,7 +306,12 @@ const uint32 BasicT<A, E>::Hash() const {
 // Linux Civ6 VA 0x3c78e84
 template<class A, Encoding E>
 const bool BasicT<A, E>::operator==(const CharType* text) const {
-    return text && std::strcmp(this->c_str(), text) == 0;
+    return text && Platform::strcmp(this->m_sz, text) == 0;
+}
+
+template<class A, Encoding E>
+const bool BasicT<A, E>::operator!=(const CharType* text) const {
+    return text ? Platform::strcmp(this->m_sz, text) != 0 : true;
 }
 
 // Linux Civ6 VA 0x3c78e34

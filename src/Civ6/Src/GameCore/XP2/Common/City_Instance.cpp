@@ -1364,7 +1364,8 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x2894b50
 void Instance::SetName(const char* pszName) {
-    const bool bNameChanged = m_szName.get().GetLength() != 0 && m_szName.get() != pszName;
+    bool bNameChanged = false;
+    if (m_szName.get().GetLength() > 0 && m_szName.get() != pszName) bNameChanged = true;
     {
         String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> kName(pszName);
         m_szName = std::move(kName);

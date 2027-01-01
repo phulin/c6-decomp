@@ -136,29 +136,25 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
                         const GameCore::Unit::Commands::Command&,
                         bool,
                         GameCore::Unit::Commands::ResultsType*) {
-    if (!GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash()))
+    if (GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash())) {
+        const auto& experience = pkUnit->GetExperience();
+        if (experience.GetVeteranName() != String::Base<String::UTF8>::EmptyString) return false;
+        if (GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit) == true) return true;
+
+        const auto* unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
+            static_cast<uint32_t>(pkUnit->GetType()));
+        if (unitDefinition && unitDefinition->IsImmediatelyName()) return true;
+
+        if (!pkUnit->IsCombat()) {
+            const char* promotionClass = pkUnit->GetDefinition()->GetPromotionClass();
+            if (promotionClass != nullptr && strcmp(promotionClass, "PROMOTION_CLASS_MONK") != 0) return false;
+        }
+
+        if (experience.GetLevel() > GameCore::Context::Globals::GetParameters()->UNIT_EXPERIENCE_LEVEL_FOR_CUSTOM_NAME())
+            return true;
         return false;
-
-    const auto& experience = pkUnit->GetExperience();
-    if (experience.GetVeteranName() != String::Base<String::UTF8>::EmptyString)
-        return false;
-
-    if (GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit) == true)
-        return true;
-
-    const auto* unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
-        static_cast<uint32_t>(pkUnit->GetType()));
-    if (unitDefinition && unitDefinition->IsImmediatelyName())
-        return true;
-
-    if (!pkUnit->IsCombat()) {
-        const char* promotionClass = pkUnit->GetDefinition()->GetPromotionClass();
-        if (promotionClass && std::strcmp(promotionClass, "PROMOTION_CLASS_MONK") != 0)
-            return false;
     }
-
-    return experience.GetLevel() > GameCore::Context::Globals::GetParameters()
-                                   ->UNIT_EXPERIENCE_LEVEL_FOR_CUSTOM_NAME();
+    return false;
 }
 
 } // namespace GameCore::Unit::Commands::XP2
