@@ -375,8 +375,8 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
             UnitTypes eUnit = pkParameters->eUnitType;
             const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
             const GameCore::PlotCoord& location = pkCity->GetLocation();
-            MilitaryFormationTypes eMilitaryFormation = pkParameters->eMilitaryFormationType;
             YieldTypes ePurchaseYield = pkParameters->eYieldType;
+            MilitaryFormationTypes eMilitaryFormation = pkParameters->eMilitaryFormationType;
             int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(
                 ePurchaseYield, eUnit, eMilitaryFormation);
             if (ePurchaseYield == GameCore::YIELD_GOLD) {

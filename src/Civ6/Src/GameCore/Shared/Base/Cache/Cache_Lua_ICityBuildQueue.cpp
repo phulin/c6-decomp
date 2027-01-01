@@ -180,8 +180,8 @@ int32 ICityBuildQueue::lCanProduce(lua_State* L) {
             useParameters = true;
             if (count >= 3) {
                 if (lua_isboolean(L, 3)) {
-                    isExclusionTest = lua_toboolean(L, 3);
                     useExclusionTest = true;
+                    isExclusionTest = lua_toboolean(L, 3);
                 }
                 if (count >= 4) {
                     if (lua_isboolean(L, 4)) {
