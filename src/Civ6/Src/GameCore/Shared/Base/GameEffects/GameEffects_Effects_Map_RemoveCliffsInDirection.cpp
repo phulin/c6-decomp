@@ -163,7 +163,7 @@ bool MapRemoveCliffsInDirection::Apply(const GameEffects::ModifierObjectReferenc
                         GameCore::Map::Plot::Instance * forwardPlot = map.EditPlot(forwardLocation);
                         if (forwardPlot == nullptr) break;
                         if (!forwardPlot->IsWater()) {
-                            if (forwardPlot->IsCliffCrossing(oppositeDirection)) {
+                            if (forwardPlot->IsCliffCrossing(oppositeDirection) == true) {
                                 for (int backward = 1; backward <= maxRadius; ++backward) {
                                     const GameCore::PlotCoord backwardLocation = GetAdjacentPlotAtDistance(center.x, center.y,
                                         oppositeDirection, backward, mapWidth, mapHeight, wrapX, wrapY);

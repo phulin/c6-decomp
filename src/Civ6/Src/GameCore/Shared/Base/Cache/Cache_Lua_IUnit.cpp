@@ -227,7 +227,8 @@ int32 IUnit::lGetLocation(lua_State* L) {
 // Linux XP2 RVA 0x27ada40
 int32 IUnit::lGetPlotId(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    lua_pushinteger(L, Cache::Context::GetMap().GetPlotIndex(unit->GetLocation()));
+    const auto& kMap = Cache::Context::GetMap();
+    lua_pushinteger(L, kMap.GetPlotIndex(unit->GetLocation()));
     return 1;
 }
 

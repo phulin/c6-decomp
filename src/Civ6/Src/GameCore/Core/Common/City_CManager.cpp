@@ -199,14 +199,14 @@ GameCore::City::IInstancePtr CManager::GetCity(const GameCore::Interfaces::ICore
     if (kParent.IsFinalKindOf(0)) {
         const auto* player = Player::Manager::Get().GetValidPlayer(kCityID.GetOwner());
         if (player) city = player->GetCities().Find(kCityID.GetID());
-        return city ? GameCore::City::IInstancePtr(new GameCore::Exports::City(city))
-                    : GameCore::City::IInstancePtr();
+        if (city) return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
+        return GameCore::City::IInstancePtr();
     }
 
     const auto* player = GameCore::Cache::Player::Manager::GetInstance().GetValidPlayer(kCityID.GetOwner());
     const auto* cachedCity = player ? player->GetCities().Find(kCityID.GetID()) : nullptr;
-    return cachedCity ? GameCore::City::IInstancePtr(new GameCore::Exports::City(cachedCity))
-                      : GameCore::City::IInstancePtr();
+    if (cachedCity) return GameCore::City::IInstancePtr(new GameCore::Exports::City(cachedCity));
+    return GameCore::City::IInstancePtr();
 }
 
 // Linux XP2 RVA 0x286de80

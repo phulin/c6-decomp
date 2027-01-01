@@ -200,12 +200,10 @@ int32 INotificationInstance::lGetSummary(lua_State * L) {
 // Linux XP2 RVA 0x2ccfe70
 int32 INotificationInstance::lActivate(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        bool value = false;
-        if (lua_gettop(L) >= 2) value = lua_toboolean(L, 2);
-        instance->Activate(value);
-        return 0;
-    }
+    if (!instance) return 0;
+    bool value = false;
+    if (lua_gettop(L) >= 2) value = lua_toboolean(L, 2);
+    instance->Activate(value);
     return 0;
 }
 

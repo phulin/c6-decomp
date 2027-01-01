@@ -213,12 +213,12 @@ void Processor::Initialize(GameCore::Game::Instance * pkGame) {
     Player::Processor::Initialize(pkGame);
     Phase::Processor::Initialize(pkGame);
     for (int iI = 0; iI < 64; ++iI) {
-        ms_aiLastTurnInitialAIProcessed[static_cast<uint>(iI)] = -1;
-        ms_aiTurnOrder[static_cast<uint>(iI)] = iI;
+        ms_aiLastTurnInitialAIProcessed[iI] = -1;
+        ms_aiTurnOrder[iI] = iI;
     }
+    ms_iLastTurnAIProcessed = -1;
     ms_bAdvanceTurn = false;
     ms_bTurnComplete = false;
-    ms_iLastTurnAIProcessed = -1;
     ms_bNewGame = true;
     Game::Autoplay::Manager::Initialize(pkGame);
 }

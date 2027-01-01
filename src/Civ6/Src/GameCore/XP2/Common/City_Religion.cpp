@@ -814,8 +814,8 @@ void Religion::RemoveOtherReligionsFromList(GameCore::ReligionTypes eReligion, i
     cityReligions.clear();
 
     for (auto it = oldReligions.begin(); it != oldReligions.end(); ++it) {
-        int iPercent = (100 - iRemovalPercent);
-        if (it->m_eReligion == eReligion || it->m_eReligion == GameCore::ReligionTypes::NO_RELIGION) iPercent = 100;
+        int iPercent = 100;
+        if (it->m_eReligion != GameCore::ReligionTypes::NO_RELIGION && it->m_eReligion != eReligion) iPercent = (100 - iRemovalPercent);
 
         if (iPercent > 0) {
             it->m_xPressure = it->m_xPressure * GameCore::FixedPoint(iPercent) / GameCore::FixedPoint(100);

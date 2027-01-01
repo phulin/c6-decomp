@@ -195,7 +195,11 @@ bool RaidClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
     eastl::vector<Localization::String, eastl::allocator> failureTexts;
     bool canStart = true;
     bool canView = true;
+#ifdef _MSC_VER // 2024 Windows looks the tribe up through the const manager
+    const auto* tribe = Barbarian::Manager::Get().GetTribeByCampLocation(location);
+#else
     auto* tribe = Barbarian::Manager::Edit().GetTribeByCampLocation(location);
+#endif
     if (!tribe) return false;
 
     const auto* const tribeDefinition = Definitions::GetBarbarianTribeDefinitions().At(

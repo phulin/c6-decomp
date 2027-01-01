@@ -583,7 +583,11 @@ bool RansomClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
     const auto * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot);
     if (!pkPlot) return false;
 
+#ifdef _MSC_VER // 2024 Windows looks the tribe up through the const manager
+    const auto * pkTribe = Barbarian::Manager::Get().GetTribeByCampLocation(pkPlot->GetLocation());
+#else
     auto * pkTribe = Barbarian::Manager::Edit().GetTribeByCampLocation(pkPlot->GetLocation());
+#endif
     if (!pkTribe) return false;
 
     auto * pkTargetUnit = pkTribe->FindFirstRansomUnit(m_ePlayer);

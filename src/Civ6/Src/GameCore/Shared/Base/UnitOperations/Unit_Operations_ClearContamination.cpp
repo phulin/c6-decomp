@@ -164,7 +164,8 @@ void ClearContamination::Start(Unit::Instance * pkUnit, const Node &, StartData 
     const Map::Plot::Instance * plot = pkUnit->GetPlot();
     if (Game::Fallout::Manager::GetInstance().GetFalloutTurnsRemaining(plot->GetIndex()) > 0) {
         Game::Fallout::Manager::GetInstance().RemoveFallout(plot->GetIndex());
-        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
+        const auto& kLocalPlayerVisibility = Context::Globals::GetLocalPlayerVisibility();
+        if (kLocalPlayerVisibility.IsVisible(pkUnit->GetLocation())) {
             Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x4250ab4fu), pkUnit->GetComponentID());
             Context::Globals::GetGame()->GetSignals().OnContaminationCleared.Dispatch(pkUnit, plot, player);
         }

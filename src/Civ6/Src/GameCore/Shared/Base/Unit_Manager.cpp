@@ -333,46 +333,50 @@ bool Manager::Kill(Instance* pkUnit, bool bDelayDeletion, PlayerTypes eKillingPl
 
 // Linux XP2 RVA 0x26af000
 bool Manager::DestroyUnit(Instance* unit, bool delayDeletion) {
-    if (!unit) return false;
-
-    const auto layer = unit->GetLocationLayer();
-    const auto& map = Map::GetInstance();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto* adjacent = map.GetAdjacentPlot(unit->GetLocation(), static_cast<DirectionTypes>(direction));
-        if (!adjacent) continue;
-        const auto& occupants = map.GetUnits().GetUnits(adjacent->GetLocation(), layer);
-        auto occupant = occupants.begin();
-        while (occupant != occupants.end()) {
-            auto* other = CManager::EditUnit(*occupant);
-            if (other) {
-                auto* formation = other->EditFormation();
-                if (formation && formation->HasMovedIntoZOC()) {
-                    formation->SetHasMovedIntoZOC(Formation::Movement::IsInZOC(formation));
+    if (unit) {
+        const auto layer = unit->GetLocationLayer();
+        const auto& map = Map::GetInstance();
+        for (int direction = 0; direction < 6; ++direction) {
+            const auto* adjacent = map.GetAdjacentPlot(unit->GetLocation(), static_cast<DirectionTypes>(direction));
+            if (!adjacent) continue;
+            const auto& occupants = map.GetUnits().GetUnits(adjacent->GetLocation(), layer);
+            auto occupant = occupants.begin();
+            while (occupant != occupants.end()) {
+                auto* other = CManager::EditUnit(*occupant);
+                if (other) {
+                    auto* formation = other->EditFormation();
+                    if (formation && formation->HasMovedIntoZOC()) {
+                        formation->SetHasMovedIntoZOC(Formation::Movement::IsInZOC(formation));
+                    }
                 }
+                ++occupant;
             }
-            ++occupant;
         }
-    }
 
-    auto& pairings = ObjectPairing::Manager::GetInstance();
-    const eastl::vector<Player::ComponentID, eastl::allocator> children(
-        pairings.GetChildren(unit->GetComponentID()));
-    for (eastl::vector<Player::ComponentID, eastl::allocator>::const_iterator itr = children.begin();
-         itr != children.end(); ++itr) {
-        const Player::Instance& owner = Context::Globals::GetPlayer(unit->GetOwner());
-        const auto& playerUnits = owner.GetUnits();
-        auto* childUnit = playerUnits.Find(itr->GetID());
-        if (childUnit) Kill(childUnit, true, PlayerTypes::NO_PLAYER);
+        auto& pairings = ObjectPairing::Manager::GetInstance();
+        const eastl::vector<Player::ComponentID, eastl::allocator> children(
+            pairings.GetChildren(unit->GetComponentID()));
+        for (eastl::vector<Player::ComponentID, eastl::allocator>::const_iterator itr = children.begin();
+             itr != children.end(); ++itr) {
+            const Player::Instance& owner = Context::Globals::GetPlayer(unit->GetOwner());
+            const auto& playerUnits = owner.GetUnits();
+            auto* childUnit = playerUnits.Find(itr->GetID());
+            if (childUnit) Kill(childUnit, true, PlayerTypes::NO_PLAYER);
+        }
+        const Player::ComponentID parentID = pairings.GetParent(unit->GetComponentID());
+        pairings.RemoveChild(parentID, unit->GetComponentID());
+        Rules::Combat::Get().CheckForSiegeNear(unit->GetLocation(), unit->GetOwner());
+        if (!unit->IsDelayedDeath() || !delayDeletion) {
+            auto& units = Context::Globals::EditPlayer(unit->GetOwner()).EditUnits();
+            if (delayDeletion) {
+                units.DelayedDestroy(unit);
+            } else {
+                units.Destroy(unit);
+            }
+        }
+        return true;
     }
-    const Player::ComponentID parentID = pairings.GetParent(unit->GetComponentID());
-    pairings.RemoveChild(parentID, unit->GetComponentID());
-    Rules::Combat::Get().CheckForSiegeNear(unit->GetLocation(), unit->GetOwner());
-    if (!unit->IsDelayedDeath() || !delayDeletion) {
-        auto& units = Context::Globals::EditPlayer(unit->GetOwner()).EditUnits();
-        if (delayDeletion == true) units.DelayedDestroy(unit);
-        else units.Destroy(unit);
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x26af2c0

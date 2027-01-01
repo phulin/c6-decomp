@@ -281,17 +281,16 @@ bool SpyZombify::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, Proc
 
 // Linux XP2 RVA 0x2db6830
 bool SpyZombify::TurnStartCheck(Unit::Instance * pkUnit) {
-    if (pkUnit) {
-        const auto * pkCity = City::CManager::GetCity(pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-        if (pkCity) {
-            if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner())) {
-                const auto eOperation = static_cast<UnitOperationTypes>(GetHash());
-                Rules::Espionage::Get().AbortMission(eOperation, pkUnit);
-            }
-            if (pkUnit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn()) {
-                ResolveOperation(pkUnit);
-                return true;
-            }
+    if (!pkUnit) return false;
+    const auto * pkCity = City::CManager::GetCity(pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (pkCity) {
+        if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner())) {
+            const auto eOperation = static_cast<UnitOperationTypes>(GetHash());
+            Rules::Espionage::Get().AbortMission(eOperation, pkUnit);
+        }
+        if (pkUnit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn()) {
+            ResolveOperation(pkUnit);
+            return true;
         }
     }
     return false;

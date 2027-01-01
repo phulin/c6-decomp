@@ -205,10 +205,10 @@ bool PillageRoute::CanStart(const Unit::Instance * pkUnit, const Operation & kRe
 void PillageRoute::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
     if (pkUnit->GetPlot() != nullptr && pkUnit->GetPlot()->IsRoute()) {
         Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), static_cast<int>(pkUnit->GetPlot()->GetRouteType()));
-        Context::Globals::EditMap()->GetRouteBuilder().SetRoutePillaged(pkUnit->GetLocation(), true);
+        auto& kRouteBuilder = Context::Globals::EditMap()->GetRouteBuilder();
+        kRouteBuilder.SetRoutePillaged(pkUnit->GetLocation(), true);
         const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
-        const auto * parameters = Context::Globals::GetParameters();
-        const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST() : parameters->PILLAGE_MOVEMENT_COST();
+        const int movementCost = advancedPillaging ? Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST() : Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
         pkUnit->ChangeMovesRemaining(FixedPoint(-movementCost));
         kCallerData.bAction = true;
     }

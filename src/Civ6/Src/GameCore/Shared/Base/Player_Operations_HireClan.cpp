@@ -228,7 +228,11 @@ bool HireClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
     const Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
     if (!pkPlot) return false;
 
+#ifdef _MSC_VER // 2024 Windows looks the tribe up through the const manager
+    const auto * pkTribe = Barbarian::Manager::Get().GetTribeByCampLocation(pkPlot->GetLocation());
+#else
     auto * pkTribe = Barbarian::Manager::Edit().GetTribeByCampLocation(pkPlot->GetLocation());
+#endif
     if (!pkTribe) return false;
 
     if (pkResults) {
@@ -267,16 +271,16 @@ bool HireClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
     int iGoldCost = kBarbarianManager.GetClansManager().GetHireClanGoldCost(
         pkTribe->GetTribeIndex(), m_ePlayer, eUnitToHire);
     if (iGoldCost < 0) return false;
-    if (iGoldCost == 0) return true;
-
-    const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
-    if (kPlayer.GetTreasury().GetGoldBalance() < FixedPointT<8>(iGoldCost)) {
-        if (pkResults) {
-            Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
-            text << iGoldCost;
-            Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (iGoldCost > 0) {
+        const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
+        if (kPlayer.GetTreasury().GetGoldBalance() < FixedPointT<8>(iGoldCost)) {
+            if (pkResults) {
+                Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
+                text << iGoldCost;
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+            return bIsExclusionTest;
         }
-        return bIsExclusionTest;
     }
     return true;
 }

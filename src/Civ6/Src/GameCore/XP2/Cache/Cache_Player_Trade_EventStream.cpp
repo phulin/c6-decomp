@@ -144,13 +144,16 @@ void Manager::Uninitialize() {
 
 // Linux XP2 RVA 0x27ef150
 uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
-#ifdef _WIN32 // 2024 Windows rejects a missing player
-    if (!pkPlayer) return 0;
+#ifdef _MSC_VER // 2024 Windows rejects a missing player
+    if (pkPlayer)
 #endif
-    GameCore::Cache::PlayerTrade::EventStream::Entry entry;
-    entry.m_ePlayer = pkPlayer->GetID();
-    GameCore::Cache::Player::Trade::Fill(&pkPlayer->GetTrade(), &entry.m_kVariants);
-    return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTrade::EventStream::Entry>(entry)));
+    {
+        GameCore::Cache::PlayerTrade::EventStream::Entry entry;
+        entry.m_ePlayer = pkPlayer->GetID();
+        GameCore::Cache::Player::Trade::Fill(&pkPlayer->GetTrade(), &entry.m_kVariants);
+        return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTrade::EventStream::Entry>(entry)));
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x27ef1f0

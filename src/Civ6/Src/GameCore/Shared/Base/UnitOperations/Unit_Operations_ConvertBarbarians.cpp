@@ -152,7 +152,13 @@ bool ConvertBarbarians::CanStart(const Unit::Instance * pkUnit, const Operation 
     if (pkUnit->GetReligion().GetSpreadCharges() <= 0) return false;
     if (!pkUnit->GetReligion().IsConvertsBarbarians()) return false;
     const bool canMove = pkUnit->CanMove();
-    if (!canMove || bIsExclusionTest) return canMove;
+    if (!canMove) {
+        return canMove;
+    }
+    if (bIsExclusionTest) {
+        if (canMove) return true;
+        return false;
+    }
 
     const uint uiLayerID = 0;
     for (int i = 0; i < 6; ++i) {

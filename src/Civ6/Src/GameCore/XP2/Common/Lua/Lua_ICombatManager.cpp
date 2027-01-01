@@ -281,22 +281,20 @@ int32 ICombatManager::lGenerateCombatResults(lua_State * L) {
         return 0;
     }
     auto* districtInstance2 = GameCore::Lua::Utility::GetDistrictInstance(L, 1);
-    if (districtInstance2) {
-        auto& playerVisibility2 = GameCore::Context::Globals::GetPlayerVisibility(districtInstance2->GetOwner());
-        auto* unitInstance3 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
-        if (unitInstance3 && playerVisibility2.IsVisible(unitInstance3)) {
-            results.SetType(GameCore::Combat::Manager::GetCombatType(districtInstance2, unitInstance3));
-            results.SetDistrict(static_cast<GameCore::Combat::CombatMemberTypes>(0), districtInstance2);
-            results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(1), unitInstance3);
-            if (!plotCoord.IsValid()) results.SetLocation(unitInstance3->GetLocation());
-            if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
-                Data::TypedVariantMap typedVariantMap3;
-                results.Write(typedVariantMap3);
-                auto* scriptSystem3 = GameCore::Context::Globals::GetScriptSystem();
-                scriptSystem3->PushDataVariantMap(L, typedVariantMap3, false);
-                return 1;
-            }
-            return 0;
+    if (!districtInstance2) return 0;
+    auto& playerVisibility2 = GameCore::Context::Globals::GetPlayerVisibility(districtInstance2->GetOwner());
+    auto* unitInstance3 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
+    if (unitInstance3 && playerVisibility2.IsVisible(unitInstance3)) {
+        results.SetType(GameCore::Combat::Manager::GetCombatType(districtInstance2, unitInstance3));
+        results.SetDistrict(static_cast<GameCore::Combat::CombatMemberTypes>(0), districtInstance2);
+        results.SetUnit(static_cast<GameCore::Combat::CombatMemberTypes>(1), unitInstance3);
+        if (!plotCoord.IsValid()) results.SetLocation(unitInstance3->GetLocation());
+        if (GameCore::Combat::Manager::GenerateCombatResults(&results, true, false)) {
+            Data::TypedVariantMap typedVariantMap3;
+            results.Write(typedVariantMap3);
+            auto* scriptSystem3 = GameCore::Context::Globals::GetScriptSystem();
+            scriptSystem3->PushDataVariantMap(L, typedVariantMap3, false);
+            return 1;
         }
         return 0;
     }

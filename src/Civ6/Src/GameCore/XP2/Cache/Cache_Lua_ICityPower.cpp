@@ -256,18 +256,16 @@ int32 ICityPower::lGetRequiredPowerSources(lua_State * L) {
         lua_createtable(L, 0, 1);
         ::Lua::Table table2(L, -1);
         auto lookup = Localization::Lookup("LOC_POWER_REQUIREMENT_MISC");
-        if (element.m_eBuildingSource != static_cast<GameCore::BuildingTypes>(-1)) {
-            if (element.m_eProjectSource == static_cast<GameCore::ProjectTypes>(-1)) {
-                auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
-                auto* value = buildingDefinitions.Find(static_cast<unsigned int>(element.m_eBuildingSource));
+        if (element.m_eBuildingSource != static_cast<GameCore::BuildingTypes>(-1) && element.m_eProjectSource == static_cast<GameCore::ProjectTypes>(-1)) {
+            {
+                auto* value = GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<unsigned int>(element.m_eBuildingSource));
                 if (value) {
                     if (value->GetName()) lookup = Localization::Lookup(value->GetName());
                 }
             }
-        } else {
-            if (element.m_eProjectSource != static_cast<GameCore::ProjectTypes>(-1)) {
-                auto& projectDefinitions = GameCore::Definitions::GetProjectDefinitions();
-                auto* value2 = projectDefinitions.Find(static_cast<unsigned int>(element.m_eProjectSource));
+        } else if (element.m_eBuildingSource == static_cast<GameCore::BuildingTypes>(-1) && element.m_eProjectSource != static_cast<GameCore::ProjectTypes>(-1)) {
+            {
+                auto* value2 = GameCore::Definitions::GetProjectDefinitions().Find(static_cast<unsigned int>(element.m_eProjectSource));
                 if (value2) {
                     if (value2->GetName()) lookup = Localization::Lookup(value2->GetName());
                 }

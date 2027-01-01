@@ -263,7 +263,7 @@ bool Manager::AddChild(const GameCore::Player::ComponentID& kParent,
 bool Manager::RemoveChild(const GameCore::Player::ComponentID& kParent,
                           const GameCore::Player::ComponentID& kChild) {
     GameCore::Player::ComponentID parent(kParent);
-    bool removed = false;
+
     if (kParent != GameCore::Player::ComponentID(nullptr) &&
         kChild != GameCore::Player::ComponentID(nullptr)) {
         auto childList = m_ChildLists.edit().find(kParent);
@@ -277,13 +277,12 @@ bool Manager::RemoveChild(const GameCore::Player::ComponentID& kParent,
                     GameCore::Reporting::Event::Send(
                         GameCore::Reporting::Event::Type(0x65f98bc8, 0x67872549),
                         parent, kChild, parent.GetType(), kChild.GetType());
-                    removed = true;
-                    break;
+                    return true;
                 }
             }
         }
     }
-    return removed;
+    return false;
 }
 
 // Linux XP2 RVA 0x2696b40
