@@ -121,7 +121,7 @@ int32 IUnitAbility::lCanHaveAbility(lua_State* L) {
 int32 IUnitAbility::lGetAbilities(lua_State* L) {
     auto* pkInstance = GetInstance(L, 1, true);
 
-    const auto aAbilities = pkInstance->GetAbilities();
+    auto aAbilities = pkInstance->GetAbilities();
 
     lua_createtable(L, aAbilities.size(), 0);
     int index = 1;

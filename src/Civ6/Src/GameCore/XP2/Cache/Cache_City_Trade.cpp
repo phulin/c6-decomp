@@ -232,13 +232,13 @@ void Trade::Fill(const GameCore::Trade::Route * pkRoute, GameCore::CityTrade::Re
     kValues.m_kDestinationCity = pkRoute->GetDestinationCity();
     kValues.m_kTraderUnit = pkRoute->m_kTraderUnit;
 
-    const int iYieldCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
-    kValues.m_axOriginYields.resize(iYieldCount);
-    kValues.m_axDestinationYields.resize(iYieldCount);
-    for (int iYield = 0; iYield != iYieldCount; ++iYield) {
-        const auto eYield = static_cast<GameCore::YieldTypes>(iYield);
-        kValues.m_axOriginYields[iYield] = pkRoute->GetOriginYieldAmount(eYield);
-        kValues.m_axDestinationYields[iYield] = pkRoute->GetDestinationYieldAmount(eYield);
+    const uint uiYieldTypeCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
+    kValues.m_axOriginYields.resize(uiYieldTypeCount);
+    kValues.m_axDestinationYields.resize(uiYieldTypeCount);
+    for (uint i = 0; i < uiYieldTypeCount; ++i) {
+        const auto eYieldType = static_cast<GameCore::YieldTypes>(i);
+        kValues.m_axOriginYields[i] = pkRoute->GetOriginYieldAmount(eYieldType);
+        kValues.m_axDestinationYields[i] = pkRoute->GetDestinationYieldAmount(eYieldType);
     }
 }
 

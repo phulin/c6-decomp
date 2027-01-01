@@ -3460,11 +3460,11 @@ int Culture::GetTurnsUntilVictory() const {
         const TeamTypes eLoopPlayerTeam = majorCiv->GetTeam();
         if (ePlayerTeam != eLoopPlayerTeam) {
             const int iTurns = GetTurnsUntilDominant(eLoopPlayerId);
-            if (iTurns > iReturnValue) {
-                iReturnValue = iTurns;
-            }
             if (iTurns == -1) {
                 return -1;
+            }
+            if (iTurns > iReturnValue) {
+                iReturnValue = iTurns;
             }
         }
     }

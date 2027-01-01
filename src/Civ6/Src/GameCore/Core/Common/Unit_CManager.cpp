@@ -125,9 +125,8 @@ Instance* CManager::EditUnit(const Player::ComponentID& kUnitID) {
 // Linux XP2 RVA 0x2c158d0
 const char * CManager::GetTypeName(const GameCore::Unit::Instance * pkUnit) {
     if (pkUnit) {
-        auto& unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
-        auto* at = unitDefinitions.At(static_cast<unsigned int>(pkUnit->GetType()));
-        if (at) return at->GetName();
+        const auto* pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(pkUnit->GetType()));
+        if (pkUnitDefinition) return pkUnitDefinition->GetName();
         return "Unknown Unit Type";
     }
     return "Invalid Unit";

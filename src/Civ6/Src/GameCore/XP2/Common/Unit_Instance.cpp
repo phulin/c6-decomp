@@ -1636,16 +1636,17 @@ int Instance::GetBaseMoves(GameCore::DomainTypes eMovementDomain) const {
         const DomainTypes eUnitsBaseDomain = GetDomain();
         if ((eMovementDomain == DomainTypes::DOMAIN_SEA && CanEmbark()) ||
             (eMovementDomain == DomainTypes::NO_DOMAIN && eUnitsBaseDomain != DomainTypes::DOMAIN_AIR && IsEmbarked())) {
-            if (GetCombatModifiers().CanFightWhileEmbarked()) return pkDefinition->GetBaseMoves();
-            const int iEmbarkedMovement = Context::Globals::GetParameters()->MOVEMENT_WHILE_EMBARKED_BASE();
-            const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
-            return iEmbarkedMovement + kPlayer.GetUnits().GetEmbarkedMovementModifier();
+            if (GetCombatModifiers().CanFightWhileEmbarked()) {
+                return pkDefinition->GetBaseMoves();
+            } else {
+                const int iEmbarkedMovement = Context::Globals::GetParameters()->MOVEMENT_WHILE_EMBARKED_BASE();
+                const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
+                return iEmbarkedMovement + kPlayer.GetUnits().GetEmbarkedMovementModifier();
+            }
+        } else if (eMovementDomain == DomainTypes::NO_DOMAIN || eMovementDomain == eUnitsBaseDomain ||
+                   eUnitsBaseDomain == DomainTypes::DOMAIN_AIR || eUnitsBaseDomain == DomainTypes::DOMAIN_HOVER) {
+            return pkDefinition->GetBaseMoves();
         }
-        if (eMovementDomain == eUnitsBaseDomain || eMovementDomain == DomainTypes::NO_DOMAIN)
-            return pkDefinition->GetBaseMoves();
-        if (eUnitsBaseDomain == DomainTypes::DOMAIN_HOVER || eUnitsBaseDomain == DomainTypes::DOMAIN_AIR)
-            return pkDefinition->GetBaseMoves();
-        return 0;
     }
     return 0;
 }

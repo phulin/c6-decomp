@@ -390,7 +390,8 @@ int BuildQueue::GetUnitResourceCost(GameCore::UnitTypes eUnit, GameCore::Militar
     int iCost = m_kValues.m_aiUnitResourceCost[static_cast<int>(eUnit)];
     if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
         iCost = GetUnitCorpsResourceCost(eUnit);
-    } else if (eMilitaryFormation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
+    }
+    if (eMilitaryFormation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
         iCost = GetUnitArmyResourceCost(eUnit);
     }
     return iCost;

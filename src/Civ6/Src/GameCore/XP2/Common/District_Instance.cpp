@@ -1226,19 +1226,25 @@ int Instance::GetMaxDamage(GameCore::DefenseTypes eDefenseType) const {
 
 // Linux XP2 RVA 0x291f790
 void Instance::SetDamage(GameCore::DefenseTypes eDefenseType, int iNewValue) {
-    const int value = Utilities::Range(iNewValue, 0, GetMaxDamage(eDefenseType));
-    if (eDefenseType != DefenseTypes::DISTRICT_DEFENSE_GARRISON &&
-        eDefenseType != DefenseTypes::DISTRICT_DEFENSE_OUTER) return;
-    int old;
-    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON) {
-        old = m_iGarrisonDamage.get();
-        m_iGarrisonDamage = value;
-    } else {
-        old = m_iOuterDefensesDamage.get();
-        m_iOuterDefensesDamage = value;
+    bool bChange = false;
+    int iPrevValue = 0;
+    iNewValue = Utilities::Range(iNewValue, 0, GetMaxDamage(eDefenseType));
+    switch (eDefenseType) {
+    case DefenseTypes::DISTRICT_DEFENSE_OUTER:
+        iPrevValue = m_iOuterDefensesDamage.get();
+        m_iOuterDefensesDamage = iNewValue;
+        bChange = iPrevValue != iNewValue;
+        break;
+    case DefenseTypes::DISTRICT_DEFENSE_GARRISON:
+        iPrevValue = m_iGarrisonDamage.get();
+        m_iGarrisonDamage = iNewValue;
+        bChange = iPrevValue != iNewValue;
+        break;
     }
-    if (old != value)
-        Reporting::Event::Send(Reporting::Event::Type(0xf74afc79, uint(eDefenseType)), GetComponentID(), value, old);
+
+    if (bChange) {
+        Reporting::Event::Send(Reporting::Event::Type(0xf74afc79, uint(eDefenseType)), GetComponentID(), iNewValue, iPrevValue);
+    }
 }
 
 // Linux XP2 RVA 0x291f840

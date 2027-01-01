@@ -708,8 +708,7 @@ Manager::Manager()
 // Linux XP2 RVA 0x29a8530
 void Manager::Initialize(Game::IInstance* parent) {
     m_pkParent = parent;
-    auto& signals = static_cast<Game::Instance*>(parent)->GetSignals();
-    m_kMapInitializedSignal = signals.OnMapInitialized.Subscribe(
+    m_kMapInitializedSignal = static_cast<Game::Instance*>(parent)->GetSignals().OnMapInitialized.Subscribe(
         Message::Slot(this, &Manager::OnMapInitialized));
 }
 

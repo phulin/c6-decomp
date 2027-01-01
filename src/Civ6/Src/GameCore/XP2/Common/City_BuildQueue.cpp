@@ -1793,23 +1793,28 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x2852450
 GameCore::FixedPoint BuildQueue::GetUnitProductionMultiplier(GameCore::UnitTypes eUnit) const {
-    const auto base = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetUnitProductionMultiplier(eUnit);
-    return base + m_axUnitProductionMultiplier[int(eUnit)];
+    const Player::Instance& player = Context::Globals::GetPlayer(GetCity().GetOwner());
+    return player.GetUnits().GetUnitProductionMultiplier(eUnit) + m_axUnitProductionMultiplier[int(eUnit)];
 }
 
 // Linux XP2 RVA 0x2854680
 GameCore::FixedPoint BuildQueue::GetProjectProductionMultiplier(GameCore::ProjectTypes eProject) const {
-    GameCore::FixedPoint multiplier = m_axProjectProductionMultiplier[int(eProject)];
-    const auto* project = Definitions::GetProjectDefinitions().Find(uint(eProject));
-    if (!project) return multiplier;
-    const auto* projectXP2 = Definitions::GetProject_XP2Definitions().Find(project->GetProjectTypeHash());
-    if (!projectXP2) return multiplier;
-    if (!projectXP2->GetCreateBuildingReference()) return multiplier;
-    const auto* building = projectXP2->GetCreateBuildingReference();
-    const int buildingIndex = building->GetCollectionIndex();
-    if (buildingIndex == -1) return multiplier;
-    multiplier *= GetBuildingProductionMultiplier(BuildingTypes(buildingIndex));
-    return multiplier;
+    FixedPoint xMultiplier = m_axProjectProductionMultiplier[int(eProject)];
+
+    // Projects that create a building also get that building's production bonuses.
+    const Definition::Project* const pkProjectInfo = Definitions::GetProjectDefinitions().Find(uint(eProject));
+    if (pkProjectInfo) {
+        const Definition::Project_XP2* const pkProjectXP2Info =
+            Definitions::GetProject_XP2Definitions().Find(pkProjectInfo->GetProjectTypeHash());
+        if (pkProjectXP2Info && pkProjectXP2Info->GetCreateBuildingReference()) {
+            const BuildingTypes eBuildingCreated = BuildingTypes(pkProjectXP2Info->GetCreateBuildingReference()->GetCollectionIndex());
+            if (eBuildingCreated != BuildingTypes::NO_BUILDING) {
+                xMultiplier *= GetBuildingProductionMultiplier(eBuildingCreated);
+            }
+        }
+    }
+
+    return xMultiplier;
 }
 
 } // namespace GameCore::City

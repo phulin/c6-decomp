@@ -80,8 +80,10 @@ void Manager::Initialize(const GameCore::Player::Manager * pkManager, bool bInit
     m_aIDToPlayer.resize(65, nullptr);
     m_aIndexToPlayer.clear();
     m_aIndexToPlayer.resize(65, nullptr);
-    for (auto id : pkManager->GetWasEverAliveIDs())
-        AllocateInstance(id)->Initialize(&pkManager->GetPlayer(id), bInitializeChildObjects);
+    for (auto playerID : pkManager->GetWasEverAliveIDs()) {
+        Instance* pkInstance = AllocateInstance(playerID);
+        pkInstance->Initialize(&pkManager->GetPlayer(playerID), bInitializeChildObjects);
+    }
     InitializeLists();
 }
 

@@ -1158,7 +1158,7 @@ FixedPoint Manager::CalculateOriginYieldFromPath(Player::CityID originCity,
         originPlayerTrade.GetYieldPerPathTile(yield) * FixedPoint(pathLength);
     valueFromPathLength += originPlayerTrade.GetYieldPerPathTile(yield) / FixedPoint(2);
     value += FixedPoint(valueFromPathLength.Floor());
-    if (pathLength > 0 && yield == YIELD_GOLD) {
+    if (yield == YIELD_GOLD && pathLength > 0) {
         int transportationEfficiencyScore = transportationFeatures.CalculateTransportationEfficiencyScore();
         FixedPoint transportationEfficiencyRatio = FixedPoint(transportationEfficiencyScore) / FixedPoint(pathLength);
         transportationEfficiencyRatio =

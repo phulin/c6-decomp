@@ -450,15 +450,24 @@ AutoVariableString Districts::toString() const {
 
 // Linux XP2 RVA 0x28854e0
 int Districts::GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, bool bMustHavePopulationRequirement, bool bMustBeSpecialty, bool bNotPillaged) const {
+#ifndef _MSC_VER
     const auto & districts = Definitions::GetDistrictDefinitions();
+#endif
     int iReturnValue = 0;
     auto & kPlayerDistricts = GetOwnerDistricts();
     for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
         auto * pkDistrict = kPlayerDistricts.Find(*it);
         if (pkDistrict) {
+#ifdef _MSC_VER
+            const Definition::District* pkDefinition = pkDistrict->GetDefinition();
+            if (!bIgnoreInternal || (pkDefinition && !pkDefinition->IsInternalOnly())) {
+                if (!bMustBeComplete || pkDistrict->IsComplete()) {
+                    if (!bMustHavePopulationRequirement || (pkDefinition && pkDefinition->IsRequiresPopulation())) {
+#else
             if (!bIgnoreInternal || !districts.At(uint(pkDistrict->GetType()))->IsInternalOnly()) {
                 if (!bMustBeComplete || pkDistrict->IsComplete()) {
                     if (!bMustHavePopulationRequirement || districts.At(uint(pkDistrict->GetType()))->IsRequiresPopulation()) {
+#endif
                         if (!bMustBeSpecialty || pkDistrict->IsSpecialty()) {
                             if (!bNotPillaged || !pkDistrict->IsPillaged()) {
                                 ++iReturnValue;

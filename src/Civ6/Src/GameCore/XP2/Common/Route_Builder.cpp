@@ -576,10 +576,14 @@ bool Builder::RestoreVisualState() {
 
 // Linux XP2 RVA 0x2bce340
 bool Builder::RestoreVisibility() {
-    const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
-    for (int iI = 0; iI < pkMap->GetPlotCount(); ++iI)
-        RestoreVisibility(pkMap->GetPlotUnchecked(iI));
-    return true;
+    bool bResult = true;
+
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    for (int iI = 0; iI < pkMap->GetPlotCount(); ++iI) {
+        const Plot::Instance* pLoopPlot = pkMap->GetPlotUnchecked(iI);
+        RestoreVisibility(pLoopPlot);
+    }
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2bce390
@@ -685,20 +689,12 @@ bool Builder::FindTwoCitiesConnectedByRoute(
 
 bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPlot) {
     const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
-    if (eRoute == static_cast<GameCore::RouteTypes>(-1)) return true;
+    if (eRoute != RouteTypes(-1)) {
+        auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
 
-    auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
-    if (kVisManager.AreVisibilityUpdateMessagesDisabled()) return true;
-    const GameCore::PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
-    if (kVisManager.GetRevealedRouteType(ePlayer, pkPlot->GetIndex()) != eRoute)
-        return true;
-
-    GameCore::Reporting::Event::Type event(0x33d8725a);
-    const GameCore::PlotCoord location = pkPlot->GetLocation();
-    const GameCore::PlayerTypes eCurrentPlayer = Context::Globals::GetLocalObserver();
-    const auto state = kVisManager.GetVisibility(eCurrentPlayer).GetRevealedState(
-        static_cast<unsigned int>(pkPlot->GetIndex()));
-    GameCore::Reporting::Event::Send(event, location, static_cast<int>(state));
+        if (!kVisManager.AreVisibilityUpdateMessagesDisabled() && kVisManager.GetRevealedRouteType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == eRoute)
+            Reporting::Event::Send(0x33d8725a, pkPlot->GetLocation(), static_cast<int>(kVisManager.GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(pkPlot->GetIndex())));
+    }
     return true;
 }
 
