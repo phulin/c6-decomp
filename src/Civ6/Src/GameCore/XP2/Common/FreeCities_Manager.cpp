@@ -228,11 +228,15 @@ IStream& operator>>(IStream& stream, GameCore::FreeCities::Manager& value) {
     stream >> version;
     GameCore::PlayerTypes player = static_cast<GameCore::PlayerTypes>(-1);
     ReadVersioned(stream, player, version, 2, static_cast<GameCore::PlayerTypes>(62));
+#ifdef _MSC_VER
+    value.m_player = GameCore::Player::Manager::GetInstance().EditValidPlayer(player);
+#else
     if (GameCore::Player::Manager::GetInstance().IsValid(player)) {
         value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
     } else {
         value.m_player = nullptr;
     }
+#endif
     if (version >= 3) EnumFromStream(stream, value.m_priority.edit());
     stream >> value.m_freeCities;
     value.InitializeSignals();

@@ -614,16 +614,17 @@ void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Ins
 // Linux XP2 RVA 0x2d0e830
 void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kRegion, bool bMajor) {
     const int numDivisions = kRegion.GetNumDivisions();
+    int divisions = 0;
     if (numDivisions <= 1) {
         if (bMajor) m_MajorStartRegions.push_back(kRegion);
         else m_MinorStartRegions.push_back(kRegion);
         return;
     }
 
-    const int width = kRegion.GetBoundaries().m_iEastEdge -
-                      kRegion.GetBoundaries().m_iWestEdge;
-    int children = 0;
-    int divisions = 0;
+
+    const bool taller = kRegion.GetBoundaries().m_iNorthEdge - kRegion.GetBoundaries().m_iSouthEdge >=
+                        kRegion.GetBoundaries().m_iEastEdge - kRegion.GetBoundaries().m_iWestEdge;
+    int children = numDivisions;
     switch (numDivisions) {
     case 2: children = 2; divisions = 1; break;
     case 3: children = 3; divisions = 1; break;
@@ -648,11 +649,8 @@ void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kReg
     case 22:
     case 23:
     case 24: children = 3; divisions = 8; break;
-    default: return;
+    default: break;
     }
-
-    const bool taller = kRegion.GetBoundaries().m_iNorthEdge -
-                       kRegion.GetBoundaries().m_iSouthEdge >= width;
 
     if (children == 2) {
         GameCore::Map::StartRegion::Instance second;
@@ -661,7 +659,7 @@ void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kReg
         SubdivideRegion(kRegion, bMajor);
         second.SetNumDivisions(divisions);
         SubdivideRegion(second, bMajor);
-    } else {
+    } else if (children == 3) {
         GameCore::Map::StartRegion::Instance second;
         GameCore::Map::StartRegion::Instance third;
         ChopIntoThreeRegions(taller, kRegion, second, third);

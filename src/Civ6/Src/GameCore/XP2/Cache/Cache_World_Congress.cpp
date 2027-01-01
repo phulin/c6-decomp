@@ -360,16 +360,17 @@ GameCore::TurnSegmentTypes Manager::GetDiscussions(::Types::Vector<GameCore::Dis
     if (bWantToPropose && !GameCore::Phase::Processor::IsCurrentTurnSegment(static_cast<GameCore::TurnSegmentTypes>(0xb52a667bu))
         && !GameCore::Phase::Processor::IsCurrentTurnSegment(static_cast<GameCore::TurnSegmentTypes>(0x2c2337c1u))) {
         const bool canPropose = GameCore::Congress::Manager::Get().GetDiscussionsToDecideOn(proposals, targets, alreadySuggested, whichPlayer);
-        segment = static_cast<GameCore::TurnSegmentTypes>(0x2c2337c1u);
-        for (uint i = 0, n_end = proposals.size(); i < n_end; ++i) {
+
+        for (uint i = 0; i < proposals.size(); ++i) {
             outputSenders.push_back(whichPlayer);
             outputTargets.push_back(targets[i]);
             iExtraInfo.push_back(static_cast<int>(alreadySuggested[i]));
             outputGuys.push_back(proposals[i]);
         }
+        return static_cast<GameCore::TurnSegmentTypes>(0x2c2337c1u);
     } else {
         if (GameCore::Congress::Manager::Get().GetDiscussionsToVoteOn(discussions, votingRestrictions, whichPlayer)) {
-            segment = static_cast<GameCore::TurnSegmentTypes>(0xb52a667bu);
+
             int index = 0;
             for (const auto* discussion : discussions) {
                 outputSenders.push_back(discussion->GetRequestingPlayer());
@@ -378,13 +379,14 @@ GameCore::TurnSegmentTypes Manager::GetDiscussions(::Types::Vector<GameCore::Dis
                 iExtraInfo.push_back(static_cast<int>(votingRestrictions[index]));
                 ++index;
             }
+            return static_cast<GameCore::TurnSegmentTypes>(0xb52a667bu);
         } else if (GameCore::Congress::Manager::Get().GetActiveDiscussions(discussions)) {
             for (const auto* discussion : discussions) {
                 outputSenders.push_back(discussion->GetRequestingPlayer());
                 outputGuys.push_back(discussion->GetDiscussionType());
                 outputTargets.push_back(static_cast<GameCore::PlayerTypes>(discussion->GetTarget()));
                 iExtraInfo.push_back(discussion->IsNew());
-                for (uint i = 0; i < 64; ++i)
+                for (int i = 0; i < 64; ++i)
                     iExtraInfo.push_back(discussion->GetPlayerVotes(static_cast<GameCore::PlayerTypes>(i)));
             }
         }

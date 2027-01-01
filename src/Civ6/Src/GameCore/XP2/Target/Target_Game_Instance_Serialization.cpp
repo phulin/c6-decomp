@@ -315,26 +315,22 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Instance& writeTo) {
         loadFrom >> GameCore::FreeCities::Manager::Edit();
     } else {
         bool bInitializedFreeCities = false;
-        GameCore::Player::Instance* pkFreeCityPlayer = nullptr;
         if (GameCore::Player::Manager::GetInstance().GetAliveFreeCities().size() > 0) {
             const auto& freeCityIds = GameCore::Player::Manager::GetInstance().GetAliveFreeCityIDs();
             for (const GameCore::PlayerTypes& freeCityId : freeCityIds) {
-                pkFreeCityPlayer = &GameCore::Player::Manager::GetInstance().GetPlayer(freeCityId);
+                GameCore::FreeCities::Manager::Edit().InitializePlayer(&GameCore::Player::Manager::GetInstance().GetPlayer(freeCityId));
                 bInitializedFreeCities = true;
                 break;
             }
         }
         if (!bInitializedFreeCities) {
-            for (GameCore::Player::Instance* pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetAliveFreeCities()) {
-                pkFreeCityPlayer = pkLoopPlayer;
+            for (GameCore::Player::Instance* pkLoopPlayer : GameCore::Player::Manager::GetInstance().EditAliveFreeCities()) {
+                GameCore::FreeCities::Manager::Edit().InitializePlayer(pkLoopPlayer);
                 bInitializedFreeCities = true;
                 break;
             }
         }
-        if (bInitializedFreeCities) {
-            GameCore::Player::Instance& freeCityPlayer = *pkFreeCityPlayer;
-            GameCore::FreeCities::Manager::Edit().InitializePlayer(&freeCityPlayer);
-        } else {
+        if (!bInitializedFreeCities) {
             GameCore::Configuration::Game::Instance& kConfig = *GameCore::Context::Globals::EditConfiguration();
             GameCore::Configuration::Game::Resolver::FREE_CITIES(kConfig);
             for (GameCore::Configuration::Player::Instance& kPlayerConfig : kConfig.EditPlayers()) {
@@ -354,7 +350,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Instance& writeTo) {
     loadFrom >> GameCore::Quests::Manager::Edit();
     if (iVersion >= 13)
         loadFrom >> GameCore::Emergency::Manager::Edit();
-    if (iVersion <= 8)
+    if (iVersion < 9)
         loadFrom >> GameCore::Game::Religion::Edit();
     if (iVersion >= 18) {
         loadFrom >> GameCore::Game::Climate::Manager::Edit();
@@ -385,13 +381,13 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Instance& writeTo) {
         loadFrom >> GameCore::Game::HeroesManager::Edit();
     if (iVersion >= 22)
         loadFrom >> GameCore::Game::Economic::Manager::Edit();
-    if (iVersion >= 2)
+    if (iVersion > 1)
         loadFrom >> GameCore::Game::Culture::Edit();
     if (iVersion >= 19)
         loadFrom >> GameCore::Game::Techs::Edit();
 
     writeTo.m_kProperties.edit().Unserialize(loadFrom, nullptr);
-    if (iVersion <= 16) {
+    if (iVersion < 17) {
         int dummyInt;
         loadFrom >> dummyInt;
     }
@@ -461,9 +457,9 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Instance& writeTo) {
     GameCore::Rules::Manager::Get().InitializePostLoad();
     GameCore::Barbarian::Manager::Edit().InitializePostLoad();
     writeTo.GetVictoryManager().InitializeGlobalDefeats();
-    for (GameCore::Player::Instance* pkPlayer : writeTo.EditPlayerManager().EditAlive())
+    for (GameCore::Player::Instance* pkPlayer : writeTo.EditPlayerManager().GetAlive())
         writeTo.GetVictoryManager().InitializePlayer(pkPlayer);
-    for (GameCore::Player::Instance* pkPlayer : writeTo.EditPlayerManager().GetAlive()) {
+    for (GameCore::Player::Instance* pkPlayer : writeTo.EditPlayerManager().EditAlive()) {
         if (writeTo.GetGlobalAi().GetLeaderType(pkPlayer) == static_cast<GameCore::LeaderTypes>(-1)) {
             GameCore::Player::Cities& cities = pkPlayer->EditCities();
             for (GameCore::City::Instance& city : cities)
