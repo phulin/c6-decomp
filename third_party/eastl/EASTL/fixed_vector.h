@@ -262,7 +262,7 @@ namespace eastl
 
 			mpBegin = mpEnd = (value_type*)&mBuffer.buffer[0];
 			mpCapacity = mpBegin + nodeCount;
-			base_type::template DoAssign<iterator, true>(x.begin(), x.end(), false_type());
+			base_type::operator=(x);
 		}
 
 
@@ -319,16 +319,7 @@ namespace eastl
 	inline typename fixed_vector<T, nodeCount, bEnableOverflow, OverflowAllocator>::this_type& 
 	fixed_vector<T, nodeCount, bEnableOverflow, OverflowAllocator>::operator=(const this_type& x)
 	{
-		if(this != &x)
-		{
-			clear();
-
-			#if EASTL_ALLOCATOR_COPY_ENABLED
-				mAllocator = x.mAllocator; // The primary effect of this is to copy the overflow allocator.
-			#endif
-
-			base_type::template DoAssign<const_iterator, false>(x.begin(), x.end(), false_type()); // Shorter route.
-		}
+		base_type::operator=(x);
 		return *this;
 	}
 
@@ -356,7 +347,8 @@ namespace eastl
 			// code to deal with overflow or no overflow, and whether the memory is in the fixed-size buffer or in 
 			// the overflow allocator. 90% of the time the memory should be in the fixed buffer, in which case
 			// a simple assignment is no worse than the fancy pathway.
-			return operator=(x);
+			base_type::operator=(x);
+			return *this;
 		}
 	#endif
 

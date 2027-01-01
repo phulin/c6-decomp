@@ -9,7 +9,6 @@ RVA	Name	Evidence
 0x369e0	eastl::rbtree::DoInsertValue (message ID to string)	RegisterMessage inserts a string by unsigned ID. Tree operations use the corresponding typed insertion helper.
 0x36be0	eastl::vector<unsigned char> growth and fill	The record queue reader and byte vector resize use allocation, memset and deallocation.
 0x59b80	Formatted string helper for path and turn logs	GeneratePath and player processing use String::GetFormatedLength and String::FormatBufferV.
-0x62cc0	eastl::vector<int>::operator= (shared)	Portal area move and assignment call it. Reallocates through DoReallocCopy<int*> and frees prior storage.
 0x78370	eastl::vector::DoInsertValue (city cache records)	Cached power and religion Fill methods share this insertion and growth loop.
 0x78c90	eastl::move_backward for CityIdentityPressure	The CityIdentityPressure insertion routine shifts a range with the same loop as the compiled move_backward_chooser.
 0x8deb0	eastl::vector<TechNode1>::DoInsertValues	Used by the reflected TechNode1 vector resize. Moves existing nodes and initializes the new nested integer vectors.

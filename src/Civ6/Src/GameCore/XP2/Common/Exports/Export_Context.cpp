@@ -850,9 +850,9 @@ Serializer::Result Context::Load(::Serialization::IStream& input) {
 
 // Linux XP2 RVA 0x2c7d2b0
 Serializer::Result Context::RestoreVisualState() {
-    const bool previous = EnableCacheUpdates(false);
+    const bool bState = Context::EnableCacheUpdates(false);
     m_pkContext->RestoreVisualState();
-    EnableCacheUpdates(previous);
+    Context::EnableCacheUpdates(bState);
     return Serializer::Result::OK;
 }
 
