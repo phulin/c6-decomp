@@ -1770,27 +1770,26 @@ Emergency::Instance* Manager::EditDiscussionToEmergency(const Discussion& entry)
 // Linux XP2 RVA 0x2c4c9b0
 void Manager::RefundVotes(Resolution& resolution) {
     for (auto id : Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        if (resolution.GetSelectedOption(id) != resolution.GetSelectedOption()) {
-            auto& player = Player::Congress::Edit(id);
-            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
-            player.ChangeDiplomaticFavor(cost, FavorChangeReason::REFUND);
-            continue;
+        if (resolution.GetSelectedOption(id) == resolution.GetSelectedOption()) {
+            if (!resolution.DidPlayerChooseWinningTarget(id)) {
+                Player::Congress::Edit(id).ChangeDiplomaticFavor(
+                    Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id)) / 2, FavorChangeReason::REFUND);
+            } else {
+                auto& player = Player::Congress::Edit(id);
+                const int percent = player.GetResolutionEffectRefundPercent(
+                    resolution.GetResolutionType(), resolution.GetSelectedOption());
+                if (percent != 0) {
+                    player.ChangeDiplomaticFavor(
+                        Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id)) * percent / 100,
+                        FavorChangeReason::REFUND);
+                }
+                Player::Manager::GetInstance().GetPlayer(id).EditStats().ChangeDiplomaticVictoryPointsBasedOnTooltip(
+                    "LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
+            }
+        } else {
+            Player::Congress::Edit(id).ChangeDiplomaticFavor(
+                Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id)), FavorChangeReason::REFUND);
         }
-        auto& player = Player::Congress::Edit(id);
-        if (!resolution.DidPlayerChooseWinningTarget(id)) {
-            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
-            player.ChangeDiplomaticFavor(cost / 2, FavorChangeReason::REFUND);
-            continue;
-        }
-        const auto type = resolution.GetResolutionType();
-        const int percent = player.GetResolutionEffectRefundPercent(type, resolution.GetSelectedOption());
-        if (percent) {
-            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
-            const int product = cost * percent;
-            player.ChangeDiplomaticFavor(product / 100, FavorChangeReason::REFUND);
-        }
-        Player::Manager::GetInstance().GetPlayer(id).EditStats().ChangeDiplomaticVictoryPointsBasedOnTooltip(
-            "LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
     }
 }
 

@@ -3468,8 +3468,8 @@ void Culture::ChangeTourismModifier(int iDelta) {
 // Linux XP2 RVA 0x2a79450
 FixedPoint Culture::GetTourismOn(PlayerTypes ePlayer) const {
     const int index = static_cast<int>(ePlayer);
-    if (static_cast<uint>(index) >= 64) return FixedPoint(0);
-    if (index >= 22) return FixedPoint(0);
+    if (index > 63 || index < 0) return FixedPoint(0);
+    if (index > 21 || index < 0) return FixedPoint(0);
     return m_axTourismOn.get()[index];
 }
 
@@ -3577,27 +3577,23 @@ void Culture::OnPlayerBuildingDestroyed(GameCore::City::Instance * pCity,
 
 // Linux XP2 RVA 0x2a791b0
 int Culture::ComputeTouristsFrom(const GameCore::Player::Instance * pkPlayer) const {
-    const int iCulturePerCitizen =
-        GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
-    if (iCulturePerCitizen <= 0) return 0;
-    const int iTourismToMoveCitizen =
-        GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN();
-    if (iTourismToMoveCitizen <= 0) return 0;
-    const int iWasEverAliveMajors =
-        GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
-    if (iWasEverAliveMajors <= 0) return 0;
-    const int iCitizens = pkPlayer->GetCulture().GetLifetimeCulture().AsInt()
-        / GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
-    const int iTheoreticalTourists = GetTheoreticalTouristsFrom(pkPlayer);
-    const int iWasEverAliveMajorsAgain =
-        GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
-    const int iTourists = GetPlayer().GetCulture().GetTourismOn(pkPlayer->GetID()).AsInt()
-        / GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN()
-        / iWasEverAliveMajorsAgain;
-    if (iCitizens < iTheoreticalTourists) {
-        return iTourists * iCitizens / std::max(iTheoreticalTourists, 1);
+    if (GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN() > 0 &&
+        GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN() > 0 &&
+        GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount() > 0) {
+        const int iCitizens = pkPlayer->GetCulture().GetLifetimeCulture().AsInt()
+            / GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
+        const int iTheoreticalTourists = GetTheoreticalTouristsFrom(pkPlayer);
+        const int iWasEverAliveMajorsAgain =
+            GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+        const int iTourists = GetPlayer().GetCulture().GetTourismOn(pkPlayer->GetID()).AsInt()
+            / GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN()
+            / iWasEverAliveMajorsAgain;
+        if (iCitizens < iTheoreticalTourists) {
+            return iTourists * iCitizens / std::max(iTheoreticalTourists, 1);
+        }
+        return iTourists;
     }
-    return iTourists;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a77240
@@ -3625,7 +3621,7 @@ int Culture::GetTheoreticalTouristsFrom(const GameCore::Player::Instance * pkPla
         const auto eMajor = major->GetID();
         if (eMajor == pkPlayer->GetID()) continue;
         const bool bHasMet = pkPlayer->GetDiplomacy().HasMet(major->GetID());
-        if (iTourismToMoveCitizen < 0 || !bHasMet) continue;
+        if (!bHasMet || iTourismToMoveCitizen < 0) continue;
         const auto xTourism = major->GetCulture().GetTourismOn(pkPlayer->GetID());
         const int iTourists = xTourism.AsInt() / iTourismToMoveCitizen / iWasEverAliveMajors;
         iTotalTourists += iTourists;

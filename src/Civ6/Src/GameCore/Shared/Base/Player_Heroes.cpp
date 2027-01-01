@@ -821,24 +821,21 @@ GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
 
     const GameCore::PlayerTypes eToPlayer = pkToPlayer->GetID();
     const int iPlayerIDX = static_cast<int>(eToPlayer);
-    if (iPlayerIDX < 0 || iPlayerIDX > 63 || !CanDiscoverHeroes()) return eDiscoveredHero;
+    if (static_cast<uint>(iPlayerIDX) >= 64 || !CanDiscoverHeroes()) return eDiscoveredHero;
     if (m_pkParent->IsAI() && !AIAttemptDiscoverHero()) return eDiscoveredHero;
 
     GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
-    bool bSuzerain = pkToPlayer->GetInfluence().GetSuzerain() == m_pkParent->GetID();
-    if (bSuzerain) {
+    bool bSuzerain = false;
+    if (pkToPlayer->GetInfluence().GetSuzerain() == m_pkParent->GetID()) {
         const int iSuzerainPlayerIDX = static_cast<int>(pkToPlayer->GetID());
         if (iSuzerainPlayerIDX >= 0 &&
             iSuzerainPlayerIDX < static_cast<int>(m_aiPlayerSuzerainCount.get().size())) {
             int& iSuzerainCount = m_aiPlayerSuzerainCount.edit()[iSuzerainPlayerIDX];
             ++iSuzerainCount;
             bSuzerain = m_aiPlayerSuzerainCount.get()[iSuzerainPlayerIDX] == 1;
-        } else {
-            bSuzerain = false;
         }
     }
 
-    bool bSuccess = bForce;
     if (!bForce) {
         FixedPoint xChance(0);
         if (bSuzerain) {
@@ -856,29 +853,26 @@ GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
             xChance = xTotalChance;
         }
 
-        if (xChance >= FixedPoint(100)) {
-            bSuccess = true;
-        } else {
+        if (xChance < FixedPoint(100)) {
             const int iRoll = pkGame->GetRandNum(
                 100, "Rolling for chance to discover a Hero when adding influence to a City State");
-            bSuccess = xChance.AsInt() >= iRoll;
+            if (iRoll > xChance.AsInt()) return eDiscoveredHero;
         }
     }
 
-    if (!bSuccess) return eDiscoveredHero;
     eDiscoveredHero = GetNextHeroClassDiscovery();
-    if (eDiscoveredHero == static_cast<GameCore::HeroClassTypes>(-1)) return eDiscoveredHero;
+    if (eDiscoveredHero != static_cast<GameCore::HeroClassTypes>(-1)) {
+        GameCore::Player::HeroDiscoverySourceData kSourceData;
+        kSourceData.eSource = bSuzerain
+            ? GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_CITY_STATE_SUZERAIN
+            : GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_CITY_STATE_INFLUENCE;
+        kSourceData.iSourceID = static_cast<int>(pkToPlayer->GetID());
+        SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
+        if (!bSuzerain && !bForce) m_aiPlayerInfluenceChances.edit()[iPlayerIDX] = 0;
 
-    GameCore::Player::HeroDiscoverySourceData kSourceData;
-    kSourceData.eSource = bSuzerain
-        ? GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_CITY_STATE_SUZERAIN
-        : GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_CITY_STATE_INFLUENCE;
-    kSourceData.iSourceID = static_cast<int>(pkToPlayer->GetID());
-    SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
-    if (!bSuzerain && !bForce) m_aiPlayerInfluenceChances.edit()[iPlayerIDX] = 0;
-
-    Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
-        String::Basic("Discovered by: Influence City State"));
+        Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
+            String::Basic("Discovered by: Influence City State"));
+    }
     return eDiscoveredHero;
 }
 

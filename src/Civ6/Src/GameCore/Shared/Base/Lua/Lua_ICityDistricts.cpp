@@ -62,9 +62,12 @@ void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissing
 // Linux XP2 RVA 0x2ca4940
 int32 ICityDistricts::lGetDistrictLocation(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    const auto value = lua_gettop(L);
-    if (value >= 2) {
-        auto* next = instance->GetNext(static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)), (value != 2 ? lua_tointeger(L, 3) : 0));
+    const int iNumParams = lua_gettop(L);
+    if (iNumParams >= 2) {
+        const auto eDistrict = static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+        int iIndex = 0;
+        if (iNumParams >= 3) iIndex = lua_tointeger(L, 3);
+        auto* next = instance->GetNext(eDistrict, iIndex);
         if (next) {
             lua_pushinteger(L, next->GetX());
             lua_pushinteger(L, next->GetY());
@@ -104,9 +107,12 @@ int32 ICityDistricts::lGetDistrict(lua_State * L) {
 // Linux XP2 RVA 0x2ca49f0
 int32 ICityDistricts::lGetDistrictByType(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    const auto value = lua_gettop(L);
-    if (value >= 2) {
-        auto* next = instance->EditNext(static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)), (value != 2 ? lua_tointeger(L, 3) : 0));
+    const int iNumParams = lua_gettop(L);
+    if (iNumParams >= 2) {
+        const auto eDistrict = static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+        int iIndex = 0;
+        if (iNumParams >= 3) iIndex = lua_tointeger(L, 3);
+        auto* next = instance->EditNext(eDistrict, iIndex);
         if (next) {
             GameCore::Lua::IDistrict::Push(L, next);
             return 1;

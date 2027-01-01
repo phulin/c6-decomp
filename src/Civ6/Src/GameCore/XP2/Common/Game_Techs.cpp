@@ -889,7 +889,7 @@ void Techs::BuildTechs() {
     Game::Instance* pkGame = Context::Globals::EditGame();
     if (!pkGame) return;
 
-    const uint uiMaxNodesPerCostColumn = 6;
+    const uint uiMaxNodesPerCostColumn = 7;
     eastl::vector<eastl::pair<FixedPoint,
         eastl::vector<TechTypes, eastl::allocator>>, eastl::allocator> vCostColumns;
     for (auto * const pkTechInfo : Definitions::GetTechnologyDefinitions()) {
@@ -911,7 +911,7 @@ void Techs::BuildTechs() {
                         return xRandomCost == kCostColumn.first;
                     });
                 if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
-                    pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
+                    pkRandomCostColumn->second.size() >= uiMaxNodesPerCostColumn) continue;
                 vRandomCosts.push_back(xRandomCost, 1);
             }
         }

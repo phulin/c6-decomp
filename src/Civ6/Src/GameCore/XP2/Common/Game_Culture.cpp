@@ -1277,7 +1277,7 @@ void Culture::BuildCivics() {
     Game::Instance* pkGame = Context::Globals::EditGame();
     if (!pkGame) return;
 
-    const uint uiMaxNodesPerCostColumn = 5;
+    const uint uiMaxNodesPerCostColumn = 6;
     eastl::vector<eastl::pair<FixedPoint,
         eastl::vector<CivicTypes, eastl::allocator>>, eastl::allocator> vCostColumns;
     for (auto * const pkCivicInfo : Definitions::GetCivicDefinitions()) {
@@ -1299,7 +1299,7 @@ void Culture::BuildCivics() {
                         return xRandomCost == kCostColumn.first;
                     });
                 if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
-                    pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
+                    pkRandomCostColumn->second.size() >= uiMaxNodesPerCostColumn) continue;
                 vRandomCosts.push_back(xRandomCost, 1);
             }
         }

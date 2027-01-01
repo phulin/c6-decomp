@@ -560,43 +560,34 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
     if (!Diplomacy::Manager::IsActionAllowed(static_cast<Diplomacy::Action::Types::Type>(0x84e9dc8au), {}))
         return ValidationResult::INVALID;
 
+ 
     Instance* pkDeal = GetWorkingDeal(Direction::OUTGOING, eThisPlayer, eOtherPlayer);
     if (!pkDeal) return ValidationResult::INVALID;
-    const uint count = pkDeal->GetItemCount();
-    (void)count;
-    if (eAction != ProposalAction::CLOSED) {
-        const ValidationResult eResult = pkDeal->IsValid(pkResults);
+    pkDeal->GetItemCount();
+    if (eAction != ProposalAction::CLOSED) {       const ValidationResult eResult = pkDeal->IsValid(pkResults);
         if (eResult != ValidationResult::VALID) return eResult;
     }
-    switch (eAction) {
-    case ProposalAction::DEMANDED:
+    bool bSendMessage = false;
+    if (eAction == ProposalAction::DEMANDED) {
         pkDeal->SetIsDemand(true);
         pkDeal->SetIsGift(false);
-        break;
-    case ProposalAction::GIFTED:
+    } else if (eAction == ProposalAction::GIFTED) {
         pkDeal->SetIsDemand(false);
         pkDeal->SetIsGift(true);
         eAction = ProposalAction::PROPOSED;
-        break;
-    case ProposalAction::PROPOSED:
-    case ProposalAction::INSPECT: {
+    } else if (eAction == ProposalAction::INSPECT || eAction == ProposalAction::PROPOSED) {
         const int iItemCountFromPlayer1 = pkDeal->GetItemCount(pkDeal->GetPlayer1(), pkDeal->GetPlayer2(), Item::Types::ALL, UINT32_MAX);
         const int iItemCountFromPlayer2 = pkDeal->GetItemCount(pkDeal->GetPlayer2(), pkDeal->GetPlayer1(), Item::Types::ALL, UINT32_MAX);
-        if ((iItemCountFromPlayer1 > 0 && iItemCountFromPlayer2 == 0 && pkDeal->GetPlayer1() == eThisPlayer) ||
-            (iItemCountFromPlayer1 == 0 && iItemCountFromPlayer2 > 0 && pkDeal->GetPlayer2() == eThisPlayer)) {
+        if ((iItemCountFromPlayer1 > 0 && iItemCountFromPlayer2 == 0 && eThisPlayer == pkDeal->GetPlayer1()) ||
+            (iItemCountFromPlayer2 > 0 && iItemCountFromPlayer1 == 0 && eThisPlayer == pkDeal->GetPlayer2())) {
             pkDeal->SetIsDemand(false);
             pkDeal->SetIsGift(true);
         } else {
             pkDeal->SetIsDemand(false);
             pkDeal->SetIsGift(false);
         }
-        break;
-    }
-    default:
-        break;
     }
 
-    bool bSendMessage = false;
     if (!Player::Manager::GetInstance().IsHuman(eOtherPlayer)) {
         if (!Player::Manager::GetInstance().IsHuman(eThisPlayer)) {
             ProcessDeal(eAction, eThisPlayer, eOtherPlayer, *pkDeal, false);
@@ -606,17 +597,21 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
             ProcessDeal(eAction, eThisPlayer, eOtherPlayer, *pkDeal, true);
             return ValidationResult::VALID;
         }
-        bSendMessage = eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
-                       eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT;
+        if (eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
+            eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT)
+            bSendMessage = true;
     } else if (!Player::Manager::GetInstance().IsHuman(eThisPlayer)) {
         if (Player::Manager::GetInstance().GetLocalPlayer() == eOtherPlayer &&
-            eRespondingToAction != ProposalAction::EQUALIZE && eRespondingToAction != ProposalAction::INSPECT)
-            bSendMessage = eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
-                           eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT;
+            eRespondingToAction != ProposalAction::EQUALIZE && eRespondingToAction != ProposalAction::INSPECT) {
+            if (eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
+                eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT)
+                bSendMessage = true;
+        }
     } else {
         if (Player::Manager::GetInstance().GetLocalPlayer() != eThisPlayer) return ValidationResult::VALID;
-        bSendMessage = eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
-                       eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT;
+        if (eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
+            eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT)
+            bSendMessage = true;
     }
 
     for (auto i = ms_kPendingDeals.begin(); i != ms_kPendingDeals.end(); ++i) {

@@ -795,9 +795,10 @@ void Instance::OnTurnActivate() {
         m_retaliationBehaviorTree = GameCore::IDType(-1);
     }
 
-    const int FREE_CITY_BUILD_TIME = 4;
+    const int FREE_CITY_BUILD_TIME = 5;
     const int MAX_FREE_CITIES_UNITS = 6;
-    if (m_turnsSinceLastUnit++ >= FREE_CITY_BUILD_TIME) {
+        ++m_turnsSinceLastUnit;
+    if (m_turnsSinceLastUnit >= FREE_CITY_BUILD_TIME) {
         int curUnits = 0;
         GameCore::Unit::Instance * builder = nullptr;
         for (GameCore::Unit::Instance & unit : m_player->EditUnits()) {

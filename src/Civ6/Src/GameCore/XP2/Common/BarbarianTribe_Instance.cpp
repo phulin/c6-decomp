@@ -820,8 +820,7 @@ void Instance::OnTurnActivate() {
             const int roll = game->GetRandNum(100, "[BarbarianTribe_Instance] Conversion Point Chance");
             if (roll > chance) {
                 const int logPoints = int(::logf(float(m_iConversionPoints)));
-                const int increment = logPoints < 2 ? 1 : int(::logf(float(m_iConversionPoints)));
-                m_iConversionPoints += increment;
+                m_iConversionPoints += std::max(logPoints, 1);
             }
         }
         for (int i = 0; i < int(m_aPlayerBribeTurnsRemaining.size()); ++i) {
@@ -831,7 +830,8 @@ void Instance::OnTurnActivate() {
                     game->GetSignals().OnBarbarianTribeBribeExpired.Dispatch(this, PlayerTypes(i));
             }
         }
-        if (m_iTechStealTurnsCooldown <= 0 || m_iTechStealTurnsCooldown-- == 1) {
+        if (m_iTechStealTurnsCooldown > 0) --m_iTechStealTurnsCooldown;
+        if (m_iTechStealTurnsCooldown <= 0) {
             const TechTypes tech = barbarianManager.GetClansManager().GetBestTechStealForTribe(this);
             if (int(tech) != -1) {
                 StealTech(tech);
@@ -865,7 +865,7 @@ void Instance::OnTurnActivate() {
             else CreateMeleeUnit(m_campLocation, 1);
         }
     } else {
-        if (m_curNumScouts < m_maxNumScouts && ++m_turnsSinceScoutDeath > 4) {
+        if (m_curNumScouts < m_maxNumScouts && ++m_turnsSinceScoutDeath >= 5) {
             CreateScouts(m_campLocation, 2, 1);
             m_turnsSinceScoutDeath = 0;
         }

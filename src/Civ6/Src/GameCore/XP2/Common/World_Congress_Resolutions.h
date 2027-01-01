@@ -1411,8 +1411,7 @@ inline GameCore::PlayerTypes GameCore::Congress::Resolution::GetWinningPlayer() 
 
 namespace GameCore::Congress {
 inline int Resolution::GetSelectedOption(PlayerTypes player) const {
-    if (static_cast<uint>(player) >= 64) return -1;
-    return iSelectedOption[static_cast<int>(player)];
+    return static_cast<uint>(player) <= 63 ? iSelectedOption[static_cast<int>(player)] : -1;
 }
 }
 namespace GameCore::Congress {

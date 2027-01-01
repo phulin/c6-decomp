@@ -922,12 +922,21 @@ int Units::RecomputeCost(UnitTypes eUnit) {
 // Linux XP2 RVA 0x2ba5b10
 int Units::GetResourceCost(UnitTypes eUnit, MilitaryFormationTypes eMilitaryFormation) const {
     const int index = static_cast<int>(eUnit);
-    uint cost = m_aiCurrentUnitResourceCost.get()[index];
-    if (Definitions::GetUnitDefinitions().At(index)) {
-        if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) cost *= 2;
-        if (eMilitaryFormation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) cost *= 3;
+#ifdef _MSC_VER
+    // The 2024 game checks the unit index first.
+    if (static_cast<uint>(index) < m_aiCurrentUnitResourceCost.get().size())
+#endif
+    {
+        int cost = m_aiCurrentUnitResourceCost.get()[index];
+        if (Definitions::GetUnitDefinitions().At(index)) {
+            if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) cost *= 2;
+            else if (eMilitaryFormation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) cost *= 3;
+        }
+        return cost;
     }
-    return static_cast<int>(cost);
+#ifdef _MSC_VER
+    return 0;
+#endif
 }
 
 // Linux XP2 RVA 0x2ba5b60
