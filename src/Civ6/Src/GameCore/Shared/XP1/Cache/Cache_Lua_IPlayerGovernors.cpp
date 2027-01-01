@@ -177,32 +177,35 @@ int32 IPlayerGovernors::lGetGovernorList(lua_State* L) {
 
 // Linux XP2 RVA 0x27a41a0
 int32 IPlayerGovernors::lCanAssignGovernor(lua_State * L) {
-    int result;
-    auto* instance = GetInstance(L, 1, true);
-    const auto value = lua_gettop(L);
-    if (value >= 3) {
-        if (value != 3) {
-            result = (lua_isboolean(L, 4) != 0 ? lua_toboolean(L, 4) : 0);
-        } else {
-            result = 0;
+    bool bCanAssign = false;
+    auto* pkInstance = GetInstance(L, 1, true);
+
+    const int t = lua_gettop(L);
+    if (t >= 3) {
+        bool bReturnResults = false;
+        if (t >= 4) {
+            if (lua_isboolean(L, 4)) {
+                bReturnResults = lua_toboolean(L, 4);
+            }
         }
-        const auto typeHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 2);
-        auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 3, true);
-        if (instance2) {
-            if (result != 0) {
-                Data::TypedVariantMap typedVariantMap;
-                lua_pushboolean(L, instance->CanAssignGovernor(GameCore::HashID(typeHash), instance2, &typedVariantMap));
-                auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-                scriptSystem->PushDataVariantMapOrNil(L, typedVariantMap, false);
+        const uint eGovernorHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 2);
+        auto* pkCity = GameCore::Cache::Lua::ICity::GetInstance(L, 3, true);
+        if (pkCity) {
+            if (bReturnResults) {
+                Data::TypedVariantMap kResults;
+                bCanAssign = pkInstance->CanAssignGovernor(GameCore::HashID(eGovernorHash), pkCity, &kResults);
+                lua_pushboolean(L, bCanAssign);
+                GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, kResults, false);
                 return 2;
             }
-            lua_pushboolean(L, instance->CanAssignGovernor(GameCore::HashID(typeHash), instance2, nullptr));
+
+            bCanAssign = pkInstance->CanAssignGovernor(GameCore::HashID(eGovernorHash), pkCity, nullptr);
+            lua_pushboolean(L, bCanAssign);
             return 1;
         }
-        lua_pushboolean(L, 0);
-        return 1;
     }
-    lua_pushboolean(L, 0);
+
+    lua_pushboolean(L, bCanAssign);
     return 1;
 }
 

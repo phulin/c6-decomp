@@ -128,19 +128,29 @@ int32 IGameHistoryManager::lGetAllMomentsData(lua_State * L) {
 
 // Linux XP2 RVA 0x2790450
 int32 IGameHistoryManager::lHasPrideMoments(lua_State * L) {
-    if (lua_gettop(L) >= 2) {
-        auto* instance = GetInstance(L, 1, true);
-        const auto player = lua_tointeger(L, 2);
-        const auto interest = luaL_optinteger(L, 3, 0);
-        for (auto& moment : *instance->GetAllMoments()) {
-            const auto* definition = GameCore::Definitions::GetMomentDefinitions().Find(static_cast<unsigned int>(moment.m_eTypeHash));
-            if (definition && static_cast<int>(moment.m_eActingPlayerID) == player && definition->GetInterestLevel() >= interest) {
-                lua_pushboolean(L, 1);
-                return 1;
+    bool bHasPrideMoments = false;
+    const int iNumArgs = lua_gettop(L);
+    if (iNumArgs >= 2) {
+        auto* pkInstance = GetInstance(L, 1, true);
+
+        const int iPlayerID = lua_tointeger(L, 2);
+        const int iMinimumLevel = luaL_optinteger(L, 3, 0);
+
+        const auto* const vkMoments = pkInstance->GetAllMoments();
+        for (const auto& pkMoment : *vkMoments) {
+            const auto* pMomentDef = GameCore::Definitions::GetMomentDefinitions().Find(static_cast<unsigned int>(pkMoment.m_eTypeHash));
+            if (!pMomentDef) {
+                continue;
+            }
+
+            if (static_cast<int>(pkMoment.m_eActingPlayerID) == iPlayerID && pMomentDef->GetInterestLevel() >= iMinimumLevel) {
+                bHasPrideMoments = true;
+                break;
             }
         }
     }
-    lua_pushboolean(L, 0);
+
+    lua_pushboolean(L, bHasPrideMoments);
     return 1;
 }
 

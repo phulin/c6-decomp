@@ -152,26 +152,20 @@ int32 ICityCulturalIdentity::lGetCityIdentityPressures(lua_State * L) {
 
 // Linux XP2 RVA 0x2777130
 int32 ICityCulturalIdentity::lGetGovernorIdentityPressures(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_createtable(L, instance->GetGovernorIdentityPressures().size(), 0);
-    auto& governorIdentityPressures = instance->GetGovernorIdentityPressures();
-    auto* begin2 = governorIdentityPressures.begin();
-    auto* end2 = governorIdentityPressures.end();
-    int i2 = 1;
-    GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure * it2 = const_cast<GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure *>(begin2);
-    while (it2 != end2) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    lua_createtable(L, pkInstance->GetGovernorIdentityPressures().size(), 0);
+    int index = 1;
+    for (const auto& kGovernorPressure : pkInstance->GetGovernorIdentityPressures()) {
         lua_createtable(L, 0, 4);
-        lua_pushinteger(L, static_cast<int>(it2->kCityID.GetOwner()));
+        lua_pushinteger(L, static_cast<int>(kGovernorPressure.kCityID.GetOwner()));
         lua_setfield(L, -2, "CityOwner");
-        lua_pushinteger(L, it2->kCityID.GetID());
+        lua_pushinteger(L, kGovernorPressure.kCityID.GetID());
         lua_setfield(L, -2, "CityID");
-        lua_pushinteger(L, static_cast<int>(it2->eGovernorOwner));
+        lua_pushinteger(L, static_cast<int>(kGovernorPressure.eGovernorOwner));
         lua_setfield(L, -2, "GovernorOwner");
-        lua_pushnumber(L, static_cast<double>(it2->xIdentityPressureFromGovernor.AsFloat()));
+        lua_pushnumber(L, kGovernorPressure.xIdentityPressureFromGovernor.AsFloat());
         lua_setfield(L, -2, "IdentityPressureFromGovernor");
-        lua_rawseti(L, -2, i2);
-        ++i2;
-        ++it2;
+        lua_rawseti(L, -2, index++);
     }
     return 1;
 }

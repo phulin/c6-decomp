@@ -100,20 +100,18 @@ int32 IPlayerResources::lHasExportedResource(lua_State * L) {
 
 // Linux XP2 RVA 0x27a7190
 int32 IPlayerResources::lGetResourceAllocationCities(lua_State * L) {
-    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1u, 0u> > vector;
-    auto* instance = GetInstance(L, 1, true);
-    instance->GetResourceAllocationCities(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), vector);
-    lua_createtable(L, vector.size(), 0);
-    int i2 = 1;
-    for (auto value : vector) {
+    const GameCore::HashID eHash(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1u, 0u> > cityIDs;
+    GetInstance(L, 1, true)->GetResourceAllocationCities(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(eHash.ID)), cityIDs);
+    lua_createtable(L, cityIDs.size(), 0);
+    int index = 1;
+    for (auto cityID : cityIDs) {
         lua_createtable(L, 0, 2);
-        lua_pushinteger(L, value);
+        lua_pushinteger(L, cityID);
         lua_setfield(L, -2, "CityID");
         lua_pushinteger(L, 1);
         lua_setfield(L, -2, "AllocationAmount");
-        lua_rawseti(L, -2, i2);
-        ++i2;
+        lua_rawseti(L, -2, index++);
     }
     return 1;
 }

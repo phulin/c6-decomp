@@ -494,17 +494,19 @@ int32 IUnitManager::lCanFormMilitaryFormation(lua_State * L) {
 
 // Linux XP2 RVA 0x2ce54e0
 int32 IUnitManager::lReportActivation(lua_State * L) {
-    const auto value = lua_gettop(L);
-    if (value > 0) {
-        auto* instance = GameCore::Lua::IUnit::GetInstance(L, 1, true);
-        if (instance) {
-            GameCore::Reporting::Event::Type typeValue(0x981a9186, (value >= 2 ? GameCore::Lua::Utility::GetNumberOrHash(L, 2) : 0));
-            GameCore::Reporting::Value value2(0xf0548bb7, instance->GetComponentID());
-            auto& localPlayerVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility();
-            GameCore::Reporting::Event::Send(typeValue, value2, GameCore::Reporting::Value(0x6e3a8f43, localPlayerVisibility.IsVisible(instance->GetLocation())));
-            return 0;
+    const int iParamCount = lua_gettop(L);
+    if (iParamCount > 0) {
+        auto* pkUnit = GameCore::Lua::IUnit::GetInstance(L, 1, true);
+        if (pkUnit) {
+            uint uiSubType = 0;
+            if (iParamCount >= 2) {
+                uiSubType = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+            }
+
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x981a9186, uiSubType),
+                GameCore::Reporting::Value(0xf0548bb7, pkUnit->GetComponentID()),
+                GameCore::Reporting::Value(0x6e3a8f43, GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())));
         }
-        return 0;
     }
     return 0;
 }

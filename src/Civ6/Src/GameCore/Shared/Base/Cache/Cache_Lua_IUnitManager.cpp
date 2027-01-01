@@ -92,11 +92,13 @@ void IUnitManager::RegisterMembers(lua_State * L) {
 static GameCore::Unit::Operations::Types::TypeHash GetOperationType(lua_State* L, int iStackPosition) {
     auto eOperation = static_cast<GameCore::Unit::Operations::Types::TypeHash>(0);
     if (lua_isnumber(L, iStackPosition)) {
-        eOperation = static_cast<GameCore::Unit::Operations::Types::TypeHash>(lua_tointeger(L, iStackPosition));
+        eOperation = static_cast<GameCore::Unit::Operations::Types::TypeHash>(lua_tointeger(L, 2));
     } else {
         if (lua_isstring(L, iStackPosition)) {
-            const char* szName = lua_tostring(L, iStackPosition);
-            if (szName) eOperation = static_cast<GameCore::Unit::Operations::Types::TypeHash>(GameCore::Utilities::MakeHash(szName));
+            const char* pszName = lua_tostring(L, iStackPosition);
+            if (pszName) {
+                eOperation = static_cast<GameCore::Unit::Operations::Types::TypeHash>(GameCore::Utilities::MakeHash(pszName));
+            }
         }
     }
     return eOperation;

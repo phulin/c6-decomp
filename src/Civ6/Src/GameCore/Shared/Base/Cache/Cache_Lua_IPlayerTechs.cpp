@@ -140,19 +140,40 @@ int32 IPlayerTechs::lResearchQueue(lua_State * L) {
 
 // Linux XP2 RVA 0x27a85b0
 int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
-    auto& queue = GetInstance(L, 1, true)->GetResearchQueue();
+    auto* pkInstance = GetInstance(L, 1, true);
+
+    uint it = 0;
+    auto eType = static_cast<GameCore::TechTypes>(-1);
+
+    bool bFound = false;
+    const auto& kQueue = pkInstance->GetResearchQueue();
+
     lua_pushvalue(L, LUA_GLOBALSINDEX - 1);
-    const int state = lua_gettop(L);
-    lua_rawgeti(L, state, 1);
-    int index = 0;
-    if (lua_type(L, -1) > LUA_TNIL) index = lua_tointeger(L, -1) + 1;
-    const bool valid = index < queue.size();
-    const GameCore::TechTypes tech = valid ? queue.at(index) : static_cast<GameCore::TechTypes>(-1);
+    const int t = lua_gettop(L);
+
+    lua_rawgeti(L, t, 1);
+
+    if (lua_type(L, -1) <= LUA_TNIL) {
+        it = 0;
+        if (kQueue.size() > 0) {
+            eType = kQueue.front();
+            bFound = true;
+        }
+    } else {
+        it = lua_tointeger(L, -1);
+        ++it;
+        if (it < kQueue.size()) {
+            eType = kQueue.at(it);
+            bFound = true;
+        }
+    }
     lua_pop(L, 1);
-    lua_pushinteger(L, index);
-    lua_rawseti(L, state, 1);
-    if (valid) {
-        lua_pushinteger(L, static_cast<int>(tech));
+
+    lua_pushinteger(L, it);
+    lua_rawseti(L, t, 1);
+
+    if (bFound) {
+        lua_pushinteger(L, static_cast<int>(eType));
         return 1;
     }
     return 0;

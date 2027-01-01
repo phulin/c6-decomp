@@ -214,12 +214,14 @@ int32 ICityManager::lRequestOperation(lua_State* L) {
 // Linux XP2 RVA 0x277c740
 static GameCore::City::Commands::Types::TypeHash GetCommandType(lua_State* L, int iStackPosition) {
     auto eCommand = static_cast<GameCore::City::Commands::Types::TypeHash>(0);
-    if (lua_isnumber(L, iStackPosition)) {
+    if (lua_isnumber(L, 2)) {
         eCommand = static_cast<GameCore::City::Commands::Types::TypeHash>(lua_tointeger(L, iStackPosition));
     } else {
-        if (lua_isstring(L, iStackPosition)) {
-            const char* szName = lua_tostring(L, iStackPosition);
-            if (szName) eCommand = static_cast<GameCore::City::Commands::Types::TypeHash>(GameCore::Utilities::MakeHash(szName));
+        if (lua_isstring(L, 2)) {
+            const char* pszName = lua_tostring(L, 2);
+            if (pszName) {
+                eCommand = static_cast<GameCore::City::Commands::Types::TypeHash>(GameCore::Utilities::MakeHash(pszName));
+            }
         }
     }
     return eCommand;

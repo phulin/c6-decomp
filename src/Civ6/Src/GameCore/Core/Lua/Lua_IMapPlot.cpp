@@ -871,17 +871,23 @@ int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc8860
 int32 IMapPlot::lGetAdjacencyBonusType(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    auto& instance2 = GameCore::Map::GetInstance();
-    const auto finalKindOf = instance->IsFinalKindOf(0);
-    const auto value2 = lua_tointeger(L, 2);
-    const auto value3 = lua_tointeger(L, 3);
-    const auto value4 = lua_tointeger(L, 4);
-    const auto value5 = lua_tointeger(L, 5);
-    auto& improvementYields = instance2.GetImprovementYields();
-    int value6 = -1;
-    lua_pushinteger(L, static_cast<int>(improvementYields.GetAdjacencyBonusType(static_cast<GameCore::PlayerTypes>(value2), value3, static_cast<GameCore::DistrictTypes>(value4), (!finalKindOf ? instance2.GetPlot(instance->GetIndex()) : instance), static_cast<GameCore::DirectionTypes>(value5), value6)));
-    lua_pushinteger(L, value6);
+    const auto* pkPlot = GetInstance(L, 1, true);
+
+    const auto& kMap = GameCore::Map::GetInstance();
+
+    if (!pkPlot->IsFinalKindOf(0)) {
+        pkPlot = kMap.GetPlot(pkPlot->GetIndex());
+    }
+    const auto ePlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    const uint uiCityID = lua_tointeger(L, 3);
+    const auto eDistrict = static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 4));
+    const auto eDirection = static_cast<GameCore::DirectionTypes>(lua_tointeger(L, 5));
+
+    int iSubType = -1;
+    const auto eBonus = kMap.GetImprovementYields().GetAdjacencyBonusType(ePlayer, uiCityID, eDistrict, pkPlot, eDirection, iSubType);
+
+    lua_pushinteger(L, static_cast<int>(eBonus));
+    lua_pushinteger(L, iSubType);
     return 2;
 }
 

@@ -126,21 +126,22 @@ void IGameReligion::PushMethods(lua_State* L, int t) {
 int32 IGameReligion::lGetReligions(lua_State* L) {
     auto* pkInstance = GetInstance(L, 1, true);
     const auto& kReligions = pkInstance->GetReligions();
-    lua_createtable(L, static_cast<int>(kReligions.size()), 0);
+    lua_createtable(L, kReligions.size(), 0);
     int index = 1;
-    for (const auto& row : kReligions) {
+    for (const auto& kReligionEntry : kReligions) {
         lua_createtable(L, 0, 4);
-        lua_pushinteger(L, int(row.m_eReligion));
+        lua_pushinteger(L, static_cast<int>(kReligionEntry.m_eReligion));
         lua_setfield(L, -2, "Religion");
-        lua_pushinteger(L, int(row.m_eFounder));
+        lua_pushinteger(L, static_cast<int>(kReligionEntry.m_eFounder));
         lua_setfield(L, -2, "Founder");
-        lua_pushstring(L, row.m_szCustomName.c_str());
+        lua_pushstring(L, kReligionEntry.m_szCustomName.c_str());
         lua_setfield(L, -2, "CustomName");
-        const int beliefCount = int(row.m_Beliefs.size());
-        lua_createtable(L, beliefCount, 0);
-        for (int slot = 0; slot < beliefCount; ++slot) {
-            lua_pushinteger(L, int(row.m_Beliefs[slot]));
-            lua_rawseti(L, -2, slot + 1);
+
+        const int iSize = static_cast<int>(kReligionEntry.m_Beliefs.size());
+        lua_createtable(L, iSize, 0);
+        for (int iI = 0; iI < iSize; iI++) {
+            lua_pushinteger(L, static_cast<int>(kReligionEntry.m_Beliefs[iI]));
+            lua_rawseti(L, -2, iI + 1);
         }
         lua_setfield(L, -2, "Beliefs");
         lua_rawseti(L, -2, index++);
