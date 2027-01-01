@@ -375,7 +375,7 @@ inline const BasicT<A, E>& BasicT<A, E>::operator+=(const BasicT<OtherAlloc, E>&
 template<class A, Encoding E>
 template<size_t Count>
 inline void BasicT<A, E>::AppendLiteral(const CharType (&text)[Count]) {
-    Append(text);
+    Append(text, Count - 1);
 }
 
 } // namespace String

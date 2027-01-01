@@ -372,7 +372,7 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
                                       GameCore::PlotCoord kBuildingLocation,
                                       GameCore::City::Instance* pkCity,
                                       bool bFromTransfer) {
-    auto& kPlayerManager = GameCore::Player::Manager::GetInstance();
+    auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
     const auto* buildingDefinition = GameCore::Definitions::GetBuildingDefinitions().At(
         static_cast<std::uint32_t>(eBuilding));
     if (!buildingDefinition) return;
@@ -388,7 +388,7 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
     }
 
     bool bOwnedTiles;
-    if (kPlayerManager.GetPlayer(pkCity->GetOwner()).GetCulture().IsCultureBombTrigger(eBuilding, &bOwnedTiles))
+    if (kPlayer.GetCulture().IsCultureBombTrigger(eBuilding, &bOwnedTiles))
         GameCore::Rules::Economic::Get().DoCultureBombAt(kBuildingLocation, bOwnedTiles);
 
     auto& kMap = GameCore::Map::EditInstance();
@@ -428,9 +428,9 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
             for (int iI = 0; iI < 6; ++iI) {
                 auto* pkAdjacentPlot = kMap.EditAdjacentPlot(pkBuildingPlot->GetX(), pkBuildingPlot->GetY(),
                     static_cast<GameCore::DirectionTypes>(iI));
-                if (!pkAdjacentPlot || pkAdjacentPlot->GetCityAttributes().GetDistrictType() != eCanalDistrict ||
-                    pkAdjacentPlot->GetCityAttributes().IsDistrictComplete()) continue;
-                pkCity->EditBuildQueue().PostCreateDistrict(*pkCanalDef, pkAdjacentPlot->GetLocation(), false);
+                if (pkAdjacentPlot != nullptr && pkAdjacentPlot->GetCityAttributes().GetDistrictType() == eCanalDistrict && !pkAdjacentPlot->GetCityAttributes().IsDistrictComplete()) {
+                    pkCity->EditBuildQueue().PostCreateDistrict(*pkCanalDef, pkAdjacentPlot->GetLocation(), false);
+                }
             }
         }
     }
