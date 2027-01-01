@@ -188,26 +188,26 @@ GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::BuildingTypes building) {
 
 // Linux XP2 RVA 0x26ae150
 GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::PolicyTypes policy) {
-    const auto* definition = GameCore::Definitions::GetPolicyDefinitions().At(
-        static_cast<std::uint32_t>(policy));
-    if (definition == nullptr) return static_cast<GameCore::EraTypes>(-1);
-
     auto era = static_cast<GameCore::EraTypes>(-1);
-    auto chronology = INT_MIN;
-    const auto* technology = definition->GetPrereqTechReference();
-    if (technology != nullptr) {
-        const auto* techEra = technology->GetEraReference();
-        if (techEra != nullptr && techEra->GetChronologyIndex() != INT_MIN) {
-            chronology = techEra->GetChronologyIndex();
-            era = static_cast<GameCore::EraTypes>(techEra->GetCollectionIndex());
+    const auto* definition = GameCore::Definitions::GetPolicyDefinitions().At(static_cast<std::uint32_t>(policy));
+    if (definition != nullptr) {
+        auto chronology = INT_MIN;
+        const auto* technology = definition->GetPrereqTechReference();
+        if (technology != nullptr) {
+            const auto* techEra = technology->GetEraReference();
+            if (techEra != nullptr && techEra->GetChronologyIndex() > chronology) {
+                chronology = techEra->GetChronologyIndex();
+                era = static_cast<GameCore::EraTypes>(techEra->GetCollectionIndex());
+            }
         }
-    }
-    const auto* civic = definition->GetPrereqCivicReference();
-    if (civic != nullptr) {
-        const auto* civicEra = civic->GetEraReference();
-        if (civicEra != nullptr && civicEra->GetChronologyIndex() > chronology) {
-            chronology = civicEra->GetChronologyIndex();
-            return static_cast<GameCore::EraTypes>(civicEra->GetCollectionIndex());
+
+        const auto* civic = definition->GetPrereqCivicReference();
+        if (civic != nullptr) {
+            const auto* civicEra = civic->GetEraReference();
+            if (civicEra != nullptr && civicEra->GetChronologyIndex() > chronology) {
+                chronology = civicEra->GetChronologyIndex();
+                era = static_cast<GameCore::EraTypes>(civicEra->GetCollectionIndex());
+            }
         }
     }
     return era;

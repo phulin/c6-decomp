@@ -11932,7 +11932,7 @@ bool FAutoVariable<T, Owner>::operator!=(const T& rhs) const {
 
 // Inlined in Edge::AddNewRoute at 0x2bf93bb and RemoveCurrentRoute at 0x2bf9427.
 template<class T, class Owner>
-__attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator++() {
+__attribute__((always_inline)) __forceinline T& FAutoVariable<T, Owner>::operator++() {
     if (m_owner) m_owner->touch(*this);
     return ++m_value;
 }
@@ -11940,7 +11940,7 @@ __attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator++() {
 // XP2 FAutoVariable.h:493-496 marks the value dirty before saving the
 // previous value (Quests::Manager::AttemptNewQuests at 0x26a7eb7).
 template<class T, class Owner>
-__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator++(int) {
+__attribute__((always_inline)) __forceinline T FAutoVariable<T, Owner>::operator++(int) {
     if (m_owner) m_owner->touch(*this);
     T previous = m_value;
     ++m_value;
@@ -11949,13 +11949,13 @@ __attribute__((always_inline)) T FAutoVariable<T, Owner>::operator++(int) {
 
 // Inlined in the era countdown at 0x2996cd0.
 template<class T, class Owner>
-__attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator--() {
+__attribute__((always_inline)) __forceinline T& FAutoVariable<T, Owner>::operator--() {
     if (m_owner) m_owner->touch(*this);
     return --m_value;
 }
 
 template<class T, class Owner>
-__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator--(int) {
+__attribute__((always_inline)) __forceinline T FAutoVariable<T, Owner>::operator--(int) {
     T previous = m_value;
     --*this;
     return previous;
@@ -12116,24 +12116,24 @@ AutoVariableString& operator<<(AutoVariableString& saveTo, const FAutoVariable<T
 
 // FAutoVariable.h:462, inlined in ChangeFavoredProductionYieldModifier at 0x242c22a.
 template<class T, class Owner>
-__attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator+=(const T& rhs) {
+__attribute__((always_inline)) __forceinline FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator+=(const T& rhs) {
     return *this = m_value + rhs;
 }
 
 // FAutoVariable.h:439, inlined in AnalyzeIncome at 0x20a46d1.
 template<class T, class Owner>
-__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator+(const T& rhs) const {
+__attribute__((always_inline)) __forceinline T FAutoVariable<T, Owner>::operator+(const T& rhs) const {
     return m_value + rhs;
 }
 
 // FAutoVariable.h:446, inlined in AnalyzeForces at 0x214a89e.
 template<class T, class Owner>
-__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator-(const T& rhs) const {
+__attribute__((always_inline)) __forceinline T FAutoVariable<T, Owner>::operator-(const T& rhs) const {
     return m_value - rhs;
 }
 
 // FAutoVariable.h:453, inlined in TryPurchasePlot at 0x20a4a94.
 template<class T, class Owner>
-__attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator-=(const T& rhs) {
+__attribute__((always_inline)) __forceinline FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator-=(const T& rhs) {
     return *this = m_value - rhs;
 }

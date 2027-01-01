@@ -193,19 +193,27 @@ const GameCore::City::Instance * CManager::GetCityAt(uint uiPlotIndex) {
 // Linux XP2 RVA 0x286dd70
 GameCore::City::IInstancePtr CManager::GetCity(const GameCore::Interfaces::ICore & kParent,
                                                 const GameCore::Player::ComponentID & kCityID) {
-    if (!kCityID.IsValid()) return nullptr;
-
-    GameCore::City::Instance * city = nullptr;
-    if (kParent.IsFinalKindOf(0)) {
-        const auto* player = Player::Manager::Get().GetValidPlayer(kCityID.GetOwner());
-        if (player) city = player->GetCities().Find(kCityID.GetID());
-        if (city) return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
-        return GameCore::City::IInstancePtr();
+    if (kCityID.IsValid()) {
+        if (kParent.IsFinalKindOf(0)) {
+            GameCore::City::Instance * city = nullptr;
+            const auto* player = Player::Manager::Get().GetValidPlayer(kCityID.GetOwner());
+            if (player != nullptr) {
+                city = player->GetCities().Find(kCityID.GetID());
+            }
+            if (city != nullptr) {
+                return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
+            }
+        } else {
+            const GameCore::Cache::City::Instance * city = nullptr;
+            const auto* player = GameCore::Cache::Player::Manager::GetInstance().GetValidPlayer(kCityID.GetOwner());
+            if (player != nullptr) {
+                city = player->GetCities().Find(kCityID.GetID());
+            }
+            if (city != nullptr) {
+                return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
+            }
+        }
     }
-
-    const auto* player = GameCore::Cache::Player::Manager::GetInstance().GetValidPlayer(kCityID.GetOwner());
-    const auto* cachedCity = player ? player->GetCities().Find(kCityID.GetID()) : nullptr;
-    if (cachedCity) return GameCore::City::IInstancePtr(new GameCore::Exports::City(cachedCity));
     return GameCore::City::IInstancePtr();
 }
 

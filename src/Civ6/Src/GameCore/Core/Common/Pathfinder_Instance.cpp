@@ -612,20 +612,22 @@ GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::Pop() {
 // Linux XP2 RVA 0x2a51c90
 void GameCore::Pathfinder::Instance::CopyPath(const GameCore::Pathfinder::WorkingNode * endNode,
                                                GameCore::Pathfinder::ResultNodeArray & path) {
-    if (endNode) {
-        const WorkingNode * pkNode = endNode;
-        uint uiNodeCount = 0;
-        do {
-            pkNode = pkNode->m_pParent;
+    if (endNode != nullptr) {
+        const WorkingNode * pNode = endNode;
+        uint uiNodeCount = 1;
+        while (pNode->m_pParent != nullptr) {
+            pNode = pNode->m_pParent;
             ++uiNodeCount;
-        } while (pkNode);
+        }
+
         path.resize(uiNodeCount);
         path[0] = *endNode;
-        pkNode = endNode->m_pParent;
+
+        pNode = endNode;
         uint uiIndex = 1;
-        while (pkNode) {
-            path[uiIndex++] = *pkNode;
-            pkNode = pkNode->m_pParent;
+        while (pNode->m_pParent != nullptr) {
+            pNode = pNode->m_pParent;
+            path[uiIndex++] = *pNode;
         }
     } else {
         path.resize(0);

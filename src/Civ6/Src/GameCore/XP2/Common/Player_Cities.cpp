@@ -1132,25 +1132,24 @@ uint Cities::GetAICitiesCaptured(bool neverHuman) const {
     uint aiCitiesCaptured = 0;
     decltype(Begin()) it;
     const auto & kGameConfig = GameCore::Context::Globals::GetContext()->GetConfiguration();
-    it = Begin();
-    while (it != End()) {
+    for (it = Begin(); it != End(); it++) {
         const auto & kCity = *it;
         if (!kCity.IsDelayedDeath()) {
             const auto originalOwner = kCity.GetOriginalOwner();
             if (originalOwner != GameCore::PlayerTypes(-1) && originalOwner != GetPlayer().GetID()) {
                 auto & player = GameCore::Context::Globals::GetPlayer(originalOwner);
                 if (player.IsAI() && player.IsMajor()) {
-                    if (!neverHuman) {
-                        ++aiCitiesCaptured;
+                    if (neverHuman) {
+                        const char * nickname = kGameConfig.GetPlayerConfiguration(static_cast<uint>(originalOwner)).GetNickName();
+                        if (nickname == nullptr || nickname[0] == '\0') {
+                            ++aiCitiesCaptured;
+                        }
                     } else {
-                        const char * nickname = kGameConfig.GetPlayerConfiguration(
-                            static_cast<uint>(originalOwner)).GetNickName();
-                        if (!nickname || !nickname[0]) ++aiCitiesCaptured;
+                        ++aiCitiesCaptured;
                     }
                 }
             }
         }
-        it++;
     }
     return aiCitiesCaptured;
 }

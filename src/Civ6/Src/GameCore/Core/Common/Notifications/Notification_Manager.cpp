@@ -156,29 +156,37 @@ bool Manager::AcceptsNotifications(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2d2f040
 Player::ComponentID Manager::Send(PlayerTypes ePlayer, const Instance& kEntry) {
-    if (!IsInitialized()) return {};
-    if (Game::GetInstance().IsUninitializing()) return {};
-    const auto* row = Definitions::GetNotificationDefinitions().Find(uint(kEntry.GetType()));
-    if (!AcceptsNotifications(ePlayer) || !row) return {};
-    auto& list = EditPlayerNotifications(ePlayer);
-    if (list.IsRedundant(kEntry)) return {};
-    auto* entry = Create(kEntry.GetType(), PlayerTypes::NO_PLAYER, false, nullptr);
-    *entry = kEntry;
-    return list.Add(entry);
+    if (IsInitialized() && !Game::GetInstance().IsUninitializing()) {
+        const auto& definitions = Definitions::GetNotificationDefinitions();
+        const auto* row = definitions.Find(uint(kEntry.GetType()));
+        if (AcceptsNotifications(ePlayer) && row != nullptr) {
+            auto& list = EditPlayerNotifications(ePlayer);
+            if (!list.IsRedundant(kEntry)) {
+                auto* entry = Create(kEntry.GetType(), PlayerTypes::NO_PLAYER, false, nullptr);
+                *entry = kEntry;
+                return list.Add(entry);
+            }
+        }
+    }
+    return {};
 }
 
 // Linux XP2 RVA 0x2d2f120
 Player::ComponentID Manager::Send(PlayerTypes ePlayer, Instance* pkEntry) {
-    if (!pkEntry) return {};
-    if (IsInitialized() && !Game::GetInstance().IsUninitializing()) {
-        const auto* row = Definitions::GetNotificationDefinitions().Find(uint(pkEntry->GetType()));
-        if (AcceptsNotifications(ePlayer) && row) {
-            auto& list = EditPlayerNotifications(ePlayer);
-            pkEntry->SetPlayerID(ePlayer);
-            if (!list.IsRedundant(*pkEntry)) return list.Add(pkEntry);
+    if (pkEntry != nullptr) {
+        if (IsInitialized() && !Game::GetInstance().IsUninitializing()) {
+            const auto& definitions = Definitions::GetNotificationDefinitions();
+            const auto* row = definitions.Find(uint(pkEntry->GetType()));
+            if (AcceptsNotifications(ePlayer) && row != nullptr) {
+                auto& list = EditPlayerNotifications(ePlayer);
+                pkEntry->SetPlayerID(ePlayer);
+                if (!list.IsRedundant(*pkEntry)) {
+                    return list.Add(pkEntry);
+                }
+            }
         }
+        pkEntry->Release();
     }
-    pkEntry->Release();
     return {};
 }
 

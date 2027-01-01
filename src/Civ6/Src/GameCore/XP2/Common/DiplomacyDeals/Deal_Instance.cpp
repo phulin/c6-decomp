@@ -342,16 +342,16 @@ void Instance::ClearItems() {
 
 // Linux XP2 RVA 0x2c68620
 bool Instance::RemoveItem(Item::Instance* item) {
-    auto it = m_Items.begin();
-    while (it != m_Items.end()) {
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
         if (it->get() == item) {
             ItemPtrArray associated;
             FindAssociatedItems(*item, associated);
             RemoveItem(it);
-            for (Item::Instance* linked : associated) RemoveItem(linked);
+            for (Item::Instance* linked : associated) {
+                RemoveItem(linked);
+            }
             return true;
         }
-        ++it;
     }
     return false;
 }

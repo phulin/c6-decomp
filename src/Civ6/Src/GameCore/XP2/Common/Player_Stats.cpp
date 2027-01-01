@@ -1585,14 +1585,12 @@ int Stats::GetNumFollowers(bool bMustHaveFoundedReligion, bool bMustHaveMajority
     if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
         eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(eReligion) == -1) return iReturnValue;
-
-    for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
-        for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == eReligion) {
-                iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
-            } else if (bMustHaveMajorityReligion) {
-                iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
+    if (int(eReligion) != -1) {
+        for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
+            for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+                if (city->GetReligion().GetMajorityReligion() == eReligion || bMustHaveMajorityReligion) {
+                    iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
+                }
             }
         }
     }

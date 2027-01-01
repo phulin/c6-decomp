@@ -591,14 +591,11 @@ int32 IMapPlot::lGetYield(lua_State* L) {
     auto* plot = GetInstance(L, 1, true);
     const GameCore::YieldTypes yield = static_cast<GameCore::YieldTypes>(lua_tointeger(L, 2));
     const bool isCache = plot->IsKindOf(0x49ec56a8);
-    bool natureOnly;
-    GameCore::PlayerTypes player;
+    bool natureOnly = true;
+    GameCore::PlayerTypes player = static_cast<GameCore::PlayerTypes>(-1);
     if (isCache) {
         natureOnly = false;
         player = GameCore::Cache::Context::GetLocalObserver();
-    } else {
-        natureOnly = true;
-        player = static_cast<GameCore::PlayerTypes>(-1);
     }
     if (lua_gettop(L) >= 3) natureOnly = lua_toboolean(L, 3);
     if (lua_gettop(L) >= 4) {

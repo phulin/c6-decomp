@@ -343,21 +343,27 @@ void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildOb
 void Instance::Update(const EventStream::PlotEntry& event, const Plot::Instance& plot) {
     const int previous = int(plot.GetResourceType());
     const int current = event.m_kVariants.m_eResourceType;
-    if (previous == current) {
-        if (previous == -1) return;
+    if (previous != current) {
+        if (previous != -1) {
+            m_kResources.m_aiResourceCount[previous] -= plot.GetResourceCount();
+            if (!plot.IsWater()) {
+                m_kResources.m_aiLandResourceCount[previous] -= plot.GetResourceCount();
+            }
+        }
+        if (current != -1) {
+            m_kResources.m_aiResourceCount[current] += event.m_kVariants.m_iResourceNum;
+            if (!plot.IsWater()) {
+                m_kResources.m_aiLandResourceCount[current] += event.m_kVariants.m_iResourceNum;
+            }
+        }
+    } else if (previous != -1) {
         const int delta = event.m_kVariants.m_iResourceNum - plot.GetResourceCount();
-        if (!delta) return;
-        m_kResources.m_aiResourceCount[previous] += delta;
-        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[current] += delta;
-        return;
-    }
-    if (previous != -1) {
-        m_kResources.m_aiResourceCount[previous] -= plot.GetResourceCount();
-        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[previous] -= plot.GetResourceCount();
-    }
-    if (current != -1) {
-        m_kResources.m_aiResourceCount[current] += event.m_kVariants.m_iResourceNum;
-        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[current] += event.m_kVariants.m_iResourceNum;
+        if (delta != 0) {
+            m_kResources.m_aiResourceCount[previous] += delta;
+            if (!plot.IsWater()) {
+                m_kResources.m_aiLandResourceCount[current] += delta;
+            }
+        }
     }
 }
 

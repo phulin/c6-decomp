@@ -1019,14 +1019,16 @@ float ClimateData::GetTemperatureChange() const {
     const auto* map = Context::Globals::GetMap();
     if (!map) return 0.0f;
     const auto* size = Definitions::GetMapDefinitions().At(static_cast<unsigned>(map->GetMapSize()));
-    if (!size) return 0.0f;
-    const auto* row = Definitions::GetMap_XP2Definitions().Find(size->GetMapSizeTypeHash());
-    if (!row) return 0.0f;
-    const int perDegree = row->GetCO2For1DegreeTempRise();
-    if (perDegree < 1000) return 0.0f;
-    const float divisor = static_cast<float>(perDegree / 1000);
-    const float footprint = static_cast<float>(GetTotalCO2Footprint());
-    return footprint / divisor;
+    if (size != nullptr) {
+        const auto* row = Definitions::GetMap_XP2Definitions().Find(size->GetMapSizeTypeHash());
+        if (row != nullptr) {
+            const float fCO2PerDegree = float(row->GetCO2For1DegreeTempRise() / 1000);
+            if (fCO2PerDegree > 0.0f) {
+                return GetTotalCO2Footprint() / fCO2PerDegree;
+            }
+        }
+    }
+    return 0.0f;
 }
 
 // Linux XP2 RVA 0x2968d10
@@ -1330,18 +1332,15 @@ uint ClimateData::GetStormPlots(const GameCore::StormID kID, GameCore::Game::Cli
 
 // Linux XP2 RVA 0x2969b20
 bool ClimateData::IsStormRevealed(const GameCore::Game::Climate::Storm & kStorm, GameCore::PlayerTypes ePlayer) const {
+    bool bRevealed = false;
     const auto & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
     GameCore::Game::Climate::PlotIndexVector aPlots;
     GetStormPlots(kStorm, aPlots);
-    bool bRevealed = false;
-    auto it = aPlots.begin();
-    const auto end = aPlots.end();
-    if (it != end) {
-        do {
-            const int iPlot = *it;
-            bRevealed = kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlot));
-            ++it;
-        } while (it != end && !bRevealed);
+    for (const int iPlot : aPlots) {
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlot))) {
+            bRevealed = true;
+            break;
+        }
     }
     return bRevealed;
 }
@@ -1352,14 +1351,11 @@ bool ClimateData::IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerT
     const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
     GameCore::Game::Climate::PlotIndexVector kPlots;
     GetStormPlots(kID, kPlots);
-    auto it = kPlots.begin();
-    const auto end = kPlots.end();
-    if (it != end) {
-        do {
-            const int iPlotIndex = *it;
-            bReturnValue = kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex));
-            ++it;
-        } while (it != end && !bReturnValue);
+    for (int iPlotIndex : kPlots) {
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) {
+            bReturnValue = true;
+            break;
+        }
     }
     return bReturnValue;
 }
@@ -1520,15 +1516,19 @@ bool ClimateData::IsDroughtActive(const GameCore::DroughtID kID) const {
 
 // Linux XP2 RVA 0x296a530
 bool ClimateData::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDrought, GameCore::PlayerTypes ePlayer) const {
+    bool bRevealed = false;
     if (kDrought.IsActive()) {
         const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
         GameCore::Game::Climate::PlotIndexVector kPlots;
         GetDroughtPlots(kDrought, kPlots);
-        for (int iPlotIndex : kPlots)
-            if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
-        return false;
+        for (int iPlotIndex : kPlots) {
+            if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) {
+                bRevealed = true;
+                break;
+            }
+        }
     }
-    return false;
+    return bRevealed;
 }
 
 // Linux XP2 RVA 0x296a6e0
@@ -2483,10 +2483,12 @@ int Manager::ScoreStormPlot(GameCore::Game::PossibleEvent & kEvent,
     int iScore = FindRequiredTilesAroundPlot(pkCandidatePlot, static_cast<uint>(iRequiredTiles),
         [this, &kEvent](const GameCore::Map::Plot::Instance * pkPlot) {
             return IsTerrainValid(kEvent.m_eRandomEvent, pkPlot->GetTerrainType());
-        }, vThrowaway) ? iSpacing + 1 : 0;
+        }, vThrowaway) * (iSpacing + 1);
     if (iScore > 0) {
         int iDistance = GetStormModel().GetPreviousStormDistanceFromPlot(pkCandidatePlot->GetIndex());
-        iScore += iDistance >= iSpacing ? 0 : iDistance - iSpacing;
+        if (iDistance < iSpacing) {
+            iScore += iDistance - iSpacing;
+        }
     }
     return iScore;
 }
@@ -2923,10 +2925,12 @@ int Manager::ScoreDroughtPlot(GameCore::Game::PossibleEvent & kEvent,
     int iScore = FindRequiredTilesAroundPlot(pkCandidatePlot, static_cast<uint>(iRequiredTiles),
         [this, &kEvent](const GameCore::Map::Plot::Instance * pkPlot) {
             return IsValidDroughtTile(kEvent.m_eRandomEvent, pkPlot);
-        }, vThrowaway) ? iSpacing + 1 : 0;
+        }, vThrowaway) * (iSpacing + 1);
     if (iScore > 0) {
         int iDistance = GetDroughtModel().GetPreviousDroughtDistanceFromPlot(pkCandidatePlot->GetIndex());
-        iScore += iDistance >= iSpacing ? 0 : iDistance - iSpacing;
+        if (iDistance < iSpacing) {
+            iScore += iDistance - iSpacing;
+        }
     }
     return iScore;
 }

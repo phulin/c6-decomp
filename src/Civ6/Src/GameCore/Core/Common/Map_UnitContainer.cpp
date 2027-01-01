@@ -288,15 +288,18 @@ void SparseComponentIDGrid::Write(Serialization::OStream& stream) const {
     stream << m_uiMaxIndex;
     const uint count = m_uiWidth * m_uiHeight;
     uint i = 0;
-    if (count) {
-        auto** entry = m_paEntries;
-        for (; i < count; ++entry, ++i) {
-            auto* cell = *entry;
-            if (!cell) continue;
+    auto** entry = m_paEntries;
+    while (i < count) {
+        auto* cell = *entry;
+        if (cell != nullptr) {
             stream << i;
             stream << static_cast<uint>(cell->size());
-            for (auto it = cell->begin(); it != cell->end(); ++it) stream << *it;
+            for (auto it = cell->begin(); it != cell->end(); ++it) {
+                stream << *it;
+            }
         }
+        ++entry;
+        ++i;
     }
 }
 

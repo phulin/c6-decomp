@@ -792,7 +792,7 @@ void Processor::Update(Instance & kPlayer) {
         stopwatch.SetDisabled(true);
     } else if (GameCore::Stopwatch::GetGlobalEnabled()) {
         message.Format("Player::Processor::Update player=%d turnActive=%d turn=%d",
-                       static_cast<int>(kPlayer.GetID()), static_cast<int>(turnActive),
+                       static_cast<int>(kPlayer.GetID()), turnActive ? 1 : 0,
                        static_cast<int>(GameCore::Game::GetInstance().GetCurrentGameTurn()));
         stopwatch.SetMessage(message.c_str());
         stopwatch.SetData0(static_cast<int>(kPlayer.GetID()));

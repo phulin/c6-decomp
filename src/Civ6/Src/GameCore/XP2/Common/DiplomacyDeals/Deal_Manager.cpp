@@ -75,15 +75,15 @@ struct WorkingDeal {
     WorkingDeal(const WorkingDeal&);
     // Linux XP2 RVA 0x2c76ab0
     WorkingDeal(WorkingDeal&& rhs) : m_eOtherPlayer(rhs.m_eOtherPlayer) {
-        m_pDeal[0] = std::move(rhs.m_pDeal[0]);
-        m_pDeal[1] = std::move(rhs.m_pDeal[1]);
+        m_pDeal[0].reset(rhs.m_pDeal[0].release());
+        m_pDeal[1].reset(rhs.m_pDeal[1].release());
     }
 
     // Linux XP2 RVA 0x2c76940
     WorkingDeal& operator=(WorkingDeal&& rhs) {
         m_eOtherPlayer = rhs.m_eOtherPlayer;
-        m_pDeal[0] = std::move(rhs.m_pDeal[0]);
-        m_pDeal[1] = std::move(rhs.m_pDeal[1]);
+        m_pDeal[0].reset(rhs.m_pDeal[0].release());
+        m_pDeal[1].reset(rhs.m_pDeal[1].release());
         return *this;
     }
     WorkingDeal& operator=(const WorkingDeal&);

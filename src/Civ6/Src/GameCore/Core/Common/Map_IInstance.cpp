@@ -531,12 +531,12 @@ bool IInstance::FindWater(GameCore::Map::Plot::Instance * pPlot, int iRange, boo
 bool IInstance::FindSecondContinent(GameCore::Map::Plot::Instance * pPlot, int iRange) const {
     const auto continent = pPlot->GetContinentType();
     if (pPlot->IsWater() || continent == GameCore::ContinentTypes::NO_CONTINENT) return false;
-    const int first = -iRange;
-    if (first > iRange) return false;
-    for (int dx = first; dx <= iRange; ++dx) {
-        for (int dy = first; dy <= iRange; ++dy) {
+    for (int dx = -iRange; dx <= iRange; ++dx) {
+        for (int dy = -iRange; dy <= iRange; ++dy) {
             const auto * plot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), dx, dy, iRange);
-            if (plot && !plot->IsWater() && plot->GetContinentType() != continent) return true;
+            if (plot != nullptr && !plot->IsWater() && plot->GetContinentType() != continent) {
+                return true;
+            }
         }
     }
     return false;

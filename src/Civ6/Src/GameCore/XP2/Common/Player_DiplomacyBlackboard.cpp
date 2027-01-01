@@ -708,12 +708,12 @@ void DiplomacyBlackboard::Deactivate(GameCore::PlayerTypes opponent, GameCore::I
 // Linux XP2 RVA 0x2adbcb0
 void DiplomacyBlackboard::Update() {
     for (int iI = 0; iI < 64; ++iI) {
-        for (auto & c6b2 : m_diplomaticModifiers[static_cast<size_t>(iI)]) { auto& modifierId = c6b2.first; (void)modifierId; auto& modifier = c6b2.second; (void)modifier;
-            GameCore::FixedPoint curValue = modifier.Value();
-            modifier.Update();
-            GameCore::FixedPoint newValue = modifier.Value();
-            if (newValue != curValue) {
-                LogModifierUpdate(GetPlayer().GetID(), GameCore::PlayerTypes(iI), modifier.GetName(), newValue);
+        for (auto& entry : m_diplomaticModifiers[iI]) {
+            const GameCore::FixedPoint oldValue = entry.second.Value();
+            entry.second.Update();
+            const GameCore::FixedPoint newValue = entry.second.Value();
+            if (newValue != oldValue) {
+                LogModifierUpdate(GetPlayer().GetID(), GameCore::PlayerTypes(iI), entry.second.GetName(), newValue);
             }
         }
     }

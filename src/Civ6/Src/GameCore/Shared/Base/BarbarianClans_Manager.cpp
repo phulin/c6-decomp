@@ -1776,8 +1776,15 @@ void GameCore::Barbarian::ClansManager::OnGameTurnEnded(uint uiCurrentTurn) {
                     if (pkCampPlot) {
                         if (pkCampPlot->GetUnitCount() > 0) {
                             auto * pkEditTribe = m_pBarbarianManager->GetTribe(kTribe.GetTribeIndex());
+#ifdef _MSC_VER
+                            if (pkEditTribe != nullptr) {
+                                pkEditTribe->ExpelForeignUnitsFromCamp();
+                                pkEditTribe->CreateDefender(kTribe.GetCampLocation());
+                            }
+#else
                             pkEditTribe->ExpelForeignUnitsFromCamp();
                             pkEditTribe->CreateDefender(kTribe.GetCampLocation());
+#endif
                         }
                     }
                 }

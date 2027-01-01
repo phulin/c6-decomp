@@ -659,11 +659,13 @@ bool Districts::IsContaminated(const GameCore::District::Instance * pkDistrict) 
 // Linux XP2 RVA 0x2886040
 bool Districts::IsOccupiedByEnemy(GameCore::DistrictTypes eDistrictType) const {
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return false;
-    const auto* pkDistrict = GetDistrict(index, false);
-    if (!pkDistrict) return false;
-    auto& movement = Rules::Movement::Get();
-    return movement.IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
+    if (index != DistrictTypes::NO_DISTRICT) {
+        const auto* pkDistrict = GetDistrict(index, false);
+        if (pkDistrict != nullptr) {
+            return Rules::Movement::Get().IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28860b0
