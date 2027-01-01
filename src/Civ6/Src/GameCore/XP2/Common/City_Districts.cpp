@@ -582,18 +582,22 @@ void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPil
     const auto districtType = pkDistrict->GetType();
     pkDistrict->SetPillaged(bPillaged);
 
-    auto&& r_ = Definitions::GetDistrictDefinitions();
-    const auto* district = r_.Find(static_cast<uint>(districtType));
-    const auto* districtXP2 = district
-        ? Definitions::GetDistrict_XP2Definitions().Find(district->GetDistrictTypeHash())
-        : nullptr;
-    const bool isCanal = districtXP2 && districtXP2->IsCanal();
+    bool bCanal = false;
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    const auto* pkDef = districts.Find(static_cast<uint>(districtType));
+    if (pkDef) {
+        const auto& districtsXP2 = Definitions::GetDistrict_XP2Definitions();
+        const auto* pkXP2Def = districtsXP2.Find(pkDef->GetDistrictTypeHash());
+        if (pkXP2Def && pkXP2Def->IsCanal()) {
+            bCanal = true;
+        }
+    }
 
     const int percent = EditCity().EditBuildQueue().OnDistrictPillagedStateChanged(pkDistrict);
     if (bPillaged) {
-        if (isCanal) {
-            Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation())
-                ->EditCityAttributes().SetDomainValid(GameCore::DomainMask::DOMAIN_MASK_SEA, false);
+        if (bCanal) {
+            auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation());
+            pkPlot->EditCityAttributes().SetDomainValid(GameCore::DomainMask::DOMAIN_MASK_SEA, false);
         }
 
         if (Context::Globals::GetGame() && eByCityTransferType == GameCore::CityTransferTypes(-1))
@@ -601,7 +605,7 @@ void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPil
 
         if (ePillagingPlayerForNotification != GameCore::PlayerTypes::NO_PLAYER) {
             auto& player = Context::Globals::GetPlayer(ePillagingPlayerForNotification);
-            const auto* notificationDistrict = r_.At(static_cast<uint>(districtType));
+            const auto* notificationDistrict = Definitions::GetDistrictDefinitions().At(static_cast<uint>(districtType));
             if (notificationDistrict) {
                 auto message = Localization::Lookup("LOC_NOTIFICATION_DISTRICT_PILLAGED_MESSAGE");
                 auto summary = Localization::Lookup("LOC_NOTIFICATION_DISTRICT_PILLAGED_SUMMARY");
@@ -613,9 +617,9 @@ void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPil
             }
         }
     } else {
-        if (isCanal) {
-            Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation())
-                ->EditCityAttributes().SetDomainValid(GameCore::DomainMask::DOMAIN_MASK_SEA, true);
+        if (bCanal) {
+            auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation());
+            pkPlot->EditCityAttributes().SetDomainValid(GameCore::DomainMask::DOMAIN_MASK_SEA, true);
         }
 
         Game::Fallout::Manager::GetInstance().RemoveFallout(pkDistrict->GetPlot()->GetIndex());

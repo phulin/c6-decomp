@@ -66,51 +66,41 @@ void PlotAdjacentToOwnerAtWar::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23c4fa0
 bool PlotAdjacentToOwnerAtWar::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    GameEffects::ArgumentProcessor arguments(parameters);
-    m_MinDistance = arguments.GetNumericValue("MinDistance", FixedPointT<8>(1)).AsInt();
-    m_MaxDistance = arguments.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinDistance = args.GetNumericValue("MinDistance", FixedPointT<8>(1)).AsInt();
+    m_MaxDistance = args.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
 
     const auto& context = GetContext();
-    const auto* contextPlayer = context->QueryInterface<IPlayerInterface>();
+    auto* ownerPlayerIFace = context->QueryInterface<IPlayerInterface>();
     const auto& subject = GetSubject();
-    const auto* subjectPlayer = subject->QueryInterface<IPlayerInterface>();
-    const auto* contextPlot = context->QueryInterface<IPlotInterface>();
-    const auto* subjectPlot = subject->QueryInterface<IPlotInterface>();
-    if (!contextPlayer || !subjectPlayer || !contextPlot || !subjectPlot) return false;
+    auto* subjectPlayerIFace = subject->QueryInterface<IPlayerInterface>();
+    auto* ownerPlotIFace = context->QueryInterface<IPlotInterface>();
+    auto* subjectPlotIFace = subject->QueryInterface<IPlotInterface>();
+    if (!ownerPlayerIFace || !subjectPlayerIFace || !ownerPlotIFace || !subjectPlotIFace) return false;
 
-    const auto* contextUnit = context->TryQueryInterface<IUnitInterface>();
-    const auto* subjectUnit = subject->TryQueryInterface<IUnitInterface>();
-    if (contextUnit || subjectUnit) {
-        {
-        auto& signals_ = parameters.GameEffects.GetSignals();
-        m_OnUnitMovedEventHandle = signals_.OnUnitMoved.Subscribe(
-            // Linux XP2 RVA 0x24173f0
-            [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
-                   const GameCore::PlotCoord& to) {
-                OnUnitMoved(unit, from, to);
-            });
-        }
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+    auto* ownerUnitInterface = context->TryQueryInterface<IUnitInterface>();
+    auto* subjectUnitInterface = subject->TryQueryInterface<IUnitInterface>();
+    if (ownerUnitInterface || subjectUnitInterface) {
+        // Linux XP2 RVA 0x24173f0
+        auto listener = [this](GameCore::Unit::Instance* pkUnit, const GameCore::PlotCoord& kFrom,
+                               const GameCore::PlotCoord& kTo) {
+            OnUnitMoved(pkUnit, kFrom, kTo);
+        };
+        m_OnUnitMovedEventHandle = gameEvents.OnUnitMoved.Subscribe(listener);
     }
-    {
-    auto& signals_ = parameters.GameEffects.GetSignals();
-    m_OnWarDeclaredHandle = signals_.OnWarDeclared.Subscribe(
-        // Linux XP2 RVA 0x24174d0
-        [this](GameCore::Player::Instance* const& a,
-               GameCore::Player::Instance* const& b,
-               GameCore::WarTypes warType,
-               bool) {
-            OnWarDeclared(a, b, warType);
-        });
-    }
-    {
-    auto& signals_ = parameters.GameEffects.GetSignals();
-    m_OnPeaceDeclaredHandle = signals_.OnPeaceDeclared.Subscribe(
-        // Linux XP2 RVA 0x24175b0
-        [this](GameCore::Player::Instance* const& a,
-               GameCore::Player::Instance* const& b) {
-            OnPeaceDeclared(a, b);
-        });
-    }
+
+    // Linux XP2 RVA 0x24174d0
+    auto warDeclared = [this](GameCore::Player::Instance* const& pkPlayer1, GameCore::Player::Instance* const& pkPlayer2,
+                              GameCore::WarTypes eWarType, bool) {
+        OnWarDeclared(pkPlayer1, pkPlayer2, eWarType);
+    };
+    // Linux XP2 RVA 0x24175b0
+    auto peaceDeclared = [this](GameCore::Player::Instance* const& pkPlayer1, GameCore::Player::Instance* const& pkPlayer2) {
+        OnPeaceDeclared(pkPlayer1, pkPlayer2);
+    };
+    m_OnWarDeclaredHandle = gameEvents.OnWarDeclared.Subscribe(warDeclared);
+    m_OnPeaceDeclaredHandle = gameEvents.OnPeaceDeclared.Subscribe(peaceDeclared);
     return true;
 }
 

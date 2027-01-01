@@ -1117,10 +1117,11 @@ bool NameManager::GenerateUnitName(const GameCore::Unit::Instance & unit, uint p
 
     GameCore::LocalizationString prefixName;
     GameCore::LocalizationString suffixName;
-    bool result = GetUnitNamePart(unit, prefix, prefixName, rndFcn);
-    if (result) result = GetUnitNamePart(unit, suffix, suffixName, rndFcn);
-    if (result) out.Format("{%s << {%s} << {%s}}", base.c_str(), prefixName.c_str(), suffixName.c_str());
-    return result;
+    if (GetUnitNamePart(unit, prefix, prefixName, rndFcn) && GetUnitNamePart(unit, suffix, suffixName, rndFcn)) {
+        out.Format("{%s << {%s} << {%s}}", base.c_str(), prefixName.c_str(), suffixName.c_str());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a01040

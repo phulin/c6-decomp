@@ -121,13 +121,13 @@ GameEffects::ModifierObjectTypeId Emergency::GetTypeId() const {
 
 // Linux XP2 RVA 0x23eae80
 IModifierObjectInterface* Emergency::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IEmergencyInterface::GetInterfaceTypeId())
+    if (type == IEmergencyInterface_TypeId)
         return static_cast<IEmergencyInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    if (type == IPlayerInterface_TypeId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == ICityInterface::GetInterfaceTypeId())
+    if (type == ICityInterface_TypeId)
         return static_cast<ICityInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(Emergency::ToString(), type);
     return nullptr;

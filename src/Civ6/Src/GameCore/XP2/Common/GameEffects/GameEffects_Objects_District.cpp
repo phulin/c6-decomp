@@ -141,17 +141,17 @@ GameEffects::ModifierObjectTypeId District::GetTypeId() const {
 
 // Linux XP2 RVA 0x23ea0d0
 IModifierObjectInterface* District::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == ICityInterface::GetInterfaceTypeId())
+    if (type == ICityInterface_TypeId)
         return static_cast<ICityInterface*>(this);
-    if (type == IDistrictInterface::GetInterfaceTypeId())
+    if (type == IDistrictInterface_TypeId)
         return static_cast<IDistrictInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    if (type == IPlayerInterface_TypeId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    if (type == IPlotInterface_TypeId)
         return static_cast<IPlotInterface*>(this);
-    if (type == ITeamInterface::GetInterfaceTypeId())
+    if (type == ITeamInterface_TypeId)
         return static_cast<ITeamInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(District::ToString(), type);
     return nullptr;

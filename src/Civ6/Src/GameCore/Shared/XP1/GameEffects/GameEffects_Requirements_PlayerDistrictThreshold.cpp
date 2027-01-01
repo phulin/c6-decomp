@@ -51,38 +51,39 @@ bool PlayerDistrictThreshold::OnInitialize(const GameEffects::RequirementParamet
     m_iMinNumberDistricts = args.GetNumericValue(
         "MinDistrictsNeeded", FixedPointT<8>(3)).AsInt();
 
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+
     std::weak_ptr<PlayerDistrictThreshold> city_built_weak =
         std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
     auto city_built = [city_built_weak](GameCore::City::Instance * city, bool) {
         if (auto self = city_built_weak.lock()) self->OnCityBuilt(city);
     };
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnCityBuilt = signals.OnCityBuilt.Subscribe(city_built);
+    m_OnCityBuilt = gameEvents.OnCityBuilt.Subscribe(city_built);
 
     std::weak_ptr<PlayerDistrictThreshold> city_destroyed_weak =
         std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
     auto city_destroyed = [city_destroyed_weak](const GameCore::City::Instance * city) {
         if (auto self = city_destroyed_weak.lock()) if (city) self->OnCityDestroyed(city);
     };
-    m_OnCityDestroyed = signals.OnCityDestroyed.Subscribe(city_destroyed);
+    m_OnCityDestroyed = gameEvents.OnCityDestroyed.Subscribe(city_destroyed);
 
     std::weak_ptr<PlayerDistrictThreshold> city_population_changed_weak =
         std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
     auto city_population_changed =
         [city_population_changed_weak](const GameCore::City::Instance * city, int change) {
-            if (auto self = city_population_changed_weak.lock()) if (city)
-                self->OnCityPopulationChanged(city, change);
-        };
-    m_OnCityPopulationChanged = signals.OnCityPopulationChanged.Subscribe(
+        if (auto self = city_population_changed_weak.lock()) if (city)
+            self->OnCityPopulationChanged(city, change);
+    };
+    m_OnCityPopulationChanged = gameEvents.OnCityPopulationChanged.Subscribe(
         city_population_changed);
 
     std::weak_ptr<PlayerDistrictThreshold> district_constructed_weak =
         std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
     auto district_constructed =
         [district_constructed_weak](const GameEffects::DistrictReference & district, bool) {
-            if (auto self = district_constructed_weak.lock()) self->OnDistrictConstructed(district);
-        };
-    m_OnDistrictConstructed = signals.OnDistrictConstructed.Subscribe(district_constructed);
+        if (auto self = district_constructed_weak.lock()) self->OnDistrictConstructed(district);
+    };
+    m_OnDistrictConstructed = gameEvents.OnDistrictConstructed.Subscribe(district_constructed);
     return true;
 }
 

@@ -880,11 +880,11 @@ GameCore::FixedPoint Instance::CalculateTradeRouteDestinationYield(
     destinationAmount += rTradeManager.CalculateDestinationYieldFromModifiers(
         originCity, destinationCity, yield, resource, !ignorePath);
     if (originCity != destinationCity) {
-        const auto& kDestinationCityTrade = Context::Globals::GetPlayer(destinationCity.GetOwner()).GetTrade();
-        destinationAmount *= kDestinationCityTrade.GetInternationalYieldModifier(yield);
+        destinationAmount = destinationAmount *
+            Context::Globals::GetPlayer(destinationCity.GetOwner()).GetTrade().GetInternationalYieldModifier(yield);
     }
-    const auto& kDestinationCityTrade = Context::Globals::GetPlayer(destinationCity.GetOwner()).GetTrade();
-    destinationAmount = destinationAmount * kDestinationCityTrade.GetDestinationYieldModifier(yield);
+    destinationAmount = destinationAmount *
+        Context::Globals::GetPlayer(destinationCity.GetOwner()).GetTrade().GetDestinationYieldModifier(yield);
     return destinationAmount;
 }
 

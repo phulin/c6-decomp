@@ -5155,48 +5155,55 @@ bool BuildQueue::PreCreateDistrict(const GameCore::Definition::District & kDistr
 // Linux XP2 RVA 0x2859b00
 bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDistrictDefinition,
     const GameCore::PlotCoord & kLocation, bool bIsProduction) {
-    auto* pkMap = Context::Globals::EditMap();
+    Player::Instance& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    Map::Instance* pkMap = Context::Globals::EditMap();
     const auto eDistrict = DistrictTypes(kDistrictDefinition.GetCollectionIndex());
     auto* pkDistrictPlot = pkMap->EditPlot(kLocation);
     auto& kBuilder = pkMap->GetImprovementBuilder();
-    if (!pkDistrictPlot) return false;
-    if (!kBuilder.SetDistrictType(pkDistrictPlot, eDistrict, GetCity().GetOwner())) return true;
-
-    auto* pkDistrict = CManager::EditDistrictAt(pkDistrictPlot->GetLocation());
-    if (!pkDistrict) return true;
-    City::Manager::SetComplete(pkDistrict, true, true);
-    RemoveDistrictProgress(pkDistrict);
-
-    const auto& defs_ = Definitions::GetDistrict_XP2Definitions();
-    const auto* pkXP2DistrictInfo = defs_.Find(
-        kDistrictDefinition.GetDistrictTypeHash());
-    if (pkXP2DistrictInfo && pkXP2DistrictInfo->IsCanal() && pkDistrictPlot->HasCityAttributes()) {
-        pkDistrictPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_SEA, true);
-        Rules::Cities::Get().MarkAdjacentCitiesNavigable(pkDistrictPlot);
+    if (pkDistrictPlot == nullptr) {
+        return false;
     }
 
-    bool bCaptureOwnedTiles;
-    if (Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().IsCultureBombTrigger(eDistrict, &bCaptureOwnedTiles))
-        Rules::Economic::Get().DoCultureBombAt(kLocation, bCaptureOwnedTiles);
-    if (Context::Globals::GetPlayer(GetCity().GetOwner()).GetMoveCapitalDistict() == eDistrict)
-        City::Manager::MoveCapital(Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(), &EditCity());
+    if (kBuilder.SetDistrictType(pkDistrictPlot, eDistrict, GetCity().GetOwner())) {
+        auto* pkDistrict = CManager::EditDistrictAt(pkDistrictPlot->GetLocation());
+        if (pkDistrict) {
+            City::Manager::SetComplete(pkDistrict, true, true);
+            RemoveDistrictProgress(pkDistrict);
 
-    Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
-        pkDistrict->GetComponentID(), pkDistrict->GetLocation(), int(eDistrict), 100);
-    Rules::Appeal::Get().Update(pkDistrict->GetLocation());
-    if (bIsProduction) {
-        Reporting::Event::Send(0x3182bc8e, GetCity().GetComponentID(),
-            2, int(kDistrictDefinition.GetCollectionIndex()));
-    }
+            const auto& districtsXP2 = Definitions::GetDistrict_XP2Definitions();
+            const auto* pkXP2DistrictInfo = districtsXP2.Find(kDistrictDefinition.GetDistrictTypeHash());
+            if (pkXP2DistrictInfo && pkXP2DistrictInfo->IsCanal() && pkDistrictPlot->HasCityAttributes()) {
+                pkDistrictPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_SEA, true);
+                Rules::Cities::Get().MarkAdjacentCitiesNavigable(pkDistrictPlot);
+            }
 
-    Context::Globals::GetPlayer(GetCity().GetOwner()).EditDistricts().RecomputeCost(eDistrict);
-    GameCore::RevealedState eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
-        pkDistrictPlot->GetLocation());
-    Player::Initializer::StartingBuildings(*Context::Globals::GetConfiguration(), Context::Globals::GetPlayer(GetCity().GetOwner()),
-        pkDistrictPlot->GetLocation(), m_pCity.edit(), eDistrict);
-    const bool bVisibilityUpdatesDisabled = Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
-    if (eVisState != RevealedState::NOT_REVEALED && !bVisibilityUpdatesDisabled) {
-        Reporting::Event::Send(0x28d6ebbe, pkDistrict->GetComponentID(), int(eVisState));
+            bool bOwnedTiles;
+            if (kPlayer.GetCulture().IsCultureBombTrigger(eDistrict, &bOwnedTiles)) {
+                Rules::Economic::Get().DoCultureBombAt(kLocation, bOwnedTiles);
+            }
+
+            if (kPlayer.GetMoveCapitalDistict() == eDistrict) {
+                City::Manager::MoveCapital(kPlayer.GetID(), &EditCity());
+            }
+
+            Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
+                pkDistrict->GetComponentID(), pkDistrict->GetLocation(), int(eDistrict), 100);
+            Rules::Appeal::Get().Update(pkDistrict->GetLocation());
+            if (bIsProduction) {
+                Reporting::Event::Send(0x3182bc8e, GetCity().GetComponentID(),
+                    2, int(kDistrictDefinition.GetCollectionIndex()));
+            }
+            kPlayer.EditDistricts().RecomputeCost(eDistrict);
+
+            GameCore::RevealedState eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
+                pkDistrictPlot->GetLocation());
+            const Configuration::Game::Instance* const pconfig = Context::Globals::GetConfiguration();
+            Player::Initializer::StartingBuildings(*pconfig, kPlayer, pkDistrictPlot->GetLocation(), m_pCity.edit(), eDistrict);
+            if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled() &&
+                eVisState != RevealedState::NOT_REVEALED) {
+                Reporting::Event::Send(0x28d6ebbe, pkDistrict->GetComponentID(), int(eVisState));
+            }
+        }
     }
     return true;
 }

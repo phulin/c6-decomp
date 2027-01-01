@@ -419,24 +419,23 @@ int Gold::GetUnitPurchaseCost(GameCore::YieldTypes ePurchaseYield,
     const auto* pkUnitDefinition = kUnitTypes.At(static_cast<uint>(eUnit));
     if (!pkUnitDefinition) return 0;
 
-    auto&& r_ = GetCity();
-    const auto& kBuildQueue = r_.GetBuildQueue();
+    const auto& kBuildQueue = GetCity().GetBuildQueue();
     const int iProductionCost = kBuildQueue.GetUnitProductionCost(eUnit, eFormation);
     int iCost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
         iProductionCost, ePurchaseYield);
 
     int iDiscount = GetUnitCostModifier(eUnit);
-    const auto& kBonuses = Player::Bonuses::Get(r_.GetOwner());
-    const GameCore::GovernmentBonusTypes eBonus = ePurchaseYield == YIELD_GOLD
-        ? GameCore::GovernmentBonusTypes(0x7530bd65u)
-        : GameCore::GovernmentBonusTypes(0xc25143f9u);
-    iDiscount += kBonuses.GetTotalBonus(eBonus);
+    if (ePurchaseYield == YIELD_GOLD) {
+        iDiscount += Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
+    } else {
+        iDiscount += Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
+    }
     if (iDiscount != 0) {
-        iCost = ((100 - iDiscount) * iCost) / 100;
+        iCost = (iCost * (100 - iDiscount)) / 100;
         if (iCost < 1) iCost = 1;
     }
 
-    const auto& kPlayerUnits = Context::Globals::GetPlayer(r_.GetOwner()).GetUnits();
+    const auto& kPlayerUnits = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
     if (Definition::Utility::NameToFormationClassType(pkUnitDefinition->GetFormationClassHash()) !=
         static_cast<GameCore::FormationClassTypes>(2)) {
         if (kPlayerUnits.GetFavoredProductionYield() == ePurchaseYield) {
@@ -460,38 +459,40 @@ int Gold::GetUnitPurchaseCost(GameCore::YieldTypes ePurchaseYield,
 // Linux XP2 RVA 0x2887e30
 int Gold::GetBuildingPurchaseCost(GameCore::YieldTypes ePurchaseYield,
     GameCore::BuildingTypes eBuilding) const {
-    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-    if (!building) return 0;
+    const auto& kBuildingTypes = Definitions::GetBuildingDefinitions();
+    const auto* pkBuildingDefinition = kBuildingTypes.Find(static_cast<uint>(eBuilding));
+    if (!pkBuildingDefinition) return 0;
 
-    int cost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
-        building->GetCost(), ePurchaseYield);
-    cost = Rules::Economic::Get().AdjustForGameSpeed(cost);
+    int iCost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
+        pkBuildingDefinition->GetCost(), ePurchaseYield);
+    iCost = Rules::Economic::Get().AdjustForGameSpeed(iCost);
 
-    int iTotalDiscount;
-    if (ePurchaseYield == YIELD_GOLD)
-        iTotalDiscount = Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
-    else
-        iTotalDiscount = Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
-    iTotalDiscount += GetBuildingCostModifier(eBuilding);
+    int iDiscount = GetBuildingCostModifier(eBuilding);
+    if (ePurchaseYield == YIELD_GOLD) {
+        iDiscount += Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
+    } else {
+        iDiscount += Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
+    }
 
-    const auto majorityReligion = GetCity().GetReligion().GetMajorityReligion();
-    if (static_cast<int>(majorityReligion) > 0) {
-    auto&& r_ = Game::Religion::Get();
-        if (r_.IsEnabledByThisReligion(majorityReligion, eBuilding)) {
-            const auto* religionInfo = r_.GetReligion(majorityReligion);
-            if (religionInfo && religionInfo->m_eFounder != GameCore::PlayerTypes::NO_PLAYER) {
-                const auto& founder = Context::Globals::GetPlayer(religionInfo->m_eFounder);
-                iTotalDiscount += founder.GetReligion().GetReligionBuildingDiscount();
+    const GameCore::ReligionTypes eReligion = GetCity().GetReligion().GetMajorityReligion();
+    if (static_cast<int>(eReligion) > 0 && Game::Religion::Get().IsEnabledByThisReligion(eReligion, eBuilding)) {
+        const Game::ReligionData* const pkReligion = Game::Religion::Get().GetReligion(eReligion);
+        if (pkReligion) {
+            const GameCore::PlayerTypes eFounder = pkReligion->m_eFounder;
+            if (eFounder != GameCore::PlayerTypes::NO_PLAYER) {
+                const int iFounderDiscount = Context::Globals::GetPlayer(eFounder).GetReligion().GetReligionBuildingDiscount();
+                iDiscount += iFounderDiscount;
             }
         }
     }
 
-    if (iTotalDiscount > 0) {
-        cost = ((100 - iTotalDiscount) * cost) / 100;
-        if (cost < 1) cost = 1;
+    if (iDiscount > 0) {
+        iCost = (iCost * (100 - iDiscount)) / 100;
+        if (iCost < 1) iCost = 1;
     }
-    const int divisor = Context::Globals::GetParameters()->PURCHASE_DIVISOR();
-    return cost - cost % divisor;
+
+    const int iDivisor = Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    return iCost - iCost % iDivisor;
 }
 
 // Linux XP2 RVA 0x2887fa0

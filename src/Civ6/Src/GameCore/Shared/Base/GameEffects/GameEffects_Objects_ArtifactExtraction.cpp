@@ -115,11 +115,11 @@ std::string ArtifactExtraction::GetName() const {
 
 // Linux XP2 RVA 0x2372560
 IModifierObjectInterface* ArtifactExtraction::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    if (type == IPlotInterface_TypeId)
         return static_cast<IPlotInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
-    if (type == IRandomInterface::GetInterfaceTypeId())
+    if (type == IRandomInterface_TypeId)
         return static_cast<IRandomInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(ArtifactExtraction::ToString(), type);
     return nullptr;

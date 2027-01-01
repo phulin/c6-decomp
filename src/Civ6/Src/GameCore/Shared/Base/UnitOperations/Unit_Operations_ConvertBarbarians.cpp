@@ -148,37 +148,30 @@ ConvertBarbarians::ConvertBarbarians() {
 bool ConvertBarbarians::CanStart(const Unit::Instance * pkUnit, const Operation &,
                                  const Map::Plot::Instance *, bool bIsExclusionTest,
                                  ResultsType *) const {
-    const auto * map = Context::Globals::GetMap();
+    const Map::Instance* pkMap = Context::Globals::GetMap();
     if (pkUnit->GetReligion().GetSpreadCharges() <= 0) return false;
     if (!pkUnit->GetReligion().IsConvertsBarbarians()) return false;
     const bool canMove = pkUnit->CanMove();
     if (!canMove || bIsExclusionTest) return canMove;
 
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto * plot = map->GetAdjacentPlot(pkUnit->GetLocation(),
-            static_cast<DirectionTypes>(direction));
-        if (!plot) continue;
-
-        const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
-            plot->GetLocation(), 0u);
-        auto unit = units.begin();
-        if (unit != units.end()) {
-            do {
-                if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) return true;
-                ++unit;
-            } while (unit != units.end());
+    const uint uiLayerID = 0;
+    for (int i = 0; i < 6; ++i) {
+        const auto* pkAdjPlot = pkMap->GetAdjacentPlot(pkUnit->GetLocation(), static_cast<DirectionTypes>(i));
+        if (pkAdjPlot != nullptr) {
+            const Map::ComponentIDFixedVector& kPlotUnits =
+                Context::Globals::GetMap()->GetUnits().GetUnits(pkAdjPlot->GetLocation(), uiLayerID);
+            for (auto itrUnit = kPlotUnits.begin(); itrUnit != kPlotUnits.end(); ++itrUnit) {
+                const auto& kPlayer = Context::Globals::GetPlayer((*itrUnit).GetOwner());
+                if (kPlayer.IsBarbarian()) return true;
+            }
         }
     }
 
-    auto unit = Context::Globals::GetMap()->GetUnits().GetUnits(
-        pkUnit->GetLocation(), 0u).begin();
-    if (unit != Context::Globals::GetMap()->GetUnits().GetUnits(
-        pkUnit->GetLocation(), 0u).end()) {
-        do {
-            if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) return true;
-            ++unit;
-        } while (unit != Context::Globals::GetMap()->GetUnits().GetUnits(
-        pkUnit->GetLocation(), 0u).end());
+    const Map::ComponentIDFixedVector& kPlotUnits =
+        Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLocation(), uiLayerID);
+    for (auto itrUnit = kPlotUnits.begin(); itrUnit != kPlotUnits.end(); ++itrUnit) {
+        const auto& kPlayer = Context::Globals::GetPlayer((*itrUnit).GetOwner());
+        if (kPlayer.IsBarbarian()) return true;
     }
     return false;
 }

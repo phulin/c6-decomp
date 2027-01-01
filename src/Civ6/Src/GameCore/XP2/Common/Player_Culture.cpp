@@ -1389,8 +1389,7 @@ void Culture::Reset() {
 
 // Linux XP2 RVA 0x2a71e10
 void Culture::DoCulture() {
-    auto&& r_ = GetPlayer();
-    if (r_.IsMajor()) SetLastTurnStaycationers(GetStaycationers());
+    if (GetPlayer().IsMajor()) SetLastTurnStaycationers(GetStaycationers());
     m_eCivicCompletedThisTurn = GameCore::CivicTypes(-1);
     m_bGovernmentChangeConsidered = false;
 
@@ -1415,7 +1414,7 @@ void Culture::DoCulture() {
         ChangeCulturalProgress(progressingCivic, cultureThisTurn);
     }
 
-    if (r_.IsMajor()) {
+    if (GetPlayer().IsMajor()) {
         RecordTourism();
         ApplyTourism();
         DistributeTourists();
@@ -1439,10 +1438,10 @@ void Culture::DoCulture() {
     ObsoletePolicies();
     CheckGovernmentNotifications();
     GameCore::Reporting::Notification::Send(
-        r_.GetID(), 0xe1d3d3acu);
+        GetPlayer().GetID(), 0xe1d3d3acu);
     GameCore::Reporting::Event::Send(
         0x80f1366du,
-        static_cast<int>(r_.GetID()));
+        static_cast<int>(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2a73140
@@ -2642,7 +2641,7 @@ bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPo
     GameCore::FixedPoint xDelta = xNewValue
         - m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)];
     m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = xNewValue;
-    if (GameCore::FixedPoint(0) < xDelta) {
+    if (xDelta > 0) {
         m_xLifetimeCulture += xDelta;
         const int iTourismGlobal =
             GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
@@ -4101,10 +4100,11 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
     }
 
     auto& gameCulture = GameCore::Game::Culture::Edit();
+    const auto& greatWorks = GameCore::Definitions::GetGreatWorkDefinitions();
     for (const auto& item : itemsToAdd) {
         const auto eType = gameCulture.GetGreatWorks()[static_cast<unsigned int>(item)].m_eType;
         if (eType == GameCore::GreatWorkTypes(-1)) continue;
-        const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(GameCore::Definitions::GetGreatWorkDefinitions().At(
+        const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorks.At(
             static_cast<unsigned int>(eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
         const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
             [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {
@@ -4117,7 +4117,7 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
     if (additionalItem != GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
         const auto eType = gameCulture.GetGreatWorks()[static_cast<unsigned int>(additionalItem)].m_eType;
         if (eType != GameCore::GreatWorkTypes(-1)) {
-            const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(GameCore::Definitions::GetGreatWorkDefinitions().At(
+            const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorks.At(
                 static_cast<unsigned int>(eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
             const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
                 [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {

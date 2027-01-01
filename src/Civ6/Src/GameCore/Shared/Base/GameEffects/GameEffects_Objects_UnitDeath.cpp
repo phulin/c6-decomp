@@ -160,13 +160,13 @@ std::string UnitDeath::GetName() const {
 
 // Linux XP2 RVA 0x2373530
 IModifierObjectInterface* UnitDeath::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    if (type == IPlotInterface_TypeId)
         return static_cast<IPlotInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
-    if (type == IUnitDeathInterface::GetInterfaceTypeId())
+    if (type == IUnitDeathInterface_TypeId)
         return static_cast<IUnitDeathInterface*>(this);
-    if (type == IRandomInterface::GetInterfaceTypeId())
+    if (type == IRandomInterface_TypeId)
         return static_cast<IRandomInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(UnitDeath::ToString(), type);
     return nullptr;

@@ -75,14 +75,15 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
         "AverageWallLevelThreshold", FixedPointT<8>(0)).AsFloat();
     m_bAboveThreshold = arguments.GetBooleanValue("AboveThreshold", true);
 
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+
     std::weak_ptr<PlayerWallThreshold> weak1 =
         std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
     // Linux XP2 RVA 0x24167d0
     auto listener1 = [weak1](GameCore::City::Instance * city, bool) {
         if (auto self = weak1.lock()) self->OnCityBuilt(city);
     };
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnCityBuilt = signals.OnCityBuilt.Subscribe(listener1);
+    m_OnCityBuilt = gameEvents.OnCityBuilt.Subscribe(listener1);
 
     std::weak_ptr<PlayerWallThreshold> weak2 =
         std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
@@ -90,7 +91,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
     auto listener2 = [weak2](const GameCore::City::Instance * city) {
         if (auto self = weak2.lock()) if (city) self->OnCityDestroyed(city);
     };
-    m_OnCityDestroyed = signals.OnCityDestroyed.Subscribe(listener2);
+    m_OnCityDestroyed = gameEvents.OnCityDestroyed.Subscribe(listener2);
 
     std::weak_ptr<PlayerWallThreshold> weak3 =
         std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
@@ -102,7 +103,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
         if (auto self = weak3.lock()) if (city)
             self->OnBuildingConstructed(city, building, count, original);
     };
-    m_OnBuildingConstructed = signals.OnBuildingConstructed.Subscribe(listener3);
+    m_OnBuildingConstructed = gameEvents.OnBuildingConstructed.Subscribe(listener3);
 
     std::weak_ptr<PlayerWallThreshold> weak4 =
         std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
@@ -114,7 +115,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
         if (auto self = weak4.lock()) if (city)
             self->OnBuildingDestroyed(city, building, count, original);
     };
-    m_OnBuildingDestroyed = signals.OnBuildingDestroyed.Subscribe(listener4);
+    m_OnBuildingDestroyed = gameEvents.OnBuildingDestroyed.Subscribe(listener4);
 
     std::weak_ptr<PlayerWallThreshold> weak5 =
         std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
@@ -125,7 +126,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
         if (auto self = weak5.lock()) if (city)
             self->OnBuildingPillageChanged(city, building, pillage);
     };
-    m_OnBuildingPillageChanged = signals.OnBuildingPillageChanged.Subscribe(listener5);
+    m_OnBuildingPillageChanged = gameEvents.OnBuildingPillageChanged.Subscribe(listener5);
     return true;
 }
 

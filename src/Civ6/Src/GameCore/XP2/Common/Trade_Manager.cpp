@@ -1828,17 +1828,17 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
     const Map::Instance & kMap = Map::GetInstance();
     PlotCoord originalTraderLocation;
     originalTraderLocation.SetInvalid();
-    auto&& r_ = pOwner->GetUnits();
-    if (r_.Find(traderUnit.GetID())) {
-        originalTraderLocation = r_.Find(traderUnit.GetID())->GetLocation();
-        if (relocateTrader && originalTraderLocation.IsValid() && !r_.Find(traderUnit.GetID())->IsDead() &&
-            !r_.Find(traderUnit.GetID())->IsDelayedDeath()) {
+    Unit::Instance * pTraderUnit = pOwner->GetUnits().Find(traderUnit.GetID());
+    if (pTraderUnit) {
+        originalTraderLocation = pTraderUnit->GetLocation();
+        if (relocateTrader && originalTraderLocation.IsValid() && !pTraderUnit->IsDead() &&
+            !pTraderUnit->IsDelayedDeath()) {
             PlotCoord preferredLocation;
             preferredLocation.SetInvalid();
             City::Instance * pOriginCity = pOwner->GetCities().Find(originCity.GetID());
             if (pOriginCity && !pOriginCity->IsDelayedDeath())
                 preferredLocation = pOriginCity->GetLocation();
-            RelocateTrader(r_.Find(traderUnit.GetID()), preferredLocation);
+            RelocateTrader(pTraderUnit, preferredLocation);
         }
     }
 

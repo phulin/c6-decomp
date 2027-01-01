@@ -922,46 +922,47 @@ bool Buildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
 void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
                             bool fromCityTransfer,
                             GameCore::PlayerTypes ePillagingPlayerForNotification) {
-    if (m_abPillaged[static_cast<int>(eBuilding)] == bNewValue && !fromCityTransfer) return;
-
-    const auto* pkBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
-    const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
-        pkBuildingInfo->GetBuildingTypeHash());
-    if (pkBuildingInfo && Context::Globals::EditMap()) {
-        const int iBuildingLocationIndex = GetBuildingLocation(eBuilding);
-        auto* pkPlot = Context::Globals::EditMap()->EditPlot(iBuildingLocationIndex);
-        if (pkPlot) {
-            m_abPillaged[static_cast<int>(eBuilding)] = bNewValue;
-            if (bNewValue) {
-                const int iPercentBuilt = 100 - Context::Globals::GetParameters()->PILLAGE_BUILDING_REPAIR_PERCENT();
-                EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, iPercentBuilt);
-                if (ePillagingPlayerForNotification != PlayerTypes::NO_PLAYER) {
-                    auto& kPillagingPlayer = Context::Globals::GetPlayer(ePillagingPlayerForNotification);
-                    Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_BUILDING_PILLAGED_MESSAGE");
-                    Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_BUILDING_PILLAGED_SUMMARY");
-                    szSummary << pkBuildingInfo->GetName();
-                    szSummary << GetCity().GetName();
-                    szSummary << kPillagingPlayer.GetCivilizationDescription();
-                    Reporting::Notification::Send(
-                        GetCity().GetOwner(),
-                        0x0cfc1e1c, pkPlot->GetLocation(), szMessage, szSummary);
+    if (m_abPillaged[static_cast<int>(eBuilding)] != bNewValue || fromCityTransfer) {
+        const auto* pkBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+        const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
+            pkBuildingInfo->GetBuildingTypeHash());
+        auto* pkMap = Context::Globals::EditMap();
+        if (pkBuildingInfo && pkMap) {
+            const int iBuildingLocationIndex = GetBuildingLocation(eBuilding);
+            auto* pkPlot = pkMap->EditPlot(iBuildingLocationIndex);
+            if (pkPlot) {
+                m_abPillaged[static_cast<int>(eBuilding)] = bNewValue;
+                if (bNewValue) {
+                    const int iPercentBuilt = 100 - Context::Globals::GetParameters()->PILLAGE_BUILDING_REPAIR_PERCENT();
+                    EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, iPercentBuilt);
+                    if (ePillagingPlayerForNotification != PlayerTypes::NO_PLAYER) {
+                        auto& kPillagingPlayer = Context::Globals::GetPlayer(ePillagingPlayerForNotification);
+                        Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_BUILDING_PILLAGED_MESSAGE");
+                        Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_BUILDING_PILLAGED_SUMMARY");
+                        szSummary << pkBuildingInfo->GetName();
+                        szSummary << GetCity().GetName();
+                        szSummary << kPillagingPlayer.GetCivilizationDescription();
+                        Reporting::Notification::Send(
+                            GetCity().GetOwner(),
+                            0x0cfc1e1c, pkPlot->GetLocation(), szMessage, szSummary);
+                    }
+                } else {
+                    EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, 100);
                 }
-            } else {
-                EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, 100);
+                if (buildingDefXp2 && buildingDefXp2->IsBridge())
+                    pkPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_LAND, !bNewValue);
             }
-            if (buildingDefXp2 && buildingDefXp2->IsBridge())
-                pkPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_LAND, !bNewValue);
         }
+
+        auto* pkGame = Context::Globals::GetGame();
+        if (pkGame)
+            pkGame->GetSignals().OnBuildingPillageChanged.Dispatch(m_pCity.get(), eBuilding, bNewValue);
+
+        const auto kBuildingLocation = Context::Globals::GetMap()->GetPlotXY(GetBuildingLocation(eBuilding));
+        Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0x51330671),
+                               GetCity().GetComponentID(), kBuildingLocation, static_cast<int>(eBuilding), static_cast<int>(bNewValue));
+        Rules::Appeal::Get().Update(kBuildingLocation);
     }
-
-    auto* pkGame = Context::Globals::GetGame();
-    if (pkGame)
-        pkGame->GetSignals().OnBuildingPillageChanged.Dispatch(m_pCity.get(), eBuilding, bNewValue);
-
-    const auto kBuildingLocation = Context::Globals::GetMap()->GetPlotXY(GetBuildingLocation(eBuilding));
-    Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0x51330671),
-                           GetCity().GetComponentID(), kBuildingLocation, static_cast<int>(eBuilding), static_cast<int>(bNewValue));
-    Rules::Appeal::Get().Update(kBuildingLocation);
 }
 
 // Linux XP2 RVA 0x2864f00

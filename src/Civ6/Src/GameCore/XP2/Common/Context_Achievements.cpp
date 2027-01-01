@@ -2756,9 +2756,12 @@ void Achievements::OnCityBuilt(City::Instance* pCity, bool) {
         islands.reserve(cities.GetCount());
         for (const auto& city : cities) {
             const auto* plot = city.GetPlot();
-            if (!plot) continue;
-            const auto* landmass = plot->GetLandmass();
-            if (landmass && landmass->GetPlotCount() <= 5) islands.push_back(landmass->GetID());
+            if (plot) {
+                const auto* landmass = plot->GetLandmass();
+                if (landmass) {
+                    if (landmass->GetPlotCount() <= 5) islands.push_back(landmass->GetID());
+                }
+            }
         }
         ASL::StdLib::Sort::sort(islands.begin(), islands.end());
         islands.erase(std::unique(islands.begin(), islands.end()), islands.end());
@@ -2767,8 +2770,9 @@ void Achievements::OnCityBuilt(City::Instance* pCity, bool) {
     if (IsRuleset("RULESET_SCENARIO_ALEXANDER")) {
         const auto& cities = player.GetCities();
         int founded = 0;
-        for (auto city = cities.Begin(); city != cities.End(); city++) {
-            if ((*city).GetOriginalOwner() == player.GetID()) ++founded;
+        for (auto it = cities.Begin(); it != cities.End(); it++) {
+            const City::Instance& kCity = *it;
+            if (kCity.GetOriginalOwner() == player.GetID()) ++founded;
         }
         if (founded == 5) UnlockAchievement(player.GetID(), "DLC4_ACHIEVEMENT_08");
     }
@@ -2781,13 +2785,15 @@ void Achievements::OnCityBuilt(City::Instance* pCity, bool) {
         }
     }
     const auto mayaType = player.GetCivilizationType();
-    const auto& defs_ = Definitions::GetCivilizationDefinitions();
-    const auto* maya = defs_.Find(static_cast<uint>(mayaType));
+    const auto* maya = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(mayaType));
     if (maya && Platform::strcmp(maya->GetCivilizationType(), "CIVILIZATION_MAYA") == 0) {
         const auto* map = Globals::GetMap();
         int luxuries = 0;
         for (int direction = 0; direction < 6; ++direction) {
-            if (map->GetAdjacentPlot(pCity->GetX(), pCity->GetY(), static_cast<DirectionTypes>(direction)) && Definition::Utility::IsResourceLuxury(map->GetAdjacentPlot(pCity->GetX(), pCity->GetY(), static_cast<DirectionTypes>(direction))->GetResourceType())) ++luxuries;
+            const auto* pAdjacentPlot = map->GetAdjacentPlot(pCity->GetX(), pCity->GetY(), static_cast<DirectionTypes>(direction));
+            if (pAdjacentPlot != nullptr) {
+                if (Definition::Utility::IsResourceLuxury(pAdjacentPlot->GetResourceType())) ++luxuries;
+            }
         }
         if (luxuries >= 4) UnlockAchievement(player.GetID(), "STK1_ACHIEVEMENT_03");
     }
@@ -2839,30 +2845,38 @@ void Achievements::OnCombatOccurred(const Combat::Results& res) {
 
 // Linux XP2 RVA 0x28fdec0
 void Achievements::OnNationalParkConstructed(PlayerTypes ePlayer, PlotCoord) {
-    if (!CanUnlockAchievements()) return;
-    const auto civilizationType = Globals::GetPlayer(ePlayer).GetCivilizationType();
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-    if (!civilization || Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_AMERICA") != 0) return;
-    const auto* map = Globals::GetMap();
-    map->GetUnits();
-    bool hasCraterLake = false;
-    bool hasYosemite = false;
-    for (int i = 0; i < map->GetPlotCount(); ++i) {
-        const auto* plot = Globals::GetMap()->GetPlot(i);
-        if (!plot || plot->GetOwner() != ePlayer) continue;
-        if (!Game::NationalParks::Get().IsNationalPark(plot->GetLocation())) continue;
-        const auto feature = plot->GetFeatureType();
-        if (feature == FeatureTypes::NO_FEATURE) continue;
-        if (std::strcmp(Definitions::GetFeatureDefinitions().At(static_cast<uint>(feature))->GetTypeName(),
-                        "FEATURE_CRATER_LAKE") == 0) {
-            hasCraterLake = true;
-        } else if (std::strcmp(Definitions::GetFeatureDefinitions().At(static_cast<uint>(feature))->GetTypeName(),
-                               "FEATURE_YOSEMITE") == 0) {
-            hasYosemite = true;
-        }
-        if (hasYosemite && hasCraterLake) {
-            UnlockAchievement(ePlayer, "NEW_ACHIEVEMENT_3_3");
-            break;
+    if (!CanUnlockAchievements()) {
+        return;
+    }
+
+    const auto& kPlayer = Globals::GetPlayer(ePlayer);
+    const CivilizationTypes eCiv = kPlayer.GetCivilizationType();
+    const auto* civ = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(eCiv));
+    if (civ != nullptr && Platform::strcmp(civ->GetCivilizationType(), "CIVILIZATION_AMERICA") == 0) {
+        bool bFoundCraterLake = false;
+        bool bFoundYosemite = false;
+
+        const auto* pkMap = Globals::GetMap();
+        pkMap->GetUnits();
+        for (int iIndex = 0; iIndex < pkMap->GetPlotCount(); ++iIndex) {
+            const auto* pkPlot = Globals::GetMap()->GetPlot(iIndex);
+            if (pkPlot != nullptr && pkPlot->GetOwner() == ePlayer) {
+                if (Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) {
+                    const FeatureTypes eFeature = pkPlot->GetFeatureType();
+                    if (eFeature != FeatureTypes::NO_FEATURE) {
+                        if (std::strcmp(Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature))->GetTypeName(), "FEATURE_CRATER_LAKE") == 0) {
+                            bFoundCraterLake = true;
+                        } else if (std::strcmp(Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature))->GetTypeName(), "FEATURE_YOSEMITE") == 0) {
+                            bFoundYosemite = true;
+                        }
+
+                        if (bFoundCraterLake && bFoundYosemite) {
+                            UnlockAchievement(ePlayer, "NEW_ACHIEVEMENT_3_3");
+                            break;
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -2924,11 +2938,11 @@ void Achievements::OnBuildingConstructed(City::Instance* pCity, BuildingTypes eB
         }
     }
     const auto alhambraHash = Utilities::MakeHash("BUILDING_ALHAMBRA");
+    const auto* alhambra = buildings.Find(alhambraHash);
     const auto* map = Globals::GetMap();
-    if (buildings.Find(alhambraHash) && map) {
+    if (alhambra && map) {
         const auto* plot = map->GetPlot(iLocation);
-        const auto alhambraType = static_cast<BuildingTypes>(buildings.Find(alhambraHash)->GetCollectionIndex());
-        if (plot && alhambraType == eBuilding &&
+        if (static_cast<BuildingTypes>(alhambra->GetCollectionIndex()) == eBuilding && plot &&
             HasWorldWonderAndImprovementInProximity(plot, 2, plot->GetOwner(), "BUILDING_ALHAMBRA",
                                                     "IMPROVEMENT_ALCAZAR")) {
             UnlockAchievement(plot->GetOwner(), "DLC1_ACHIEVEMENT_01");
@@ -2937,10 +2951,12 @@ void Achievements::OnBuildingConstructed(City::Instance* pCity, BuildingTypes eB
     int districts = 0;
     for (const auto& id : pCity->GetDistricts()) {
         const auto* district = pCity->GetDistricts().GetDistrictByID(id);
-        if (!district) continue;
-        const auto& defs_ = Definitions::GetDistrictDefinitions();
-        const auto* definition = defs_.At(static_cast<uint>(district->GetType()));
-        if (definition && !definition->IsInternalOnly() && !definition->IsCityCenter()) ++districts;
+        if (district) {
+            const auto* definition = Definitions::GetDistrictDefinitions().At(static_cast<uint>(district->GetType()));
+            if (definition) {
+                if (!definition->IsInternalOnly() && !definition->IsCityCenter()) ++districts;
+            }
+        }
     }
     if (districts >= 12) {
         const auto colosseumHash = Utilities::MakeHash("BUILDING_COLOSSEUM");

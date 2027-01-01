@@ -1823,12 +1823,19 @@ void ResolutionDistrictTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes
 
 // Linux XP2 RVA 0x2c5a4a0
 void ResolutionDistrictTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
-    const auto& definitions = Definitions::GetDistrictDefinitions();
-    for (uint i = 0; m_chosenTargets.size() > i; ++i) {
-        const auto* row = static_cast<uint>(m_chosenTargets[i]) == UINT32_MAX ? nullptr
-            : definitions.At(static_cast<uint>(m_chosenTargets[i]));
-        if (row) output[i] = row->GetName();
-        else output[i].Empty();
+    const auto& districtDefs = Definitions::GetDistrictDefinitions();
+    for (uint i = 0; i < m_chosenTargets.size(); ++i) {
+        if (static_cast<int>(m_chosenTargets[i]) != -1) {
+            const int id = static_cast<int>(m_chosenTargets[i]);
+            const Definition::District* const kDef = districtDefs.At(id);
+            if (kDef) {
+                output[i] = kDef->GetName();
+            } else {
+                output[i].Empty();
+            }
+        } else {
+            output[i].Empty();
+        }
     }
 }
 

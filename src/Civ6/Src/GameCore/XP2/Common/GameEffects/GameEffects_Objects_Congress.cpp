@@ -106,7 +106,7 @@ std::string Congress::GetName() const {
 
 // Linux XP2 RVA 0x23e9ac0
 IModifierObjectInterface* Congress::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(Congress::ToString(), type);
     return nullptr;

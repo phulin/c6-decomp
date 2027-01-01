@@ -128,11 +128,11 @@ GameEffects::ModifierObjectTypeId Team::GetTypeId() const {
 
 // Linux XP2 RVA 0x23ef910
 IModifierObjectInterface* Team::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == ITeamInterface::GetInterfaceTypeId())
+    if (type == ITeamInterface_TypeId)
         return static_cast<ITeamInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    if (type == IPlayerInterface_TypeId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
     return nullptr;

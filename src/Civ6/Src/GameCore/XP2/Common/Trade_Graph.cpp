@@ -1375,7 +1375,7 @@ const Edge * Graph::GetEdge(Vertex fromVertex, Vertex toVertex) const {
 Edge * Graph::AddEdge(Vertex fromVertex, Vertex toVertex) {
     if (GetEdge(fromVertex, toVertex)) return nullptr;
     auto* edge = m_kEdgeAlloc.Alloc();
-    edge->Initialize(++m_iTotalEdgesCreated - 1, fromVertex, toVertex);
+    edge->Initialize(m_iTotalEdgesCreated++, fromVertex, toVertex);
     m_kEdgeMap.Set(edge->GetID(), edge);
     auto origin = m_kOriginMap.find(fromVertex);
     if (origin == m_kOriginMap.end()) origin = m_kOriginMap.insert(fromVertex).first;

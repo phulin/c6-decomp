@@ -48,11 +48,11 @@ std::string CombatResults::GetName() const {
 
 // Linux XP2 RVA 0x2372d00
 IModifierObjectInterface* CombatResults::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == ICombatResultsInterface::GetInterfaceTypeId())
+    if (type == ICombatResultsInterface_TypeId)
         return static_cast<ICombatResultsInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    if (type == IPlotInterface_TypeId)
         return static_cast<IPlotInterface*>(this);
-    if (type == IRandomInterface::GetInterfaceTypeId())
+    if (type == IRandomInterface_TypeId)
         return static_cast<IRandomInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(CombatResults::ToString(), type);
     return nullptr;

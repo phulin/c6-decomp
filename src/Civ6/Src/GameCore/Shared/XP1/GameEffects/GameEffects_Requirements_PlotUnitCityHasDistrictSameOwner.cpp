@@ -70,32 +70,33 @@ void PlotUnitCityHasDistrictSameOwner::GetTypeInfo(GameEffects::TypeInfo& info) 
 // Linux XP2 RVA 0x23c8850
 bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(
     const GameEffects::RequirementParameters& parameters) {
-    GameEffects::ArgumentProcessor arguments(parameters);
-    m_eDistrictType = static_cast<GameCore::DistrictTypes>(arguments.GetDefinitionIndex(
+    GameEffects::ArgumentProcessor args(parameters);
+    m_eDistrictType = static_cast<GameCore::DistrictTypes>(args.GetDefinitionIndex(
         "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
-    m_bExactMatch = arguments.GetBooleanValue("ExactMatch", false);
-    m_bMustBeFunctioning = arguments.GetBooleanValue("MustBeFunctioning", true);
+    m_bExactMatch = args.GetBooleanValue("ExactMatch", false);
+    m_bMustBeFunctioning = args.GetBooleanValue("MustBeFunctioning", true);
 
-    bool initialized = false;
-    const auto* plot = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
-    if (plot && m_eDistrictType != static_cast<GameCore::DistrictTypes>(-1)) {
-        m_OnDistrictConstructedHandle = parameters.GameEffects.GetSignals().OnDistrictConstructed.Subscribe(
-            // Linux XP2 RVA 0x2418e50
-            [this](const GameCore::District::Instance* district, bool) {
-                OnDistrictUpdated(district);
-            });
-        // Linux XP2 RVA 0x2418f30
-        const auto changed = [this](const GameCore::District::Instance* district) {
-            OnDistrictUpdated(district);
+    auto* subjectPlotIFace = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
+    if (subjectPlotIFace && m_eDistrictType != static_cast<GameCore::DistrictTypes>(-1)) {
+        // Linux XP2 RVA 0x2418e50
+        auto district_listener1 = [this](const GameCore::District::Instance* pkDistrict, bool) {
+            OnDistrictUpdated(pkDistrict);
         };
-        m_OnDistrictDestroyedHandle = parameters.GameEffects.GetSignals().OnDistrictDestroyed.Subscribe(changed);
+        // Linux XP2 RVA 0x2418f30
+        auto district_listener2 = [this](const GameCore::District::Instance* pkDistrict) {
+            OnDistrictUpdated(pkDistrict);
+        };
+
+        auto& gameEvents = parameters.GameEffects.GetSignals();
+        m_OnDistrictConstructedHandle = gameEvents.OnDistrictConstructed.Subscribe(district_listener1);
+        m_OnDistrictDestroyedHandle = gameEvents.OnDistrictDestroyed.Subscribe(district_listener2);
         if (m_bMustBeFunctioning) {
-            m_OnDistrictPillagedHandle = parameters.GameEffects.GetSignals().OnDistrictPillaged.Subscribe(changed);
-            m_OnDistrictRepairedHandle = parameters.GameEffects.GetSignals().OnDistrictRepaired.Subscribe(changed);
+            m_OnDistrictPillagedHandle = gameEvents.OnDistrictPillaged.Subscribe(district_listener2);
+            m_OnDistrictRepairedHandle = gameEvents.OnDistrictRepaired.Subscribe(district_listener2);
         }
-        initialized = true;
+        return true;
     }
-    return initialized;
+    return false;
 }
 
 // Linux XP2 RVA 0x23c8b50

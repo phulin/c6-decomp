@@ -99,21 +99,16 @@ bool PlayerDefaultDefeat::OnInitialize(const GameEffects::RequirementParameters 
         }
     }
 
+    auto& signals = parameters.GameEffects.GetSignals();
     if (!m_bIgnoreCities) {
         // Linux XP2 RVA 0x2400580
         auto cityDestroyed = [this](GameCore::City::Instance * city) { OnCityDestroyed(city); };
-        {
-        auto& signals_ = parameters.GameEffects.GetSignals();
-        m_OnCityDestroyedEventHandle = signals_.OnCityDestroyed.Subscribe(cityDestroyed);
-        }
+        m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(cityDestroyed);
     }
     if (!m_bIgnoreUnits) {
         // Linux XP2 RVA 0x2400660
         auto unitDestroyed = [this](GameCore::Unit::Instance * unit) { OnUnitDestroyed(unit); };
-        {
-        auto& signals_ = parameters.GameEffects.GetSignals();
-        m_OnUnitDestroyedEventHandle = signals_.OnUnitDestroyed.Subscribe(unitDestroyed);
-        }
+        m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(unitDestroyed);
     }
     return true;
 }

@@ -1571,11 +1571,11 @@ void Influence::UpdateSuzerain() {
 void Influence::IncrementLevyTurnCounter() {
     if (!CanReceiveInfluence()) return;
     ++m_iLevyTurnCounter;
-    if (GetLevyTurnLimit() <= m_iLevyTurnCounter.get()) {
+    if (m_iLevyTurnCounter.get() >= GetLevyTurnLimit()) {
         const PlayerTypes suzerain = GetSuzerain();
         if (suzerain == PlayerTypes::NO_PLAYER) return;
-        auto&& v_ = Context::Globals::EditPlayer(suzerain);
-        v_.EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
+        Player::Instance& kSuzerain = Context::Globals::EditPlayer(suzerain);
+        kSuzerain.EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
     }
     Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
 }

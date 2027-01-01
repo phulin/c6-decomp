@@ -1321,8 +1321,9 @@ void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSourc
     if (Game::Techs::Get().HasTech(eTech) && !HasBoostBeenTriggered(eTech) && !HasTech(eTech)) {
         m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = true;
         const auto& technologies = Definitions::GetTechnologyDefinitions();
+        const auto& kBoostDefinitions = Definitions::GetBoostDefinitions();
         GameCore::FixedPoint xProgress = GetResearchProgress(eTech);
-        for (auto it = Definitions::GetBoostDefinitions().begin(); it != Definitions::GetBoostDefinitions().end(); ++it) {
+        for (auto it = kBoostDefinitions.begin(); it != kBoostDefinitions.end(); ++it) {
             if (!(*it)->GetTechnologyReference() || std::strcmp((*it)->GetTechnologyType(),
                             technologies.At(static_cast<uint>(eTech))->GetTechnologyType()) != 0) continue;
 

@@ -142,18 +142,18 @@ IModifierObjectInterface* Improvement::QueryInterface(const ModifierObjectTypeId
         {0xb9ce0f3a, 0x70aa, 0x4b5d, {0x80, 0x30, 0x31, 0x16, 0x96, 0x85, 0x1d, 0xd6}};
     if (type == improvementId)
         return static_cast<IImprovementInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    if (type == IPlotInterface_TypeId)
         return static_cast<IPlotInterface*>(this);
-    if (type == ICityInterface::GetInterfaceTypeId()) {
+    if (type == ICityInterface_TypeId) {
         if (!Improvement::GetCity())
             return nullptr;
         return static_cast<ICityInterface*>(this);
     }
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    if (type == IPlayerInterface_TypeId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == ITeamInterface::GetInterfaceTypeId())
+    if (type == ITeamInterface_TypeId)
         return static_cast<ITeamInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (!report) return nullptr;
     Logging::ObjectDoesNotSupportInterface(Improvement::ToString(), type);

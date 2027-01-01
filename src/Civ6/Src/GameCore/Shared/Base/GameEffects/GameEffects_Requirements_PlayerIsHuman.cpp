@@ -67,18 +67,15 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2386150
 bool PlayerIsHuman::OnInitialize(const RequirementParameters& parameters) {
-    auto& onPlayerDisconnected = parameters.GameEffects.GetSignals().OnPlayerDisconnected;
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnPlayerConnectedHandle = signals.OnPlayerConnected.Subscribe(
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+    auto& playerConnected = gameEvents.OnPlayerConnected;
+    auto& playerDisconnected = gameEvents.OnPlayerDisconnected;
+    m_OnPlayerConnectedHandle = playerConnected.Subscribe(
         // Linux XP2 RVA 0x2404260
-        [this](const GameCore::PlayerTypes& a) {
-            OnPlayerConnect(a);
-        });
-    m_OnPlayerDisconnectedHandle = onPlayerDisconnected.Subscribe(
+        [this](const GameCore::PlayerTypes& ePlayer) { OnPlayerConnect(ePlayer); });
+    m_OnPlayerDisconnectedHandle = playerDisconnected.Subscribe(
         // Linux XP2 RVA 0x2404340
-        [this](const GameCore::PlayerTypes& a) {
-            OnPlayerDisconnect(a);
-        });
+        [this](const GameCore::PlayerTypes& ePlayer) { OnPlayerDisconnect(ePlayer); });
     return true;
 }
 

@@ -1543,26 +1543,22 @@ void Manager::CheckResourceRevealed(const GameCore::Player::Instance* player,
 void Manager::CheckUnitAndImprovement(PlayerTypes ePlayer,
                                       const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetUnit1Reference() || !kBoost->GetImprovementReference() || ePlayer == PlayerTypes(-1)) return;
-    auto& player = Context::Globals::GetPlayer(ePlayer);
-    auto&& r_ = player.GetUnits();
-    const auto actualUnit = r_.GetBuildUnit(static_cast<UnitTypes>(
+    auto& kPlayer = Context::Globals::GetPlayer(ePlayer);
+    const auto actualUnit = kPlayer.GetUnits().GetBuildUnit(static_cast<UnitTypes>(
         kBoost->GetUnit1Reference()->GetCollectionIndex()));
-    if (r_.GetNumUnitsOfType(actualUnit) <= 0) return;
-    if (Context::Globals::GetMap()->GetGridWidth() <= 0) return;
-    int x = 0;
-    do {
-        for (int y = 0; y < Context::Globals::GetMap()->GetGridHeight(); ++y) {
-            const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);
-            if (plot->GetOwner() != ePlayer) continue;
-            const auto improvement = plot->GetImprovementType();
-            if (static_cast<ImprovementTypes>(kBoost->GetImprovementReference()->GetCollectionIndex()) != improvement)
+    if (kPlayer.GetUnits().GetNumUnitsOfType(actualUnit) <= 0) return;
+    for (int iX = 0; iX < Context::Globals::GetMap()->GetGridWidth(); ++iX) {
+        for (int iY = 0; iY < Context::Globals::GetMap()->GetGridHeight(); ++iY) {
+            const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iX, iY);
+            if (pkPlot->GetOwner() != ePlayer) continue;
+            const auto eImprovement = pkPlot->GetImprovementType();
+            if (static_cast<ImprovementTypes>(kBoost->GetImprovementReference()->GetCollectionIndex()) != eImprovement)
                 continue;
             if (!kBoost->GetResourceReference() ||
-                kBoost->GetResourceReference()->GetCollectionIndex() == static_cast<uint32_t>(plot->GetResourceType()))
-                TriggerBoost(kBoost, &player);
+                kBoost->GetResourceReference()->GetCollectionIndex() == static_cast<uint32_t>(pkPlot->GetResourceType()))
+                TriggerBoost(kBoost, &kPlayer);
         }
-        ++x;
-    } while (x < Context::Globals::GetMap()->GetGridWidth());
+    }
 }
 
 // Linux XP2 RVA 0x28444b0

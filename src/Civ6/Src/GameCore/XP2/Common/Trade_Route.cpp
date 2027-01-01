@@ -361,14 +361,14 @@ void Route::Initialize(int id, int startTurn, Player::UnitID traderUnit, Player:
 void Route::AdjustOriginYieldAmount(YieldTypes yield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(yield);
     if (m_axOriginYields.size() > index)
-        m_axOriginYields[index] += xChange;
+        m_axOriginYields[index] = m_axOriginYields[index] + xChange;
 }
 
 // Linux XP2 RVA 0x2c118c0
 void Route::AdjustDestinationYieldAmount(YieldTypes yield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(yield);
     if (m_axDestinationYields.size() > index)
-        m_axDestinationYields[index] += xChange;
+        m_axDestinationYields[index] = m_axDestinationYields[index] + xChange;
 }
 
 // Linux XP2 RVA 0x2c11920

@@ -499,29 +499,29 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
     eastl::vector<PotentialPark> aResults;
     for (int iIndex = 0; iIndex < pkMap->GetPlotCount(); ++iIndex) {
         const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iIndex);
-        if (!pkPlot || !IsValidParkTile(pkPlot, ePlayer)) continue;
-
-        const Map::Plot::Instance * nwPlot =
-            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
-        const Map::Plot::Instance * nePlot =
-            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
-        const Map::Plot::Instance * topPlot =
-            nwPlot ? pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0)) : nullptr;
-        if (IsValidParkTile(nwPlot, ePlayer) && IsValidParkTile(nePlot, ePlayer) ||
-            !IsValidParkTile(topPlot, ePlayer)) {
-            uint baseTileCity = pkPlot->GetCityAttributes().GetOwningCity().GetID();
-            uint nwTileCity = nwPlot->GetCityAttributes().GetOwningCity().GetID();
-            uint neTileCity = nePlot->GetCityAttributes().GetOwningCity().GetID();
-            uint topTileCity = topPlot->GetCityAttributes().GetOwningCity().GetID();
-            if (baseTileCity != nwTileCity || baseTileCity != neTileCity || baseTileCity != topTileCity)
-                continue;
-            if (!HasPassableTile(pkPlot->GetIndex())) continue;
-
-            PotentialPark kPark;
-            kPark.iPlotIndex = iIndex;
-            kPark.iAppeal = pkPlot->GetAppeal() + nwPlot->GetAppeal() +
-                nePlot->GetAppeal() + topPlot->GetAppeal();
-            aResults.push_back(kPark);
+        if (pkPlot && IsValidParkTile(pkPlot, ePlayer)) {
+            const Map::Plot::Instance * nwPlot =
+                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+            const Map::Plot::Instance * nePlot =
+                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            const Map::Plot::Instance * topPlot = nullptr;
+            if (nwPlot) {
+                topPlot = pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            }
+            if (IsValidParkTile(nwPlot, ePlayer) && IsValidParkTile(nePlot, ePlayer) && IsValidParkTile(topPlot, ePlayer)) {
+                uint baseTileCity = pkPlot->GetCityAttributes().GetOwningCity().GetID();
+                uint nwTileCity = nwPlot->GetCityAttributes().GetOwningCity().GetID();
+                uint neTileCity = nePlot->GetCityAttributes().GetOwningCity().GetID();
+                uint topTileCity = topPlot->GetCityAttributes().GetOwningCity().GetID();
+                if (baseTileCity == nwTileCity && baseTileCity == neTileCity && baseTileCity == topTileCity) {
+                    if (HasPassableTile(pkPlot->GetIndex())) {
+                        PotentialPark kPark;
+                        kPark.iPlotIndex = iIndex;
+                        kPark.iAppeal = pkPlot->GetAppeal() + nwPlot->GetAppeal() + nePlot->GetAppeal() + topPlot->GetAppeal();
+                        aResults.push_back(kPark);
+                    }
+                }
+            }
         }
     }
 
@@ -533,15 +533,19 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
     for (PotentialPark & kPossiblePark : aResults) {
         bool bOverlap = false;
         for (int & iFinalParkIndex : aReturnValue) {
-    auto&& r_ = pkMap->GetPlot(iFinalParkIndex);
-            if (pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetX() == r_->GetX()) {
-                int iYdiff = pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetY() - r_->GetY();
-                if (iYdiff == -2 || iYdiff == 2) bOverlap = true;
+            if (pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetX() == pkMap->GetPlot(iFinalParkIndex)->GetX()) {
+                int iYdiff = pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetY() - pkMap->GetPlot(iFinalParkIndex)->GetY();
+                if (iYdiff == -2 || iYdiff == 2) {
+                    bOverlap = true;
+                }
             }
-            if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) < 2)
+            if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) < 2) {
                 bOverlap = true;
+            }
         }
-        if (!bOverlap) aReturnValue.push_back(kPossiblePark.iPlotIndex);
+        if (!bOverlap) {
+            aReturnValue.push_back(kPossiblePark.iPlotIndex);
+        }
     }
     return aReturnValue;
 }

@@ -95,15 +95,15 @@ std::string PlotYields::GetName() const {
 
 // Linux XP2 RVA 0x23edec0
 IModifierObjectInterface* PlotYields::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IPlotYieldsInterface::GetInterfaceTypeId())
+    if (type == IPlotYieldsInterface_TypeId)
         return static_cast<IPlotYieldsInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    if (type == IPlayerInterface_TypeId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    if (type == IPlotInterface_TypeId)
         return static_cast<IPlotInterface*>(this);
-    if (type == ICityInterface::GetInterfaceTypeId())
+    if (type == ICityInterface_TypeId)
         return static_cast<ICityInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(PlotYields::ToString(), type);
     return nullptr;

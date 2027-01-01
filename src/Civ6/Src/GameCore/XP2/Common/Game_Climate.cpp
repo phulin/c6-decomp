@@ -1054,14 +1054,16 @@ GameCore::FixedPoint ClimateData::GetCurrentAverageTemperature() const {
 
 // Linux XP2 RVA 0x2968c50
 int ClimateData::GetTotalCO2Footprint() const {
-    std::int64_t total = 0;
-    for (const auto* player : Player::Manager::GetInstance().GetWasEverAliveMajors())
-        total += GetPlayerCO2Footprint(player->GetID(), false);
-    const int percent = static_cast<int>(GetCO2FootprintModifier() + 100u);
-    const auto product = static_cast<std::int64_t>(static_cast<std::uint64_t>(total) * percent);
-    constexpr int maximum = std::numeric_limits<int>::max();
-    if (product <= static_cast<std::int64_t>(maximum) * 100 + 99) return static_cast<int>(product / 100);
-    return maximum;
+    std::int64_t iTotalCO2Footprint = 0;
+    for (auto* const& player : Player::Manager::GetInstance().GetWasEverAliveMajors()) {
+        iTotalCO2Footprint += GetPlayerCO2Footprint(player->GetID(), false);
+    }
+    iTotalCO2Footprint = iTotalCO2Footprint * (100 + GetCO2FootprintModifier()) / 100;
+
+    if (iTotalCO2Footprint > INT_MAX) {
+        return INT_MAX;
+    }
+    return static_cast<int>(iTotalCO2Footprint);
 }
 
 // Linux XP2 RVA 0x2968e30
@@ -1748,8 +1750,7 @@ void Manager::DoTurn() {
     int iThisTurnTotalCO2Footprint = 0;
     for (const GameCore::PlayerTypes & kPlayerID :
          GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        auto&& v_ = m_kValues.EditValues();
-        v_.m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
+        m_kValues.EditValues().m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
             m_kValues.GetValues().m_aThisTurnCO2Footprint.get()[static_cast<uint>(kPlayerID)];
         m_kValues.EditValues().m_aThisTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
             GetPlayerCO2Footprint(kPlayerID, false);
@@ -1769,13 +1770,14 @@ void Manager::DoTurn() {
         for (int iX = 0; iX < GameCore::Context::Globals::GetMap()->GetGridWidth(); ++iX) {
             for (int iY = 0; iY < GameCore::Context::Globals::GetMap()->GetGridHeight(); ++iY) {
                 const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(iX, iY);
-                if (pkPlot == nullptr) {
-                    continue;
-                }
-                const GameCore::Definition::Feature * const pkFeature =
-                    kFeatures.Find(static_cast<uint>(pkPlot->GetFeatureType()));
-                if (pkFeature != nullptr && pkFeature->IsRemovable()) {
-                    ++iCount;
+                if (pkPlot != nullptr) {
+                    const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
+                    const GameCore::Definition::Feature* pkFeature = kFeatures.Find(static_cast<uint>(eFeature));
+                    if (pkFeature != nullptr) {
+                        if (pkFeature->IsRemovable()) {
+                            ++iCount;
+                        }
+                    }
                 }
             }
         }
@@ -1787,91 +1789,85 @@ void Manager::DoTurn() {
         m_kValues.GetValues().m_aResourcesExpended.get().size() > 0) {
         m_kValues.EditValues().m_iTurnFirstResourceConsumed = iTurn - 1;
     }
-    if (GetClimateModel().GetTurnFirstResourceConsumed() < 0) {
-        return;
-    }
-
-    const int iDeforestationPoints = GetCurrentTurnDeforestationPoints();
-    m_kValues.EditValues().m_iCumulativeDeforestationPoints += iDeforestationPoints;
-    if (iTurn > m_kValues.GetValues().m_iTurnFirstResourceConsumed.get()) {
-        const float fAveragePoints =
-            static_cast<float>(m_kValues.GetValues().m_iCumulativeDeforestationPoints.get()) /
-            static_cast<float>(iTurn - m_kValues.GetValues().m_iTurnFirstResourceConsumed.get());
-        const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DeforestationEffect> &
-            kDeforestEffects = GameCore::Definitions::GetDeforestationEffectDefinitions();
-        for (GameCore::Definition::DeforestationEffect * const & pDeforestEffect : kDeforestEffects) {
-            if (fAveragePoints < pDeforestEffect->GetMaxAverageDeforestation()) {
-                m_kValues.EditValues().m_iCO2FootprintModifier = pDeforestEffect->GetCO2PercentModifier();
-                break;
+    if (GetClimateModel().GetTurnFirstResourceConsumed() >= 0) {
+        const int iDeforestationPoints = GetCurrentTurnDeforestationPoints();
+        m_kValues.EditValues().m_iCumulativeDeforestationPoints += iDeforestationPoints;
+        if (iTurn > m_kValues.GetValues().m_iTurnFirstResourceConsumed.get()) {
+            const float fAveragePoints =
+                static_cast<float>(m_kValues.GetValues().m_iCumulativeDeforestationPoints.get()) /
+                static_cast<float>(iTurn - m_kValues.GetValues().m_iTurnFirstResourceConsumed.get());
+            const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DeforestationEffect> &
+                kDeforestEffects = GameCore::Definitions::GetDeforestationEffectDefinitions();
+            for (GameCore::Definition::DeforestationEffect * const & pDeforestEffect : kDeforestEffects) {
+                if (fAveragePoints < pDeforestEffect->GetMaxAverageDeforestation()) {
+                    m_kValues.EditValues().m_iCO2FootprintModifier = pDeforestEffect->GetCO2PercentModifier();
+                    break;
+                }
             }
         }
-    }
 
-    iThisTurnTotalCO2Footprint *= (100 + GetCO2FootprintModifier()) / 100;
-    if (iThisTurnTotalCO2Footprint <= 0) {
-        return;
-    }
-
-    int iClimatePointsNextIceLoss = -1;
-    int iClimatePointsNextSeaLevelRise = -1;
-    int iPreviousIceLoss = -1;
-    const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent> &
-        pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    for (GameCore::Definition::RandomEvent * pkEvent : pRandomEvents) {
-        const uint32 uiTypeHash = pkEvent->GetTypeHash();
-        if (pkEvent->GetEffectOperatorTypeHash() == 0x876c673a) {
-            if (pkEvent->GetClimateChangePoints() == GetClimateChangeForLastSeaLevelEvent()) {
-                iPreviousIceLoss = pkEvent->GetIceLoss();
-            } else if (pkEvent->GetClimateChangePoints() > GetClimateChangeForLastSeaLevelEvent()) {
-                if (pkEvent->GetClimateChangePoints() <= GetClimateChangeLevel()) {
-                    continue;
-                }
-                if (iClimatePointsNextIceLoss == -1 && pkEvent->GetIceLoss() > 0 &&
-                    pkEvent->GetIceLoss() != iPreviousIceLoss) {
-                    iClimatePointsNextIceLoss = pkEvent->GetClimateChangePoints();
-                }
-                if (iClimatePointsNextSeaLevelRise == -1) {
-                    const auto& lowlands = GameCore::Definitions::GetCoastalLowlandDefinitions();
-                    for (auto* kLowland : lowlands) {
-                        [[maybe_unused]] const auto eLowland =
-                            static_cast<GameCore::CoastalLowlandTypes>(kLowland->GetCollectionIndex());
-                        if (kLowland->GetFloodedEventHash() == uiTypeHash) {
-                            iClimatePointsNextSeaLevelRise = pkEvent->GetClimateChangePoints();
-                        } else if (kLowland->GetSubmergedEventHash() == uiTypeHash) {
-                            iClimatePointsNextSeaLevelRise = pkEvent->GetClimateChangePoints();
+        iThisTurnTotalCO2Footprint = iThisTurnTotalCO2Footprint * (100 + GetCO2FootprintModifier()) / 100;
+        if (iThisTurnTotalCO2Footprint > 0) {
+            int iClimatePointsNextIceLoss = -1;
+            int iClimatePointsNextSeaLevelRise = -1;
+            int iPreviousIceLoss = -1;
+            const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent> &
+                pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+            for (GameCore::Definition::RandomEvent * pkEvent : pRandomEvents) {
+                const uint32 uiTypeHash = pkEvent->GetTypeHash();
+                if (pkEvent->GetEffectOperatorTypeHash() == 0x876c673a) {
+                    if (pkEvent->GetClimateChangePoints() == GetClimateChangeForLastSeaLevelEvent()) {
+                        iPreviousIceLoss = pkEvent->GetIceLoss();
+                    } else if (pkEvent->GetClimateChangePoints() > GetClimateChangeForLastSeaLevelEvent()) {
+                        if (pkEvent->GetClimateChangePoints() <= GetClimateChangeLevel()) {
+                            continue;
                         }
+                        if (iClimatePointsNextIceLoss == -1 && pkEvent->GetIceLoss() > 0 &&
+                            pkEvent->GetIceLoss() != iPreviousIceLoss) {
+                            iClimatePointsNextIceLoss = pkEvent->GetClimateChangePoints();
+                        }
+                        if (iClimatePointsNextSeaLevelRise == -1) {
+                            const auto& lowlands = GameCore::Definitions::GetCoastalLowlandDefinitions();
+                            for (auto* kLowland : lowlands) {
+                                [[maybe_unused]] const auto eLowland =
+                                    static_cast<GameCore::CoastalLowlandTypes>(kLowland->GetCollectionIndex());
+                                if (kLowland->GetFloodedEventHash() == uiTypeHash) {
+                                    iClimatePointsNextSeaLevelRise = pkEvent->GetClimateChangePoints();
+                                } else if (kLowland->GetSubmergedEventHash() == uiTypeHash) {
+                                    iClimatePointsNextSeaLevelRise = pkEvent->GetClimateChangePoints();
+                                }
+                            }
+                        }
+                    }
+                }
+                if (iClimatePointsNextSeaLevelRise != -1 && iClimatePointsNextIceLoss != -1) {
+                    break;
+                }
+            }
+
+            const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
+            const GameCore::Definition::Map * const pkMapSize =
+                GameCore::Definitions::GetMapDefinitions().At(static_cast<uint>(pkMap->GetMapSize()));
+            if (pkMapSize) {
+                const GameCore::Definition::Map_XP2 * const pkMapSizeXP2 =
+                    GameCore::Definitions::GetMap_XP2Definitions().Find(pkMapSize->GetMapSizeTypeHash());
+                if (pkMapSizeXP2) {
+                    const int iCO2ForTempRise = pkMapSizeXP2->GetCO2For1DegreeTempRise() / 1000;
+                    if (iClimatePointsNextIceLoss != -1) {
+                        const int iClimateChange = iClimatePointsNextIceLoss - GetClimateChangeFromRealism();
+                        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetClimateModel().GetTemperatureChange();
+                        const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
+                        m_kValues.EditValues().m_iNextIceLossTurns = iCO2Needed / iThisTurnTotalCO2Footprint + 1;
+                    }
+                    if (iClimatePointsNextSeaLevelRise != -1) {
+                        const int iClimateChange = iClimatePointsNextSeaLevelRise - GetClimateChangeFromRealism();
+                        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetClimateModel().GetTemperatureChange();
+                        const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
+                        m_kValues.EditValues().m_iNextSeaLevelRiseTurns = iCO2Needed / iThisTurnTotalCO2Footprint + 1;
                     }
                 }
             }
         }
-        if (iClimatePointsNextSeaLevelRise != -1 && iClimatePointsNextIceLoss != -1) {
-            break;
-        }
-    }
-
-    const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-    const GameCore::Definition::Map * const pkMapSize =
-        GameCore::Definitions::GetMapDefinitions().At(static_cast<uint>(pkMap->GetMapSize()));
-    if (pkMapSize == nullptr) {
-        return;
-    }
-    const GameCore::Definition::Map_XP2 * const pkMapSizeXP2 =
-        GameCore::Definitions::GetMap_XP2Definitions().Find(pkMapSize->GetMapSizeTypeHash());
-    if (pkMapSizeXP2 == nullptr) {
-        return;
-    }
-    const int iCO2ForTempRise = pkMapSizeXP2->GetCO2For1DegreeTempRise() / 1000;
-    if (iClimatePointsNextIceLoss != -1) {
-        const int iClimateChange = iClimatePointsNextIceLoss - GetClimateChangeFromRealism();
-        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetClimateModel().GetTemperatureChange();
-        const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
-        m_kValues.EditValues().m_iNextIceLossTurns = iCO2Needed / iThisTurnTotalCO2Footprint + 1;
-    }
-    if (iClimatePointsNextSeaLevelRise != -1) {
-        const int iClimateChange = iClimatePointsNextSeaLevelRise - GetClimateChangeFromRealism();
-        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetClimateModel().GetTemperatureChange();
-        const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
-        m_kValues.EditValues().m_iNextSeaLevelRiseTurns = iCO2Needed / iThisTurnTotalCO2Footprint + 1;
     }
 }
 
@@ -3086,72 +3082,68 @@ void Manager::SendNotification(const GameCore::Game::Climate::Drought & kDrought
 // Linux XP2 RVA 0x2970410
 void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, int iTilesDamaged,
                                int iPopLost, int iUnitsLost, int iFertilityAdded) {
-    const GameCore::Definition::RandomEvent * const pkEvent =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kOneOff.m_eEventType));
-    const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-    const int iPlotIndex = kOneOff.GetPlots().size() >= 1 ? kOneOff.GetPlots()[0] : -1;
-    if (pkEvent == nullptr || iPlotIndex <= -1) {
-        return;
-    }
-    const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
+    const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const GameCore::Definition::RandomEvent* pEvent = pRandomEvents.Find(static_cast<uint>(kOneOff.m_eEventType));
+    const GameCore::Map::Instance* pkMap = GameCore::Context::Globals::GetMap();
+    int iStartingPlot = kOneOff.GetPlots().size() > 0 ? kOneOff.GetPlots()[0] : -1;
 
-    for (GameCore::Definition::RandomEvent_Notification * const pkNotification :
-         GameCore::Definitions::GetRandomEvent_NotificationDefinitions()) {
-        if (pkNotification->GetRandomEventTypeHash() != pkEvent->GetTypeHash()) {
-            continue;
-        }
-        const int iElapsedTurns = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - kOneOff.m_iStartTurn;
-        auto&& r_ = pkNotification->GetMinTurn();
-        if (r_.IsValid() && iElapsedTurns < r_.Get()) {
-            continue;
-        }
-        if (pkNotification->GetMaxTurn().IsValid() && iElapsedTurns > pkNotification->GetMaxTurn().Get()) {
-            continue;
+    if (pEvent && iStartingPlot >= 0) {
+        const GameCore::Map::Plot::Instance* pLocation = pkMap->GetPlot(iStartingPlot);
+        for (const GameCore::Definition::RandomEvent_Notification* pNotificationDef :
+             GameCore::Definitions::GetRandomEvent_NotificationDefinitions()) {
+            if (pNotificationDef->GetRandomEventTypeHash() == pEvent->GetTypeHash()) {
+                int iTurnNumber = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - kOneOff.m_iStartTurn;
+                if (pNotificationDef->GetMinTurn().IsValid() && iTurnNumber < pNotificationDef->GetMinTurn().Get()) {
+                    continue;
+                }
+                if (pNotificationDef->GetMaxTurn().IsValid() && iTurnNumber > pNotificationDef->GetMaxTurn().Get()) {
+                    continue;
+                }
+
+                GameCore::Game::Climate::NotificationData* pNotification = nullptr;
+                for (GameCore::Game::Climate::NotificationData& pNotificationData :
+                     EditValues().m_aTemporaryNotifications) {
+                    if (pNotificationData.iNotificationCollectionID == pNotificationDef->GetCollectionIndex()) {
+                        const GameCore::Map::Plot::Instance* pOtherLocation = pkMap->GetPlot(pNotificationData.iPlotLocation);
+                        if (pLocation && pOtherLocation) {
+                            int iDistance = pkMap->GetPlotDistance(pLocation->GetLocation(), pOtherLocation->GetLocation());
+                            int iNecessaryDistance = 0;
+                            if (pNotificationDef->GetCompilationRadius().IsValid()) {
+                                iNecessaryDistance = pNotificationDef->GetCompilationRadius().Get();
+                            }
+                            if (iDistance <= iNecessaryDistance) {
+                                pNotification = &pNotificationData;
+                            }
+                        }
+                    }
+                }
+
+                if (!pNotification) {
+                    GameCore::Game::Climate::NotificationData newNotification;
+                    newNotification.iNotificationCollectionID = pNotificationDef->GetCollectionIndex();
+                    newNotification.iPlotLocation = iStartingPlot;
+                    EditValues().m_aTemporaryNotifications.push_back(newNotification);
+                    pNotification = &EditValues().m_aTemporaryNotifications.back();
+                }
+
+                pNotification->iFertilityAdded += iFertilityAdded;
+                pNotification->iPopLost += iPopLost;
+                pNotification->iTilesDamaged += iTilesDamaged;
+                pNotification->iUnitsLost += iUnitsLost;
+            }
         }
 
-        GameCore::Game::Climate::NotificationData * pkPending = nullptr;
-        for (GameCore::Game::Climate::NotificationData & kExisting :
-             EditValues().m_aTemporaryNotifications) {
-            if (kExisting.iNotificationCollectionID != pkNotification->GetCollectionIndex()) {
-                continue;
-            }
-            const GameCore::Map::Plot::Instance * const pkExistingPlot = pkMap->GetPlot(kExisting.iPlotLocation);
-            if (pkPlot == nullptr || pkExistingPlot == nullptr) {
-                continue;
-            }
-            const int iDistance = pkMap->GetPlotDistance(pkPlot->GetLocation(), pkExistingPlot->GetLocation());
-            int iRadius = 0;
-            if (pkNotification->GetCompilationRadius().IsValid()) {
-                iRadius = pkNotification->GetCompilationRadius().Get();
-            }
-            if (iDistance <= iRadius) {
-                pkPending = &kExisting;
-            }
+        Localization::String szEventName = Localization::Lookup(pEvent->GetName());
+        GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
+        if (pLocation && log) {
+            int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+            ::String::Basic logMessage;
+            logMessage.Reserve(0x80);
+            logMessage.Format("%d, ONEOFF, Severity = %d, %s, Center at: (%d - %d), Tiles Damaged = %d",
+                gameTurn, static_cast<int>(pEvent->GetSeverity()), szEventName.toUTF8(),
+                pLocation->GetLocation().x, pLocation->GetLocation().y, iTilesDamaged);
+            log->Message(logMessage.c_str());
         }
-        if (pkPending == nullptr) {
-            GameCore::Game::Climate::NotificationData kNewNotification;
-            kNewNotification.iNotificationCollectionID = pkNotification->GetCollectionIndex();
-            kNewNotification.iPlotLocation = iPlotIndex;
-            EditValues().m_aTemporaryNotifications.push_back(kNewNotification);
-            pkPending = &EditValues().m_aTemporaryNotifications.back();
-        }
-        pkPending->iFertilityAdded += iFertilityAdded;
-        pkPending->iPopLost += iPopLost;
-        pkPending->iTilesDamaged += iTilesDamaged;
-        pkPending->iUnitsLost += iUnitsLost;
-    }
-
-    Localization::String szStormTypeName = Localization::Lookup(pkEvent->GetName());
-    GameCore::Interfaces::ILogFile1 * const pkLog =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
-    if (pkPlot != nullptr && pkLog != nullptr) {
-        const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        ::String::Basic szLogMessage;
-        szLogMessage.Reserve(0x80);
-        szLogMessage.Format("%d, ONEOFF, Severity = %d, %s, Center at: (%d - %d), Tiles Damaged = %d",
-            iCurrentTurn, static_cast<int>(pkEvent->GetSeverity()), szStormTypeName.toUTF8(),
-            pkPlot->GetLocation().x, pkPlot->GetLocation().y, iTilesDamaged);
-        pkLog->Message(szLogMessage.c_str());
     }
 }
 

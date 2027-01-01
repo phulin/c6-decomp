@@ -134,6 +134,6 @@ FGameSyncInterface * GetSyncManager();
 } // namespace AutoVariable
 
 // XP2 inlines the dirty-set update into both edit and prefix increment.
-__forceinline void FAutoArchive::touch(FAutoVariableBase& variable) {
+__forceinline __attribute__((always_inline)) void FAutoArchive::touch(FAutoVariableBase& variable) {
     dirty.insert(&variable);
 }

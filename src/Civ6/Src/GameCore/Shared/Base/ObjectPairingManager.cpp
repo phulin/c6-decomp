@@ -254,6 +254,7 @@ bool Manager::AddChild(const GameCore::Player::ComponentID& kParent,
                 kParent, kChild, kParent.GetType(), kChild.GetType());
             return true;
         }
+        return false;
     }
     return false;
 }

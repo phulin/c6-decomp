@@ -60,35 +60,26 @@ void PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 // Linux XP2 RVA 0x23c6130
 bool PlotDistrictTagMatches::PlotRequirement_OnInitialize(
     const GameEffects::RequirementParameters& parameters) {
-    GameEffects::ArgumentProcessor arguments(parameters);
-    m_Tag = arguments.GetStringValue("Tag", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Tag = args.GetStringValue("Tag", "");
     if (m_Tag.empty()) return false;
 
-    {
-    auto& signals_ = parameters.GameEffects.GetSignals();
-    m_DistrictBuiltEventHandle = signals_.OnDistrictConstructed.Subscribe(
-        // Linux XP2 RVA 0x2417d50
-        [this](GameCore::District::Instance* const& district, bool) {
-            OnDistrictUpdated(district);
-        });
-    }
-    // Linux XP2 RVA 0x2417e30
-    const auto changed = [this](GameCore::District::Instance* const& district) {
-        OnDistrictUpdated(district);
+    // Linux XP2 RVA 0x2417d50
+    auto listener1 = [this](GameCore::District::Instance* const& pkDistrict, bool) {
+        OnDistrictUpdated(pkDistrict);
     };
-    {
-    auto& signals_ = parameters.GameEffects.GetSignals();
-    m_DistrictDestroyedEventHandle = signals_.OnDistrictDestroyed.Subscribe(changed);
-    }
+    // Linux XP2 RVA 0x2417e30
+    auto listener2 = [this](GameCore::District::Instance* const& pkDistrict) {
+        OnDistrictUpdated(pkDistrict);
+    };
+
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+    m_DistrictBuiltEventHandle = gameEvents.OnDistrictConstructed.Subscribe(listener1);
+    m_DistrictDestroyedEventHandle = gameEvents.OnDistrictDestroyed.Subscribe(listener2);
+
     if (m_bMustBeFunctioning) {
-        {
-        auto& signals_ = parameters.GameEffects.GetSignals();
-        m_DistrictPillagedEventHandle = signals_.OnDistrictPillaged.Subscribe(changed);
-        }
-        {
-        auto& signals_ = parameters.GameEffects.GetSignals();
-        m_DistrictRepairedEventHandle = signals_.OnDistrictRepaired.Subscribe(changed);
-        }
+        m_DistrictPillagedEventHandle = gameEvents.OnDistrictPillaged.Subscribe(listener2);
+        m_DistrictRepairedEventHandle = gameEvents.OnDistrictRepaired.Subscribe(listener2);
     }
     return true;
 }

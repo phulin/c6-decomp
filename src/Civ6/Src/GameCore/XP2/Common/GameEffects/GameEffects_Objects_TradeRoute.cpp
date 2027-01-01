@@ -123,11 +123,11 @@ GameEffects::ModifierObjectTypeId TradeRoute::GetTypeId() const {
 
 // Linux XP2 RVA 0x23f0370
 IModifierObjectInterface* TradeRoute::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == ITradeRouteInterface::GetInterfaceTypeId())
+    if (type == ITradeRouteInterface_TypeId)
         return static_cast<ITradeRouteInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    if (type == IPlayerInterface_TypeId)
         return static_cast<IPlayerInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(TradeRoute::ToString(), type);
     return nullptr;

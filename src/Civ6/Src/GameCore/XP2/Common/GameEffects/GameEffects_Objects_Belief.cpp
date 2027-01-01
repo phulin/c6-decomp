@@ -135,11 +135,11 @@ GameEffects::ModifierObjectTypeId Belief::GetTypeId() const {
 
 // Linux XP2 RVA 0x23e87b0
 IModifierObjectInterface* Belief::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IBeliefInterface::GetInterfaceTypeId())
+    if (type == IBeliefInterface_TypeId)
         return static_cast<IBeliefInterface*>(this);
-    if (type == IReligionInterface::GetInterfaceTypeId())
+    if (type == IReligionInterface_TypeId)
         return static_cast<IReligionInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(Belief::ToString(), type);
     return nullptr;

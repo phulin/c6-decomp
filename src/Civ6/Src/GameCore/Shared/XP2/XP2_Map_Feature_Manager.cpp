@@ -1267,12 +1267,11 @@ void Manager::SetVolcanoActive(bool bMustBeNamed) {
 
 // Linux XP2 RVA 0x2dd45d0
 void Manager::SetVolcanoInactive(bool bMustBeNamed) {
-    auto&& r_ = GameCore::Game::GetInstance();
-    const int iGameTurn = r_.GetCurrentGameTurn();
+    const int iGameTurn = GameCore::Game::GetInstance().GetCurrentGameTurn();
     const int iTotalVolcanoes = GetNumNormalVolcanoes(bMustBeNamed);
     const int iActiveVolcanoes = GetNumActiveVolcanoes();
     if (iActiveVolcanoes <= 0) return;
-    const int iDieRoll = r_.GetRandNum(
+    const int iDieRoll = GameCore::Game::GetInstance().GetRandNum(
         static_cast<unsigned short>(iActiveVolcanoes), "Choose Inactive Volcano Roll");
     int iCount = 0;
     for (auto it = m_aVolcanoes.edit().begin();

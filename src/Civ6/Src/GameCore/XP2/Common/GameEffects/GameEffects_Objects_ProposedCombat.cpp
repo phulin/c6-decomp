@@ -69,11 +69,11 @@ GameEffects::ModifierObjectTypeId ProposedCombat::GetTypeId() const {
 
 // Linux XP2 RVA 0x23ef310
 IModifierObjectInterface* ProposedCombat::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IProposedCombatInterface::GetInterfaceTypeId())
+    if (type == IProposedCombatInterface_TypeId)
         return static_cast<IProposedCombatInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    if (type == IPlotInterface_TypeId)
         return static_cast<IPlotInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(ProposedCombat::ToString(), type);
     return nullptr;

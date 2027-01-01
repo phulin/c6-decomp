@@ -110,7 +110,7 @@ GameEffects::ModifierObjectTypeId Game::GetTypeId() const {
 
 // Linux XP2 RVA 0x23eb740
 IModifierObjectInterface* Game::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(Game::ToString(), type);
     return nullptr;

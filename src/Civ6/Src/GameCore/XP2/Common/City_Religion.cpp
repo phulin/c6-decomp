@@ -559,11 +559,11 @@ void Religion::AddOneFollower(GameCore::ReligionTypes eReligion) {
     const FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
     for (GameCore::City::ReligionInCity & religionIt : m_ReligionStatus) {
         if (religionIt.m_eReligion == eReligion) {
-            religionIt.m_xPressure += xPressurePerFollower;
+            religionIt.m_xPressure = religionIt.m_xPressure + xPressurePerFollower;
         } else {
             const FixedPoint xPressureReduction =
                 (religionIt.m_xPressure / xPressurePerFollower) * (xTotalPressure / xPressureOtherReligions);
-            religionIt.m_xPressure -= xPressureReduction;
+            religionIt.m_xPressure = religionIt.m_xPressure - xPressureReduction;
         }
     }
     RecomputeFollowers(FOLLOWER_CHANGE_SCRIPT, eOldMajorityReligion, GameCore::PlayerTypes(-1));

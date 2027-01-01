@@ -1852,7 +1852,6 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
         }
     }
 
-    // Preserve XP2 integer wrap when reversing the occupation penalty.
     const int iMultiplier = grievanceHolder.Value == eInitiator ? 1 : -1;
     if (kTarget.GetDiplomacy().IsOccupyingOriginalCapital(eInitiator)) {
         const int iDelta = GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN() * iMultiplier;
@@ -1874,8 +1873,7 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
         }
     }
     if (kInitiator.GetDiplomacy().IsOccupyingOriginalCapital(eTarget)) {
-        const int iDelta = static_cast<int>(-static_cast<unsigned>(
-            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN()) * iMultiplier);
+        const int iDelta = -1 * GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN() * iMultiplier;
         iReturnValue += iDelta;
         if (szString) {
             Localization::String szLocString =
@@ -1884,8 +1882,7 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
             szLineItems += szLocString.toUTF8();
         }
     } else if (kInitiator.GetDiplomacy().IsOccupyingOriginalCity(eTarget)) {
-        const int iDelta = static_cast<int>(-static_cast<unsigned>(
-            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN()) * iMultiplier);
+        const int iDelta = -1 * GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN() * iMultiplier;
         iReturnValue += iDelta;
         if (szString) {
             Localization::String szLocString =
@@ -2103,12 +2100,12 @@ void DiplomaticRelations::LogTeamWarDeclaration(const Player::Instance* initiato
     auto* log = Context::Globals::GetLogging()->GetLogFile(0xb9fc3e2eu);
     if (!log || !log->IsEnabled()) return;
     const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const ::String::Basic war = GetWarTypeString(warType);
-    const float mayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
-    ::String::Basic line("");
-    line.Format("%d, %d, Team %d, %s %s, %s, %6.1f", turn, initiator->GetID(), eTargetTeam,
-                "Individual Declaring War on Team", start ? "START" : "END", war.c_str(), mayhem);
-    log->Message(line.c_str());
+    const float fMayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
+    ::String::Basic warString = GetWarTypeString(warType);
+    ::String::Basic event("");
+    event.Format("%d, %d, Team %d, %s %s, %s, %6.1f", turn, initiator->GetID(), eTargetTeam,
+                "Individual Declaring War on Team", start ? "START" : "END", warString.c_str(), fMayhem);
+    log->Message(event.c_str());
 }
 
 // Linux XP2 RVA 0x2986500

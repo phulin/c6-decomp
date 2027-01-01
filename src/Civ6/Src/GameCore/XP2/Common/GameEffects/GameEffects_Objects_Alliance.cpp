@@ -125,9 +125,9 @@ GameEffects::ModifierObjectTypeId Alliance::GetTypeId() const {
 
 // Linux XP2 RVA 0x23e80e0
 IModifierObjectInterface* Alliance::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IAllianceInterface::GetInterfaceTypeId())
+    if (type == IAllianceInterface_TypeId)
         return static_cast<IAllianceInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    if (type == IGameInterface_TypeId)
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(Alliance::ToString(), type);
     return nullptr;

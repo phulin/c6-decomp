@@ -527,7 +527,7 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x288a2b0
 void Growth::DoCityGrowth() {
     GameCore::FixedPoint xTurnRate = GetFoodSurplus();
-    if (GameCore::FixedPoint(0) < xTurnRate) {
+    if (xTurnRate > 0) {
         xTurnRate *= GetOverallGrowthModifier();
     }
     AddGrowth(xTurnRate);
@@ -581,13 +581,13 @@ void Growth::DoCityGrowth() {
 // Linux XP2 RVA 0x288ac90
 int Growth::GetTurnsUntilGrowth() const {
     const GameCore::FixedPoint xFoodSurplus = GetFoodSurplus();
-    if (GameCore::FixedPoint(0) < xFoodSurplus) {
+    if (xFoodSurplus > 0) {
         const GameCore::FixedPoint xFoodGainPerTurn = xFoodSurplus * GetOverallGrowthModifier();
         if (xFoodGainPerTurn <= GameCore::FixedPoint(0)) return -1;
-    const GameCore::FixedPoint xGrowthThreshold(
-        GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()));
+        const GameCore::FixedPoint xGrowthThreshold(
+            GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()));
         const GameCore::FixedPoint xRemainingGrowthThreshold = xGrowthThreshold - GetFood();
-    return (xRemainingGrowthThreshold / xFoodGainPerTurn).Ceil();
+        return (xRemainingGrowthThreshold / xFoodGainPerTurn).Ceil();
     }
     return -1;
 }
@@ -614,7 +614,7 @@ GameCore::FixedPoint Growth::GetOverallGrowthModifier() const {
     GameCore::FixedPoint xGrowth(1);
     xGrowth += GetHappinessGrowthModifier() / GameCore::FixedPoint(100);
     xGrowth += GetOtherGrowthModifier();
-    if (GameCore::FixedPoint(0) > xGrowth) {
+    if (xGrowth < 0) {
         xGrowth = 0;
     } else {
         xGrowth *= GetHousingGrowthModifier();
