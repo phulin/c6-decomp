@@ -464,8 +464,8 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
     }
 
     int iEra1Chronology = static_cast<int>(kEras.GetCount()) - 1;
-    GameCore::EraTypes eEra1 = m_vkArchaeologyList.get()[iItemIndex].m_eActingPlayerEra;
     int iEra2Chronology = static_cast<int>(kEras.GetCount()) - 1;
+    GameCore::EraTypes eEra1 = m_vkArchaeologyList.get()[iItemIndex].m_eActingPlayerEra;
     GameCore::EraTypes eEra2 = m_vkArchaeologyList.get()[iItemIndex].m_eTargetPlayerEra;
     GameCore::Definition::EraReference eraRef =
         GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eEra1));

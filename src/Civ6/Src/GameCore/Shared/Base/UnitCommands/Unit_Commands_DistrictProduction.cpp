@@ -186,22 +186,50 @@ DistrictProduction::DistrictProduction() {
 // Linux XP2 RVA 0x2d80210
 bool DistrictProduction::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
                                   bool, ResultsType*) {
-    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() ||
-        !pkUnit->CanMove() || GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedDistrictPercent() <= 0) return false;
+    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0) {
+        return false;
+    }
+
+    if (pkUnit->IsGreatPerson()) {
+        return false;
+    }
+
+    if (!pkUnit->CanMove()) {
+        return false;
+    }
+
+    if (GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedDistrictPercent() <= 0) {
+        return false;
+    }
 
     const auto* plot = pkUnit->GetPlot();
-    if (plot == nullptr) return false;
-    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner()) return false;
+    if (plot == nullptr) {
+        return false;
+    }
 
-    if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1) ||
-        plot->GetCityAttributes().IsDistrictComplete() == true) return false;
+    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner()) {
+        return false;
+    }
+
+    if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
+        return false;
+    }
+
+    if (plot->GetCityAttributes().IsDistrictComplete() == true) {
+        return false;
+    }
+
     if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
-            plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
+            plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) {
+        return false;
+    }
 
     const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     const auto* buildQueue = &city->GetBuildQueue();
-    if (buildQueue->GetCurrentProductionDistrict() != static_cast<GameCore::DistrictTypes>(-1)) { if (buildQueue->GetCurrentProductionDistrict() == plot->GetCityAttributes().GetDistrictType()) return true; return false; }
-    return false;
+    if (buildQueue->GetCurrentProductionDistrict() == static_cast<GameCore::DistrictTypes>(-1) || buildQueue->GetCurrentProductionDistrict() != plot->GetCityAttributes().GetDistrictType()) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d80380

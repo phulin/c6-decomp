@@ -3125,13 +3125,13 @@ int Diplomacy::GetTurnsSinceOpenBordersEnded(PlayerTypes otherPlayer) const {
 // Linux XP2 RVA 0x2aaa300
 bool Diplomacy::ExpelFromTerritory(PlayerTypes territoryOwner, ExpelReason eReason,
                                    PlotCoord * pkExpelPlot) {
+    bool bExpelledOneUnit = false;
     if (eReason != ExpelReason::WAR_DECLARED &&
         eReason != ExpelReason::PEACE_DECLARED &&
         eReason != ExpelReason::POLICY_CHANGE &&
         (HasOpenBordersFrom(territoryOwner) || IsAtWarWith(territoryOwner)))
         return false;
 
-    bool bExpelledOneUnit = false;
     std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
                        const Definition::Unit *)> pFunc =
         // Linux XP2 RVA 0x2ab17a0
@@ -3151,21 +3151,18 @@ bool Diplomacy::ExpelFromTerritory(PlayerTypes territoryOwner, ExpelReason eReas
         };
 
     for (auto & unit : EditPlayer().EditUnits()) {
-        if (!unit.GetPlot()) continue;
-        if (unit.GetPlot()->GetOwner() != territoryOwner) continue;
-
-        PlotCoord alternateLocation;
-        const auto result = Unit::Placement::IsValidLocation(
-            unit.GetFormation(), unit.GetLocation(), 0x10, &alternateLocation,
-            0x7fffffff, pFunc);
-        if (result != 2) continue;
-
-        Unit::Placement::Set(unit.EditFormation(), alternateLocation, 1, 0);
-        if (pkExpelPlot) *pkExpelPlot = alternateLocation;
-        Unit::Operations::Manager::Edit().Clear(&unit);
-        bExpelledOneUnit = true;
-        Unit::Operations::Manager::Edit().SetActivityType(
-            &unit, UnitActivityTypes::ACTIVITY_AWAKE);
+        if (unit.GetPlot() != nullptr && unit.GetPlot()->GetOwner() == territoryOwner) {
+            PlotCoord alternateLocation;
+            if (Unit::Placement::IsValidLocation(unit.GetFormation(), unit.GetLocation(), 0x10, &alternateLocation, 0x7fffffff, pFunc) == 2) {
+                Unit::Placement::Set(unit.EditFormation(), alternateLocation, 1, 0);
+                if (pkExpelPlot != nullptr) {
+                    *pkExpelPlot = alternateLocation;
+                }
+                Unit::Operations::Manager::Edit().Clear(&unit);
+                Unit::Operations::Manager::Edit().SetActivityType(&unit, UnitActivityTypes::ACTIVITY_AWAKE);
+                bExpelledOneUnit = true;
+            }
+        }
     }
     return bExpelledOneUnit;
 }

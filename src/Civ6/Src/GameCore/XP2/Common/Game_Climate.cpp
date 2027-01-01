@@ -3433,10 +3433,9 @@ bool Manager::FindRequiredTilesAroundPlot(
     kFoundTiles.clear();
     kFoundTiles.reserve(iRequiredTiles);
     if (f_ValidateSingleTile(pkPlot)) {
-        switch (iRequiredTiles) {
-        case 0:
+        if (iRequiredTiles < 1) {
             return false;
-        case 1:
+        } else if (iRequiredTiles == 1) {
             kFoundTiles.push_back(pkPlot->GetIndex());
             return true;
         }
@@ -3463,7 +3462,7 @@ bool Manager::FindRequiredTilesAroundPlot(
                 return false;
             }
         }
-        if (iRequiredTiles == iInnerTileCount) {
+        if (iInnerTileCount == iRequiredTiles) {
             return true;
         }
         aEligibleTiles.clear();

@@ -1254,8 +1254,8 @@ bool Instance::StartCityAttackBehaviorTree(const AI::GameModifierAnalysis & trig
                 m_cityAttackBehaviorTree = tree->GetTreeId();
             }
             Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
-            return true;
         }
+        return op != nullptr;
     }
     return false;
 }

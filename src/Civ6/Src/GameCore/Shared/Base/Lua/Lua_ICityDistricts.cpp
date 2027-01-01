@@ -82,7 +82,8 @@ int32 ICityDistricts::lGetDistrictLocation(lua_State * L) {
 int32 ICityDistricts::lSetDistrictPillaged(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     if (GameCore::Lua::CheckScopedInstanceType(L, 2, GameCore::Lua::IDistrict::GetTypeName())) {
-        instance->SetPillaged(GameCore::Lua::IDistrict::GetInstance(L, 2, true), lua_toboolean(L, 3), static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::CityTransferTypes>(-1));
+        auto* pkDistrict = GameCore::Lua::IDistrict::GetInstance(L, 2, true);
+        instance->SetPillaged(pkDistrict, lua_toboolean(L, 3), static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::CityTransferTypes>(-1));
         return 0;
     }
     return 0;

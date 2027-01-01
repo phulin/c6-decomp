@@ -355,7 +355,8 @@ bool Builder::CanHaveResource(const GameCore::Map::Plot::Instance * pkPlot,
     const GameCore::Definition::Terrain * const pkTerrainDefinition =
         GameCore::Definitions::GetTerrainDefinitions().At(
             static_cast<uint>(eTerrainType));
-    return pkResource->GetValidTerrains().Contains(pkTerrainDefinition);
+    if (!pkResource->GetValidTerrains().Contains(pkTerrainDefinition)) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d0c230

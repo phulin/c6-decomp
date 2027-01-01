@@ -1846,34 +1846,40 @@ void Manager::CalculateResourceMonopolies() {
                         static_cast<GameCore::ResourceTypes>(i));
                     HandleLogging(::String::Basic("Monopoly Gained"),
                         static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
-                } else if (summaries[static_cast<std::uint64_t>(i)].m_ePlayer != playerID) {
-                    const GameCore::PlayerTypes previous =
-                        summaries[static_cast<std::uint64_t>(i)].m_ePlayer;
-                    GameCore::Game::Signals & gameSignals =
-                        Context::Globals::GetGame()->GetSignals();
-                    gameSignals.OnResourceMonopolyLost.Dispatch(previous,
+                } else {
+                    const bool bOwnerChanged = summaries[static_cast<std::uint64_t>(i)].m_ePlayer != playerID;
+                    if (bOwnerChanged) {
+                        const GameCore::PlayerTypes previous =
+                            summaries[static_cast<std::uint64_t>(i)].m_ePlayer;
+                        GameCore::Game::Signals & gameSignals =
+                            Context::Globals::GetGame()->GetSignals();
+                        gameSignals.OnResourceMonopolyLost.Dispatch(previous,
+                            static_cast<GameCore::ResourceTypes>(i));
+                        HandleLogging(::String::Basic("Monopoly Lost"),
+                            static_cast<GameCore::ResourceTypes>(i), controlled, previous);
+                        m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_ePlayer = playerID;
+                        m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_iResourceAmount = controlled;
+                        gameSignals.OnResourceMonopolyGained.Dispatch(playerID,
+                            static_cast<GameCore::ResourceTypes>(i));
+                        HandleLogging(::String::Basic("Monopoly Gained"),
+                            static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
+                    } else {
+                        m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_ePlayer = playerID;
+                        m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_iResourceAmount = controlled;
+                    }
+                }
+            } else {
+                const bool bWasOwner = m_aResourceMonopolies.get()[static_cast<std::uint64_t>(i)].m_ePlayer == playerID;
+                if (bWasOwner) {
+                    m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_ePlayer =
+                        GameCore::PlayerTypes::NO_PLAYER;
+                    m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_iResourceAmount = 0;
+                    // XP2 dispatches the gained signal here even though the log records a loss.
+                    Context::Globals::GetGame()->GetSignals().OnResourceMonopolyGained.Dispatch(playerID,
                         static_cast<GameCore::ResourceTypes>(i));
                     HandleLogging(::String::Basic("Monopoly Lost"),
-                        static_cast<GameCore::ResourceTypes>(i), controlled, previous);
-                    m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_ePlayer = playerID;
-                    m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_iResourceAmount = controlled;
-                    gameSignals.OnResourceMonopolyGained.Dispatch(playerID,
-                        static_cast<GameCore::ResourceTypes>(i));
-                    HandleLogging(::String::Basic("Monopoly Gained"),
                         static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
-                } else {
-                    m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_ePlayer = playerID;
-                    m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_iResourceAmount = controlled;
                 }
-            } else if (m_aResourceMonopolies.get()[static_cast<std::uint64_t>(i)].m_ePlayer == playerID) {
-                m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_ePlayer =
-                    GameCore::PlayerTypes::NO_PLAYER;
-                m_aResourceMonopolies.edit()[static_cast<std::uint64_t>(i)].m_iResourceAmount = 0;
-                // XP2 dispatches the gained signal here even though the log records a loss.
-                Context::Globals::GetGame()->GetSignals().OnResourceMonopolyGained.Dispatch(playerID,
-                    static_cast<GameCore::ResourceTypes>(i));
-                HandleLogging(::String::Basic("Monopoly Lost"),
-                    static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
             }
         }
     }

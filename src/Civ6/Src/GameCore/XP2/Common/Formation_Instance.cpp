@@ -832,11 +832,13 @@ GameCore::Unit::Instance * Instance::EditCombatUnit() {
     UnitIDList & kUnitList = m_kUnitIDList.edit();
     for (auto it = kUnitList.begin(); it != kUnitList.end(); ++it) {
         pkUnit = kUnits.Find(*it);
-        #ifdef _MSC_VER
-        if (pkUnit != nullptr && pkUnit->IsCombat()) break;
+#ifdef _MSC_VER
+        if (pkUnit != nullptr && pkUnit->IsCombat()) {
 #else
-        if (pkUnit->IsCombat()) break;
+        if (pkUnit->IsCombat()) {
 #endif
+            return pkUnit;
+        }
     }
     return pkUnit;
 }

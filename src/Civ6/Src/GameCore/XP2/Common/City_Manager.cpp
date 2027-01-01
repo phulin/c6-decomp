@@ -376,145 +376,147 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
     const GameCore::Definition::UnitReference pUnitInfo =
         GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnitType));
     GameCore::Unit::Instance * pFirstUnit = nullptr;
-    if (!pUnitInfo) return pFirstUnit;
-    GameCore::PlotCoord spawnLocation(kLocation);
-    uint uiTargetUnitMapLayer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(eUnitType);
-    GameCore::DomainTypes eUnitDomain = GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
-    const GameCore::Unit::Manager & kUnitManager = GameCore::Unit::Manager::Get();
+    if (pUnitInfo) {
+        GameCore::PlotCoord spawnLocation(kLocation);
+        uint uiTargetUnitMapLayer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(eUnitType);
+        GameCore::DomainTypes eUnitDomain = GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+        const GameCore::Unit::Manager & kUnitManager = GameCore::Unit::Manager::Get();
 
-    if (pUnitInfo->GetCombat() > 0) {
-        const GameCore::City::Districts & kDistricts = pkCity->GetDistricts();
-        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator it = kDistricts.Begin();
-        while (it != kDistricts.End()) {
-            GameCore::District::Instance * pDistrict = kDistricts.Find(*it);
-            if (pDistrict && pDistrict->IsComplete()) {
-                GameCore::DistrictTypes eDistrict = pDistrict->GetType();
-                if (!kDistricts.IsOccupiedByEnemy(eDistrict) && pDistrict->GetMilitaryDomain() == eUnitDomain &&
-                    !kDistricts.IsOccupiedByEnemy(pDistrict->GetType()) &&
-                    !kDistricts.IsContaminated(pDistrict->GetType()) &&
-                    !kDistricts.AreAllPillaged(pDistrict->GetType())) {
-                    spawnLocation = pDistrict->GetPlot()->GetLocation();
-                    if (!pUnitInfo->IsStackable()) {
-                        bool bExistingDistrictUnit = false;
-                        const auto * pkMap = Context::Globals::GetMap();
-                        const GameCore::Map::ComponentIDFixedVector & kUnits =
-                            pkMap->GetUnits().GetUnits(spawnLocation, uiTargetUnitMapLayer);
-                        for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnits.begin();
-                             itr != kUnits.end(); ++itr) {
-                            const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
-                            GameCore::UnitTypes eDistrictUnit = pUnit->GetType();
-                            if (kUnitManager.AreSameFormationClass(eUnitType, eDistrictUnit)) bExistingDistrictUnit = true;
-                        }
-                        if (bExistingDistrictUnit && (pkCity->GetPlot()->IsCoastalLand(-1) ||
-                                                      eUnitDomain != DomainTypes::DOMAIN_SEA)) {
-                            bool bExistingCityUnit = false;
-                            const GameCore::Map::ComponentIDFixedVector & kCityUnits =
-                                pkMap->GetUnits().GetUnits(kLocation, uiTargetUnitMapLayer);
-                            for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kCityUnits.begin();
-                                 itr != kCityUnits.end(); ++itr) {
+        if (pUnitInfo->GetCombat() > 0) {
+            const GameCore::City::Districts & kDistricts = pkCity->GetDistricts();
+            ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator it = kDistricts.Begin();
+            while (it != kDistricts.End()) {
+                GameCore::District::Instance * pDistrict = kDistricts.Find(*it);
+                if (pDistrict && pDistrict->IsComplete()) {
+                    GameCore::DistrictTypes eDistrict = pDistrict->GetType();
+                    if (!kDistricts.IsOccupiedByEnemy(eDistrict) && pDistrict->GetMilitaryDomain() == eUnitDomain &&
+                        !kDistricts.IsOccupiedByEnemy(pDistrict->GetType()) &&
+                        !kDistricts.IsContaminated(pDistrict->GetType()) &&
+                        !kDistricts.AreAllPillaged(pDistrict->GetType())) {
+                        spawnLocation = pDistrict->GetPlot()->GetLocation();
+                        if (!pUnitInfo->IsStackable()) {
+                            bool bExistingDistrictUnit = false;
+                            const auto * pkMap = Context::Globals::GetMap();
+                            const GameCore::Map::ComponentIDFixedVector & kUnits =
+                                pkMap->GetUnits().GetUnits(spawnLocation, uiTargetUnitMapLayer);
+                            for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnits.begin();
+                                 itr != kUnits.end(); ++itr) {
                                 const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
-                                GameCore::UnitTypes eCityUnit = pUnit->GetType();
-                                if (kUnitManager.AreSameFormationClass(eUnitType, eCityUnit)) bExistingCityUnit = true;
+                                GameCore::UnitTypes eDistrictUnit = pUnit->GetType();
+                                if (kUnitManager.AreSameFormationClass(eUnitType, eDistrictUnit)) bExistingDistrictUnit = true;
                             }
-                            if (!bExistingCityUnit) spawnLocation = kLocation;
-                        }
-                    }
-                }
-            }
-            ++it;
-        }
-    }
-
-    bool bTrySpawnAtHolySite = false;
-    GameCore::ReligionTypes eUnitReligion = ReligionTypes::NO_RELIGION;
-    if (pUnitInfo->IsTrackReligion()) {
-        bTrySpawnAtHolySite = true;
-        eUnitReligion = pkCity->GetReligion().GetMajorityReligion();
-        if (eUnitReligion == ReligionTypes::NO_RELIGION)
-            eUnitReligion = kPlayer.GetReligion().GetReligionTypeCreated();
-        if (eUnitReligion == ReligionTypes::NO_RELIGION)
-            eUnitReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
-        if (eUnitReligion == ReligionTypes::NO_RELIGION) return nullptr;
-    }
-    if (GameCore::Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnitType))
-        bTrySpawnAtHolySite = true;
-    if (bTrySpawnAtHolySite) {
-        const GameCore::Definition::DistrictCollection & kDistrictDefs =
-            GameCore::Definitions::GetDistrictDefinitions();
-        const auto & kDistricts = pkCity->GetDistricts();
-        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator it = kDistricts.Begin();
-        while (it != kDistricts.End()) {
-            GameCore::District::Instance * pDistrict = kDistricts.Find(*it);
-            if (pDistrict && pDistrict->IsComplete()) {
-                GameCore::DistrictTypes eDistrict = pDistrict->GetType();
-                if (!kDistricts.IsOccupiedByEnemy(eDistrict) &&
-                    !kDistricts.IsContaminated(pDistrict->GetType()) &&
-                    !kDistricts.AreAllPillaged(pDistrict->GetType()) &&
-                    kDistrictDefs.At(static_cast<uint>(pDistrict->GetType()))->IsAllowsHolyCity()) {
-                    spawnLocation = pDistrict->GetPlot()->GetLocation();
-                    if (!pUnitInfo->IsStackable()) {
-                        bool bExistingDistrictUnit = false;
-                        const auto * pkMap = Context::Globals::GetMap();
-                        const GameCore::Map::ComponentIDFixedVector & kUnits =
-                            pkMap->GetUnits().GetUnits(spawnLocation, uiTargetUnitMapLayer);
-                        for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnits.begin();
-                             itr != kUnits.end(); ++itr) {
-                            const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
-                            GameCore::UnitTypes eDistrictUnit = pUnit->GetType();
-                            if (kUnitManager.AreSameFormationClass(eUnitType, eDistrictUnit)) {
-                                spawnLocation = kLocation;
-                                break;
+                            if (bExistingDistrictUnit && (pkCity->GetPlot()->IsCoastalLand(-1) ||
+                                                          eUnitDomain != DomainTypes::DOMAIN_SEA)) {
+                                bool bExistingCityUnit = false;
+                                const GameCore::Map::ComponentIDFixedVector & kCityUnits =
+                                    pkMap->GetUnits().GetUnits(kLocation, uiTargetUnitMapLayer);
+                                for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kCityUnits.begin();
+                                     itr != kCityUnits.end(); ++itr) {
+                                    const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                                    GameCore::UnitTypes eCityUnit = pUnit->GetType();
+                                    if (kUnitManager.AreSameFormationClass(eUnitType, eCityUnit)) bExistingCityUnit = true;
+                                }
+                                if (!bExistingCityUnit) spawnLocation = kLocation;
                             }
                         }
                     }
                 }
+                ++it;
             }
-            ++it;
         }
-    }
-    if (spawnLocation.IsValid()) {
-        GameCore::Unit::InitializationParameters kUnitParams;
-        kUnitParams.m_CityID = pkCity->GetComponentID();
-        kUnitParams.m_eUnitTypeHash = pUnitInfo->GetTypeHash();
-        pFirstUnit = GameCore::Unit::Manager::Edit().InitUnit(
-            GameCore::Player::Manager::Edit().EditValidPlayer(pkCity->GetOwner()), PlotCoord(), kUnitParams);
-        if (pFirstUnit) {
-            pFirstUnit->SetMilitaryFormation(eMilitaryFormation);
 
-            if (auto * pkDistrict = CManager::GetDistrictAt(spawnLocation)) {
-                if (pkDistrict->IsComplete() && pFirstUnit->GetDomain() == DomainTypes::DOMAIN_AIR &&
-                    pkDistrict->GetAirSlots() > 0) {
-                    GameCore::ObjectPairing::Manager::GetInstance().AddChild(
-                        pkDistrict->GetComponentID(), pFirstUnit->GetComponentID());
-                }
-            }
-            if (pUnitInfo->IsTrackReligion()) {
-                if (eUnitReligion == ReligionTypes::NO_RELIGION) return nullptr;
-                pFirstUnit->EditReligion().SetReligionType(eUnitReligion);
-                const int iExtraPromotions = pkCity->GetReligion().GetNumExtraPromotions();
-                if (iExtraPromotions > 0)
-                    pFirstUnit->EditExperience().ChangeStoredPromotions(
-                        pkCity->GetReligion().GetNumExtraPromotions());
-            }
-            if (pUnitInfo->IsExtractsArtifacts()) {
-                pFirstUnit->EditArchaeology().SetHomeCityID(pkCity->GetID());
-                const auto & kPrereqBuildings = pUnitInfo->GetPrereqBuildingCollection();
-                for (const GameCore::Definition::Building * const & prereqBuilding : kPrereqBuildings) {
-                    if (prereqBuilding) {
-                        pFirstUnit->EditArchaeology().SetHomeBuilding(
-                            static_cast<GameCore::BuildingTypes>(prereqBuilding->GetCollectionIndex()));
-                        break;
+        bool bTrySpawnAtHolySite = false;
+        GameCore::ReligionTypes eUnitReligion = ReligionTypes::NO_RELIGION;
+        if (pUnitInfo->IsTrackReligion()) {
+            bTrySpawnAtHolySite = true;
+            eUnitReligion = pkCity->GetReligion().GetMajorityReligion();
+            if (eUnitReligion == ReligionTypes::NO_RELIGION)
+                eUnitReligion = kPlayer.GetReligion().GetReligionTypeCreated();
+            if (eUnitReligion == ReligionTypes::NO_RELIGION)
+                eUnitReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
+            if (eUnitReligion == ReligionTypes::NO_RELIGION) return nullptr;
+        }
+        if (GameCore::Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnitType))
+            bTrySpawnAtHolySite = true;
+        if (bTrySpawnAtHolySite) {
+            const GameCore::Definition::DistrictCollection & kDistrictDefs =
+                GameCore::Definitions::GetDistrictDefinitions();
+            const auto & kDistricts = pkCity->GetDistricts();
+            ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator it = kDistricts.Begin();
+            while (it != kDistricts.End()) {
+                GameCore::District::Instance * pDistrict = kDistricts.Find(*it);
+                if (pDistrict && pDistrict->IsComplete()) {
+                    GameCore::DistrictTypes eDistrict = pDistrict->GetType();
+                    if (!kDistricts.IsOccupiedByEnemy(eDistrict) &&
+                        !kDistricts.IsContaminated(pDistrict->GetType()) &&
+                        !kDistricts.AreAllPillaged(pDistrict->GetType()) &&
+                        kDistrictDefs.At(static_cast<uint>(pDistrict->GetType()))->IsAllowsHolyCity()) {
+                        spawnLocation = pDistrict->GetPlot()->GetLocation();
+                        if (!pUnitInfo->IsStackable()) {
+                            bool bExistingDistrictUnit = false;
+                            const auto * pkMap = Context::Globals::GetMap();
+                            const GameCore::Map::ComponentIDFixedVector & kUnits =
+                                pkMap->GetUnits().GetUnits(spawnLocation, uiTargetUnitMapLayer);
+                            for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnits.begin();
+                                 itr != kUnits.end(); ++itr) {
+                                const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                                GameCore::UnitTypes eDistrictUnit = pUnit->GetType();
+                                if (kUnitManager.AreSameFormationClass(eUnitType, eDistrictUnit)) {
+                                    spawnLocation = kLocation;
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
+                ++it;
             }
-            GameCore::Unit::Placement::Set(pFirstUnit, spawnLocation, 1, 0);
-            const GameCore::PlayerTypes owner = pkCity->GetOwner();
-            if (owner != static_cast<GameCore::PlayerTypes>(-1) &&
-                pkCity->GetOwner() < static_cast<GameCore::PlayerTypes>(64))
-                Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pFirstUnit, pkCity);
-            kPlayer.EditStats().UnitConstructed(pFirstUnit);
-            kPlayer.EditUnits().RecomputeCost(eUnitType);
         }
+        if (spawnLocation.IsValid()) {
+            GameCore::Unit::InitializationParameters kUnitParams;
+            kUnitParams.m_CityID = pkCity->GetComponentID();
+            kUnitParams.m_eUnitTypeHash = pUnitInfo->GetTypeHash();
+            pFirstUnit = GameCore::Unit::Manager::Edit().InitUnit(
+                GameCore::Player::Manager::Edit().EditValidPlayer(pkCity->GetOwner()), PlotCoord(), kUnitParams);
+            if (pFirstUnit) {
+                pFirstUnit->SetMilitaryFormation(eMilitaryFormation);
+
+                if (auto * pkDistrict = CManager::GetDistrictAt(spawnLocation)) {
+                    if (pkDistrict->IsComplete() && pFirstUnit->GetDomain() == DomainTypes::DOMAIN_AIR &&
+                        pkDistrict->GetAirSlots() > 0) {
+                        GameCore::ObjectPairing::Manager::GetInstance().AddChild(
+                            pkDistrict->GetComponentID(), pFirstUnit->GetComponentID());
+                    }
+                }
+                if (pUnitInfo->IsTrackReligion()) {
+                    if (eUnitReligion == ReligionTypes::NO_RELIGION) return nullptr;
+                    pFirstUnit->EditReligion().SetReligionType(eUnitReligion);
+                    const int iExtraPromotions = pkCity->GetReligion().GetNumExtraPromotions();
+                    if (iExtraPromotions > 0)
+                        pFirstUnit->EditExperience().ChangeStoredPromotions(
+                            pkCity->GetReligion().GetNumExtraPromotions());
+                }
+                if (pUnitInfo->IsExtractsArtifacts()) {
+                    pFirstUnit->EditArchaeology().SetHomeCityID(pkCity->GetID());
+                    const auto & kPrereqBuildings = pUnitInfo->GetPrereqBuildingCollection();
+                    for (const GameCore::Definition::Building * const & prereqBuilding : kPrereqBuildings) {
+                        if (prereqBuilding) {
+                            pFirstUnit->EditArchaeology().SetHomeBuilding(
+                                static_cast<GameCore::BuildingTypes>(prereqBuilding->GetCollectionIndex()));
+                            break;
+                        }
+                    }
+                }
+                GameCore::Unit::Placement::Set(pFirstUnit, spawnLocation, 1, 0);
+                const GameCore::PlayerTypes owner = pkCity->GetOwner();
+                if (owner != static_cast<GameCore::PlayerTypes>(-1) &&
+                    pkCity->GetOwner() < static_cast<GameCore::PlayerTypes>(64))
+                    Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pFirstUnit, pkCity);
+                kPlayer.EditStats().UnitConstructed(pFirstUnit);
+                kPlayer.EditUnits().RecomputeCost(eUnitType);
+            }
+        }
+        return pFirstUnit;
     }
     return pFirstUnit;
 }

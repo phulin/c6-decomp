@@ -588,24 +588,30 @@ bool Instance::CanEmbarkTo(const GameCore::Formation::Instance* formation,
 bool Instance::CanDisembarkTo(const GameCore::Formation::Instance* formation,
         const GameCore::Map::Plot::Instance* from, const GameCore::Map::Plot::Instance* to,
         bool override_embarked_check, bool break_mixed_formation) {
-    if (formation->CanEmbark()) {
-        if (formation->IsEmbarked() || override_embarked_check) {
-            if (from->IsWater()) {
-                if (from->IsAdjacentToLand()) {
-                    const GameCore::DirectionTypes direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
-                        from->GetLocation(), to->GetLocation());
-                    const bool is_cliff_crossing = from->IsCliffCrossing(direction);
-                    if (!is_cliff_crossing || from->IsCity() || to->IsCity() || formation->GetIgnoreCliffs()) {
-                        return GameCore::Unit::Placement::IsValidLocation(formation, to->GetLocation(),
-                            (break_mixed_formation ? 128u : 0u) | 1u, nullptr, 0x7fffffff,
-                            std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
-                                const GameCore::Definition::Unit*)>{}) == 1;
-                    }
-                }
-            }
-        }
+    if (!formation->CanEmbark()) {
+        return false;
     }
-    return false;
+
+    if (!formation->IsEmbarked() && !override_embarked_check) {
+        return false;
+    }
+
+    if (!from->IsWater()) {
+        return false;
+    }
+
+    if (!from->IsAdjacentToLand()) {
+        return false;
+    }
+
+    const GameCore::DirectionTypes direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(from->GetLocation(), to->GetLocation());
+    const bool is_cliff_crossing = from->IsCliffCrossing(direction) && !from->IsCity() && !to->IsCity() && !formation->GetIgnoreCliffs();
+    if (is_cliff_crossing) {
+        return false;
+    }
+
+    return GameCore::Unit::Placement::IsValidLocation(formation, to->GetLocation(), (break_mixed_formation ? 128u : 0u) | 1u, nullptr, 0x7fffffff,
+        std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*, const GameCore::Definition::Unit*)>{}) == 1;
 }
 
 // Linux XP2 RVA 0x2bedff0

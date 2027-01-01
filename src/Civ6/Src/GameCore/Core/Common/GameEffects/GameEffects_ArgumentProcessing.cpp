@@ -43,7 +43,8 @@ void ArgumentFunction::Add(ArgumentFunction* fn) {
 // Linux XP2 RVA 0x2325c80
 void ArgumentFunction::Remove(ArgumentFunction* fn) {
     auto& functions = GetFunctions();
-    functions.erase(std::remove(functions.begin(), functions.end(), fn), functions.end());
+    const auto newEnd = std::remove(functions.begin(), functions.end(), fn);
+    functions.erase(newEnd, functions.end());
 }
 
 // Linux XP2 RVA 0x2325d50

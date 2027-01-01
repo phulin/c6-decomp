@@ -257,37 +257,36 @@ bool SpyTravelNewCity::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc1a00
 bool SpyTravelNewCity::IsValidTeleportDestination(const GameCore::Unit::Instance * pkUnit,
     const GameCore::PlotCoord kDestination) const {
-    if (!pkUnit || !kDestination.IsValid() || !CanUnitEverTeleport(pkUnit)) return false;
+    if (pkUnit != nullptr && kDestination.IsValid() && CanUnitEverTeleport(pkUnit)) {
+        const auto * pkCity = GameCore::City::CManager::GetCityAt(kDestination);
+        if (pkCity != nullptr) {
+            bool bCanTeleport = false;
+            const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+            if (pkUnitDefinition != nullptr) {
+                if (pkUnitDefinition->IsSpy()) {
+                    const auto & kCityOwner = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner());
+                    bCanTeleport = kCityOwner.IsMajor() || kCityOwner.IsMinor();
+                    if (kCityOwner.GetID() == pkUnit->GetOwner()) {
+                        return true;
+                    }
+                    if (kCityOwner.GetTeam() == static_cast<GameCore::TeamTypes>(-1) ||
+                        GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTeam() == static_cast<GameCore::TeamTypes>(-1)) {
+                        return true;
+                    }
+                    if (kCityOwner.GetTeam() == GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTeam()) {
+                        return false;
+                    }
+                } else {
+                    bCanTeleport = pkCity->GetOwner() == pkUnit->GetOwner();
+                }
+            }
 
-    const auto * pkCity = GameCore::City::CManager::GetCityAt(kDestination);
-    if (!pkCity) return false;
-
-    bool bCanTeleport = false;
-    const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitDefinition) {
-        const bool bIsSpy = pkUnitDefinition->IsSpy();
-        const auto eCityOwner = pkCity->GetOwner();
-        if (bIsSpy) {
-            const auto & pkCityOwner = GameCore::Context::Globals::GetPlayer(eCityOwner);
-            bool bIsMajorOrMinor = pkCityOwner.IsMajor();
-            if (!bIsMajorOrMinor) bIsMajorOrMinor = pkCityOwner.IsMinor();
-            if (pkCityOwner.GetID() == pkUnit->GetOwner()) return true;
-            if (pkCityOwner.GetTeam() == static_cast<GameCore::TeamTypes>(-1)) return true;
-            if (GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTeam() ==
-                static_cast<GameCore::TeamTypes>(-1)) return true;
-            if (pkCityOwner.GetTeam() ==
-                GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTeam()) return false;
-            bCanTeleport = bIsMajorOrMinor;
-        } else {
-            bCanTeleport = eCityOwner == pkUnit->GetOwner();
+            if (pkCity->GetLocation() != pkUnit->GetLocation() && bCanTeleport) {
+                if (GameCore::Unit::Placement::IsValidLocation(pkUnit, kDestination, 1, nullptr, 0x7fffffff, {}) == 1) {
+                    return true;
+                }
+            }
         }
-    }
-
-    if (pkCity->GetLocation() != pkUnit->GetLocation() && bCanTeleport) {
-        const auto ePlacementResult = GameCore::Unit::Placement::IsValidLocation(pkUnit, kDestination,
-            1, nullptr, 0x7fffffff, {});
-        if (ePlacementResult == 1) return true;
     }
     return false;
 }

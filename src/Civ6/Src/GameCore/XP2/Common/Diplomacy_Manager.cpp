@@ -751,25 +751,32 @@ bool Manager::HasPendingSessionStatements(PlayerTypes ePlayer, PlayerTypes eOthe
 
 // Linux XP2 RVA 0x2911e60
 bool Manager::HasPendingSessionStatements(PlayerControlTypes ePlayerControl, DiplomacyDirection eDirection) {
-    auto & players = Player::Manager::GetInstance();
-    auto it = ms_kOpenSessions.begin();
-    const auto end = ms_kOpenSessions.end();
     if (ePlayerControl == PlayerControlTypes::ANY_PLAYER_CONTROL) {
-        while (it != end) {
-            if ((*it)->HasPendingStatement((*it)->GetFromPlayer(), eDirection) ||
-                (*it)->HasPendingStatement((*it)->GetToPlayer(), eDirection)) return true;
-            ++it;
+        auto & players = Player::Manager::GetInstance();
+        for (auto it = ms_kOpenSessions.begin(); it != ms_kOpenSessions.end(); ++it) {
+            if ((*it)->HasPendingStatement((*it)->GetFromPlayer(), eDirection)) {
+                return true;
+            }
+            if ((*it)->HasPendingStatement((*it)->GetToPlayer(), eDirection)) {
+                return true;
+            }
         }
-        return false;
-    }
-    while (it != end) {
-        const PlayerTypes from = (*it)->GetFromPlayer();
-        if (players.IsValid(from) && players.GetPlayer(from).GetControlType() == ePlayerControl &&
-            (*it)->HasPendingStatement(from, eDirection)) return true;
-        const PlayerTypes to = (*it)->GetToPlayer();
-        if (players.IsValid(to) && players.GetPlayer(to).GetControlType() == ePlayerControl &&
-            (*it)->HasPendingStatement(to, eDirection)) return true;
-        ++it;
+    } else {
+        auto & players = Player::Manager::GetInstance();
+        for (auto it = ms_kOpenSessions.begin(); it != ms_kOpenSessions.end(); ++it) {
+            const PlayerTypes from = (*it)->GetFromPlayer();
+            if (players.IsValid(from) && players.GetPlayer(from).GetControlType() == ePlayerControl) {
+                if ((*it)->HasPendingStatement(from, eDirection)) {
+                    return true;
+                }
+            }
+            const PlayerTypes to = (*it)->GetToPlayer();
+            if (players.IsValid(to) && players.GetPlayer(to).GetControlType() == ePlayerControl) {
+                if ((*it)->HasPendingStatement(to, eDirection)) {
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }

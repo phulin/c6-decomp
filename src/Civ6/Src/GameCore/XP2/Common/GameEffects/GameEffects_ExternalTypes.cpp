@@ -191,7 +191,7 @@ ObjectPool * GetObjectPool() { return &s_ObjectPool; }
 // Linux XP2 RVA 0x239e340
 AllianceReference MakeAllianceReference(const GameCore::Player::Instance * a,
         const GameCore::Player::Instance * b, GameCore::AllianceTypes c) {
-    return {GameCore::PlayerTypes(a->GetID()), GameCore::PlayerTypes(b->GetID()), c};
+    return AllianceReference(a->GetID(), b->GetID(), c);
 }
 
 // Linux XP2 RVA 0x23ddac0

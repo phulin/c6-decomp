@@ -390,7 +390,7 @@ inline const GameCore::Game::VictoryManager & Instance::GetVictoryManager() cons
 }
 namespace GameCore::Game {
 inline bool Instance::IsGameStateLocked() const {
-    return m_uiGameStateLock != 0;
+    return m_uiGameStateLock >= 1;
 }
 }
 inline GameCore::Map::Instance& GameCore::Game::Instance::GetMap() {

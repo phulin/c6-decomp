@@ -1797,15 +1797,15 @@ TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, 
 // Linux XP2 RVA 0x2897270
 GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
     const auto index = Types::GetIndex(eYield);
-    if (index == YieldTypes::NO_YIELD) return FixedPoint(0);
-    if (!IsStateLocked()) {
-        GameAttribute attr = CalculateYield(index, false);
-        return attr.Value();
+    if (index != YieldTypes::NO_YIELD) {
+        if (IsStateLocked()) {
+            const auto& cached = m_aCachedYields[int(index)];
+            return cached.IsCached() ? cached.Get() : cached.Set(CalculateYield(index, false).Value());
+        } else {
+            return CalculateYield(index, false).Value();
+        }
     }
-    const auto& cached = m_aCachedYields[int(index)];
-    return cached.IsCached()
-        ? cached.Get()
-        : cached.Set(CalculateYield(index, false).Value());
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2897370

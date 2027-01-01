@@ -225,9 +225,10 @@ bool FormCorps::CanStart(const GameCore::Unit::Instance* pkUnit,
         eastl::fixed_vector<GameCore::Player::ComponentID, 32, true, eastl::allocator>
             candidates;
         const auto& location = pkUnit->GetLocation();
+        const auto* pkMap = GameCore::Context::Globals::GetMap();
         const uint layer = pkUnit->GetLocationLayer();
         for (int direction = 0; direction < 6; ++direction) {
-            const GameCore::Map::Plot::Instance* pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
+            const GameCore::Map::Plot::Instance* pPlot = pkMap->GetAdjacentPlot(
                 location, static_cast<GameCore::DirectionTypes>(direction));
             if (!pPlot) continue;
 

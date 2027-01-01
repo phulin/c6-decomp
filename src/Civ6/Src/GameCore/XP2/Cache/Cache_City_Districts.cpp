@@ -213,7 +213,8 @@ Districts::~Districts() = default;
 void Districts::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     using GameCore::Cache::District::EventStream::Command;
     if (kEventEntry.m_eCommand == Command::CREATE || kEventEntry.m_eCommand == Command::UPDATE) {
-        if (eastl::find(m_kDistricts.begin(), m_kDistricts.end(), kEventEntry.m_kConstants.m_id) == m_kDistricts.end())
+        const auto itEnd = m_kDistricts.end();
+        if (eastl::find(m_kDistricts.begin(), itEnd, kEventEntry.m_kConstants.m_id) == m_kDistricts.end())
             m_kDistricts.push_back(kEventEntry.m_kConstants.m_id);
     } else if (kEventEntry.m_eCommand == Command::DESTROY) {
         for (auto itr = m_kDistricts.begin(); itr != m_kDistricts.end(); ++itr) {
