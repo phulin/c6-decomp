@@ -1180,11 +1180,14 @@ void Influence::RemoveNonSuzerainTokens() {
 
 // Linux XP2 RVA 0x2b21180
 bool Influence::GiveFreeTokenToPlayer(PlayerTypes toPlayer) {
+    const int numTokens = 1;
     if (!CanGiveTokensToPlayer(toPlayer)) return false;
     GameCore::Player::Instance & recipient = Context::Globals::EditPlayer(toPlayer);
-    const PlayerTypes oldSuzerain = recipient.GetInfluence().GetSuzerain();
-    const int numTokens = recipient.GetInfluence().GetTokensReceived(GetPlayer().GetID());
-    if (numTokens <= recipient.GetInfluence().GetVirtualTokensReceived(GetPlayer().GetID())) {
+    const bool hadUnique = recipient.GetInfluence().GetSuzerain() == GetPlayer().GetID();
+    int realTokensReceived = recipient.GetInfluence().GetTokensReceived(GetPlayer().GetID()) -
+        recipient.GetInfluence().GetVirtualTokensReceived(GetPlayer().GetID());
+    realTokensReceived = realTokensReceived >= 0 ? realTokensReceived : 0;
+    if (realTokensReceived == 0) {
         const int freeTokens = GetDuplicateFirstTokens();
         recipient.EditInfluence().ChangeTokensReceived(GetPlayer().GetID(), freeTokens);
     }
@@ -1208,8 +1211,8 @@ bool Influence::GiveFreeTokenToPlayer(PlayerTypes toPlayer) {
         const int freeTokens = GetDuplicateTokensWhenSameReligion();
         recipient.EditInfluence().ChangeTokensReceived(GetPlayer().GetID(), freeTokens);
     }
-    recipient.EditInfluence().ChangeTokensReceived(GetPlayer().GetID(), 1);
-    LogTokenGiven(GetPlayer().GetID(), toPlayer, (oldSuzerain == GetPlayer().GetID()));
+    recipient.EditInfluence().ChangeTokensReceived(GetPlayer().GetID(), numTokens);
+    LogTokenGiven(GetPlayer().GetID(), toPlayer, hadUnique);
     return true;
 }
 

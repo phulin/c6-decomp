@@ -1094,16 +1094,17 @@ void HeroesManager::Reset() {
 }
 
 void HeroesManager::RebuildValidHeroClasses() {
-    const float cityStateCount = static_cast<float>(Player::Manager::Get().GetAliveMinorsCount());
-    const float majorCount = static_cast<float>(Player::Manager::Get().GetAliveMajorsCount());
-    const float cityStateRatio = cityStateCount / majorCount;
-    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
-    for (const auto* heroClass : heroClasses) {
-        const Data::TypedVariant* cityStateRatioProperty = heroClass->FindProperty(0xab9cc543u);
-        const bool isValid = cityStateRatioProperty
-            ? !(static_cast<float>(*cityStateRatioProperty) > cityStateRatio)
-            : true;
-        m_abValidHeroClasses.edit()[heroClass->GetCollectionIndex()] = isValid;
+    const float fMinorsCount = static_cast<float>(Player::Manager::Get().GetAliveMinorsCount());
+    const float fMajorsCount = static_cast<float>(Player::Manager::Get().GetAliveMajorsCount());
+    const float fCityStateRatio = fMinorsCount / fMajorsCount;
+    for (auto* const pkHeroClassInfo : Definitions::GetHeroClassDefinitions()) {
+        bool bValid = true;
+        const Data::TypedVariant* pkCityStateRatioProp = pkHeroClassInfo->FindProperty(0xab9cc543u);
+        if (pkCityStateRatioProp != nullptr) {
+            const float fRequiredCityStateRatio = *pkCityStateRatioProp;
+            if (fRequiredCityStateRatio > fCityStateRatio) bValid = false;
+        }
+        m_abValidHeroClasses.edit()[pkHeroClassInfo->GetCollectionIndex()] = bValid;
     }
 }
 

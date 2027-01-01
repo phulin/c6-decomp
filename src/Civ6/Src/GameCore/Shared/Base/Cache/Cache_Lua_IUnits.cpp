@@ -53,8 +53,12 @@ void IUnits::Register(lua_State* L) {
 
 // Linux XP2 RVA 0x27b4d10
 int32 IUnits::lAreUnitsInPlot(lua_State * L) {
-    GameCore::PlotCoord plotCoord;
-    lua_pushboolean(L, GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr) && GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(plotCoord) > 0);
+    GameCore::PlotCoord kLocation;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &kLocation, 1, 0, nullptr)) {
+        lua_pushboolean(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(kLocation) > 0);
+    } else {
+        lua_pushboolean(L, false);
+    }
     return 1;
 }
 

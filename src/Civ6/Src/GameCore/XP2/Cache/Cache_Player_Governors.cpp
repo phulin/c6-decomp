@@ -148,10 +148,15 @@ bool Governors::CanAppointGovernor(GameCore::HashID eGovernorHash) const {
 // Linux XP2 RVA 0x27d7b70
 bool Governors::CanEarnPromotion(GameCore::HashID eGovernorHash, GameCore::HashID ePromotionHash) const {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
-    const auto indexT2 = GameCore::Types::GetIndexT<GameCore::GovernorPromotionTypes>(ePromotionHash);
+    bool bCanEarn = false;
+    const auto eGovernor = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
+    const auto ePromotion = GameCore::Types::GetIndexT<GameCore::GovernorPromotionTypes>(ePromotionHash);
+    if (ePromotion != static_cast<GameCore::GovernorPromotionTypes>(-1)) {
+        const auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(m_pkPlayer->GetID());
+        if (GameCore::Player::Governors::Get(kPlayer).CanEarnPromotion(eGovernor, ePromotion)) bCanEarn = true;
+    }
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return indexT2 != static_cast<GameCore::GovernorPromotionTypes>(-1) && GameCore::Player::Governors::Get(GameCore::Player::Manager::GetInstance().GetPlayer(m_pkPlayer->GetID())).CanEarnPromotion(indexT, indexT2);
+    return bCanEarn;
 }
 
 // Linux XP2 RVA 0x27d7a90
